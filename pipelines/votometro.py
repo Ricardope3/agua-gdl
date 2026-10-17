@@ -102,6 +102,8 @@ def validate(data, ids, public):
                 fail(f"{where}: bad time {s['time']!r}")
             if s.get("stance") is not None and s["stance"] not in STANCES:
                 fail(f"{where}: unknown stance {s['stance']!r}")
+            if s.get("paraphrase") and s.get("stance"):
+                fail(f"{where}: a paraphrase is context and can't set a stance")
             if s.get("medium") not in MEDIA:
                 fail(f"{where}: unknown medium {s.get('medium')!r}")
             if public or published(s):
@@ -203,7 +205,8 @@ def cite(s):
 
 def quote_block(s, extra=""):
     context = f'<small class="context">{e(s["context"])}</small>' if s.get("context") else ""
-    return f'<figure class="quote{extra}"><blockquote>«{e(s["quote"])}»</blockquote><figcaption>{cite(s)}</figcaption>{context}</figure>'
+    said = f'<p class="para">Según {e(s["outlet"])}: {e(s["quote"])}</p>' if s.get("paraphrase") else f'<blockquote>«{e(s["quote"])}»</blockquote>'
+    return f'<figure class="quote{extra}">{said}<figcaption>{cite(s)}</figcaption>{context}</figure>'
 
 
 def stance_of(statements):
