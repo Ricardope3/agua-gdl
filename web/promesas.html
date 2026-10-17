@@ -130,6 +130,10 @@ footer p { margin: 0 0 8px; max-width: 70ch }
 .st-row .src { display: block; font-size: .8rem; color: var(--muted) }
 .core { font-size: .75rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; white-space: nowrap }
 .opinion { border-left: 4px solid var(--muted) }
+.subnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0 }
+.subnav a { font-size: .875rem; font-weight: 500; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none }
+.subnav a:hover { background: var(--subtle) }
+.subnav a[aria-current="page"] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff }
 </style>
 <script src="/theme.js"></script>
 </head>
@@ -142,12 +146,17 @@ footer p { margin: 0 0 8px; max-width: 70ch }
       <a href="/mizona"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#map-pin"/></svg>Mi zona</a>
       <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#newspaper"/></svg>Noticias</a>
       <a href="/escribe"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#landmark"/></svg>Congreso</a>
+      <a href="/votometro" aria-current="page"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#bar-chart"/></svg>Cuentas</a>
       <a href="/contamina"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#droplet"/></svg>Contaminación</a>
       <a href="/antisionismo"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#heart"/></svg>Antisionismo</a>
     </nav>
   </header>
 
   <main>
+    <nav class="subnav" aria-label="Cuentas">
+      <a href="/votometro">Votómetro: las 38 diputaciones</a>
+      <a href="/promesas" aria-current="page">Promesas del gobierno</a>
+    </nav>
     <h1>Lo que prometieron del acueducto y lo que dicen los documentos</h1>
     <p class="lede"><strong>En Agua GDL nos oponemos a esta asociación público-privada del acueducto Chapala–Guadalajara</strong> (<a href="/escribe#porque">por qué</a>). Por eso revisamos con más cuidado, no con menos: en cada compromiso ponemos la frase exacta, quién la dijo y cuándo, junto a lo que dice la ley o el documento oficial, con su liga. Si el gobierno cumple, lo decimos.</p>
     <p class="lede">También seguimos los compromisos que no son del contrato: pipas, listas de colonias con descuento, informes al Congreso, la Recomendación 10/2026 de la CEDHJ, el fin de la rotación y la calidad del agua. La pregunta es la misma: ¿cumplen su palabra?</p>

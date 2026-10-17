@@ -128,6 +128,10 @@ footer p { margin: 0 0 8px; max-width: 70ch }
 .act a { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; text-decoration: none }
 .act a:hover { text-decoration: underline }
 @media (max-width: 480px) { .row-head { flex-direction: column; gap: 6px } }
+.subnav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0 }
+.subnav a { font-size: .875rem; font-weight: 500; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none }
+.subnav a:hover { background: var(--subtle) }
+.subnav a[aria-current="page"] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff }
 </style>
 <script src="/theme.js"></script>
 </head>
@@ -147,6 +151,10 @@ footer p { margin: 0 0 8px; max-width: 70ch }
   </header>
 
   <main>
+    <nav class="subnav" aria-label="Cuentas">
+      <a href="/votometro" aria-current="page">Votómetro: las 38 diputaciones</a>
+      <a href="/promesas">Promesas del gobierno</a>
+    </nav>
     <h1>¿Qué dice cada diputación sobre el contrato del acueducto?</h1>
     <p class="lede">El Gobierno de Jalisco pidió al Congreso autorizar un contrato de construcción, mantenimiento, rehabilitación y operación (CMRO) de 20 a 25 años para el acueducto sustituto Chapala–Guadalajara (<a href="https://udgtv.com/noticias/jalisco-pide-aval-para-acueducto-de-casi-12-mil-mdp/334017" rel="noopener" target="_blank">UDG TV</a>). Aquí está lo que cada una de las 38 diputaciones ha dicho en público, con su fecha y su fuente, con la misma regla para todas.</p>
 
