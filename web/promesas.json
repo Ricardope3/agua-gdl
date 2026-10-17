@@ -13,8 +13,8 @@
       "fecha": "2026-10-06",
       "donde": "publicación en X con video",
       "fuentes": [
-        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"},
-        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": null, "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
+        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
       ],
       "tambien": [
         {
@@ -22,7 +22,7 @@
           "quien": "Luis García Sotelo",
           "cargo": "secretario de la Hacienda Pública, ante diputados",
           "fecha": "2026-10-08",
-          "fuentes": [{"url": "https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-08", "tipo": "prensa"}]
+          "fuentes": [{"url": "https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "archive": "https://web.archive.org/web/20261017134230/https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "medio": "El Informador", "fecha": "2026-10-08", "tipo": "prensa"}]
         }
       ],
       "documento": {
@@ -32,7 +32,7 @@
           {"ref": "Artículo 23", "texto": "La Legislatura local, por el voto de las dos terceras partes de sus miembros presentes, autorizará los montos máximos para la contratación de Financiamientos y Obligaciones"}
         ],
         "texto": "El artículo 49 manda inscribir en el Registro Público Único de la Secretaría de Hacienda «la totalidad de los Financiamientos y Obligaciones», incluidos los contratos de asociación público-privada.",
-        "fuentes": [{"url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LDFEFM.pdf", "archive": null, "medio": "Cámara de Diputados", "fecha": "2022-05-10", "tipo": "primaria"}]
+        "fuentes": [{"url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LDFEFM.pdf", "archive": "https://web.archive.org/web/20261012162251/https://www.diputados.gob.mx/LeyesBiblio/pdf/LDFEFM.pdf", "medio": "Cámara de Diputados", "fecha": "2022-05-10", "tipo": "primaria"}]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Lo revisamos con el decreto, si se aprueba, y luego con el contrato y su registro."},
       "pasos": [
@@ -58,15 +58,15 @@
       "fecha": "2026-10-06",
       "donde": "publicación en X con video",
       "fuentes": [
-        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"},
-        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": null, "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
+        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
       ],
       "tambien": [],
       "documento": {
         "titulo": "El secretario de la Hacienda Pública, Luis García Sotelo, a los diputados (8 de octubre)",
         "citas": [{"texto": "no dejan en manos del particular la operación misma y el control mismo de lo que construyen … y el privado, se obliga además, a mantener la operación, el mantenimiento, la rehabilitación del acueducto bajo los estándares que el contrato establece"}],
         "texto": "El modelo se llama «Construcción, Mantenimiento, Rehabilitación y Operación (CMRO)». El gobierno distingue entre operar el acueducto, que haría la empresa por contrato, y dar el servicio a los usuarios, que seguiría en manos del SIAPA. Todavía no leemos el texto de la iniciativa.",
-        "fuentes": [{"url": "https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-08", "tipo": "prensa"}]
+        "fuentes": [{"url": "https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "archive": "https://web.archive.org/web/20261017134230/https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "medio": "El Informador", "fecha": "2026-10-08", "tipo": "prensa"}]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Lo revisamos con las bases de la licitación, el fallo y el inicio de operación. Ninguno tiene fecha."},
       "pasos": [
@@ -92,8 +92,8 @@
       "fecha": "2026-10-06",
       "donde": "publicación en X con video",
       "fuentes": [
-        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"},
-        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": null, "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
+        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
       ],
       "tambien": [
         {
@@ -101,7 +101,7 @@
           "quien": "Luis García Sotelo",
           "cargo": "secretario de la Hacienda Pública, ante diputados",
           "fecha": "2026-10-08",
-          "fuentes": [{"url": "https://udgtv.com/noticias/jalisco-pide-aval-para-acueducto-de-casi-12-mil-mdp/334017", "archive": null, "medio": "UDG TV", "fecha": "2026-10-08", "tipo": "prensa"}]
+          "fuentes": [{"url": "https://udgtv.com/noticias/jalisco-pide-aval-para-acueducto-de-casi-12-mil-mdp/334017", "archive": "https://web.archive.org/web/20261017133550/https://udgtv.com/noticias/jalisco-pide-aval-para-acueducto-de-casi-12-mil-mdp/334017", "medio": "UDG TV", "fecha": "2026-10-08", "tipo": "prensa"}]
         }
       ],
       "documento": {
@@ -134,15 +134,15 @@
       "fecha": "2026-10-13",
       "donde": "mensaje en video, según Tribuna de la Bahía; El Informador lo fecha el 13 de octubre",
       "fuentes": [
-        {"url": "https://www.informador.mx/jalisco/pablo-lemus-asegura-que-no-se-privatizara-el-agua-de-guadalajara-20261014-0023.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-14", "tipo": "prensa"},
-        {"url": "https://tribunadelabahia.com.mx/lemus-agua-empresas-israelies-jalisco/", "archive": null, "medio": "Tribuna de la Bahía", "fecha": "2026-10-14", "tipo": "prensa"}
+        {"url": "https://www.informador.mx/jalisco/pablo-lemus-asegura-que-no-se-privatizara-el-agua-de-guadalajara-20261014-0023.html", "archive": "https://web.archive.org/web/20261017134630/https://www.informador.mx/jalisco/pablo-lemus-asegura-que-no-se-privatizara-el-agua-de-guadalajara-20261014-0023.html", "medio": "El Informador", "fecha": "2026-10-14", "tipo": "prensa"},
+        {"url": "https://tribunadelabahia.com.mx/lemus-agua-empresas-israelies-jalisco/", "archive": "https://web.archive.org/web/20261017133211/https://tribunadelabahia.com.mx/lemus-agua-empresas-israelies-jalisco/", "medio": "Tribuna de la Bahía", "fecha": "2026-10-14", "tipo": "prensa"}
       ],
       "tambien": [],
       "documento": {
         "titulo": "Hoy no hay empresa elegida",
         "citas": [],
         "texto": "Según Milenio, la presidenta de la Comisión de Hacienda del Congreso dijo el 14 de octubre que la iniciativa considera una licitación pública y que todavía no hay una empresa seleccionada.",
-        "fuentes": [{"url": "https://www.milenio.com/comunidad/respalda-comision-de-hacienda-el-acueducto-chapala-guadalajara", "archive": null, "medio": "Milenio", "fecha": "2026-10-14", "tipo": "prensa"}]
+        "fuentes": [{"url": "https://www.milenio.com/comunidad/respalda-comision-de-hacienda-el-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017135419/https://www.milenio.com/comunidad/respalda-comision-de-hacienda-el-acueducto-chapala-guadalajara", "medio": "Milenio", "fecha": "2026-10-14", "tipo": "prensa"}]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Lo revisamos con las bases de la licitación, la lista de participantes y el fallo."},
       "pasos": [
@@ -168,15 +168,15 @@
       "fecha": "2026-10-06",
       "donde": "publicación en X con video",
       "fuentes": [
-        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"},
-        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": null, "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
+        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
       ],
       "tambien": [],
       "documento": {
         "titulo": "No encontramos el documento de la Conagua",
         "citas": [],
         "texto": "Según NNC, el 15 de octubre la presidenta Claudia Sheinbaum dijo que la Conagua aún revisa a fondo los proyectos de agua del gobernador antes de reunirse con él.",
-        "fuentes": [{"url": "https://nnc.mx/articulo/congreso-de-jalisco-suspende-sesion-por-falta-de-quorum", "archive": null, "medio": "NNC", "fecha": "2026-10-15", "tipo": "prensa"}]
+        "fuentes": [{"url": "https://nnc.mx/articulo/congreso-de-jalisco-suspende-sesion-por-falta-de-quorum", "archive": "https://web.archive.org/web/20261017132609/https://nnc.mx/articulo/congreso-de-jalisco-suspende-sesion-por-falta-de-quorum", "medio": "NNC", "fecha": "2026-10-15", "tipo": "prensa"}]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Sin fecha. Lo calificamos cuando el oficio o dictamen de la Conagua sea público."},
       "pasos": [
@@ -201,15 +201,15 @@
       "fecha": "2026-10-14",
       "donde": "según Milenio y El Informador",
       "fuentes": [
-        {"url": "https://www.milenio.com/comunidad/respalda-comision-de-hacienda-el-acueducto-chapala-guadalajara", "archive": null, "medio": "Milenio", "fecha": "2026-10-14", "tipo": "prensa"},
-        {"url": "https://www.informador.mx/jalisco/gabriela-cardenas-respalda-iniciativa-de-acueducto-chapala-guadalajara-llama-a-diputados-federales-a-asignar-recursos-para-jalisco-20261014-0200.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-14", "tipo": "prensa"}
+        {"url": "https://www.milenio.com/comunidad/respalda-comision-de-hacienda-el-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017135419/https://www.milenio.com/comunidad/respalda-comision-de-hacienda-el-acueducto-chapala-guadalajara", "medio": "Milenio", "fecha": "2026-10-14", "tipo": "prensa"},
+        {"url": "https://www.informador.mx/jalisco/gabriela-cardenas-respalda-iniciativa-de-acueducto-chapala-guadalajara-llama-a-diputados-federales-a-asignar-recursos-para-jalisco-20261014-0200.html", "archive": "https://web.archive.org/web/20261017134446/https://www.informador.mx/jalisco/gabriela-cardenas-respalda-iniciativa-de-acueducto-chapala-guadalajara-llama-a-diputados-federales-a-asignar-recursos-para-jalisco-20261014-0200.html", "medio": "El Informador", "fecha": "2026-10-14", "tipo": "prensa"}
       ],
       "tambien": [],
       "documento": {
         "titulo": "En julio ya había propuestas de empresas",
         "citas": [{"ref": "Azteca Jalisco, 29 de julio de 2026", "texto": "informó que cuatro empresas han presentado propuestas formales para financiar el nuevo acueducto Chapala-Guadalajara y la renovación de la planta potabilizadora de Miravalle bajo un modelo de asociación público-privada"}],
         "texto": "La nota se refiere al gobernador. No se sabe quiénes son las cuatro empresas.",
-        "fuentes": [{"url": "https://www.aztecajalisco.com/local/inversionistas-presentan-propuestas-para-acueducto-chapala-guadalajara/", "archive": null, "medio": "Azteca Jalisco", "fecha": "2026-07-29", "tipo": "prensa"}]
+        "fuentes": [{"url": "https://www.aztecajalisco.com/local/inversionistas-presentan-propuestas-para-acueducto-chapala-guadalajara/", "archive": "https://web.archive.org/web/20261017133701/https://www.aztecajalisco.com/local/inversionistas-presentan-propuestas-para-acueducto-chapala-guadalajara/", "medio": "Azteca Jalisco", "fecha": "2026-07-29", "tipo": "prensa"}]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Lo revisamos con las bases, la apertura de propuestas y el fallo."},
       "pasos": [
@@ -234,7 +234,7 @@
       "cargo": "boletín del Gobierno de Jalisco y el SIAPA",
       "fecha": "2026-10-15",
       "donde": "boletín de prensa",
-      "fuentes": [{"url": "https://www.siapa.gob.mx/prensa/presenta-gobierno-de-jalisco-programa-de-rotacion-del-servicio-de-agua-limpia-y-sitio-para", "archive": null, "medio": "SIAPA", "fecha": "2026-10-15", "tipo": "primaria"}],
+      "fuentes": [{"url": "https://www.siapa.gob.mx/prensa/presenta-gobierno-de-jalisco-programa-de-rotacion-del-servicio-de-agua-limpia-y-sitio-para", "archive": null, "medio": "SIAPA", "fecha": "2026-10-15", "tipo": "primaria", "captura": "privada"}],
       "tambien": [
         {
           "cita": "¿Cuánto tiempo puede durar este esquema de rotación en el servicio? Estimamos que serán seis meses en una primera etapa",
@@ -242,8 +242,8 @@
           "cargo": "gobernador de Jalisco",
           "fecha": "2026-10-06",
           "fuentes": [
-            {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"},
-            {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": null, "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+            {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
+            {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
           ]
         }
       ],
@@ -251,14 +251,14 @@
         "titulo": "Lo que pasó",
         "citas": [],
         "texto": "La rotación empezó el 15 de octubre con las zonas 2 y 4 (113 colonias) y siguió el 16 con las zonas 1 y 6 (289 colonias), con calendario público. Según El Informador, el director del SIAPA no descartó ampliar el plazo.",
-        "fuentes": [{"url": "https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-15", "tipo": "prensa"}]
+        "fuentes": [{"url": "https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "archive": "https://web.archive.org/web/20261017134828/https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "medio": "El Informador", "fecha": "2026-10-15", "tipo": "prensa"}]
       },
       "plazo": {"fecha": "2027-03-31", "tipo": "lectura", "texto": "«Hasta marzo de 2027»: tomamos el último día de marzo. Una «segunda etapa» contaría como extensión."},
       "pasos": [
         {
           "texto": "Empieza en la fecha anunciada y con calendario público.",
           "estado": "cumplido",
-          "evidencia": [{"url": "https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-15"}]
+          "evidencia": [{"url": "https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "archive": "https://web.archive.org/web/20261017134828/https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "medio": "El Informador", "fecha": "2026-10-15"}]
         },
         {"texto": "Los ajustes al calendario se publican antes de aplicarse.", "estado": "pendiente"},
         {"texto": "A más tardar el 28 de febrero de 2027 confirman la fecha de fin o anuncian una extensión.", "estado": "pendiente"},
@@ -281,8 +281,8 @@
       "fecha": "2026-10-06",
       "donde": "publicación en X con video",
       "fuentes": [
-        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"},
-        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": null, "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
+        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
       ],
       "tambien": [
         {
@@ -290,28 +290,28 @@
           "quien": "Ernesto Marroquín",
           "cargo": "secretario de Gestión Integral del Agua",
           "fecha": "2026-10-15",
-          "fuentes": [{"url": "https://www.siapa.gob.mx/prensa/presenta-gobierno-de-jalisco-programa-de-rotacion-del-servicio-de-agua-limpia-y-sitio-para", "archive": null, "medio": "SIAPA", "fecha": "2026-10-15", "tipo": "primaria"}]
+          "fuentes": [{"url": "https://www.siapa.gob.mx/prensa/presenta-gobierno-de-jalisco-programa-de-rotacion-del-servicio-de-agua-limpia-y-sitio-para", "archive": null, "medio": "SIAPA", "fecha": "2026-10-15", "tipo": "primaria", "captura": "privada"}]
         },
         {
           "cita": "El cierre del canal de Las Pintas es una medida provisional, mientras avanzamos en la atención de esta problemática. Lo primero es limpiar, desazolvar y atender la infraestructura dañada",
           "quien": "Luis Barboza",
           "cargo": "director de la Comisión Estatal del Agua",
           "fecha": "2026-10-15",
-          "fuentes": [{"url": "https://www.siapa.gob.mx/prensa/presenta-gobierno-de-jalisco-programa-de-rotacion-del-servicio-de-agua-limpia-y-sitio-para", "archive": null, "medio": "SIAPA", "fecha": "2026-10-15", "tipo": "primaria"}]
+          "fuentes": [{"url": "https://www.siapa.gob.mx/prensa/presenta-gobierno-de-jalisco-programa-de-rotacion-del-servicio-de-agua-limpia-y-sitio-para", "archive": null, "medio": "SIAPA", "fecha": "2026-10-15", "tipo": "primaria", "captura": "privada"}]
         }
       ],
       "documento": {
         "titulo": "La propuesta técnica presentada a los alcaldes (12 de octubre)",
         "citas": [{"ref": "Resumen de UDG TV", "texto": "entre marzo y julio de 2027 podría recurrirse nuevamente al suministro de Las Pintas durante el estiaje, dependiendo de las necesidades y las condiciones técnicas"}],
         "texto": "La misma propuesta pone la limpieza entre noviembre de 2026 y marzo de 2027. No dice que antes de volver a usar Las Pintas se garantizará que el agua se puede potabilizar.",
-        "fuentes": [{"url": "https://udgtv.com/noticias/siapa-contempla-suspensiones-de-hasta-3-dias-por-semana/334344", "archive": null, "medio": "UDG TV", "fecha": "2026-10-12", "tipo": "prensa"}]
+        "fuentes": [{"url": "https://udgtv.com/noticias/siapa-contempla-suspensiones-de-hasta-3-dias-por-semana/334344", "archive": "https://web.archive.org/web/20261017060328/https://udgtv.com/noticias/siapa-contempla-suspensiones-de-hasta-3-dias-por-semana/334344", "medio": "UDG TV", "fecha": "2026-10-12", "tipo": "prensa"}]
       },
       "plazo": {"fecha": "2027-03-31", "tipo": "lectura", "texto": "Limpieza: de noviembre de 2026 a marzo de 2027, según la propuesta técnica. Volver a usarla: sin fecha, solo con la garantía de que el agua se puede potabilizar."},
       "pasos": [
         {
           "texto": "Se deja de usar Las Pintas. El boletín del 15 de octubre dice que «se apagó el sistema de Las Pintas».",
           "estado": "declarado",
-          "evidencia": [{"url": "https://www.siapa.gob.mx/prensa/presenta-gobierno-de-jalisco-programa-de-rotacion-del-servicio-de-agua-limpia-y-sitio-para", "archive": null, "medio": "SIAPA", "fecha": "2026-10-15"}]
+          "evidencia": [{"url": "https://www.siapa.gob.mx/prensa/presenta-gobierno-de-jalisco-programa-de-rotacion-del-servicio-de-agua-limpia-y-sitio-para", "archive": null, "medio": "SIAPA", "fecha": "2026-10-15", "captura": "privada"}]
         },
         {"texto": "Se atienden las descargas: colectores reparados y la planta de San Antonio Tlayacapan ampliada de 32 a 65 litros por segundo (sin fecha).", "estado": "pendiente"},
         {"texto": "Se desazolva la presa y el canal entre noviembre de 2026 y marzo de 2027.", "estado": "pendiente"},
@@ -333,13 +333,13 @@
       "cargo": "director general del SIAPA",
       "fecha": "2026-10-15",
       "donde": "conferencia de prensa, según El Informador",
-      "fuentes": [{"url": "https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-15", "tipo": "prensa"}],
+      "fuentes": [{"url": "https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "archive": "https://web.archive.org/web/20261017134828/https://www.informador.mx/jalisco/siapa-comienzan-tandeos-en-la-zmg-con-113-colonias-piden-paciencia-y-verificar-calendario-de-rotacion-de-servicio-20261015-0177.html", "medio": "El Informador", "fecha": "2026-10-15", "tipo": "prensa"}],
       "tambien": [],
       "documento": {
         "titulo": "Lo que encontramos",
         "citas": [],
-        "texto": "Al 16 de octubre, lo más reciente en la sección de prensa del SIAPA era el boletín del 15 de octubre.",
-        "fuentes": [{"url": "https://www.siapa.gob.mx/prensa", "archive": null, "medio": "SIAPA", "fecha": "2026-10-16", "tipo": "primaria"}]
+        "texto": "Al 17 de octubre, lo más reciente en la sección de prensa del SIAPA era el boletín del 15 de octubre.",
+        "fuentes": [{"url": "https://www.siapa.gob.mx/prensa", "archive": null, "medio": "SIAPA", "fecha": "2026-10-17", "tipo": "primaria", "captura": "privada"}]
       },
       "plazo": {"fecha": "2027-03-31", "tipo": "lectura", "texto": "Todos los días mientras dure la rotación; tomamos el 31 de marzo de 2027."},
       "pasos": [
@@ -363,7 +363,7 @@
       "cargo": "gobernador de Jalisco",
       "fecha": "2026-10-12",
       "donde": "publicación en X",
-      "fuentes": [{"url": "https://www.informador.mx/jalisco/siapa-lemus-anuncia-rotacion-del-agua-en-guadalajara-inicia-el-15-de-octubre-20261012-0187.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-12", "tipo": "prensa"}],
+      "fuentes": [{"url": "https://www.informador.mx/jalisco/siapa-lemus-anuncia-rotacion-del-agua-en-guadalajara-inicia-el-15-de-octubre-20261012-0187.html", "archive": "https://web.archive.org/web/20261017135044/https://www.informador.mx/jalisco/siapa-lemus-anuncia-rotacion-del-agua-en-guadalajara-inicia-el-15-de-octubre-20261012-0187.html", "medio": "El Informador", "fecha": "2026-10-12", "tipo": "prensa"}],
       "tambien": [],
       "documento": {
         "titulo": "Decreto 30216/LXIV/26, artículo Cuarto (obligatorio hasta el 15 de diciembre de 2026)",
@@ -371,14 +371,14 @@
           {"ref": "Fracción II", "texto": "Garantizar el suministro gratuito de agua potable mediante pipas a las colonias afectadas, priorizando escuelas, hospitales, centros de salud, estancias para personas adultas mayores y demás instalaciones de atención prioritaria, así como a las personas usuarias que no cuenten con acceso suficiente y de calidad al servicio"},
           {"ref": "Fracción IV", "texto": "Difundir de manera permanente los puntos de abastecimiento, horarios, rutas de distribución y demás información necesaria para garantizar que la población conozca las medidas implementadas"}
         ],
-        "fuentes": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25482/1785200563-2026-07-27-.pdf", "archive": null, "medio": "Periódico Oficial «El Estado de Jalisco», 27 de julio de 2026", "fecha": "2026-07-27", "tipo": "primaria"}]
+        "fuentes": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25482/1785200563-2026-07-27-.pdf", "archive": "https://web.archive.org/web/20261017132105/https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper%2F25482%2F1785200563-2026-07-27-.pdf", "medio": "Periódico Oficial «El Estado de Jalisco», 27 de julio de 2026", "fecha": "2026-07-27", "tipo": "primaria"}]
       },
       "plazo": {"fecha": "2026-12-15", "tipo": "explicito", "texto": "La obligación del decreto vence el 15 de diciembre de 2026. El apoyo durante la rotación lo seguimos hasta el 31 de marzo de 2027."},
       "pasos": [
         {
           "texto": "Hay un canal gratuito para pedir pipas: SIAPATEL 33 3668 2482 o 073, de lunes a domingo de 8:00 a 20:00.",
           "estado": "cumplido",
-          "evidencia": [{"url": "https://www.informador.mx/jalisco/siapa-lemus-anuncia-rotacion-del-agua-en-guadalajara-inicia-el-15-de-octubre-20261012-0187.html", "archive": null, "medio": "El Informador", "fecha": "2026-10-12"}]
+          "evidencia": [{"url": "https://www.informador.mx/jalisco/siapa-lemus-anuncia-rotacion-del-agua-en-guadalajara-inicia-el-15-de-octubre-20261012-0187.html", "archive": "https://web.archive.org/web/20261017135044/https://www.informador.mx/jalisco/siapa-lemus-anuncia-rotacion-del-agua-en-guadalajara-inicia-el-15-de-octubre-20261012-0187.html", "medio": "El Informador", "fecha": "2026-10-12"}]
         },
         {"texto": "El SIAPA publica los puntos, horarios y rutas, como pide el decreto. No los encontramos.", "estado": "pendiente", "core": true},
         {"texto": "Hay un registro público de entregas (lo pedimos por transparencia).", "estado": "pendiente"},
@@ -400,14 +400,14 @@
       "cargo": "Decreto 30216/LXIV/26, artículo Tercero",
       "fecha": "2026-07-27",
       "donde": "Periódico Oficial",
-      "fuentes": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25482/1785200563-2026-07-27-.pdf", "archive": null, "medio": "Periódico Oficial «El Estado de Jalisco», 27 de julio de 2026", "fecha": "2026-07-27", "tipo": "primaria"}],
+      "fuentes": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25482/1785200563-2026-07-27-.pdf", "archive": "https://web.archive.org/web/20261017132105/https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper%2F25482%2F1785200563-2026-07-27-.pdf", "medio": "Periódico Oficial «El Estado de Jalisco», 27 de julio de 2026", "fecha": "2026-07-27", "tipo": "primaria"}],
       "tambien": [
         {
           "cita": "remitirá al Congreso del Estado de Jalisco un informe mensual sobre el cumplimiento del presente Decreto mientras subsistan las medidas previstas en el mismo",
           "quien": "Congreso del Estado",
           "cargo": "Decreto 30216/LXIV/26, artículo Quinto, sobre el SIAPA",
           "fecha": "2026-07-27",
-          "fuentes": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25482/1785200563-2026-07-27-.pdf", "archive": null, "medio": "Periódico Oficial «El Estado de Jalisco», 27 de julio de 2026", "fecha": "2026-07-27", "tipo": "primaria"}]
+          "fuentes": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25482/1785200563-2026-07-27-.pdf", "archive": "https://web.archive.org/web/20261017132105/https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper%2F25482%2F1785200563-2026-07-27-.pdf", "medio": "Periódico Oficial «El Estado de Jalisco», 27 de julio de 2026", "fecha": "2026-07-27", "tipo": "primaria"}]
         }
       ],
       "documento": {
@@ -415,8 +415,8 @@
         "citas": [],
         "texto": "La primera lista salió el 14 de agosto con 235 colonias. La segunda salió el 8 de octubre con 342 colonias, 55 días después. No encontramos ningún informe mensual al Congreso.",
         "fuentes": [
-          {"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25557/1786740179-2026-08-14-.pdf", "archive": null, "medio": "Periódico Oficial, 14 de agosto de 2026", "fecha": "2026-08-14", "tipo": "primaria"},
-          {"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25862/1791483823-2026-10-08-IV.pdf", "archive": null, "medio": "Periódico Oficial, 8 de octubre de 2026", "fecha": "2026-10-08", "tipo": "primaria"}
+          {"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25557/1786740179-2026-08-14-.pdf", "archive": "https://web.archive.org/web/20261017132124/https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper%2F25557%2F1786740179-2026-08-14-.pdf", "medio": "Periódico Oficial, 14 de agosto de 2026", "fecha": "2026-08-14", "tipo": "primaria"},
+          {"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25862/1791483823-2026-10-08-IV.pdf", "archive": null, "medio": "Periódico Oficial, 8 de octubre de 2026", "fecha": "2026-10-08", "tipo": "primaria", "captura": "privada"}
         ]
       },
       "plazo": {"fecha": "2026-12-15", "tipo": "explicito", "texto": "Cada mes, hasta el 15 de diciembre de 2026, cuando vence el decreto."},
@@ -424,12 +424,12 @@
         {
           "texto": "Primera lista: 14 de agosto, 235 colonias.",
           "estado": "cumplido",
-          "evidencia": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25557/1786740179-2026-08-14-.pdf", "archive": null, "medio": "Periódico Oficial", "fecha": "2026-08-14"}]
+          "evidencia": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25557/1786740179-2026-08-14-.pdf", "archive": "https://web.archive.org/web/20261017132124/https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper%2F25557%2F1786740179-2026-08-14-.pdf", "medio": "Periódico Oficial", "fecha": "2026-08-14"}]
         },
         {
           "texto": "Segunda lista: 8 de octubre, 342 colonias, 55 días después de la primera.",
           "estado": "cumplido",
-          "evidencia": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25862/1791483823-2026-10-08-IV.pdf", "archive": null, "medio": "Periódico Oficial", "fecha": "2026-10-08"}]
+          "evidencia": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25862/1791483823-2026-10-08-IV.pdf", "archive": null, "medio": "Periódico Oficial", "fecha": "2026-10-08", "captura": "privada"}]
         },
         {"texto": "Informes mensuales del SIAPA al Congreso (agosto, septiembre, octubre y noviembre).", "estado": "pendiente", "core": true},
         {"texto": "El descuento aparece en los recibos de las colonias de la lista.", "estado": "pendiente"},
@@ -452,8 +452,8 @@
       "fecha": "2026-07-13",
       "donde": "entrevista en Radio Metrópoli",
       "fuentes": [
-        {"url": "https://www.notisistema.com/noticias/en-dos-meses-habra-agua-limpia-en-zmg-lemus/", "archive": null, "medio": "Notisistema", "fecha": "2026-07-13", "tipo": "prensa"},
-        {"url": "https://www.cronica.com.mx/jalisco/2026/07/13/mejor-calidad-del-agua-a-finales-de-agosto-y-principios-de-septiembre-pablo-lemus/", "archive": null, "medio": "Crónica Jalisco", "fecha": "2026-07-13", "tipo": "prensa"}
+        {"url": "https://www.notisistema.com/noticias/en-dos-meses-habra-agua-limpia-en-zmg-lemus/", "archive": "https://web.archive.org/web/20261017135525/https://www.notisistema.com/noticias/en-dos-meses-habra-agua-limpia-en-zmg-lemus/", "medio": "Notisistema", "fecha": "2026-07-13", "tipo": "prensa"},
+        {"url": "https://www.cronica.com.mx/jalisco/2026/07/13/mejor-calidad-del-agua-a-finales-de-agosto-y-principios-de-septiembre-pablo-lemus/", "archive": "https://web.archive.org/web/20261017133813/https://www.cronica.com.mx/jalisco/2026/07/13/mejor-calidad-del-agua-a-finales-de-agosto-y-principios-de-septiembre-pablo-lemus/", "medio": "Crónica Jalisco", "fecha": "2026-07-13", "tipo": "prensa"}
       ],
       "tambien": [],
       "documento": {
@@ -463,8 +463,8 @@
           {"ref": "Pablo Lemus, 6 de octubre", "texto": "La ciudad está viviendo una crisis de agua potable como nunca antes"}
         ],
         "fuentes": [
-          {"url": "https://www.siapa.gob.mx/prensa/refuerza-siapa-acciones-para-mitigar-afectaciones-por-agua-con-olor-yo-colorrefuerza-siapa", "archive": null, "medio": "SIAPA", "fecha": "2026-10-05", "tipo": "primaria"},
-          {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"}
+          {"url": "https://www.siapa.gob.mx/prensa/refuerza-siapa-acciones-para-mitigar-afectaciones-por-agua-con-olor-yo-colorrefuerza-siapa", "archive": null, "medio": "SIAPA", "fecha": "2026-10-05", "tipo": "primaria", "captura": "privada"},
+          {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"}
         ]
       },
       "plazo": {"fecha": "2026-09-15", "tipo": "lectura", "texto": "«Finales de agosto y principios de septiembre»: tomamos el 15 de septiembre de 2026. La segunda parte de la frase se sigue en B8."},
@@ -475,8 +475,8 @@
           "estado": "incumplido",
           "core": true,
           "evidencia": [
-            {"url": "https://www.siapa.gob.mx/prensa/refuerza-siapa-acciones-para-mitigar-afectaciones-por-agua-con-olor-yo-colorrefuerza-siapa", "archive": null, "medio": "SIAPA", "fecha": "2026-10-05"},
-            {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06"}
+            {"url": "https://www.siapa.gob.mx/prensa/refuerza-siapa-acciones-para-mitigar-afectaciones-por-agua-con-olor-yo-colorrefuerza-siapa", "archive": null, "medio": "SIAPA", "fecha": "2026-10-05", "captura": "privada"},
+            {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "captura": "privada"}
           ]
         },
         {"texto": "Bajan las quejas por la calidad del agua.", "estado": "pendiente"}
@@ -498,15 +498,15 @@
       "fecha": "2026-10-06",
       "donde": "publicación en X con video",
       "fuentes": [
-        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"},
-        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": null, "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
+        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
       ],
       "tambien": [],
       "documento": {
         "titulo": "Todavía no hay resultados públicos",
         "citas": [],
         "texto": "No encontramos resultados de laboratorio por punto de la red de la planta de Miravalle después del 6 de octubre. La Recomendación 10/2026 de la CEDHJ ya pide al SIAPA publicarlos.",
-        "fuentes": [{"url": "https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf", "archive": null, "medio": "CEDHJ, Recomendación 10/2026", "fecha": "2026-04-30", "tipo": "primaria"}]
+        "fuentes": [{"url": "https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf", "archive": null, "medio": "CEDHJ, Recomendación 10/2026", "fecha": "2026-04-30", "tipo": "primaria", "captura": "privada"}]
       },
       "plazo": {"fecha": "2026-12-01", "tipo": "lectura", "texto": "«En las próximas semanas»: tomamos ocho semanas, hasta el 1 de diciembre de 2026."},
       "pasos": [
@@ -531,8 +531,8 @@
       "fecha": "2026-10-06",
       "donde": "publicación en X con video",
       "fuentes": [
-        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria"},
-        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": null, "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+        {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
+        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
       ],
       "tambien": [],
       "documento": {
@@ -543,9 +543,9 @@
         ],
         "texto": "La ficha del Plan Integral del Agua pone la estación de bombeo de La Calera y su conexión con el acueducto en 2026, con 756 millones de pesos.",
         "fuentes": [
-          {"url": "https://www.cronica.com.mx/jalisco/guadalajara/2026/07/13/jalisco-anuncia-acciones-inmediatas-para-mejorar-la-calidad-del-agua-en-la-metropoli/", "archive": null, "medio": "Crónica Jalisco", "fecha": "2026-07-13", "tipo": "prensa"},
-          {"url": "https://www.cronica.com.mx/jalisco/guadalajara/2026/10/09/invertiran-7-mil-500-mdp-en-modernizacion-de-planta-potabilizadora-de-miravalle/", "archive": null, "medio": "Crónica Jalisco", "fecha": "2026-10-09", "tipo": "prensa"},
-          {"url": "https://planintegraldelagua.jalisco.gob.mx/pdf/an-0014.pdf", "archive": null, "medio": "Plan Integral del Agua, ficha de La Calera", "fecha": "2026-10-16", "tipo": "primaria"}
+          {"url": "https://www.cronica.com.mx/jalisco/guadalajara/2026/07/13/jalisco-anuncia-acciones-inmediatas-para-mejorar-la-calidad-del-agua-en-la-metropoli/", "archive": "https://web.archive.org/web/20261017133918/https://www.cronica.com.mx/jalisco/guadalajara/2026/07/13/jalisco-anuncia-acciones-inmediatas-para-mejorar-la-calidad-del-agua-en-la-metropoli/", "medio": "Crónica Jalisco", "fecha": "2026-07-13", "tipo": "prensa"},
+          {"url": "https://www.cronica.com.mx/jalisco/guadalajara/2026/10/09/invertiran-7-mil-500-mdp-en-modernizacion-de-planta-potabilizadora-de-miravalle/", "archive": "https://web.archive.org/web/20261017134028/https://www.cronica.com.mx/jalisco/guadalajara/2026/10/09/invertiran-7-mil-500-mdp-en-modernizacion-de-planta-potabilizadora-de-miravalle/", "medio": "Crónica Jalisco", "fecha": "2026-10-09", "tipo": "prensa"},
+          {"url": "https://planintegraldelagua.jalisco.gob.mx/pdf/an-0014.pdf", "archive": "https://web.archive.org/web/20261017132754/https://planintegraldelagua.jalisco.gob.mx/pdf/an-0014.pdf", "medio": "Plan Integral del Agua, ficha de La Calera", "fecha": "2026-10-16", "tipo": "primaria"}
         ]
       },
       "plazo": {"fecha": "2027-04-06", "tipo": "lectura", "texto": "«Seis meses» desde el 6 de octubre: tomamos el 6 de abril de 2027."},
@@ -572,8 +572,8 @@
       "fecha": "2026-04-30",
       "donde": "recomendación dirigida a nueve autoridades, con 40 puntos",
       "fuentes": [
-        {"url": "https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf", "archive": null, "medio": "CEDHJ", "fecha": "2026-04-30", "tipo": "primaria"},
-        {"url": "https://udgtv.com/noticias/contaminacion-del-agua-afecta-a-650-colonias-de-la-zmg/322372", "archive": null, "medio": "UDG TV", "fecha": "2026-06-25", "tipo": "prensa"}
+        {"url": "https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf", "archive": null, "medio": "CEDHJ", "fecha": "2026-04-30", "tipo": "primaria", "captura": "privada"},
+        {"url": "https://udgtv.com/noticias/contaminacion-del-agua-afecta-a-650-colonias-de-la-zmg/322372", "archive": "https://web.archive.org/web/20261017133444/https://udgtv.com/noticias/contaminacion-del-agua-afecta-a-650-colonias-de-la-zmg/322372", "medio": "UDG TV", "fecha": "2026-06-25", "tipo": "prensa"}
       ],
       "tambien": [],
       "documento": {
@@ -581,8 +581,8 @@
         "citas": [{"texto": "deberá informar, dentro de los diez días siguientes a su notificación, si acepta dicha recomendación. En su caso, deberá acreditar dentro de los quince días siguientes, que ha cumplido con la misma. Dicho plazo podrá ser ampliado cuando la naturaleza de la recomendación así lo requiera"}],
         "texto": "Según UDG TV, la recomendación fue aceptada por las autoridades. En marzo de 2026, la presidenta de la CEDHJ dijo que de la Recomendación 10/2022, también sobre el agua, «de los puntos recomendatorios solamente tenemos un avance del dieciocho por ciento».",
         "fuentes": [
-          {"url": "https://transparencia.info.jalisco.gob.mx/sites/default/files/Ley%20de%20la%20Comisi%C3%B3n%20Estatal%20de%20Derechos%20Humanos_11.pdf", "archive": null, "medio": "Ley de la CEDHJ", "fecha": "2026-10-16", "tipo": "primaria"},
-          {"url": "https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg", "archive": null, "medio": "Milenio", "fecha": "2026-03-11", "tipo": "prensa"}
+          {"url": "https://transparencia.info.jalisco.gob.mx/sites/default/files/Ley%20de%20la%20Comisi%C3%B3n%20Estatal%20de%20Derechos%20Humanos_11.pdf", "archive": "https://web.archive.org/web/20250810045232/https://transparencia.info.jalisco.gob.mx/sites/default/files/Ley%20de%20la%20Comisi%C3%B3n%20Estatal%20de%20Derechos%20Humanos_11.pdf", "medio": "Ley de la CEDHJ", "fecha": "2026-10-16", "tipo": "primaria"},
+          {"url": "https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg", "archive": "https://web.archive.org/web/20261017135228/https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg", "medio": "Milenio", "fecha": "2026-03-11", "tipo": "prensa"}
         ]
       },
       "plazo": {"fecha": null, "tipo": "explicito", "texto": "Por ley, diez días para aceptarla y quince para acreditar que se cumplió; el plazo se puede ampliar."},
