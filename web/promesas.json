@@ -1,6 +1,6 @@
 {
   "actualizado": "2026-10-17",
-  "replica": null,
+  "replica": {"enviada": "2026-10-17", "cierra": "2026-10-26T23:59"},
   "promesas": [
     {
       "id": "deuda",
