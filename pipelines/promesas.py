@@ -4,6 +4,9 @@
     python3 pipelines/promesas.py --check    same validation; fail if the page is stale. Writes nothing.
     python3 pipelines/promesas.py --drafts --out DIR
         Preview for review: skips the archive check and writes promesas.html to DIR (a copy of web/).
+
+Every source needs an archive.org snapshot in "archive", or "captura": "privada" when archive.org
+can't save it and a copy with its SHA-256 is kept in the private notes repo.
 """
 import argparse
 import datetime
@@ -60,8 +63,8 @@ def date(s, where, future_ok=False):
 def source(src, where):
     if not str(src.get("url", "")).startswith("https://"):
         fail(f"{where}: URL must start with https:// ({src.get('url')!r})")
-    if not DRAFTS and not str(src.get("archive") or "").startswith("https://"):
-        fail(f"{where}: {src.get('url')} has no archive snapshot")
+    if not DRAFTS and not str(src.get("archive") or "").startswith("https://") and src.get("captura") != "privada":
+        fail(f"{where}: {src.get('url')} has no archive snapshot (or \"captura\": \"privada\" with a copy in the notes repo)")
     if not src.get("medio"):
         fail(f"{where}: source without medio")
     if src.get("fecha"):
