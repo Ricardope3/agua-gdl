@@ -21,3 +21,5 @@
   Cache-Control: public, max-age=3600
 /votometro.json
   Cache-Control: public, max-age=300
+/promesas.json
+  Cache-Control: public, max-age=300
