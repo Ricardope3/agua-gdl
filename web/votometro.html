@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votómetro del acueducto · Agua GDL</title>
+<meta name="description" content="Lo que cada una de las 38 diputaciones del Congreso de Jalisco ha dicho en público sobre el contrato del acueducto Chapala–Guadalajara, con fecha y fuente.">
+<link rel="canonical" href="https://aguagdl.com/votometro">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aguagdl.com/votometro">
+<meta property="og:title" content="¿Qué dice cada diputación sobre el contrato del acueducto?">
+<meta property="og:description" content="Las 38 diputaciones del Congreso de Jalisco, con lo que cada una ha dicho en público, su fecha y su fuente.">
+<meta property="og:image" content="https://aguagdl.com/android-chrome-512x512.png">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#06141d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+:root {
+  --bg: #f6fbfe; --surface: #ffffff; --subtle: #e0f2fe; --fg: #0c1e2c; --muted: #557083; --line: #d7e9f5;
+  --brand: #0284c7; --brand-deep: #0369a1; --link: #0369a1; --on-brand: #ffffff;
+  --primary: #0284c7; --on-primary: #ffffff; --ring: #0284c766;
+  --shadow: 0 1px 2px rgb(3 105 161 / .08);
+  --yes: #2563eb; --no: #0d9488; --cond: #557083; --none: #e2e8f0; --none-line: #cbd5e1;
+  --font: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #06141d; --surface: #0a1c28; --subtle: #0c3149; --fg: #f0f9ff; --muted: #9bb8ca; --line: #18384d;
+    --link: #7dd3fc; --primary: #0ea5e9; --on-primary: #ffffff; --ring: #38bdf866; --brand: #0ea5e9; --brand-deep: #0284c7;
+    --yes: #3b82f6; --no: #0d9488; --cond: #9bb8ca; --none: #1e293b; --none-line: #334155;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased }
+a { color: var(--link); text-underline-offset: 3px }
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); border-radius: 6px }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px }
+header.top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); margin: 0 -16px 20px; padding: 12px 16px }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); text-decoration: none; font-weight: 600; font-size: 1rem }
+.brand img { width: 20px; height: auto }
+.site-nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 -6px }
+.site-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; color: var(--muted); font-size: .9rem; font-weight: 500; text-decoration: none; white-space: nowrap }
+.site-nav a:hover { color: var(--fg); background: var(--subtle) }
+.site-nav a[aria-current="page"] { color: var(--link); background: var(--subtle) }
+@media (max-width: 560px) { .site-nav { width: calc(100% + 12px); justify-content: space-between } .site-nav a { padding: 6px 5px; font-size: .78rem } .site-nav .i { display: none } }
+.i { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.17em; flex-shrink: 0 }
+.i { --ic: var(--brand) }
+.i:has(use[href$="#bell"]) { --ic: #d97706 }
+.i:has(use[href$="#map-pin"]) { --ic: #e11d48 }
+.i:has(use[href$="#landmark"]) { --ic: #7c3aed }
+.i:has(use[href$="#heart"]) { --ic: #dc2626 }
+.i:has(use[href$="#mail"]) { --ic: #0d9488 }
+@media (prefers-color-scheme: dark) { .i:has(use[href$="#bell"]) { --ic: #fbbf24 } .i:has(use[href$="#map-pin"]) { --ic: #fb7185 } .i:has(use[href$="#landmark"]) { --ic: #a78bfa } .i:has(use[href$="#heart"]) { --ic: #f87171 } .i:has(use[href$="#mail"]) { --ic: #2dd4bf } }
+.site-nav .i { color: var(--ic) }
+.act .i { color: var(--link) }
+.site-nav a[aria-current="page"] .i { color: inherit }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; margin: 20px 0 16px; text-wrap: balance }
+h2 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 14px; font-weight: 600; letter-spacing: -.02em }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 24px; max-width: 65ch }
+section { padding: 32px 0 8px }
+section p { margin: 0 0 14px; max-width: 65ch }
+section > ul:not(.dips) { padding-left: 1.3em; margin: 0 0 14px; max-width: 70ch }
+section > ul:not(.dips) > li { margin: 0 0 8px }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 28px 0 48px; color: var(--muted); font-size: .85rem }
+footer p { margin: 0 0 8px; max-width: 70ch }
+
+.summary { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 20px }
+.summary .updated { color: var(--muted); font-size: .85rem; margin: 0 0 8px }
+.counts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+.counts li { display: flex; flex-direction: column; font-size: .9rem; color: var(--muted); line-height: 1.3 }
+.counts strong { font-size: 2rem; color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1.1 }
+.counts li::before { content: ""; display: block; width: 18px; height: 10px; border-radius: 2px; margin: 0 0 6px }
+.count-a_favor::before, .cell-a_favor { background: var(--yes) }
+.count-en_contra::before, .cell-en_contra { background: var(--no) }
+.count-condicionado::before, .cell-condicionado { background: repeating-linear-gradient(45deg, var(--cond) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1.5px var(--cond) }
+.count-sin_postura::before, .cell-sin_postura { background: var(--none); box-shadow: inset 0 0 0 1px var(--none-line) }
+@media (max-width: 560px) { .counts { grid-template-columns: repeat(2, 1fr); row-gap: 14px } }
+.strip { position: relative; display: flex; gap: 2px; margin: 16px 0 30px }
+.cell { flex: 1; height: 26px; border-radius: 3px }
+.mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--fg) }
+.mark-yes { left: calc((100% - 74px) * 26 / 38 + 50px) }
+.mark-yes::after { content: "26"; position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: 600; color: var(--fg) }
+.summary .rule { font-size: .92rem; margin: 0 0 6px; max-width: none }
+.summary .rule:last-child { margin: 0 }
+
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px }
+.filters button, .filters select { font: inherit; font-size: .875rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer }
+.filters button[aria-pressed="true"] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff }
+.filters label { font-size: .875rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px }
+#cuantos { font-size: .85rem; color: var(--muted); margin: 0 0 10px }
+.note { font-size: .85rem; color: var(--muted); margin: 4px 0 6px }
+.dips { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow) }
+.dips > li { padding: 14px 16px; margin: 0; scroll-margin-top: 90px }
+.dips > li + li { border-top: 1px solid var(--line) }
+.dips > li:target { background: var(--subtle) }
+.row-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px }
+.who { min-width: 0 }
+.who .name { font-weight: 600; color: var(--fg); text-decoration: none }
+.who .name:hover { text-decoration: underline }
+.who small { display: block; color: var(--muted); font-size: .82rem; line-height: 1.4; margin-top: 2px }
+.chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; line-height: 1.2; padding: 4px 10px 4px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--line); background: var(--surface); color: var(--fg) }
+.chip::before { content: ""; width: 10px; height: 10px; border-radius: 2px }
+.chip-a_favor::before { background: var(--yes) }
+.chip-en_contra::before { background: var(--no) }
+.chip-condicionado::before { background: repeating-linear-gradient(45deg, var(--cond) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1.5px var(--cond) }
+.chip-sin_postura::before { background: var(--none); box-shadow: inset 0 0 0 1px var(--none-line) }
+.quote { margin: 10px 0 0 }
+.quote blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); font-size: .95rem; max-width: 70ch }
+.quote figcaption, .quote .context, .facts, .changed { display: block; font-size: .82rem; color: var(--muted); margin: 6px 0 0; max-width: 70ch }
+.quote.aside blockquote { color: var(--muted) }
+.changed { color: var(--fg); font-weight: 500 }
+.dips details { margin: 8px 0 0 }
+.dips summary { cursor: pointer; font-size: .85rem; color: var(--link); width: fit-content }
+.history { list-style: none; padding: 0; margin: 4px 0 0 }
+.history > li { margin: 0 0 8px }
+.history > li > small { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); margin: 2px 0 0 12px }
+.act { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: .875rem }
+.act a { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; text-decoration: none }
+.act a:hover { text-decoration: underline }
+@media (max-width: 480px) { .row-head { flex-direction: column; gap: 6px } }
+</style>
+<script src="/theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
+    <nav class="site-nav" aria-label="Secciones">
+      <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#bell"/></svg>Avisos</a>
+      <a href="/mizona"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#map-pin"/></svg>Mi zona</a>
+      <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#newspaper"/></svg>Noticias</a>
+      <a href="/escribe" aria-current="page"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#landmark"/></svg>Congreso</a>
+      <a href="/contamina"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#droplet"/></svg>Contaminación</a>
+      <a href="/antisionismo"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#heart"/></svg>Antisionismo</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>¿Qué dice cada diputación sobre el contrato del acueducto?</h1>
+    <p class="lede">El Gobierno de Jalisco pidió al Congreso autorizar un contrato de construcción, mantenimiento, rehabilitación y operación (CMRO) de 20 a 25 años para el acueducto sustituto Chapala–Guadalajara (<a href="https://udgtv.com/noticias/jalisco-pide-aval-para-acueducto-de-casi-12-mil-mdp/334017" rel="noopener" target="_blank">UDG TV</a>). Aquí está lo que cada una de las 38 diputaciones ha dicho en público, con su fecha y su fuente, con la misma regla para todas.</p>
+
+    <div class="summary">
+      <!-- votometro:resumen:start -->
+<p class="updated">Actualizado el 16 de octubre de 2026.</p>
+<ul class="counts">
+  <li class="count-a_favor"><strong>0</strong> a favor</li>
+  <li class="count-condicionado"><strong>0</strong> con condiciones</li>
+  <li class="count-sin_postura"><strong>38</strong> sin postura pública</li>
+  <li class="count-en_contra"><strong>0</strong> en contra</li>
+</ul>
+<div class="strip" aria-hidden="true"><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="cell cell-sin_postura"></span><span class="mark mark-yes"></span></div>
+      <!-- votometro:resumen:end -->
+      <p class="rule">Para aprobarlo hace falta el voto de dos terceras partes de las diputaciones presentes: 26 si están las 38 (<a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LDFEFM.pdf" rel="noopener" target="_blank">Ley de Disciplina Financiera, artículo 23</a>; <a href="https://congresoweb.congresojal.gob.mx/BibliotecaVirtual/legislacion/Constituci%C3%B3n/Documentos_PDF-Constituci%C3%B3n/Constituci%C3%B3n%20Pol%C3%ADtica%20del%20Estado%20de%20Jalisco-230926.pdf" rel="noopener" target="_blank">Constitución de Jalisco, artículo 35, fracción VI</a>). Si asisten las 38, con 13 votos en contra no se aprueba.</p>
+      <p class="rule">Dónde va: la iniciativa llegó al Congreso el 8 de octubre de 2026. La sesión del 15 de octubre, en la que se iba a turnar a comisiones, no se celebró por falta de quórum (<a href="https://lider919.com/cancelan-sesion-del-congreso-de-jalisco-frenan-entrada-de-iniciativa-sobre-inversion-privada-en-acueducto-chapala-guadalajara/" rel="noopener" target="_blank">Líder 91.9</a>, <a href="https://jalisco.quadratin.com.mx/principal/suspenden-sesion-en-congreso-local-y-queda-en-pausa-aprobacion-de-acueducto/" rel="noopener" target="_blank">Quadratín</a>). Todavía no se discute en comisiones.</p>
+    </div>
+
+    <section aria-labelledby="las38">
+      <h2 id="las38">Las 38 diputaciones</h2>
+      <div class="filters" role="group" aria-label="Filtrar por postura">
+        <button type="button" data-postura="" aria-pressed="true">Todas</button>
+        <button type="button" data-postura="a_favor" aria-pressed="false">A favor</button>
+        <button type="button" data-postura="condicionado" aria-pressed="false">Con condiciones</button>
+        <button type="button" data-postura="sin_postura" aria-pressed="false">Sin postura</button>
+        <button type="button" data-postura="en_contra" aria-pressed="false">En contra</button>
+      </div>
+      <div class="filters">
+        <label>Grupo parlamentario <select id="grupo"><option value="">Todos</option><option>Futuro</option><option>Hagamos</option><option>MC</option><option>Morena</option><option>PAN</option><option>PRI</option><option>PT</option><option>PVEM</option></select></label>
+        <button type="button" id="hacienda" aria-pressed="false">Solo Comisión de Hacienda</button>
+      </div>
+      <!-- votometro:nota:start -->
+<p class="note">«Sin postura pública» quiere decir que, al 16 de octubre de 2026, no encontramos una declaración suya que cumpla nuestra regla (ver <a href="#como">Cómo lo hacemos</a>).</p>
+      <!-- votometro:nota:end -->
+      <p id="cuantos" aria-live="polite">Mostrando las 38 diputaciones.</p>
+      <ul class="dips" id="lista">
+<!-- votometro:lista:start -->
+<li id="d-737" data-stance="sin_postura" data-group="MC" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=737" rel="noopener" target="_blank">Adriana Gabriela Medina Ortiz</a><small>Distrito 12 · MC · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=737#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Adriana%20Gabriela%20Medina%20Ortiz">¿Un error?</a></p>
+</li>
+<li id="d-741" data-stance="sin_postura" data-group="PVEM">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=741" rel="noopener" target="_blank">Alberto Alfaro García</a><small>Distrito 16 · PVEM</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=741#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Alberto%20Alfaro%20Garc%C3%ADa">¿Un error?</a></p>
+</li>
+<li id="d-607" data-stance="sin_postura" data-group="MC">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=607" rel="noopener" target="_blank">Alejandra Margarita Giadans Valenzuela</a><small>Representación proporcional · MC</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=607#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Alejandra%20Margarita%20Giadans%20Valenzuela">¿Un error?</a></p>
+</li>
+<li id="d-743" data-stance="sin_postura" data-group="Morena">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=743" rel="noopener" target="_blank">Alejandro Barragán Sánchez</a><small>Distrito 19 · Morena</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=743#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Alejandro%20Barrag%C3%A1n%20S%C3%A1nchez">¿Un error?</a></p>
+</li>
+<li id="d-764" data-stance="sin_postura" data-group="PRI">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=764" rel="noopener" target="_blank">Alondra Getsemany Fausto de León</a><small>Representación proporcional · PRI</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=764#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Alondra%20Getsemany%20Fausto%20de%20Le%C3%B3n">¿Un error?</a></p>
+</li>
+<li id="d-792" data-stance="sin_postura" data-group="MC">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=792" rel="noopener" target="_blank">Ana Fernanda Hernández Sanmiguel</a><small>Distrito 8 · MC</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=792#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Ana%20Fernanda%20Hern%C3%A1ndez%20Sanmiguel">¿Un error?</a></p>
+</li>
+<li id="d-757" data-stance="sin_postura" data-group="PVEM">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=757" rel="noopener" target="_blank">Brenda Guadalupe Carrera García</a><small>Representación proporcional · PVEM</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=757#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Brenda%20Guadalupe%20Carrera%20Garc%C3%ADa">¿Un error?</a></p>
+</li>
+<li id="d-746" data-stance="sin_postura" data-group="PAN">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=746" rel="noopener" target="_blank">César Octavio Madrigal Díaz</a><small>Representación proporcional · PAN</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=746#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20C%C3%A9sar%20Octavio%20Madrigal%20D%C3%ADaz">¿Un error?</a></p>
+</li>
+<li id="d-606" data-stance="sin_postura" data-group="PAN" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=606" rel="noopener" target="_blank">Claudia Murguía Torres</a><small>Representación proporcional · PAN · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=606#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Claudia%20Murgu%C3%ADa%20Torres">¿Un error?</a></p>
+</li>
+<li id="d-611" data-stance="sin_postura" data-group="Hagamos">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=611" rel="noopener" target="_blank">Edgar Enrique Velázquez González</a><small>Distrito 18 · Hagamos</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=611#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Edgar%20Enrique%20Vel%C3%A1zquez%20Gonz%C3%A1lez">¿Un error?</a></p>
+</li>
+<li id="d-756" data-stance="sin_postura" data-group="Morena" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=756" rel="noopener" target="_blank">Emmanuel Alejandro Puerto Covarrubias</a><small>Representación proporcional · Morena · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=756#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Emmanuel%20Alejandro%20Puerto%20Covarrubias">¿Un error?</a></p>
+</li>
+<li id="d-745" data-stance="sin_postura" data-group="PAN">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=745" rel="noopener" target="_blank">Isaías Cortés Berumen</a><small>Representación proporcional · PAN</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=745#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Isa%C3%ADas%20Cort%C3%A9s%20Berumen">¿Un error?</a></p>
+</li>
+<li id="d-736" data-stance="sin_postura" data-group="Hagamos" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=736" rel="noopener" target="_blank">Itzcoatl Tonatiuh Bravo Padilla</a><small>Distrito 11 · Hagamos · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=736#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Itzcoatl%20Tonatiuh%20Bravo%20Padilla">¿Un error?</a></p>
+</li>
+<li id="d-735" data-stance="sin_postura" data-group="Morena" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=735" rel="noopener" target="_blank">Itzul Barrera Rodríguez</a><small>Distrito 9 · Morena · Comisión de Hacienda y Presupuestos (secretaría)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=735#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Itzul%20Barrera%20Rodr%C3%ADguez">¿Un error?</a></p>
+</li>
+<li id="d-740" data-stance="sin_postura" data-group="PRI">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=740" rel="noopener" target="_blank">José Aurelio Fonseca Olivares</a><small>Distrito 15 · PRI</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=740#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Jos%C3%A9%20Aurelio%20Fonseca%20Olivares">¿Un error?</a></p>
+</li>
+<li id="d-742" data-stance="sin_postura" data-group="PVEM" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=742" rel="noopener" target="_blank">José Guadalupe Buenrostro Martínez</a><small>Distrito 17 · PVEM · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=742#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Jos%C3%A9%20Guadalupe%20Buenrostro%20Mart%C3%ADnez">¿Un error?</a></p>
+</li>
+<li id="d-751" data-stance="sin_postura" data-group="MC" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=751" rel="noopener" target="_blank">José Luis Tostado Bastidas</a><small>Representación proporcional · MC · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=751#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Jos%C3%A9%20Luis%20Tostado%20Bastidas">¿Un error?</a></p>
+</li>
+<li id="d-620" data-stance="sin_postura" data-group="PAN">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=620" rel="noopener" target="_blank">Julio César Hurtado Luna</a><small>Distrito 2 · PAN</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=620#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Julio%20C%C3%A9sar%20Hurtado%20Luna">¿Un error?</a></p>
+</li>
+<li id="d-641" data-stance="sin_postura" data-group="MC" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=641" rel="noopener" target="_blank">Laura Gabriela Cárdenas Rodríguez</a><small>Distrito 6 · MC · Comisión de Hacienda y Presupuestos (presidencia) · Comisión de Planeación, Ordenamiento Territorial y de la Gestión del Agua (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=641#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Laura%20Gabriela%20C%C3%A1rdenas%20Rodr%C3%ADguez">¿Un error?</a></p>
+</li>
+<li id="d-738" data-stance="sin_postura" data-group="PT">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=738" rel="noopener" target="_blank">Leonardo Almaguer Castañeda</a><small>Distrito 13 · PT</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=738#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Leonardo%20Almaguer%20Casta%C3%B1eda">¿Un error?</a></p>
+</li>
+<li id="d-753" data-stance="sin_postura" data-group="MC">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=753" rel="noopener" target="_blank">Luis Octavio Vidrio Martínez</a><small>Representación proporcional · MC</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=753#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Luis%20Octavio%20Vidrio%20Mart%C3%ADnez">¿Un error?</a></p>
+</li>
+<li id="d-731" data-stance="sin_postura" data-group="PAN">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=731" rel="noopener" target="_blank">Marco Tulio Moya Díaz</a><small>Distrito 3 · PAN</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=731#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Marco%20Tulio%20Moya%20D%C3%ADaz">¿Un error?</a></p>
+</li>
+<li id="d-755" data-stance="sin_postura" data-group="Morena">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=755" rel="noopener" target="_blank">María Candelaria Ochoa Ávalos</a><small>Representación proporcional · Morena · Comisión de Planeación, Ordenamiento Territorial y de la Gestión del Agua (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=755#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Mar%C3%ADa%20Candelaria%20Ochoa%20%C3%81valos">¿Un error?</a></p>
+</li>
+<li id="d-747" data-stance="sin_postura" data-group="PRI" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=747" rel="noopener" target="_blank">María del Refugio Camarena Jáuregui</a><small>Representación proporcional · PRI · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=747#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Mar%C3%ADa%20del%20Refugio%20Camarena%20J%C3%A1uregui">¿Un error?</a></p>
+</li>
+<li id="d-793" data-stance="sin_postura" data-group="MC">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=793" rel="noopener" target="_blank">María Elisa Bravo Navarro</a><small>Representación proporcional · MC</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=793#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Mar%C3%ADa%20Elisa%20Bravo%20Navarro">¿Un error?</a></p>
+</li>
+<li id="d-739" data-stance="sin_postura" data-group="Futuro">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=739" rel="noopener" target="_blank">Mariana Casillas Guerrero</a><small>Distrito 14 · Futuro · Comisión de Planeación, Ordenamiento Territorial y de la Gestión del Agua (presidencia)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=739#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Mariana%20Casillas%20Guerrero">¿Un error?</a></p>
+</li>
+<li id="d-734" data-stance="sin_postura" data-group="Morena">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=734" rel="noopener" target="_blank">Marta Estela Arizmendi Fombona</a><small>Distrito 7 · Morena</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=734#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Marta%20Estela%20Arizmendi%20Fombona">¿Un error?</a></p>
+</li>
+<li id="d-760" data-stance="sin_postura" data-group="Morena">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=760" rel="noopener" target="_blank">Martín Franco Cuevas</a><small>Representación proporcional · Morena · Comisión de Planeación, Ordenamiento Territorial y de la Gestión del Agua (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=760#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Mart%C3%ADn%20Franco%20Cuevas">¿Un error?</a></p>
+</li>
+<li id="d-759" data-stance="sin_postura" data-group="Morena" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=759" rel="noopener" target="_blank">Miguel De La Rosa Figueroa</a><small>Representación proporcional · Morena · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=759#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Miguel%20De%20La%20Rosa%20Figueroa">¿Un error?</a></p>
+</li>
+<li id="d-627" data-stance="sin_postura" data-group="MC" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=627" rel="noopener" target="_blank">Mónica Paola Magaña Mendoza</a><small>Distrito 10 · MC · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=627#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20M%C3%B3nica%20Paola%20Maga%C3%B1a%20Mendoza">¿Un error?</a></p>
+</li>
+<li id="d-752" data-stance="sin_postura" data-group="MC">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=752" rel="noopener" target="_blank">Montserrat Pérez Cisneros</a><small>Representación proporcional · MC</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=752#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Montserrat%20P%C3%A9rez%20Cisneros">¿Un error?</a></p>
+</li>
+<li id="d-758" data-stance="sin_postura" data-group="Morena">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=758" rel="noopener" target="_blank">Norma López Ramírez</a><small>Representación proporcional · Morena</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=758#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Norma%20L%C3%B3pez%20Ram%C3%ADrez">¿Un error?</a></p>
+</li>
+<li id="d-754" data-stance="sin_postura" data-group="MC">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=754" rel="noopener" target="_blank">Omar Enrique Cervantes Rivera</a><small>Representación proporcional · MC · Comisión de Planeación, Ordenamiento Territorial y de la Gestión del Agua (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=754#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Omar%20Enrique%20Cervantes%20Rivera">¿Un error?</a></p>
+</li>
+<li id="d-730" data-stance="sin_postura" data-group="PT" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=730" rel="noopener" target="_blank">Sergio Miguel Martín Castellanos</a><small>Distrito 1 · PT · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=730#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Sergio%20Miguel%20Mart%C3%ADn%20Castellanos">¿Un error?</a></p>
+</li>
+<li id="d-732" data-stance="sin_postura" data-group="Futuro" data-hacienda>
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=732" rel="noopener" target="_blank">Tonantzin Elusay Cárdenas Méndez</a><small>Distrito 4 · Futuro · Comisión de Hacienda y Presupuestos (vocal)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=732#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Tonantzin%20Elusay%20C%C3%A1rdenas%20M%C3%A9ndez">¿Un error?</a></p>
+</li>
+<li id="d-744" data-stance="sin_postura" data-group="Hagamos">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=744" rel="noopener" target="_blank">Valeria Guadalupe Ávila Gutiérrez</a><small>Distrito 20 · Hagamos · Comisión de Planeación, Ordenamiento Territorial y de la Gestión del Agua (secretaría)</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=744#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Valeria%20Guadalupe%20%C3%81vila%20Guti%C3%A9rrez">¿Un error?</a></p>
+</li>
+<li id="d-749" data-stance="sin_postura" data-group="MC">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=749" rel="noopener" target="_blank">Verónica Magdalena Jiménez Vázquez</a><small>Representación proporcional · MC</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=749#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Ver%C3%B3nica%20Magdalena%20Jim%C3%A9nez%20V%C3%A1zquez">¿Un error?</a></p>
+</li>
+<li id="d-640" data-stance="sin_postura" data-group="PVEM">
+  <div class="row-head"><div class="who"><a class="name" href="https://www.congresojal.gob.mx/diputados/perfil?id_dip=640" rel="noopener" target="_blank">Yussara Elizabeth Canales González</a><small>Distrito 5 · PVEM</small></div><span class="chip chip-sin_postura">Sin postura pública</span></div>
+  <p class="act"><a href="/escribe?dip=640#lista"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=4#mail"/></svg>Escribirle</a><a href="mailto:soporte@aguagdl.com?subject=Vot%C3%B3metro%3A%20Yussara%20Elizabeth%20Canales%20Gonz%C3%A1lez">¿Un error?</a></p>
+</li>
+<!-- votometro:lista:end -->
+      </ul>
+    </section>
+
+    <!-- votometro:pregunta:start -->
+    <!-- votometro:pregunta:end -->
+
+    <section aria-labelledby="sesiones">
+      <h2 id="sesiones">Sesiones y votaciones</h2>
+      <ul>
+<!-- votometro:sesiones:start -->
+<li>Todavía no hay sesiones con asistencia o votos registrados.</li>
+<!-- votometro:sesiones:end -->
+      </ul>
+    </section>
+
+    <section aria-labelledby="como">
+      <h2 id="como">Cómo lo hacemos</h2>
+      <ul>
+        <li><strong>Solo cuenta lo que cada persona dijo en público con sus propias palabras:</strong> una publicación o un video suyo, un boletín del Congreso que la cite, lo que dijo en una sesión, una nota de prensa con una cita textual y fechada, o su respuesta a nuestro correo.</li>
+        <li><strong>Lo que dice un partido no cuenta por cada integrante</strong>, salvo que la persona aparezca y hable en el video o la conferencia, o firme el posicionamiento.</li>
+        <li><strong>Una paráfrasis no basta.</strong> Si una nota resume lo que alguien piensa sin citarlo, no lo contamos como postura.</li>
+        <li><strong>A favor:</strong> dice que votará a favor o que apoya la iniciativa como se envió. <strong>En contra:</strong> dice que votará en contra o que rechaza la iniciativa o el contrato que propone. <strong>Con condiciones:</strong> dice que su voto depende de condiciones concretas. Si hay duda, usamos la categoría más débil y publicamos la cita para que tú juzgues.</li>
+        <li><strong>Cada cita tiene su fecha, la liga a la fuente y una copia archivada,</strong> y la revisamos dos veces antes de publicarla.</li>
+        <li><strong>Si alguien cambia de postura,</strong> mostramos la más reciente y dejamos a la vista las anteriores.</li>
+        <li><strong>El mismo orden para todas:</strong> primero quienes no tienen postura pública y después por orden alfabético, nunca por partido.</li>
+        <li><strong>La asistencia dice de dónde viene:</strong> del registro oficial del Congreso o de la prensa. No suponemos los motivos de nadie.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="nosotros">
+      <h2 id="nosotros">Agua GDL y esta iniciativa</h2>
+      <p>En Agua GDL pedimos que no se apruebe esta asociación público-privada (<a href="/escribe">escribe al Congreso</a>). El Votómetro no depende de esa opinión: registra lo que cada diputación dice en público, con la misma regla para todas. Si alguien está a favor, lo publicamos igual.</p>
+    </section>
+
+    <section aria-labelledby="correcciones">
+      <h2 id="correcciones">Correcciones</h2>
+      <p>Si encuentras un error, escríbenos a <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a> con la fuente. Corregimos los errores comprobados en menos de 24 horas y lo anotamos aquí, con su fecha. Recibimos declaraciones nuevas en cualquier momento.</p>
+      <ul>
+<!-- votometro:correcciones:start -->
+<li>Sin correcciones por ahora.</li>
+<!-- votometro:correcciones:end -->
+      </ul>
+      <p>Los datos están en <a href="/votometro.json">votometro.json</a>. Puedes usarlos citando a Agua GDL (aguagdl.com/votometro).</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Agua GDL es una iniciativa ciudadana, no oficial y sin partido. No tiene relación con el SIAPA ni con el Gobierno de Jalisco.</p>
+    <p><a href="/">Inicio</a> · <a href="/escribe">Escribe al Congreso</a> · <a href="/privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos de uso</a> · <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a></p>
+  </footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const rows = [...document.querySelectorAll("#lista > li")];
+  const stances = [...document.querySelectorAll("[data-postura]")];
+  const group = document.getElementById("grupo");
+  const hacienda = document.getElementById("hacienda");
+  let stance = "";
+  function apply() {
+    let shown = 0;
+    for (const li of rows) {
+      li.hidden = (stance && li.dataset.stance !== stance) || (group.value && li.dataset.group !== group.value) || (hacienda.getAttribute("aria-pressed") === "true" && !li.hasAttribute("data-hacienda"));
+      if (!li.hidden) shown++;
+    }
+    document.getElementById("cuantos").textContent = shown === rows.length ? `Mostrando las ${shown} diputaciones.`
+      : shown ? `Mostrando ${shown} de ${rows.length}.` : "Ninguna diputación con esos filtros.";
+  }
+  for (const b of stances) {
+    b.addEventListener("click", () => {
+      stance = b.dataset.postura;
+      stances.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      apply();
+    });
+  }
+  group.addEventListener("change", apply);
+  hacienda.addEventListener("click", () => {
+    hacienda.setAttribute("aria-pressed", String(hacienda.getAttribute("aria-pressed") !== "true"));
+    apply();
+  });
+})();
+</script>
+</body>
+</html>

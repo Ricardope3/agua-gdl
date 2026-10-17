@@ -1,0 +1,42 @@
+{
+  "updated": "2026-10-16",
+  "asked": null,
+  "committees": {
+    "hacienda": {
+      "name": "Hacienda y Presupuestos",
+      "url": "https://www.congresojal.gob.mx/diputados/comisiones?clave=913",
+      "checked": "2026-10-16",
+      "members": {
+        "641": "Presidencia",
+        "735": "Secretaría",
+        "736": "Vocal",
+        "742": "Vocal",
+        "747": "Vocal",
+        "732": "Vocal",
+        "759": "Vocal",
+        "627": "Vocal",
+        "730": "Vocal",
+        "737": "Vocal",
+        "606": "Vocal",
+        "756": "Vocal",
+        "751": "Vocal"
+      }
+    },
+    "agua": {
+      "name": "Planeación, Ordenamiento Territorial y de la Gestión del Agua",
+      "url": "https://www.congresojal.gob.mx/diputados/comisiones?clave=919",
+      "checked": "2026-10-16",
+      "members": {
+        "739": "Presidencia",
+        "744": "Secretaría",
+        "641": "Vocal",
+        "754": "Vocal",
+        "760": "Vocal",
+        "755": "Vocal"
+      }
+    }
+  },
+  "deputies": {},
+  "events": [],
+  "corrections": []
+}
