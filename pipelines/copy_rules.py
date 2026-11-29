@@ -174,6 +174,16 @@ KNOWN_ERRORS = [
          wrong=r"solo (?:los kilos|publica los kilos) de zoltek",
          msg="RT also published figures for Cuervo, Celanese, Nestlé and a Hershey/Honda/Quimi-Kao combination, not only Zoltek",
          found="26 Nov 2026 (final diff review, historical /correcciones entry)"),
+    dict(id="lagos-mas-de-una-planta",
+         bad='El registro no dice qué planta usa esos pozos (en Lagos de Moreno hay más de una de Nestlé).', good='En Lagos de Moreno, el RETC verificado registra dos establecimientos a nombre de Nestlé en 2008 y en 2012, uno de productos lácteos y otro de helados y paletas; solo el de helados en 2006, 2009 y 2013, y uno de productos lácteos en 2023 y 2024. En 2004, 2005, 2007, 2010, 2011 y de 2014 a 2022 no registra ninguno.',
+         wrong=(r"\blagos(?: de moreno)?\b[^.;|]{{0,25}}\b{v}\s+{q}|\b{v}\s+en lagos(?: de moreno)?,?\s+{q}"
+                r"|\b{v}\s+{q}(?:(?!\ben\b)[^.;|]){{0,40}}\ben lagos\b"
+                r"|\b(?:las|sus) (?:dos |varias |2 )?(?:plantas|fabricas|establecimientos) de nestle (?:en|de) lagos\b").format(
+             v=r"(?:hay|tiene|tienen|existen?|operan?|cuenta con|posee|mantiene|alberga|concentra|reune)",
+             q=r"(?:mas de una?|dos|tres|2|3|varias|varios|multiples)(?:\s+(?:de sus\s+)?(?:plantas?|fabricas?|establecimientos?|instalaciones)\b|\s+de nestle\b|\s*(?:[),.;:\"»<]|$))"),
+         near=r"nestl|\bpozos?\b", ok=r"«[^»]*\bmas de una de nestle\b[^»]*»",
+         msg="the RETC verificado registers two establishments under Nestlé's name in Lagos de Moreno in 2008 and 2012 (dairy, ice cream), only the ice-cream one in 2006, 2009 and 2013, one (dairy) in 2023 and 2024 and none in 2004, 2005, 2007, 2010, 2011 or 2014 to 2022; say what it registers and when, not how many plants there are",
+         found="28 Nov 2026 (folleto review, /contamina-nestle)"),
 ]
 
 

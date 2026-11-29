@@ -36,6 +36,38 @@ class KnownErrors(unittest.TestCase):
                 self.assertIn(rule, [e for e, _ in known_errors(text)])
         self.assertNotIn(rule, [e for e, _ in known_errors("El oficio no incluye la tabla de valores.")])
 
+    def test_lagos_plant_count_variants(self):
+        rule = next(e for e in KNOWN_ERRORS if e["id"] == "lagos-mas-de-una-planta")
+        place = "La" + "gos"
+        for text in (
+            "Nestlé tiene más de una planta en {L} de Moreno.",
+            "En {L} de Moreno, Nestlé tiene dos plantas.",
+            "Nestlé tiene en {L} de Moreno más de una planta.",
+            "Nestlé opera dos fábricas en {L}.",
+            "las dos plantas de Nestlé en {L} de Moreno",
+            "Las plantas de Nestlé en {L} tienen dos pozos.",
+            "El registro no dice qué planta usa esos pozos, y en el RETC hay más de un establecimiento de Nestlé en {L} de Moreno.",
+            "Nestlé tiene más de una planta en {L} de Moreno, según el RETC.",
+            "El registro no dice qué planta usa esos pozos (en {L} de Moreno hay más de una de Nestlé). En {L} de Moreno, el RETC registra dos establecimientos.",
+            "{L} de Moreno alberga tres plantas de Nestlé.",
+            "Nestlé tiene en {L} de Moreno más de una de sus plantas.",
+            '    "Qué planta usa los 3 pozos de {L} de Moreno: ahí hay más de una",',
+            "<li>En {L} de Moreno, Nestlé tiene dos</li>",
+        ):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text.format(L=place))])
+        for text in (
+            "Nestlé tiene dos plantas en Ocotlán y una en {L} de Moreno.",
+            "En {L} de Moreno hay dos pozos de Nestlé.",
+            "La planta de Nestlé en {L} tiene dos pozos.",
+            "Nestlé tiene tres pozos en {L} de Moreno.",
+            "En {L} de Moreno, el RETC registra dos establecimientos de Nestlé en 2008 y en 2012 y uno en 2023 y 2024.",
+            "Ya lo dijimos: «en {L} de Moreno hay más de una de Nestlé» no tenía fuente.",
+            "En {L} de Moreno hay dos plantas potabilizadoras.",
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text.format(L=place))])
+
 
 if __name__ == "__main__":
     unittest.main()
