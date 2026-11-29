@@ -441,11 +441,12 @@
       "documento": {
         "titulo": "Las listas y el primer informe mensual",
         "citas": [],
-        "texto": "La primera lista salió el 14 de agosto con 235 colonias. La segunda salió el 8 de octubre con 342 colonias, 55 días después. La respuesta de transparencia incluye el primer informe al Congreso, presentado el 24 de septiembre; al 29 de octubre el segundo estaba en integración y aún no había cifras de descuentos por el proceso de facturación.",
+        "texto": "La primera lista salió el 14 de agosto con 235 colonias. La segunda salió el 8 de octubre con 342 colonias, 55 días después. La respuesta de transparencia incluye el primer informe al Congreso, presentado el 24 de septiembre; al 29 de octubre el segundo estaba en integración y aún no había cifras de descuentos por el proceso de facturación. Según un comunicado del SIAPA del 25 de noviembre, su Junta de Gobierno aprobó una lista de 678 colonias, 627 de ellas abastecidas desde la planta 1 de Miravalle y que actualmente forman parte de la rotación; debe publicarse en el Periódico Oficial.",
         "fuentes": [
           {"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25557/1786740179-2026-08-14-.pdf", "archive": "https://web.archive.org/web/20261017132124/https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper%2F25557%2F1786740179-2026-08-14-.pdf", "medio": "Periódico Oficial, 14 de agosto de 2026", "fecha": "2026-08-14", "tipo": "primaria"},
           {"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25862/1791483823-2026-10-08-IV.pdf", "archive": null, "medio": "Periódico Oficial, 8 de octubre de 2026", "fecha": "2026-10-08", "tipo": "primaria", "captura": "privada"},
-          {"url": "https://servicios.plataformadetransparencia.org.mx/inai3/rest/organoGarante/administracionControlDescarga/descargarAdjuntosPorSolicitud/011376FC37A4F7209F7E690D7A30BDE5", "archive": null, "medio": "SIAPA, respuesta UT/2304/2026 y primer informe mensual", "fecha": "2026-10-29", "tipo": "primaria", "captura": "privada"}
+          {"url": "https://servicios.plataformadetransparencia.org.mx/inai3/rest/organoGarante/administracionControlDescarga/descargarAdjuntosPorSolicitud/011376FC37A4F7209F7E690D7A30BDE5", "archive": null, "medio": "SIAPA, respuesta UT/2304/2026 y primer informe mensual", "fecha": "2026-10-29", "tipo": "primaria", "captura": "privada"},
+          {"url": "https://www.siapa.gob.mx/prensa/amplia-junta-de-gobierno-del-siapa-aplicacion-de-descuentos-por-afectaciones-en-la-calidad", "archive": null, "medio": "SIAPA, comunicado del 25 de noviembre de 2026", "fecha": "2026-11-25", "tipo": "primaria", "captura": "privada"}
         ]
       },
       "plazo": {"fecha": "2026-12-15", "tipo": "explicito", "texto": "Cada mes, hasta el 15 de diciembre de 2026, cuando vence el decreto."},
@@ -459,6 +460,11 @@
           "texto": "Segunda lista: 8 de octubre, 342 colonias, 55 días después de la primera.",
           "estado": "cumplido",
           "evidencia": [{"url": "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/25862/1791483823-2026-10-08-IV.pdf", "archive": null, "medio": "Periódico Oficial", "fecha": "2026-10-08", "captura": "privada"}]
+        },
+        {
+          "texto": "Nueva lista: según un comunicado del SIAPA del 25 de noviembre, su Junta de Gobierno aprobó 678 colonias; debe publicarse en el Periódico Oficial.",
+          "estado": "declarado",
+          "evidencia": [{"url": "https://www.siapa.gob.mx/prensa/amplia-junta-de-gobierno-del-siapa-aplicacion-de-descuentos-por-afectaciones-en-la-calidad", "archive": null, "medio": "SIAPA, comunicado", "fecha": "2026-11-25", "captura": "privada"}]
         },
         {
           "texto": "Primer informe al Congreso, por el periodo del 28 de julio al 28 de agosto: oficio DG-635/2026, presentado el 24 de septiembre.",

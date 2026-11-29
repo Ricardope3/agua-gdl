@@ -336,6 +336,7 @@
   "fuentes/56db9e96a7ed.jpg",
   "fuentes/577f293d0f74.jpg",
   "fuentes/579a4b8eaf67.jpg",
+  "fuentes/57ca4cec6fac.jpg",
   "fuentes/5863c74d5956.jpg",
   "fuentes/59c3e60aa789.jpg",
   "fuentes/5ac089070b3c.jpg",
@@ -629,7 +630,7 @@
   "nota": "La pared de la portada: estas fotos van en grande (2×2) en este orden; las demás de carteles llenan los huecos. En escritorio la última queda abajo a la derecha, una columna antes del borde. izquierda: una foto grande en el borde izquierdo (arriba), aunque no esté en /fotos; debe estar revisada (temas o fuera). Iván Becerra García en su video con Somos el Medio, 13 oct (lo pidió Ricardo, 5 nov). izquierda_recorte: x, y, ancho, alto del cuadro real del video vertical dentro de la miniatura de YouTube (sin las franjas borrosas); va en una casilla alta (1×2)."
  },
  "nota": "Fotos revisadas a mano para /fotos. temas: las que entran (protesta, sin-agua, calidad). fuera: revisadas y excluidas (tarjetas de solo texto, avisos y fotos oficiales, mapas, entrevistas, nombres de personas, duplicados: se queda la foto más clara de cada escena). carteles: fotos donde se lee el cartel o la manta de una protesta; se muestran más grandes. Una vista que no está en ninguna de las dos listas queda fuera hasta revisarla. extra: publicaciones revisadas que no están en publicaciones.json ni en /noticias (su foto o cuadro guardado en img/fotos/).",
- "revisado": "2026-11-27",
+ "revisado": "2026-11-28",
  "temas": {
   "fuentes/001e7819f876.jpg": "sin-agua",
   "fuentes/008fb99889ac.jpg": "protesta",
