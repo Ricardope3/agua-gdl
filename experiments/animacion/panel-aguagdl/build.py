@@ -142,6 +142,25 @@ for x in BEATS[k:]:
     x["a"] += DUR_F; x["b"] += DUR_F; x["n"] += 1
 BEATS.insert(k, FUENTES)
 B["b26f"] = FUENTES
+# Ricardo, 2 dic: «add another slide at the end … that it's available for everybody to use»: los CSV de Zapopan y
+# Guadalajara, la skill transparencia y los datos del amoniaco de Tlajomulco, para un público de analistas de datos.
+DUR_D = 15
+REPO_URL = "github.com/Ricardope3/agua-gdl"
+SKILL_URL = REPO_URL + "/tree/main/.claude/skills/transparencia"
+DATOS_ABIERTOS = {"id": "b31", "n": B["b30"]["n"] + 1, "t": "", "a": B["b30"]["b"], "b": B["b30"]["b"] + DUR_D,
+                  "texto": "<b>Los datos son de todos: úsenlos</b>"
+                           "<br>Los reportes oficiales de Zapopan y Guadalajara, en CSV<br>aguagdl.com/siapabot-reportes"
+                           "<br>El amoniaco de Tlajomulco mes por mes, en CSV, y los oficios del SIAPA<br>aguagdl.com/tlajomulco"
+                           f"<br>La skill de Claude con la que escribimos las solicitudes de transparencia<br>Repositorio: {REPO_URL}<br>Skill: {SKILL_URL}"
+                           "<br><span class='que'>Cada página dice de qué solicitud y qué oficio sale cada dato · "
+                           "el PDF de Guadalajara no se publica porque trae domicilios</span>",
+                  "fuente": "web/siapabot-reportes.html liga /datos/zapopan-reportes.csv y /datos/guadalajara-reportes.csv y dice que el PDF de "
+                            "Guadalajara no se publica porque trae la calle y el número de cada casa; web/tlajomulco.html liga "
+                            "/datos/siapa-dg-135-2026-amoniacal.csv (74 meses leídos del Gráfico 1 del oficio DG-135/2026) y los PDF de los oficios; "
+                            ".claude/skills/transparencia/SKILL.md en el repositorio público · cambio del 2 dic (Ricardo)",
+                  "que": "Fondo crema, logo arriba; tres renglones, cada uno con qué es y su dirección en cobalto, y la nota al pie."}
+BEATS.append(DATOS_ABIERTOS)
+B["b31"] = DATOS_ABIERTOS
 for x, y in zip(BEATS, BEATS[1:]):
     ok(x["b"] == y["a"], f"{x['id']} termina donde empieza {y['id']}")
 DUR = BEATS[-1]["b"]
@@ -1295,6 +1314,25 @@ RETOQUES = {"b30": ("Telegram: @AvisoAguaGDLbot · Instagram: @aguagdl.com.mx", 
 ok(L[1] == RETOQUES["b30"][0], "b30: el renglón de contacto del guion")
 L[1] = RETOQUES["b30"][1]
 esc("b30", txt("b30", [f'<div{E(0.3, 0.6, "aparece")}>{logo(120, 174)}</div>', P("b30", L[0], 0.6), P("b30", L[1], 1.1)], "centro grande", "gap:20px"))
+
+# b31: datos abiertos
+L = lineas("b31")
+SIAPABOT_H = subprocess.run(["git", "-C", str(REPO), "show", "HEAD:web/siapabot-reportes.html"], capture_output=True, text=True, check=True).stdout
+TLAJ_HEAD = subprocess.run(["git", "-C", str(REPO), "show", "HEAD:web/tlajomulco.html"], capture_output=True, text=True, check=True).stdout
+ok('href="/datos/zapopan-reportes.csv"' in SIAPABOT_H and 'href="/datos/guadalajara-reportes.csv"' in SIAPABOT_H, "b31: /siapabot-reportes liga los dos CSV")
+ok("No publicamos el PDF de Guadalajara porque trae la calle" in texto_de(SIAPABOT_H), "b31: /siapabot-reportes dice por qué no publica el PDF de Guadalajara")
+ok('href="/datos/siapa-dg-135-2026-amoniacal.csv"' in TLAJ_HEAD and 'href="/datos/siapa-dg-135-2026.pdf"' in TLAJ_HEAD, "b31: /tlajomulco liga el CSV del amoniaco y el oficio")
+ok(".claude/skills/transparencia/SKILL.md" in subprocess.run(["git", "-C", str(REPO), "ls-tree", "-r", "--name-only", "origin/main", ".claude/skills/transparencia"],
+                                                           capture_output=True, text=True, check=True).stdout, "b31: la skill está en main del repositorio público")
+URL = "font:700 44px/1.2 var(--serif);color:var(--cobalto);margin:-8px 0 18px"
+URL2 = "font:700 38px/1.2 var(--serif);color:var(--cobalto);margin:-8px 0 0"
+filas31 = [P("b31", L[0], 0.3)]
+for k in range(3):
+    filas31 += [P("b31", L[1 + 2 * k], 1.2 + 1.4 * k, style="font-size:44px"), P("b31", L[2 + 2 * k], 1.4 + 1.4 * k, style=URL2 if k == 2 else URL)]
+filas31.append(P("b31", L[7], 4.2 + 0.4, style=URL2.replace("0 0", "0 18px")))
+filas31.append(P("b31", L[8], 6.0, style="margin-top:12px"))
+esc("b31", f'<div style="position:absolute;left:120px;top:80px"{E(0.2, 0.6, "aparece")}>{logo(70, 102)}</div>'
+        + txt("b31", filas31, "ancho", "left:120px;top:200px;width:1700px;gap:6px"))
 
 # ---------------------------------------------------------------- el texto en pantalla es el del guion
 for b in BEATS:
