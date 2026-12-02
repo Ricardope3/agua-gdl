@@ -84,9 +84,10 @@ if [[ $mode != quick ]]; then
 fi
 step "status_test.mjs" node --test experiments/reportes/status_test.mjs
 step "python unittest" python3 -m unittest discover -s pipelines -p 'test_*.py'
-for p in mapa_colonias promesas publicaciones zonas_json simple_page videos colonia_pages sitemap cisternas fotos secciones_escribe zapopan_reportes documentos; do
+for p in mapa_colonias promesas publicaciones zonas_json simple_page videos colonia_pages sitemap cisternas fotos secciones_escribe zapopan_reportes siapabot_reportes documentos; do
   step "$p.py --check" python3 "pipelines/$p.py" --check
 done
+step "siapabot gen.py --check" python3 experiments/siapabot/gen.py --check
 step "check_web.mjs" node scripts/check_web.mjs
 step "lint_copy.py" python3 scripts/lint_copy.py
 step "check_known_errors.py" python3 scripts/check_known_errors.py
