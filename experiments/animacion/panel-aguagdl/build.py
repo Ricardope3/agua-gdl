@@ -98,12 +98,17 @@ B["b26"].update(
           "<span class='que'>Listas de cada municipio · la de Zapopan llega al 4 nov · el mapa muestra los 13,900 de colonias que están en el mapa del SIAPA</span>",
     fuente="aguagdl.com/datos/siapabot-reportes.json (pipelines/siapabot_reportes.py, en disco): Zapopan 9,828 (solicitud 140292426004981) "
            "y Guadalajara 10,265 (solicitud 140284626008421, oficio DTBP/DAI/11078/2026); en el mapa del SIAPA, Zapopan 5,986 y Guadalajara 7,914; "
-           "más reportes: Lomas de la Primavera 533, Ciudad Granja 472, Monumental 390, Santa Ana Tepetitlán 374, Guadalupe Inn 362 · "
+           "más reportes: Lomas de la Primavera 533, Ciudad Granja 472, Monumental 390, Santa Ana Tepetitlán 374, Guadalupe Inn 362; también se nombra Jardines de la Cruz 320; mapa de calor: núcleo gaussiano de 0.6 km por colonia (las de varios polígonos reparten por área), leyenda «densidad suavizada · reportes por km²», 0, 100 y 400+ (máximo medido 399) · "
            "cambio del 1 dic: entra Guadalajara (Ricardo)",
     que="Fondo tinta con las colonias de Zapopan y Guadalajara del mapa del SIAPA. A la izquierda corre la «fecha en la lista» del 15 oct al 19 nov; "
-        "cada colonia enciende un círculo amarillo que crece con sus reportes acumulados y un contador, «reportes en el mapa», suma hasta 13,900. "
-        "Las cinco con más se vuelven naranjas con su nombre y su cuenta.",
+        "un mapa de calor crece con los reportes acumulados (densidad en reportes por km², escala fija con leyenda) y un contador, «reportes en el mapa», suma hasta 13,900; "
+        "los días con muchos reportes nuevos sueltan anillos dorados. Al final se nombran las cinco con más y Jardines de la Cruz, cada una con una onda, y el mapa se queda 4 s más.",
 )
+# Ricardo, 1 dic: «leave also the final stage for longer»: el mapa completo se queda 4 s más.
+HOLD26 = 4
+B["b26"]["b"] += HOLD26
+for x in BEATS[BEATS.index(B["b26"]) + 1:]:
+    x["a"] += HOLD26; x["b"] += HOLD26
 NUEVA = {"id": "b26r", "n": B["b26"]["n"] + 1, "t": "", "a": B["b26"]["b"], "b": B["b26"]["b"] + DUR_R,
          "texto": "<b>Días seguidos con reportes</b><br>Las tres colonias con más días seguidos en cada lista<br>"
                   "<span class='que'>Un día cuenta si la lista trae al menos un reporte de la colonia · la de Zapopan termina el 4 nov · "
@@ -911,6 +916,48 @@ for c in MAPA_SB:
         t_ = T0 + (T1 - T0) * primero / 36
         encendidas.append(f'<path d="{"".join(trazo(g, pr26, 1.0) for g in por_clave[(c["m"], c["clave"])])}" fill="#f2c84b" fill-opacity="0.45" stroke="none"{E(t_, 0.3, "aparece")}/>')
 ok(acum_total[-1] == 13900, "b26: el contador termina en 13,900")
+# (1 dic, Ricardo: «make it match the data») el mapa de calor: densidad de reportes por km², suma exacta de un núcleo
+# gaussiano por colonia; las colonias de varios polígonos reparten sus reportes por área. Lo dibuja el tipo «calor» de plantilla.html.
+PX_KM = pr26.k / 110.7  # km por grado de latitud a 20.7° N
+CAL_STOPS = [(0, (27, 42, 77, 0)), (0.12, (61, 77, 140, 120)), (0.3, (150, 120, 90, 190)), (0.5, (242, 200, 75, 225)), (0.75, (217, 89, 38, 240)), (1, (255, 240, 215, 250))]
+SIGMA_KM = 0.6
+S26 = SIGMA_KM * PX_KM
+
+
+def area_px(g, pr):
+    a = 0
+    for poly in g:
+        ring = [pr(*p) for p in poly[0]]
+        a += abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]))) / 2
+    return a
+
+
+CAL = []
+for c in MAPA_SB:
+    gs = por_clave[(c["m"], c["clave"])]
+    areas = [area_px(g, pr26) for g in gs]
+    pts = [[*map(lambda z: round(z, 1), centro(g, pr26)), a / sum(areas)] for g, a in zip(gs, areas)]
+    serie = [0]
+    for i_ in range(36):
+        serie.append(serie[-1] + dict(c["dias"]).get(i_, 0))
+    CAL.append({"s": serie, "p": [[x, y, round(w, 4)] for x, y, w in pts]})
+ok(round(sum(c_["s"][-1] * sum(p[2] for p in c_["p"]) for c_ in CAL)) == 13900, "b26: el mapa de calor reparte los 13,900 reportes")
+ok(all(abs(sum(p[2] for p in c_["p"]) - 1) < 0.001 for c_ in CAL), "b26: cada colonia reparte el 100 % de sus reportes")
+# el máximo de la escala: la densidad más alta del último día, medida en una malla de 2 px
+RK = int(3 * S26) + 1
+malla = defaultdict(float)
+for c_ in CAL:
+    for x, y, w in c_["p"]:
+        n_ = c_["s"][-1] * w / (2 * math.pi * SIGMA_KM ** 2)
+        for gx in range(int(x - RK) // 2, int(x + RK) // 2 + 1):
+            for gy in range(int(y - RK) // 2, int(y + RK) // 2 + 1):
+                d2 = (gx * 2 - x) ** 2 + (gy * 2 - y) ** 2
+                if d2 < RK * RK:
+                    malla[(gx, gy)] += n_ * math.exp(-d2 / (2 * S26 * S26))
+DMAX_REAL = max(malla.values())
+DMAX = next(v for v in (100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000) if v >= DMAX_REAL)
+ok(f"máximo medido {DMAX_REAL:.0f})" in B["b26"]["fuente"] and f"{DMAX}+" in B["b26"]["fuente"], "b26: la escala y el máximo del mapa de calor están en las notas")
+print(f"b26: σ {SIGMA_KM} km = {S26:.1f} px; densidad máxima {DMAX_REAL:.0f} reportes/km², escala hasta {DMAX}")
 burbujas.sort(key=lambda z: -z[0])
 naranjas = "".join(f'<circle cx="{c["_xy"][0]:.1f}" cy="{c["_xy"][1]:.1f}" r="{K26 * math.sqrt(c["reportes"]):.1f}" fill="#d95926" fill-opacity="0.92" stroke="#14213d" stroke-width="1"{E(T1 + 0.8, 0.4, "aparece")}/>' for c in TOP_SB)
 
@@ -948,7 +995,9 @@ LIM26 = (780, 24, 1896, 1056)
 circulos = [(c["_xy"][0], c["_xy"][1], K26 * math.sqrt(c["reportes"])) for c in TOP_SB]
 otros = [(c["_xy"][0], c["_xy"][1], K26 * math.sqrt(c["reportes"])) for c in MAPA_SB if "_xy" in c and c not in TOP_SB]
 ocupadas, lineas_, etiquetas = list(cajas_mun), [], []
-for c in TOP_SB:
+ETIQ26 = TOP_SB + [next(c for c in MAPA_SB if c["clave"] == "JARDINES DE LA CRUZ")]  # Ricardo, 1 dic: «add the colonia name for this cluster»
+ok(ETIQ26[-1]["reportes"] == 320 and ETIQ26[-1]["poligonos"] == 1, "b26: Jardines de la Cruz, 320 reportes, un polígono")
+for c in ETIQ26:
     x, y = c["_xy"]
     r = K26 * math.sqrt(c["reportes"])
     nombre = NOMBRE_SB[c["clave"]]
@@ -975,18 +1024,27 @@ for c in TOP_SB:
     lineas_.append((x, y, ax, ay))
     tx = {"end": caja[2], "middle": (caja[0] + caja[2]) / 2, "start": caja[0]}[modo]
     d = math.hypot(ax - x, ay - y)
-    etiquetas.append(f'<g class="obj"{E(T1 + 1.0, 0.5, "aparece")}><line x1="{x + (ax - x) / d * r:.0f}" y1="{y + (ay - y) / d * r:.0f}" x2="{ax:.0f}" y2="{ay:.0f}" stroke="#f3f1ea" stroke-width="2"/>'
+    etiquetas.append(f'<g class="obj"{E(T1 + 1.0, 0.5, "aparece")}><line x1="{x + (ax - x) / d * 10:.0f}" y1="{y + (ay - y) / d * 10:.0f}" x2="{ax:.0f}" y2="{ay:.0f}" stroke="#f3f1ea" stroke-width="2"/>'
                      f'<text x="{tx:.0f}" y="{caja[1] + 28:.0f}" text-anchor="{modo}" class="halo" style="font:italic 30px var(--serif);fill:#f3f1ea">{nombre}</text>'
                      f'<text x="{tx:.0f}" y="{caja[1] + 64:.0f}" text-anchor="{modo}" class="halo" style="font:700 32px var(--serif);fill:#f2c84b">{miles(c["reportes"])}</text></g>')
 etiq_dias = "|".join(f"{int(d[8:])} {['oct', 'nov'][d[5:7] == '11']}" for d in DIAS_SB)
+GRAD26 = ",".join(f"rgba({r},{g},{b},{a / 255:.2f}) {p * 100:.0f}%" for p, (r, g, b, a) in CAL_STOPS)
+CAL_J = json.dumps({"stops": CAL_STOPS, "c": CAL, "s": round(S26, 2), "k": round(1 / (2 * math.pi * SIGMA_KM ** 2), 5), "max": DMAX,
+                    "top": [[round(c["_xy"][0], 1), round(c["_xy"][1], 1)] for c in ETIQ26], "t1": T1}, separators=(",", ":"))
 mapa26 = (f'<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><defs><clipPath id="caja26"><rect x="740" y="0" width="1180" height="1080"/></clipPath></defs>'
-          f'<g clip-path="url(#caja26)"><g class="obj" data-caja="740,0,1180,1080"{E(0.4, 0.8, "aparece")}><path d="{contornos}" fill="#1b2a4d" stroke="#3d4d78" stroke-width="0.7"/></g>'
-          + "".join(encendidas) + "".join(z[1] for z in burbujas) + naranjas + rotulos + "</g>" + "".join(etiquetas) + "</svg>")
+          f'<g clip-path="url(#caja26)"><g class="obj" data-caja="740,0,1180,1080"{E(0.4, 0.8, "aparece")}><path d="{contornos}" fill="#1b2a4d" stroke="#3d4d78" stroke-width="0.7"/></g></g></svg>'
+          f'<canvas width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;clip-path:inset(0 0 0 740px)" data-j=\'{CAL_J}\'{E(T0, T1 - T0, "calor")}></canvas>'
+          f'<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><g clip-path="url(#caja26)">{rotulos}</g>' + "".join(etiquetas) + "</svg>")
 reloj = (f'<div style="position:absolute;left:0;top:520px;width:640px"{E(T0 - 0.4, 0.4, "aparece")}>'
          f'<p class="leyenda" style="color:#b9c3dd">fecha en la lista</p>'
          f'<p style="font:italic 700 66px/1.1 var(--serif);color:#f3f1ea"{E(T0, T1 - T0, "dia", txt=etiq_dias)}>15 oct</p>'
          f'<p style="font:700 66px/1.1 var(--serif);color:#f2c84b;margin-top:30px"{E(T0, T1 - T0, "serieN", v=",".join(map(str, acum_total)))}>0</p>'
-         f'<p class="leyenda" style="color:#b9c3dd">reportes en el mapa</p></div>')
+         f'<p class="leyenda" style="color:#b9c3dd">reportes en el mapa</p>'
+         f'<div style="margin-top:34px;width:420px"><div style="height:18px;border-radius:3px;background:linear-gradient(90deg,{GRAD26})"></div>'
+         f'<div style="position:relative;height:34px;font:28px var(--serif);color:#f3f1ea">'
+         f'<span style="position:absolute;left:0;top:4px">0</span><span style="position:absolute;left:50%;top:4px;transform:translateX(-50%)">{miles(DMAX // 4)}</span>'
+         f'<span style="position:absolute;right:0;top:4px">{miles(DMAX)}+</span></div>'
+         f'<p class="leyenda" style="color:#b9c3dd;margin-top:6px">densidad suavizada · reportes por km²</p></div></div>')
 p26 = [P("b26", L[0], 0.3), P("b26", L[1], 0.8), P("b26", L[2], 1.2)]
 esc("b26", '<div class="fondo"></div>' + CAPA + mapa26 + "</div>"
     + txt("b26", p26, "oscuro", "top:-90px;bottom:auto;width:640px;justify-content:flex-start;gap:14px") + reloj)

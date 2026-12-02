@@ -105,8 +105,64 @@ function aplica(x, t) {
     case "atenua": n.style.opacity = (1 - (1 - x.k) * suave(u)).toFixed(3); break;
     case "ancho": n.setAttribute("width", (x.k * clamp(u)).toFixed(1)); break;
     case "mueve": { const e = vaiven(u), [x0, y0, x1, y1] = x.v; n.style.transform = `translate(${(x0 + (x1 - x0) * e).toFixed(1)}px,${(y0 + (y1 - y0) * e).toFixed(1)}px)`; break; }
+    case "calor": calor(x, t); break;
     case "cuadro": n.style.opacity = u >= 0 && u < 1 ? 1 : 0; break;
   }
+}
+// Mapa de calor (b26): suma exacta de un núcleo gaussiano por punto, en reportes por km², con la escala fija de la leyenda.
+// Encima, anillos donde entran muchos reportes nuevos y una onda en cada colonia nombrada.
+function calor(x, t) {
+  const n = x.n, W = n.width, H = n.height;
+  if (!n._d) {
+    const d = JSON.parse(n.dataset.j), R = Math.ceil(3 * d.s), ker = new Float32Array((2 * R + 1) ** 2);
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) ker[(j + R) * (2 * R + 1) + i + R] = Math.exp(-(i * i + j * j) / (2 * d.s * d.s));
+    const lut = new Uint8ClampedArray(256 * 4);
+    for (let k = 0; k < 256; k++) {
+      const v = k / 255; let c = d.stops.at(-1)[1];
+      for (let m = 1; m < d.stops.length; m++) if (v <= d.stops[m][0]) { const [a0, c0] = d.stops[m - 1], [a1, c1] = d.stops[m], f = (v - a0) / (a1 - a0); c = c0.map((q, z) => q + (c1[z] - q) * f); break; }
+      lut.set(c, k * 4);
+    }
+    n._d = { d, R, ker, lut, acc: new Float32Array(W * H), img: n.getContext("2d").createImageData(W, H) };
+  }
+  const { d, R, ker, lut, acc, img } = n._d, g = n.getContext("2d"), L = 2 * R + 1;
+  const dia = clamp((t - x.s) / x.d) * 36;
+  const en = (s, p) => { if (p <= 0) return 0; const i = Math.min(Math.floor(p), 35), f = Math.min(1, p - i), e = f * f * (3 - 2 * f); return s[i] + (s[i + 1] - s[i]) * e; };
+  acc.fill(0); g.clearRect(0, 0, W, H);
+  n.style.opacity = suave((t - x.s + 0.3) / 0.6).toFixed(3);
+  if (t < x.s - 0.3) return;
+  for (const c of d.c) {
+    const v = en(c.s, dia); if (v <= 0) continue;
+    for (const [px, py, w] of c.p) {
+      const a = v * w * d.k, x0 = Math.round(px), y0 = Math.round(py);
+      for (let j = -R; j <= R; j++) {
+        const y = y0 + j; if (y < 0 || y >= H) continue;
+        const fila = y * W, kf = (j + R) * L + R;
+        for (let i = -R; i <= R; i++) { const xx = x0 + i; if (xx >= 0 && xx < W) acc[fila + xx] += a * ker[kf + i]; }
+      }
+    }
+  }
+  const o = img.data;
+  for (let p = 0; p < acc.length; p++) {
+    const v = acc[p], q = p * 4;
+    if (v <= 0.5) { o[q + 3] = 0; continue; }
+    const k = Math.round(Math.sqrt(Math.min(1, v / d.max)) * 255) * 4;
+    o[q] = lut[k]; o[q + 1] = lut[k + 1]; o[q + 2] = lut[k + 2]; o[q + 3] = lut[k + 3];
+  }
+  g.putImageData(img, 0, 0);
+  g.globalCompositeOperation = "lighter";
+  if (t < d.t1) for (const c of d.c) {
+    const nuevo = en(c.s, dia) - en(c.s, dia - 0.6); if (nuevo <= 6) continue;
+    const [px, py] = c.p.reduce((m, q) => q[2] > m[2] ? q : m), ph = (dia * 1.7 + px * 0.01) % 1, f = Math.min(1, nuevo / 30);
+    g.strokeStyle = `rgba(255,226,150,${(0.55 * (1 - ph) * f).toFixed(3)})`; g.lineWidth = 2.5 * (1 - ph) + 0.5;
+    g.beginPath(); g.arc(px, py, 8 + ph * (26 + nuevo * 0.5), 0, 7); g.stroke();
+  }
+  d.top.forEach(([px, py], i) => {
+    const s = t - (d.t1 + 0.8 + i * 0.12); if (s < 0 || s > 1.6) return;
+    const e = suave(s / 1.6);
+    g.strokeStyle = `rgba(255,240,215,${(0.9 * (1 - e)).toFixed(3)})`; g.lineWidth = 4 * (1 - e) + 1;
+    g.beginPath(); g.arc(px, py, 12 + e * 90, 0, 7); g.stroke();
+  });
+  g.globalCompositeOperation = "source-over";
 }
 // Piezas: lo que dura más de una escena (el teléfono, la gráfica). Su ventana es absoluta y sus movimientos también.
 const PIEZAS = [...document.querySelectorAll(".pieza")].map(el => ({ el, w: el.dataset.w.split(",").map(Number), an: anims(el) }));
