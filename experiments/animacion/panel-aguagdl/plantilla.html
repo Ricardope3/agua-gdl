@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Agua GDL · panel del 3 de diciembre · borrador</title>
+<style>
+  /* Horizontal 1920×1080. Tokens del sitio (web/index.html, web/reportes.html) y de nestle-agua/plantilla.html. */
+  :root { --tinta: #14213d; --cobalto: #1d3f9e; --crema: #fbfaf6; --amarillo: #f2c84b; --naranja: #d95926; --gris: #4f5b7a; --palido: #c4cfe9;
+    --s1: #f59d8b; --s2: #ea6d56; --s3: #cc361e; --s4: #90200e; --serif: "Iowan Old Style", Palatino, Georgia, serif;
+    --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 2l4 10-4 10-4-10z M2 12l10-4 10 4-10 4z' fill='%231d3f9e'/%3E%3C/svg%3E") }
+  html, body { margin: 0; height: 100%; background: #e9e7df; overflow: hidden }
+  #lienzo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; color: var(--tinta); font-family: var(--serif); transform-origin: 0 0; overflow: hidden;
+    background: radial-gradient(120% 100% at 50% 0%, #fffdf8 0%, var(--crema) 55%, #f1eee4 100%) }
+  #lienzo * { box-sizing: border-box; margin: 0 }
+  #top { position: absolute; left: 80px; top: 38px; display: flex; align-items: center; gap: 14px; font: italic 36px/1 var(--serif); color: var(--cobalto) }
+  #top svg { width: 32px; height: 46px }
+  #doble { position: absolute; left: 80px; right: 80px; top: 104px; height: 8px; border-top: 3px solid var(--cobalto); border-bottom: 1px solid var(--cobalto); transform-origin: 0 0 }
+  .escena { position: absolute; left: 80px; right: 80px; top: 150px; height: 780px; visibility: hidden }
+  .escena.alta { height: 890px }
+  .fondo { position: absolute; left: -80px; top: -150px; width: 1920px; height: 1080px; background: var(--tinta) }
+  .txt { position: absolute; left: 0; top: 0; bottom: 0; width: 800px; display: flex; flex-direction: column; justify-content: center; gap: 24px }
+  .txt.centro { width: 100%; align-items: center; text-align: center }
+  .txt.ancho { width: 100%; bottom: auto; justify-content: flex-start }
+  .txt.abajo { width: 100%; top: auto; justify-content: flex-end }
+  .l { font: 44px/1.28 var(--serif); text-wrap: balance }
+  .l.tit { font: italic 66px/1.08 var(--serif) }
+  .l.tit b { font-weight: 700; background: none }
+  .l b { font-weight: 700; background: linear-gradient(var(--amarillo), var(--amarillo)) no-repeat 0 85%; background-size: 0% 34% }
+  .l.cap, .l .que { font: italic 30px/1.3 var(--serif); color: var(--gris) }
+  .l .que { margin-left: 10px }
+  .l s { text-decoration: none; position: relative; color: var(--gris) }
+  .l s:after { content: ""; position: absolute; left: -4px; right: -4px; top: 54%; height: 6px; background: var(--naranja); transform-origin: 0 50%; transform: scaleX(var(--k, 0)) }
+  .grande .l { font-size: 54px } .grande .l.tit { font-size: 96px } .grande .l.cap { font-size: 34px }
+  .oscuro .l { color: #f3f1ea } .oscuro .l.cap, .oscuro .l .que { color: #b9c3dd }
+  .vis { position: absolute; right: 0; top: 0; bottom: 0; width: 880px }
+  .vis.ancho { left: 0; width: auto }
+  .credito { font: italic 28px/1.2 var(--serif); color: var(--gris) }
+  .ficha { position: absolute; background: #fff; border: 5px double var(--cobalto); border-radius: 3px }
+  .hueco { position: absolute; border: 3px dashed var(--palido); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--gris); font: italic 30px/1.2 var(--serif); background: rgba(196,207,233,.18); text-align: center; padding: 0 18px }
+  .hueco b { font: 700 40px/1 var(--serif); color: #8d98b5 }
+  .halo { paint-order: stroke; stroke: #14213d; stroke-width: 7px; stroke-linejoin: round }
+  .num5 { position: absolute; left: 14px; top: 12px; width: 50px; height: 50px; border-radius: 50%; background: var(--naranja); color: #fff; font: 700 30px/44px var(--serif); text-align: center; border: 3px solid #fff }
+  .foto { position: absolute; overflow: hidden; border-radius: 3px; background: var(--palido) }
+  .foto img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 50% }
+  .rot { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 8px; font: italic 28px/1.15 var(--serif); color: #fff; background: linear-gradient(transparent, rgba(12,19,40,.82)) }
+  .marca { background: linear-gradient(rgba(242,200,75,.55), rgba(242,200,75,.55)) no-repeat 0 0; background-size: 0% 100% }
+  svg text { font-family: var(--serif) }
+  #regla { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none }
+  #regla .t { font: italic 28px var(--serif); fill: var(--gris) }
+  #regla .h { font: italic 700 30px var(--serif); fill: var(--cobalto) }
+  .pieza { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; visibility: hidden; pointer-events: none }
+  .apagado { fill: none !important; stroke: #8d98b5 !important; stroke-dasharray: 5 4 }
+  .tel { position: absolute; border-radius: 44px; background: var(--tinta); padding: 18px; box-shadow: 0 18px 40px rgba(20,33,61,.18) }
+  .tel .pantalla { position: relative; width: 100%; height: 100%; border-radius: 30px; background: var(--crema); overflow: hidden }
+  .barra { height: 16px; border-radius: 8px; background: var(--palido) }
+  .doc { position: absolute; background: #fff; border: 1px solid #d9dcE6; box-shadow: 0 10px 30px rgba(20,33,61,.12); border-radius: 2px }
+  .doc img { display: block }
+  .resalta { position: absolute; background: rgba(242,200,75,.55); transform-origin: 0 50%; transform: scaleX(0); mix-blend-mode: multiply }
+  .sello { position: absolute; font: italic 700 40px/1 var(--serif); color: var(--cobalto); border: 4px solid var(--cobalto); border-radius: 6px; padding: 10px 18px; transform: rotate(-6deg); background: rgba(255,255,255,.85) }
+  .rot b { display: block; font-weight: 700 } .rot small { display: block; font-size: 28px; opacity: .9 }
+  .leyenda { font: italic 28px/1.2 var(--serif); color: var(--gris) }
+</style>
+<div id="lienzo">
+  <div id="top"><!--LOGO-->Agua GDL</div>
+  <div id="doble"></div>
+<!--ESCENAS-->
+<!--REGLA-->
+</div>
+<script>
+const D = /*DATOS*/{};
+const FPS = 30, DUR = D.dur;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x));
+const suave = x => 1 - Math.pow(1 - clamp(x), 3);
+const vaiven = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const miles = n => Math.round(n).toLocaleString("en-US");
+const anims = root => [...root.querySelectorAll("[data-e]")].map(n => {
+  const [s, d, tipo] = n.dataset.e.split(",");
+  return { n, s: +s, d: +d, tipo, v: n.dataset.v ? n.dataset.v.split(",").map(Number) : null, k: +(n.dataset.k || 1), txt: n.dataset.txt ? n.dataset.txt.split("|") : null };
+});
+const ESC = [...document.querySelectorAll(".escena")].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b, an: anims(el) }));
+const REGLA = $("regla"), RAN = REGLA ? anims(REGLA) : [];
+// Cada tipo dibuja su estado en el segundo t de su escena; d es la duración del movimiento.
+function aplica(x, t) {
+  const u = x.d > 0 ? (t - x.s) / x.d : (t >= x.s ? 1 : 0), n = x.n;
+  switch (x.tipo) {
+    case "sube": { const e = suave(u); n.style.opacity = e.toFixed(3); n.style.transform = `translateY(${((1 - e) * 16).toFixed(2)}px)`; break; }
+    case "aparece": n.style.opacity = suave(u).toFixed(3); break;
+    case "crece": n.style.transform = `scaleX(${vaiven(u).toFixed(4)})`; break;
+    case "creceY": n.style.transform = `scaleY(${vaiven(u).toFixed(4)})`; break;
+    case "lineal": n.style.transform = `scaleX(${clamp(u).toFixed(4)})`; break;
+    case "marca": n.style.backgroundSize = `${(vaiven(u) * 100).toFixed(2)}% ${n.tagName === "B" ? "34%" : "100%"}`; break;
+    case "tacha": n.style.setProperty("--k", vaiven(u).toFixed(4)); break;
+    case "zoom": n.style.transform = `scale(${(1 + 0.06 * clamp(u)).toFixed(4)})`; break;
+    case "cuenta": n.textContent = miles(x.k * suave(u)); break;
+    case "serie": case "serieN": {
+      const p = clamp(u) * (x.v.length - 1), i = Math.min(Math.floor(p), x.v.length - 2), v = x.v[i] + (x.v[i + 1] - x.v[i]) * (p - i);
+      if (x.tipo === "serieN") n.textContent = miles(v);
+      else { n.setAttribute("r", (x.k * Math.sqrt(v)).toFixed(2)); n.style.opacity = v > 0 ? 1 : 0; }
+      break;
+    }
+    case "dia": n.textContent = x.txt[Math.min(Math.floor(clamp(u) * x.txt.length), x.txt.length - 1)]; break;
+    case "naranja": n.style.fill = t >= x.s ? "var(--naranja)" : ""; n.style.color = t >= x.s ? "var(--naranja)" : ""; break;
+    case "gris": n.classList.toggle("apagado", t >= x.s); break;
+    case "atenua": n.style.opacity = (1 - (1 - x.k) * suave(u)).toFixed(3); break;
+    case "ancho": n.setAttribute("width", (x.k * clamp(u)).toFixed(1)); break;
+    case "mueve": { const e = vaiven(u), [x0, y0, x1, y1] = x.v; n.style.transform = `translate(${(x0 + (x1 - x0) * e).toFixed(1)}px,${(y0 + (y1 - y0) * e).toFixed(1)}px)`; break; }
+    case "cuadro": n.style.opacity = u >= 0 && u < 1 ? 1 : 0; break;
+  }
+}
+// Piezas: lo que dura más de una escena (el teléfono, la gráfica). Su ventana es absoluta y sus movimientos también.
+const PIEZAS = [...document.querySelectorAll(".pieza")].map(el => ({ el, w: el.dataset.w.split(",").map(Number), an: anims(el) }));
+// Escena: entra en 0.3 s y sale en los últimos 0.25 s, sin moverse. La primera no entra y la última no sale.
+function escena(E, t) {
+  const ult = E.b >= DUR - 1e-6;
+  let o = 0;
+  if (t >= E.a && (t < E.b || ult)) { o = E.a > 0 ? suave((t - E.a) / 0.3) : 1; if (!ult) o = Math.min(o, clamp((E.b - t) / 0.25)); }
+  E.el.style.opacity = o.toFixed(3); E.el.style.visibility = o > 0 ? "visible" : "hidden";
+  if (o > 0) for (const x of E.an) aplica(x, t - E.a);
+}
+function ventana([a, b], t, entra = 0.3, sale = 0.25) {
+  if (t < a || t >= b) return 0;
+  return Math.min(a > 0 ? suave((t - a) / entra) : 1, b >= DUR - 1e-6 ? 1 : clamp((b - t) / sale));
+}
+window.renderAt = t => {
+  for (const E of ESC) escena(E, t);
+  const top = ventana(D.top, t), hueco = ventana(D.hueco, t, 0.25, 0.3), fuera = 1 - hueco;
+  $("top").style.opacity = (top * fuera).toFixed(3);
+  $("doble").style.opacity = fuera.toFixed(3);
+  $("doble").style.transform = `scaleX(${vaiven((t - 0.2) / (20 / FPS)).toFixed(4)})`;
+  for (const P of PIEZAS) { const o = ventana(P.w, t); P.el.style.opacity = o.toFixed(3); P.el.style.visibility = o > 0 ? "visible" : "hidden"; if (o > 0) for (const x of P.an) aplica(x, t); }
+  if (REGLA) { const o = ventana(D.regla, t); REGLA.style.opacity = o.toFixed(3); REGLA.style.visibility = o > 0 ? "visible" : "hidden"; if (o > 0) for (const x of RAN) aplica(x, t); }
+};
+const q = new URLSearchParams(location.search);
+function ajusta() { const s = q.has("f") || q.has("t") || q.has("medir") ? +(q.get("s") || 1) : Math.min(innerWidth / 1920, innerHeight / 1080); $("lienzo").style.transform = `scale(${s})`; }
+ajusta(); addEventListener("resize", ajusta);
+// ?medir: dibuja cada escena en su cuadro clave (0.6 s antes de que salga) y escribe en el título lo que no cabe:
+// renglones fuera de su lugar, imágenes fuera del lienzo, texto que pisa una imagen o la regla, letra de menos de 28 px.
+function mide() {
+  const mal = [];
+  const opac = n => { let o = 1; for (; n && n.id !== "lienzo"; n = n.parentElement) { const c = getComputedStyle(n); if (c.visibility === "hidden" || c.display === "none") return 0; o *= +c.opacity; } return o; };
+  const renglonesDe = el => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter(q => q.width > 1 && q.height > 1); };
+  const caja = el => { if (el.dataset.caja) { const [x, y, w, h] = el.dataset.caja.split(",").map(Number); return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h }; } return el.getBoundingClientRect(); };
+  const hojas = el => el.dataset.caja || !el.matches("svg, svg *") ? [el] : [...el.querySelectorAll("rect, circle, path, line, polyline, text, image")].filter(h => !h.closest("defs, clipPath"));
+  const pisa = (a, b) => a.right > b.left + 2 && b.right > a.left + 2 && a.bottom > b.top + 2 && b.bottom > a.top + 2;
+  const r4 = q => `${Math.round(q.left)},${Math.round(q.top)}–${Math.round(q.right)},${Math.round(q.bottom)}`;
+  for (const E of ESC) {
+    renderAt(Math.max(E.a, E.b - 0.6));
+    const id = E.el.id, conTop = +$("top").style.opacity > 0.5, conRegla = REGLA && +REGLA.style.opacity > 0.5;
+    const piezas = [...document.querySelectorAll(".pieza")].filter(p => opac(p) > 0.05);
+    const renglones = [...E.el.querySelectorAll(".txt > *")].filter(el => opac(el) > 0.05).flatMap(renglonesDe);
+    for (const r of renglones) if (r.left < 40 || r.right > 1880 || r.top < (conTop ? 120 : 30) || r.bottom > (conRegla ? 945 : 1050)) mal.push(`${id}: renglón fuera de lugar ${r4(r)}`);
+    for (const el of E.el.querySelectorAll(".l")) if (el.scrollWidth > el.clientWidth + 1) mal.push(`${id}: renglón ancho ${el.scrollWidth}>${el.clientWidth}`);
+    const objs = [...E.el.querySelectorAll(".obj"), ...piezas.flatMap(p => [...p.querySelectorAll(".obj")])];
+    const formas = objs.flatMap(hojas).filter(h => opac(h) > 0.05).map(caja).filter(q => q.width > 0 || q.height > 0);
+    for (const q of formas) if (q.left < -1 || q.right > 1921 || q.top < -1 || q.bottom > 1081) { mal.push(`${id}: imagen fuera del lienzo ${r4(q)}`); break; }
+    if (!E.el.querySelector(".txt.centro")) for (const r of renglones) for (const q of formas) if (pisa(r, q)) { mal.push(`${id}: el texto ${r4(r)} pisa la imagen ${r4(q)}`); break; }
+    if (conRegla) {
+      const marcas = [...REGLA.querySelectorAll("text, circle")].filter(h => opac(h) > 0.05).map(h => h.getBoundingClientRect());
+      for (const q of [...formas, ...renglones]) for (const m of marcas) if (pisa(q, m)) { mal.push(`${id}: algo pisa la regla en ${r4(q)}`); break; }
+    }
+    for (const n of [...E.el.querySelectorAll("*"), ...piezas.flatMap(p => [...p.querySelectorAll("*")])]) {
+      if (![...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) || opac(n) < 0.05) continue;
+      const px = parseFloat(getComputedStyle(n).fontSize);
+      if (px < 28) mal.push(`${id}: letra de ${px}px «${n.textContent.trim().slice(0, 24)}»`);
+    }
+  }
+  document.title = "MEDIDA " + ([...new Set(mal)].join(" | ") || "todo cabe");
+}
+if (q.has("medir")) mide();
+else if (q.has("f")) renderAt(+q.get("f") / FPS);
+else if (q.has("t")) renderAt(+q.get("t"));
+else { const t0 = performance.now(); (function paso(ms) { renderAt(((ms - t0) / 1000) % (DUR + 1.5)); requestAnimationFrame(paso); })(t0); }
+</script>
+</html>
