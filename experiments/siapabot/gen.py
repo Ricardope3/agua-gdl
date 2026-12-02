@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds the noindex /siapabot-reportes versions (1 Dec 2026) straight into web/: siapabot-reportes.html («Recorrido»)
+"""Builds the /siapabot-reportes versions (1 Dec 2026) straight into web/: siapabot-reportes.html («Recorrido», indexed and
+in the menu since 1 Dec; the others stay noindex)
 and siapabot-reportes-2.html to -4.html («Mapa por día», «Reloj», «Cuadritos»), from web/nocuadra-p3.html's head,
 menu and footer. Every figure in the copy is computed here from web/datos/siapabot-reportes.json and
 zapopan-reportes.json; the charts draw from the same JSON (web/siapabot.js). --check fails when a page is stale."""
@@ -315,6 +316,9 @@ def page(slug, titulo, mapa, body, js):
     head = head.replace('<link rel="stylesheet" href="/nocuadra-lab.css">', '<link rel="stylesheet" href="/nocuadra-lab.css">\n<link rel="stylesheet" href="/siapabot.css">')
     i = base.index('<header class="top">')
     header = base[i:base.index("</header>", i) + len("</header>")].replace(' aria-current="page"', "")
+    if slug == "siapabot-reportes":
+        head = head.replace('<meta name="robots" content="noindex, nofollow">', f'<link rel="canonical" href="https://aguagdl.com/{slug}">')
+        header = header.replace('<a href="/siapabot-reportes">', '<a href="/siapabot-reportes" aria-current="page">')
     footer = base[base.index("  <footer>"):base.index("</footer>") + len("</footer>")]
     cur = ' aria-current="page"'
     nav = '<nav class="versiones" aria-label="Versiones de esta página"><span class="et">Versiones</span>' + "".join(
