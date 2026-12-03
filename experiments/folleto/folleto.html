@@ -21,13 +21,12 @@
   --amarillo: #f2b630;
   --tono: var(--brand-deep); --tono-num: var(--brand); --tono-linea: var(--brand); --tinte: var(--subtle);
   --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  /* cenefa: yellow star with an orange heart on cobalt, white dots where two tiles meet */
-  --cenefa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M16 1.6l2.5 6.4-2.5 6.4-2.5-6.4z M8.6 8l7.4-2.5 7.4 2.5-7.4 2.5z' fill='%23f2b630'/%3E%3Ccircle cx='16' cy='8' r='1.8' fill='%23e0782a'/%3E%3Ccircle cx='0' cy='8' r='1.7' fill='%23fff'/%3E%3Ccircle cx='32' cy='8' r='1.7' fill='%23fff'/%3E%3C/svg%3E");
 }
 .naranja { --tono: var(--naranja-deep); --tono-num: var(--naranja-deep); --tono-linea: var(--naranja); --tinte: var(--naranja-tint) }
 .rojo { --tono: var(--rojo-deep); --tono-num: var(--rojo-deep); --tono-linea: var(--alto); --tinte: var(--rojo-tint) }
 .verde { --tono: var(--verde-deep); --tono-num: var(--verde-deep); --tono-linea: var(--verde); --tinte: var(--verde-tint) }
-.cenefa { height: 12pt; background: var(--brand) var(--cenefa) 0 0/24pt 12pt; background-repeat: round no-repeat; border-radius: 1.5pt }
+/* cenefa: drawn as vectors by frutas/azulejos.py (a tiled CSS background prints as blurry pixels) */
+.cenefa { display: block; width: 100%; height: auto }
 * { box-sizing: border-box }
 html, body { margin: 0; background: #d9dde8 }
 body { color: var(--ink); font: 8.6pt/1.36 var(--font); -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: tabular-nums lining-nums }
@@ -157,7 +156,6 @@ q { quotes: "«" "»" }
 .frutas li { display: flex; flex-direction: column; align-items: center; font-size: 6.9pt; line-height: 1.1; font-style: italic; color: var(--brand-deep) }
 .frutas img { display: block; width: 100%; height: auto; margin: 0 0 2pt }
 .vitroleros { display: block; width: 100%; height: auto; margin: 6pt 0 0 }
-.mostrador { margin-top: -1pt }
 .cada { margin: 8pt 0 0; font-size: 12pt; line-height: 1.2; font-style: italic; color: var(--brand-deep) }
 .alterna { list-style: none; padding: 0; margin: 0 0 7pt; display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 6pt }
 .alterna li { display: grid; grid-template-columns: 38pt 1fr; gap: 0 5pt; align-items: start }
@@ -177,6 +175,7 @@ q { quotes: "«" "»" }
 .reverso .cafe-arriba h3 { border-top: 0; padding-top: 0; margin: 0 0 5pt }
 .reverso .abajo { margin-top: auto; padding-top: 8pt }
 .reverso .abajo .quienes { margin: 0 }
+.quienes .fb { white-space: nowrap; font-weight: 600; color: var(--brand-deep) }
 .barra.costo .bar { background: var(--paper) }
 .barra.pide .bar, .barra.frasco .bar { width: 100% }
 .barra.pide .bar { background: var(--paper) }
@@ -210,7 +209,6 @@ q { quotes: "«" "»" }
         <li><img src="frutas/sandia.svg" alt="">Sandía</li>
       </ul>
       <img class="vitroleros" src="frutas/vitroleros.svg" alt="Siete vitroleros de agua fresca, uno por fruta">
-      <div class="mostrador cenefa" aria-hidden="true"></div>
       <p class="cada">Cada refresco que no compras es dinero que no se lleva una refresquera.</p>
     </div>
     <div class="mitad cambiate verde">
@@ -260,12 +258,12 @@ q { quotes: "«" "»" }
     <div class="abajo">
       <p class="kicker">Quiénes lo hicimos</p>
       <h2>Agua GDL y La Tandariola</h2>
-      <p class="quienes">Agua GDL es una iniciativa ciudadana: no es oficial y no tiene partido. Hicimos este folleto con La Tandariola, una feria comunitaria que recorrerá barrios y colonias del área metropolitana en defensa del agua, el territorio y la vida.</p>
+      <p class="quienes">Agua GDL es una iniciativa ciudadana: no es oficial y no tiene partido. Hicimos este folleto con La Tandariola, una feria comunitaria que recorrerá barrios y colonias del área metropolitana en defensa del agua, el territorio y la vida. La Tandariola en Facebook: <span class="fb">facebook.com/profile.php?id=61597127520331</span></p>
     </div>
   </div>
 
   <div class="panel portada">
-    <div class="cenefa" aria-hidden="true"></div>
+    <img class="cenefa" src="frutas/cenefa.svg" alt="">
     <div class="marca"><img class="tandariola" src="logos/tandariola.png" alt="La Tandariola"><i class="sep" aria-hidden="true"></i><img src="../../web/logo.svg" alt="">Agua GDL</div>
     <p class="colab">Un folleto de La Tandariola y Agua GDL <span>aguagdl.com</span></p>
     <h1><span>La lucha del agua</span> <span>se vota con nuestras <em>carteras</em></span></h1>

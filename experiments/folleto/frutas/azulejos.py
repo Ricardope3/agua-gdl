@@ -270,6 +270,29 @@ def aclara(color, cuanto):
     return '#%02x%02x%02x' % tuple(round(v + (255 - v) * cuanto) for v in (r, g, b))
 
 
+def cenefa(x0, y0, ancho, alto, estrellas):
+    """The Talavera band as vectors (a tiled CSS background prints as blurry pixels): cobalt, a yellow star with an
+    orange heart at each x in estrellas, a white dot halfway between neighbours, none cut at the ends."""
+    k = alto / 16
+    s = f'<rect x="{n(x0)}" y="{n(y0)}" width="{n(ancho)}" height="{n(alto)}" rx="{n(alto / 8)}" fill="{AZUL}"/>'
+    cy = y0 + alto / 2
+    for x in estrellas:
+        s += (f'<path d="M{n(x)} {n(cy - 6.4 * k)}L{n(x + 2.5 * k)} {n(cy)}L{n(x)} {n(cy + 6.4 * k)}L{n(x - 2.5 * k)} {n(cy)}Z'
+              f'M{n(x - 7.4 * k)} {n(cy)}L{n(x)} {n(cy - 2.5 * k)}L{n(x + 7.4 * k)} {n(cy)}L{n(x)} {n(cy + 2.5 * k)}Z" fill="{AMARILLO}"/>'
+              f'<circle cx="{n(x)}" cy="{n(cy)}" r="{n(1.8 * k)}" fill="{NARANJA}"/>')
+    for a, b in zip(estrellas, estrellas[1:]):
+        s += f'<circle cx="{n((a + b) / 2)}" cy="{n(cy)}" r="{n(1.7 * k)}" fill="#fff"/>'
+    return s
+
+
+def cenefa_sola(ancho_pt, alto_pt=12, paso_pt=24):
+    cuantas = max(1, round(ancho_pt / paso_pt))
+    paso = ancho_pt / cuantas
+    estrellas = [paso / 2 + i * paso for i in range(cuantas)]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n(ancho_pt)} {n(alto_pt)}">'
+            f'{cenefa(0, 0, ancho_pt, alto_pt, estrellas)}</svg>\n')
+
+
 def hielo(x, y, giro, lado=15):
     return (f'<rect x="{n(x - lado / 2)}" y="{n(y - lado / 2)}" width="{lado}" height="{lado}" rx="3" '
             f'transform="rotate({giro} {n(x)} {n(y)})" fill="#fff" {trazo(1.4)}/>')
@@ -328,10 +351,11 @@ def vitrolero(i, cx, base, liquido, pieza):
 
 
 def vitroleros():
-    ancho, alto, base = ANCHO_PT / U, 156, 154
-    cuerpo = ''.join(vitrolero(i, (AZULEJO_PT / 2 + i * (AZULEJO_PT + HUECO_PT)) / U, base, liquido, pieza)
-                     for i, (_, liquido, pieza) in enumerate(AGUAS))
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n(ancho)} {alto}">{cuerpo}</svg>\n'
+    ancho, base, banda = ANCHO_PT / U, 154, 12 / U   # the counter band is 12 pt, like the cover's
+    centros = [(AZULEJO_PT / 2 + i * (AZULEJO_PT + HUECO_PT)) / U for i in range(len(AGUAS))]
+    mostrador = cenefa(0, base, ancho, banda, centros)   # one star under each jar; the jars stand on it
+    cuerpo = ''.join(vitrolero(i, cx, base, liquido, pieza) for i, (cx, (_, liquido, pieza)) in enumerate(zip(centros, AGUAS)))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n(ancho)} {n(base + banda)}">{mostrador}{cuerpo}</svg>\n'
 
 
 if __name__ == '__main__':
@@ -343,3 +367,7 @@ if __name__ == '__main__':
     with open(os.path.join(AQUI, 'vitroleros.svg'), 'w', encoding='utf-8') as fh:
         fh.write(vitroleros())
     print('vitroleros.svg')
+    # the cover's band spans the cover panel's text column: 3.6875 in less .3 in padding each side
+    with open(os.path.join(AQUI, 'cenefa.svg'), 'w', encoding='utf-8') as fh:
+        fh.write(cenefa_sola((3.6875 - .6) * 72))
+    print('cenefa.svg')
