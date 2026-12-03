@@ -107,7 +107,7 @@ DATA = {
             "line": "El nitrógeno amoniacal proviene de orinas y heces humanas.*", "note": "*Llega con las aguas negras, según el SIAPA: de las descargas que caen al canal de Las Pintas. Agua antes de limpiarla, no la de tu llave."},
     "b4": {"head": "¿Y en las casas?", "list": [
         {"tab": "N+ · UdeG", "n": "40", "size": 260, "line": "de turbiedad en el agua. Lo permitido: 3.<small>Investigadora de la UdeG, N+, 8 jul 2026</small>"},
-        {"tab": "TELEDIARIO", "n": "18 de 297", "size": 140, "line": "muestras con bacterias de suciedad.<small>Salud Jalisco, Telediario, 30 jul 2026</small>"},
+        {"tab": "TELEDIARIO", "n": "18 de 297", "size": 112, "line": "muestras con bacterias de suciedad.<small>Salud Jalisco, Telediario, 30 jul 2026</small>"},
         {"tab": "MILENIO · CEDHJ", "n": "600", "size": 240, "line": "colonias con quejas por el agua desde 2019.<small>Derechos Humanos de Jalisco, Milenio, 8 jul 2026</small>"}]},
     "b5a": {"head": "En octubre, el gobierno dejó de usar el agua de Las Pintas.", "note": "*El gobernador dijo que le caían descargas irregulares y que los expertos recomendaron no usarla."},
     "b5b": {"lead": "Eso significó dejar de mandar", "n": 2500, "unit": "litros de agua por segundo", "after": "<b>Cerca de una cuarta parte de lo que usa la ciudad.</b>", "note": "*«Hasta» 2,500, según Publimetro, 8 oct 2026."},

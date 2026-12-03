@@ -115,7 +115,7 @@ ruled("b12b", PAL.coral, t => bgArcsR(RAMP_B, t, 5 / 6.5), D.b12b,
   s.deck = el(s.el, "", null, ""); s.deck.id = "deck";
   s.edges = ["#a9d6c9", "#5b48d0"].map((c, i) => el(s.deck, "edge", null, `background:${c};transform:translate(${(2 - i) * 25}px,${(2 - i) * 25}px)`));
   s.cards = C.list.map((c, i) => { const d = el(s.deck, "card", `<div class="face"><div class="tab"><b style="font-size:44px">${c.tab}</b></div>
-    <div class="nm" style="top:${300 + Math.round((260 - c.size) * .8)}px;font-size:${c.size}px">${c.n}</div><div class="cl">${c.line}</div></div>`); d.style.zIndex = 10 - i; return d; }); }
+    <div class="nm" style="top:${300 + Math.round((260 - c.size) * .8)}px;font-size:${c.size}px;white-space:nowrap">${c.n}</div><div class="cl">${c.line}</div></div>`); d.style.zIndex = 10 - i; return d; }); }
 
 // b5a. Statement (lime, over the collage slide's whirl, as the reference's lime statement).
 blocks("b5a", PAL.lime, t => bgWhirl(PAL.lime, t), [["", wb(D.b5a.head, 60, 740), 760, .2, "line-height:1.14"], ["note", D.b5a.note, 1130, .9]]);
