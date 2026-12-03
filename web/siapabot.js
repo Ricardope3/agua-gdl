@@ -1,5 +1,5 @@
-// Shared data and drawing for the /siapabot-reportes versions (noindex): the «Falta de agua» reports that the
-// Ayuntamientos of Zapopan and Guadalajara delivered through the PNT, from /datos/siapabot-reportes.json
+// Shared data and drawing for /siapabot-reportes and its noindex versions: the «Falta de agua» reports that SIAPA
+// and the Ayuntamientos of Zapopan and Guadalajara delivered through the PNT, from /datos/siapabot-reportes.json
 // (pipelines/siapabot_reportes.py). Uses NC.alVer, NC.quieto and NC.esc from nocuadra-lab.js.
 (() => {
   const SB = (window.SB = {});
@@ -380,6 +380,73 @@
     document.addEventListener("tema", pinta);
     for (const h of [0, 6, 12, 18, 23]) el("text", { x: izq + h * ancho + ancho / 2, y: H - 6, "text-anchor": "middle" }, svg).textContent = `${h} h`;
     tabla(caja, "Ver la tabla por día de la semana y hora", ["Día", ...Array.from({ length: 24 }, (_, h) => `${h} h`)], semana.map((f, d) => [nombres[d], ...f.map(fmt)]));
+    const final = () => celdas.forEach((c) => c.classList.add("si"));
+    const anima = () => { celdas.forEach((c) => c.classList.remove("si")); requestAnimationFrame(() => requestAnimationFrame(final)); };
+    alVer(caja, anima, final);
+  };
+
+  // Reports by municipio and day across the three lists, one strip per municipio. Each group in d.cuatro.grupos
+  // gets its own colour scale (Tlaquepaque and Tonalá report far less than Zapopan and Guadalajara), so a shade
+  // compares days within a group, never across groups. A null day is one no list covers: hatched, not zero.
+  SB.cuatro = (caja, d) => {
+    const c4 = d.cuatro, n = d.dias.length;
+    caja.innerHTML = "";
+    caja.classList.add("cuatro");
+    // Drawn at the box's own width (720 at most) so the labels keep their CSS size on phones.
+    const W = Math.round(Math.min(720, Math.max(320, caja.clientWidth || 720))), izq = W < 500 ? 84 : 100, der = 6, alto = 26, sep = 40, top = 22, paso = (W - izq - der) / n;
+    const filas = [];
+    let y = top;
+    c4.grupos.forEach((g, k) => {
+      if (k) y += sep;
+      const max = Math.max(...g.flatMap((m) => c4.serie[m].filter((v) => v != null)));
+      // Five even steps from 1 to the group's busiest day, rounded to tidy numbers.
+      const r = max > 500 ? 50 : 10, cortes = [1, ...[1, 2, 3, 4].map((j) => Math.round((max * j) / 5 / r) * r)];
+      g.forEach((m) => { filas.push({ m, y, cortes, max, k }); y += alto; });
+    });
+    const H = y + 22;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Reportes por día en ${c4.grupos.flat().join(", ")}; Tlaquepaque y Tonalá con su propia escala de color` }, caja);
+    const defs = el("defs", {}, svg), pat = el("pattern", { id: "sb-raya", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("rect", { width: 2, height: 6, class: "raya" }, pat);
+    const celdas = [];
+    const propia = (m, dia) => { const p = c4.lista_propia[m]; return p && dia >= p[0] && dia <= p[1]; };
+    for (const f of filas) {
+      el("text", { x: izq - 8, y: f.y + alto / 2 + 4, "text-anchor": "end", class: "mun" }, svg).textContent = f.m;
+      c4.serie[f.m].forEach((v, i) => {
+        const x = izq + i * paso;
+        if (v == null) { el("title", {}, el("rect", { x: x + 1, y: f.y + 1, width: paso - 2, height: alto - 2, rx: 2, class: "nulo" }, svg)).textContent = `${f.m}, ${SB.diaLargo(d.dias[i])}: sin datos (fuera de la lista del SIAPA, o un día en que casi no trae reportes)`; return; }
+        const q = v ? f.cortes.filter((c) => v >= c).length - 1 : -1;
+        const r = el("rect", { x: x + 1, y: f.y + 1, width: paso - 2, height: alto - 2, rx: 2, class: "celda" + (v ? "" : " cero"), style: `--i:${i}` }, svg);
+        r.dataset.q = q;
+        el("title", {}, r).textContent = `${f.m}, ${SB.diaLargo(d.dias[i])}: ${fmt(v)}${propia(f.m, d.dias[i]) ? "" : " (solo la lista del SIAPA)"}`;
+        celdas.push(r);
+      });
+    }
+    // Where only SIAPA's list speaks for Zapopan or Guadalajara: a thin rule above the strip.
+    for (const f of filas.filter((f) => c4.lista_propia[f.m])) {
+      const [a, b] = c4.lista_propia[f.m], ia = d.dias.indexOf(a), ib = d.dias.indexOf(b);
+      if (ib < n - 1) {
+        el("line", { x1: izq + (ib + 1) * paso + 1, x2: W - der - 1, y1: f.y - 4, y2: f.y - 4, class: "solo" }, svg);
+        el("text", { x: W - der, y: f.y - 8, "text-anchor": "end", class: "solo-et" }, svg).textContent = "solo la lista del SIAPA";
+      }
+      if (ia > 0) el("line", { x1: izq + 1, x2: izq + ia * paso - 1, y1: f.y - 4, y2: f.y - 4, class: "solo" }, svg);
+    }
+    const g2 = filas.find((f) => f.k === 1);
+    if (g2) el("text", { x: izq, y: g2.y - 10, class: "grupo-et" }, svg).textContent = "Escala propia: reportan mucho menos";
+    for (const i of [0, ...d.dias.map((x, j) => (x.endsWith("-01") || x.endsWith("-15") || x.endsWith("-23") ? j : -1)).filter((j) => j > 0 && (W >= 500 || j < n - 6)), n - 1]) {
+      el("text", { x: i === n - 1 ? W - der : izq + i * paso + paso / 2, y: H - 4, "text-anchor": i === n - 1 ? "end" : "middle", class: "fecha" }, svg).textContent = SB.dia(d.dias[i]);
+    }
+    const ley = document.createElement("ul");
+    ley.className = "claves escalas";
+    caja.appendChild(ley);
+    const pinta = () => {
+      const rampa = SB.rampa();
+      celdas.forEach((r) => { r.style.fill = r.dataset.q >= 0 ? rampa[r.dataset.q] : "transparent"; });
+      ley.innerHTML = c4.grupos.map((g) => { const f = filas.find((x) => x.m === g[0]); return `<li><b>${g.map(NC.esc).join(" y ")}</b><span class="rampa-ley">${rampa.map((c) => `<i style="background:${c}"></i>`).join("")}</span><span class="ets">${f.cortes.map((c) => `<span>${fmt(c)}</span>`).join("")}</span></li>`; }).join("") +
+        `<li><span class="sw nulo"></span>Sin datos: antes de la lista del SIAPA, o el 28 y 29 de octubre, cuando casi no trae reportes</li>`;
+    };
+    pinta();
+    document.addEventListener("tema", pinta);
+    tabla(caja, "Ver la tabla por día", ["Día", ...c4.grupos.flat()], d.dias.map((x, i) => [SB.diaLargo(x), ...c4.grupos.flat().map((m) => (c4.serie[m][i] == null ? "sin lista" : fmt(c4.serie[m][i])))]));
     const final = () => celdas.forEach((c) => c.classList.add("si"));
     const anima = () => { celdas.forEach((c) => c.classList.remove("si")); requestAnimationFrame(() => requestAnimationFrame(final)); };
     alVer(caja, anima, final);
