@@ -1,0 +1,413 @@
+test	UNKNOWN STEP	﻿2026-11-26T21:32:14.8858871Z Current runner version: '2.338.2'
+test	UNKNOWN STEP	2026-11-26T21:32:14.8883708Z ##[group]Runner Image Provisioner
+test	UNKNOWN STEP	2026-11-26T21:32:14.8884421Z Hosted Compute Agent
+test	UNKNOWN STEP	2026-11-26T21:32:14.8884936Z Version: 20261111.635
+test	UNKNOWN STEP	2026-11-26T21:32:14.8885497Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+test	UNKNOWN STEP	2026-11-26T21:32:14.8886115Z Build Date: 2026-11-11T01:49:01Z
+test	UNKNOWN STEP	2026-11-26T21:32:14.8886692Z Worker ID: {f06bf50c-4b19-4d81-b2d7-5e5d36395699}
+test	UNKNOWN STEP	2026-11-26T21:32:14.8887279Z Region: westus3
+test	UNKNOWN STEP	2026-11-26T21:32:14.8887753Z Cloud: Azure
+test	UNKNOWN STEP	2026-11-26T21:32:14.8888441Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:14.8889846Z ##[group]Operating System
+test	UNKNOWN STEP	2026-11-26T21:32:14.8890340Z Ubuntu
+test	UNKNOWN STEP	2026-11-26T21:32:14.8890854Z 26.04.1
+test	UNKNOWN STEP	2026-11-26T21:32:14.8891313Z LTS
+test	UNKNOWN STEP	2026-11-26T21:32:14.8891762Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:14.8892230Z ##[group]Runner Image
+test	UNKNOWN STEP	2026-11-26T21:32:14.8892749Z Image: ubuntu-26.04
+test	UNKNOWN STEP	2026-11-26T21:32:14.8893263Z Version: 20261122.9.1
+test	UNKNOWN STEP	2026-11-26T21:32:14.8894290Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+test	UNKNOWN STEP	2026-11-26T21:32:14.8895561Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+test	UNKNOWN STEP	2026-11-26T21:32:14.8896330Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:14.8897260Z ##[group]GITHUB_TOKEN Permissions
+test	UNKNOWN STEP	2026-11-26T21:32:14.8899308Z Contents: read
+test	UNKNOWN STEP	2026-11-26T21:32:14.8899890Z Metadata: read
+test	UNKNOWN STEP	2026-11-26T21:32:14.8900363Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:14.8902234Z Secret source: Actions
+test	UNKNOWN STEP	2026-11-26T21:32:14.8903052Z Cache mode: write
+test	UNKNOWN STEP	2026-11-26T21:32:14.8903650Z Prepare workflow directory
+test	UNKNOWN STEP	2026-11-26T21:32:14.9308653Z Prepare all required actions
+test	UNKNOWN STEP	2026-11-26T21:32:14.9347187Z Getting action download info
+test	UNKNOWN STEP	2026-11-26T21:32:15.2004031Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test	UNKNOWN STEP	2026-11-26T21:32:15.2655973Z Download action repository 'actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff' (SHA:40f1582b2485089dde7abd97c1529aa768e1baff)
+test	UNKNOWN STEP	2026-11-26T21:32:15.9732660Z Complete job name: test
+test	UNKNOWN STEP	2026-11-26T21:32:16.0231752Z ##[group]Checking docker version
+test	UNKNOWN STEP	2026-11-26T21:32:16.0242319Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+test	UNKNOWN STEP	2026-11-26T21:32:16.1103647Z '1.54'
+test	UNKNOWN STEP	2026-11-26T21:32:16.1122413Z Docker daemon API version: '1.54'
+test	UNKNOWN STEP	2026-11-26T21:32:16.1123095Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+test	UNKNOWN STEP	2026-11-26T21:32:16.1277462Z '1.54'
+test	UNKNOWN STEP	2026-11-26T21:32:16.1293497Z Docker client API version: '1.54'
+test	UNKNOWN STEP	2026-11-26T21:32:16.1297475Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:16.1300130Z ##[group]Clean up resources from previous jobs
+test	UNKNOWN STEP	2026-11-26T21:32:16.1304810Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=e3890c"
+test	UNKNOWN STEP	2026-11-26T21:32:16.1455833Z ##[command]/usr/bin/docker network prune --force --filter "label=e3890c"
+test	UNKNOWN STEP	2026-11-26T21:32:16.1584244Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:16.1584720Z ##[group]Create local container network
+test	UNKNOWN STEP	2026-11-26T21:32:16.1593530Z ##[command]/usr/bin/docker network create --label e3890c github_network_840abab6983b497cad177ee8c4d8b5dc
+test	UNKNOWN STEP	2026-11-26T21:32:16.2009307Z a384fe02d24258b2b78c61bd9c72713a284f6ea75b2aef4a79d6eded9a85c46e
+test	UNKNOWN STEP	2026-11-26T21:32:16.2031934Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:16.2053629Z ##[group]Starting postgres service container
+test	UNKNOWN STEP	2026-11-26T21:32:16.2071090Z ##[command]/usr/bin/docker pull postgres:17-alpine
+test	UNKNOWN STEP	2026-11-26T21:32:16.9115574Z 17-alpine: Pulling from library/postgres
+test	UNKNOWN STEP	2026-11-26T21:32:19.1441143Z 329a9259bb19: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.1441581Z c795bf66a383: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.1441857Z 3834788888c5: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.1442280Z 881fc932939e: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.1442648Z 517559d123bd: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.1442980Z b88a5d98edb6: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.1443241Z 347a7fa9ed72: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.1443477Z 5bc1f3ef349d: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.1443734Z 3bfefdb8e856: Pulling fs layer
+test	UNKNOWN STEP	2026-11-26T21:32:19.2219237Z d6bd5d959dd4: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.2219873Z fc266ea8b801: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.2220778Z 3834788888c5: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.3216006Z 517559d123bd: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.3220357Z 329a9259bb19: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.4219243Z 5bc1f3ef349d: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.4221336Z 347a7fa9ed72: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.4222562Z b88a5d98edb6: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.4223479Z 3bfefdb8e856: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.4224177Z 881fc932939e: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.5251460Z 329a9259bb19: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.5254331Z 5bc1f3ef349d: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.5315042Z 881fc932939e: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:19.6249769Z 3bfefdb8e856: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:20.2213648Z c795bf66a383: Download complete
+test	UNKNOWN STEP	2026-11-26T21:32:21.4253110Z c795bf66a383: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:21.4549133Z 3834788888c5: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:21.4557072Z 517559d123bd: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:21.4565155Z 347a7fa9ed72: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:21.4592281Z b88a5d98edb6: Pull complete
+test	UNKNOWN STEP	2026-11-26T21:32:21.4592826Z Digest: sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+test	UNKNOWN STEP	2026-11-26T21:32:21.4593497Z Status: Downloaded newer image for postgres:17-alpine
+test	UNKNOWN STEP	2026-11-26T21:32:21.4601463Z docker.io/library/postgres:17-alpine
+test	UNKNOWN STEP	2026-11-26T21:32:21.4686291Z ##[command]/usr/bin/docker create --name edd4d6fbfd7045a3a5dfef499fdac3d9_postgres17alpine_d4e42b --label e3890c --network github_network_840abab6983b497cad177ee8c4d8b5dc --network-alias postgres -p 5432:5432 --health-cmd "pg_isready -U aguagdl_test" --health-interval 5s --health-timeout 5s --health-retries 10 -e "POSTGRES_USER=aguagdl_test" -e "POSTGRES_PASSWORD=test" -e "POSTGRES_DB=aguagdl_test" -e GITHUB_ACTIONS=true -e CI=true postgres:17-alpine
+test	UNKNOWN STEP	2026-11-26T21:32:23.3236781Z cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:32:23.3262310Z ##[command]/usr/bin/docker start cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:32:23.4965172Z cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:32:23.4987745Z ##[command]/usr/bin/docker ps --all --filter id=cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+test	UNKNOWN STEP	2026-11-26T21:32:23.5241571Z cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a Up Less than a second (health: starting)
+test	UNKNOWN STEP	2026-11-26T21:32:23.5265937Z ##[command]/usr/bin/docker port cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:32:23.5398682Z 5432/tcp -> 0.0.0.0:5432
+test	UNKNOWN STEP	2026-11-26T21:32:23.5399520Z 5432/tcp -> [::]:5432
+test	UNKNOWN STEP	2026-11-26T21:32:23.5443281Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:23.5450606Z ##[group]Waiting for all services to be ready
+test	UNKNOWN STEP	2026-11-26T21:32:23.5461721Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:32:23.5602616Z starting
+test	UNKNOWN STEP	2026-11-26T21:32:23.5642760Z postgres service is starting, waiting 2 seconds before checking again.
+test	UNKNOWN STEP	2026-11-26T21:32:25.5647775Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:32:25.5768708Z starting
+test	UNKNOWN STEP	2026-11-26T21:32:25.5782656Z postgres service is starting, waiting 4 seconds before checking again.
+test	UNKNOWN STEP	2026-11-26T21:32:29.7049096Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:32:29.7175575Z healthy
+test	UNKNOWN STEP	2026-11-26T21:32:29.7191787Z postgres service is healthy.
+test	UNKNOWN STEP	2026-11-26T21:32:29.7192462Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:29.7422808Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+test	UNKNOWN STEP	2026-11-26T21:32:29.7423321Z with:
+test	UNKNOWN STEP	2026-11-26T21:32:29.7423516Z   repository: Ricardope3/agua-gdl
+test	UNKNOWN STEP	2026-11-26T21:32:29.7425421Z   token: ***
+test	UNKNOWN STEP	2026-11-26T21:32:29.7425812Z   ssh-strict: true
+test	UNKNOWN STEP	2026-11-26T21:32:29.7425991Z   ssh-user: git
+test	UNKNOWN STEP	2026-11-26T21:32:29.7426181Z   persist-credentials: true
+test	UNKNOWN STEP	2026-11-26T21:32:29.7426380Z   clean: true
+test	UNKNOWN STEP	2026-11-26T21:32:29.7426561Z   sparse-checkout-cone-mode: true
+test	UNKNOWN STEP	2026-11-26T21:32:29.7426774Z   fetch-depth: 1
+test	UNKNOWN STEP	2026-11-26T21:32:29.7426946Z   fetch-tags: false
+test	UNKNOWN STEP	2026-11-26T21:32:29.7427118Z   show-progress: true
+test	UNKNOWN STEP	2026-11-26T21:32:29.7427288Z   lfs: false
+test	UNKNOWN STEP	2026-11-26T21:32:29.7427443Z   submodules: false
+test	UNKNOWN STEP	2026-11-26T21:32:29.7427613Z   set-safe-directory: true
+test	UNKNOWN STEP	2026-11-26T21:32:29.7427817Z   allow-unsafe-pr-checkout: false
+test	UNKNOWN STEP	2026-11-26T21:32:29.7428334Z env:
+test	UNKNOWN STEP	2026-11-26T21:32:29.7428717Z   TEST_DATABASE_URL: ***localhost:5432/aguagdl_test?sslmode=disable
+test	UNKNOWN STEP	2026-11-26T21:32:29.7429036Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:29.9707940Z Syncing repository: Ricardope3/agua-gdl
+test	UNKNOWN STEP	2026-11-26T21:32:29.9710273Z ##[group]Getting Git version info
+test	UNKNOWN STEP	2026-11-26T21:32:29.9710762Z Working directory is '/home/runner/work/agua-gdl/agua-gdl'
+test	UNKNOWN STEP	2026-11-26T21:32:29.9711495Z [command]/usr/bin/git version
+test	UNKNOWN STEP	2026-11-26T21:32:29.9729022Z git version 2.56.1
+test	UNKNOWN STEP	2026-11-26T21:32:29.9734681Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:29.9747355Z Temporarily overriding HOME='/home/runner/work/_temp/f15b0ac6-6e6e-49a9-8358-61590851277e' before making global git config changes
+test	UNKNOWN STEP	2026-11-26T21:32:29.9748506Z Adding repository directory to the temporary git global config as a safe directory
+test	UNKNOWN STEP	2026-11-26T21:32:29.9752757Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/agua-gdl/agua-gdl
+test	UNKNOWN STEP	2026-11-26T21:32:29.9806968Z Deleting the contents of '/home/runner/work/agua-gdl/agua-gdl'
+test	UNKNOWN STEP	2026-11-26T21:32:29.9810745Z ##[group]Initializing the repository
+test	UNKNOWN STEP	2026-11-26T21:32:29.9814574Z [command]/usr/bin/git init /home/runner/work/agua-gdl/agua-gdl
+test	UNKNOWN STEP	2026-11-26T21:32:29.9888286Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	UNKNOWN STEP	2026-11-26T21:32:29.9889047Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	UNKNOWN STEP	2026-11-26T21:32:29.9889699Z hint: to use in all of your new repositories, which will suppress this warning,
+test	UNKNOWN STEP	2026-11-26T21:32:29.9890211Z hint: call:
+test	UNKNOWN STEP	2026-11-26T21:32:29.9890452Z hint:
+test	UNKNOWN STEP	2026-11-26T21:32:29.9890801Z hint: 	git config --global init.defaultBranch <name>
+test	UNKNOWN STEP	2026-11-26T21:32:29.9891209Z hint:
+test	UNKNOWN STEP	2026-11-26T21:32:29.9891593Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	UNKNOWN STEP	2026-11-26T21:32:29.9892230Z hint: 'development'. The just-created branch can be renamed via this command:
+test	UNKNOWN STEP	2026-11-26T21:32:29.9892711Z hint:
+test	UNKNOWN STEP	2026-11-26T21:32:29.9892965Z hint: 	git branch -m <name>
+test	UNKNOWN STEP	2026-11-26T21:32:29.9893253Z hint:
+test	UNKNOWN STEP	2026-11-26T21:32:29.9893699Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	UNKNOWN STEP	2026-11-26T21:32:29.9895876Z Initialized empty Git repository in /home/runner/work/agua-gdl/agua-gdl/.git/
+test	UNKNOWN STEP	2026-11-26T21:32:29.9905980Z [command]/usr/bin/git remote add origin https://github.com/Ricardope3/agua-gdl
+test	UNKNOWN STEP	2026-11-26T21:32:29.9958290Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:29.9958789Z ##[group]Disabling automatic garbage collection
+test	UNKNOWN STEP	2026-11-26T21:32:29.9962560Z [command]/usr/bin/git config --local gc.auto 0
+test	UNKNOWN STEP	2026-11-26T21:32:30.0107354Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:30.0107839Z ##[group]Setting up auth
+test	UNKNOWN STEP	2026-11-26T21:32:30.0114288Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	UNKNOWN STEP	2026-11-26T21:32:30.0159804Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	UNKNOWN STEP	2026-11-26T21:32:30.0557611Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	UNKNOWN STEP	2026-11-26T21:32:30.0590473Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	UNKNOWN STEP	2026-11-26T21:32:30.0826905Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	UNKNOWN STEP	2026-11-26T21:32:30.0857169Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	UNKNOWN STEP	2026-11-26T21:32:30.1092004Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	UNKNOWN STEP	2026-11-26T21:32:30.1126636Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:30.1127032Z ##[group]Fetching the repository
+test	UNKNOWN STEP	2026-11-26T21:32:30.1134078Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7da81b528e6c1a596800a4991e915e707a184e6b:refs/remotes/origin/main
+test	UNKNOWN STEP	2026-11-26T21:32:34.2569774Z From https://github.com/Ricardope3/agua-gdl
+test	UNKNOWN STEP	2026-11-26T21:32:34.2570349Z  * [new ref]         7da81b528e6c1a596800a4991e915e707a184e6b -> origin/main
+test	UNKNOWN STEP	2026-11-26T21:32:34.2573963Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:34.2574593Z ##[group]Determining the checkout info
+test	UNKNOWN STEP	2026-11-26T21:32:34.2576437Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:34.2582800Z [command]/usr/bin/git sparse-checkout disable
+test	UNKNOWN STEP	2026-11-26T21:32:34.2629190Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	UNKNOWN STEP	2026-11-26T21:32:34.2661895Z ##[group]Checking out the ref
+test	UNKNOWN STEP	2026-11-26T21:32:34.2665992Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+test	UNKNOWN STEP	2026-11-26T21:32:34.7762331Z Switched to a new branch 'main'
+test	UNKNOWN STEP	2026-11-26T21:32:34.7766066Z branch 'main' set up to track 'origin/main'.
+test	UNKNOWN STEP	2026-11-26T21:32:34.7787918Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:34.7829568Z [command]/usr/bin/git log -1 --format=%H
+test	UNKNOWN STEP	2026-11-26T21:32:34.7850398Z 7da81b528e6c1a596800a4991e915e707a184e6b
+test	UNKNOWN STEP	2026-11-26T21:32:34.8059412Z ##[group]Run actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+test	UNKNOWN STEP	2026-11-26T21:32:34.8059720Z with:
+test	UNKNOWN STEP	2026-11-26T21:32:34.8059897Z   go-version-file: api/go.mod
+test	UNKNOWN STEP	2026-11-26T21:32:34.8060120Z   cache-dependency-path: api/go.sum
+test	UNKNOWN STEP	2026-11-26T21:32:34.8060342Z   check-latest: false
+test	UNKNOWN STEP	2026-11-26T21:32:34.8062179Z   token: ***
+test	UNKNOWN STEP	2026-11-26T21:32:34.8062351Z   cache: true
+test	UNKNOWN STEP	2026-11-26T21:32:34.8062511Z env:
+test	UNKNOWN STEP	2026-11-26T21:32:34.8062870Z   TEST_DATABASE_URL: ***localhost:5432/aguagdl_test?sslmode=disable
+test	UNKNOWN STEP	2026-11-26T21:32:34.8063173Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:34.9113557Z Setup go version spec 1.27.4
+test	UNKNOWN STEP	2026-11-26T21:32:34.9126677Z Found in cache @ /opt/hostedtoolcache/go/1.27.4/x64
+test	UNKNOWN STEP	2026-11-26T21:32:34.9128320Z (node:2583) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	UNKNOWN STEP	2026-11-26T21:32:34.9129138Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	UNKNOWN STEP	2026-11-26T21:32:34.9131168Z Added go to the path
+test	UNKNOWN STEP	2026-11-26T21:32:34.9134013Z Successfully set up Go version 1.27.4
+test	UNKNOWN STEP	2026-11-26T21:32:34.9658641Z [command]/opt/hostedtoolcache/go/1.27.4/x64/bin/go env GOMODCACHE
+test	UNKNOWN STEP	2026-11-26T21:32:34.9692272Z [command]/opt/hostedtoolcache/go/1.27.4/x64/bin/go env GOCACHE
+test	UNKNOWN STEP	2026-11-26T21:32:34.9763025Z /home/runner/go/pkg/mod
+test	UNKNOWN STEP	2026-11-26T21:32:34.9776149Z /home/runner/.cache/go-build
+test	UNKNOWN STEP	2026-11-26T21:32:35.2157506Z Cache hit for: setup-go-Linux-x64-ubuntu26-go-1.27.4-f24d9ed186d1da55e4033c6c5d91907a495a2447e3eef9981b441b56981e891b
+test	UNKNOWN STEP	2026-11-26T21:32:35.2235057Z (node:2583) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+test	UNKNOWN STEP	2026-11-26T21:32:36.4230346Z Received 67108864 of 119299343 (56.3%), 64.0 MBs/sec
+test	UNKNOWN STEP	2026-11-26T21:32:36.6761640Z Received 119299343 of 119299343 (100.0%), 90.8 MBs/sec
+test	UNKNOWN STEP	2026-11-26T21:32:36.6762101Z Cache Size: ~114 MB (119299343 B)
+test	UNKNOWN STEP	2026-11-26T21:32:36.6862684Z [command]/usr/bin/tar -xf /home/runner/work/_temp/4b8aba05-d456-4199-b3d0-ead5cf7da318/cache.tzst -P -C /home/runner/work/agua-gdl/agua-gdl --use-compress-program unzstd
+test	UNKNOWN STEP	2026-11-26T21:32:37.4016050Z Cache restored successfully
+test	UNKNOWN STEP	2026-11-26T21:32:37.4069166Z Cache restored from key: setup-go-Linux-x64-ubuntu26-go-1.27.4-f24d9ed186d1da55e4033c6c5d91907a495a2447e3eef9981b441b56981e891b
+test	UNKNOWN STEP	2026-11-26T21:32:37.4087828Z go version go1.27.4 linux/amd64
+test	UNKNOWN STEP	2026-11-26T21:32:37.4088241Z 
+test	UNKNOWN STEP	2026-11-26T21:32:37.4088762Z ##[group]go env
+test	UNKNOWN STEP	2026-11-26T21:32:37.4236297Z AR='ar'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4236542Z CC='gcc'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4236806Z CGO_CFLAGS='-O2 -g'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4237104Z CGO_CPPFLAGS=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4237378Z CGO_CXXFLAGS='-O2 -g'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4237653Z CGO_ENABLED='1'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4237905Z CGO_FFLAGS='-O2 -g'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4238291Z CGO_LDFLAGS='-O2 -g'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4238552Z CXX='g++'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4238789Z GCCGO='gccgo'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4239031Z GO111MODULE=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4239308Z GOAMD64='v1'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4239558Z GOARCH='amd64'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4239801Z GOAUTH='netrc'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4239988Z GOBIN='/home/runner/go/bin'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4240234Z GOCACHE='/home/runner/.cache/go-build'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4240463Z GOCACHEPROG=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4240633Z GODEBUG=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4240851Z GOENV='/home/runner/.config/go/env'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4241073Z GOEXE=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4241245Z GOEXPERIMENT=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4241450Z GOFIPS140='off'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4241632Z GOFLAGS=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4242163Z GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build2395313693=/tmp/go-build -gno-record-gcc-switches'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4242684Z GOHOSTARCH='amd64'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4242874Z GOHOSTOS='linux'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4243048Z GOINSECURE=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4243220Z GOMOD='/dev/null'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4243416Z GOMODCACHE='/home/runner/go/pkg/mod'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4243641Z GONOPROXY=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4244101Z GONOSUMDB=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4244263Z GOOS='linux'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4244432Z GOPACKAGESDRIVER=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4244622Z GOPATH='/home/runner/go'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4244817Z GOPRIVATE=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4245032Z GOPROXY='https://proxy.golang.org,direct'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4245310Z GOROOT='/opt/hostedtoolcache/go/1.27.4/x64'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4245558Z GOSUMDB='sum.golang.org'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4245762Z GOTELEMETRY='local'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4245987Z GOTELEMETRYDIR='/home/runner/.config/go/telemetry'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4246230Z GOTMPDIR=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4246401Z GOTOOLCHAIN='auto'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4246667Z GOTOOLDIR='/opt/hostedtoolcache/go/1.27.4/x64/pkg/tool/linux_amd64'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4246952Z GOVCS=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4247120Z GOVERSION='go1.27.4'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4247298Z GOWORK=''
+test	UNKNOWN STEP	2026-11-26T21:32:37.4247473Z PKG_CONFIG='pkg-config'
+test	UNKNOWN STEP	2026-11-26T21:32:37.4247599Z 
+test	UNKNOWN STEP	2026-11-26T21:32:37.4247876Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:37.4415135Z ##[group]Run go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+test	UNKNOWN STEP	2026-11-26T21:32:37.4415567Z [36;1mgo run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...[0m
+test	UNKNOWN STEP	2026-11-26T21:32:37.4450734Z shell: /usr/bin/bash -e {0}
+test	UNKNOWN STEP	2026-11-26T21:32:37.4450953Z env:
+test	UNKNOWN STEP	2026-11-26T21:32:37.4451431Z   TEST_DATABASE_URL: ***localhost:5432/aguagdl_test?sslmode=disable
+test	UNKNOWN STEP	2026-11-26T21:32:37.4451727Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:40.1880116Z No vulnerabilities found.
+test	UNKNOWN STEP	2026-11-26T21:32:40.3392728Z ##[group]Run bash ../scripts/check.sh --full
+test	UNKNOWN STEP	2026-11-26T21:32:40.3393083Z [36;1mbash ../scripts/check.sh --full[0m
+test	UNKNOWN STEP	2026-11-26T21:32:40.3423519Z shell: /usr/bin/bash -e {0}
+test	UNKNOWN STEP	2026-11-26T21:32:40.3423734Z env:
+test	UNKNOWN STEP	2026-11-26T21:32:40.3424206Z   TEST_DATABASE_URL: ***localhost:5432/aguagdl_test?sslmode=disable
+test	UNKNOWN STEP	2026-11-26T21:32:40.3424497Z ##[endgroup]
+test	UNKNOWN STEP	2026-11-26T21:32:43.4883111Z PASS  go vet                               3s
+test	UNKNOWN STEP	2026-11-26T21:33:26.2709282Z PASS  go test -race (integration)         43s  (0 skipped)
+test	UNKNOWN STEP	2026-11-26T21:33:26.4942293Z PASS  status_test.mjs                      0s
+test	UNKNOWN STEP	2026-11-26T21:33:26.9437124Z PASS  python unittest                      0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.0526540Z PASS  mapa_colonias.py --check             1s
+test	UNKNOWN STEP	2026-11-26T21:33:27.1083443Z PASS  promesas.py --check                  0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.2553072Z PASS  publicaciones.py --check             0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.2923498Z PASS  zonas_json.py --check                0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.3580105Z PASS  simple_page.py --check               0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.3966667Z PASS  videos.py --check                    0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.6685262Z PASS  colonia_pages.py --check             0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.7565141Z PASS  sitemap.py --check                   0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.8205003Z PASS  cisternas.py --check                 0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.8866948Z PASS  fotos.py --check                     0s
+test	UNKNOWN STEP	2026-11-26T21:33:27.9111958Z PASS  secciones_escribe.py --check         0s
+test	UNKNOWN STEP	2026-11-26T21:33:28.0121386Z PASS  zapopan_reportes.py --check          1s
+test	UNKNOWN STEP	2026-11-26T21:33:28.0635284Z PASS  documentos.py --check                0s
+test	UNKNOWN STEP	2026-11-26T21:33:29.8818370Z PASS  check_web.mjs                        1s
+test	UNKNOWN STEP	2026-11-26T21:33:30.0905112Z PASS  lint_copy.py                         1s
+test	UNKNOWN STEP	2026-11-26T21:33:35.3534442Z FAIL  check_known_errors.py                5s
+test	UNKNOWN STEP	2026-11-26T21:33:35.3869068Z       /home/runner/work/agua-gdl/agua-gdl/experiments/animacion/tlajomulco-amoniaco/guion.html:69: [siapa-numeros-no-entregados] «-135/2026 del SIAPA, p. 5 del PDF. El SIAPA no ha entregado los números.»", fuente: "CSV web/datos/siapa-dg-135-2»: DG-135/2026 has graphs but no table of values; that does not establish that SIAPA withheld the numbers
+test	UNKNOWN STEP	2026-11-26T21:33:35.3872879Z       /home/runner/work/agua-gdl/agua-gdl/experiments/animacion/tlajomulco-amoniaco/guion.html:78: [tlajomulco-nunca-respondio] «{ id: "b11", t: "~39.5 s", texto: "<b>Tlajomulco nunca le respondió al SIAPA</b><br>«el municipio no emitió respuesta »: DTRC/1740/2026 says only «el municipio no emitió respuesta al referido oficio», not that it never responded through any channel
+test	UNKNOWN STEP	2026-11-26T21:33:35.3875636Z       /home/runner/work/agua-gdl/agua-gdl/experiments/animacion/tlajomulco-amoniaco/plantilla.html:57: [siapa-numeros-no-entregados] «-135/2026 del SIAPA, p. 5 del PDF. El SIAPA no ha entregado los números.</p>»: DG-135/2026 has graphs but no table of values; that does not establish that SIAPA withheld the numbers
+test	UNKNOWN STEP	2026-11-26T21:33:35.3877242Z       4721 files scanned, 7 of them calendars; 0 unreadable as UTF-8
+test	UNKNOWN STEP	2026-11-26T21:33:35.3878282Z       3 known error(s) found; fix them or, if the line is right, make it state the correct form
+test	UNKNOWN STEP	2026-11-26T21:33:35.8280668Z PASS  stale_dates.py                       0s  (58 dated claims over 10 days old; list them with scripts/stale_dates.py)
+test	UNKNOWN STEP	2026-11-26T21:33:35.8817260Z PASS  check_docs.py                        0s
+test	UNKNOWN STEP	2026-11-26T21:33:35.8880761Z SKIP smoke: CI (set SMOKE_CI=1 to run)
+test	UNKNOWN STEP	2026-11-26T21:33:35.8882205Z ----
+test	UNKNOWN STEP	2026-11-26T21:33:35.8882549Z FAIL: 1 failed (check_known_errors.py), 21 passed in 55s
+test	UNKNOWN STEP	2026-11-26T21:33:35.8910169Z ##[error]Process completed with exit code 1.
+test	UNKNOWN STEP	2026-11-26T21:33:35.9027040Z Post job cleanup.
+test	UNKNOWN STEP	2026-11-26T21:33:35.9704232Z [command]/usr/bin/git version
+test	UNKNOWN STEP	2026-11-26T21:33:35.9773549Z git version 2.56.1
+test	UNKNOWN STEP	2026-11-26T21:33:35.9807446Z Temporarily overriding HOME='/home/runner/work/_temp/0733eb9f-bf00-401d-ba8b-fb2ea3820940' before making global git config changes
+test	UNKNOWN STEP	2026-11-26T21:33:35.9808649Z Adding repository directory to the temporary git global config as a safe directory
+test	UNKNOWN STEP	2026-11-26T21:33:35.9811744Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/agua-gdl/agua-gdl
+test	UNKNOWN STEP	2026-11-26T21:33:35.9847119Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	UNKNOWN STEP	2026-11-26T21:33:35.9878424Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	UNKNOWN STEP	2026-11-26T21:33:36.0154958Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	UNKNOWN STEP	2026-11-26T21:33:36.0177905Z http.https://github.com/.extraheader
+test	UNKNOWN STEP	2026-11-26T21:33:36.0198633Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	UNKNOWN STEP	2026-11-26T21:33:36.0225756Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	UNKNOWN STEP	2026-11-26T21:33:36.0517785Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	UNKNOWN STEP	2026-11-26T21:33:36.0552622Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	UNKNOWN STEP	2026-11-26T21:33:36.0902775Z Print service container logs: edd4d6fbfd7045a3a5dfef499fdac3d9_postgres17alpine_d4e42b
+test	UNKNOWN STEP	2026-11-26T21:33:36.0906247Z ##[command]/usr/bin/docker logs --details cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:33:36.1030883Z  sh: locale: not found
+test	UNKNOWN STEP	2026-11-26T21:33:36.1031482Z  2026-11-26 21:32:23.883 UTC [34] WARNING:  no usable system locales were found
+test	UNKNOWN STEP	2026-11-26T21:33:36.1032117Z  The files belonging to this database system will be owned by user "postgres".
+test	UNKNOWN STEP	2026-11-26T21:33:36.1032649Z  This user must also own the server process.
+test	UNKNOWN STEP	2026-11-26T21:33:36.1033000Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1033349Z  The database cluster will be initialized with locale "en_US.utf8".
+test	UNKNOWN STEP	2026-11-26T21:33:36.1033937Z  The default database encoding has accordingly been set to "UTF8".
+test	UNKNOWN STEP	2026-11-26T21:33:36.1034483Z  The default text search configuration will be set to "english".
+test	UNKNOWN STEP	2026-11-26T21:33:36.1034897Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1035148Z  Data page checksums are disabled.
+test	UNKNOWN STEP	2026-11-26T21:33:36.1035497Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1035862Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+test	UNKNOWN STEP	2026-11-26T21:33:36.1036352Z  creating subdirectories ... ok
+test	UNKNOWN STEP	2026-11-26T21:33:36.1036749Z  selecting dynamic shared memory implementation ... posix
+test	UNKNOWN STEP	2026-11-26T21:33:36.1037186Z  selecting default "max_connections" ... 100
+test	UNKNOWN STEP	2026-11-26T21:33:36.1037563Z  selecting default "shared_buffers" ... 128MB
+test	UNKNOWN STEP	2026-11-26T21:33:36.1037937Z  selecting default time zone ... UTC
+test	UNKNOWN STEP	2026-11-26T21:33:36.1038440Z  creating configuration files ... ok
+test	UNKNOWN STEP	2026-11-26T21:33:36.1038777Z  running bootstrap script ... ok
+test	UNKNOWN STEP	2026-11-26T21:33:36.1039142Z  performing post-bootstrap initialization ... ok
+test	UNKNOWN STEP	2026-11-26T21:33:36.1039529Z  syncing data to disk ... ok
+test	UNKNOWN STEP	2026-11-26T21:33:36.1039820Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1040025Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1040308Z  Success. You can now start the database server using:
+test	UNKNOWN STEP	2026-11-26T21:33:36.1040669Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1040960Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+test	UNKNOWN STEP	2026-11-26T21:33:36.1041352Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1042058Z  waiting for server to start....2026-11-26 21:32:24.659 UTC [40] LOG:  starting PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+test	UNKNOWN STEP	2026-11-26T21:33:36.1043056Z  2026-11-26 21:32:24.659 UTC [40] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+test	UNKNOWN STEP	2026-11-26T21:33:36.1043779Z  2026-11-26 21:32:24.661 UTC [43] LOG:  database system was shut down at 2026-11-26 21:32:24 UTC
+test	UNKNOWN STEP	2026-11-26T21:33:36.1044371Z  2026-11-26 21:32:24.665 UTC [40] LOG:  database system is ready to accept connections
+test	UNKNOWN STEP	2026-11-26T21:33:36.1044767Z   done
+test	UNKNOWN STEP	2026-11-26T21:33:36.1044964Z  server started
+test	UNKNOWN STEP	2026-11-26T21:33:36.1045180Z  CREATE DATABASE
+test	UNKNOWN STEP	2026-11-26T21:33:36.1045416Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1045822Z  initdb: warning: enabling "trust" authentication for local connections
+test	UNKNOWN STEP	2026-11-26T21:33:36.1046552Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+test	UNKNOWN STEP	2026-11-26T21:33:36.1047429Z  2026-11-26 21:32:24.945 UTC [1] LOG:  starting PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+test	UNKNOWN STEP	2026-11-26T21:33:36.1048385Z  2026-11-26 21:32:24.945 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+test	UNKNOWN STEP	2026-11-26T21:33:36.1048976Z  2026-11-26 21:32:24.945 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+test	UNKNOWN STEP	2026-11-26T21:33:36.1049595Z  2026-11-26 21:32:24.945 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+test	UNKNOWN STEP	2026-11-26T21:33:36.1050153Z  2026-11-26 21:32:24.948 UTC [56] LOG:  database system was shut down at 2026-11-26 21:32:24 UTC
+test	UNKNOWN STEP	2026-11-26T21:33:36.1050693Z  2026-11-26 21:32:24.951 UTC [1] LOG:  database system is ready to accept connections
+test	UNKNOWN STEP	2026-11-26T21:33:36.1051539Z  2026-11-26 21:33:13.063 UTC [136] ERROR:  simulated database failure after send
+test	UNKNOWN STEP	2026-11-26T21:33:36.1052078Z  2026-11-26 21:33:13.063 UTC [136] CONTEXT:  PL/pgSQL function reject_recording() line 2 at RAISE
+test	UNKNOWN STEP	2026-11-26T21:33:36.1053072Z  2026-11-26 21:33:13.063 UTC [136] STATEMENT:  update reminder set wamid_hash = nullif($2, ''), status = $3, zone = $4 where id = $1
+test	UNKNOWN STEP	2026-11-26T21:33:36.1053936Z  2026-11-26 21:33:13.526 UTC [139] ERROR:  canceling statement due to user request
+test	UNKNOWN STEP	2026-11-26T21:33:36.1054457Z  2026-11-26 21:33:13.526 UTC [139] CONTEXT:  while locking tuple (0,1) in relation "subscriber"
+test	UNKNOWN STEP	2026-11-26T21:33:36.1054910Z  2026-11-26 21:33:13.526 UTC [139] STATEMENT:  select s.id, s.channel, s.user_id, coalesce(s.phone, ''), z.zone
+test	UNKNOWN STEP	2026-11-26T21:33:36.1055359Z  				from subscriber s join lateral (select z.zone from subscriber_zone z
+test	UNKNOWN STEP	2026-11-26T21:33:36.1055828Z  				where z.subscriber_id = s.id and z.zone = any($2::int[]) order by z.zone limit 1) z on true
+test	UNKNOWN STEP	2026-11-26T21:33:36.1056201Z  				where s.id = $1 for no key update of s
+test	UNKNOWN STEP	2026-11-26T21:33:36.1056598Z  2026-11-26 21:33:17.599 UTC [190] ERROR:  duplicate key value violates unique constraint "subscriber_phone_key"
+test	UNKNOWN STEP	2026-11-26T21:33:36.1057048Z  2026-11-26 21:33:17.599 UTC [190] DETAIL:  Key (phone)=(522222) already exists.
+test	UNKNOWN STEP	2026-11-26T21:33:36.1057504Z  2026-11-26 21:33:17.599 UTC [190] STATEMENT:  insert into subscriber (user_id, phone, zone) values ('MX.dup', '522222', 1)
+test	UNKNOWN STEP	2026-11-26T21:33:36.1057918Z  2026-11-26 21:33:20.220 UTC [224] ERROR:  database gone
+test	UNKNOWN STEP	2026-11-26T21:33:36.1058463Z  2026-11-26 21:33:20.220 UTC [224] CONTEXT:  PL/pgSQL function block_delete() line 2 at RAISE
+test	UNKNOWN STEP	2026-11-26T21:33:36.1058865Z  2026-11-26 21:33:20.220 UTC [224] STATEMENT:  delete from pending_reply where id = $1
+test	UNKNOWN STEP	2026-11-26T21:33:36.1059358Z  2026-11-26 21:33:20.879 UTC [232] ERROR:  new row for relation "water_report" violates check constraint "water_report_answer_check"
+test	UNKNOWN STEP	2026-11-26T21:33:36.1059935Z  2026-11-26 21:33:20.879 UTC [232] DETAIL:  Failing row contains (3, 1, 5, 2026-10-20, tal vez, 2026-11-26 21:33:20.879724+00).
+test	UNKNOWN STEP	2026-11-26T21:33:36.1060464Z  2026-11-26 21:33:20.879 UTC [232] STATEMENT:  insert into water_report (subscriber_id, zone, cut_date, answer)
+test	UNKNOWN STEP	2026-11-26T21:33:36.1060870Z  			select $1, $2, $3::date, $4 where exists (
+test	UNKNOWN STEP	2026-11-26T21:33:36.1061247Z  				select 1 from reminder where subscriber_id = $1 and cut_date = $3::date and status <> 'rejected'
+test	UNKNOWN STEP	2026-11-26T21:33:36.1061589Z  				union all
+test	UNKNOWN STEP	2026-11-26T21:33:36.1061866Z  				select 1 from notice where subscriber_id = $1 and key = $5 and status <> 'rejected')
+test	UNKNOWN STEP	2026-11-26T21:33:36.1062382Z  			on conflict (subscriber_id, cut_date) do update set answer = excluded.answer, zone = excluded.zone, created_at = now()
+test	UNKNOWN STEP	2026-11-26T21:33:36.1062963Z  2026-11-26 21:33:21.205 UTC [236] ERROR:  new row for relation "web_report" violates check constraint "web_report_status_check"
+test	UNKNOWN STEP	2026-11-26T21:33:36.1063520Z  2026-11-26 21:33:21.205 UTC [236] DETAIL:  Failing row contains (4, X|Y|1, seca, f, f, f, 2026-11-26 21:33:21+00, null).
+test	UNKNOWN STEP	2026-11-26T21:33:36.1064084Z  2026-11-26 21:33:21.205 UTC [236] STATEMENT:  insert into web_report (request_id, colonia, status, turbia, olor, sedimento, created_at)
+test	UNKNOWN STEP	2026-11-26T21:33:36.1064627Z  					values (nullif($1, ''), $2, $3, $4, $5, $6, $7) on conflict (request_id) where request_id is not null do nothing
+test	UNKNOWN STEP	2026-11-26T21:33:36.1064976Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1065239Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+test	UNKNOWN STEP	2026-11-26T21:33:36.1065548Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1065845Z  waiting for server to shut down....2026-11-26 21:32:24.809 UTC [40] LOG:  received fast shutdown request
+test	UNKNOWN STEP	2026-11-26T21:33:36.1066252Z  2026-11-26 21:32:24.809 UTC [40] LOG:  aborting any active transactions
+test	UNKNOWN STEP	2026-11-26T21:33:36.1066688Z  2026-11-26 21:32:24.812 UTC [40] LOG:  background worker "logical replication launcher" (PID 46) exited with exit code 1
+test	UNKNOWN STEP	2026-11-26T21:33:36.1067103Z  2026-11-26 21:32:24.813 UTC [41] LOG:  shutting down
+test	UNKNOWN STEP	2026-11-26T21:33:36.1067412Z  2026-11-26 21:32:24.813 UTC [41] LOG:  checkpoint starting: shutdown immediate
+test	UNKNOWN STEP	2026-11-26T21:33:36.1068645Z  2026-11-26 21:32:24.900 UTC [41] LOG:  checkpoint complete: wrote 935 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.076 s, sync=0.011 s, total=0.088 s; sync files=301, longest=0.010 s, average=0.001 s; distance=4339 kB, estimate=4339 kB; lsn=0/1942C28, redo lsn=0/1942C28
+test	UNKNOWN STEP	2026-11-26T21:33:36.1069456Z  2026-11-26 21:32:24.907 UTC [40] LOG:  database system is shut down
+test	UNKNOWN STEP	2026-11-26T21:33:36.1069718Z   done
+test	UNKNOWN STEP	2026-11-26T21:33:36.1069879Z  server stopped
+test	UNKNOWN STEP	2026-11-26T21:33:36.1070061Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1070259Z  PostgreSQL init process complete; ready for start up.
+test	UNKNOWN STEP	2026-11-26T21:33:36.1070501Z  
+test	UNKNOWN STEP	2026-11-26T21:33:36.1074351Z Stop and remove container: edd4d6fbfd7045a3a5dfef499fdac3d9_postgres17alpine_d4e42b
+test	UNKNOWN STEP	2026-11-26T21:33:36.1078658Z ##[command]/usr/bin/docker rm --force cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:33:36.3706659Z cbb8c5c9db97ec69cfde64a0c5a3dab5abbe9aa652fba885240439f93401000a
+test	UNKNOWN STEP	2026-11-26T21:33:36.3734871Z Remove container network: github_network_840abab6983b497cad177ee8c4d8b5dc
+test	UNKNOWN STEP	2026-11-26T21:33:36.3738598Z ##[command]/usr/bin/docker network rm github_network_840abab6983b497cad177ee8c4d8b5dc
+test	UNKNOWN STEP	2026-11-26T21:33:36.4288821Z github_network_840abab6983b497cad177ee8c4d8b5dc
+test	UNKNOWN STEP	2026-11-26T21:33:36.4364415Z Cleaning up orphan processes
+test	UNKNOWN STEP	2026-11-26T21:33:36.4647290Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -89,6 +89,28 @@ F = {
     "r2_n": _r[1]["racha"][0], "r_dias_lista": len(D["dias"]),
     "r_abiertas": len(_abiertas), "r_tras_hueco": len(_tras_hueco),
 }
+# The three lists (SIAPA's «SIAPABOT» list joined to the two municipal ones): pipelines/siapabot_reportes.py, key «cuatro».
+C4 = D["cuatro"]
+_tot = {m: sum(v or 0 for v in C4["serie"][m]) for m in sum(C4["grupos"], [])}
+_pico = {m: max(range(len(D["dias"])), key=lambda i: C4["serie"][m][i] or 0) for m in ("Tlaquepaque", "Tonalá")}
+for _m, _i in _pico.items():
+    assert sorted((v or 0 for v in C4["serie"][_m]), reverse=True)[1] < C4["serie"][_m][_i], f"{_m}: tied peak"
+_ini = C4["inicio_siapa"]
+_flojos = [(d, v) for d, v in zip(D["dias"], C4["siapa_por_dia"]) if d >= _ini[:10] and v < C4["casi_vacio"]]
+assert [d for d, _ in _flojos] == ["2026-10-28", "2026-10-29"] and _flojos[1][1] == 0, _flojos  # «el 28 y el 29 … (10 y ninguno)»
+_sp = C4["sin_par_guadalajara"]
+F.update({
+    "s_total": n(C4["total_siapa"]), "dist_lo": n(C4["distintos"][0]), "dist_hi": n(C4["distintos"][1]),
+    "par_g": n(C4["pares"]["Guadalajara"]), "par_z": n(C4["pares"]["Zapopan"]), "carga": n(C4["carga_zapopan"]),
+    "sin_mun": n(C4["sin_municipio"]), "nuevo": n(dict(C4["estatus_siapa"])["nuevo"]),
+    "s_inicio": f"{dia(_ini[:10])} a las {_ini[11:16]}", "s_hasta": dia(D["dias"][-1]),
+    "flojo_28": n(_flojos[0][1]),
+    "tlq_pico_dia": dia(D["dias"][_pico["Tlaquepaque"]]), "tlq_pico": n(C4["serie"]["Tlaquepaque"][_pico["Tlaquepaque"]]),
+    "ton_pico_dia": dia(D["dias"][_pico["Tonalá"]]), "ton_pico": n(C4["serie"]["Tonalá"][_pico["Tonalá"]]),
+    "g_sin_par": n(_sp["total"]), "g_sin_par_ini": n(_sp["por_dia"][_ini[:10]]),
+})
+assert C4["distintos"][0] > 29000  # «Más de 29 mil»
+assert dia(_ini[:10]) == F["comun_desde"]  # the sin-par day is named «23 de octubre»
 assert ambas == {"2026-10-28", "2026-10-29"}, ambas
 solo_z = sorted(set(D["sin_siapa"]["Zapopan"]) - ambas)
 assert solo_z == ["2026-10-30", "2026-10-31"], solo_z  # «la de Zapopan tampoco el 30 y 31»
@@ -144,31 +166,55 @@ INTRO = """
     <h1>{titulo}</h1>
     <p class="lede">{total} reportes de falta de agua que los Ayuntamientos de Zapopan ({z}) y Guadalajara ({g}) entregaron por la Plataforma Nacional de Transparencia, contados por colonia. No publicamos ninguna dirección.</p>"""
 
+INTRO_R = INTRO.replace("""{total} reportes de falta de agua que los Ayuntamientos de Zapopan ({z}) y Guadalajara ({g}) entregaron por la Plataforma Nacional de Transparencia, contados por colonia.""",
+    """Tres listas entregadas por la Plataforma Nacional de Transparencia: la del SIAPA ({s_total} reportes de su canal «SIAPABOT»), la del Ayuntamiento de Zapopan ({z}) y la del de Guadalajara ({g}). Muchos reportes están en dos listas; contados una sola vez, son entre {dist_lo} y {dist_hi}, en Zapopan, Guadalajara, Tlaquepaque y Tonalá.""")
+RACHAS_R = (RACHAS.replace("en que al menos un reporte las nombra.", "en que al menos un reporte de las listas de Zapopan o Guadalajara las nombra.")
+            .replace("{huecos_ambas}: ninguna lista tiene", "{huecos_ambas}: ni la lista de Zapopan ni la de Guadalajara tienen"))
+FUENTES_R = (FUENTES
+    .replace("""        <li><strong>No cubren las mismas fechas.</strong> La de Zapopan va""", """        <li><strong>Las listas se repiten en parte.</strong> Contamos una vez cada reporte que está en dos listas: en Guadalajara, mismo folio y misma hora; en Zapopan, el mismo reporte entra a su lista entre 0 y 3 minutos después de entrar a la del SIAPA, con otro folio. Por eso el total va de {dist_lo} a {dist_hi}: los {carga} reportes que Zapopan cargó de golpe el 1 de noviembre pueden ser repetidos o no. La gráfica por municipio los deja fuera; el resto de la página cuenta las listas de Zapopan y Guadalajara tal como vienen.</li>
+        <li><strong>La lista del SIAPA no dice dónde.</strong> No trae colonia, calle ni municipio: el municipio sale de las letras del folio (SIAPAGDL, SIAPAZAP, SIAPATLQ, SIAPATON), que la lista no explica; {sin_mun} folios traen otras letras. Por eso el mapa y las colonias son solo de Zapopan y Guadalajara. En la lista del SIAPA, {nuevo} de los {s_total} reportes tienen estatus «nuevo».</li>
+        <li><strong>Tlaquepaque y Tonalá tienen su propia escala de color</strong> en la gráfica por municipio, porque reportan mucho menos. Compara sus días entre sí, no contra Zapopan o Guadalajara.</li>
+        <li><strong>No cubren las mismas fechas.</strong> La del SIAPA va del {s_inicio} al {s_hasta}; la de Zapopan,""")
+    .replace("""al {z_hasta}; la de Guadalajara, del {g_desde} al {g_hasta}. En «Un hueco""", """al {z_hasta}; la de Guadalajara, del {g_desde} al {g_hasta}. La de Guadalajara tiene {g_sin_par} reportes del canal «API-SIAPA» sin par en la del SIAPA (mismo folio y misma hora): {g_sin_par_ini} son del {comun_desde}. En «Un hueco""")
+    .replace("en que las dos tienen reportes del canal que cada una llama «SIAPA» o «API-SIAPA». Las dos terminan donde", "en que las de Zapopan y Guadalajara tienen reportes del canal que cada una llama «SIAPA» o «API-SIAPA». Esas dos terminan donde")
+    .replace("Ninguna de las dos dice si es cuando", "Ninguna de las tres dice si es cuando")
+    .replace("Ninguna explica qué es ese canal.</li>", "Ninguna explica qué es ese canal, pero {par_g} de los {g_siapa} reportes «API-SIAPA» de Guadalajara tienen el folio y la hora de un reporte de la lista «SIAPABOT» del SIAPA.</li>")
+    .replace("""<p class="note"><strong>Fuentes.</strong> Zapopan:""", """<p class="note"><strong>Fuentes.</strong> SIAPA: respuesta a la solicitud 140279226001293, oficio UT/2709/2026 del 2 de diciembre de 2026 (<a href="/datos/siapa-reportes.csv">nuestra transcripción</a>: folio, fecha, municipio según las letras del folio, concepto y estatus; la tabla del SIAPA no trae encabezados). Zapopan:"""))
+for _a, _b in ((INTRO, INTRO_R), (RACHAS, RACHAS_R)):
+    assert _a != _b
+assert FUENTES_R.count("{") - FUENTES.count("{") == 13, "a FUENTES replacement missed"
+
 PAGES = {}
 
-PAGES["siapabot-reportes"] = ("Veinte mil reportes de falta de agua, día por día", True, """
+PAGES["siapabot-reportes"] = ("Más de 29 mil reportes de falta de agua, día por día", True, """
     <div class="relato" id="relato">
       <div class="escena">
         <div class="capa" data-c="cuenta"><div id="unidades1"></div></div>
+        <div class="capa" data-c="cuatro"><h3>Reportes por día en cada municipio</h3><div id="cuatro1"></div></div>
         <div class="capa" data-c="dias"><h3>Reportes por día</h3><div id="espejo1"></div>""" + CLAVES + """</div>
-        <div class="capa" data-c="comun"><h3>Del {comun_desde} al {comun_hasta}</h3><div id="espejo2"></div><ul class="claves"><li><span class="sw ventana"></span>Del primer al último día en que las dos listas tienen ese canal</li></ul></div>
+        <div class="capa" data-c="comun"><h3>Del {comun_desde} al {comun_hasta}</h3><div id="espejo2"></div><ul class="claves"><li><span class="sw ventana"></span>Del primer al último día en que las listas de Zapopan y Guadalajara tienen ese canal</li></ul></div>
         <div class="capa mapa" data-c="mapa"><div class="puntos-mapa" id="mapa1" role="region" aria-label="Mapa de Zapopan y Guadalajara con los reportes por colonia"></div><ul class="keys sobre" id="ley1"></ul><p class="note" id="aviso1" role="status" hidden></p></div>
         <div class="capa" data-c="horas"><div class="relojes"><div><h3>Zapopan</h3><div id="relojZ"></div></div><div><h3>Guadalajara</h3><div id="relojG"></div></div></div>""" + CLAVES + """</div>
         <div class="capa" data-c="top"><div id="top1"></div></div>
       </div>
       <ol class="pasos">
         <li class="paso" data-c="cuenta"><div class="tarjeta">
-          <p class="grande">{total} reportes en dos listas</p>
-          <p>Cada cuadrito son 10 reportes. Zapopan entregó {z} y Guadalajara {g}. En Guadalajara, {g_siapa} llegan por el canal que la lista llama «API-SIAPA»; en Zapopan, {z_siapa} por el que llama «SIAPA» y la mayoría por el que llama «24/7».</p>
-          <p class="fuente">Solicitudes 140292426004981 (Zapopan) y 140284626008421 (Guadalajara).</p>
+          <p class="grande">Tres listas, cuatro municipios</p>
+          <p>Cada cuadrito son 10 reportes, contados una vez. {par_g} reportes de la lista de Guadalajara están también en la del SIAPA, con el mismo folio y la misma hora al segundo; {par_z} de la de Zapopan aparecen en la suya entre 0 y 3 minutos después de estar en la del SIAPA. Zapopan cargó otros {carga} de golpe el 1 de noviembre desde las 19 h: probablemente repiten reportes del SIAPA de días anteriores, pero no se pueden emparejar, así que no los contamos aquí.</p>
+          <p class="fuente">Solicitudes 140279226001293 (SIAPA), 140292426004981 (Zapopan) y 140284626008421 (Guadalajara).</p>
+        </div></li>
+        <li class="paso" data-c="cuatro"><div class="tarjeta">
+          <p class="grande">Tlaquepaque y Tonalá, con su propia escala</p>
+          <p>Más oscuro, más reportes. Tlaquepaque y Tonalá reportan mucho menos que Zapopan y Guadalajara, así que tienen su propia escala de color: un cuadro oscuro en Tonalá es un día con muchos reportes para Tonalá, no uno igual a un día oscuro en Zapopan. Sus días con más reportes: Tlaquepaque, el {tlq_pico_dia} ({tlq_pico}); Tonalá, el {ton_pico_dia} ({ton_pico}).</p>
+          <p>De Tlaquepaque y Tonalá solo tenemos la lista del SIAPA, que empieza el {s_inicio} y casi no tiene reportes el 28 y el 29 de octubre ({flojo_28} y ninguno). De Zapopan, después del {z_hasta}, también solo la del SIAPA.</p>
         </div></li>
         <li class="paso" data-c="dias"><div class="tarjeta">
           <p class="grande">Guadalajara tiene dos picos</p>
-          <p>Zapopan arriba, Guadalajara abajo. El día con más reportes en Zapopan fue el {z_pico_dia} ({z_pico}); en Guadalajara, el {g_pico_dia} ({g_pico}). El primer pico de Guadalajara empieza el mismo día en que aparece en su lista el canal «API-SIAPA» ({g_siapa_desde}); el segundo va del 6 al 14 de noviembre. La lista de Zapopan termina el {z_hasta}; la de Guadalajara sigue hasta el {g_hasta}.</p>
+          <p>De aquí en adelante, solo las listas de Zapopan y Guadalajara, que dicen la colonia, tal como vienen. Zapopan arriba, Guadalajara abajo. El día con más reportes en Zapopan fue el {z_pico_dia} ({z_pico}); en Guadalajara, el {g_pico_dia} ({g_pico}). El primer pico de Guadalajara empieza el mismo día en que aparece en su lista el canal «API-SIAPA» ({g_siapa_desde}); el segundo va del 6 al 14 de noviembre. La lista de Zapopan termina el {z_hasta}; la de Guadalajara sigue hasta el {g_hasta}.</p>
         </div></li>
         <li class="paso" data-c="comun"><div class="tarjeta">
           <p class="grande">Un hueco en los mismos días</p>
-          <p>Entre el {comun_desde} y el {comun_hasta}, las dos listas tienen reportes del canal «SIAPA» o «API-SIAPA»: {comun_z} reportes en Zapopan y {comun_g} en Guadalajara. Ninguna de las dos tiene reportes de ese canal el {huecos_ambas}; la de Zapopan tampoco el 30 y 31. Las listas no explican por qué.</p>
+          <p>Entre el {comun_desde} y el {comun_hasta}, las listas de Zapopan y Guadalajara tienen reportes del canal «SIAPA» o «API-SIAPA»: {comun_z} reportes en Zapopan y {comun_g} en Guadalajara. Ninguna de las dos tiene reportes de ese canal el {huecos_ambas}; la de Zapopan tampoco el 30 y 31. La lista del SIAPA tiene {flojo_28} reportes el 28 y ninguno el 29. Las listas no explican por qué.</p>
         </div></li>
         <li class="paso" data-c="mapa"><div class="tarjeta">
           <p class="grande">Colonia por colonia</p>
@@ -176,7 +222,7 @@ PAGES["siapabot-reportes"] = ("Veinte mil reportes de falta de agua, día por d�
         </div></li>
         <li class="paso" data-c="horas"><div class="tarjeta">
           <p class="grande">Dos etiquetas, dos relojes</p>
-          <p>En Zapopan, el canal «SIAPA» aparece en {z_canal_dias} de los {z_dias} días de la lista y se amontona entre las {z_canal_hora} y las {z_canal_hora}:59 ({z_canal_hora_n} reportes; {z_lote_n} de ellos el {z_lote_dia}, cuando el canal vuelve a la lista). En Guadalajara, el canal «API-SIAPA» aparece en {g_canal_dias} de {g_canal_span} días y a toda hora; su hora con más es la de las {g_hora} ({g_hora_n}).</p>
+          <p>Según las listas de los Ayuntamientos: en Zapopan, el canal «SIAPA» aparece en {z_canal_dias} de los {z_dias} días de la lista y se amontona entre las {z_canal_hora} y las {z_canal_hora}:59 ({z_canal_hora_n} reportes; {z_lote_n} de ellos el {z_lote_dia}, cuando el canal vuelve a la lista). En Guadalajara, el canal «API-SIAPA» aparece en {g_canal_dias} de {g_canal_span} días y a toda hora; su hora con más es la de las {g_hora} ({g_hora_n}).</p>
           <p class="fuente">La hora es la de cada lista.</p>
         </div></li>
         <li class="paso" data-c="top"><div class="tarjeta">
@@ -186,13 +232,10 @@ PAGES["siapabot-reportes"] = ("Veinte mil reportes de falta de agua, día por d�
       </ol>
     </div>""", """
   SB.datos().then((d) => {
-    const z = d.origen.Zapopan, g = d.origen.Guadalajara, suma = (o, k) => o.filter(([x]) => (x === k)).reduce((s, [, v]) => s + v, 0);
-    const zs = suma(z, "SIAPA"), gs = suma(g, "API-SIAPA");
     const una = (caja, fn) => { let hecho = false; return (capa, first) => { if (first || !hecho) { fn(); hecho = true; } }; };
     NC.relato(document.getElementById("relato"), { capas: {
-      cuenta: una(null, () => SB.unidades(document.getElementById("unidades1"), [
-        { n: zs, et: "Zapopan, canal «SIAPA»", cls: "" }, { n: d.total.Zapopan - zs, et: "Zapopan, otros canales", cls: "otro" },
-        { n: gs, et: "Guadalajara, canal «API-SIAPA»", cls: "" }, { n: d.total.Guadalajara - gs, et: "Guadalajara, otros canales", cls: "otro" }])),
+      cuenta: una(null, () => SB.unidades(document.getElementById("unidades1"), d.cuatro.grupos.flat().map((m) => ({ n: d.cuatro.serie[m].reduce((s, v) => s + (v || 0), 0), et: m, cls: "" })))),
+      cuatro: una(null, () => SB.cuatro(document.getElementById("cuatro1"), d)),
       dias: una(null, () => SB.espejo(document.getElementById("espejo1"), d)),
       comun: una(null, () => SB.espejo(document.getElementById("espejo2"), d, { marca: d.comun })),
       mapa: (capa, first) => { if (first) SB.mapa(document.getElementById("mapa1"), { leyenda: document.getElementById("ley1"), aviso: document.getElementById("aviso1") }).then((r) => { capa._r = r; }); else if (capa._r) capa._r.map.invalidateSize(); },
@@ -306,9 +349,12 @@ PAGES["siapabot-reportes-5"] = ("Cinco formas de poner los reportes en el mapa",
 def page(slug, titulo, mapa, body, js):
     head = base[:base.index("</head>")]
     head = re.sub(r"<title>.*?</title>", f"<title>{titulo} · Agua GDL</title>", head)
-    desc = fill("{total} reportes de falta de agua que los Ayuntamientos de Zapopan y Guadalajara entregaron por transparencia, contados por colonia, día y hora.")
+    indexada = slug == "siapabot-reportes"
+    desc = fill("Más de 29 mil reportes de falta de agua en Zapopan, Guadalajara, Tlaquepaque y Tonalá, de tres listas que el SIAPA y los Ayuntamientos de Zapopan y Guadalajara entregaron por transparencia, contados una vez, por día, colonia y hora." if indexada
+                else "{total} reportes de falta de agua que los Ayuntamientos de Zapopan y Guadalajara entregaron por transparencia, contados por colonia, día y hora.")
     head = re.sub(r'(<meta name="description" content=")[^"]*', r"\g<1>" + desc, head)
-    head = re.sub(r'(<meta property="og:title" content=")[^"]*', r"\g<1>Reportes de falta de agua: Zapopan y Guadalajara", head)
+    og = "Zapopan, Guadalajara, Tlaquepaque y Tonalá" if indexada else "Zapopan y Guadalajara"
+    head = re.sub(r'(<meta property="og:title" content=")[^"]*', r"\g<1>Reportes de falta de agua: " + og, head)
     head = re.sub(r'(<meta property="og:description" content=")[^"]*', r"\g<1>" + desc, head)
     head = re.sub(r"<style>\n/\* Propuesta 3.*?</style>\n", "", head, flags=re.S)
     if not mapa:
@@ -327,7 +373,8 @@ def page(slug, titulo, mapa, body, js):
     scripts += '<script src="/nocuadra-lab.js"></script>\n<script src="/siapabot.js"></script>\n<script>\n(() => {' + js + "\n})();\n</script>\n"
     scripts += '<script>SB.datos().then((d) => SB.rachas(document.getElementById("rachas"), d, 20)).catch((e) => { console.error(e); SB.falla(document.getElementById("rachas")); });</script>\n'
     scripts += '<script>(() => { const b = document.querySelector(".versiones"), a = b && b.querySelector("[aria-current]"); if (a) b.scrollLeft = a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2; })();</script>\n'
-    main = fill(INTRO.replace("{titulo}", titulo)) + fill(body) + fill(RACHAS) + fill(FUENTES)
+    intro, rachas, fuentes = (INTRO_R, RACHAS_R, FUENTES_R) if indexada else (INTRO, RACHAS, FUENTES)
+    main = fill(intro.replace("{titulo}", titulo)) + fill(body) + fill(rachas) + fill(fuentes)
     return f"{head}</head>\n<body>\n<div class=\"wrap\">\n  {header}\n\n  {nav}\n  <main>{main}\n  </main>\n\n{footer}\n</div>\n{scripts}</body>\n</html>\n"
 
 

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba 2</title>
+<style>
+body{font:18px -apple-system,sans-serif;padding:16px}
+a,button{display:block;width:100%;box-sizing:border-box;padding:12px;margin:10px 0;background:#e8f0e8;border:0;border-radius:8px;color:#064;font:inherit;text-align:left}
+</style></head><body>
+<p>Prueba 2: otras formas de abrir un enlace sin JavaScript.</p>
+<form action="https://wa.me/523312345678" method="get"><input type="hidden" name="text" value="Hola prueba"><button>A · Formulario a wa.me</button></form>
+<form action="https://api.whatsapp.com/send" method="get"><input type="hidden" name="phone" value="523312345678"><input type="hidden" name="text" value="Hola prueba"><button>B · Formulario a api.whatsapp.com</button></form>
+<form action="https://calendar.google.com/calendar/render" method="get"><input type="hidden" name="action" value="TEMPLATE"><input type="hidden" name="text" value="Boda"><input type="hidden" name="dates" value="20270515T230000Z/20270516T050000Z"><button>C · Formulario a Google Calendar</button></form>
+<svg width="100%" height="50" style="display:block;margin:10px 0"><a href="https://wa.me/523312345678?text=Hola"><rect width="100%" height="50" rx="8" fill="#e8f0e8"/><text x="12" y="31" fill="#064" font-size="18">D · Enlace dentro de un SVG</text></a></svg>
+<a href="https://api.whatsapp.com/send?phone=523312345678&text=Hola">E · api.whatsapp.com</a>
+<a href="tel:+523312345678">F · tel:</a>
+<a href="sms:+523312345678">G · sms:</a>
+</body></html>

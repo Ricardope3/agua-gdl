@@ -17,7 +17,7 @@ The phone recordings include the app's chrome and Ricardo's taps, so only auto-p
 
 ## Source clips
 
-Cut on 2 Dec 2026 from Ricardo's screen recordings of a music app's 2026 recap (and one share video), so every move and background the skill copies can be seen again without hunting through the long originals. They show the app's interface and branding, so they live outside the repo, in `~/Movies/agua-gdl/wrapped-referencia/`; `INDICE.md` there repeats this table.
+Cut on 2 Dec 2026 from Ricardo's screen recordings of a music app's 2026 recap (and one share video), so every move and background the skill copies can be seen again without hunting through the long originals. They show the app's interface and branding, so they live outside the repo, in `~/Movies/agua-gdl/wrapped/referencia/`; `INDICE.md` there repeats this table.
 
 Cut with ffmpeg 9.1, re-encoded for frame-exact ends (`-ss <from> -i <source> -t <length> -c:v libx264 -crf 12 -preset slow -pix_fmt yuv420p -an`), native frame rate kept, no sound. Times are seconds in the source. Checksums are SHA-256.
 
@@ -235,3 +235,71 @@ Ricardo, asked whether the rings and petals belong on the collage and crate: «F
 | Whole film, stillness | render g | near-still runs (≥ 10 frames, change < 0.05): 0.03 s (10) and 18.97 s (20, collage); none in the cards scene (least change there 0.047), where renders b and e had three. Why the cards scene changed was not checked | `medir.sh` |
 
 Rejected this loop: palette cycling and a periodic series for the crate; a looping zoom and a slanted turn for the collage; turning the collage's frame into heights. Not checked: `mosaico.py` on render g; every scene outside 16–27.5 s; whether shots of one frame are identical run to run (frame 540 shot alone and shot in sequence differ in the tile area: 76,592 px, mean 0.019 of 255; frame 720 is identical).
+
+## Added 2 Dec 2026 (seventh loop: the intro waves' beat)
+
+Ricardo, on the waves' slide-out: ours «looks just like a static asset shrinking, not a live object», the recording's «has a pulsating effect». Recording `…11-05-59`, lower half, 60 fps, 201 × 218; our seconds = the recording's − 8.7.
+
+| What | Where | Measured | How |
+|---|---|---|---|
+| Beat, spacing | 13.183–22.183 s | mean brightness of the middle columns jumps at 13.183, 13.933, 14.683, 15.433, 16.183, 16.933, 17.683, 18.433, 19.183, 19.933, 20.683, 21.433, 22.183 s: 0.750 s apart | frame-to-frame change above 0.35 of 255 |
+| Beat, not the codec | whole file | keyframes every 1.000 s (8.002, 9.002 … s); the recording's «next» button moves on the same frames as the waves | `ffprobe -skip_frame nokey`; difference picture after − before a beat |
+| Beat, during the entrance and slide-out | 9.3–14.6 s | mean height of the middle strip, less its running median (31 frames): bumps at 9.450, 10.950, 11.767, 12.450, 13.217, 13.950 s, so 0.75 s apart back to the waves' first frames (none found at 10.2 s) | heights by nearest `WAVE_RAMP` colour |
+| Beat, shape in time | ten beats, 14.683–21.433 s, brightest twentieth of the cells | by frame from the beat: −1: 0.11, 0: 0.91, 1–4: 1.0, 5: 0.91, 6: 0.76, 7: 0.60, 8: 0.46, 9: 0.38, 10: 0.30, 11: 0.22, 12: 0.15, 13: 0.10, 14: 0.06, 15: 0.02, then about −0.07 (drift between beats) | mean of frames +1…+4 less frames −6…−2, averaged |
+| Beat, size | beats at 14.683, 16.183, 19.183, 21.433 s | height after / before 1.052, 1.061, 1.054, 1.053 (through the origin; straight line 1.04–1.06 with 0.000–0.007 added); by height before: 0.15–0.3: +0.007 to +0.009, 0.3–0.45: +0.029 to +0.032, 0.45–0.6: +0.032 to +0.035, 0.6–0.75: +0.040 to +0.050, 0.75–0.85: +0.014 to +0.024, above: +0.004 to +0.007 | cells with height above 0.15, the button's corner left out |
+| Beat, where | same | a cone from the first wave down: bright cores gain, blue rims lose blue (they turn toward green), ground unchanged | difference picture, × 6 |
+| Ours with the beat | intro frames 0–149 of the template, 30 fps | lower half's mean brightness jumps on frames 67 (2.233 s: +1.6; recording +2.1), 112 (3.733 s: +1.1; +0.7) and 135 (4.5 s: +1.2; +0.9); the beat at 2.983 s is inside the slide-out on both | middle columns, frame to frame |
+
+Not what it looked like at first: the ticks on the time strip were taken for keyframes until the keyframe times were read. Not done: the beat's size inside the slide-out; whether the waves also move on the beat (only colour was compared); a beat in any other background; a per-wave or per-height gain.
+
+## Added 2 Dec 2026 (eighth loop, after render g: grid scan, reveal, cards stage, tunnel; render i)
+
+Ricardo, on render g: «still not 1:1 to the reference», review frame by frame why. The whole of render g was read against the clips at 4 fps, then each scene that differed at 30 fps. Share video = clip `02-cuadricula-y-vuelo.mp4` (1080 × 1920, no phone chrome; our seconds = its seconds + 5.0).
+
+Why the skill fell short (four causes, each now a rule in SKILL.md, «Matching a background» 16–18):
+
+1. A rendering bug nobody saw. `drawGrid` filled 108 × 192 px of a canvas the intro had left at 270 × 480, so the intro's waves stayed behind the tiles, with a dark rectangle at the top left, through the whole scan (renders d–g). Loops five to seven rendered only the scenes they touched and never re-read the film.
+2. A move modelled from sheets that were too slow. The grid scan was described from 7.5 fps sheets as a 3 × 3 cluster popping every 0.33 s. At 30 fps it is one spotlight travelling without a stop.
+3. Stand-ins kept where a loop never reached: the reveal's background was the list's swirl (a horseshoe of rings; the recording has slanted rainbow ovals), the cards' was a grey vignette, the tunnel's 22 short fat streaks from a point above the circle.
+4. Invented motion: the cards' vignette drifted «so the frame is never still»; the recording's stage is still.
+
+| What | Where | Measured | How |
+|---|---|---|---|
+| Grid scan, first tile | share video 0.37–0.53 s | tile (0,0) swells alone | per-cell brightness (max channel above 75 after a 5 × 5 box filter), 30 fps |
+| Grid scan, path | 0.53–2.10 s | centre as (column, row), 44 frames: table `SCAN` in `plantilla.html`. Right along rows 0–2 to column 3, down the right side to row 6 by 1.3 s, left along row 6 to column 1 by 1.57 s, up to row 3.4 by 2.0 s, then toward the chosen tile (2,4). Not measured after 2.1 s | centroid of lit cells; biased toward the middle near the frame's edges |
+| Grid scan, size by distance | same frames | median width, % of the frame, by distance from the centre in tile pitches: 0.25–0.5: 16.5; 0.5–0.75: 15.2; 0.75–1.0: 14.4; 1.0–1.25: 11.9; 1.25–1.5: 8.9; 1.5–1.75: 5.7; from 1.75: dim (4) | lit width per cell; the measure cannot read above 16.7 % (one cell) |
+| Grid glow | 0.1–1.9 s | still: seen cells differ from the trace by 1.06 of 255; dark red along the top and the left edge | `trazar_capas.py … GRB 0.1 1.9 15 -1 1.0 "0.09,0.13,0.93,0.86;0.02,0.89,0.99,0.995"` (70.6 % hidden: the whole tile field and the footer) |
+| Reveal background | 2.767–6.067 s | moves fast: frames 0.1 s apart differ 15.6 of 255; no repeat confirmed (a dip at a 3.0 s lag, 25.3 against 44–51) | mean abs difference by lag on seen cells |
+| Reveal trace | same | 99 frames, 68 × 80 cells (top 66 %), 12 layers leave 1.2 of 255 (none: 19.3; 10: 1.4); 49.3 % hidden | `trazar_capas.py … REV 2.767 3.3 30 12 0.66 "0.17,0.16,0.83,0.66"` |
+| Cards stage | recording 10-56-06, 6–11 s | still: frames differ from the mean by 1.19 of 255; indigo at the side edges and the bottom, dark middle and top | `trazar_capas.py … CDB 6.0 5.0 10 0 1.0 "0,0,1,0.125;0.03,0.22,0.96,0.82;0.3,0.165,0.7,0.225;0.15,0.85,0.85,0.93" phone` (76.2 % hidden) |
+| Tunnel | recording 10-58-41, 40.0–40.5 s, 30 fps strip | by eye only: long thin streaks pointing at the photo circle's centre, several colours along each, little change frame to frame, fog in the corners | strip of 15 frames |
+| Render i against the share video | 68 × 121 cells | reveal, top 14 %, at 2.9, 3.3, 3.8, 4.3, 4.8, 5.3, 5.6, 5.9 s: 6.5, 5.6, 6.8, 6.4, 5.7, 6.1, 5.3, 6.5 of 255 (render g: 56.9–80.2). Grid, top 11 %, at 0.3, 0.8, 1.3, 1.8 s: 2.9, 3.1, 2.8, 3.1 (render g: 56.8–57.1) | mean abs difference, grain and compression included |
+
+Mistakes inside this loop: the first lit-tile measure (difference from the median over time) counted grain as 35–39 lit tiles a frame; the first grid and cards traces carried a ghost of the app's footer and top bar because the hidden rectangles were a line too small (seen on the first test frames, retraced before the render). The first tunnel was too faint against the side-by-side and was strengthened once, by eye.
+
+Files: render `~/Movies/agua-gdl/wrapped/pruebas/plantilla-2026-12-02-i.mp4` (1,455 frames); eleven clips and eleven side-by-sides in `plantilla-2026-12-02-i-por-animacion/` (`herramientas/cortar.sh`); renders g and h moved to `pruebas/anteriores/`. Read on the side-by-sides this loop: grid, reveal, swipe, years. Not re-read this loop: intro, list, collage, crate, pack, flip, final (unchanged code; seen only on a one-frame-a-second sheet of the whole film). `medir.sh` and `mosaico.py` were not rerun on render i.
+
+## Added 2 Dec 2026 (ninth loop, after render i: the crate measured, its background retraced as heights; render j)
+
+What Ricardo asked. The prompt promised images; none came. During the round he sent a still of `lado-06-caja.mp4` («this animation needs a lot of improving to be a 1:1 rendition») and then: «your focus should be in the background gradient animations, i want you to perfect that». So the round did the crate (objects, then background) and measured, without building, the tunnel. Of the prompt's «known to be off» list, items 2–5 were not touched.
+
+| What | Where | Result | How |
+|---|---|---|---|
+| Crate entrance | recording 10-53-01, 35.1–36.1 s, 60 fps | front cover's distance from rest per frame from 0.1 s: `CR_D` (491.5 px of 402 falling to 0 in 49 frames); the covers behind start 0.12, 0.245, 0.29, 0.32, 0.34 s later (`CR_LAG`; the last three by eye) and rest offset by `CR_PX`, `CR_PY` | `fondos/caja_entrada.py` (the year text tracked as one blob) |
+| Crate layout | same, at rest | front cover 19.9–84.7 % of the width, centre 41.9 % down; hint line, headline, sub-line under it | pixel scan |
+| Crate texts and change | same, 30 fps | headline from 0.80 s, sub-line 1.87 s, hint 1.97 s; one change at 5.23 s: cover slides left (`CR_SWX`, `CR_SWO`, read off a 30 fps sheet), hint out at +0.07 s, old texts out at +0.33 s over 0.10 s, new in from +0.70 s over 0.23 s | `fondos/caja_textos.py` (text-coloured pixels per band) |
+| Crate background, diagnosis | render i against the recording, strips beside the pile | position and time right (best shift 2 px or less, no time offset); edge strength 0.94–0.98 of the recording's on the left strip, 0.68–0.75 on the right; colour difference 10–14 of 255, of which the left strip's was our pile 10 px too far left | scratch scripts `registro.py`, `residuo.py` (not kept), `fondos/nitidez.py` |
+| One ramp? | 35.1–41.7 s | through the intro's `WAVE_RAMP`: 4.9–6.5 of 255 at seven moments; refined on the crate's own colours in eight passes: 4.97 mean, 90th percentile 10.1, 99th 26.0, grain included (`fondos/rampa_caja.json`, 101 colours) | `python3 fondos/rampa_refinar.py <recording> plantilla.html <out.json>` (needs nothing beside it; its defaults are the crate's seven moments and three boxes; rerun, it gives `rampa_caja.json` value for value: pass 0 reads 6.19, pass 7 4.97) |
+| Height trace | same, 15 fps, 402 × 874, cells every 3 px, rows 104–698 (134 × 199) | the ramp alone leaves 1.9 of 255 on cells never hidden; 16 layers after rounding 4.7 over all 99 frames (3–5 outside the swipe; the 13 swipe frames, 40.17–40.97 s, are interpolated and read up to 24); 52.3 % of cells hidden | `python3 fondos/trazar_caja_alturas.py <recording> <outdir> fondos/rampa_caja.json 16` writes `crh.js` (the `CRH_*` lines of `plantilla.html`) |
+| Ours against the recording | frames 681, 702, 732, 760 (1.7, 2.4, 3.4, 4.33 s), columns 0–66 and 352–402, rows 150–500 | colour difference: left 4.9, 4.8, 4.5, 5.3; right 5.9, 3.9, 3.2, 3.0. Edge strength, ours over the recording's: left 1.11, 1.09, 1.09, 1.06; right 1.08, 1.03, 1.04, 1.02. Before (colour trace, pile at 189 px), same strips: colour 13.7, 13.7, 13.9, 12.1 and 8.1, 6.0, 5.5, 5.7; edges 1.03, 1.06, 0.99, 0.94 and 0.78, 0.81, 0.78, 0.78 | `python3 fondos/nitidez.py <recording> <35.1 + t> <frame.png> - <out.png> c960 0,66,150,500 352,402,150,500` (rerun with the kept script on the after frames: the same eight pairs of numbers); test frames, not the encoded film |
+| Tunnel | recording 10-58-41 from 35.8 s, px of 402 | 10–12 streaks a frame (the script counts 12–15 with interface noise near the centre), most at angles 235–325°, others near 62–69°, 114°, 190°; a streak's tail moves 20–27 px/s and its head 58–67 px/s, so it lengthens about 40 px/s (303°: 61–178 px from the centre, then 120–356 px 2.67 s later); big ones 12–25 px wide, widening outward, thin ones 4–8; they live longer than 2.7 s; white or cyan core with red, green and blue fringes. Fog hugs the side edges and corners (left edge 147, 53, 56 a fifth down; bottom corners 88–143 red), centre and top middle near ground (26–37). Ours: 13–20 streaks, mostly 4–8 px wide, and a radial lavender fog heaviest along the top and bottom rows (56–107) | `fondos/tunel_rayas.py`; not applied to `bgTunnel` |
+| List and collage, render i | `fondos/nitidez.py`, mode f and c890 | list top (rows 108–165) at 1.0, 2.3, 4.0 s: colour 3.5, 3.7, 4.0; edges 1.04, 1.04, 1.01. Collage band under the tiles (rows 556–598): 2.3–2.4, edges 0.90–0.97, a dim band. The collage's side boxes and the list's bottom box caught tiles, buttons and our footer: no number | not a finding of softness in either |
+
+Canvas: `bgCrateH` draws 405 × 720 with a 3.5 px blur (`res`); the other backgrounds are unchanged at 270 × 480 and 3 px. Blur 1.5, 2.5 and 3.5 px gave nearly the same edge strength (left strip 1.11–1.13, 1.07–1.09, 1.06–1.11), so the edge is set by the ramp, not the blur.
+
+Mistakes inside this loop: the first tracker of the cover (blue pixels) followed other blue areas; the first crate rebuild let the covers behind trail 0.12 s each (six covers: too long) and hid the headline; a ramp «grown» from the crate's colours stopped at olive (15.1 of 255) and was dropped for the refined intro ramp; the first height trace hid a fixed box and left a crease beside the pile (rule 21); the first collage and list boxes for `nitidez.py` were chosen without looking and caught objects.
+
+Encodes: the film and `cortar.sh` now carry BT.709 tags (rule 22).
+
+
+Files: render `~/Movies/agua-gdl/wrapped/pruebas/plantilla-2026-12-02-j.mp4` (1,455 frames, BT.709 tags); eleven clips and eleven side-by-sides in `plantilla-2026-12-02-j-por-animacion/`; render i (`w.mp4` and its folder) moved to `pruebas/anteriores/`. On the encoded film the crate strips read, at 1.7, 3.4 and 4.33 s: colour 5.6, 5.3, 5.7 (left) and 6.7, 4.4, 4.4 (right), edges 1.11, 1.09, 1.06 and 1.08, 1.04, 1.02: about 1 of 255 more than the test frames, the encode's share. One frame per second of the whole film was looked at on a sheet; the side-by-sides of render j were not opened. Not done this loop: `medir.sh`, `mosaico.py`, `comparar.sh`; the tunnel, collage, reveal, list, grid and cards backgrounds are as in render i.

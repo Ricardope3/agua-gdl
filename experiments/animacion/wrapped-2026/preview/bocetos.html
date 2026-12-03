@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Bocetos wrapped 2026</title>
+<style>html,body{margin:0;background:#0d0d10}/* Preview frames: 9:16 stage in the wrapped look (dark grain, blurred bands, one accent). Sketches, not renders. */
+.fila { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: 18px; align-items: start }
+@media (max-width: 560px) { .fila { grid-template-columns: 1fr } .frame { width: min(240px, 100%); margin: 0 auto } }
+.frame { --a: #a0a0f4; position: relative; width: 180px; aspect-ratio: 9/16; border-radius: 10px; overflow: hidden; background: #0d0d10; color: #f4f1ea; font-family: "Helvetica Neue", Arial, sans-serif; container-type: inline-size; box-shadow: 0 2px 10px rgb(0 0 0 / .25) }
+.frame::before { content: ""; position: absolute; inset: -20%; background: radial-gradient(60% 30% at 30% 8%, var(--a), transparent 70%), radial-gradient(50% 22% at 85% 96%, var(--a), transparent 70%), repeating-radial-gradient(circle at 30% 6%, transparent 0 7cqw, rgb(255 255 255 / .07) 7cqw 8cqw); filter: blur(5px); opacity: .75 }
+.frame::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / .09) 1px, transparent 1px); background-size: 3px 3px; mix-blend-mode: overlay }
+.frame.lav { --a: #a0a0f4 } .frame.cor { --a: #f49088 } .frame.lim { --a: #c8e870 } .frame.neg { --a: #2a2a30 }
+.frame .in { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.5cqw; padding: 13cqw 8cqw 12cqw }
+.frame .tag { position: absolute; z-index: 2; top: 5cqw; left: 7cqw; font: 600 3.6cqw/1 ui-monospace, Menlo, monospace; letter-spacing: .05em; opacity: .85 }
+.frame .pie { position: absolute; z-index: 2; bottom: 5cqw; left: 0; right: 0; text-align: center; font: 600 3.6cqw/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; opacity: .8 }
+.frame .h { font: 800 9cqw/1.02 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em; color: var(--a); text-shadow: 0 0 4cqw color-mix(in srgb, var(--a) 60%, transparent) }
+.frame .hw { font: 800 8cqw/1.05 "Helvetica Neue", Arial, sans-serif; color: #fff }
+.frame .big { font: 900 24cqw/.9 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.04em; color: var(--a); text-shadow: 0 0 5cqw color-mix(in srgb, var(--a) 60%, transparent) }
+.frame .l { font: 500 5.4cqw/1.2 "Helvetica Neue", Arial, sans-serif }
+.frame .s { font: 4cqw/1.25 "Helvetica Neue", Arial, sans-serif; opacity: .8 }
+.frame .ast { position: absolute; z-index: 2; bottom: 11cqw; left: 8cqw; right: 8cqw; font: 3.5cqw/1.25 "Helvetica Neue", Arial, sans-serif; opacity: .75; text-align: center }
+.frame .c { text-align: center; align-items: center }
+.frame ol { margin: 0; padding: 0; list-style: none; counter-reset: n }
+.frame ol li { counter-increment: n; display: flex; gap: 3cqw; padding: 2cqw 0; border-top: .5cqw solid var(--a); font: 600 4.6cqw/1.15 "Helvetica Neue", Arial, sans-serif }
+.frame ol li:last-child { border-bottom: .5cqw solid var(--a) }
+.frame ol li::before { content: counter(n); color: var(--a); font-weight: 800; min-width: 4cqw }
+.frame ol li b { color: var(--a) }
+.frame .tun { display: flex; flex-direction: column; align-items: center; gap: .8cqw }
+.frame .tun span { font: 700 4cqw/1 "Helvetica Neue", Arial, sans-serif; opacity: var(--o) }
+.frame .cards { position: relative; height: 70cqw }
+.frame .card { position: absolute; width: 46cqw; padding: 3cqw; border-radius: 3cqw; background: linear-gradient(160deg, #6d6de0, #2b2b70); box-shadow: 0 2cqw 4cqw rgb(0 0 0 / .4); font: 3.6cqw/1.15 "Helvetica Neue", Arial, sans-serif }
+.frame .card b { display: block; font: 900 10cqw/1 "Helvetica Neue", Arial, sans-serif; color: #fff }
+.frame .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5cqw }
+.frame .grid i { aspect-ratio: 1; border-radius: 1cqw; background: rgb(255 255 255 / .12) }
+.frame .grid i.on { background: var(--a); transform: scale(1.25); box-shadow: 0 0 4cqw var(--a) }
+.frame .ph { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5cqw; transform: rotate(-4deg) }
+.frame .ph i { aspect-ratio: 3/4; background: linear-gradient(140deg, #8a8478, #3b3a36); border: 1cqw solid #eee }
+.frame .crate { border: .6cqw solid var(--a); border-radius: 3cqw; padding: 3cqw; display: grid; gap: 2cqw }
+.frame .crate div { background: rgb(255 255 255 / .08); border-radius: 2cqw; padding: 2.5cqw; font: 4cqw/1.15 "Helvetica Neue", Arial, sans-serif }
+.frame .crate b { color: var(--a); font-size: 6cqw }
+.frame .btn { align-self: center; margin-top: 3cqw; background: var(--a); color: #111; font: 800 5cqw/1 "Helvetica Neue", Arial, sans-serif; padding: 3cqw 6cqw; border-radius: 99px }
+.frame .mono { font: 3.3cqw/1.45 ui-monospace, Menlo, monospace }
+.frame .marca { font: 700 5cqw/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: .1em; opacity: .9 }
+.frame .rot { font: 900 13cqw/.95 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.03em; color: var(--a); text-shadow: 0 0 5cqw color-mix(in srgb, var(--a) 60%, transparent) }
+
+.frame{width:1080px;border-radius:0;box-shadow:none}</style>
+<div id="f"></div>
+<script>const TAG = "<div class='tag'>FUENTES AL FINAL</div>", PIE = "<div class='pie'>AGUAGDL.COM</div>";
+const MOCK = {
+  b1: ["lav", "<div class='in c'><div class='marca'>AGUA GDL</div><div class='rot'>Guadalajara 2026</div><div class='l'>El año del agua</div></div>"],
+  b2: ["cor", "<div class='in'><div class='h'>Antes de quedarnos sin agua, el agua ya venía mal.</div></div>"],
+  b3: ["cor", "<div class='in c'><div class='s'>Amoniaco en el agua que entra a la planta que surte a 4 de cada 10 casas · límite 0.5</div><div class='tun'><span style='--o:.25'>2020 · 0.11</span><span style='--o:.3'>2021 · 0.11</span><span style='--o:.4'>2022 · 0.27</span><span style='--o:.55'>2023 · 1.37</span><span style='--o:.7'>2024 · 2.18</span><span style='--o:.85'>2025 · 2.28</span></div><div class='big' style='font-size:20cqw'>3.62</div><div class='l'><b>Enero 2026: 7 veces el límite.</b><br>El más alto en 6 años de datos.</div></div><div class='ast'>*Agua antes de limpiarla, no la de tu llave. SIAPA, DG-135/2026.</div>"],
+  b4: ["lav", "<div class='in'><div class='hw' style='font-size:7cqw'>Lo que otros encontraron</div><div class='cards'><div class='card' style='left:0;top:0;transform:rotate(-6deg)'><b>41/42</b>con muy poco cloro<br>ITESO · abr</div><div class='card' style='right:0;top:6cqw;transform:rotate(5deg)'><b>40</b>de turbiedad (pregunta 5)<br>UdeG · jul</div><div class='card' style='left:2cqw;top:36cqw;transform:rotate(4deg)'><b>18/297</b>con coliformes<br>Salud · jul</div><div class='card' style='right:2cqw;top:40cqw;transform:rotate(-4deg)'><b>600</b>colonias con quejas<br>CEDHJ · jul</div></div></div>"],
+  b5a: ["lim", "<div class='in'><div class='h'>En octubre, el gobierno dejó de usar el agua de Las Pintas.</div></div><div class='ast'>*El gobernador dijo que le caían descargas irregulares y que los expertos recomendaron no usarla.</div>"],
+  b5b: ["lim", "<div class='in c'><div class='l'>Eso significó dejar de mandar</div><div class='big'>2,500</div><div class='l'>litros por segundo.</div><div class='hw' style='font-size:6cqw'>Cerca de una cuarta parte de lo que usa la ciudad.</div></div><div class='ast'>*«Hasta» 2,500, según Publimetro, 8 oct.</div>"],
+  b5c: ["lim", "<div class='in'><div class='h' style='font-size:13cqw'>El 15 de octubre</div><div class='l'>empezaron los cortes en <b>4 de cada 10 casas</b>.</div><div class='s'>Se llama tandeo: te cortan el agua unos días cada semana.</div></div><div class='ast'>*40 % de los hogares, según el portal del gobierno.</div>"],
+  b6: ["lim", "<div class='in'><div class='ph'><i></i><i></i><i></i></div><div class='hw' style='font-size:6cqw'>Lo que la gente contó en redes</div><ol><li><span><b>2,562</b> publicaciones, <b>420</b> colonias</span></li><li><span>Lo más común: <b>15 días</b></span></li><li><span><b>787</b>: dos semanas o más</span></li><li><span>«ya van <b>10 semanas</b>»</span></li></ol></div>"],
+  b7: ["lav", "<div class='in c'><div class='l'>Desde que empezaron los cortes, la gente se quejó</div><div class='big' style='font-size:21cqw'>20,093</div><div class='l'>quejas por falta de agua en Guadalajara y Zapopan.</div><div class='hw' style='font-size:5.6cqw'>Y son solo dos de los cuatro municipios con cortes.</div></div><div class='ast'>*Transparencia. GDL 15 oct–19 nov · Zapopan 15 oct–4 nov.</div>"],
+  b8: ["lav", "<div class='in c'><div class='l'>De cientos de colonias con quejas, la que más tuvo fue…</div><div class='grid'><i></i><i></i><i></i><i></i><i></i><i class='on'></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class='h' style='font-size:8cqw'>Lomas de la Primavera</div><div class='big' style='font-size:18cqw'>533</div><div class='s'>más de 25 al día</div></div>"],
+  b9: ["cor", "<div class='in'><div class='h' style='font-size:8cqw'>Las colonias con más quejas</div><ol><li><span>Lomas de la Primavera <b>533</b></span></li><li><span>Ciudad Granja <b>472</b></span></li><li><span>Monumental <b>390</b></span></li><li><span>Sta. Ana Tepetitlán <b>374</b></span></li><li><span>Guadalupe Inn <b>362</b></span></li></ol><div class='s'>¿Está la tuya? aguagdl.com</div></div>"],
+  b10: ["cor", "<div class='in'><div class='h' style='font-size:8cqw'>Los números más altos</div><div class='crate'><div><b>1,009</b><br>Zapopan, 23 oct</div><div><b>785</b><br>Guadalajara, 11 nov</div><div><b>420 pipas</b><br>Zapopan, en 20 días</div></div></div>"],
+  b11: ["lav", "<div class='in'><div class='h' style='font-size:12cqw'>¿Y qué pasó con esas quejas?</div></div>"],
+  b12: ["cor", "<div class='in c'><div class='l'>En Zapopan, 9 de cada 10 seguían</div><div class='rot'>«En proceso»</div><div class='s'>8,857 de 9,828</div></div><div class='ast'>*Lista que el municipio fechó el 6 de noviembre.</div>"],
+  b13: ["lav", "<div class='in'><div class='h' style='font-size:8cqw'>Tu 2026 en 5 líneas</div><ol><li><span>Amoniaco: <b>7 veces</b> el límite</span></li><li><span>Hasta <b>2,500</b> L/s menos</span></li><li><span>Cortes en <b>4 de cada 10</b> casas</span></li><li><span><b>20,093</b> quejas en GDL y Zapopan</span></li><li><span>Zapopan: <b>9 de cada 10</b> «en proceso»</span></li></ol></div><div class='ast'>*Cada dato, con su fuente, al final.</div>"],
+  b14: ["lim", "<div class='in c'><div class='h' style='font-size:11cqw;color:#a0a0f4'>No lo normalices.</div><div class='h' style='font-size:13cqw'>Repórtalo.</div><div class='s'>Si no te llega el agua o llega sucia. Avisos gratis por Telegram.</div><div class='btn'>aguagdl.com</div></div>"],
+  b15: ["neg", "<div class='in'><div class='h' style='font-size:12cqw;color:#c8e870'>Fuentes</div><div class='mono'>SIAPA, oficio DG-135/2026<br>rotaciondeserviciosiapa.jalisco.gob.mx<br>El Informador, 6 oct · Publimetro, 8 oct<br>El Imparcial · N+ · Telediario · Milenio<br>Folios 140284626008421 y 140292426004981<br>aguagdl.com/reportes</div></div>"],
+};
+const frame = id => MOCK[id] ? `<div class="frame ${MOCK[id][0]}" role="img" aria-label="Boceto de ${id}">${TAG}${MOCK[id][1]}${PIE}</div>` : "";
+
+const b=new URLSearchParams(location.search).get("b");document.getElementById("f").innerHTML=frame(b);</script>

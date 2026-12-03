@@ -1,5 +1,5 @@
-"""Writes web/datos/siapabot-reportes.json, the counts behind /siapabot-reportes, from the two lists of «Falta de agua»
-reports that the Ayuntamientos of Zapopan and Guadalajara delivered through the PNT.
+"""Writes web/datos/siapabot-reportes.json, the counts behind /siapabot-reportes, from the lists of «Falta de agua»
+reports that the Ayuntamientos of Zapopan and Guadalajara and SIAPA delivered through the PNT.
 
 --check fails when the JSON is out of date or a CSV no longer adds up.
 
@@ -15,6 +15,16 @@ are Teléfono 070, GuaZap, Presencial, Regidor and Atención Ciudadana. Wrapped 
 Neither list says what its date is (registration is likelier than the day the water went); the page says «fecha del
 registro en la lista». Neither says that «SIAPA» or «API-SIAPA» means the SIAPA's bot: the page says what the lists say.
 Colonias are joined to SIAPA's map by folded name within each municipio, as zapopan_reportes.py does (its ALIAS too).
+
+SIAPA: web/datos/siapa-reportes.csv, our transcription of the list of «SIAPABOT» reports that SIAPA delivered with
+oficio UT/2709/2026 (exp. UT/SIAPA/1203/2026, folio 140279226001293, 2 Dec 2026), pp. 5-457: 21,740 rows, 23 Oct
+15:48 to 19 Nov, folio, date, concepto and status, no location. The municipio is the folio's letters (SIAPAGDL,
+SIAPAZAP, SIAPATLQ, SIAPATON); the list never labels them; 16 rows carry other letters and stay blank.
+The three lists overlap. A Guadalajara «API-SIAPA» row with the same folio as a SIAPA row and a time within 300 s is
+one report (all such pairs are 0 s apart); a Zapopan «SIAPA» row 0-180 s after a SIAPAZAP row is one report, paired
+one to one in time order (folios differ). «cuatro» counts each report once per municipio and day; it leaves out
+Zapopan's «SIAPA» rows of 1 Nov from 19 h, a bulk load whose time is the load's, which likely repeat SIAPA rows of
+earlier days (the research consolidation, research/transparency/verification-2026-12-02-answers/consolidado/).
 """
 import collections
 import csv
@@ -32,7 +42,12 @@ ZAP = ROOT / "web/datos/zapopan-reportes.csv"
 GDL = ROOT / "web/datos/guadalajara-reportes.csv"
 DEST = ROOT / "web/datos/siapabot-reportes.json"
 TOPO = ROOT / "web/colonias_siapa.topo.json"
+SIA = ROOT / "web/datos/siapa-reportes.csv"
 TOTAL = {"Zapopan": 9828, "Guadalajara": 10265}
+TOTAL_SIA = {"zapopan": 7208, "guadalajara": 9465, "tlaquepaque": 2779, "tonala": 2272, "": 16}
+CUATRO = {"zapopan": "Zapopan", "guadalajara": "Guadalajara", "tlaquepaque": "Tlaquepaque", "tonala": "Tonalá"}
+MAX_GB, MAX_ZB = 300, 180
+CASI_VACIO = 20  # fewer SIAPA rows than this in a day: «la lista del SIAPA casi no tiene reportes ese día»
 SIAPA = {"Zapopan": "SIAPA", "Guadalajara": "API-SIAPA"}
 ORIGENES_GDL = {"API-SIAPA", "Teléfono 070", "GuaZap", "Presencial", "Regidor", "Atención Ciudadana"}
 FECHA_GDL = re.compile(r"2026-(10-(1[5-9]|2\d|3[01])|11-([0-2]\d|30))( \d\d:\d\d:\d\d)?")
@@ -58,6 +73,95 @@ def lee():
             out.append(dict(m="Guadalajara", folio=r["folio"], fecha=r["fecha"], colonia=r["colonia"],
                             mcol=r["municipio"] or "guadalajara", origen=r["origen"]))
     return out
+
+
+def cuatro(rows, dias):
+    """Reports by municipio and day across the three lists, each counted once (see the docstring)."""
+    t = lambda s: dt.datetime.fromisoformat(s)  # noqa: E731
+    with SIA.open(encoding="utf-8", newline="") as f:
+        sia = list(csv.DictReader(f))
+    n = collections.Counter(r["municipio"] for r in sia)
+    if dict(n) != TOTAL_SIA:
+        sys.exit(f"{SIA.name}: {dict(n)}, expected {TOTAL_SIA}")
+    for r in sia:
+        r["t"] = t(r["fecha"])
+    por_folio = collections.defaultdict(list)
+    for b in sia:
+        por_folio[b["folio"]].append(b)
+    usados, gb, sin_par = set(), 0, collections.Counter()
+    for g in rows:
+        if g["m"] != "Guadalajara" or g["origen"] != "API-SIAPA":
+            continue
+        g["t"] = t(g["fecha"])
+        cands = [b for b in por_folio.get(g["folio"], []) if id(b) not in usados]
+        if cands:
+            b = min(cands, key=lambda b: abs((b["t"] - g["t"]).total_seconds()))
+            if abs((b["t"] - g["t"]).total_seconds()) <= MAX_GB:
+                usados.add(id(b))
+                gb += 1
+                continue
+        sin_par[g["fecha"][:10]] += 1
+    pool = sorted((b for b in sia if b["municipio"] == "zapopan"), key=lambda b: b["t"])
+    zb, j0 = 0, 0
+    zs = sorted((r for r in rows if r["m"] == "Zapopan" and r["origen"] == "SIAPA"), key=lambda r: r["fecha"])
+    for z in zs:
+        z["t"] = t(z["fecha"])
+        while j0 < len(pool) and (z["t"] - pool[j0]["t"]).total_seconds() > MAX_ZB:
+            j0 += 1
+        j = j0
+        while j < len(pool) and pool[j]["t"] <= z["t"]:
+            if id(pool[j]) not in usados:
+                usados.add(id(pool[j]))
+                z["par"] = True
+                zb += 1
+                break
+            j += 1
+    carga = lambda r: (r["m"] == "Zapopan" and r["origen"] == "SIAPA" and not r.get("par")  # noqa: E731
+                       and "2026-11-01 19" <= r["fecha"] < "2026-11-02")
+    di = {d: i for i, d in enumerate(dias)}
+    serie = {m: [0] * len(dias) for m in CUATRO.values()}
+    excluidos = 0
+    for r in rows:
+        if carga(r):
+            excluidos += 1
+            continue
+        serie[r["m"]][di[r["fecha"][:10]]] += 1
+    sin_municipio = 0
+    for b in sia:
+        if id(b) in usados:
+            continue
+        if not b["municipio"]:
+            sin_municipio += 1
+            continue
+        serie[CUATRO[b["municipio"]]][di[b["fecha"][:10]]] += 1
+    inicio = min(b["fecha"] for b in sia)
+    # Days SIAPA's list barely covers (28 Oct: 10 rows, 29 Oct: none): for the municipios it alone covers, a gap.
+    por_dia = collections.Counter(b["fecha"][:10] for b in sia)
+    for m in ("Tlaquepaque", "Tonalá"):
+        serie[m] = [None if d < inicio[:10] or por_dia[d] < CASI_VACIO else v for d, v in zip(dias, serie[m])]
+    total = len(rows) + len(sia) - gb - zb
+    return {
+        "fuente": {"folio": "140279226001293", "oficio": "UT/2709/2026", "expediente": "UT/SIAPA/1203/2026",
+                   "fecha": "2026-12-02", "csv": "/datos/siapa-reportes.csv"},
+        "total_siapa": len(sia),
+        "siapa_por_municipio": {CUATRO.get(k, "sin letras"): v for k, v in n.most_common()},
+        "estatus_siapa": collections.Counter(b["estatus"].lower() for b in sia).most_common(),
+        "inicio_siapa": inicio,
+        "pares": {"Guadalajara": gb, "Zapopan": zb},
+        # Guadalajara «API-SIAPA» rows with no row of SIAPA's list at the same folio and time: all, and by day.
+        "sin_par_guadalajara": {"total": sum(sin_par.values()), "por_dia": dict(sorted(sin_par.items()))},
+        "distintos": [total - excluidos, total],
+        "carga_zapopan": excluidos,
+        "sin_municipio": sin_municipio,
+        # The municipio's own list covers these days; outside them a count is SIAPA's list alone.
+        "lista_propia": {"Zapopan": [dias[0], "2026-11-04"], "Guadalajara": [dias[0], dias[-1]],
+                         "Tlaquepaque": None, "Tonalá": None},
+        "siapa_por_dia": [por_dia[d] for d in dias],
+        "casi_vacio": CASI_VACIO,
+        "serie": serie,
+        # Colour scales: Zapopan and Guadalajara share one, Tlaquepaque and Tonalá another (they report far less).
+        "grupos": [["Zapopan", "Guadalajara"], ["Tlaquepaque", "Tonalá"]],
+    }
 
 
 def build():
@@ -182,6 +286,7 @@ def build():
         "fuera_del_municipio": dict(fuera),
         "por_zona": {m: zonas[m].most_common() for m in zonas},
         "colonias": colonias,
+        "cuatro": cuatro(rows, dias),
     }
 
 
@@ -189,7 +294,9 @@ def main():
     out = build()
     text = json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n"
     on_map = sum(1 for c in out["colonias"] if c["clave"])
-    summary = (f"{sum(out['total'].values())} reports, {len(out['dias'])} days, {len(out['colonias'])} colonias "
+    c4 = out["cuatro"]
+    summary = (f"three lists: {c4['distintos'][0]}-{c4['distintos'][1]} distinct (pairs {c4['pares']}); "
+               f"{sum(out['total'].values())} reports, {len(out['dias'])} days, {len(out['colonias'])} colonias "
                f"({on_map} on SIAPA's map), shared SIAPA window {out['comun'][0]} to {out['comun'][1]}")
     if "--check" in sys.argv:
         if not DEST.exists() or DEST.read_text() != text:

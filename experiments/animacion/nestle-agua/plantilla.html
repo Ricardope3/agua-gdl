@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Nestlé y el agua de Jalisco · animación v1</title>
+<style>
+  /* Estilo «ficha» del carrusel 24 (experiments/carrusel/estilos.py, rama carrusel-nestle), a 1080×1920. */
+  :root { --tinta: #14213d; --cobalto: #1d3f9e; --crema: #fbfaf6; --amarillo: #f2c84b; --rojo: #b3231a; --gris: #4f5b7a; --palido: #9fb0d8;
+    --raya: rgba(29,63,158,.35); --serif: "Iowan Old Style", Palatino, Georgia, serif;
+    --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 2l4 10-4 10-4-10z M2 12l10-4 10 4-10 4z' fill='%231d3f9e'/%3E%3C/svg%3E") }
+  html, body { margin: 0; height: 100%; background: #e9e7df; overflow: hidden }
+  #lienzo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; color: var(--tinta); font-family: var(--serif); transform-origin: 0 0; overflow: hidden;
+    background: radial-gradient(130% 90% at 50% 0%, #fffdf8 0%, var(--crema) 55%, #f1eee4 100%) }
+  #lienzo * { box-sizing: border-box; margin: 0 }
+  .top { position: absolute; left: 64px; right: 64px; top: 92px; display: flex; align-items: center; gap: 18px; font: italic 40px/1 var(--serif); color: var(--cobalto) }
+  .top svg { width: 46px; height: 67px }
+  .doble { position: absolute; left: 64px; right: 64px; top: 180px; height: 8px; border-top: 3px solid var(--cobalto); border-bottom: 1px solid var(--cobalto) }
+  .escena { position: absolute; left: 64px; right: 64px; top: 216px; bottom: 96px; padding-bottom: 190px; display: flex; flex-direction: column; gap: 26px }
+  .escena.centro { justify-content: center }
+  .escena > * { flex: none }
+  .kicker { font: italic 40px/1.25 var(--serif); color: var(--gris) }
+  .kicker:before { content: ""; display: inline-block; width: 30px; height: 30px; margin: 0 16px -2px 0; background: var(--tile) center/30px 30px }
+  .titular { font: italic 84px/1.06 var(--serif); letter-spacing: -.01em; text-wrap: balance }
+  .titular b { font-weight: 700; background: linear-gradient(var(--amarillo), var(--amarillo)) no-repeat 0 82%; background-size: 0% 36% }
+  .rojo { color: var(--rojo); font-weight: 800 }
+  .sello { display: inline-block; font: normal 800 .7em/1 "Avenir Next", sans-serif; letter-spacing: .06em; padding: .22em .4em .16em; border: 2px solid var(--cobalto); border-radius: 4px; vertical-align: .12em; background: var(--cobalto); color: #fff }
+  .cuenta { display: inline-block; white-space: nowrap }
+  .pie { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; border-top: 2px solid var(--raya); padding-top: 16px; font: 22px/1.35 var(--serif); color: var(--gris) }
+  .pie .src { max-width: 750px; text-wrap: balance }
+  .pie .site { font: italic 700 34px/1 var(--serif); color: var(--cobalto); white-space: nowrap; margin-left: auto }
+
+  /* Escena 1: línea de tiempo */
+  .linea { position: relative; margin: 6px 0 0 14px; display: flex; flex-direction: column }
+  .linea i { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cobalto); transform-origin: 0 0 }
+  .hito { position: relative; padding: 0 0 28px 52px }
+  .hito:last-child { padding-bottom: 8px }
+  .hito u { position: absolute; left: -13px; top: 16px; width: 30px; height: 30px; background: var(--tile) center/30px 30px }
+  .hito.alarm u { left: -9px; top: 20px; width: 22px; height: 22px; background: var(--rojo) }
+  .hf { font: italic 700 52px/1.15 var(--serif); color: var(--cobalto) }
+  .hito.alarm .hf { color: var(--rojo) }
+  .ht { font: 42px/1.3 var(--serif) }
+  .veces { font: italic 42px/1.3 var(--serif); border-top: 2px solid var(--raya); padding-top: 20px }
+  .par { display: flex; flex-direction: column; gap: 14px }
+  .par b { font: 900 40px/1 var(--serif); letter-spacing: -.02em; color: var(--gris) }
+  .par b.rojo { color: var(--rojo) }
+  .track { height: 30px; background: rgba(20,33,61,.1); border-radius: 15px; overflow: hidden }
+  .fill { height: 100%; width: 0; border-radius: 15px; background: var(--cobalto) }
+  .alarm .fill, .fill.alarm { background: var(--rojo) }
+
+  /* Escena 2: barras */
+  .banda { font: italic 36px/1.25 var(--serif); color: var(--gris) }
+  .fila { display: flex; align-items: stretch; gap: 22px; background: #fff; border: 5px double var(--cobalto); border-radius: 3px; padding: 26px 24px }
+  .fila.alarm { border-color: var(--rojo) }
+  .fila.verde { border-color: var(--palido) }
+  /* Columna del logo: hoy lleva el icono genérico del carrusel; aquí cabrían el logo de Nestlé y el escudo de Ocotlán. */
+  .fi { flex: none; width: 84px; display: flex; align-items: center; justify-content: center; border-right: 4px solid var(--cobalto); padding-right: 18px }
+  .fila.alarm .fi { border-color: var(--rojo) } .fila.verde .fi { border-color: var(--palido) }
+  .fi svg { width: 62px; height: 62px; fill: var(--gris) }
+  .fb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px }
+  .fr { display: flex; align-items: center; gap: 14px }
+  .fn { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.14 }
+  .fn b { font-size: 37px; font-weight: 700; white-space: nowrap } .fn span { font-size: 29px; white-space: nowrap } .fn span b { font-size: 29px; font-weight: 800 }
+  .fv { flex: none; font: 900 48px/1 var(--serif); letter-spacing: -.02em; white-space: nowrap; color: var(--cobalto); text-align: right }
+  .fila.alarm .fv { color: var(--rojo) } .fila.verde .fv { color: var(--gris) }
+  .fila.verde .fill { background: var(--palido) }
+  .aviso { display: flex; gap: 22px; align-items: center; border-top: 2px solid var(--raya); padding-top: 20px; font: italic 36px/1.3 var(--serif); color: var(--gris) }
+  .info { flex: none; width: 56px; height: 56px; border: 4px solid var(--gris); border-radius: 50%; display: flex; align-items: center; justify-content: center; font: italic 800 32px/1 var(--serif) }
+
+  /* Escena 3: dos tarjetas */
+  .vs { background: #fff; border: 5px double var(--cobalto); border-radius: 3px; padding: 26px 30px 30px; display: flex; flex-direction: column; gap: 12px }
+  .vs.b { border-color: var(--rojo) }
+  .vk { font: italic 34px/1.25 var(--serif); color: var(--gris) }
+  .vc { font: 900 124px/1 var(--serif); letter-spacing: -.03em; white-space: nowrap; color: var(--cobalto) }
+  .vs.b .vc { color: var(--rojo) }
+  .vc small { font-size: 52px; font-weight: 700; letter-spacing: 0; margin-left: 26px }
+  .vt { font: 40px/1.3 var(--serif) }
+  .vt span { background: linear-gradient(var(--amarillo), var(--amarillo)) no-repeat 0 82%; background-size: 0% 36% }
+  .vsx { align-self: center; font: italic 38px/1 var(--serif); color: var(--cobalto); margin: -6px 0 }
+  .destacado { display: flex; gap: 20px; align-items: flex-start; font: italic 40px/1.25 var(--serif) }
+  .destacado:before { content: "•"; font-style: normal; color: var(--cobalto) }
+
+  /* Escena 4: preguntas */
+  .lista { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 24px }
+  .lista li { display: flex; gap: 26px; align-items: flex-start; background: #fff; border: 5px double var(--cobalto); border-radius: 3px; padding: 30px 30px; font: 43px/1.27 var(--serif) }
+  .m { flex: none; width: 66px; height: 66px; border-radius: 50%; background: var(--cobalto); color: #fff; font: 800 36px/1 var(--serif); display: flex; align-items: center; justify-content: center }
+
+  /* Cierre */
+  #s5 svg { width: 150px; height: 218px }
+  #s5 .titular { font-size: 100px }
+  .det { font: 44px/1.3 var(--serif) }
+  .det:before { content: "◆  "; color: var(--cobalto); font-size: .7em; vertical-align: .12em }
+  .url { font: italic 700 63px/1.1 var(--serif); color: var(--cobalto); white-space: nowrap }
+</style>
+<div id="lienzo">
+  <div class="top"><!--LOGO-->Agua GDL</div>
+  <div class="doble"></div>
+
+  <section class="escena" id="s1">
+    <p class="kicker" id="k1">Lagos de Moreno, Jalisco</p>
+    <h1 class="titular" id="t1">La planta <span style="white-space:nowrap">«Cero agua»</span> de Nestlé</h1>
+    <div class="linea"><i id="raya"></i>
+      <div class="hito" id="h1"><u></u><div class="hf">2014</div><div class="ht">Abre la planta «cero agua». Según The Food Tech, operaría «sin extraer el líquido del subsuelo».</div></div>
+      <div class="hito alarm" id="h2"><u></u><div class="hf">2019</div><div class="ht">Su propio reporte: sacó <b class="rojo cuenta" id="c11">11,000 m³</b> de pozo. El resto, 296,000 m³, salió de la leche.</div></div>
+      <div class="hito alarm" id="h3"><u></u><div class="hf">2026</div><div class="ht">La <span class="sello">CONAGUA</span> aún le registra un permiso para 3 pozos: <b class="rojo">599,600 m³</b> al año.</div></div>
+    </div>
+    <p class="veces" id="x5">Su permiso es unas 54 veces lo que reportó sacar de pozo en 2019.</p>
+    <div class="par" id="p5a"><b>11,000 m³</b><div class="track"><div class="fill" id="b5a"></div></div></div>
+    <div class="par" id="p5b"><b class="rojo">599,600 m³</b><div class="track"><div class="fill alarm" id="b5b"></div></div></div>
+    <div class="pie" id="pie1"><span class="src"></span><span class="site">aguagdl.com</span></div>
+  </section>
+
+  <section class="escena" id="s2">
+    <p class="kicker" id="k2">Ocotlán, Jalisco</p>
+    <h1 class="titular" id="t2">Nestlé tiene permiso para <b id="m24">2.4 veces</b> el agua de pozo del Municipio de Ocotlán</h1>
+    <p class="banda" id="banda">Permisos de agua de pozo en Ocotlán, en m³ al año</p>
+    <div class="fila alarm" id="f1"><div class="fi"><svg viewBox="0 0 100 100"><path d="M50 6C50 6 18 46 18 66a32 32 0 0 0 64 0C82 46 50 6 50 6z"/></svg></div><div class="fb"><div class="fr"><div class="fn"><b>Nestlé en Ocotlán</b><span>Uso industrial · <b>5</b> permisos</span></div><div class="fv" id="v1">2,330,753 m³</div></div><div class="track"><div class="fill" id="w1"></div></div></div></div>
+    <div class="fila" id="f2"><div class="fi"><svg viewBox="0 0 100 100"><path d="M50 6C50 6 18 46 18 66a32 32 0 0 0 64 0C82 46 50 6 50 6z"/></svg></div><div class="fb"><div class="fr"><div class="fn"><b>Municipio de Ocotlán</b><span>Uso público urbano · <b>15</b> permisos</span></div><div class="fv" id="v2">964,091 m³</div></div><div class="track"><div class="fill" id="w2"></div></div></div></div>
+    <div class="fila verde" id="f3"><div class="fi"><svg viewBox="0 0 100 100"><path d="M47 92V52h6v40z"/><path d="M50 56C50 30 30 18 8 20c0 24 18 36 42 36z"/><path d="M50 50c0-22 18-34 42-32 0 22-18 34-42 32z"/></svg></div><div class="fb"><div class="fr"><div class="fn"><b>Ocotlán</b><span>Uso agrícola · <b>103</b> permisos</span></div><div class="fv" id="v3">10,054,936 m³</div></div><div class="track"><div class="fill" id="w3"></div></div></div></div>
+    <div class="aviso" id="aviso"><span class="info">i</span><span>Son los límites que autoriza la <span class="sello">CONAGUA</span>, no el agua que de verdad se extrae.</span></div>
+    <div class="pie" id="pie2"><span class="src"></span><span class="site">aguagdl.com</span></div>
+  </section>
+
+  <section class="escena" id="s3">
+    <p class="kicker" id="k3">Ocotlán, Jalisco</p>
+    <h1 class="titular" id="t3">¿Qué pasa con el agua que usa Nestlé en Ocotlán?</h1>
+    <div class="vs a" id="va"><div class="vk">Expansión, 6 de octubre de 2016</div><div class="vc">100%</div><div class="vt"><span id="mq">«100% del agua utilizada será reciclada»</span>, según la nota</div></div>
+    <div class="vsx" id="vsx">vs</div>
+    <div class="vs b" id="vb"><div class="vk">Su propio reporte, año 2019</div><div class="vc"><span id="c341">341,000</span><small>m³</small></div><div class="vt">descargados a ríos o lagos, de 415,000 m³ que sacó de pozo</div></div>
+    <p class="destacado" id="dest"><span>La <span class="sello">CONAGUA</span> le permite descargar hasta 912,500 m³ al año a un río en Ocotlán.</span></p>
+    <div class="pie" id="pie3"><span class="src"></span><span class="site">aguagdl.com</span></div>
+  </section>
+
+  <section class="escena centro" id="s4">
+    <p class="kicker" id="k4">Ocotlán y Lagos de Moreno</p>
+    <h1 class="titular" id="t4">Lo que falta saber</h1>
+    <ul class="lista">
+      <li id="q1"><span class="m">1</span><span>¿Cuánta agua de pozo saca Nestlé hoy en Ocotlán y Lagos de Moreno?</span></li>
+      <li id="q2"><span class="m">2</span><span>¿Por qué conserva un permiso de 599,600 m³ al año si en 2019 reportó sacar 11,000?</span></li>
+      <li id="q3"><span class="m">3</span><span>¿Qué tratamiento recibe el agua que descarga y con qué calidad sale?</span></li>
+    </ul>
+    <div class="pie" id="pie4"><span class="src"></span><span class="site">aguagdl.com</span></div>
+  </section>
+
+  <section class="escena centro" id="s5">
+    <div id="gota"><!--LOGO--></div>
+    <h1 class="titular" id="t5">El agua de Jalisco es de todos</h1>
+    <p class="det" id="det">Todo el detalle, con sus fuentes:</p>
+    <p class="url" id="url">aguagdl.com/contamina-nestle</p>
+  </section>
+</div>
+<script>
+const D = /*DATOS*/{};
+const FPS = 30, DUR = 61;
+// Guion en segundos. Un número es el inicio de una entrada (0.4 s); un par es [inicio, fin]. Todo lo que se mueve lee de aquí.
+const G = {
+  s1: [0.3, 20.2], k1: 0.3, t1: 0.5, raya: [1.0, 1.6], h1: 1.8, h2: 6.5, c11: [6.9, 8.1], h3: 11.5, x5: 16.0, p5: 16.4, b5: [16.7, 18.7],
+  s2: [20.5, 32.75], k2: 20.5, t2: 20.7, m24: [21.5, 22.2], banda: 22.3, f12: 23.0, crece: [23.4, 26.4], f3: 28.0, escala: [28.4, 29.6], aviso: 30.4,
+  s3: [33.0, 47.75], k3: 33.0, t3: 33.2, va: 34.5, mq: [35.3, 36.5], vsx: 38.8, vb: 39.0, c341: [39.4, 40.9], dest: 44.0,
+  s4: [48.0, 56.75], k4: 48.0, t4: 48.2, q: [48.9, 51.5, 54.1],
+  s5: [57.0, DUR], gota: 57.0, t5: 57.3, det: 58.0, url: 58.4,
+};
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x));
+const suave = x => 1 - Math.pow(1 - clamp(x), 3);
+const vaiven = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const tramo = ([a, b], t) => (t - a) / (b - a);
+const miles = n => Math.round(n).toLocaleString("en-US");
+// Entrada: opacidad y subida de 16 px en 0.4 s. La salida es la de su escena.
+function entra(id, a, t, sube = 16) {
+  const e = suave((t - a) / 0.4), el = $(id);
+  el.style.opacity = e.toFixed(3);
+  el.style.transform = `translateY(${((1 - e) * sube).toFixed(2)}px)`;
+}
+// Escena: visible entre [a, b]; sale en 0.25 s sin moverse.
+function escena(id, [a, b], t) {
+  const el = $(id), o = t < a ? 0 : b >= DUR ? 1 : 1 - clamp((t - b) / 0.25);
+  el.style.opacity = o.toFixed(3); el.style.visibility = o > 0 ? "visible" : "hidden";
+}
+const pct = x => (100 * x).toFixed(3) + "%";
+(function arma() {
+  D.pies.forEach((p, i) => { $("pie" + (i + 1)).firstChild.textContent = p; });
+  // Los números que cuentan guardan el ancho de su cifra final, para que el renglón no se mueva.
+  for (const id of ["c11", "c341", "v1", "v2", "v3"]) { const el = $(id); el.style.display = "inline-block"; el.style.width = Math.ceil(el.getBoundingClientRect().width) + 1 + "px"; }
+})();
+
+window.renderAt = t => {
+  // Escena 1: Lagos de Moreno
+  escena("s1", G.s1, t);
+  entra("k1", G.k1, t); entra("t1", G.t1, t); entra("pie1", G.k1, t, 0);
+  $("raya").style.transform = `scaleY(${suave(tramo(G.raya, t)).toFixed(4)})`;
+  entra("h1", G.h1, t); entra("h2", G.h2, t); entra("h3", G.h3, t);
+  $("c11").textContent = miles(D.lagos2019 * suave(tramo(G.c11, t))) + " m³";
+  entra("x5", G.x5, t); entra("p5a", G.p5, t); entra("p5b", G.p5, t);
+  const v5 = D.lagosPermiso * vaiven(tramo(G.b5, t));
+  $("b5a").style.width = pct(Math.min(v5, D.lagos2019) / D.lagosPermiso); $("b5b").style.width = pct(v5 / D.lagosPermiso);
+
+  // Escena 2: las barras de Ocotlán. Una sola escala: primero el permiso de Nestlé llena el ancho, luego el agrícola.
+  escena("s2", G.s2, t);
+  entra("k2", G.k2, t); entra("t2", G.t2, t); entra("pie2", G.k2, t, 0); entra("banda", G.banda, t);
+  $("m24").style.backgroundSize = pct(suave(tramo(G.m24, t))) + " 36%";
+  entra("f1", G.f12, t); entra("f2", G.f12, t); entra("f3", G.f3, t); entra("aviso", G.aviso, t);
+  const v = D.nestle * vaiven(tramo(G.crece, t)), e = vaiven(tramo(G.escala, t)), tope = D.nestle + (D.agricola - D.nestle) * e;
+  const n1 = v, n2 = Math.min(v, D.municipio), n3 = D.agricola * e;
+  $("w1").style.width = pct(n1 / tope); $("w2").style.width = pct(n2 / tope); $("w3").style.width = pct(n3 / tope);
+  $("v1").textContent = miles(n1) + " m³"; $("v2").textContent = miles(n2) + " m³"; $("v3").textContent = miles(n3) + " m³";
+
+  // Escena 3: la descarga
+  escena("s3", G.s3, t);
+  entra("k3", G.k3, t); entra("t3", G.t3, t); entra("pie3", G.k3, t, 0);
+  entra("va", G.va, t); entra("vsx", G.vsx, t, 0); entra("vb", G.vb, t); entra("dest", G.dest, t);
+  $("mq").style.backgroundSize = pct(suave(tramo(G.mq, t))) + " 36%";
+  $("c341").textContent = miles(D.descarga2019 * suave(tramo(G.c341, t)));
+
+  // Escena 4: preguntas
+  escena("s4", G.s4, t);
+  entra("k4", G.k4, t); entra("t4", G.t4, t); entra("pie4", G.k4, t, 0);
+  G.q.forEach((a, i) => entra("q" + (i + 1), a, t));
+
+  // Cierre
+  escena("s5", G.s5, t);
+  const g = suave((t - G.gota) / 0.5);
+  $("gota").style.opacity = g.toFixed(3); $("gota").style.transform = `scale(${(0.8 + 0.2 * g).toFixed(4)})`; $("gota").style.transformOrigin = "75px 218px";
+  entra("t5", G.t5, t); entra("det", G.det, t); entra("url", G.url, t);
+};
+const q = new URLSearchParams(location.search);
+function ajusta() { const s = q.has("f") || q.has("t") || q.has("medir") ? +(q.get("s") || 1) : Math.min(innerWidth / 1080, innerHeight / 1920); $("lienzo").style.transform = `scale(${s})`; }
+ajusta(); addEventListener("resize", ajusta);
+// ?medir: en vez de un cuadro, escribe en el título qué bloque se sale de su escena o del lienzo (vacío = todo cabe).
+function mide() {
+  const mal = [];
+  for (const s of document.querySelectorAll(".escena")) {
+    const pie = s.querySelector(".pie"), tope = pie ? pie.getBoundingClientRect().top : s.getBoundingClientRect().bottom;
+    for (const el of s.children) { if (el === pie) continue; const r = el.getBoundingClientRect(); if (r.bottom > tope - 12 || r.top < 216 || r.right > 1016.5) mal.push(`${s.id}/${el.id || el.className}: ${Math.round(r.top)}–${Math.round(r.bottom)} (tope ${Math.round(tope)})`); }
+    for (const el of s.querySelectorAll(".fr, .vc, .url")) if (el.scrollWidth > el.clientWidth + 1) mal.push(`${s.id}/${el.id || el.className}: ancho ${el.scrollWidth} > ${el.clientWidth}`);
+  }
+  document.title = "MEDIDA " + (mal.join(" | ") || "todo cabe");
+}
+if (q.has("medir")) { renderAt(DUR); mide(); }
+else if (q.has("f")) renderAt(+q.get("f") / FPS);
+else if (q.has("t")) renderAt(+q.get("t"));
+else { const t0 = performance.now(); (function paso(ms) { renderAt(((ms - t0) / 1000) % (DUR + 1.5)); requestAnimationFrame(paso); })(t0); }
+</script>
+</html>

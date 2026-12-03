@@ -17,3 +17,4 @@ Read before proposing designs, copy or features. Add a line (dated, with what wa
 - 2026-11-28: folleto aguas frescas with recipes or steps («everybody knows how to make these beverages») or fruit photos. He wants Talavera-style drawn tiles and vitroleros, with ice only at the top of the jar («ice only go at the top») and no tap («remove the gray squares»).
 - 2026-11-28: drawn icons for the folleto's swap brands; he wants real product photos. Also cut at his request: the purificadora line, the coffee-owners paragraph and the caveat «no revisamos sus permisos».
 - 2026-12-01: an anti-slop restyle of the landing (two colours, four type sizes, no dividers or borders, surfaces instead of double borders, no motion). He asked to revert it.
+- 2026-12-02: the wrapped look's slide push (old slide leaves upward, new one arrives from below, like a swipe up) in the panel film's 16:9 re-skin. Scenes change by fading in place.

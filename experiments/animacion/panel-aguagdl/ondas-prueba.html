@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Ondas de gota · prueba</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #ddd; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #1c1c1c; overflow: hidden; }
+  #bg { position: absolute; left: -40px; top: -40px; width: 2000px; height: 1160px; }
+  #gota { position: absolute; left: 885px; top: 250px; width: 150px; height: 222px; transform-origin: 50% 100%; }
+  #marca { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font: 900 96px/1 "Arial Black", "Helvetica Neue", Arial, sans-serif; letter-spacing: 2px;
+    background: linear-gradient(90deg, #e2c97d, #8bb990 35%, #75bce6 60%, #595ad8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #url { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font: 400 44px/1 "Helvetica Neue", Arial, sans-serif; color: #a0a0f4; }
+  #ui { position: fixed; right: 0; top: 0; width: 290px; max-height: 100%; overflow: auto; background: rgba(0,0,0,.78); padding: 10px 12px; font-size: 12px; box-sizing: border-box; }
+  #ui label { display: grid; grid-template-columns: 1fr 48px; gap: 2px 6px; margin: 7px 0; }
+  #ui input[type=range] { grid-column: 1 / 3; width: 100%; margin: 0; }
+  #ui output { text-align: right; font-variant-numeric: tabular-nums; color: #a9d6c9; }
+  #ui button { font: inherit; margin: 4px 4px 4px 0; }
+  #ui textarea { width: 100%; height: 64px; box-sizing: border-box; font: 11px monospace; background: #111; color: #ccc; border: 1px solid #333; }
+</style>
+<div id="stage">
+  <canvas id="bg"></canvas>
+  <svg id="gota" viewBox="0 0 100 148"><path d="M50 2 C50 2 4 62 4 98 a46 46 0 0 0 92 0 C96 62 50 2 50 2Z" fill="#1d7fe0"/><path d="M50 2 C50 2 96 62 96 98 a46 46 0 0 1 -62 43 C70 132 84 100 50 2Z" fill="#1565c0"/><path d="M30 60 C16 84 14 104 22 116 C22 96 28 78 36 62Z" fill="#fff"/></svg>
+  <div id="marca">Agua GDL</div>
+  <div id="url">aguagdl.com</div>
+</div>
+<div id="ui"></div>
+<script>
+/* Prueba de las ondas de gota para el fondo «ondas» de la película del panel (2 dic 2026). Sin grano. Todo es función de t.
+   La idea: una gota cae al centro y de ahí salen anillos, como en agua vista de lado (elipses anchas). Solo se ven los sectores de arriba y de abajo,
+   que es lo que muestra la grabación de referencia (01-marca-intro): arcos apilados que crecen hacia las orillas, espejo arriba y abajo, centro oscuro.
+   La rampa de color es la trazada de la grabación (WAVE_RAMP de plantilla.html). */
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const RAMP = [[0.000,"#1c1c1c"],[0.017,"#211f2b"],[0.033,"#262139"],[0.066,"#2d2557"],[0.095,"#352a70"],[0.145,"#40329d"],[0.187,"#4b3ac3"],[0.213,"#524ad3"],[0.232,"#595ad8"],[0.247,"#5f67db"],[0.281,"#6585e3"],[0.308,"#6d9de6"],[0.342,"#75bce6"],[0.358,"#75bed7"],[0.379,"#70b6c6"],[0.392,"#6eafbc"],[0.420,"#6ba3a5"],[0.474,"#649076"],[0.528,"#5b8845"],[0.590,"#517310"],[0.603,"#577919"],[0.612,"#5a7e20"],[0.638,"#608835"],[0.665,"#6d9547"],[0.758,"#8bb990"],[0.855,"#abe0dc"],[0.873,"#b5e8e7"],[0.882,"#bae8e0"],[0.929,"#ccdbb9"],[0.973,"#dacf94"],[1.000,"#e2c97d"]].map(([x, c]) => [x, hex(c)]);
+const LUT = new Uint8Array(1024 * 3);
+for (let i = 0, k = 0; i < 1024; i++) { const x = i / 1023; while (k < RAMP.length - 2 && x > RAMP[k + 1][0]) k++; const a = RAMP[k], b = RAMP[k + 1], p = Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0])));
+  for (let j = 0; j < 3; j++) LUT[i * 3 + j] = a[1][j] + (b[1][j] - a[1][j]) * p; }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const p = clamp((x - a) / (b - a)); return p * p * (3 - 2 * p); };
+
+/* Parámetros: [valor, mín, máx, paso, etiqueta] */
+const P = {
+  impacto: [0, 0, 2, 0.05, "impacto de la gota (s)"],
+  anillos: [2.75, 2, 10, 0.25, "anillos visibles"],
+  vel:     [0.07, 0, 1.5, 0.01, "velocidad hacia afuera (anillos/s)"],
+  gamma:   [1.14, 0.3, 1.2, 0.01, "ensanche hacia afuera (menor = más)"],
+  filo:    [0.6, 0.6, 5, 0.1, "filo de la cresta"],
+  ancho:   [2.53, 0.8, 3, 0.01, "elipse: ancho / alto"],
+  sector:  [0.63, 0.3, 1.6, 0.01, "apertura del arco (rad)"],
+  borde:   [6.9, 1, 8, 0.1, "dureza de las puntas del arco"],
+  hueco:   [0.49, 0, 1, 0.01, "centro oscuro (radio)"],
+  fundido: [0.2, 0.05, 1.2, 0.01, "subida del brillo tras el hueco"],
+  brillo:  [0.87, 0.3, 1.5, 0.01, "brillo en la orilla"],
+  frente:  [3.25, 0.2, 4, 0.05, "velocidad del primer frente"],
+  golpe:   [0.1, 0, 1, 0.01, "refuerzo del primer frente"],
+  latido:  [0.025, 0, 0.3, 0.005, "latido (cada 0.75 s)"],
+  blur:    [6, 0, 40, 1, "desenfoque (px)"],
+  bucle:   [30, 3, 30, 1, "duración del bucle (s)"]
+};
+const v = {}; for (const k in P) v[k] = P[k][0];
+const q = new URLSearchParams(location.search);
+for (const k in P) if (q.has(k)) v[k] = +q.get(k);
+
+const cv = document.getElementById("bg"), W = 500, H = 290, cx = cv.getContext("2d"); cv.width = W; cv.height = H;
+const img = cx.createImageData(W, H), d = img.data;
+function ondas(t) {
+  const ti = t - v.impacto, PI2 = 2 * Math.PI, rMax = Math.pow(1.15, v.gamma);
+  const fr = ti <= 0 ? -1 : 1.6 * (1 - Math.exp(-ti * v.frente / 1.6));              // el primer frente frena al alejarse
+  const beat = 1 + v.latido * Math.pow(.5 + .5 * Math.cos(PI2 * ti / .75), 3);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const X = ((x + .5) / W * 2000 - 1000) / 540 / v.ancho, Y = ((y + .5) / H * 1160 - 580) / 540, r = Math.hypot(X, Y);
+    let h = 0;
+    if (fr > 0 && r < fr + .3) {
+      const s = Math.pow(r, v.gamma) / rMax, ph = v.anillos * s - v.vel * ti;
+      const cresta = Math.pow(.5 + .5 * Math.cos(PI2 * ph), v.filo);
+      const env = smooth(v.hueco, v.hueco + v.fundido, r) * v.brillo;
+      const ang = Math.atan2(Math.abs(X), Math.abs(Y)), sec = Math.exp(-Math.pow(ang / v.sector, v.borde));
+      const g = (r - fr + .12) / .2, golpe = 1 + v.golpe * Math.exp(-g * g) * (1 - smooth(1.2, 1.6, fr));
+      h = cresta * env * sec * smooth(fr + .05, fr - .25, r) * golpe * beat;
+    }
+    const i = (y * W + x) * 4, k = Math.round(clamp(h) * 1023) * 3; d[i] = LUT[k]; d[i + 1] = LUT[k + 1]; d[i + 2] = LUT[k + 2]; d[i + 3] = 255;
+  }
+  cx.putImageData(img, 0, 0); cv.style.filter = v.blur ? `blur(${v.blur}px)` : "";
+}
+const gota = document.getElementById("gota"), marca = document.getElementById("marca"), url = document.getElementById("url");
+function cuadro(t) {
+  ondas(t);
+  const p = clamp(t / v.impacto), cae = -620 * (1 - p * p), a = t - v.impacto;       // cae acelerando; al tocar se aplasta y rebota un poco
+  const sq = a < 0 ? 0 : .22 * Math.exp(-a * 7) * Math.cos(a * 22);
+  gota.style.transform = `translateY(${cae.toFixed(1)}px) scale(${(1 + sq).toFixed(4)}, ${(1 - sq).toFixed(4)})`;
+  gota.style.opacity = smooth(0, .25, p);
+  marca.style.opacity = smooth(.5, .9, a); marca.style.transform = `translateY(${(36 * (1 - smooth(.5, .9, a))).toFixed(1)}px)`;
+  url.style.opacity = smooth(.9, 1.3, a);
+}
+
+/* ---------- controles ---------- */
+const ui = document.getElementById("ui"), fijo = q.has("t");
+let jugando = !fijo, t = fijo ? +q.get("t") : 0, antes = 0;
+if (q.get("ui") === "0" || fijo) ui.style.display = "none";
+ui.innerHTML = `<button id="pp">Pausa</button><button id="re">Reiniciar</button><button id="def">Valores iniciales</button>
+  <label><span>tiempo</span><output id="to"></output><input id="ts" type="range" min="0" max="${v.bucle}" step="0.01" value="0"></label>` +
+  Object.keys(P).map(k => `<label><span>${P[k][4]}</span><output id="o_${k}"></output><input id="i_${k}" type="range" min="${P[k][1]}" max="${P[k][2]}" step="${P[k][3]}" value="${v[k]}"></label>`).join("") +
+  `<div>Valores (cópialos para fijarlos):</div><textarea id="txt" readonly></textarea>`;
+const $ = id => document.getElementById(id);
+function pinta() { for (const k in P) { $("o_" + k).textContent = v[k]; $("i_" + k).value = v[k]; } $("ts").max = v.bucle;
+  $("txt").value = Object.keys(P).filter(k => v[k] !== P[k][0]).map(k => `${k}=${v[k]}`).join("&") || "(iniciales)"; }
+for (const k in P) $("i_" + k).oninput = e => { v[k] = +e.target.value; pinta(); if (!jugando) cuadro(t); };
+$("pp").onclick = () => { jugando = !jugando; $("pp").textContent = jugando ? "Pausa" : "Reproducir"; };
+$("re").onclick = () => { t = 0; if (!jugando) cuadro(t); };
+$("def").onclick = () => { for (const k in P) v[k] = P[k][0]; pinta(); if (!jugando) cuadro(t); };
+$("ts").oninput = e => { t = +e.target.value; jugando = false; $("pp").textContent = "Reproducir"; cuadro(t); $("to").textContent = t.toFixed(2); };
+pinta();
+function escala() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); document.getElementById("stage").style.transform = `scale(${s})`; }
+addEventListener("resize", escala); escala();
+function paso(ahora) { if (jugando) { t += Math.min(.1, (ahora - antes) / 1000); if (t > v.bucle) t = 0; cuadro(t); $("ts").value = t; $("to").textContent = t.toFixed(2); } antes = ahora; requestAnimationFrame(paso); }
+cuadro(t); if (!fijo) requestAnimationFrame(paso);
+</script>
+</html>
