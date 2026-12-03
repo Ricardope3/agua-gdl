@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="facebook-domain-verification" content="li0vsm7edv0afccxodm5t0jvyiw0za">
+<title>Cruces de datos · Agua GDL</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Los reportes oficiales de falta de agua de Guadalajara y Zapopan cruzados con la altura de cada colonia, su población, las cisternas y el calendario del SIAPA.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aguagdl.com/cruces">
+<meta property="og:title" content="Cruces de datos: reportes de falta de agua, altura y población">
+<meta property="og:description" content="¿En qué colonias se reporta más la falta de agua? Los reportes oficiales cruzados con la altura y la población. El agua es un derecho. Exígelo.">
+<meta property="og:image" content="https://aguagdl.com/android-chrome-512x512.png">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/menu.css">
+<style>
+:root {
+  --bg: #f6fbfe; --surface: #ffffff; --subtle: #e0f2fe; --fg: #0c1e2c; --muted: #557083; --line: #d7e9f5;
+  --brand: #0284c7; --brand-deep: #0369a1; --link: #0369a1; --on-brand: #ffffff;
+  --primary: #0284c7; --on-primary: #ffffff; --ring: #0284c766;
+  --shadow: 0 1px 2px rgb(3 105 161 / .08);
+  --font: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --warn: #8a5a00; --warn-bg: #fff3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #06141d; --surface: #0a1c28; --subtle: #0c3149; --fg: #f0f9ff; --muted: #9bb8ca; --line: #18384d;
+    --link: #7dd3fc; --primary: #0ea5e9; --on-primary: #ffffff; --ring: #38bdf866; --brand: #0ea5e9; --brand-deep: #0284c7;
+    --warn: #ffd27a; --warn-bg: #3a2c10;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased }
+a { color: var(--link); text-underline-offset: 3px }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); border-radius: 6px }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; margin: 12px 0 10px; text-wrap: balance }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 16px; max-width: 64ch }
+.i { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.17em; flex-shrink: 0 }
+.i { --ic: currentColor }
+p > .i, h2 > .i { color: var(--ic) }
+.button { display: inline-flex; align-items: center; gap: 6px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 500; font-size: .95rem; text-decoration: none; padding: 10px 16px; border: 1px solid transparent; border-radius: 8px; box-shadow: var(--shadow); cursor: pointer; transition: background .15s }
+.button:hover { background: var(--brand-deep) }
+.button:disabled { opacity: .6; cursor: progress }
+.button.alt { background: color-mix(in srgb, var(--brand) 12%, var(--surface)); color: var(--link); border: 1.5px solid var(--brand) }
+.button.alt:hover { background: color-mix(in srgb, var(--brand) 22%, var(--surface)) }
+.button .i { color: inherit }
+.note { margin: 10px 0 0; font-size: .92rem; color: var(--muted); max-width: 80ch }
+.finder { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin: 0 0 12px }
+.search { position: relative; flex: 1 1 320px; min-width: 0 }
+.search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.search input { width: 100%; font: inherit; font-size: 1.05rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 40px 12px 42px; box-shadow: var(--shadow); transition: border-color .15s }
+.search input:focus-visible { border-color: var(--brand) }
+.search > .i { position: absolute; left: 14px; top: 15px; color: var(--muted) }
+.search .clear { position: absolute; right: 6px; top: 7px; width: 36px; height: 36px; display: grid; place-items: center; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 8px; cursor: pointer }
+.search .clear:hover { color: var(--fg); background: var(--subtle) }
+.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1100; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(3 14 22 / .18); max-height: 320px; overflow: auto }
+.suggest li { padding: 8px 10px; border-radius: 8px; cursor: pointer; line-height: 1.35 }
+.suggest li[aria-selected="true"], .suggest li:hover { background: var(--subtle) }
+.suggest .sub { display: block; color: var(--muted); font-size: .85rem }
+.suggest .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--zc, var(--muted)); margin-right: 6px; vertical-align: -1px }
+.mapwrap { position: relative }
+.bigmap { height: clamp(420px, 72vh, 760px); border-radius: 12px; border: 1px solid var(--line); background: var(--subtle) }
+.bigmap:focus-visible { outline: 3px solid var(--brand) }
+@media (prefers-color-scheme: dark) { .bigmap .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) } .bigmap.leaflet-container { background: #0c1e2c } }
+.map-label { background: var(--surface); color: var(--fg); border: 1px solid var(--line); font: 600 13px/1.3 var(--font); box-shadow: var(--shadow); padding: 6px 8px }
+.map-label::before { display: none }
+.map-label .sub { display: block; font-weight: 500; color: var(--muted) }
+.map-label .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--zc, var(--muted)); margin-right: 5px }
+.card { position: absolute; z-index: 1200; top: 12px; left: 12px; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 30px rgb(3 14 22 / .22) }
+@media (max-width: 760px) { .card { top: auto; bottom: 10px; left: 10px; width: calc(100% - 20px); max-height: 58% } }
+.card h2 { margin: 0 32px 2px 0; font-size: 1.3rem; line-height: 1.2; letter-spacing: -.02em; color: var(--link); text-transform: uppercase }
+.card .where { margin: 0 0 10px; color: var(--muted) }
+.card .close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 8px; cursor: pointer }
+.card .close:hover { color: var(--fg); background: var(--subtle) }
+.zbox { border-left: 6px solid var(--zc, var(--muted)); background: var(--subtle); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px }
+.zbox.side { background: transparent; border: 1px dashed var(--line); border-left: 6px solid var(--zc, var(--muted)) }
+.zbox p { margin: 0 }
+.zbox .zn { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.zbox .zd { font-weight: 700; font-size: 1.1rem; line-height: 1.3 }
+.zbox.side .zd { font-weight: 600; font-size: 1rem }
+.zbox .next { margin-top: 4px; font-size: .95rem }
+.card .warn { background: var(--warn-bg); border-left: 5px solid var(--warn); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; font-size: .95rem }
+.card .subscribe { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 }
+.card .subscribe .button { font-size: .9rem; padding: 8px 12px }
+.card .note { margin-top: 10px; font-size: .85rem }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; margin: 10px 0 0; padding: 0; list-style: none }
+.legend button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-weight: 600; font-size: .95rem; color: var(--fg); background: none; border: 1px solid transparent; padding: 5px 9px; border-radius: 999px; cursor: pointer }
+.legend button:hover { background: var(--subtle) }
+.legend button[aria-pressed="true"] { background: var(--subtle); border-color: var(--zc) }
+.legend .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--zc); border: 1px solid rgb(0 0 0 / .25) }
+.pin { background: var(--surface); border: 3px solid var(--fg); border-radius: 50%; width: 16px; height: 16px; box-shadow: var(--shadow) }
+section { padding: 30px 0 8px }
+h2.ih { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -.02em; font-weight: 600 }
+.ih .i-badge { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--subtle); color: var(--brand); flex-shrink: 0 }
+.ih .i { color: inherit }
+section p, section li { max-width: 70ch }
+ul.plain { padding-left: 1.3em; margin: 0 0 14px }
+ul.plain li { margin: 0 0 8px }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 28px 0 48px; color: var(--muted); font-size: .85rem }
+footer p { margin: 0 0 8px; max-width: 70ch }
+/* The top menu as on the landing: its frame is 960 px wide, and 1320 px from 1100 px, so it sits on one row. */
+.wrap:has(> header.top) { max-width: 960px }
+@media (min-width: 1100px) { .wrap:has(> header.top) { max-width: 1320px } }
+.wrap:has(> header.top) > :not(header.top) { max-width: 1068px; margin-left: auto; margin-right: auto }
+</style>
+<style>/* Talavera */
+:root { --bg:#fbfaf6; --surface:#ffffff; --subtle:#e4eaf8; --fg:#14213d; --muted:#4f5b7a; --line:#c4cfe9;
+ --brand:#1d3f9e; --brand-deep:#142d75; --link:#1d3f9e; --primary:#1d3f9e; --on-primary:#fff; --ring:#1d3f9e55; --alarm:#1d3f9e; --mark:#f2c84b; --mark-fg:#14213d;
+ --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --serif: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif; --shadow:none;
+ --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 2l4 10-4 10-4-10z M2 12l10-4 10 4-10 4z' fill='%231d3f9e'/%3E%3C/svg%3E") }
+@media (prefers-color-scheme: dark) { :root { --bg:#0c1328; --surface:#121b36; --subtle:#1a2850; --fg:#eef1fb; --muted:#a6b1d6; --line:#2a3a6e; --brand:#7f9cf5; --brand-deep:#5b7be8; --link:#a9bdfa; --primary:#5b7be8; --alarm:#9fb4ff; --mark:#c9a12f; --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 2l4 10-4 10-4-10z M2 12l10-4 10 4-10 4z' fill='%237f9cf5'/%3E%3C/svg%3E") } }
+header.top { position: relative; border-bottom: 0 } html { overflow-x: clip } header.top::after { content: ""; position: absolute; left: calc(50% - 50vw); width: 100vw; bottom: -6px; height: 12px; background: var(--tile) center/12px 12px repeat-x; transition: opacity .2s }
+main h1, main h2 { font-weight: 400; font-style: italic }
+.vs-grid, .wall { border-top: 3px double var(--brand) }
+.card, .congreso, .signup, .finder, .summary, .boxes > * { border-radius: 4px !important; border: 3px double var(--brand) !important; box-shadow: none !important }
+.posts li { border-left: 3px double var(--brand) }
+.button { border-radius: 4px }
+footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-top: 34px }
+</style>
+<style>
+.lab { position: relative; margin: 0 0 8px }
+.lab canvas { display: block; width: 100%; height: clamp(440px, 74vh, 780px); border: 3px double var(--brand); border-radius: 4px; background: var(--surface); touch-action: pan-y; cursor: grab }
+.lab canvas.drag { cursor: grabbing }
+@media (max-width: 760px) { .lab canvas { height: clamp(340px, 105vw, 560px) } }
+.lab .tip { position: absolute; pointer-events: none; z-index: 5; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 9px; font: 600 13px/1.35 var(--font); box-shadow: 0 6px 18px rgb(3 14 22 / .18); max-width: 260px }
+.lab .tip span { display: block; font-weight: 400; color: var(--muted) }
+.lab .brujula { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; pointer-events: none }
+.controles { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 10px }
+.grupo { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center }
+.grupo > span { font-size: .85rem; color: var(--muted); margin-right: 2px }
+.chip { font: inherit; font-size: .92rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); padding: 5px 11px; border-radius: 999px; cursor: pointer }
+.chip:hover { background: var(--subtle) }
+.chip[aria-pressed="true"] { background: var(--subtle); border-color: var(--brand); font-weight: 600 }
+select.chip { padding-right: 8px }
+.tiempo { display: flex; align-items: center; gap: 10px; margin: 0 0 8px }
+.tiempo input { flex: 1; accent-color: var(--brand) }
+.tiempo output { min-width: 9.5em; font-variant-numeric: tabular-nums; font-size: .92rem }
+.rampas { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: .85rem; color: var(--muted); margin: 0 }
+.rampas .r { display: inline-flex; align-items: center; gap: 6px }
+.rampas .bar { width: 130px; height: 10px; border-radius: 2px }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 6px 0 4px }
+.cifra { border: 3px double var(--brand); border-radius: 4px; padding: 12px 14px; background: var(--surface) }
+.cifra b { display: block; font: italic 400 2rem/1.1 var(--serif, serif); color: var(--brand) }
+.cifra p { margin: 4px 0 0; font-size: .92rem; color: var(--muted) }
+.fig { margin: 8px 0 6px }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible }
+.fig svg text { font: 12px var(--font); fill: var(--muted) }
+.fig svg .t { fill: var(--fg); font-weight: 600 }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+@media (max-width: 760px) { .par { grid-template-columns: 1fr } }
+.par h3 { margin: 0; font-size: 1.05rem; font-weight: 600 }
+.leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: .88rem; color: var(--muted); margin: 4px 0 }
+.leyenda i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--c) }
+.rho { font-size: .95rem; margin: 6px 0 0 }
+.rho b { font-variant-numeric: tabular-nums }
+.tabla { overflow-x: auto }
+table.lista { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums }
+table.lista th, table.lista td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line) }
+table.lista th:first-child, table.lista td:first-child { text-align: left }
+table.lista th { color: var(--muted); font-weight: 600 }
+table.lista tbody tr { cursor: pointer }
+table.lista tbody tr:hover { background: var(--subtle) }
+.dot-svg { cursor: pointer }
+.aviso { border-left: 3px solid var(--brand); padding: 4px 0 4px 12px; margin: 10px 0 }
+</style>
+<script src="/theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
+    <nav class="site-nav" aria-label="Secciones">
+      <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
+      <a href="/siapabot-reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg>Reportes<span class="nav-largo"> oficiales</span></a>
+      <a href="/nocuadra"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#question-marks"/></svg>No cuadra</a>
+      <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
+      <a href="/cisternas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Cisternas</a>
+      <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#newspaper"/></svg>Noticias</a>
+      <details class="nav-more"><summary>Más</summary>
+        <div class="mas-panel">
+          <a href="/exige"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#megaphone"/></svg>Exige</a>
+          <a href="/fotos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#video"/></svg>Fotos</a>
+          <a href="/promesas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#bar-chart"/></svg>Cuentas</a>
+          <a href="/contamina"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Contaminación</a>
+          <a href="/antisionismo"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#heart"/></svg>Antisionismo</a>
+        </div></details>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Cruces de datos</h1>
+    <p class="lede">Los reportes oficiales de falta de agua de Guadalajara y Zapopan, colonia por colonia, cruzados con la altura del terreno, la población del censo, las cisternas y las zonas y el calendario de la rotación del SIAPA. Inclina el mapa: el piso sube con la altura y las columnas con los reportes.</p>
+
+    <div class="controles" id="controles">
+      <div class="grupo" role="group" aria-label="Vista"><span>Vista</span>
+        <button type="button" class="chip" data-vista="0" aria-pressed="true">Desde arriba</button>
+        <button type="button" class="chip" data-vista="1" aria-pressed="false">Inclinada</button>
+        <button type="button" class="chip" id="girar" aria-pressed="false">Girar</button>
+      </div>
+      <div class="grupo" role="group" aria-label="Municipio"><span>Municipio</span>
+        <button type="button" class="chip" data-mun="GZ" aria-pressed="true">Los dos</button>
+        <button type="button" class="chip" data-mun="G" aria-pressed="false">Guadalajara</button>
+        <button type="button" class="chip" data-mun="Z" aria-pressed="false">Zapopan</button>
+      </div>
+      <div class="grupo" role="group" aria-label="Zonas de la rotación"><span>Rotación</span>
+        <button type="button" class="chip" data-rot="" aria-pressed="true">Todas</button>
+        <button type="button" class="chip" data-rot="d" aria-pressed="false">Dentro de las zonas</button>
+        <button type="button" class="chip" data-rot="f" aria-pressed="false">Fuera</button>
+      </div>
+      <label class="grupo"><span>Columnas</span>
+        <select class="chip" id="metrica">
+          <option value="tasa">Reportes por cada 1,000 habitantes</option>
+          <option value="r">Reportes</option>
+          <option value="sincis">Viviendas sin cisterna (%)</option>
+          <option value="sintin">Viviendas sin tinaco (%)</option>
+        </select>
+      </label>
+    </div>
+    <div class="lab">
+      <canvas id="iso" tabindex="0" role="img" aria-label="Mapa de las colonias de Guadalajara y Zapopan. Desde arriba, el color es la cantidad de reportes; inclinado, el piso sube con la altura del terreno y cada columna mide los reportes de su colonia."></canvas>
+      <svg class="brujula" id="brujula" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" fill="var(--surface)" stroke="var(--line)"/><path id="aguja" d="M0-14 5 0H-5Z" fill="var(--brand)"/><text y="-4" text-anchor="middle" font-size="7" fill="var(--on-primary)" id="norte">N</text></svg>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="tiempo">
+      <button type="button" class="chip" id="play" aria-label="Reproducir los días">▶</button>
+      <input type="range" id="dia" min="0" max="0" value="0" aria-label="Día">
+      <output id="diaTxt" for="dia"></output>
+    </div>
+    <p class="rampas"><span class="r">Pocos <span class="bar" id="rampaCalor" aria-hidden="true"></span> muchos reportes</span><span class="r">1,450 m <span class="bar" id="rampaAltura" aria-hidden="true"></span> 1,750 m (piso inclinado)</span></p>
+    <p class="note">Con «Los dos», el color y las columnas usan una sola escala, aunque la lista de Zapopan termina el 4 de noviembre y la de Guadalajara el 19. Con «Rotación», las colonias que no entran quedan en gris.</p>
+    <p class="note" id="estado" aria-live="polite">Cargando los datos…</p>
+    <noscript><p class="note">Esta página necesita JavaScript.</p></noscript>
+
+    <section aria-labelledby="h-cifras">
+      <h2 id="h-cifras" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#bar-chart"/></svg></span>Lo que sale del cruce</h2>
+      <div class="cifras" id="cifras"></div>
+      <p class="aviso" id="aviso"></p>
+      <p class="note">«Dentro de las zonas» son las colonias que el mapa del SIAPA pone en alguna zona de su calendario de cortes. La correlación de Spearman va de −1 a 1: 0 es que no hay relación; cerca de 1, que donde una sube la otra también. Se mide dentro de cada municipio, con las colonias de <span data-k="min_pob"></span> habitantes o más, porque las dos listas cubren días distintos.</p>
+    </section>
+
+    <section aria-labelledby="h-escalera">
+      <h2 id="h-escalera" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg></span>La escalera: reportes según la altura</h2>
+      <p>Las colonias agrupadas por altura del terreno, de <span data-k="banda"></span> en <span data-k="banda"></span> metros, y en cada franja, las de dentro y las de fuera de las zonas de la rotación. Cada barra son los reportes del grupo por cada 1,000 de sus habitantes.</p>
+      <p class="leyenda" id="escLey"></p>
+      <div class="par"><div><h3>Guadalajara</h3><div class="fig" id="escG"></div></div><div><h3>Zapopan</h3><div class="fig" id="escZ"></div></div></div>
+      <p class="note">Solo franjas con 5 colonias o más, y dentro de ellas, grupos de 3 colonias o más; una franja sin barra de un lado no tiene colonias suficientes de ese lado. Las alturas son del centro de cada colonia.</p>
+    </section>
+
+    <section aria-labelledby="h-cruza">
+      <h2 id="h-cruza" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#bar-chart"/></svg></span>Crúzalo tú</h2>
+      <p>Escoge qué comparar. Cada punto es una colonia, de tamaño según su población; tócalo para verlo en el mapa.</p>
+      <div class="controles">
+        <label class="grupo"><span>Horizontal</span><select class="chip" id="ejeX">
+          <option value="e">Altura del terreno (m)</option>
+          <option value="pob">Habitantes</option>
+          <option value="sincis">Viviendas sin cisterna (%)</option>
+          <option value="sintin">Viviendas sin tinaco (%)</option>
+          <option value="sinagua">Viviendas sin agua entubada dentro (%)</option>
+        </select></label>
+        <label class="grupo"><span>Vertical</span><select class="chip" id="ejeY">
+          <option value="tasa">Reportes por cada 1,000 habitantes</option>
+          <option value="r">Reportes</option>
+          <option value="e">Altura del terreno (m)</option>
+          <option value="sincis">Viviendas sin cisterna (%)</option>
+        </select></label>
+      </div>
+      <p class="leyenda"><span><i style="--c: var(--cG)"></i>Guadalajara</span><span><i style="--c: var(--cZ)"></i>Zapopan</span></p>
+      <div class="fig" id="disp"></div>
+      <p class="rho" id="rho"></p>
+      <p class="note">El eje vertical va en raíz cuadrada para que se vean juntas las colonias con pocos y con muchos reportes.</p>
+    </section>
+
+    <section aria-labelledby="h-ciclo">
+      <h2 id="h-ciclo" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg></span>¿Se reporta más después del corte?</h2>
+      <p>Cada reporte, según cuántos días habían pasado desde el último día de corte de la zona de su colonia en el calendario del SIAPA (0 es el día de corte). Si los reportes no tuvieran que ver con el calendario, todas las barras medirían 1.</p>
+      <div class="par"><div><h3>Guadalajara</h3><div class="fig" id="cicG"></div></div><div><h3>Zapopan</h3><div class="fig" id="cicZ"></div></div></div>
+      <p class="note">Solo colonias en una sola zona. Se compara la parte de los reportes que cae en cada día con la parte de los días-habitante que cae ahí. Solo se dibujan los días con 50 reportes o más. Cada zona corta en días fijos de la semana, así que estas barras también mezclan el día de la semana.</p>
+    </section>
+
+    <section aria-labelledby="h-reloj">
+      <h2 id="h-reloj" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#info"/></svg></span>A qué hora se reporta, en lo bajo y en lo alto</h2>
+      <p>Las colonias con reportes, partidas en tres grupos por altura, de lo más bajo a lo más alto (parte de los reportes con hora en cada grupo: <span id="relPartes"></span>). Cada línea es la parte de los reportes de su grupo que se registró en cada hora.</p>
+      <div class="par"><div><h3>Guadalajara</h3><div class="fig" id="relG"></div></div><div><h3>Zapopan</h3><div class="fig" id="relZ"></div></div></div>
+      <p class="leyenda" id="relLey"></p>
+      <p class="note">Zapopan sin su canal «SIAPA», que parece cargado por tandas.</p>
+    </section>
+
+    <section aria-labelledby="h-lista">
+      <h2 id="h-lista" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg></span>Las colonias con más reportes por habitante</h2>
+      <div class="controles"><div class="grupo" role="group" aria-label="Municipio de la lista">
+        <button type="button" class="chip" data-lista="G" aria-pressed="true">Guadalajara</button>
+        <button type="button" class="chip" data-lista="Z" aria-pressed="false">Zapopan</button>
+      </div></div>
+      <div class="tabla"><table class="lista"><thead><tr><th>Colonia</th><th>Altura</th><th>Habitantes</th><th>Reportes</th><th>Por 1,000</th></tr></thead><tbody id="lista"></tbody></table></div>
+    </section>
+
+    <section aria-labelledby="ojo">
+      <h2 id="ojo" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#info"/></svg></span>Ten en cuenta</h2>
+      <ul class="plain">
+        <li><strong>Un reporte no es un corte.</strong> Cuenta registros en la lista, no personas ni días sin agua. En unas colonias se reporta más que en otras por razones que estos datos no ven.</li>
+        <li><strong>Que dos cosas vayan juntas no prueba que una cause la otra.</strong> Estar fuera de las zonas de la rotación no dice quién le surte el agua a una colonia ni cómo; estos datos no lo distinguen.</li>
+        <li>Las listas son las que entregaron por transparencia los ayuntamientos: Zapopan, del 15 de octubre al 4 de noviembre de 2026; Guadalajara, del 15 de octubre al 19 de noviembre. Ninguna explica qué fecha es; lo más probable es que sea la del registro. Por eso las tasas no se comparan entre los dos municipios.</li>
+        <li>No todos los reportes se pudieron poner en el mapa: <span id="sinUnir"></span> traen una colonia que no está en el mapa del SIAPA con ese nombre, o ninguna. Además, de Zapopan quedan fuera los <span id="carga"></span> que cargó de golpe el 1 de noviembre desde las 19 h, que no se pueden emparejar con la lista del SIAPA (como en <a href="/siapabot-reportes">Reportes oficiales</a>).</li>
+        <li>La población y las viviendas son del censo de 2020, por manzana, sumadas en cada colonia del mapa del SIAPA según dónde cae cada manzana. Es una aproximación: las orillas de las colonias no coinciden con las manzanas.</li>
+      </ul>
+    </section>
+    <p class="note">Fuentes: reportes de falta de agua del <a href="/siapabot-reportes">Gobierno de Zapopan y el Ayuntamiento de Guadalajara</a> (respuestas a solicitudes de transparencia, <a href="/datos/zapopan-reportes.csv">CSV de Zapopan</a>, <a href="/datos/guadalajara-reportes.csv">CSV de Guadalajara</a>). Altura: INEGI, <a href="https://www.inegi.org.mx/app/geo2/elevacionesmex/" rel="noopener">Continuo de Elevaciones Mexicano 3.0</a>, 30 m. Población y viviendas: INEGI, <a href="https://www.inegi.org.mx/programas/ccpv/2020/" rel="noopener">Censo de Población y Vivienda 2020</a>, por manzana, y su Marco Geoestadístico. Colonias y zonas: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">mapa y calendario del SIAPA</a>. Los cruces los hizo Agua GDL (<a href="/datos/cruces.json">datos</a>). Agua GDL no es del INEGI, del SIAPA ni de ningún ayuntamiento.</p>
+  </main>
+  <footer>
+    <p>Agua GDL es una iniciativa ciudadana, no oficial y sin partido. No tiene relación con el SIAPA ni con el Gobierno de Jalisco.</p>
+    <p><a href="/">Inicio</a> · <a href="/siapabot-reportes">Reportes oficiales</a> · <a href="/capas">Relieve y ríos</a> · <a href="/privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos de uso</a> · <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a></p>
+  </footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fmt = (n, d = 0) => n.toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const fecha = (s) => `${+s.slice(8, 10)} ${MESES[+s.slice(5, 7) - 1]}`;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const svgNS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  // Colours. Heat: pale to the brand's deep blue to red; ground: /capas's relief ramp.
+  const HEAT = [[0, [233, 238, 248]], [0.25, [150, 178, 230]], [0.5, [52, 94, 196]], [0.75, [120, 40, 140]], [1, [200, 30, 40]]];
+  // The ground ramp spans the colonias' own range (about 1,450 to 1,750 m), not /capas's whole valley.
+  const ALT = [[1450, [74, 140, 82]], [1520, [140, 178, 100]], [1570, [196, 206, 128]], [1620, [230, 214, 150]], [1680, [212, 170, 110]], [1750, [150, 100, 64]]];
+  const ramp = (stops, t) => {
+    if (t <= stops[0][0]) return stops[0][1];
+    for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) {
+      const [a, ca] = stops[i - 1], [b, cb] = stops[i], f = (t - a) / (b - a);
+      return ca.map((v, j) => v + (cb[j] - v) * f);
+    }
+    return stops[stops.length - 1][1];
+  };
+  const rgb = (c, k = 1) => `rgb(${c.map((v) => Math.round(v * k)).join(",")})`;
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  $("rampaCalor").style.background = `linear-gradient(90deg,${HEAT.map(([t, c]) => rgb(c) + " " + t * 100 + "%").join(",")})`;
+  $("rampaAltura").style.background = `linear-gradient(90deg,${ALT.map(([e, c]) => rgb(c) + " " + ((e - 1450) / 3) + "%").join(",")})`;
+  const setColores = () => {
+    document.documentElement.style.setProperty("--cG", aguaDark() ? "#8fb0ff" : "#1d3f9e");
+    document.documentElement.style.setProperty("--cZ", aguaDark() ? "#f0a35e" : "#b5562b");
+  };
+  setColores();
+
+  function spearman(a, b) {
+    const rank = (v) => { const o = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]); const r = []; let i = 0;
+      while (i < o.length) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let t = i; t <= j; t++) r[o[t][1]] = (i + j) / 2; i = j + 1; } return r; };
+    if (a.length < 3) return null;
+    const ra = rank(a), rb = rank(b), n = a.length, ma = ra.reduce((s, x) => s + x, 0) / n, mb = rb.reduce((s, x) => s + x, 0) / n;
+    let num = 0, da = 0, db = 0;
+    for (let i = 0; i < n; i++) { num += (ra[i] - ma) * (rb[i] - mb); da += (ra[i] - ma) ** 2; db += (rb[i] - mb) ** 2; }
+    return da && db ? num / Math.sqrt(da * db) : null;
+  }
+
+  Promise.all([fetch("/datos/cruces.json").then((r) => r.json()), fetch("/colonias_siapa.topo.json").then((r) => r.json())])
+    .then(([D, T]) => iniciar(D, T))
+    .catch(() => { $("estado").textContent = "No pudimos cargar los datos. Intenta de nuevo en unos minutos."; });
+
+  function iniciar(D, T) {
+    for (const s of document.querySelectorAll("[data-k]")) s.textContent = fmt(D[s.dataset.k]);
+    // TopoJSON: outer rings only, in km on a local plane (x east, y south).
+    const [sx, sy] = T.transform.scale, [tx, ty] = T.transform.translate;
+    const arcs = T.arcs.map((a) => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty]; }); });
+    const ring = (r) => { const out = []; for (const i of r) { const p = i >= 0 ? arcs[i] : arcs[~i].slice().reverse(); out.push(...(out.length ? p.slice(1) : p)); } return out; };
+    const geoms = T.objects.colonias.geometries;
+    const LAT0 = 20.68, LON0 = -103.39, KX = 111.32 * Math.cos(LAT0 * Math.PI / 180), KY = 110.57;
+    const N = D.dias.length;
+    const C = D.colonias.map((c) => {
+      const rings = [];
+      for (const i of c.p) {
+        const g = geoms[i]; const polys = g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : [];
+        for (const p of polys) {
+          const r = ring(p[0]).map(([lon, lat]) => [(lon - LON0) * KX, (LAT0 - lat) * KY]);
+          const s = [r[0]]; for (const q of r) { const l = s[s.length - 1]; if (Math.abs(q[0] - l[0]) + Math.abs(q[1] - l[1]) > 0.04) s.push(q); }
+          if (s.length > 2) rings.push(s);
+        }
+      }
+      let cx = 0, cy = 0, n = 0; for (const r of rings) for (const [x, y] of r) { cx += x; cy += y; n++; }
+      const cum = new Array(N); let acc = 0; for (let i = 0; i < N; i++) { acc += c.d[i] || 0; cum[i] = acc; }
+      return { ...c, rings, cx: cx / n, cy: cy / n, cum,
+        sincis: c.cisterna == null ? null : 100 * (1 - c.cisterna), sintin: c.tinaco == null ? null : 100 * (1 - c.tinaco),
+        sinagua: c.agua == null ? null : 100 * (1 - c.agua) };
+    }).filter((c) => c.rings.length);
+    const val = (c, k, dia = N - 1) => k === "tasa" ? (c.pob >= D.min_pob ? 1000 * c.cum[dia] / c.pob : null) : k === "r" ? c.cum[dia] : c[k];
+
+    // ---------- The map ----------
+    const cv = $("iso"), ctx = cv.getContext("2d");
+    const st = { tilt: 0, meta: 0, yaw: 0, girar: false, mun: "GZ", rot: "", metrica: "tasa", dia: N - 1, sel: null, crece: 0 };
+    const rotOk = (c) => !st.rot || (st.rot === "d") === (c.z.length > 0);
+    const pasa = (c) => st.mun.includes(c.m) && rotOk(c);
+    let W = 0, H = 0, BW = 1, BH = 1, paths = [], ocx = 0, ocy = 0;
+    // Frame the colonias' centres from the 1st to the 99th percentile, so a few far-off ones don't shrink the city.
+    { const q = (a, f) => a.slice().sort((p, r) => p - r)[Math.floor(f * (a.length - 1))];
+      const xs = C.map((c) => c.cx), ys = C.map((c) => c.cy), x0 = q(xs, 0.01), x1 = q(xs, 0.99), y0 = q(ys, 0.01), y1 = q(ys, 0.99);
+      ocx = (x0 + x1) / 2; ocy = (y0 + y1) / 2; BW = x1 - x0 + 2; BH = y1 - y0 + 2; }
+    function tam() { const r = cv.getBoundingClientRect(), k = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * k; cv.height = H * k; ctx.setTransform(k, 0, 0, k, 0, 0); pinta(); }
+    // The scale tops out at the 98th percentile: the few colonias above it get the darkest shade and the tallest columns.
+    function vmax() { const v = C.filter(pasa).map((c) => val(c, st.metrica)).filter((x) => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(0.98 * (v.length - 1))] : 1; }
+    let VMAX = 1;
+    function pinta() {
+      if (!W) return;
+      const dark = aguaDark();
+      ctx.fillStyle = css("--surface") || "#fff"; ctx.fillRect(0, 0, W, H);
+      const t = st.tilt, ang = t * 58 * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang);
+      const yr = st.yaw * Math.PI / 180, cy_ = Math.cos(yr), sy_ = Math.sin(yr);
+      const s = 0.94 * Math.min(W / BW, H / (BH * Math.max(ca, 0.55) + 6 * t));
+      const ox = W / 2, oy = H * (0.5 + 0.12 * t);
+      const P = (x, y, z) => { const dx = x - ocx, dy = y - ocy; const rx = dx * cy_ - dy * sy_, ry = dx * sy_ + dy * cy_; return [ox + s * rx, oy + s * (ry * ca - z * sa), ry]; };
+      const zt = (e) => e == null ? 0 : Math.max(0, e - 1420) * 0.02 * t;
+      const lista = C.filter((c) => st.mun.includes(c.m)).map((c) => { const p = P(c.cx, c.cy, 0); return { c, d: p[2] }; }).sort((a, b) => a.d - b.d);
+      paths = [];
+      const fade = t * t * (3 - 2 * t);
+      const tops = [];
+      for (const { c } of lista) {
+        const fuera = !rotOk(c), v = fuera ? null : val(c, st.metrica, st.dia), z = zt(c.e);
+        const heat = v == null ? [210, 210, 210] : ramp(HEAT, Math.sqrt(Math.min(1, v / VMAX)));
+        const alt = ramp(ALT, c.e ?? 1500);
+        let col = fuera ? (dark ? [70, 74, 84] : [214, 214, 214]) : mix(heat, alt, fade);
+        if (dark) col = mix(col, [20, 30, 60], 0.25);
+        const path = new Path2D();
+        for (const r of c.rings) { r.forEach(([x, y], i) => { const [a, b] = P(x, y, z); i ? path.lineTo(a, b) : path.moveTo(a, b); }); path.closePath(); }
+        ctx.fillStyle = rgb(col); ctx.fill(path);
+        ctx.strokeStyle = dark ? "rgba(255,255,255,.18)" : "rgba(20,33,61,.22)"; ctx.lineWidth = 0.5; ctx.stroke(path);
+        paths.push({ c, path });
+        if (t > 0.02 && v) {
+          const h = Math.min(1.4, v / VMAX) * 9 * st.crece, w = 0.28;
+          const corners = [[-w, -w], [w, -w], [w, w], [-w, w]].map(([a, b]) => [c.cx + a, c.cy + b]);
+          const base = corners.map(([x, y]) => P(x, y, z)), top = corners.map(([x, y]) => P(x, y, z + h));
+          const hc = ramp(HEAT, Math.sqrt(Math.min(1, v / VMAX)));
+          const col2 = new Path2D();
+          for (let i = 0; i < 4; i++) {
+            const j = (i + 1) % 4; const e = [corners[j][0] - corners[i][0], corners[j][1] - corners[i][1]];
+            const nx = e[1], ny = -e[0]; const nyr = nx * sy_ + ny * cy_; // outward normal's screen-depth component
+            if (nyr <= 0) continue;
+            const f = new Path2D(); f.moveTo(base[i][0], base[i][1]); f.lineTo(base[j][0], base[j][1]); f.lineTo(top[j][0], top[j][1]); f.lineTo(top[i][0], top[i][1]); f.closePath();
+            const nxr = nx * cy_ - ny * sy_;
+            ctx.fillStyle = rgb(hc, nxr > 0 ? 0.62 : 0.8); ctx.fill(f); col2.addPath(f);
+          }
+          const tp = new Path2D(); top.forEach(([a, b], i) => i ? tp.lineTo(a, b) : tp.moveTo(a, b)); tp.closePath();
+          ctx.fillStyle = rgb(hc); ctx.fill(tp); col2.addPath(tp);
+          paths.push({ c, path: col2 });
+          tops.push({ c, v, x: (top[0][0] + top[2][0]) / 2, y: Math.min(...top.map((q) => q[1])) });
+        }
+        if (st.sel === c) { ctx.lineWidth = 2.5; ctx.strokeStyle = dark ? "#fff" : "#14213d"; ctx.stroke(path); }
+      }
+      if (t > 0.6 && st.crece > 0.9) {
+        ctx.font = `600 12px ${css("--font") || "serif"}`; ctx.textAlign = "center";
+        const puestos = [];
+        for (const q of tops.sort((a, b) => b.v - a.v).slice(0, 14)) {
+          if (puestos.length >= (W < 600 ? 3 : 6) || puestos.some((p) => Math.abs(p[0] - q.x) < 110 && Math.abs(p[1] - q.y) < 16)) continue;
+          puestos.push([q.x, q.y]);
+          const txt = q.c.n.length > 22 ? q.c.n.slice(0, 21) + "…" : q.c.n;
+          ctx.lineWidth = 3; ctx.strokeStyle = css("--surface"); ctx.strokeText(txt, q.x, q.y - 6);
+          ctx.fillStyle = css("--fg"); ctx.fillText(txt, q.x, q.y - 6);
+        }
+      }
+      $("aguja").setAttribute("transform", `rotate(${-st.yaw})`); $("norte").setAttribute("transform", `rotate(${-st.yaw})`);
+    }
+    // Animation: tilt and columns ease toward their targets; yaw spins while «Girar» is on.
+    let raf = 0, last = 0;
+    function anima(ts) {
+      const dt = Math.min(50, ts - (last || ts)); last = ts; let mas = false;
+      const k = quieto ? 1 : 1 - Math.pow(0.004, dt / 1000);
+      for (const [p, goal] of [["tilt", st.meta], ["crece", st.meta]]) {
+        const g = p === "crece" ? (st.tilt > 0.5 ? 1 : 0) : goal;
+        if (Math.abs(st[p] - g) > 0.002) { st[p] += (g - st[p]) * (p === "crece" ? k * 0.8 : k); mas = true; } else st[p] = g;
+      }
+      if (st.girar && !quieto) { st.yaw = (st.yaw + dt * 0.012) % 360; mas = true; }
+      pinta();
+      raf = mas ? requestAnimationFrame(anima) : 0; if (!mas) last = 0;
+    }
+    const mueve = () => { if (!raf) raf = requestAnimationFrame(anima); };
+    const vista = (v) => { st.meta = v; for (const b of document.querySelectorAll("[data-vista]")) b.setAttribute("aria-pressed", String(+b.dataset.vista === v)); mueve(); };
+    for (const b of document.querySelectorAll("[data-vista]")) b.addEventListener("click", () => vista(+b.dataset.vista));
+    $("girar").addEventListener("click", (e) => { st.girar = !st.girar; e.currentTarget.setAttribute("aria-pressed", String(st.girar)); if (st.girar && st.meta === 0) vista(1); mueve(); });
+    for (const b of document.querySelectorAll("[data-mun]")) b.addEventListener("click", () => {
+      st.mun = b.dataset.mun; for (const x of document.querySelectorAll("[data-mun]")) x.setAttribute("aria-pressed", String(x === b)); VMAX = vmax(); pinta(); });
+    $("metrica").addEventListener("change", (e) => { st.metrica = e.target.value; VMAX = vmax(); pinta(); });
+    for (const b of document.querySelectorAll("[data-rot]")) b.addEventListener("click", () => {
+      st.rot = b.dataset.rot; for (const x of document.querySelectorAll("[data-rot]")) x.setAttribute("aria-pressed", String(x === b));
+      VMAX = vmax(); pinta(); dispersion(); lista(); });
+    // Days
+    const dia = $("dia"); dia.max = N - 1; dia.value = N - 1;
+    const diaTxt = () => { const d = D.dias[st.dia]; $("diaTxt").textContent = `15 oct – ${fecha(d)}` + (d > D.fin.Z && st.mun.includes("Z") ? " (Zapopan: al 4 nov)" : ""); };
+    diaTxt();
+    dia.addEventListener("input", () => { st.dia = +dia.value; diaTxt(); pinta(); });
+    let playing = 0;
+    $("play").addEventListener("click", () => {
+      if (playing) { clearInterval(playing); playing = 0; $("play").textContent = "▶"; return; }
+      if (st.dia >= N - 1) st.dia = 0;
+      $("play").textContent = "❚❚";
+      playing = setInterval(() => { st.dia++; dia.value = st.dia; diaTxt(); pinta(); if (st.dia >= N - 1) { clearInterval(playing); playing = 0; $("play").textContent = "▶"; } }, Math.max(120, 9000 / N));
+    });
+    // Drag to turn (horizontal) and tilt (vertical); arrows do the same from the keyboard.
+    let drag = null;
+    cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, tilt: st.tilt, moved: false }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", (e) => {
+      if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; cv.classList.add("drag"); }
+        if (drag.moved) { st.yaw = (drag.yaw + dx * 0.4 + 360) % 360; if (e.pointerType === "mouse") { st.tilt = st.meta = Math.min(1, Math.max(0, drag.tilt - dy / 300)); st.crece = st.tilt > 0.5 ? 1 : st.crece; } pinta(); }
+        return;
+      }
+      tip(e);
+    });
+    cv.addEventListener("pointerup", (e) => { if (drag && !drag.moved) elige(pick(e)); drag = null; cv.classList.remove("drag"); for (const b of document.querySelectorAll("[data-vista]")) b.setAttribute("aria-pressed", String(Math.round(st.meta) === +b.dataset.vista)); mueve(); });
+    cv.addEventListener("pointerleave", () => { $("tip").hidden = true; });
+    cv.addEventListener("keydown", (e) => {
+      const k = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key]; if (!k) return;
+      e.preventDefault(); st.yaw = (st.yaw + k[0] + 360) % 360; st.meta = Math.min(1, Math.max(0, st.meta + k[1])); mueve();
+    });
+    function pick(e) {
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      for (let i = paths.length - 1; i >= 0; i--) if (ctx.isPointInPath(paths[i].path, x * (devicePixelRatio || 1), y * (devicePixelRatio || 1))) return paths[i].c;
+      return null;
+    }
+    const ficha = (c) => {
+      const t = val(c, "tasa", st.dia);
+      return `${c.n}<span>${c.m === "G" ? "Guadalajara" : "Zapopan"}${c.e ? ` · ${fmt(c.e)} m` : ""}${c.z.length ? ` · zona ${c.z.join(", ")}` : " · fuera de las zonas"}</span>` +
+        `<span>${fmt(c.cum[st.dia])} reportes${t != null ? ` · ${fmt(t, 1)} por cada 1,000` : ""} · ${fmt(c.pob)} habitantes</span>` +
+        (c.sincis != null ? `<span>${fmt(c.sincis)} % de viviendas sin cisterna</span>` : "");
+    };
+    function tip(e) {
+      const c = pick(e), tp = $("tip"); if (!c) { tp.hidden = true; return; }
+      const r = cv.getBoundingClientRect(); tp.innerHTML = ficha(c); tp.hidden = false;
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      tp.style.left = Math.min(x + 14, W - tp.offsetWidth - 6) + "px"; tp.style.top = Math.max(6, y - tp.offsetHeight - 10) + "px";
+    }
+    function elige(c) { st.sel = st.sel === c ? null : c; pinta(); marcaPunto(); }
+    new ResizeObserver(tam).observe(cv);
+    VMAX = vmax();
+    // The first time the map is mostly on screen, it tilts by itself once.
+    if (!quieto) new IntersectionObserver((es, o) => { if (es.some((x) => x.intersectionRatio > 0.6)) { o.disconnect(); setTimeout(() => { if (st.meta === 0 && !drag) vista(1); }, 900); } }, { threshold: [0.6] }).observe(cv);
+    document.addEventListener("tema", () => { setColores(); pinta(); dibujaTodo(); });
+    $("estado").textContent = "";
+
+    // ---------- Figures ----------
+    const anchoFig = (div) => Math.max(280, div.clientWidth || 500);
+    function barras(div, datos, { etiqueta, valor, ref = null, fmtV = (v) => fmt(v, 1), color = "var(--brand)", titulo }) {
+      div.textContent = ""; const w = anchoFig(div), h = 190, m = { l: 34, r: 8, t: 14, b: 36 };
+      const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": titulo }, div);
+      const max = Math.max(ref || 0, ...datos.map(valor)) * 1.1 || 1, bw = (w - m.l - m.r) / datos.length;
+      const Y = (v) => h - m.b - (v / max) * (h - m.t - m.b);
+      el("line", { x1: m.l, x2: w - m.r, y1: Y(0), y2: Y(0), stroke: "var(--line)" }, svg);
+      datos.forEach((d, i) => {
+        const v = valor(d); if (v == null) return;
+        const r = el("rect", { x: m.l + i * bw + 2, width: Math.max(1, bw - 4), y: Y(v), height: Y(0) - Y(v), fill: color, rx: 1 }, svg);
+        el("title", {}, r).textContent = `${etiqueta(d)}: ${fmtV(v)}`;
+        if (bw > 26 || i % 2 === 0) { const tx = el("text", { x: m.l + i * bw + bw / 2, y: h - m.b + 14, "text-anchor": "middle" }, svg); tx.textContent = etiqueta(d); }
+        if (bw > 30) { const tv = el("text", { x: m.l + i * bw + bw / 2, y: Y(v) - 4, "text-anchor": "middle", class: "t" }, svg); tv.textContent = fmtV(v); }
+      });
+      if (ref != null) { el("line", { x1: m.l, x2: w - m.r, y1: Y(ref), y2: Y(ref), stroke: "var(--fg)", "stroke-dasharray": "4 3" }, svg); const t = el("text", { x: m.l, y: 4 }, svg); t.textContent = "- - - sin relación con el calendario (1)"; }
+    }
+    function escalera() {
+      $("escLey").innerHTML = `<span><i style="--c: linear-gradient(90deg, var(--cG) 50%, var(--cZ) 50%)"></i>Dentro de las zonas de la rotación</span><span><i style="--c: var(--muted); opacity: .55"></i>Fuera de las zonas</span>`;
+      for (const m of ["G", "Z"]) {
+        const div = $("esc" + m); div.textContent = ""; const w = anchoFig(div), h = 200, mg = { l: 10, r: 8, t: 16, b: 36 };
+        const nombre = m === "G" ? "Guadalajara" : "Zapopan";
+        const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": `Reportes por cada 1,000 habitantes según la altura, dentro y fuera de las zonas de la rotación, ${nombre}` }, div);
+        const tasa = ([n, p, r]) => n >= 3 && p ? 1000 * r / p : null;
+        const filas = D.escalera[m].map((f) => ({ desde: f.desde, d: tasa(f.d), f: tasa(f.f), nd: f.d, nf: f.f }));
+        const max = Math.max(...filas.flatMap((f) => [f.d || 0, f.f || 0])) * 1.12 || 1, bw = (w - mg.l - mg.r) / filas.length;
+        const Y = (v) => h - mg.b - v / max * (h - mg.t - mg.b);
+        el("line", { x1: mg.l, x2: w - mg.r, y1: Y(0), y2: Y(0), stroke: "var(--line)" }, svg);
+        filas.forEach((f, i) => {
+          const x0 = mg.l + i * bw, half = Math.max(1, (bw - 6) / 2);
+          [["d", m === "G" ? "var(--cG)" : "var(--cZ)", 1], ["f", "var(--muted)", 0.55]].forEach(([k, color, op], j) => {
+            const v = f[k]; if (v == null) return;
+            const r = el("rect", { x: x0 + 3 + j * half, width: half, y: Y(v), height: Math.max(0.6, Y(0) - Y(v)), fill: color, "fill-opacity": op, rx: 1 }, svg);
+            const [n, p, rr] = f["n" + k];
+            el("title", {}, r).textContent = `${fmt(f.desde)} a ${fmt(f.desde + D.banda - 1)} m, ${k === "d" ? "dentro" : "fuera"} de las zonas: ${fmt(v, 1)} por cada 1,000 habitantes (${fmt(rr)} reportes, ${fmt(p)} habitantes, ${n} colonias)`;
+            if (bw > 48) { const t = el("text", { x: x0 + 3 + j * half + half / 2, y: Y(v) - 4, "text-anchor": "middle", class: "t", style: "font-size:10px" }, svg); t.textContent = fmt(v, v < 10 ? 1 : 0); }
+          });
+          if (bw > 26 || i % 2 === 0) { const tx = el("text", { x: x0 + bw / 2, y: h - mg.b + 14, "text-anchor": "middle" }, svg); tx.textContent = fmt(f.desde); }
+        });
+        const u = el("text", { x: w - mg.r, y: h - 4, "text-anchor": "end" }, svg); u.textContent = "altura (m)";
+      }
+    }
+    function ciclo() {
+      for (const m of ["G", "Z"]) {
+        const datos = D.ciclo[m].indice.map((v, i) => ({ i, v, n: D.ciclo[m].reportes[i] })).filter((d) => d.v != null && d.n >= 50);
+        barras($("cic" + m), datos, { etiqueta: (d) => d.i === 0 ? "corte" : `+${d.i}`, valor: (d) => d.v, ref: 1, fmtV: (v) => fmt(v, 2), color: m === "G" ? "var(--cG)" : "var(--cZ)", titulo: `Reportes según los días desde el último corte, ${m === "G" ? "Guadalajara" : "Zapopan"}` });
+      }
+    }
+    function reloj() {
+      const tonos = ["#7aa874", "#c9a24a", "#8c4a2f"];
+      $("relPartes").textContent = ["G", "Z"].map((m) => { const n = D.reloj[m].map((t) => t.horas.reduce((a, b) => a + b, 0)), s = n.reduce((a, b) => a + b, 0);
+        return `${m === "G" ? "Guadalajara" : "Zapopan"}: ${n.map((x) => fmt(100 * x / s)).join(", ").replace(/, (\d+)$/, " y $1")} %`; }).join("; ");
+      $("relLey").innerHTML = ["Lo más bajo", "En medio", "Lo más alto"].map((t, i) => `<span><i style="--c:${tonos[i]}"></i>${t}</span>`).join("");
+      for (const m of ["G", "Z"]) {
+        const div = $("rel" + m); div.textContent = ""; const w = anchoFig(div), h = 190, mg = { l: 34, r: 8, t: 10, b: 30 };
+        const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": `Reportes por hora y altura, ${m === "G" ? "Guadalajara" : "Zapopan"}` }, div);
+        const series = D.reloj[m].map((t) => { const s = t.horas.reduce((a, b) => a + b, 0) || 1; return t.horas.map((v) => 100 * v / s); });
+        const max = Math.max(...series.flat()) * 1.1; const X = (i) => mg.l + i * (w - mg.l - mg.r) / 23, Y = (v) => h - mg.b - v / max * (h - mg.t - mg.b);
+        el("line", { x1: mg.l, x2: w - mg.r, y1: Y(0), y2: Y(0), stroke: "var(--line)" }, svg);
+        for (const hr of [0, 6, 12, 18, 23]) { const t = el("text", { x: X(hr), y: h - mg.b + 15, "text-anchor": "middle" }, svg); t.textContent = `${hr} h`; }
+        series.forEach((s, k) => {
+          const p = el("polyline", { points: s.map((v, i) => `${X(i)},${Y(v)}`).join(" "), fill: "none", stroke: tonos[k], "stroke-width": 2.2 }, svg);
+          const t = D.reloj[m][k]; el("title", {}, p).textContent = `${fmt(t.desde)} a ${fmt(t.hasta)} m: ${t.colonias} colonias, ${fmt(t.horas.reduce((a, b) => a + b, 0))} reportes`;
+        });
+        const t = el("text", { x: mg.l - 4, y: Y(max / 1.1) + 4, "text-anchor": "end" }, svg); t.textContent = `${fmt(max / 1.1)}%`;
+      }
+    }
+    // Scatter
+    const NOMBRE = { e: "altura", pob: "habitantes", sincis: "viviendas sin cisterna", sintin: "viviendas sin tinaco", sinagua: "viviendas sin agua entubada dentro", tasa: "reportes por cada 1,000 habitantes", r: "reportes" };
+    let puntos = [];
+    function dispersion() {
+      const div = $("disp"); div.textContent = ""; const kx = $("ejeX").value, ky = $("ejeY").value;
+      const w = anchoFig(div), h = Math.min(460, Math.max(300, w * 0.55)), m = { l: 46, r: 12, t: 12, b: 40 };
+      const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": `Colonias según ${NOMBRE[kx]} y ${NOMBRE[ky]}` }, div);
+      const ok = C.filter((c) => c.pob >= D.min_pob && rotOk(c) && val(c, kx) != null && val(c, ky) != null && c.e != null);
+      const xs = ok.map((c) => val(c, kx)), ys = ok.map((c) => val(c, ky));
+      const sqrtY = ky === "tasa" || ky === "r", sqrtX = kx === "pob";
+      const fy = sqrtY ? Math.sqrt : (v) => v, fx = sqrtX ? Math.sqrt : (v) => v;
+      const x0 = Math.min(...xs.map(fx)), x1 = Math.max(...xs.map(fx)), y0 = Math.min(0, ...ys.map(fy)), y1 = Math.max(...ys.map(fy));
+      const yLo = ky === "e" ? Math.min(...ys) : y0;
+      const X = (v) => m.l + (fx(v) - x0) / (x1 - x0 || 1) * (w - m.l - m.r), Y = (v) => h - m.b - (fy(v) - yLo) / (y1 - yLo || 1) * (h - m.t - m.b);
+      el("line", { x1: m.l, x2: w - m.r, y1: h - m.b, y2: h - m.b, stroke: "var(--line)" }, svg); el("line", { x1: m.l, x2: m.l, y1: m.t, y2: h - m.b, stroke: "var(--line)" }, svg);
+      for (let i = 0; i <= 4; i++) {
+        const vx = sqrtX ? (x0 + (x1 - x0) * i / 4) ** 2 : x0 + (x1 - x0) * i / 4; const t = el("text", { x: X(vx), y: h - m.b + 15, "text-anchor": "middle" }, svg); t.textContent = fmt(vx);
+        const vy = sqrtY ? (yLo + (y1 - yLo) * i / 4) ** 2 : yLo + (y1 - yLo) * i / 4; const u = el("text", { x: m.l - 5, y: Y(vy) + 4, "text-anchor": "end" }, svg); u.textContent = fmt(vy, vy < 10 && vy > 0 ? 1 : 0);
+      }
+      const tx = el("text", { x: w - m.r, y: h - 4, "text-anchor": "end", class: "t" }, svg); tx.textContent = NOMBRE[kx];
+      const ty = el("text", { x: m.l + 4, y: m.t + 4, class: "t" }, svg); ty.textContent = NOMBRE[ky];
+      puntos = [];
+      for (const c of ok.sort((a, b) => b.pob - a.pob)) {
+        if (!st.mun.includes(c.m)) continue;
+        const p = el("circle", { cx: X(val(c, kx)), cy: Y(val(c, ky)), r: Math.max(2, Math.sqrt(c.pob) / 22), fill: c.m === "G" ? "var(--cG)" : "var(--cZ)", "fill-opacity": 0.55, stroke: "var(--surface)", "stroke-width": 0.6, class: "dot-svg" }, svg);
+        el("title", {}, p).textContent = `${c.n} (${c.m === "G" ? "Guadalajara" : "Zapopan"}): ${fmt(val(c, kx), 1)} · ${fmt(val(c, ky), 1)}`;
+        p.addEventListener("click", () => { st.sel = c; pinta(); marcaPunto(); $("iso").scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" }); });
+        puntos.push({ c, p });
+      }
+      marcaPunto();
+      const txt = ["G", "Z"].map((mm) => { const g = ok.filter((c) => c.m === mm); const r = spearman(g.map((c) => val(c, kx)), g.map((c) => val(c, ky)));
+        return `${mm === "G" ? "Guadalajara" : "Zapopan"}: <b>${r == null ? "—" : fmt(r, 2)}</b> (${fmt(g.length)} colonias)`; });
+      $("rho").innerHTML = `Correlación de Spearman entre ${NOMBRE[kx]} y ${NOMBRE[ky]}: ${txt.join(" · ")}.`;
+    }
+    function marcaPunto() { for (const { c, p } of puntos) { p.setAttribute("stroke", c === st.sel ? "var(--fg)" : "var(--surface)"); p.setAttribute("stroke-width", c === st.sel ? 2.5 : 0.6); } }
+    $("ejeX").addEventListener("change", dispersion); $("ejeY").addEventListener("change", dispersion);
+    for (const b of document.querySelectorAll("[data-mun]")) b.addEventListener("click", dispersion);
+    // Headline figures, from the data.
+    function cifras() {
+      const R = D.rotacion, parte = (m) => 100 * R[m].dentro.todos / (R[m].dentro.todos + R[m].fuera.todos);
+      const pob = (m, f) => D.colonias.filter((c) => c.m === m && f(c)).reduce((s, c) => s + c.pob, 0);
+      const pobDentro = (m) => 100 * pob(m, (c) => c.z.length) / pob(m, () => true);
+      const bajaZ = Math.min(...D.colonias.filter((c) => c.m === "Z" && c.z.length && c.e != null).map((c) => c.e));
+      $("cifras").innerHTML = [
+        [`${fmt(parte("Z"))} %`, `de los reportes de Zapopan que caen en una colonia del mapa son de colonias dentro de las zonas de la rotación del SIAPA, donde vive el ${fmt(pobDentro("Z"))} % de la población de sus colonias en el mapa`],
+        [`${fmt(R.Z.dentro.tasa, 1)} vs. ${fmt(R.Z.fuera.tasa, 2)}`, "reportes por cada 1,000 habitantes en Zapopan: en las colonias dentro de las zonas, contra las de fuera"],
+        [`${fmt(R.Z.todas.rho, 2)} → ${fmt(R.Z.dentro.rho, 2)}`, `correlación entre la altura y los reportes por habitante en Zapopan, con todas sus colonias y solo con las de la rotación. Las de la rotación están todas a ${fmt(bajaZ)} m o más; entre ellas, la relación con la altura es débil`],
+        [`${fmt(parte("G"))} % · ${fmt(R.G.dentro.tasa, 1)} vs. ${fmt(R.G.fuera.tasa, 1)}`, `en Guadalajara: reportes de colonias de la rotación (donde vive el ${fmt(pobDentro("G"))} % de la población de sus colonias en el mapa), y reportes por cada 1,000 habitantes dentro y fuera. La altura no tiene una dirección clara (${fmt(R.G.todas.rho, 2)} con todas las colonias; ${fmt(R.G.dentro.rho, 2)} solo dentro de las zonas)`],
+      ].map(([b, p]) => `<div class="cifra"><b>${b}</b><p>${p}</p></div>`).join("");
+      const cota = (m) => 1000 * (R[m].fuera.reportes + D.sin_unir[m] + D.carga[m]) / R[m].fuera.pob;
+      $("aviso").textContent = `Ojo: no todos los reportes caen en una colonia del mapa. De los ${fmt(D.total.Z)} de Zapopan, ${fmt(D.sin_unir.Z)} no se pudieron poner en una colonia (${fmt(D.sin_mapa.Z)} traen un nombre que el mapa no tiene; los demás, ninguno) y otros ${fmt(D.carga.Z)}, cargados de golpe, se dejan fuera. Aun si todos fueran de colonias fuera de las zonas, ahí habría unos ${fmt(cota("Z"), 1)} reportes por cada 1,000 habitantes (una cota aproximada), contra ${fmt(R.Z.dentro.tasa, 1)} dentro. De los ${fmt(D.total.G)} de Guadalajara no se pudieron poner ${fmt(D.sin_unir.G)}, casi todos (${fmt(D.sin_mapa.G)}) con un nombre que el mapa no tiene, y eso sí alcanza para cambiar la comparación: si todos fueran de fuera de las zonas, ahí habría unos ${fmt(cota("G"), 1)} por cada 1,000, más que dentro.`;
+      const su = (m) => `${fmt(D.sin_unir[m])} de ${fmt(D.total[m])} en ${m === "G" ? "Guadalajara" : "Zapopan"}`;
+      $("sinUnir").textContent = `${su("G")} y ${su("Z")}`;
+      $("carga").textContent = fmt(D.carga.Z);
+    }
+    let listaM = "G";
+    function lista() {
+      const rows = C.filter((c) => c.m === listaM && c.pob >= D.min_pob && rotOk(c)).sort((a, b) => val(b, "tasa") - val(a, "tasa")).slice(0, 15);
+      $("lista").innerHTML = rows.map((c, i) => `<tr data-i="${C.indexOf(c)}"><td>${c.n}</td><td>${c.e ? fmt(c.e) + " m" : "—"}</td><td>${fmt(c.pob)}</td><td>${fmt(c.r)}</td><td>${fmt(val(c, "tasa"), 1)}</td></tr>`).join("");
+    }
+    for (const b of document.querySelectorAll("[data-lista]")) b.addEventListener("click", () => { listaM = b.dataset.lista; for (const x of document.querySelectorAll("[data-lista]")) x.setAttribute("aria-pressed", String(x === b)); lista(); });
+    $("lista").addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (!tr) return; st.sel = C[+tr.dataset.i]; if (st.meta === 0) vista(1); pinta(); marcaPunto(); $("iso").scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" }); });
+    function dibujaTodo() { escalera(); ciclo(); reloj(); dispersion(); }
+    cifras(); lista(); dibujaTodo();
+    let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(dibujaTodo, 200); });
+  }
+})();
+</script>
+</body>
+</html>
