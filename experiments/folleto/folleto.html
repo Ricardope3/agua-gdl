@@ -118,9 +118,12 @@ q { quotes: "«" "»" }
 .fondo .blanco { background: #fff; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .06em 3pt; margin: 0 -3pt }
 .fondo .blanco > span { position: relative }
 .reverso .fondo h3 .blanco { margin: 0; padding-left: 0 }
-.fondo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--foto) var(--pos, center)/cover no-repeat; opacity: var(--fuerza, .75); -webkit-mask-image: var(--desvanece); mask-image: var(--desvanece) }
-.panel.cafe .fondo { --foto: url(fondos/argovia-arbol.jpg); --pos: center 40%; --desvanece: linear-gradient(#000 calc(100% - 30pt), transparent); flex: 1 0 auto; margin: -.34in -.3in 0; padding: .34in .3in 14pt }
-.reverso .fondo { --foto: url(fondos/argovia-cafetal.jpg); --fuerza: .6; --desvanece: linear-gradient(transparent, #000 18pt, #000 calc(100% - 18pt), transparent); margin: auto -.3in 0; padding: 10pt .3in 8pt }
+/* render.sh hornea cada fondo (foto, opacidad y desvanecido) en un JPG plano a 300 ppp: la máscara y la opacidad
+   salían en el PDF como dos copias de la foto que algunos visores e impresoras dibujan con costuras */
+.fondo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--horneado) 0 0/100% 100% no-repeat }
+html.hornear .fondo::before { background: var(--foto) var(--pos, center)/cover no-repeat; opacity: var(--fuerza, .75); -webkit-mask-image: var(--desvanece); mask-image: var(--desvanece) }
+.panel.cafe .fondo { --foto: url(fondos/argovia-arbol.jpg); --horneado: url(fondos/horneado-cafe.jpg); --pos: center 40%; --desvanece: linear-gradient(#000 calc(100% - 30pt), transparent); flex: 1 0 auto; margin: -.34in -.3in 0; padding: .34in .3in 14pt }
+.reverso .fondo { --foto: url(fondos/argovia-cafetal.jpg); --horneado: url(fondos/horneado-reverso.jpg); --fuerza: .6; --desvanece: linear-gradient(transparent, #000 18pt, #000 calc(100% - 18pt), transparent); margin: auto -.3in 0; padding: 10pt .3in 8pt }
 .fondo .grafica { background: color-mix(in srgb, var(--tinte) 88%, transparent) }
 
 /* Marcas: logo tachado (la X va encima; el archivo del logo queda como lo sirve su sitio)
@@ -175,7 +178,10 @@ q { quotes: "«" "»" }
 .reverso .cafe-arriba h3 { border-top: 0; padding-top: 0; margin: 0 0 5pt }
 .reverso .abajo { margin-top: auto; padding-top: 8pt }
 .reverso .abajo .quienes { margin: 0 }
-.quienes .fb { white-space: nowrap; font-weight: 600; color: var(--brand-deep) }
+.reverso .abajo { display: grid; grid-template-columns: 1fr 58pt; gap: 0 9pt; align-items: end }
+.reverso .abajo > .kicker, .reverso .abajo > h2 { grid-column: 1 / -1 }
+.reverso .abajo .fb { grid-column: 2; grid-row: 3; margin: 0; text-align: center; font-size: 6.8pt; line-height: 1.2; font-style: italic; color: var(--brand-deep) }
+.reverso .abajo .fb img { display: block; width: 58pt; height: 58pt; margin: 0 0 2pt }
 .barra.costo .bar { background: var(--paper) }
 .barra.pide .bar, .barra.frasco .bar { width: 100% }
 .barra.pide .bar { background: var(--paper) }
@@ -258,7 +264,8 @@ q { quotes: "«" "»" }
     <div class="abajo">
       <p class="kicker">Quiénes lo hicimos</p>
       <h2>Agua GDL y La Tandariola</h2>
-      <p class="quienes">Agua GDL es una iniciativa ciudadana: no es oficial y no tiene partido. Hicimos este folleto con La Tandariola, una feria comunitaria que recorrerá barrios y colonias del área metropolitana en defensa del agua, el territorio y la vida. La Tandariola en Facebook: <span class="fb">facebook.com/profile.php?id=61597127520331</span></p>
+      <p class="quienes">Agua GDL es una iniciativa ciudadana: no es oficial y no tiene partido. Hicimos este folleto con La Tandariola, una feria comunitaria que recorrerá barrios y colonias del área metropolitana en defensa del agua, el territorio y la vida.</p>
+      <figure class="fb"><img src="qr-tandariola.svg" alt="Código QR a la página de La Tandariola en Facebook"><figcaption>La Tandariola en Facebook</figcaption></figure>
     </div>
   </div>
 
@@ -389,7 +396,21 @@ q { quotes: "«" "»" }
   </div>
 
 </section>
-<script>/* render.sh: #exterior o #interior muestra una sola cara para la captura */
-if (location.hash) document.querySelectorAll(".sheet").forEach(function (el) { if ("#" + el.dataset.cara !== location.hash) el.style.display = "none" })</script>
+<script>/* render.sh: #exterior o #interior muestra una sola cara para la captura; #medir anota el tamaño de cada
+   fondo; #hornear-cafe-ANCHOxALTO o #hornear-reverso-ANCHOxALTO deja solo ese fondo, al doble, para capturarlo
+   (el tamaño va en el hash: Chrome sin ventana captura más alto que su innerHeight) */
+(function () {
+  var h = location.hash, fondos = { cafe: ".panel.cafe .fondo", reverso: ".reverso .fondo" }
+  if (h === "#medir") {
+    document.body.dataset.medidas = Object.keys(fondos).map(function (k) {
+      var r = document.querySelector(fondos[k]).getBoundingClientRect(); return k + " " + r.width + " " + r.height }).join(";")
+  } else if (h.indexOf("#hornear-") === 0) {
+    var m = h.match(/^#hornear-(\w+)-(\d+)x(\d+)$/), k = m[1], cual = document.querySelector(fondos[k]).closest(".panel").className
+    document.documentElement.className = "hornear"
+    document.body.innerHTML = '<div class="' + cual + '" style="padding:0;zoom:2"><div class="fondo" style="margin:0;padding:0;width:' +
+      m[2] / 2 + 'px;height:' + m[3] / 2 + 'px"></div></div>'
+    document.documentElement.style.background = "#fff"; document.body.style.cssText = "margin:0;background:#fff"
+  } else if (h) document.querySelectorAll(".sheet").forEach(function (el) { if ("#" + el.dataset.cara !== h) el.style.display = "none" })
+})()</script>
 </body>
 </html>

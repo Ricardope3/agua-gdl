@@ -3,7 +3,8 @@
 Tríptico para imprimir o fotocopiar: tamaño carta horizontal, dos caras, doblez en C. Not deployed. Its companion page is `web/folleto.html` (aguagdl.com/folleto, see «Companion page»): everything the folleto says, in more detail, with the 17 sources and their links. The back panel's QR (`qr-folleto.svg`) points there.
 
 - `folleto.html`: the source. Edit this.
-- `render.sh`: writes `folleto.pdf` (two pages, 11 × 8.5 in) and `cara-exterior.png` / `cara-interior.png` (150 dpi) with headless Chrome.
+- `qr.swift`: writes a QR as an SVG with macOS's CoreImage (`swift qr.swift URL out.svg`). `qr-tandariola.svg` (La Tandariola's Facebook page, beside «Quiénes lo hicimos» since 3 Dec) came from it; both QRs were decoded from a 300 dpi PDF render on 3 Dec.
+- `render.sh`: first bakes each coffee background (photo, opacity and fade) into `fondos/horneado-*.jpg`, a flat 300 dpi JPEG at its box's measured size; it then writes `folleto.pdf` (two pages, 11 × 8.5 in) and `cara-exterior.png` / `cara-interior.png` (150 dpi) with headless Chrome.
 - `logos/`: the two company logos as their sites serve them (see «Logos»).
 - `productos/`: one photo per brand, at most 400 px on the long side. `fuentes.tsv` gives each file's source URL and the sha256 of the file as served, before trimming and resizing. Each photo is trimmed to its content (`sips` crop) so it fills its box.
 - `fondos/`: two coffee photos behind the coffee sections, from the Pinterest pages Ricardo sent on 28 Nov (see «Before printing» 7).
@@ -152,4 +153,4 @@ Ricardo replaced «Lo que se invertirá y lo que Jalisco reporta para el río» 
 
 ## Print-safe graphics (30 Nov)
 
-Chrome prints CSS gradients (stripes, hard-stop shelves) and tiled SVG patterns as low-resolution pixels, which come out jagged or seamed in the PDF. Draw hatching as plain lines in an inline `<svg class="rayas">` and shelves as solid boxes (`.anaquel li::before`). Check the PDF itself, not the PNGs: `pdftoppm -r 400 -png folleto.pdf out`. The background photos were swapped for higher-resolution ones (item 7).
+Chrome prints CSS gradients (stripes, hard-stop shelves) and tiled SVG patterns as low-resolution pixels, which come out jagged or seamed in the PDF. Draw hatching as plain lines in an inline `<svg class="rayas">` and shelves as solid boxes (`.anaquel li::before`). Masked or semi-transparent photos print as two overlapping copies that macOS Preview (and possibly a printer) draws with seams, which is why `render.sh` bakes the backgrounds into flat JPEGs (3 Dec); the Talavera bands are vectors from `frutas/azulejos.py` for the same reason. Check the PDF itself, not the PNGs: `pdftoppm -r 400 -png folleto.pdf out`. The background photos were swapped for higher-resolution ones (item 7).
