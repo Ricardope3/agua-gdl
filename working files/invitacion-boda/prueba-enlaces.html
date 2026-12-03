@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba</title>
+<style>
+body{font:18px -apple-system,sans-serif;padding:16px}
+a{display:block;padding:10px;margin:8px 0;background:#e8f0e8;border-radius:8px;color:#064}
+@keyframes sp{to{transform:rotate(360deg)}} .spin{display:inline-block;animation:sp 2s linear infinite}
+</style></head><body>
+<p id="js">1 JS: NO</p>
+<p><span class="spin">✿</span> CSS animation</p>
+<a href="https://wa.me/523312345678?text=Hola%20prueba">2 wa.me (same window)</a>
+<a href="https://wa.me/523312345678?text=Hola%20prueba" target="_blank">3 wa.me target=_blank</a>
+<a href="whatsapp://send?phone=523312345678&text=Hola">4 whatsapp://</a>
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Boda&dates=20270515T230000Z/20270516T050000Z">5 Google Calendar</a>
+<a href="data:text/calendar;charset=utf-8,BEGIN%3AVCALENDAR%0D%0AVERSION%3A2.0%0D%0APRODID%3A-%2F%2Fx%2F%2Fx%0D%0ABEGIN%3AVEVENT%0D%0AUID%3Aa%40b%0D%0ADTSTAMP%3A20261126T000000Z%0D%0ADTSTART%3A20270515T230000Z%0D%0ADTEND%3A20270516T050000Z%0D%0ASUMMARY%3ABoda%0D%0AEND%3AVEVENT%0D%0AEND%3AVCALENDAR">6 data: ics</a>
+<a href="webcal://example.com/x.ics">7 webcal://</a>
+<a href="tel:+523312345678">8 tel:</a>
+<a href="mailto:a@example.com?subject=RSVP">9 mailto:</a>
+<a href="https://www.apple.com/">10 https apple.com</a>
+<p>11 Plain number: +52 33 1234 5678 · 15 de mayo de 2027 a las 6:00 pm</p>
+<details><summary>12 details/summary</summary><p>Abierto</p></details>
+<script>document.getElementById("js").textContent="1 JS: YES";</script>
+</body></html>

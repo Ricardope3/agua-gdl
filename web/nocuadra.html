@@ -83,7 +83,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 <style>
 /* Propuesta 1: a front page. Two stories, one per municipio, set like a broadsheet: masthead, Tlajomulco as the lead
    with its chart as the photograph and its contradictions spelled out, Zapopan in the side column, a box for each difference. */
-.cabezal { margin: 22px 0 0; text-align: center; border-top: 3px double var(--brand); border-bottom: 3px double var(--brand); padding: 14px 0 10px }
+.cabezal { margin: 24px 0 0; text-align: center; border-top: 3px double var(--brand); border-bottom: 3px double var(--brand); padding: 14px 0 10px }
 .cabezal .nombre { margin: 0; font: italic 400 clamp(2.6rem, 9vw, 5.2rem)/1 var(--serif); letter-spacing: -.02em; color: var(--fg); max-width: none }
 .cabezal .linea { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted) }
 .plana { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0; margin: 18px 0 0 }
@@ -92,24 +92,24 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 .antetitulo { margin: 0; font-size: .85rem; font-weight: 600; color: var(--brand-deep) }
 .plana h2 { margin: 4px 0 10px; font: italic 400 clamp(1.9rem, 4.4vw, 3.1rem)/1.05 var(--serif); letter-spacing: -.02em; text-wrap: balance; max-width: none }
 .plana article + article h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem) }
-.balazo { margin: 0 0 14px; font-size: 1.12rem; line-height: 1.45; color: var(--fg); max-width: 60ch }
+.balazo { margin: 0 0 14px; font-size: 1.1rem; line-height: 1.45; color: var(--fg); max-width: 60ch }
 .cifras { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 12px; font: 400 clamp(3rem, 9vw, 5.5rem)/1 var(--serif); font-variant-numeric: tabular-nums; letter-spacing: -.03em }
 .cifras s { color: var(--muted); text-decoration-thickness: 3px }
 .cifras .flecha { font-size: .5em; color: var(--muted) }
-.cifras small { font: .9rem/1.3 var(--font); letter-spacing: 0; color: var(--muted); max-width: 12ch }
+.cifras small { font: .92rem/1.3 var(--font); letter-spacing: 0; color: var(--muted); max-width: 12ch }
 .texto { columns: 2 16rem; column-gap: 24px; column-rule: 1px solid var(--line); margin: 14px 0 0 }
-.texto p { margin: 0 0 10px; max-width: none; font-size: .98rem; hyphens: auto }
+.texto p { margin: 0 0 10px; max-width: none; font-size: 1rem; hyphens: auto }
 .texto p:first-child::first-letter { float: left; font: 400 3.2em/.85 var(--serif); padding: 4px 6px 0 0; color: var(--brand) }
 .plana blockquote { margin: 0 0 10px; padding: 0 0 0 12px; border-left: 3px double var(--brand); font-style: italic }
 .recuadro { margin: 16px 0 0; padding: 12px 16px; background: var(--warn-bg); color: var(--warn); border-top: 3px double currentColor; break-inside: avoid }
 .recuadro strong { display: block; font-size: .85rem; margin-bottom: 2px }
-.recuadro p { margin: 0; font-size: .95rem; max-width: none }
+.recuadro p { margin: 0; font-size: .92rem; max-width: none }
 .foto-plana { margin: 14px 0 0 }
-.foto-plana figcaption { font-size: .82rem; color: var(--muted); margin-top: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px }
+.foto-plana figcaption { font-size: .85rem; color: var(--muted); margin-top: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px }
 .tira { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line) }
 .tira .cien { width: 170px; margin: 0; gap: 3px }
 .tira h3 { margin: 0 0 4px; font: italic 400 1.4rem/1.15 var(--serif) }
-.tira p { margin: 0; font-size: .95rem }
+.tira p { margin: 0; font-size: .92rem }
 .plana .documento { margin: 12px 0 0 }
 .plana .hoja { padding: 12px 14px }
 .plana .contador { margin: 16px 0 0 }
@@ -125,31 +125,31 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 .choque h4::before { content: counter(c) "  "; font: italic 400 1.6rem/1 var(--serif); color: var(--brand); margin-right: 6px }
 .lados { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px }
 .plana .lados blockquote { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px double var(--brand); background: var(--surface); font: italic 400 1.08rem/1.35 var(--serif) }
-.lados blockquote b { display: block; margin-bottom: 4px; font: 600 .8rem/1.2 var(--font); font-style: normal; color: var(--muted) }
-.lados cite { display: block; margin-top: 6px; font: .8rem/1.3 var(--font); font-style: normal; color: var(--muted) }
-.choca { margin: 10px 0 0; padding: 8px 12px; background: var(--warn-bg); color: var(--warn); font-size: .98rem; max-width: none }
-.cierre { margin: 12px 0 0; font-size: 1.02rem; max-width: none }
+.lados blockquote b { display: block; margin-bottom: 4px; font: 600 .85rem/1.2 var(--font); font-style: normal; color: var(--muted) }
+.lados cite { display: block; margin-top: 6px; font: .85rem/1.3 var(--font); font-style: normal; color: var(--muted) }
+.choca { margin: 10px 0 0; padding: 8px 12px; background: var(--warn-bg); color: var(--warn); font-size: 1rem; max-width: none }
+.cierre { margin: 12px 0 0; font-size: 1rem; max-width: none }
 /* The side story, smaller. */
 .plana article + article .cifras { font-size: clamp(2.4rem, 5vw, 3.4rem) }
 .plana article + article .balazo { font-size: 1rem }
 .sub-choque { margin: 16px 0 6px; font: italic 400 1.3rem/1.15 var(--serif) }
 .choque-z { margin: 0; padding: 0; list-style: none }
-.choque-z li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .93rem }
-.choque-z b { display: block; font: italic 400 1.02rem/1.3 var(--serif) }
+.choque-z li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .92rem }
+.choque-z b { display: block; font: italic 400 1rem/1.3 var(--serif) }
 .plana article + article .tira { grid-template-columns: 110px minmax(0, 1fr) }
 .plana article + article .tira .cien { width: 110px; gap: 2px }
 .reportes-z { margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line) }
 .reportes-z h3 { margin: 0 0 4px; font: italic 400 1.4rem/1.15 var(--serif) }
 .reportes-z .n { display: block; font: 400 clamp(2.4rem, 5vw, 3.4rem)/1 var(--serif); font-variant-numeric: tabular-nums }
-.reportes-z p { margin: 8px 0 0; font-size: .93rem; max-width: none }
+.reportes-z p { margin: 8px 0 0; font-size: .92rem; max-width: none }
 .reportes-z .puntos-mapa { height: 320px; margin: 12px 0 0 }
-.reportes-z .keys { font-size: .8rem; gap: 4px 12px }
-.mas { margin: 26px 0 0; padding: 14px 0 0; border-top: 3px double var(--brand) }
+.reportes-z .keys { font-size: .85rem; gap: 4px 12px }
+.mas { margin: 28px 0 0; padding: 14px 0 0; border-top: 3px double var(--brand) }
 .mas h2 { margin: 0 0 10px; font: italic 400 1.4rem var(--serif) }
 @media (max-width: 860px) {
   .plana { grid-template-columns: 1fr }
   .plana > article { padding: 0 }
-  .plana > article + article { padding: 20px 0 0; margin-top: 22px; border-left: 0; border-top: 3px double var(--brand) }
+  .plana > article + article { padding: 20px 0 0; margin-top: 24px; border-left: 0; border-top: 3px double var(--brand) }
   .tira { grid-template-columns: 1fr }
   .lados { grid-template-columns: 1fr }
 }
