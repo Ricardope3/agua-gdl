@@ -84,7 +84,7 @@ def grafica():
 
 F = lambda n: "fotos/" + n
 for n in ["b1-agua-sucia.jpg", "b1-gobernador.jpg", "b3b-miravalle.jpg", "b8-estadio-jalisco.jpg", "cara-lemus.jpg", "cara-delgadillo.jpg", "cara-jauregui.jpg",
-          "cara-barboza1.jpg", "cara-juarez1.jpg", "logo-siapabot.png", "logo-guazap.png", "logo-zapopan.png"] + [f"collage-{i}.jpg" for i in range(1, 11)]:
+          "cara-barboza1.jpg", "cara-juarez1.jpg", "logo-siapabot.png", "logo-guazap.png", "logo-zapopan.png", "logo-aguagdl.svg"] + [f"collage-{i}.jpg" for i in range(1, 11)]:
     assert (here / "fotos" / n).exists(), n
 collage = [F(f"collage-{i}.jpg") for i in range(1, 11)]
 SIAPABOT = {"img": F("logo-siapabot.png"), "bare": 1}
@@ -94,7 +94,7 @@ DATA = {
     "tag": "FUENTES AL FINAL",
     "dur": {"b1": 5.5, "b7b": 4.5, "b12b": 6.5, "b3b": 8.4, "b4": 7.8, "b5a": 3.2, "b5b": 4.2, "b5c": 5.5, "b7": 5.5, "b8": 6.0, "b8b": 4.5, "b9": 4.8,
             "b10": 9.5, "b11": 2.2, "b12": 4.5, "b13": 5.0, "b14": 4.2, "b15": 4.0},
-    "b1": {"mark": "2026", "over": "AGUA GDL", "head": "Guadalajara Wrapped 2026", "sub": "El año del agua", "fotos": [F("b1-agua-sucia.jpg"), F("b1-gobernador.jpg")]},
+    "b1": {"logo": F("logo-aguagdl.svg"), "mark": "2026", "over": "AGUA GDL", "head": "Guadalajara Wrapped 2026", "sub": "El año del agua", "fotos": [F("b1-agua-sucia.jpg"), F("b1-gobernador.jpg")]},
     "b7b": {"foto": F("cara-jauregui.jpg"), "lead": "Según el director del SIAPA, el tandeo afectaría a", "n": 23, "unit": "millones",
             "after": "de personas en 627 colonias de la zona metropolitana de Guadalajara.", "note": "*Ismael Jáuregui, director del SIAPA, en La Razón, 14 oct 2026."},
     "b12b": {"head": "¿Quién decide sobre tu agua?", "lines": 2, "rows": [

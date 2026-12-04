@@ -59,12 +59,20 @@ const waves = off => t => bgRipple(PAL.lavender, t + off);   // the intro's wave
     s.mark.style.filter = `blur(${pw2(MARK_BLUR, t).toFixed(2)}px) drop-shadow(0 0 22px rgba(190,225,235,${halo.toFixed(3)})) drop-shadow(0 0 2px rgba(58,40,160,${sh.toFixed(3)})) drop-shadow(10px 12px 14px rgba(76,55,203,${(.8 * sh).toFixed(3)}))`;
     s.mark.style.transform = `scale(${(.935 + .072 * (t - 1)).toFixed(4)})`;
     s.mark.style.visibility = t > 3.05 ? "hidden" : "visible";
+    // The Agua GDL drop takes the badge's place: it falls stretched, squashes on landing and springs back.
+    { const L = .55, f = inQ(prog(t, L - .37, .37)), u = Math.max(0, t - L), spring = Math.exp(-u * 7) * Math.cos(u * 21);
+      const sy = t < L ? lerp(1, 1.3, f) : 1 - .38 * spring, sx = t < L ? lerp(1, .82, f) : 1 + .30 * spring;
+      const hop = t < L ? 0 : -70 * Math.exp(-u * 5) * Math.abs(Math.sin(u * 9.5));
+      s.drop.style.transform = `translateY(${((f - 1) * 1250 + hop).toFixed(1)}px) rotate(${((1 - f) * -14 + 5 * spring * (t < L ? 0 : 1)).toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+      s.drop.style.opacity = prog(t, L - .37, .06) * (1 - prog(t, 2.75, .25)); s.drop.style.visibility = t > 3.05 ? "hidden" : "visible";
+      s.drop.style.filter = `drop-shadow(0 0 26px rgba(190,225,235,${(.55 * prog(t, L, .15) * (1 - prog(t, L + .25, .5)) + .15).toFixed(3)})) drop-shadow(10px 12px 14px rgba(76,55,203,.55))`; }
     s.ph.forEach((k, i) => { const p = outC(prog(t, 3.13 + i * .05, .2)); k.d.style.opacity = p; k.d.style.transform = `rotate(${k.rot}deg) scale(${lerp(.9, 1, p)})`; });
     enter(s.head, t, 3.03, .5, 100); enter(s.over, t, 3.03, .5, 100);
     enter(s.sub, t, 3.93, .27, 0);
     return pal; });
   s.mark = el(s.el, "", null, "position:absolute;inset:0;transform-origin:560px 922px");
-  s.badge = el(s.mark, "", null, "position:absolute;left:47px;top:747px;width:350px;height:350px;border-radius:50%;transform-origin:86% 97.5%");
+  s.badge = el(s.mark, "", null, "position:absolute;left:47px;top:747px;width:350px;height:350px;border-radius:50%;transform-origin:86% 97.5%;display:none");
+  s.drop = el(s.el, "", `<img src="${I.logo}" style="width:100%;height:100%;display:block">`, "position:absolute;left:92px;top:733px;width:262px;height:380px;transform-origin:50% 100%");
   const c = document.createElement("canvas").getContext("2d"); c.font = '900 condensed 400px "Helvetica Neue"'; const m = c.measureText(I.mark);
   const q = 325 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent), inkW = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * q, k = (684 - 69) / inkW;
   s.yk = k; s.year = el(s.mark, "", I.mark, `position:absolute;left:422.5px;top:759.5px;width:${inkW.toFixed(1)}px;height:325px;white-space:nowrap;font-family:"Helvetica Neue";font-weight:900;font-stretch:condensed;font-size:${(400 * q).toFixed(1)}px;line-height:${((2 * m.actualBoundingBoxAscent - m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) * q).toFixed(1)}px;text-indent:${(m.actualBoundingBoxLeft * q).toFixed(1)}px;-webkit-background-clip:text;background-clip:text;color:transparent;transform-origin:0 0`);
