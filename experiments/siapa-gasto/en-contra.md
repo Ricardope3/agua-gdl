@@ -6,7 +6,7 @@ tables, the full ASEJ notes, the law and the slide errors. This file adds SIAPA'
 *Plan Institucional* editions and puts everything in one ranked list, with card copy.
 
 Why this is about the state government: SIAPA is an «organismo público descentralizado del Poder Ejecutivo del
-Estado de Jalisco», and the governor appoints and removes its director (SIAPA law, arts. 1 and 13; README, «The
+Estado de Jalisco», and the governor appoints and removes its director (SIAPA law, arts. 1, 6 and 13; README, «The
 SIAPA law»). The governor, or the person he names, presides over its board, which also seats Guadalajara,
 Zapopan, Tlaquepaque and Tonalá. The findings below cover years from 2019 to 2023, inside the state
 administration that took office on 6 Dec 2018 (constitution, art. 38). There are two exceptions. 2018 appears
@@ -29,7 +29,7 @@ not, and nothing here shows it.
 - Counterweights stay. Two weigh on everything below:
   - Much of the infrastructure is decades old (wells average 40 years in SIAPA's inventory), so its state is not
     one administration's doing.
-  - ASEJ found every financial and public-works observation attended, in each year it audited.
+  - ASEJ found every financial and public-works observation attended in each year read here, 2021–2023.
 
 ## Ranking
 
@@ -71,15 +71,22 @@ Copy is in Spanish for the «Guadalajara wrapped». Each line links its page.
 4. **B3** «La Auditoría Superior del Estado anotó sobre el monitoreo de calidad del agua del SIAPA: “No se
    remitió información sobre el monitoreo de 23 parámetros previstos en las dos NOM previamente referidas para
    ninguno de los años”.» DES p. 36. The quote's «dos NOM» are NOM-127-SSA1-1994 and NOM-127-SSA1-2021 (its
-   footnote 2/); name them on the card, since «previamente referidas» means nothing out of context.
-5. **A3** «En su propio inventario, el SIAPA registra 351 pozos con una antigüedad promedio de 40 años y 142
-   tanques con 35, y califica su estado como “regular”.» P24 p. 23. Carry the caveat in A3.
+   footnote 2/); name them on the card, since «previamente referidas» means nothing out of context. Give
+   SIAPA's reason too, the labs' remodelling (B3).
+5. **A3** «En el inventario de inmuebles de su plan de 2024, el SIAPA da a sus pozos una antigüedad promedio
+   de 40 años y a sus tanques de 35, y marca su estado como “Regular”.» P24 p. 23. Leave the counts (351, 142)
+   off the card: they count properties, the table's total doesn't add up, and ASEJ cites another well count
+   (A3).
 6. **B2** «Los metros de drenaje rehabilitados por cada 10,000 viviendas bajaron de 129 en 2021 a 89 en 2023,
    según la Auditoría Superior del Estado.» DES p. 67.
-7. **Spending**, from the README: «Según el propio SIAPA, en 2022 y 2023 gastó en obra pública 23 % menos que
-   en 2018, ya descontada la inflación.» P24 p. 22. Don't put it on the same card as 1–6.
+7. **Spending**, from the README: «Según la tabla de egresos de su propio plan, en 2022 y 2023 el SIAPA
+   destinó a obra pública (capítulo 6000) 23 % menos que en 2018, ya descontada la inflación. Sus ingresos
+   propios, con el mismo cálculo, fueron 19.4 % y 15.5 % menores que en 2018.» P24 p. 22. Own income fell
+   more than *total* spending, not more than chapter 6000. The plan doesn't say whether Tabla 8 is the
+   approved or the exercised budget (README, «Caveats»), so don't write «gastó» as an audited fact. 2021 was
+   only 5.3 % below. Don't put it on the same card as 1–6.
 8. **B7** «En su auditoría de desempeño de 2021–2023, la Auditoría Superior del Estado le hizo siete
-   recomendaciones al SIAPA; al cerrar el informe, las siete seguían “con medidas de atención en proceso”.»
+   recomendaciones al SIAPA; al cerrar el informe, las siete figuraban “Con medidas de atención en proceso”.»
    DES p. 138. That is their state when the report was written (PDF created 4 Jun 2025). Whether any is closed
    now: not checked.
 
@@ -118,8 +125,8 @@ These external rows are **Amenazas**. In 2022 they sit under an «Oportunidades 
 p. 45 ends with that header, and p. 46 repeats the «Fortalezas / Debilidades» header over them. Don't call them
 debilidades.
 
-**The two tables are the same.** Compared on the text layers: the same 334 words, in the same rows (checked by
-eye). Only the year in the source line differs. Two years apart, SIAPA listed the same weaknesses word for word,
+**The two tables are the same.** Compared on the text layers, they have the same words in the same rows
+(checked by eye). Only 2024's repeated p. 46 header and the year in the source line differ. Two years apart, SIAPA listed the same weaknesses word for word,
 including the 17 % share of women. The 2024 Tabla 6 gives 502 of 2,925, which is 17.2 %.
 
 Don't:
@@ -133,7 +140,7 @@ non-payment, the city's growth, limited sources and the climate. Those are SIAPA
 such. The PRODDER line points at whoever pays PRODDER, not at the state. The plan doesn't name the payer, and it
 wasn't checked here.
 
-### A2. Less of the wastewater treated: 65.08 % to 61.88 % [A]
+### A2. Wastewater «saneamiento» down from 65.08 % to 61.88 % [A]
 
 «Diagnóstico de la organización», p. 17 of both editions (both images checked):
 
@@ -147,14 +154,15 @@ por la CEA (El Ahogado y Agua Prieta), las de particulares y las operadas por el
 SIAPA's own plants is Río Blanco, Tonalá Norte, Vado Sur, Misión del Acueducto and Virreyes. In 2024 it adds
 Loma Real.
 
-The share fell 3.20 points in two years, though SIAPA's own list of plants grew by one. The plan gives no
-reason. The same page gives water coverage of 97.89 % (end of 2021) and 97.85 % (end of 2023), and sewer coverage
+The figure fell 3.20 points in two years, though SIAPA's own list of plants grew by one. The plan gives no
+reason. It doesn't define the figure either (a share of volume, of flow or of something else is not said),
+so a card should repeat the plan's words, «saneamiento … es del». The same page gives water coverage of 97.89 % (end of 2021) and 97.85 % (end of 2023), and sewer coverage
 of 97.84 % and 97.80 %: almost unchanged, and not a card.
 
 Don't:
 
-- say «el 38 % de las aguas negras va a los ríos»: the plan says neither where the rest goes nor that it goes
-  untreated anywhere in particular;
+- say «el 38 % de las aguas negras va a los ríos» or «sin tratar»: the plan doesn't define the figure, and
+  says nothing of the rest;
 - call the figure the output of SIAPA's plants: it counts the CEA's two plants and private ones;
 - tie the fall to the spending tables;
 - say anything about before 2021: these are two data points.
@@ -178,7 +186,7 @@ Tabla 10, «Inventario de inmuebles según tipo y estado», p. 23 of both editio
 | Taller automotriz | 1 | 1 | 30 | Regular |
 | Restricción por cuerpo de agua | 1 | 1 | 2 (2022), 3 (2024) | Bueno |
 | Servidumbre | — | 10 | 20 | Bueno |
-| **Total** | **694** | **675** | | |
+| **Total** | **694** | **675** printed; its rows sum to 682 | | |
 
 The 2024 table truncates some row names («Plantas de bombeo,», «Plantas»). Rows are matched by position and
 count. «Malo» is marked nowhere.
@@ -188,14 +196,20 @@ Caveats a card must respect:
 - **The ages look carried over, not measured.** Every average age is the same in both editions, though the
   well count rose from 335 to 351 and the tank count from 135 to 142. Only «Restricción» moves (2 to 3). Say «en
   el inventario de su plan de 2024», not «en 2024 los pozos tienen 40 años».
+- **The 2024 table doesn't add up.** It prints «TOTAL: 675» and «Se tienen inventariados 675 inmuebles», but
+  its rows sum to 682. The 2022 rows sum to its 694.
+- **The well count is not the number of wells in service.** «Pozos» here counts properties of that type. ASEJ's
+  performance audit cites SIAPA's inventory of supply sources as «194 pozos en 2021, 196 pozos en 2022 y 203
+  pozos en 2023», plus six springs (DES p. 32, footnote 2/). Never put 351 on a card as SIAPA's wells.
 - One estado mark per type, not per well.
 - These are properties (inmuebles), not the pipe network, which isn't in the table.
-- Potabilizadoras: 49 in 2022 and 4 in 2024 (the diagnosis on p. 17 names 4). The plans count them differently;
-  don't compare.
+- Potabilizadoras: the 2022 table's 49 contradicts the same plan's p. 17, which names 4 (PP1 to PP4), as the
+  2024 plan does in both places. The 49 is likely an error in the 2022 table. Don't compare.
 - A 40-year average spans many administrations. It shows long neglect or long life, not one government's.
 
 Also on P24 p. 28: «De los 9 almacenes con los que cuenta el SIAPA, 7 tienen 35 años de antigüedad». P22 p. 27
-says 34. [C]: warehouses are not water infrastructure.
+says 34. [C]: warehouses are not water infrastructure. This is the one age that moves between editions, by a
+year in two, which fits the point that Tabla 10's ages were carried over.
 
 ### A4. Experienced staff leaving [B]
 
@@ -273,6 +287,10 @@ Full notes and the superseded figures are in the README («ASEJ's audits of SIAP
   - Footnote 2/ of the revised Tabla 08 (p. 36): «No se remitió información sobre el monitoreo de 23
     parámetros previstos en las dos NOM previamente referidas para ninguno de los años». The same sentence is in
     the superseded table's footnote (p. 28), so it stands either way.
+  - SIAPA's explanation, on p. 51: during 2021–2023 «los laboratorios estuvieron en proceso de remodelación, por
+    lo que se dejaron de analizar algunos parámetros». ASEJ found the works lists on SIAPA's transparency page
+    consistent with the remodelling for 2021 and 2022. It still wrote that «el argumento refuerza el hallazgo y
+    contradice el argumento planteado como aclaración». A page that uses B3 should give SIAPA's reason too.
 - **B4 [B] Parameters within norm in SIAPA's monitoring.** Revised Tabla 08, DES p. 35 (image checked). Values
   within norm, with total samples, for 2021, 2022 and 2023:
 
@@ -293,9 +311,12 @@ Full notes and the superseded figures are in the README («ASEJ's audits of SIAP
   - The table doesn't say whether out-of-norm chlorine was too low or too high.
   - Arsenic shows 100 % although footnote 4/ gives values up to 0.1348 mg/L against a limit of 0.025.
     Unexplained: don't use either number.
+  - Overall, most values were within norm: 91.91 %, 90.91 % and 90.11 % of all parameters sampled (the table's
+    «Total» row, p. 36; Tabla 07, p. 37). A card on one parameter must say so, or it cherry-picks.
 
   Possible card, after `verificador`: «Según la Auditoría Superior del Estado, en 2023 solo el 14.53 % de los
-  resultados de aluminio del monitoreo del propio SIAPA estuvieron dentro de la norma.»
+  resultados de aluminio del monitoreo del propio SIAPA estuvieron dentro de la norma; de todos los parámetros
+  medidos, el 90.11 %.»
 - **B5 [A] Wastewater and discharges.**
   - Parameters monitored at SIAPA's treatment plants, against those obliged: 25.09 %, 36.85 % and 39.96 %
     (DES p. 107; pp. 117–118).
@@ -314,10 +335,10 @@ Full notes and the superseded figures are in the README («ASEJ's audits of SIAP
     (p. 75). The same report ends «su manejo es aceptable» (p. 77): link it.
   - 2022: ratio 1.18 (A22 p. 9). No Informe Anual de Desempeño, and «no se apegó al criterio de eficiencia»
     (p. 57).
-- **B9 [B] 2023, deficient work refunded.** $278,906.10 refunded, the same amount ASEJ observed in result 88 for
+- **B9 [C] 2023, deficient work refunded.** $278,906.10 refunded, the same amount ASEJ observed in result 88 for
   «mala ejecución de los trabajos, el uso de materiales de menor calidad que las especificadas» (A23 p. 81;
-  recoveries p. 109). Small. The link between the refund and the work is read from the matching amount, not
-  stated.
+  recoveries p. 109). Small, and ASEJ cleared the observation once SIAPA showed the repairs were made (README,
+  «2023»). The link between the refund and the work is read from the matching amount, not stated.
 - **B10 [C] Observation counts and amounts.** 68 observations in 2021 (A21 p. 76), 53 in 2022 (A22 p. 57) and
   94 in 2023 (A23 p. 107), each year «atendidas». Not adverse: never «irregularidades por $1,500 millones».
 
@@ -326,8 +347,9 @@ Full notes and the superseded figures are in the README («ASEJ's audits of SIAP
 - @cruizch's April 2026 deck, from SIAPA data obtained by transparency: 1,886 reports of «agua sucia o turbia»
   in 2019 from 312 colonias, the most of any year from 2015 to mid-2023 (`datos/reportes_turbia_anual.csv`). His
   analysis: attribute it to him.
-- SIAPA's own answer (oficio UT/472/2026): 1,011 turbid-water reports in 2025 in the processed sheet. Three of
-  the thirteen months were checked against the scan (README, «Cross-reference»).
+- For context, not against SIAPA: @Jnlomeli's processed sheet of SIAPA's transparency answer (oficio
+  UT/472/2026) sums to 1,011 turbid-water reports in 2025. Only three of its thirteen months were checked against
+  the scan, and the April deck gives 821 for 2025 (README, «Cross-reference»).
 
 ## What not to say
 
@@ -336,7 +358,7 @@ Full notes and the superseded figures are in the README («ASEJ's audits of SIAP
 - The superseded ASEJ figures (82 %, coliformes «ningún valor», arsénico y mercurio «menor al uno por ciento»,
   extraction «3.29 veces»).
 - «El 38 % de las aguas negras va sin tratar a los ríos».
-- Ages as measured in 2024.
+- Ages as measured in 2024, or 351 as the number of SIAPA's wells.
 - Laboratories as a SIAPA weakness.
 - The FODA's external rows as debilidades.
 - B4's parameters as the quality of the water anyone drinks.

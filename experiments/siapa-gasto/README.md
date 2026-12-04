@@ -410,8 +410,10 @@ Agua GDL's rules (AGENTS.md: nonpartisan; every claim links its source; a source
 never causation) rule out «Movimiento Ciudadano lowered investment and caused the crisis». The documents don't
 show it. What a card can say, each line with its link:
 
-- «Según el propio SIAPA, en 2022 y 2023 gastó en obra pública 23 % menos que en 2018, ya descontada la
-  inflación.» Link: the 2024 plan, p. 22. Name the chapter (6000, obras públicas).
+- «Según la tabla de egresos de su propio plan, en 2022 y 2023 el SIAPA destinó a obra pública (capítulo 6000)
+  23 % menos que en 2018, ya descontada la inflación. Sus ingresos propios, con el mismo cálculo, fueron 19.4 %
+  y 15.5 % menores que en 2018.» Link: the 2024 plan, p. 22. Not «gastó» as an audited fact: the plan doesn't
+  say which budget stage Tabla 8 is («Caveats»).
 - «En 2019, 2020 y 2021 el gasto en materiales y suministros cayó entre 32 % y 51 % frente a 2018, en términos
   reales.»
 - «El SIAPA es un organismo del Gobierno de Jalisco: el gobernador nombra a su director, y él o quien él
