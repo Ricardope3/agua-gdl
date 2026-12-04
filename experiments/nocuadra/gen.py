@@ -41,19 +41,25 @@ def clean_doc(fig):
 
 
 B = {}
-zsec = hub[hub.index('<section class="caso" aria-labelledby="zapopan">'):]
-tsec = hub[hub.index('<section class="caso" aria-labelledby="tlajomulco">'):]
-B["zap_duo"] = grab(zsec, zsec.index('<div class="duo">'), "div")
-B["tlaj_duo"] = grab(tsec, tsec.index('<div class="duo">'), "div")
-B["tlaj_contador"] = grab(tsec, tsec.index('<ul class="contador"'), "ul")
-B["tlaj_contador_fuentes"] = grab(tsec, tsec.index('<p class="note">'), "p")
-B["zap_hosp_doc"] = grab(zsec, zsec.index('<figure class="documento">'), "figure")
-B["tlaj_rec_doc"] = grab(tsec, tsec.index('<figure class="documento">'), "figure")
-B["pipas_cap"] = re.search(r"<figcaption>Del 15 de octubre.*?</figcaption>", zsec, re.S).group()
-B["cis_cap"] = re.search(r"<figcaption>Cada punto es una cisterna.*?</figcaption>", zsec, re.S).group()
-B["pts_note"] = re.search(r'<p class="note">Siete de los diez puntos.*?</p>', tsec, re.S).group()
-B["ir_zap"] = re.search(r'<a class="button" href="/zapopan">.*?</a>', zsec, re.S).group()
-B["ir_tlaj"] = re.search(r'<a class="button" href="/tlajomulco">.*?</a>', tsec, re.S).group()
+# The hub was rebuilt from a prototype on 25 Nov 2026, so these blocks may no longer be found; a page that uses a
+# missing one fails, the rest still build.
+STALE = None
+try:
+    zsec = hub[hub.index('<section class="caso" aria-labelledby="zapopan">'):]
+    tsec = hub[hub.index('<section class="caso" aria-labelledby="tlajomulco">'):]
+    B["zap_duo"] = grab(zsec, zsec.index('<div class="duo">'), "div")
+    B["tlaj_duo"] = grab(tsec, tsec.index('<div class="duo">'), "div")
+    B["tlaj_contador"] = grab(tsec, tsec.index('<ul class="contador"'), "ul")
+    B["tlaj_contador_fuentes"] = grab(tsec, tsec.index('<p class="note">'), "p")
+    B["zap_hosp_doc"] = grab(zsec, zsec.index('<figure class="documento">'), "figure")
+    B["tlaj_rec_doc"] = grab(tsec, tsec.index('<figure class="documento">'), "figure")
+    B["pipas_cap"] = re.search(r"<figcaption>Del 15 de octubre.*?</figcaption>", zsec, re.S).group()
+    B["cis_cap"] = re.search(r"<figcaption>Cada punto es una cisterna.*?</figcaption>", zsec, re.S).group()
+    B["pts_note"] = re.search(r'<p class="note">Siete de los diez puntos.*?</p>', tsec, re.S).group()
+    B["ir_zap"] = re.search(r'<a class="button" href="/zapopan">.*?</a>', zsec, re.S).group()
+    B["ir_tlaj"] = re.search(r'<a class="button" href="/tlajomulco">.*?</a>', tsec, re.S).group()
+except (ValueError, AttributeError) as e:
+    STALE = f"the hub no longer has the blocks p1 to p10 use ({e!r})"
 B["pendiente"] = grab(hub, hub.index('<ul class="municipios">'), "ul")
 B["como"] = grab(hub, hub.index('<section aria-labelledby="como">'), "section")
 B["amon_cap"] = re.search(r"<figcaption>Nitrógeno amoniacal, promedio mensual.*?</figcaption>", tla, re.S).group()
@@ -66,6 +72,8 @@ B["crono_zap_items"] = re.findall(r"<li>.*?</li>", B["crono_zap"], re.S)
 B["crono_tlaj_items"] = re.findall(r"<li>.*?</li>", B["crono_tlaj"], re.S)
 # The duo's three parts, for formats that lay them out differently.
 for k in ("zap", "tlaj"):
+    if f"{k}_duo" not in B:
+        continue
     d = B[f"{k}_duo"]
     B[f"{k}_prometido"] = grab(d, d.index('<div class="prometido">'), "div")
     B[f"{k}_entregado"] = grab(d, d.index('<div class="entregado">'), "div")
@@ -90,6 +98,9 @@ B["crono_todo"] = "\n".join(t[3] for t in todo)
 
 head_end = hub.index("<script src=\"/theme.js\"></script>")
 head = hub[:head_end]
+# Since the hub became a page of its own (25 Nov 2026) its head carries its own styles: a prototype brings its own.
+head, n_hub = re.subn(r"<style>\n/\* Propuesta \d+:.*?</style>\n", "", head, flags=re.S)
+assert n_hub <= 1, n_hub
 head = re.sub(r'<link rel="canonical"[^>]*>\n', "", head)
 head = re.sub(r'<meta property="og:url"[^>]*>\n', "", head)
 head = head.replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"', 1)
@@ -100,14 +111,16 @@ foot = hub[hub.index("  </main>") + len("  </main>"):hub.index("</div>\n<script 
 def fill(t):
     def rep(m):
         k = m.group(1)
-        if k.startswith("doc:") and k not in B:
-            sys.exit(f"unknown block {k}")
+        if k not in B:
+            sys.exit(f"unknown block {k}" + (f": {STALE}" if STALE else ""))
         v = B[k]
         return "\n".join(v) if isinstance(v, list) else v
     return re.sub(r"\{\{([\w:-]+)\}\}", rep, t)
 
 
 FRAGS = sorted(HERE.glob("p*.html"), key=lambda p: int(re.sub(r"\D", "", p.stem)))
+# `gen.py 0 11` writes only those pages; with no numbers, all of them.
+SOLO = {int(a) for a in sys.argv[1:] if a.isdigit()}
 TITULOS = {int(re.sub(r"\D", "", f.stem)): re.match(r"<!-- titulo: (.*?)( \| mapa)? -->", f.read_text(encoding="utf8")).group(1) for f in FRAGS}
 
 
@@ -129,6 +142,8 @@ BARRA_JS = '<script>(() => { const b = document.querySelector(".versiones"), a =
 n_written = 0
 for frag in FRAGS:
     n = int(re.sub(r"\D", "", frag.stem))
+    if SOLO and n not in SOLO:
+        continue
     src = frag.read_text(encoding="utf8")
     meta = re.match(r"<!-- titulo: (.*?)( \| mapa)? -->\n", src)
     assert meta, frag
@@ -146,7 +161,8 @@ for frag in FRAGS:
         h = h.replace('<link rel="stylesheet" href="/vendor/leaflet-1.9.4/leaflet.css">\n', "")
     css = '<link rel="stylesheet" href="/nocuadra.css">\n'
     assert css in h
-    h = h.replace(css, css + '<link rel="stylesheet" href="/nocuadra-lab.css">\n', 1)
+    if '<link rel="stylesheet" href="/nocuadra-lab.css">' not in h:
+        h = h.replace(css, css + '<link rel="stylesheet" href="/nocuadra-lab.css">\n', 1)
     out = h + style.group() + body_top + barra(n) + main.group() + foot
     if mapa:
         out += '<script src="/vendor/leaflet-1.9.4/leaflet.js"></script>\n<script src="/mapa.js"></script>\n'
@@ -159,6 +175,6 @@ for frag in FRAGS:
     (WEB / nombre).write_text(out, encoding="utf8")
     n_written += 1
 print(f"{n_written} pages; blocks: {len(B)}")
-if len(sys.argv) > 1 and sys.argv[1] == "--blocks":
+if "--blocks" in sys.argv:
     for k, v in B.items():
         print(k, len(v))
