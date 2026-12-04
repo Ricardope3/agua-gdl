@@ -175,12 +175,13 @@ def cruza():
         print(f"    {f[1]:32} {f[2]:3} {f[3]:5} {f[4]:5}")
 
     # The colonias the @cruizch survey thread of 16 Nov 2026 names as without water (x.com/cruizch/status/
-    # 2122435011785937203). The thread gives no municipio, so the name is looked up in either list.
+    # 2122435011785937203 and the next two posts). It says only «principalmente en Zapopan» and «principalmente
+    # en Guadalajara» for each group, not each colonia's municipio, so the name is looked up in either list.
     encuesta = {
         "sin agua desde antes de los tandeos": ["Balcones del Cuatro", "El Álamo", "Paisajes del Tesoro",
                                                "Ciudad Granja", "Jardines Vallarta", "Lomas de Guadalupe",
                                                "Lomas del Seminario", "Miramar", "Vista del Pinar"],
-        "sin agua desde el cambio de calendario": ["Cuahutémoc", "El Rosario", "Jardines de San Francisco",
+        "desde el cambio en esta estrategia": ["Cuahutémoc", "El Rosario", "Jardines de San Francisco",
                                                    "Jardines del Rosario", "Santa Cecilia"],
     }
     GRAFIA = {"Cuahutémoc": "Cuauhtémoc"}  # the thread's spelling; the lists write CUAUHTEMOC

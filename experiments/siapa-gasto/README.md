@@ -2,7 +2,8 @@
 
 Not deployed, nothing here is public on the site. Started 4 Dec 2026 from two photographed slides of the
 #DatosYTequilas talk by @cruizch (3 Dec 2026): «Ejercicio de egresos vs inflación anualizada» and «Egresos por
-capítulo del Clasificador por Objeto del Gasto», whose source line ends in a cut-off `plan.jalisco.gob.mx` URL.
+capítulo del Clasificador por Objeto del Gasto». In Ricardo's photo the second slide's source line is cut off;
+@ZapopanLab's photo of the same slide shows it whole (Sources).
 
 Questions:
 
@@ -18,7 +19,7 @@ prints the summary quoted below. It touches nothing public.
 
 - **Source.** Both slides come from SIAPA's own *Plan Institucional* (2024 edition), PDF page 22, Tabla 8
   «Total, de egresos por cada capítulo de Clasificador por Objeto de Gasto», «Fuente: Elaboración propia, 2024».
-  The cut-off URL is the 2024 plan's PDF on plan.jalisco.gob.mx (below). The table covers 2018–2023 only.
+  The slide's source URL is the 2024 plan's PDF on plan.jalisco.gob.mx (below). The table covers 2018–2023 only.
 - **Two cells on the slides are wrong** (details under «Slide errors»): the slide's 2023 obras públicas figure
   copies the «resto» (9000) column, and its 2021 servicios generales figure copies a typo in the 2024 plan.
 - **No «aggressive» cut to public works shows in these tables.** Chapter 6000 (obras públicas) never fell much in
@@ -27,20 +28,25 @@ prints the summary quoted below. It touches nothing public.
 - **The deepest fall is in chapter 2000** (materiales y suministros): 44 %, 32 % and 51 % below 2018 in real
   terms in 2019, 2020 and 2021. It was back within 6 % of 2018 by 2022–2023. Which items fell (chemicals,
   fuel, pipe) is not in the table: not checked.
-- **Income fell more than spending**: −18 % in real terms by 2023. Total spending fell 10.5 % in real terms on
-  average over 2019–2023.
-- **2018 is the only year before 2019 in the table.** It is an election and end-of-term year. There is no 2013–2017
+- **Income fell more than spending.** SIAPA's own income (tariffs and fees, Tabla 9) was 15.5 % lower in real
+  terms in 2023 than in 2018, and 19–21 % lower in 2021–2022. Total spending was 10.5 % lower on average over
+  2019–2023. (Total income falls 18 % by 2023, but the 2023 row has no federal or state figures: not
+  comparable.)
+- **2018 is the only year before 2019 in the table.** It is also the previous state administration's last year (to 5 Dec 2018). There is no 2013–2017
   or 2024–2025 spending here, so these tables can't show a break *at* 2019, only that 2019–2023 sit below 2018.
 - **The party timeline in the question is off.** Movimiento Ciudadano has governed Guadalajara's municipality
   since October 2015 (Wikipedia, not checked against a primary source). What changed in December 2018 was the
   *state* government. SIAPA is a decentralised body of the state executive: the governor or a person he names
   presides over its board, and the governor appoints and removes its director (SIAPA law, arts. 1, 6 and 13).
-  So a 2019 break, where there is one, coincides with the 2018–2024 state administration, not with a change in
-  Guadalajara's city hall.
-- **No corruption is documented.** ASEJ's audit of SIAPA's 2022 accounts closed all 53 observations
-  ($519 M) once SIAPA sent documents, with no recoveries and no criminal complaint. It does document a
-  modified budget 18 % above income, a positive balance of $254 M (collected minus paid) and a «not efficient»
-  verdict (section below). Other years' audits were not found.
+  So a 2019 break, where there is one, coincides with the start of the 2018–2024 state administration, not with
+  a change in Guadalajara's city hall. (Articles as in the CNDH compilation, reforms to 12 Oct 2019; the text in
+  force in 2018 and any later reform were not checked.)
+- **No corruption finding in what was read, which is not the same as a clearance.** ASEJ's audit of SIAPA's
+  2022 accounts says its 53 observations ($519 M) «fueron debidamente atendidas», found no recoveries, and filed
+  no criminal complaint because the audit didn't detect conduct that could be criminal. It does document a
+  modified budget 18 % above what SIAPA collected, a positive budget balance of $254 M, no annual performance
+  report, and management that «no se apegó al criterio de eficiencia» (section below). Other years' audits
+  were not found.
 - **Nothing here supports causation.** The tables show timing, not why. Agua GDL's rules forbid claiming
   causation and require nonpartisan copy: see «For the "Guadalajara wrapped"».
 
@@ -55,7 +61,8 @@ All retrieved 4 Dec 2026. Copies of the PDFs and raw downloads stayed in the ses
 | OECD Main Economic Indicators via FRED, series MEXCPIALLMINMEI | Mexico's CPI, 2015 = 100, monthly. Its Dec/Dec changes match the slide's «inflación anualizada» column. | https://fred.stlouisfed.org/series/MEXCPIALLMINMEI |
 | World Bank, FP.CPI.TOTL (MEX) | Cross-check: the same 2023/2018 ratio of annual averages (1.2895). | https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=MX |
 | Ley que crea el OPD SIAPA (CNDH compilation) | Published 24 Dec 2013, last reform incorporated 12 Oct 2019. Arts. 1, 6, 13, 14. | https://aguaysaneamiento.cndh.org.mx/Content/doc/Normatividad/15Ley_OPDPESISAPA_Jal.pdf |
-| @ZapopanLab, 3 Dec 2026 (20:16 Guadalajara) | Three photos of the talk, including the slide with the 2023 obras figure and the «oportunismos partidistas» slide. | https://x.com/ZapopanLab/status/2128674776675754136 |
+| Ricardo's two photos of the talk, 3 Dec 2026 | The «Ejercicio de egresos vs inflación anualizada» slide (the only source for `datos/charla_2026-12-03.csv`'s inflation, «gasto más inflación» and «variación» columns) and the chapters slide with its source line cut off. Not public. | — |
+| @ZapopanLab, 3 Dec 2026 (20:16 Guadalajara) | Three photos of the talk: the chapters slide with its full source URL and the 2023 obras and 2021 servicios cells highlighted, the 2015 vs 2019 map slide, and the «oportunismos partidistas» slide. | https://x.com/ZapopanLab/status/2128674776675754136 |
 | @cruizch, April 2026 deck | «Análisis de los reportes por agua sucia o turbia en el área metropolitana de Guadalajara», SIAPA data obtained by transparency. | https://docs.google.com/presentation/d/1rB5dogGXCkj2jdMoBWXn9_CdsnTrO1e3deI2S8Qm5yI/edit |
 | @cruizch, July 2026 deck | «Análisis de reportes realizados por ciudadanos al SIAPA», answers to his own online form. | https://docs.google.com/presentation/d/1PmFewLxXicPU-6ShImDYEfySMfHpiT2zebzrkRzM8uo/edit |
 | @Jnlomeli, 19 Mar 2026 | SIAPA's transparency answer on turbid-water reports 2025–Jan 2026 (scanned PDF, 7 pages) and a processed sheet. | https://x.com/Jnlomeli/status/2034757143996363255 · PDF https://drive.google.com/file/d/1AHPq-uWsDLcp4l8Ay3VDi6C9qsB8eQE_/view · sheet https://docs.google.com/spreadsheets/d/1WgalgceE1vUISNYq41efu-FZ_W_aBBtOp0SFHLq-84I/edit |
@@ -95,7 +102,10 @@ Every other 2018–2021 cell is the same in both editions, which `analisis.py` a
 | 2020 | 1,435.1 | 334.0 | 1,630.9 | 5.2 | 122.9 | 815.7 | 303.1 | 4,646.9 | 5,096.4 |
 | 2021 | 1,420.6 | 243.5 | 1,414.1 | 11.1 | 29.0 | 827.6 | 249.1 | 4,195.1 | 4,621.3 |
 | 2022 | 1,349.9 | 478.3 | 1,400.6 | 71.9 | 148.9 | 670.8 | 302.6 | 4,422.8 | 4,691.0 |
-| 2023 | 1,411.3 | 464.8 | 1,369.0 | 0.0 | 42.7 | 669.8 | 374.3 | 4,331.9 | 4,638.7 |
+| 2023 | 1,411.3 | 464.8 | 1,369.0 | — | 42.7 | 669.8 | 374.3 | 4,331.9 | 4,638.7 |
+
+2023's chapter 4000 is blank in the source (`salida/` writes 0), so 2023's total leaves it out; it was $68 M
+in 2022. 2023's income is own income only: its federal and state cells are blank.
 
 Change against 2018, real terms:
 
@@ -104,7 +114,10 @@ Change against 2018, real terms:
 | 2000 materiales y suministros | −44.1 % | −32.3 % | −50.7 % | −3.1 % | −5.8 % | −27.2 % |
 | 6000 obras públicas | −19.3 % | −6.6 % | −5.3 % | −23.2 % | −23.3 % | −15.6 % |
 | Total egresos | −9.5 % | −5.7 % | −14.9 % | −10.3 % | −12.1 % | −10.5 % |
-| Total ingresos (Tabla 9) | −4.8 % | −9.9 % | −18.3 % | −17.1 % | −18.0 % | −13.6 % |
+| Total ingresos (Tabla 9) | −4.8 % | −9.9 % | −18.3 % | −17.1 % | −18.0 %* | −13.6 % |
+| Ingresos propios (Tabla 9) | −4.8 % | −11.2 % | −21.1 % | −19.4 % | −15.5 % | −14.4 % |
+
+\* Not like-for-like: 2023 has no federal or state figures.
 
 Nominal 6000, as printed: 677.7 (2018), 566.5, 677.9, 726.9, 635.6, 669.8 (2023), millions.
 
@@ -119,8 +132,8 @@ Caveats:
   total, $4,445,295,403, does match ASEJ's «ingresos recaudados» ($4,445.30 M).
 - Chapter 6000 is public works, not all investment: some capital spending sits in 5000 (bienes muebles e
   inmuebles), and some maintenance in 2000 and 3000. «Investment» on any page should name the chapter.
-- Tabla 9's income is almost all SIAPA's own (tariffs and fees): 2018 own income was $4,255 M of $4,388 M. A
-  fall in real income is a fall in what SIAPA collected, in real terms, not a cut by the state.
+- Tabla 9's income is almost all SIAPA's own (tariffs and fees): 2018 own income was $4,255 M of $4,388 M. Its
+  fall is a fall in what SIAPA collected, in real terms. Nothing here says why.
 - Inflation: real values use the annual-average index. The Dec/Dec rate gives nearly the same result (next
   section).
 
@@ -139,10 +152,12 @@ The same URL with other years answers 404; the other years' reports were not fou
   programming and budgeting.
 - **Observations**: «Se formularon en total 53 (cincuenta y tres) observaciones». 28 in the financial audit for
   $399,974,899.59 and 25 in the public-works audit for $118,953,839.31, and in both cases the report says the
-  observations «fueron debidamente atendidas». Most are payments first observed «sin contar con los soportes
-  documentales que aclaren y justifiquen dichas erogaciones» (e.g. result 10, «Otros productos químicos»,
-  $17,552,314.07) or works whose papers didn't show how they were awarded, contracted and finished (e.g. result 36, «Rehabilitación de socavones y líneas de
-  alcantarillado área sector Hidalgo», $11,417,633.98). SIAPA then sent the documents and ASEJ accepted them.
+  observations «fueron debidamente atendidas». 23 of the 28 financial ones are payments first observed «sin contar con
+  los soportes documentales que aclaren y justifiquen dichas erogaciones» (e.g. result 10, «Otros productos
+  químicos», $17,552,314.07). The public-works ones include works whose papers didn't let ASEJ verify how they
+  were awarded, contracted and finished (e.g. result 36, «Rehabilitación de socavones y líneas de alcantarillado
+  área sector Hidalgo», $11,417,633.98). Result by result, the report says what SIAPA then sent gave «elementos
+  de prueba suficientes» (or «suficiente») to clear the observation: 52 times.
 - **No recoveries, no responsibility, no criminal complaint**: «No se determina la existencia de recuperaciones
   operadas»; «De los resultados del análisis presupuestal, no se advierten inconsistencias que pudieran derivar en
   la determinación de las responsabilidades administrativas»; «no se presentaron denuncias penales […] en virtud de que […] no se advirtieron
@@ -152,24 +167,25 @@ The same URL with other years answers 404; the other years' reports were not fou
   Pública 2022 no se presentó el Informe Anual de Desempeño en la Gestión previsto en el artículo 36 […] y
   tampoco se incluyen indicadores de resultados.»
 
-So the state's own auditor reported no corruption in 2022. What it does document: a modified budget 18 % above
-what SIAPA collected, a positive budget balance of $254 M (collected minus paid), no annual performance report,
-and a «not efficient» verdict.
-Each of those can be said with this link; «corrupción» can't.
+This is not a finding that there was no corruption: ASEJ says what its audit didn't detect, in one year. What it
+does document: a modified budget 18 % above what SIAPA collected, a positive budget balance of $254 M (collected
+minus paid), no annual performance report, and management that met efficacy, «se aproximó razonablemente» to
+economy and «no se apegó al criterio de eficiencia». Each of those can be said with this link; «corrupción»
+can't.
 
 ## Slide errors
 
 `salida/charla_vs_fuente.csv` compares the slides' 39 chapter figures with the source. 37 match both editions
-of the plan to the cent. Two don't:
+of the plan to 0.01 M. Two don't:
 
 1. **2023, chapter 6000 (obras públicas): the slide shows $374.32 M; the plan's table gives $669,833,007.** The
    slide's figure is the 2023 «resto de los capítulos» (9000) cell, $374,323,162, which the slide also shows in
    its own column. A copying error in the slide, so the slide's 2023 public-works fall (−45 % nominal against
    2018) is an error: the source gives −1.2 % nominal, −23.3 % real. The ZapopanLab photo shows the same slide
-   with this cell highlighted.
+   with this cell highlighted, and the 2021 servicios cell too.
 2. **2021, chapter 3000 (servicios generales): the 2022 plan gives $1,241.96 M; the slide shows $241.96 M,**
-   **copying a typo in the 2024 plan.** The 2022 plan prints $1,241,957,731 for the same cell; every other 2018–2021 cell agrees between the editions,
-   and the 2024 plan's own text puts servicios generales at a third of spending. Against the slide's own
+   **copying a typo in the 2024 plan.** The 2022 plan prints $1,241,957,731 for the same cell; every other
+   2018–2021 cell agrees between the editions, and the 2024 plan's own text puts servicios generales at a third of spending. Against the slide's own
    inflation-adjusted 2018 figure for 2021 ($1,302.93 M), the slide's typo makes the chapter 81 % lower; the
    2022 plan's figure makes it 4.7 % lower (nominally 6.0 % above 2018's $1,171.78 M).
 
@@ -209,8 +225,10 @@ What @cruizch actually claims, in his words:
 - 11 Oct 2026, thread: «La razón es el cambio de administración y las decisiones técnicas y políticas que
   afectaron al organismo» (https://x.com/cruizch/status/2109299263402635662).
 - The talk, 3 Dec 2026, slide: «El tema del agua es crítico, técnico y político: no de narrativas u
-  oportunismos partidistas» (ZapopanLab photo). ZapopanLab's summary: «Lo vincula con cambios institucionales
-  entre 2015 y 2019. Con un punto álgido a partir del 2019.»
+  oportunismos partidistas» (ZapopanLab photo). ZapopanLab's summary of the talk, in its words: «Lo vincula con
+  cambios institucionales entre 2015 y 2019. Con un punto álgido a partir del 2019. Es decir la toma de
+  decisiones, falta de infraestructura, la corrupción han sido un gran impulsor del problema del #agua». No
+  document read here shows corruption (see ASEJ above).
 
 None of the 119 indexed posts says SIAPA cut investment; the spending argument comes from the talk's slides. His
 claims are about the **state** administration 2018–2024, and he frames them as non-partisan.
@@ -221,7 +239,8 @@ What the data supports:
   2019–2023 than in 2018, by SIAPA's own table.
 - Turbid-water reports per year peaked in 2019 (1,886) and 2020 (1,788) in @cruizch's tally of SIAPA's
   transparency data, against 1,294 in 2018. 2016 had 1,393.
-- The 2018–2024 state government controlled SIAPA's board and director by law.
+- By law the governor presides over SIAPA's board, with a casting vote, and appoints and removes its director
+  (arts. 6 and 13); the board also seats the four municipios and others.
 
 What it doesn't support:
 
@@ -262,8 +281,7 @@ The SIAPA law (CNDH compilation):
 
 Agua GDL's rules (AGENTS.md: nonpartisan; every claim links its source; a source's claim stays its claim;
 never causation) rule out «Movimiento Ciudadano lowered investment and caused the crisis». The documents don't
-show it, and the 2019 timing points to the state government, which MC also held. What a card can say, each line
-with its link:
+show it. What a card can say, each line with its link:
 
 - «Según el propio SIAPA, en 2022 y 2023 gastó en obra pública 23 % menos que en 2018, ya descontada la
   inflación.» Link: the 2024 plan, p. 22. Name the chapter (6000, obras públicas).
@@ -287,21 +305,28 @@ any causal verb (provocó, causó, por culpa de), or a party name as the subject
 - The join is by name only; a colonia can be spelled differently in the two lists, or two colonias can share a
   name.
 - Agua GDL's Guadalajara and Zapopan lists overlap with SIAPA's own (`pipelines/siapabot_reportes.py`): counts
-  are given per list and never added. Tlaquepaque and Tonalá have no list of their own, so 0 there means no list.
+  are given per list and never added. Tlaquepaque and Tonalá have no list of their own; the Guadalajara list has
+  39 Tlaquepaque and 5 Tonalá rows (`cruza()` drops «San Pedro»), and none of them matches a turbid-water colonia
+  by name.
 - A colonia absent from a list didn't necessarily have water: silence never means the water returned.
 
 Results:
 
 - 409 (municipio, colonia) pairs in the turbid-water sheet. 247 appear in one of Agua GDL's lists by name:
   Guadalajara 148 of 167, Zapopan 99 of 159, Tlaquepaque 0 of 48, Tonalá 0 of 35.
-- The colonias with the most turbid-water reports in Guadalajara and Zapopan (turbid reports; rows in the
-  Guadalajara list; rows in the Zapopan list): Jardines del Country 19; 23; 0. Residencial La Estancia 18; 0;
-  173. Alcalde Barranquitas 16; 51; 0. Jardines Alcalde 15; 48; 0. Infonavit Miravalle 13; 39; 0. Residencial
-  Moctezuma 13; 0; 58. Oblatos 10; 193; 0. Independencia 10; 96; 0. Full list in `salida/`.
-- The 16 Nov 2026 survey thread (https://x.com/cruizch/status/2122435011785937203) names 9 colonias «sin agua
-  desde antes de los tandeos» and 5 «desde el cambio en esta estrategia». The thread gives no municipio, so the
-  name is looked up in both lists (`salida/encuesta_16nov_vs_faltadeagua.csv`). 13 of 14 have rows in at least
-  one list. Paisajes del Tesoro has none under that spelling. The thread writes «Cuahutémoc»; the lists write
+- Every colonia in Guadalajara and Zapopan with 10 or more turbid-water reports (turbid reports; rows in the
+  Guadalajara list; rows in the Zapopan list): Jardines del Country 19; 23; 0. Residencial La Estancia
+  (Zapopan) 18; 0; 173. Alcalde Barranquitas 16; 51; 0. Jardines Alcalde 15; 48; 0. Infonavit Miravalle 13;
+  39; 0. Residencial Moctezuma (Zapopan) 13; 0; 58. El Colli Urbano (Zapopan) 12; 0; 0. Jardines de la Paz 12;
+  28; 0. Independencia 10; 96; 0. Centro Barranquitas 10; 73; 0. Ciudad del Tepeyac (Zapopan) 10; 0; 0. Oblatos
+  10; 193; 0. Residencial Juan Manuel 10; 1; 0. The rest are Guadalajara's. Full list in `salida/`.
+- The 16 Nov 2026 survey thread (https://x.com/cruizch/status/2122435011785937203, names in posts 2 and 3:
+  https://x.com/cruizch/status/2122435016903016758, https://x.com/cruizch/status/2122435019750912443) names 9
+  colonias «sin agua desde antes de los tandeos de SIAPA principalmente en Zapopan» and 5 «desde el cambio en
+  esta estrategia principalmente en Guadalajara». It gives no municipio per colonia, so each name is looked up
+  in both lists (`salida/encuesta_16nov_vs_faltadeagua.csv`). 13 of 14 have rows in at least one list. Two of
+  the nine «principalmente en Zapopan» ones, Balcones del Cuatro (43) and El Álamo (5), have rows only in the
+  Guadalajara list. Paisajes del Tesoro has none under that spelling. The thread writes «Cuahutémoc»; the lists write
   CUAUHTEMOC (`GRAFIA`). The survey is his own online form and not a sample: never cite its counts as
   representative.
 
@@ -336,7 +361,7 @@ What Agua GDL could use from this:
   would settle both this and the next item.
 - What Tabla 8 measures: for 2022 it matches neither ASEJ's devengado nor its pagado.
 - Which items in chapter 2000 fell in 2019–2021.
-- The 2025–Jan 2026 sheet sums to 1,083 reports (1,011 in 2025, 72 in Jan 2026) over 467 and 54 colonia rows,
+- The 2025–Jan 2026 sheet sums to 1,083 reports (1,011 in 2025, 72 in Jan 2026) over 789 and 54 rows (467 and 54 distinct colonias),
   but the April deck says 821 reports from 267 colonias in 2025 and 57 from 40 in Jan 2026. Unreconciled: read the
   scanned PDF's own totals before using either.
 - Terms of office come from Wikipedia; check them against the Periódico Oficial before publishing a date.
