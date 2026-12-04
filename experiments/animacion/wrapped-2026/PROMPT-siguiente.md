@@ -1,4 +1,14 @@
-# Next agent: Guadalajara Wrapped 2026 script (3 Dec 2026)
+# Next agent: Guadalajara Wrapped 2026 (state 4 Dec 2026)
+
+## 4 Dec: the film is built and rendered once
+
+- `build.py` asserts the repo figures and writes `film.html` from the skill's template plus `escenas.js`: 18 scenes, 95.8 s, 2,874 frames at 30 fps. Run `python3 build.py`, then `node --check` on its scripts.
+- Ricardo approved the script and the render after his notes of 3–4 Dec: b3b's headline and chart are one step, the photo is captioned «Planta 1 Miravalle», the SIAPAbot logo shows during b8's scan, and the intro's gradient circle is now the Agua GDL drop (`fotos/logo-aguagdl.svg`, copied from `web/logo.svg`), which falls, squashes and springs back.
+- A full render exists from the cloud session (Linux Chromium, fallback font instead of Helvetica Neue, no audio). It was sent in chat and is not in the repo. The final render has to run on the Mac (`rodar-rapido.py`), output to `~/Movies/agua-gdl/wrapped/`. To change one scene, re-render only its frames (cuadros printed by `build.py`) and re-encode.
+- `guion.md` is now generated from `guion.html` (BEATS and SUGS); the section below that calls it out of date is stale.
+- Still open: length (95.8 s vs ~75 s; cutting b10 was proposed), questions p1, p3–p6, p8, p10, p12, and the checks listed under «Open» below. Not done: a `verificador` pass on the press figures; the auditor's leads on b7's «23 oct–19 nov» (municipal lists start 15 Oct) and 29,332 being the low end of 29,332–29,917.
+
+## 3 Dec: the script stage
 
 Pick up the script for «Guadalajara Wrapped 2026»: a vertical 1080×1920 video, about 75 s long, for teenagers, in the `wrapped-animation` skill's look. Ricardo reviews it on a private artifact page and sends his notes from it. Start the session in `~/agua-gdl` and read `AGENTS.md`, `.claude/rules/vetos.md`, `.claude/rules/evidence.md` and `.claude/skills/wrapped-animation/SKILL.md`.
 
