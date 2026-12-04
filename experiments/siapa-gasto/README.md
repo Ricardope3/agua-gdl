@@ -27,7 +27,9 @@ prints the summary quoted below. It touches nothing public.
   15.6 % below 2018 over 2019–2023, and was 23 % below in 2022 and 2023.
 - **The deepest fall is in chapter 2000** (materiales y suministros): 44 %, 32 % and 51 % below 2018 in real
   terms in 2019, 2020 and 2021. It was back within 6 % of 2018 by 2022–2023. Which items fell (chemicals,
-  fuel, pipe) is not in the table: not checked.
+  fuel, pipe) is not in the table: not checked. ASEJ's figures put water-treatment chemicals at about 80 % of
+  the chapter in 2023, and show its 2022 rebound was mostly a higher cost per kilogram, not more chemicals; so
+  the 2019–2021 low is not proof of less chlorine (`capitulos-y-calidad.md`).
 - **Income fell more than spending.** SIAPA's own income (tariffs and fees, Tabla 9) was 15.5 % lower in real
   terms in 2023 than in 2018, and 19–21 % lower in 2021–2022. Total spending was 10.5 % lower on average over
   2019–2023. (Total income falls 18 % by 2023, but the 2023 row has no federal or state figures: not
@@ -112,6 +114,7 @@ session.
 | `datos/turbia_2025_2026.csv` | The processed sheet of SIAPA's 2025–Jan 2026 answer: 843 rows (colonia, reports, month, year, municipio). |
 | `datos/cruizch_posts_agua.csv` | 119 posts by @cruizch about water, 8 Nov 2021 to 3 Dec 2026: date (UTC), link, photo count and the first 240 characters. An index for finding things, not a quote source: quote from the post itself. |
 | `en-contra.md` | The findings that reflect badly on SIAPA and the state government, ranked A/B/C with pages, card copy and what not to say. |
+| `capitulos-y-calidad.md` | What chapters 2000 (materiales y suministros) and 6000 (obras públicas) hold, by CONAC's definitions; how much of chapter 2000 is treatment chemicals (ASEJ's figures); and what drives water quality from source to tap (WHO, SIAPA's own 2020 explanations to the CEDHJ, CONAGUA's network age and material), with card copy and what not to say. |
 | `analisis.py` | The analysis. |
 | `salida/egresos_reales.csv` | Every chapter, total and income per year, nominal and in 2023 pesos, with each chapter's share of spending. |
 | `salida/charla_vs_fuente.csv` | Each slide cell against the 2024 plan and the corrected value, with a note where they differ. |
