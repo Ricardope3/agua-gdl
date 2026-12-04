@@ -184,6 +184,16 @@ KNOWN_ERRORS = [
          near=r"nestl|\bpozos?\b", ok=r"«[^»]*\bmas de una de nestle\b[^»]*»",
          msg="the RETC verificado registers two establishments under Nestlé's name in Lagos de Moreno in 2008 and 2012 (dairy, ice cream), only the ice-cream one in 2006, 2009 and 2013, one (dairy) in 2023 and 2024 and none in 2004, 2005, 2007, 2010, 2011 or 2014 to 2022; say what it registers and when, not how many plants there are",
          found="28 Nov 2026 (folleto review, /contamina-nestle)"),
+    dict(id="siapa-obras-2023",
+         bad='En 2023 el SIAPA gastó $374.32 millones en obras públicas.', good='En 2023 el SIAPA gastó $669.83 millones en obras públicas (capítulo 6000).',
+         wrong=r"(?<![\d,.])374[.,]3\d*", near=r"obra|6000|inversi|infraestructura", ok=r"9000|resto de los|charla|slide|diapositiva|error|errat|typo",
+         msg="SIAPA's Plan Institucional (2024), Tabla 8, gives 2023 obras públicas (6000) as $669,833,007; $374,323,162 is the «resto de los capítulos» (9000) column, which a 3 Dec 2026 talk slide copied into 6000",
+         found="4 Dec 2026 (experiments/siapa-gasto)"),
+    dict(id="siapa-servicios-2021",
+         bad='En 2021 el SIAPA gastó $241.96 millones en servicios generales.', good='En 2021 el SIAPA gastó $1,241.96 millones en servicios generales.',
+         wrong=r"(?<![\d,.])241[.,]9[56]\d*", near=r"servicios generales|3000", ok=r"charla|slide|diapositiva|error|errat|typo",
+         msg="SIAPA's 2024 Plan Institucional prints 2021 servicios generales (3000) as $241,957,731; its 2022 edition gives $1,241,957,731, and the totals agree with the latter",
+         found="4 Dec 2026 (experiments/siapa-gasto)"),
 ]
 
 
