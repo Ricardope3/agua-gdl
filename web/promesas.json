@@ -539,24 +539,27 @@
       "donde": "publicación en X con video",
       "fuentes": [
         {"url": "https://x.com/PabloLemusN/status/2107612364849782850", "archive": null, "medio": "X, @PabloLemusN", "fecha": "2026-10-06", "tipo": "primaria", "captura": "privada"},
-        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"}
+        {"url": "https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "archive": "https://web.archive.org/web/20261017132853/https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara", "medio": "Expansión", "fecha": "2026-10-08", "tipo": "prensa"},
+        {"url": "https://www.cronica.com.mx/jalisco/guadalajara/2026/10/06/lemus-anuncia-medidas-para-contrarrestar-la-crisis-de-agua-sucia/", "archive": "https://web.archive.org/web/20261011132610/https://www.cronica.com.mx/jalisco/guadalajara/2026/10/06/lemus-anuncia-medidas-para-contrarrestar-la-crisis-de-agua-sucia/", "medio": "La Crónica de Hoy", "fecha": "2026-10-06", "tipo": "prensa"}
       ],
-      "tambien": [],
+      "tambien": [
+        {"cita": "los resultados se van a ver paulatinamente, no sólo a través de los años, sino a través de las semanas, y de los meses, a corto, mediano, y visión de largo plazo", "quien": "Pablo Lemus Navarro", "cargo": "gobernador de Jalisco, en el Diálogo por el Agua en Jalisco", "fecha": "2026-10-20", "fuentes": [{"url": "https://www.informador.mx/jalisco/pablo-lemus-asegura-que-en-las-proximas-semanas-se-veran-mejoras-en-la-calidad-del-agua-20261021-0024.html", "archive": "https://web.archive.org/web/20261022172257/https://www.informador.mx/jalisco/pablo-lemus-asegura-que-en-las-proximas-semanas-se-veran-mejoras-en-la-calidad-del-agua-20261021-0024.html", "medio": "El Informador", "fecha": "2026-10-21", "tipo": "prensa"}]}
+      ],
       "documento": {
-        "titulo": "Todavía no hay resultados públicos",
+        "titulo": "Lo que dijo después, y lo que falta",
         "citas": [],
-        "texto": "No encontramos resultados de laboratorio por punto de la red de la planta de Miravalle después del 6 de octubre. La Recomendación 10/2026 de la CEDHJ ya pide al SIAPA publicarlos.",
-        "fuentes": [{"url": "https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf", "archive": null, "medio": "CEDHJ, Recomendación 10/2026", "fecha": "2026-04-30", "tipo": "primaria", "captura": "privada"}]
+        "texto": "Según La Crónica de Hoy, «esto» era dejar de usar el agua de la presa Las Pintas y del sistema antiguo de Chapala. Cuatro días después, el 10 de octubre, según Excélsior, el gobernador aseguró que ya se registraba una mejora sustancial: dijo que los reportes ciudadanos confirmaban agua sin color ni olor en diversas colonias. La nota no cita análisis de laboratorio. Al 4 de diciembre no encontramos en prensa resultados de laboratorio por punto de la red de la planta de Miravalle posteriores al 6 de octubre. La Recomendación 10/2026 de la CEDHJ ya pide al SIAPA publicarlos.",
+        "fuentes": [{"url": "https://www.cronica.com.mx/jalisco/guadalajara/2026/10/06/lemus-anuncia-medidas-para-contrarrestar-la-crisis-de-agua-sucia/", "archive": "https://web.archive.org/web/20261011132610/https://www.cronica.com.mx/jalisco/guadalajara/2026/10/06/lemus-anuncia-medidas-para-contrarrestar-la-crisis-de-agua-sucia/", "medio": "La Crónica de Hoy", "fecha": "2026-10-06", "tipo": "prensa"}, {"url": "https://www.excelsior.com.mx/politica/destaca-pablo-lemus-mejora-sustancial-calidad-agua-area-metropolitana-guadalajara", "archive": "https://web.archive.org/web/20261012211622/https://www.excelsior.com.mx/politica/destaca-pablo-lemus-mejora-sustancial-calidad-agua-area-metropolitana-guadalajara", "medio": "Excélsior", "fecha": "2026-10-10", "tipo": "prensa"}, {"url": "https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf", "archive": null, "medio": "CEDHJ, Recomendación 10/2026", "fecha": "2026-04-30", "tipo": "primaria", "captura": "privada"}]
       },
       "plazo": {"fecha": "2026-12-01", "tipo": "lectura", "texto": "«En las próximas semanas»: tomamos ocho semanas, hasta el 1 de diciembre de 2026."},
       "pasos": [
-        {"texto": "Se publican resultados de laboratorio por punto de la red de la planta 1 después del 6 de octubre.", "estado": "pendiente", "core": true},
+        {"texto": "Se publican resultados de laboratorio por punto de la red de la planta 1 después del 6 de octubre. Al 4 de diciembre no los encontramos en prensa.", "estado": "pendiente", "core": true},
         {"texto": "El cloro residual y la turbiedad cumplen la NOM-127 en la mayoría de los puntos, comparados con muestreos independientes.", "estado": "pendiente"},
         {"texto": "Bajan los reportes de agua sucia que recibe Agua GDL en las zonas de la planta 1 (solo como apoyo).", "estado": "pendiente"}
       ],
       "veredicto": "sin_pruebas",
-      "veredicto_fecha": "2026-10-16",
-      "nota": "Lo calificamos el 1 de diciembre con los resultados que se hayan publicado.",
+      "veredicto_fecha": "2026-12-04",
+      "nota": "El 1 de diciembre venció el plazo que tomamos y no encontramos resultados de laboratorio públicos que muestren la mejora. El gobernador la dio por hecha el 10 de octubre con base en reportes ciudadanos, según Excélsior.",
       "respuesta": null,
       "historial": []
     },
