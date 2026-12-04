@@ -39,14 +39,18 @@ prints the summary quoted below. It touches nothing public.
   *state* government. SIAPA is a decentralised body of the state executive: the governor or a person he names
   presides over its board, and the governor appoints and removes its director (SIAPA law, arts. 1, 6 and 13).
   So a 2019 break, where there is one, coincides with the start of the 2018–2024 state administration, not with
-  a change in Guadalajara's city hall. (Articles as in the CNDH compilation, reforms to 12 Oct 2019; the text in
-  force in 2018 and any later reform were not checked.)
-- **No corruption finding in what was read, which is not the same as a clearance.** ASEJ's audit of SIAPA's
-  2022 accounts says its 53 observations ($519 M) «fueron debidamente atendidas», found no recoveries, and filed
-  no criminal complaint because the audit didn't detect conduct that could be criminal. It does document a
-  modified budget 18 % above what SIAPA collected, a positive budget balance of $254 M, no annual performance
-  report, and management that «no se apegó al criterio de eficiencia» (section below). Other years' audits
-  were not found.
+  a change in Guadalajara's city hall. The CNDH compilation lists a single reform between 2013 and 12 Oct 2019
+  (decree 27369, art. 6 III h), from which we infer that arts. 1, 6 I and 13's appointment power read the same in
+  2018 (the 2018 text itself was not read). Art. 13's requirements for the director were reformed later; the power
+  to appoint and remove stayed («The SIAPA law», under «Political and legal timeline»).
+- **No corruption finding in what was read, which is not the same as a clearance.** ASEJ's financial audits of
+  SIAPA for 2021, 2022 and 2023 (the three found) each say every observation was attended, and each says no
+  criminal complaint was filed because the audit didn't detect conduct that could be criminal. 2021 and 2022
+  had no recoveries; 2023 had $278,906.10, the same amount ASEJ observed in one work for deficient execution.
+  What they do document: budgets modified 17–18 % above what SIAPA collected (2021, 2022), a 16 % underspend in
+  2021 that ASEJ calls «un desempeño crítico en el ejercicio del gasto» (in a report that still concludes «su
+  manejo es aceptable»), no annual performance report in 2021 or 2022, and a 2023 performance audit with seven recommendations, among them reports attended within their deadline
+  with a deadline falling to 25.63 % in 2023 (section «ASEJ's audits»).
 - **Nothing here supports causation.** The tables show timing, not why. Agua GDL's rules forbid claiming
   causation and require nonpartisan copy: see «For the "Guadalajara wrapped"».
 
@@ -60,12 +64,18 @@ All retrieved 4 Dec 2026. Copies of the PDFs and raw downloads stayed in the ses
 | SIAPA, *Plan Institucional*, 2022 edition | The same two tables for 2018–2021, PDF p. 22. Last-Modified 28 Feb 2023. | https://plan.jalisco.gob.mx/wp-content/uploads/2022/12/PI-SIAPA-2022-Paginado.pdf |
 | OECD Main Economic Indicators via FRED, series MEXCPIALLMINMEI | Mexico's CPI, 2015 = 100, monthly. Its Dec/Dec changes match the slide's «inflación anualizada» column. | https://fred.stlouisfed.org/series/MEXCPIALLMINMEI |
 | World Bank, FP.CPI.TOTL (MEX) | Cross-check: the same 2023/2018 ratio of annual averages (1.2895). | https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=MX |
-| Ley que crea el OPD SIAPA (CNDH compilation) | Published 24 Dec 2013, last reform incorporated 12 Oct 2019. Arts. 1, 6, 13, 14. | https://aguaysaneamiento.cndh.org.mx/Content/doc/Normatividad/15Ley_OPDPESISAPA_Jal.pdf |
+| Ley que crea el OPD SIAPA (CNDH compilation) | Published 24 Dec 2013 (decree 24805/LX/13), «Última reforma incorporada 12 de octubre de 2019»; its list of reforms holds one, decree 27369 (art. 6 III h). Arts. 1, 6, 10, 13, 14. | https://aguaysaneamiento.cndh.org.mx/Content/doc/Normatividad/15Ley_OPDPESISAPA_Jal.pdf |
+| Congreso de Jalisco, committee report on INFOLEJ 1044/LXIV | «Dictamen que aprueba, con modificaciones» an initiative of 21 Jul 2025 reforming art. 13. Scanned; its «Texto actual» column shows art. 13 after a reform later than 2019. Whether the plenary passed it: not checked. | https://infolej.congresojal.gob.mx/documentos/estados/R_158949.pdf |
+| ASEJ, *Informe Individual* SIAPA 2021 | Financial and public-works audit, 78 pages, folio 1416/2023. Last-Modified 28 Apr 2023. | https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/Sistema%20Intermunicipal%20de%20los%20Servicios%20de%20Agua%20Potable%20y%20Alcantarillado%202021.pdf |
+| ASEJ, *Informe Individual* SIAPA 2022 | 60 pages, folio 1188/2024. | https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/Sistema%20Intermunicipal%20de%20los%20Servicios%20de%20Agua%20Potable%20y%20Alcantarillado%20(SIAPA)%202022.pdf |
+| ASEJ, *Informe Individual* SIAPA 2023 | 110 pages, folio 1603/2025. Last-Modified 16 May 2025. | https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/Sistema%20Intermunicipal%20de%20los%20Servicios%20de%20Agua%20Potable%20y%20Alcantarillado%202023.pdf |
+| ASEJ, SIAPA 2023, «Apartado Desempeño» | Performance audit of 2021–2023, 139 pages (PDF created 4 Jun 2025), seven recommendations. | https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/Sistema%20Intermunicipal%20de%20los%20Servicios%20de%20Agua%20Potable%20y%20Alcantarillado%202023%20Apartado%20Desempe%C3%B1o.pdf |
 | Ricardo's two photos of the talk, 3 Dec 2026 | The «Ejercicio de egresos vs inflación anualizada» slide (the only source for `datos/charla_2026-12-03.csv`'s inflation, «gasto más inflación» and «variación» columns) and the chapters slide with its source line cut off. Not public. | — |
 | @ZapopanLab, 3 Dec 2026 (20:16 Guadalajara) | Three photos of the talk: the chapters slide with its full source URL and the 2023 obras and 2021 servicios cells highlighted, the 2015 vs 2019 map slide, and the «oportunismos partidistas» slide. | https://x.com/ZapopanLab/status/2128674776675754136 |
 | @cruizch, April 2026 deck | «Análisis de los reportes por agua sucia o turbia en el área metropolitana de Guadalajara», SIAPA data obtained by transparency. | https://docs.google.com/presentation/d/1rB5dogGXCkj2jdMoBWXn9_CdsnTrO1e3deI2S8Qm5yI/edit |
 | @cruizch, July 2026 deck | «Análisis de reportes realizados por ciudadanos al SIAPA», answers to his own online form. | https://docs.google.com/presentation/d/1PmFewLxXicPU-6ShImDYEfySMfHpiT2zebzrkRzM8uo/edit |
-| @Jnlomeli, 19 Mar 2026 | SIAPA's transparency answer on turbid-water reports 2025–Jan 2026 (scanned PDF, 7 pages) and a processed sheet. | https://x.com/Jnlomeli/status/2034757143996363255 · PDF https://drive.google.com/file/d/1AHPq-uWsDLcp4l8Ay3VDi6C9qsB8eQE_/view · sheet https://docs.google.com/spreadsheets/d/1WgalgceE1vUISNYq41efu-FZ_W_aBBtOp0SFHLq-84I/edit |
+| @Jnlomeli, 19 Mar 2026 | SIAPA's transparency answer on turbid-water reports 2025–Jan 2026 (scanned PDF, 7 pages: oficio UT/472/2026 of 13 Mar 2026, expediente UT/SIAPA/195/2026, PNT folio 140279226000191, tables from the Dirección de Abastecimiento y Operación) and a processed sheet. | https://x.com/Jnlomeli/status/2034757143996363255 · PDF https://drive.google.com/file/d/1AHPq-uWsDLcp4l8Ay3VDi6C9qsB8eQE_/view · sheet https://docs.google.com/spreadsheets/d/1WgalgceE1vUISNYq41efu-FZ_W_aBBtOp0SFHLq-84I/edit |
+| Constitución Política del Estado de Jalisco, compilation to the 12 Nov 2015 reform | Art. 38 (the governor takes office on 6 December of the election year) and art. 73 III (ayuntamientos from 1 October). | https://transparencia.info.jalisco.gob.mx/sites/default/files/CONSTITUCI%C3%93N%20POL%C3%8DTICA%20DEL%20ESTADO%20DE%20JALISCO%20VIGENTE_0.pdf |
 | Wikipedia (es) | Terms of office: Jalisco's governors (Sandoval, Alfaro, Lemus) and Guadalajara's mayors. Not primary. | revisions 176151414 (Alfaro), 175964793 (Sandoval), 176453297 (Lemus) |
 
 INEGI's own INPC files would be the primary source for prices, but on 4 Dec 2026 its open-data zip answered
@@ -126,10 +136,19 @@ egresos del SIAPA se han concentrado en el personal y el 33% en sus servicios ge
 
 Caveats:
 
-- The plan doesn't say whether Tabla 8 is the approved, modified or exercised budget. For 2022 its chapters sum
-  to $4,191.15 M, which is neither the devengado ($4,490.33 M) nor the pagado ($4,095.60 M) that ASEJ's audit
-  gives for that year (next section). Treat Tabla 8 as SIAPA's own figure, not audited spending. Tabla 9's 2022
-  total, $4,445,295,403, does match ASEJ's «ingresos recaudados» ($4,445.30 M).
+- The plan doesn't say whether Tabla 8 is the approved, modified or exercised budget. ASEJ's audits point to
+  the amounts *paid* in SIAPA's Estado Analítico de Egresos, an inference, not something either document says:
+  - 2021: ASEJ finds «una diferencia de $87.57 millones» between the pagado of the Estado Analítico de Egresos
+    and the $3,596.80 M of the Ley de Disciplina Financiera balance. 3,596.80 + 87.57 = 3,684.37, exactly the
+    sum of Tabla 8's 2021 chapters with the 2022 plan's servicios generales figure (with the 2024 plan's
+    typo the sum is 2,684.37). The income side has the same gap in that direction: $4,058.70 M in the Estado
+    Analítico de Ingresos (Tabla 9's 2021 total) against $3,971.13 M in the balance.
+  - 2022, by analogy only: ASEJ states no gap for this year. Its income figures differ by 95.56 (4,445.30
+    against 4,349.74); if the spending side had the same gap, as in 2021, the analytical pagado would be
+    4,095.60 + 95.56 = 4,191.16, against Tabla 8's 4,191.15. A match to 0.01, but built on an assumption.
+  So Tabla 8 is most likely pagado (2021 is the real match; 2022 only fits the same pattern) by object of spending, not devengado ($4,002.60 M in 2021, $4,490.33 M in
+  2022). Still SIAPA's own figure: cite it as the plan's table, not as audited spending. Tabla 9's totals match
+  ASEJ's «ingresos recaudados» in both years ($4,058.70 M, $4,445.30 M).
 - Chapter 6000 is public works, not all investment: some capital spending sits in 5000 (bienes muebles e
   inmuebles), and some maintenance in 2000 and 3000. «Investment» on any page should name the chapter.
 - Tabla 9's income is almost all SIAPA's own (tariffs and fees): 2018 own income was $4,255 M of $4,388 M. Its
@@ -137,12 +156,14 @@ Caveats:
 - Inflation: real values use the annual-average index. The Dec/Dec rate gives nearly the same result (next
   section).
 
-## ASEJ's audit of SIAPA's 2022 accounts
+## ASEJ's audits of SIAPA, 2021–2023
 
-The Auditoría Superior del Estado de Jalisco's *Informe Individual* of SIAPA for 2022 (60 pages, folio 1188/2024,
-retrieved 4 Dec 2026):
-https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/Sistema%20Intermunicipal%20de%20los%20Servicios%20de%20Agua%20Potable%20y%20Alcantarillado%20(SIAPA)%202022.pdf
-The same URL with other years answers 404; the other years' reports were not found.
+The Auditoría Superior del Estado de Jalisco publishes an *Informe Individual* per entity and year (links in
+Sources). Found: 2021, 2022 and 2023, plus a separate performance audit of 2021–2023. The 2021 and 2023 files
+have no «(SIAPA)» in their name, the 2022 file does; both patterns answered 404 for 2017–2020 and 2024 on
+4 Dec 2026. Those years: not found.
+
+### 2022
 
 - **Budget against income** (result 1): modified budget $5,233.51 M; devengado $4,490.33 M; ingresos recaudados
   $4,445.30 M. ASEJ: «la razón de ajuste entre el presupuesto modificado y los ingresos recaudados fue de 1.18
@@ -167,11 +188,89 @@ The same URL with other years answers 404; the other years' reports were not fou
   Pública 2022 no se presentó el Informe Anual de Desempeño en la Gestión previsto en el artículo 36 […] y
   tampoco se incluyen indicadores de resultados.»
 
-This is not a finding that there was no corruption: ASEJ says what its audit didn't detect, in one year. What it
-does document: a modified budget 18 % above what SIAPA collected, a positive budget balance of $254 M (collected
-minus paid), no annual performance report, and management that met efficacy, «se aproximó razonablemente» to
-economy and «no se apegó al criterio de eficiencia». Each of those can be said with this link; «corrupción»
-can't.
+### 2021
+
+- **Budget** (result 1): modified budget $4,749.85 M, devengado $4,002.60 M: «la entidad fiscalizable registró
+  un subejercicio del 16%; y por ello se concluye que tuvo un desempeño crítico en el ejercicio del gasto». Ratio
+  of modified budget to income collected ($4,058.70 M): 1.17, «Esto implica que no se mantuvo ajuste entre la
+  programación del gasto y los ingresos recaudados». The $87.57 M gaps between the analytical statements and the
+  Disciplina Financiera balance are in «Caveats» above.
+- **Observations**: «Se formularon en total 68 (sesenta y ocho) observaciones»: 14 financial for
+  $989,776,835.38 and 54 in public works for $499,335,725.91, and of each group the report says the observations
+  «fueron debidamente atendidas».
+- «No se determina la existencia de recuperaciones operadas», nor probable ones. No administrative
+  responsibility from the budget analysis, and no criminal complaint, in the same words as 2022 («no se
+  advirtieron irregularidades o inconsistencias que pudieran constituir conductas delictivas»). Conclusion:
+  «su manejo es aceptable».
+- **Performance** (results 70–72): the evaluated indicator «no cumplió con los atributos de consistencia; por lo
+  tanto, la gestión no se apegó al criterio de eficacia»; «en la Cuenta Pública 2021 no se presentó el Informe
+  Anual de Desempeño en la Gestión»; «la gestión se aproximó razonablemente al criterio de economía, pero no a
+  los criterios de eficacia y eficiencia».
+
+### 2023
+
+- No budget-analysis section in this report.
+- **Observations**: «Se formularon en total 94 (noventa y cuatro) observaciones»: 70 financial for
+  $1,267,330,147.07 and 24 in public works for $236,266,109.84; of each group, «fueron atendidas,
+  aclarando con ello lo observado». 14 recommendations: 6 financial (results 71–73, 105–107), 1 public works
+  (108), 7 performance (98–104, the separate audit below).
+- **Recoveries**: «se efectuaron recuperaciones por la cantidad de $278,906.10 […] que corresponde a reintegros
+  realizados a la Hacienda Pública de la entidad fiscalizada». The same amount is the line «Se detectaron
+  deficiencias en la obra, propiciadas por la mala ejecución de los trabajos, el uso de materiales de menor
+  calidad que las especificadas, o bien, por la utilización de mano de obra deficiente» in result 88
+  (rehabilitation of sewer and water lines in Jardines de la Patria and Colinas de San Javier and telemetry at the
+  Belenes pumping station, Zapopan), which ASEJ cleared because SIAPA showed the repairs were made. That the
+  recovery is this line is read from the matching amount; the report doesn't link them.
+- No criminal complaint, same wording; «su manejo es aceptable».
+
+### 2023 performance audit (2021–2023)
+
+Seven recommendations, 23-DAD-PR-001 to 007-700006-A-02; its closing status table (Tabla 43) gives each one as
+«Con medidas de atención en proceso». **The opening summaries of findings 01-01 and 02-01 (recommendations 1 and 3)
+carry figures ASEJ later replaced** after SIAPA's clarifications, in three tables marked «Esta tabla sustituye a la tabla del mismo número presentada como
+parte del hallazgo». Never quote the opening figures; use the revised ones:
+
+| | Opening figure (superseded) | Revised figure | ASEJ on the clarification |
+|---|---|---|---|
+| 1. Potabilización | Parameters within norm 82.19 % → 81.57 %; total and faecal coliforms «no reportaron ningún valor dentro de norma»; arsenic and mercury within limits in «menor al uno por ciento» of samples | 91.91 % (2021), 90.91 % (2022), 90.11 % (2023), −0.99 % a year. Total coliforms 89.41 / 88.92 / 91.57 %, faecal 95.83 / 96.95 / 94.23 %, arsenic 100 % each year, mercury 99.52 / 100 / 100 % | «la aclaración no deja sin efecto el aspecto de la recomendación que se sostiene» |
+| 3. Supply | Extraction 3.29, 3.31 and 3.44 times the authorised volume: «sobreexplotación» | 0.840, 0.843 and 0.878 of the volume authorised to SIAPA and the CEA | «cambió el sentido del hallazgo», and the sustainable-use element «deja sin efecto» |
+
+The revised table counts N.D. results as zero, converts μg/l to mg/l and leaves out plant influents, tanks and
+wells. Other parameters in it, % within norm 2021 / 2022 / 2023: free residual chlorine 60.69 / 57.01 / 72.20;
+turbidity 96.01 / 95.82 / 91.29; aluminium 46.23 / 56.25 / 14.53; manganese 87.17 / 98.41 / 68.88. Its footnotes:
+«No se remitió información sobre el monitoreo de 23 parámetros previstos en las dos NOM»; arsenic values ran
+from 0.001 to 0.1348 mg/L against a limit of 0.025 mg/L, while the table gives 100 % within norm (whether the high
+values come from the excluded tanks and wells: not checked); several metals were sampled 16 times in 2022.
+These are SIAPA's own monitoring as ASEJ reprocessed it, not a laboratory finding by Agua GDL, and not a
+statement about any colonia's tap.
+
+Findings that stood, from each recommendation's supporting table (2021 / 2022 / 2023; TMVA = ASEJ's average
+annual rate):
+
+- Rec. 1, cost: real cost of inputs per m³ disinfected from surface sources 0.77 / 1.32 / 1.46 pesos, +38.12 %
+  a year; per 1,000 m³ from groundwater, +28.78 % a year.
+- Rec. 2, monitoring: parameters sampled in wells, plants, the distribution network and tanks against those
+  obliged at their frequency, 61.49 % / 48.86 % / 60.34 %. «no desvirtúan los hallazgos».
+- Rec. 3, sewers: metres of sewer rehabilitated per 10,000 dwellings 129.07 / 114.84 / 89.01 (−16.96 %).
+- Rec. 4, maintenance: corrective maintenance services at wastewater plants 87 / 119 / 199 (+51.24 %), against
+  preventive 209 / 208 / 220.
+- Rec. 5, users' reports: of reports with a deadline, attended within it 34.58 % / 35.35 % / 25.63 %
+  (−13.91 %); average days to attend 9.28 / 9.00 / 11.45. Reports with a same-day deadline include «falta de
+  agua potable en predio y/o zona». «no se aclara la recomendación».
+- Rec. 6, wastewater: parameters monitored at the treatment plants SIAPA runs against those obliged at their
+  frequency, 25.09 % / 36.85 % / 39.96 %. «no desvirtúan».
+- Rec. 7, non-domestic discharges: users in the sampling register monitored 206 / 133 / 130 (52.69 % /
+  34.02 % / 33.25 %, −20.56 %). «no desvirtúan».
+
+### What the audits support
+
+They are not a finding that there was no corruption: ASEJ says what its audits didn't detect, year by year. What
+they do document, each with its link: budgets modified 17–18 % above what SIAPA collected (2021, 2022); a 16 %
+underspend in 2021 that ASEJ calls «desempeño crítico»; a positive budget balance of $254 M in 2022 (collected
+minus paid); no annual performance report in 2021 or 2022; management that in 2021 «se aproximó razonablemente
+al criterio de economía, pero no a los criterios de eficacia y eficiencia», and in 2022 met efficacy, «se
+aproximó razonablemente» to economy and «no se apegó al criterio de eficiencia»; and the performance findings above, with
+their revised figures. «Corrupción» can't be said.
 
 ## Slide errors
 
@@ -259,11 +358,19 @@ What it doesn't support:
 | 1 Oct 2015 | Enrique Alfaro (MC) takes office as mayor of Guadalajara; leave of absence 17 Dec 2017 | Wikipedia es, rev 176151414 |
 | 2015–2021 | Pablo Lemus (MC), mayor of Zapopan | Wikipedia es, rev 176453297 |
 | 6 Dec 2018 – 2024 | Enrique Alfaro (MC), governor of Jalisco | Wikipedia es, rev 176151414 |
-| 12 Oct 2019 | Last reform the CNDH compilation incorporates | CNDH compilation |
+| 9 Sep 2019 (session); in the compilation as of 12 Oct 2019 | Decree 27369 reforms art. 6 III h) (the Administración and Hacienda seats on the board): the only reform the compilation lists | CNDH compilation |
 | 2021–2023 | Pablo Lemus, mayor of Guadalajara | Wikipedia es, rev 176453297 |
 | 6 Dec 2024 | Pablo Lemus, governor of Jalisco | Wikipedia es, rev 176453297 |
+| After Oct 2019 | Art. 13 reformed: to the five years of experience and recognised record of 2019 it adds a professional degree in a related field, and the experience must be «comprobable». Search results title vLex's entry for decree 29117/LXIII/22 as reforming art. 13 of this law; one snippet dated it 13 Dec 2022, published 10 Jan 2023. vLex is blocked here: the decree's text and date are not checked | Congress committee report R_158949, «Texto actual» column |
+| 21 Jul 2025 | Initiative INFOLEJ 1044/LXIV to reform art. 13 again (more requirements for the director); a committee report approves it with changes. Plenary vote: not checked | R_158949 |
+| Mar 2026 | The governor names a new director general of SIAPA, replacing the previous one. From news search results only (Milenio, N+, Publimetro, 20–23 Mar 2026): not checked | — |
 
-Tlaquepaque's and Tonalá's mayors and SIAPA's directors by year: not checked.
+Tlaquepaque's and Tonalá's mayors and SIAPA's directors by year: not checked. The start days match Jalisco's
+constitution (compilation to its 12 Nov 2015 reform, from the state's transparency portal): the governor «entrará
+a ejercer su encargo el día seis de diciembre del año de la elección» (art. 38), and municipal presidents
+«Iniciarán el ejercicio de sus funciones a partir del 1.° de octubre del año de la elección» (art. 73 III). Who
+held each office, and Alfaro's leave in 2017, are from Wikipedia only: check them against the Periódico Oficial
+or the electoral institute before a page prints them.
 
 The SIAPA law (CNDH compilation):
 
@@ -273,9 +380,23 @@ The SIAPA law (CNDH compilation):
   each of Guadalajara, Zapopan, San Pedro Tlaquepaque and Tonalá, and nine of state agencies (General de Gobierno
   1, Infraestructura y Obra Pública 1, Medio Ambiente y Desarrollo Territorial 2, Administración 2, Hacienda
   Pública 1, Comisión Estatal del Agua 2), besides neighbourhood, university and business members.
+- Art. 10, the board's powers: IV «Aprobar el proyecto de Presupuesto Anual de Egresos junto con la plantilla de
+  personal», and X «Aprobar el Plan Anual de Obras e Inversiones para el Mantenimiento y Conservación de la
+  Infraestructura a cargo del organismo presentado por el Director General».
 - Art. 13: «Corresponde al titular del Poder Ejecutivo del Estado designar y remover al Director General del
-  Organismo.»
-- Art. 14, VII: the director presents the budget to the board.
+  Organismo.» In the compilation it adds five years of experience and a recognised record in the field.
+- Art. 14: the director prepares the plan of works and investment (V) and presents the budget to the board
+  (VII).
+
+In force in 2018, by inference: the compilation's list of reforms holds only decree 27369 (art. 6 III h), so
+arts. 1, 6 I, 10 and 13 should have read in 2018 as quoted here; the 2018 text was not read, nor the original
+text of 6 III h). Art. 13 changed after 2019 (the Congress report's «Texto actual» adds a professional degree and
+«comprobable» experience), but its first sentence, on who appoints and removes the director, is the same. The
+2025 committee report keeps the power with the governor and rewords its object as «la persona titular del
+Organismo». So, by these texts, the governor appointed SIAPA's director in every year of the spending table, and
+the board approved the *proyecto* of its budget and its plan of works. The governor, or the person he names, is
+one member of that board, with the casting vote; it also seats the four municipios, nine state representatives
+and neighbourhood, university and business members (art. 6).
 
 ## For the «Guadalajara wrapped»
 
@@ -287,14 +408,25 @@ show it. What a card can say, each line with its link:
   inflación.» Link: the 2024 plan, p. 22. Name the chapter (6000, obras públicas).
 - «En 2019, 2020 y 2021 el gasto en materiales y suministros cayó entre 32 % y 51 % frente a 2018, en términos
   reales.»
-- «El SIAPA depende del Gobierno de Jalisco: el gobernador preside su Junta de Gobierno y nombra a su director
-  (Ley del SIAPA, arts. 6 y 13).» Then the period, by state administration: «2018–2024».
+- «El SIAPA es un organismo del Gobierno de Jalisco: el gobernador nombra a su director, y él o quien él
+  designe preside su Junta de Gobierno (Ley del SIAPA, arts. 1, 6 y 13).» Then the period, by state
+  administration: «2018–2024». If the card adds the board's powers, say «aprueba el proyecto de presupuesto» and
+  name who else sits on it (art. 6), so the line doesn't read as the governor alone deciding the budget.
+- From ASEJ, attributed to it, each with its report's link: «Según la Auditoría Superior del Estado, en 2021 el
+  SIAPA tuvo un subejercicio del 16 % de su presupuesto, “un desempeño crítico en el ejercicio del gasto”.» (The
+  same report concludes «su manejo es aceptable»: link it, and don't set this card beside a spending-cut card as
+  if one explained the other.) «Según la Auditoría Superior del Estado, de los reportes que tenían un plazo de
+  atención, el SIAPA atendió a tiempo el 34.58 % en 2021, el 35.35 % en 2022 y el 25.63 % en 2023.» «Los metros de drenaje rehabilitados por cada 10,000 viviendas bajaron de 129 en 2021 a
+  89 en 2023, según la Auditoría Superior del Estado.» These are 2021–2023 only: they say nothing about 2019.
 - Attribute @cruizch's analysis as his: «Un análisis de @cruizch con datos del SIAPA obtenidos por transparencia
   cuenta 1,886 reportes por agua sucia o turbia en 2019, el año con más reportes desde 2015.» Whether to credit
   him by name, and to ask him first, is Ricardo's call.
 
 Don't use: the slide's 2023 obras figure or its 2021 servicios figure (errors above), «recortó agresivamente»,
-any causal verb (provocó, causó, por culpa de), or a party name as the subject of a spending sentence.
+any causal verb (provocó, causó, por culpa de), a party name as the subject of a spending sentence, «corrupción»,
+the performance audit's superseded opening figures (its table above), or the parameter table as a statement
+about the water people drink. The superseded figures are guarded in `KNOWN_ERRORS` (`asej-calidad-82`,
+`asej-coliformes`, `asej-arsenico-mercurio`, `asej-extraccion`).
 
 ## Cross-reference with Agua GDL's data
 
@@ -330,6 +462,23 @@ Results:
   CUAUHTEMOC (`GRAFIA`). The survey is his own online form and not a sample: never cite its counts as
   representative.
 
+SIAPA's answer against the sheet and the deck:
+
+- The scan is SIAPA's oficio UT/472/2026 of 13 Mar 2026 (Sources), answer «Afirmativo». The request covered
+  Jan 2025 – Mar 2026; the answer says February and March 2026 «se encuentra aún en proceso de integración». The
+  tables, one per month, print no totals.
+- Three months were read on the scan at 200 dpi and compared row by row with the sheet: Jan 2025 (38 rows, 44
+  reports), Apr 2025 (46, 55) and Jan 2026 (54, 72), 138 of the sheet's 843 rows. Every colonia, count and
+  municipio matches. The other ten months were not compared. (At 80 dpi one Apr 2025 count misread as 1; it is 2,
+  as in the sheet.)
+- The sheet: 843 rows, 1,083 reports. 2025: 789 rows, 1,011 reports, 396 (municipio, colonia) pairs once names are
+  folded (467 as written: the sheet doubles some spaces). Jan 2026: 54 rows, 72 reports, 54 pairs.
+- The April deck's own wording: «el conjunto de datos de enero 2025 a enero 2026 presenta 878 registros, de los
+  cuales, 678 (77.22%) pudieron ser referidos a una colonia y su municipio». Its table gives 821 reports from 267
+  colonias in 2025 and 57 from 40 in Jan 2026 (821 + 57 = 878). No municipio subset of the sheet gives 821 or 267
+  (Jan 2026 without Zapopan gives 40 colonias and 56 reports). Unreconciled: the deck likely counted another file
+  or cleaned it differently. Cite the sheet's and the scan's counts as SIAPA's answer, and the deck's as the deck's.
+
 What Agua GDL could use from this:
 
 - A lead list: turbid-water colonias with many SIAPA reports and none of our own could be checked in the next
@@ -355,15 +504,21 @@ What Agua GDL could use from this:
 ## Open items
 
 - Spending before 2018 and after 2023: SIAPA's cuenta pública or presupuesto pages (siapa.gob.mx/transparencia/
-  presupuesto-y-contabilidad-siapa, blocked here) and ASEJ's reports for other years (not at the 2022 report's
-  URL pattern). Without 2013–2017 there is no pre-2019 trend. A PNT request to SIAPA for its Estado Analítico
+  presupuesto-y-contabilidad-siapa, blocked here) and ASEJ's reports for other years (2021–2023 found; the
+  three print no spending by chapter). Without 2013–2017 there is no pre-2019 trend. A PNT request to SIAPA for its Estado Analítico
   del Ejercicio del Presupuesto de Egresos por capítulo, 2013–2025 (approved, modified, devengado, pagado),
   would settle both this and the next item.
-- What Tabla 8 measures: for 2022 it matches neither ASEJ's devengado nor its pagado.
+- What Tabla 8 measures: most likely the pagado of the Estado Analítico de Egresos (Caveats); inferred from
+  ASEJ's figures, not stated. The PNT request above would confirm it.
 - Which items in chapter 2000 fell in 2019–2021.
-- The 2025–Jan 2026 sheet sums to 1,083 reports (1,011 in 2025, 72 in Jan 2026) over 789 and 54 rows (467 and 54 distinct colonias),
-  but the April deck says 821 reports from 267 colonias in 2025 and 57 from 40 in Jan 2026. Unreconciled: read the
-  scanned PDF's own totals before using either.
-- Terms of office come from Wikipedia; check them against the Periódico Oficial before publishing a date.
-- Tlaquepaque and Tonalá mayors; SIAPA's directors general by year.
-- @JPMS79's report on the old conduction system: not read.
+- The April deck's 878 records (821 + 57) against the sheet's 1,083 reports: unreconciled (Cross-reference).
+  Ten of the thirteen months of the sheet were not compared with the scan.
+- Who held each office comes from Wikipedia (the start days are checked against the constitution); check names
+  and the 2017 leave against the Periódico Oficial before publishing them.
+- Tlaquepaque and Tonalá mayors; SIAPA's directors general by year (only the March 2026 change was seen, in
+  search results).
+- Decree 29117/LXIII/22 (art. 13) and whether the 2025 committee report on art. 13 passed: vLex is blocked here
+  and the Congress's decree list answered an error; check on the Periódico Oficial.
+- The original 2013 text of art. 6 III h).
+- ASEJ's reports for 2017–2020 and 2024: not at either URL pattern. ASEJ's site search or a PNT request to ASEJ.
+- @JPMS79's report on the old conduction system, the NTR note on it, and @cruizch's COPRISJAL folder: not read.

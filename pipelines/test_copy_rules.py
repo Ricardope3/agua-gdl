@@ -36,6 +36,36 @@ class KnownErrors(unittest.TestCase):
                 self.assertIn(rule, [e for e, _ in known_errors(text)])
         self.assertNotIn(rule, [e for e, _ in known_errors("El oficio no incluye la tabla de valores.")])
 
+    def test_asej_superseded_figures(self):
+        def ids(text):
+            return [e["id"] for e, _ in known_errors(text)]
+        flagged = {
+            "asej-calidad-82": ("Solo el 82" + ".19% de los parámetros estaban dentro de norma.",
+                                "<li>Solo el 82 por " + "ciento de los parámetros cumplía la norma.</li>"),
+            "asej-coliformes": ("Los coliformes totales y fecales no reportaron ning" + "ún valor dentro de norma.",
+                                "La ASEJ halló 0 " + "% de coliformes dentro de norma."),
+            "asej-arsenico-mercurio": ("<p>Arsénico y mercurio: dentro de norma en menos del " + "1% de las muestras.</p>",),
+            "asej-extraccion": ("Según la ASEJ, el SIAPA extrajo 3" + ".29 veces el volumen autorizado.",
+                                "El SIAPA extrajo más de tres " + "veces lo autorizado, según la ASEJ.",
+                                "SIAPA extracted three " + "times the authorised volume, ASEJ found."),
+        }
+        for rule, texts in flagged.items():
+            for text in texts:
+                with self.subTest(rule=rule, text=text):
+                    self.assertIn(rule, ids(text))
+        clean = (
+            "Tlajomulco: amoniaco 3" + ".29 veces el límite de la norma.",
+            "La extracción fue de 3" + ".31 millones de m³ en el pozo.",
+            "El 82" + "% de los hogares recibe agua; la norma NOM-127 fija los límites.",
+            "Mercurio: menos del " + "1% de las muestras superó 0.001 mg/L.",
+            "Según la ASEJ, 91.91% de los parámetros estuvieron dentro de norma en 2021.",
+            "Extraction 3" + ".29, 3.31 and 3.44 times the authorised volume, revised to 0.840, 0.843 and 0.878.",
+            "No se detectaron coliformes fecales en la muestra.",
+        )
+        for text in clean:
+            with self.subTest(text=text):
+                self.assertFalse([i for i in ids(text) if i.startswith("asej-")])
+
     def test_lagos_plant_count_variants(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "lagos-mas-de-una-planta")
         place = "La" + "gos"
