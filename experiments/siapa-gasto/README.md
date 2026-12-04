@@ -44,8 +44,13 @@ prints the summary quoted below. It touches nothing public.
   2018 (the 2018 text itself was not read). Art. 13's requirements for the director were reformed later; the power
   to appoint and remove stayed («The SIAPA law», under «Political and legal timeline»).
 - **No corruption finding in what was read, which is not the same as a clearance.** ASEJ's financial audits of
-  SIAPA for 2021, 2022 and 2023 (the three found) each say every observation was attended, and each says no
-  criminal complaint was filed because the audit didn't detect conduct that could be criminal. 2021 and 2022
+  SIAPA for 2021, 2022 and 2023 each say every observation was attended (cleared on SIAPA's answers: papers and,
+  in some cases, refunds; not proof that anything was fixed), and each says no criminal complaint was
+  filed because the audit didn't detect conduct that could be criminal. **2024 is different** (found later on
+  4 Dec 2026): three results stood, all in 1 Jan – 5 Dec 2024, with a «probable daño» of $195,556,461.41
+  (users' debts with no documented collection action during 2024, meters with no evidence of where they were
+  installed, deficient pumping works), sent for administrative investigation; still no criminal complaint
+  (`en-contra.md`, B11). 2021 and 2022
   had no recoveries; 2023 had $278,906.10, the same amount ASEJ observed in one work for deficient execution.
   What they do document: budgets modified 17–18 % above what SIAPA collected (2021, 2022), a 16 % underspend in
   2021 that ASEJ calls «un desempeño crítico en el ejercicio del gasto» (in a report that still concludes «su
@@ -54,8 +59,9 @@ prints the summary quoted below. It touches nothing public.
 - **What reflects badly on SIAPA, ranked, is in `en-contra.md`.** It adds SIAPA's own *Plan Institucional*
   self-diagnosis. Its FODA lists «Infraestructura, equipo y herramientas con alto nivel de obsolescencia», the
   same words in 2022 and 2024. Wastewater «saneamiento» in its area fell from 65.08 % (end of 2021) to 61.88 %
-  (end of 2023). Its inventory gives 351 wells an average age of 40 years. The file ranks these with ASEJ's
-  standing findings and gives card copy and what not to say.
+  (end of 2023). Its inventory gives its «pozos» properties an average age of 40 years. The file ranks these
+  with ASEJ's standing findings, ASEJ's 2024 audit and the state human-rights commission's Recommendation
+  10/2022, names who held each answerable post («Quién respondía»), and gives card copy and what not to say.
 - **Nothing here supports causation.** The tables show timing, not why. Agua GDL's rules forbid claiming
   causation and require nonpartisan copy: see «For the "Guadalajara wrapped"».
 
@@ -75,6 +81,12 @@ All retrieved 4 Dec 2026. Copies of the PDFs and raw downloads stayed in the ses
 | ASEJ, *Informe Individual* SIAPA 2022 | 60 pages, folio 1188/2024. | https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/Sistema%20Intermunicipal%20de%20los%20Servicios%20de%20Agua%20Potable%20y%20Alcantarillado%20(SIAPA)%202022.pdf |
 | ASEJ, *Informe Individual* SIAPA 2023 | 110 pages, folio 1603/2025. Last-Modified 16 May 2025. | https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/Sistema%20Intermunicipal%20de%20los%20Servicios%20de%20Agua%20Potable%20y%20Alcantarillado%202023.pdf |
 | ASEJ, SIAPA 2023, «Apartado Desempeño» | Performance audit of 2021–2023, 139 pages (PDF created 4 Jun 2025), seven recommendations. | https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/Sistema%20Intermunicipal%20de%20los%20Servicios%20de%20Agua%20Potable%20y%20Alcantarillado%202023%20Apartado%20Desempe%C3%B1o.pdf |
+| ASEJ, *Informe Individual* SIAPA 2024 | Financial and public-works audit of 2024, with a budget and performance section (pp. 62–70), 74 pages, folio 2265/2026, PDF created 7 May 2026. Three results stood (1, 21, 42). | https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/SIAPA%202024_0.pdf |
+| CEDHJ, Recomendación 10/2022 | 14 Feb 2022, to SIAPA and five state agencies, on turbid water and lack of water; 204 pages. CEDHJ's own URL answered 404; this is the copy `web/exige.html` links. | https://zapotlanejo.gob.mx/transparencia/archivos/Reco%2010-2022%20VP.pdf |
+| MIDE Jalisco, fichas 160 and 1746 | The state's wastewater-treatment indicators (statewide; Santiago basin), downloaded as PDF. | https://mide.jalisco.gob.mx/mide/reporte/ficha_indicador/160 · …/1746 |
+| DOF, 19 Jun 2014 | CONAGUA's PRODDER guidelines under art. 231-A of the Ley Federal de Derechos. | https://dof.gob.mx/nota_detalle.php?codigo=5349288&fecha=19/06/2014 |
+| Periódico Oficial «El Estado de Jalisco», 10 Jan 2023, No. 16, Sección IV | Decree 29117/LXIII/22 reforming art. 13 of the SIAPA law, pp. 3–5 (page images checked). | https://periodicooficial.jalisco.gob.mx/sites/periodicooficial.jalisco.gob.mx/files/01-10-23-iv.pdf |
+| Press, for who held each post | El Financiero (6 Dec 2018), Expansión Política (6 Dec 2024), Letra Fría (30 Oct 2026), UDG TV (7 Jul 2026), Publimetro (23 Mar 2026). | Links in `en-contra.md`, «Quién respondía» |
 | Ricardo's two photos of the talk, 3 Dec 2026 | The «Ejercicio de egresos vs inflación anualizada» slide (the only source for `datos/charla_2026-12-03.csv`'s inflation, «gasto más inflación» and «variación» columns) and the chapters slide with its source line cut off. Not public. | — |
 | @ZapopanLab, 3 Dec 2026 (20:16 Guadalajara) | Three photos of the talk: the chapters slide with its full source URL and the 2023 obras and 2021 servicios cells highlighted, the 2015 vs 2019 map slide, and the «oportunismos partidistas» slide. | https://x.com/ZapopanLab/status/2128674776675754136 |
 | @cruizch, April 2026 deck | «Análisis de los reportes por agua sucia o turbia en el área metropolitana de Guadalajara», SIAPA data obtained by transparency. | https://docs.google.com/presentation/d/1rB5dogGXCkj2jdMoBWXn9_CdsnTrO1e3deI2S8Qm5yI/edit |
@@ -167,7 +179,8 @@ Caveats:
 The Auditoría Superior del Estado de Jalisco publishes an *Informe Individual* per entity and year (links in
 Sources). Found: 2021, 2022 and 2023, plus a separate performance audit of 2021–2023. The 2021 and 2023 files
 have no «(SIAPA)» in their name, the 2022 file does; both patterns answered 404 for 2017–2020 and 2024 on
-4 Dec 2026. Those years: not found.
+4 Dec 2026. The 2024 report was found later that day under a third name, `SIAPA%202024_0.pdf` (Sources); its
+findings are in `en-contra.md`, B11 and B12. 2017–2020: not found.
 
 ### 2022
 
@@ -225,7 +238,8 @@ have no «(SIAPA)» in their name, the 2022 file does; both patterns answered 40
   deficiencias en la obra, propiciadas por la mala ejecución de los trabajos, el uso de materiales de menor
   calidad que las especificadas, o bien, por la utilización de mano de obra deficiente» in result 88
   (rehabilitation of sewer and water lines in Jardines de la Patria and Colinas de San Javier and telemetry at the
-  Belenes pumping station, Zapopan), which ASEJ cleared because SIAPA showed the repairs were made. That the
+  Belenes pumping station, Zapopan), which ASEJ cleared on «la documentación que demuestra que … se efectuaron
+  los trabajos de reparación», sent by SIAPA (A23 p. 82). That the
   recovery is this line is read from the matching amount; the report doesn't link them.
 - No criminal complaint, same wording; «su manejo es aceptable».
 
@@ -276,7 +290,9 @@ underspend in 2021 that ASEJ calls «desempeño crítico»; a positive budget ba
 minus paid); no annual performance report in 2021 or 2022; management that in 2021 «se aproximó razonablemente
 al criterio de economía, pero no a los criterios de eficacia y eficiencia», and in 2022 met efficacy, «se
 aproximó razonablemente» to economy and «no se apegó al criterio de eficiencia»; and the performance findings above, with
-their revised figures. «Corrupción» can't be said.
+their revised figures. For 2024 they add a «probable daño» of $195,556,461.41 in three results, sent for
+administrative investigation, with no criminal complaint (`en-contra.md`, B11). «Corrupción» can't be said:
+«probable daño» is what can, as ASEJ's words.
 
 ## Slide errors
 
@@ -363,20 +379,23 @@ What it doesn't support:
 | 24 Dec 2013 | Law creating SIAPA as an OPD of the state executive published | CNDH compilation |
 | 1 Oct 2015 | Enrique Alfaro (MC) takes office as mayor of Guadalajara; leave of absence 17 Dec 2017 | Wikipedia es, rev 176151414 |
 | 2015–2021 | Pablo Lemus (MC), mayor of Zapopan | Wikipedia es, rev 176453297 |
-| 6 Dec 2018 – 2024 | Enrique Alfaro (MC), governor of Jalisco | Wikipedia es, rev 176151414 |
+| 6 Dec 2018 – 5 Dec 2024 | Enrique Alfaro (MC), governor of Jalisco | El Financiero, 6 Dec 2018: «rindió protesta como gobernador para el periodo 2018-2024»; party from Wikipedia es, rev 176151414 |
+| 6 Dec 2018 – 5 Dec 2024 | Carlos Enrique Torres Lugo, SIAPA's director general | Named «Director General» in the Directorio of both plans (2022 p. 60, 2024 p. 63); dates from Letra Fría, 30 Oct 2026 (`en-contra.md`, «Quién respondía») |
 | 9 Sep 2019 (session); in the compilation as of 12 Oct 2019 | Decree 27369 reforms art. 6 III h) (the Administración and Hacienda seats on the board): the only reform the compilation lists | CNDH compilation |
 | 2021–2023 | Pablo Lemus, mayor of Guadalajara | Wikipedia es, rev 176453297 |
-| 6 Dec 2024 | Pablo Lemus, governor of Jalisco | Wikipedia es, rev 176453297 |
-| After Oct 2019 | Art. 13 reformed: to the five years of experience and recognised record of 2019 it adds a professional degree in a related field, and the experience must be «comprobable». Search results title vLex's entry for decree 29117/LXIII/22 as reforming art. 13 of this law; one snippet dated it 13 Dec 2022, published 10 Jan 2023. vLex is blocked here: the decree's text and date are not checked | Congress committee report R_158949, «Texto actual» column |
+| 6 Dec 2024 | Pablo Lemus, governor of Jalisco | Expansión Política, 6 Dec 2024: «rindió protesta como Gobernador de Jalisco … para el periodo 2024-2030» |
+| Dec 2024 – 23 Mar 2026 | Antonio Juárez Trueba, SIAPA's director general | Letra Fría (start month); the governor's words as UDG TV quotes them (the 23 Mar 2026 row) |
+| 6 Dec 2022 (session); published 10 Jan 2023; in effect from 6 Dec 2024 | Decree 29117/LXIII/22 reforms art. 13: «Corresponde al titular del Poder Ejecutivo del Estado designar y remover al Director General del Organismo. Será requisito que la persona designada cuente con título profesional en materias afines al objeto del organismo, cinco años de experiencia comprobable y trayectoria reconocida en la materia.» Transitorio: «surtirá sus efectos a partir del 6 de diciembre de 2024». Promulgated by Governor Alfaro on 13 Dec 2022 (p. 5). The old text already required «cinco años de experiencia y trayectoria reconocida en la materia» (CNDH's copy of the law); the reform added the degree and «comprobable» | Periódico Oficial, 10 Jan 2023, No. 16, Sección IV, pp. 3–5 (page images checked) |
 | 21 Jul 2025 | Initiative INFOLEJ 1044/LXIV to reform art. 13 again (more requirements for the director); a committee report approves it with changes. Plenary vote: not checked | R_158949 |
-| Mar 2026 | The governor names a new director general of SIAPA, replacing the previous one. From news search results only (Milenio, N+, Publimetro, 20–23 Mar 2026): not checked | — |
+| 23 Mar 2026 | Governor Lemus replaces Juárez Trueba with Ismael Jáuregui Castañeda as SIAPA's director general: «He dado la indicación de relevar al ingeniero Antonio Juárez Trueba como director general del SIAPA y he designado al ingeniero Ismael Jáuregui Castañeda como nuevo titular de dicha dependencia» | UDG TV (7 Jul 2026) quotes it, after embedding his post of 23 Mar 2026, whose visible text is cut off (the post's full text was not seen); Publimetro, 23 Mar 2026 |
 
-Tlaquepaque's and Tonalá's mayors and SIAPA's directors by year: not checked. The start days match Jalisco's
+Tlaquepaque's and Tonalá's mayors, and SIAPA's directors before Dec 2018: not checked. The start days match Jalisco's
 constitution (compilation to its 12 Nov 2015 reform, from the state's transparency portal): the governor «entrará
 a ejercer su encargo el día seis de diciembre del año de la elección» (art. 38), and municipal presidents
 «Iniciarán el ejercicio de sus funciones a partir del 1.° de octubre del año de la elección» (art. 73 III). Who
-held each office, and Alfaro's leave in 2017, are from Wikipedia only: check them against the Periódico Oficial
-or the electoral institute before a page prints them.
+held each municipal office, Sandoval's term and Alfaro's leave in 2017 are from Wikipedia only: check them
+against the Periódico Oficial or the electoral institute before a page prints them. The governors from Dec 2018
+and SIAPA's directors from Dec 2018 are checked against the press and SIAPA's plans (above).
 
 The SIAPA law (CNDH compilation):
 
@@ -429,6 +448,8 @@ show it. What a card can say, each line with its link:
 - Attribute @cruizch's analysis as his: «Un análisis de @cruizch con datos del SIAPA obtenidos por transparencia
   cuenta 1,886 reportes por agua sucia o turbia en 2019, el año con más reportes desde 2015.» Whether to credit
   him by name, and to ask him first, is Ricardo's call.
+- The strongest adverse cards are now in `en-contra.md`: ASEJ's «probable daño» of $195.6 M in 2024 (B11) and the
+  CEDHJ's Recommendation 10/2022 (D1), with who held each post («Quién respondía»).
 
 Don't use: the slide's 2023 obras figure or its 2021 servicios figure (errors above), «recortó agresivamente»,
 any causal verb (provocó, causó, por culpa de), a party name as the subject of a spending sentence, «corrupción»,
@@ -521,12 +542,15 @@ What Agua GDL could use from this:
 - Which items in chapter 2000 fell in 2019–2021.
 - The April deck's 878 records (821 + 57) against the sheet's 1,083 reports: unreconciled (Cross-reference).
   Ten of the thirteen months of the sheet were not compared with the scan.
-- Who held each office comes from Wikipedia (the start days are checked against the constitution); check names
-  and the 2017 leave against the Periódico Oficial before publishing them.
-- Tlaquepaque and Tonalá mayors; SIAPA's directors general by year (only the March 2026 change was seen, in
-  search results).
-- Decree 29117/LXIII/22 (art. 13) and whether the 2025 committee report on art. 13 passed: vLex is blocked here
-  and the Congress's decree list answered an error; check on the Periódico Oficial.
+- Municipal office holders, Sandoval's term and the 2017 leave come from Wikipedia; check them against the
+  Periódico Oficial before publishing them. Governors and SIAPA directors from Dec 2018 are checked
+  (`en-contra.md`, «Quién respondía»), but Torres Lugo's exact dates rest on Letra Fría, not on an appointment.
+- SIAPA's directors general before Dec 2018 and the board's members by year.
+- Whether the 2025 committee report on art. 13 (INFOLEJ 1044/LXIV) passed the plenary. A search agent read
+  INFOLEJ 2688/LXIV (14 May 2026) as calling it approved «en primera lectura», and as showing art. 6 III with
+  El Salto, Juanacatlán and Tlajomulco added to the board, a reform the CNDH compilation lacks: neither checked
+  here.
 - The original 2013 text of art. 6 III h).
-- ASEJ's reports for 2017–2020 and 2024: not at either URL pattern. ASEJ's site search or a PNT request to ASEJ.
+- ASEJ's reports for 2017–2020: not found (a search agent found none on ASEJ's yearly index pages; not repeated
+  here). ASEJ's follow-up of the 2024 investigations and of the 2023 performance recommendations.
 - @JPMS79's report on the old conduction system, the NTR note on it, and @cruizch's COPRISJAL folder: not read.
