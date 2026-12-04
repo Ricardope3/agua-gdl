@@ -167,8 +167,8 @@ of the plan to the cent. Two don't:
    its own column. A copying error in the slide, so the slide's 2023 public-works fall (−45 % nominal against
    2018) is an error: the source gives −1.2 % nominal, −23.3 % real. The ZapopanLab photo shows the same slide
    with this cell highlighted.
-2. **2021, chapter 3000 (servicios generales): the slide shows $241.96 M, copying a typo in the 2024 plan.** The
-   2022 plan prints $1,241,957,731 for the same cell; every other 2018–2021 cell agrees between the editions,
+2. **2021, chapter 3000 (servicios generales): the 2022 plan gives $1,241.96 M; the slide shows $241.96 M,**
+   **copying a typo in the 2024 plan.** The 2022 plan prints $1,241,957,731 for the same cell; every other 2018–2021 cell agrees between the editions,
    and the 2024 plan's own text puts servicios generales at a third of spending. Against the slide's own
    inflation-adjusted 2018 figure for 2021 ($1,302.93 M), the slide's typo makes the chapter 81 % lower; the
    2022 plan's figure makes it 4.7 % lower (nominally 6.0 % above 2018's $1,171.78 M).
