@@ -11,15 +11,19 @@ claims. An admission against SIAPA's own interest weighs more than an excuse, an
 
 ## Short answers
 
-- **«Obras públicas» (chapter 6000) is construction, not routine maintenance.** The federal spending classifier
-  (CONAC) calls the chapter «Inversión pública»: «obras por contrato», plus pre-investment studies and project
-  preparation. For a water utility that means building or rebuilding mains, wells, tanks, pumping stations,
-  collectors and treatment plants; its partida 613 is «Construcción de obras para el abastecimiento de agua…».
-  Replacing old pipe counts, and so does rehabilitating a pump station: ASEJ's 2024 audit of a SIAPA work in
-  this category was the rehabilitation of pumps and cables at Las Pintas' pumping plant (`en-contra.md`, B11).
-  Routine upkeep is elsewhere. Contracted repairs and maintenance go in chapter 3000 (concept 3500, which
-  «Excluye los gastos por concepto de mantenimiento y rehabilitación de la obra pública»), and repair materials
-  go in chapter 2000. What SIAPA's own 6000 bought each year is not in the table: Tabla 8 gives chapter totals only.
+- **«Obras públicas» (chapter 6000) is contracted work on infrastructure, maintenance of networks included.**
+  The federal spending classifier (CONAC) calls the chapter «Inversión pública»: «obras por contrato», plus
+  pre-investment studies and project preparation. For a water utility that means building, enlarging or
+  rebuilding mains, sewers, wells, tanks, pumping stations and treatment plants. Partida 613 is «Construcción de
+  obras para el abastecimiento de agua…»; partida 614 names «redes de energía, agua potable y alcantarillado» and
+  reads «Incluye construcción nueva, ampliación, remodelación, mantenimiento o reparación integral». So contracted
+  maintenance of the water and sewer networks can sit here, and the classifier keeps it out of the services
+  chapter: concept 3500 (contracted repairs and upkeep) «Excluye los gastos por concepto de mantenimiento y
+  rehabilitación de la obra pública». Repairs by SIAPA's own crews are paid from 1000 (wages) and 2000 (materials).
+  An example of a SIAPA work ASEJ treated as «Obra Pública»: in 2024, the rehabilitation of pumps and cables at
+  Las Pintas' pumping plant, with motors at plant 1 (Miravalle) and a re-pumping station (`en-contra.md`, B11);
+  2024 is outside Tabla 8, and the report doesn't show the chapter. What SIAPA's own 6000 bought each year is
+  not in the table: Tabla 8 gives chapter totals only.
 - **«Materiales y suministros» (chapter 2000) is what SIAPA uses up.** It covers treatment and disinfection
   chemicals (concept 2500; its partida 259 names «cloro»), construction and repair materials (2400), fuel (2600),
   spare parts and small tools (2900), plus office supplies, uniforms and the like. Electricity for pumping is
@@ -27,24 +31,27 @@ claims. An admission against SIAPA's own interest weighs more than an excuse, an
 - **Chapter 2000 is probably mostly water-treatment chemicals.** ASEJ's performance audit puts the cost of the
   chemicals SIAPA used to treat and disinfect its water at $374.0 M in 2023, against $464.8 M for all of chapter
   2000 in Tabla 8: about 80 %. It was about 73 % in 2021 and 67 % in 2022. This is our comparison of two
-  different sources, not something either says (caveats under «Chapter 2000 and the chemicals»). So yes, this
-  chapter is tied to water quality more directly than any other.
+  different sources, not something either says, and ASEJ's costs leave out one input, sodium chloride (caveats
+  under «Chapter 2000 and the chemicals»). If it holds, this chapter is the one most directly tied to water
+  quality.
 - **But a fall in chapter 2000 is not proof of less chlorine.** The chapter doubled in real terms from 2021 to
   2022 (+96 %). In ASEJ's figures, the chemicals used in the plants rose only 0.8 % by weight that year, while
-  their real cost per kilogram rose 78 %. Most of that rise was the price or the mix of chemicals, not more
-  chemicals. The deep falls of 2019–2021 (−44 %, −32 %, −51 % against 2018) can't be read as «less chlorine»
+  their real cost per kilogram rose 78 % (the kilograms include sodium chloride, which has no cost in ASEJ's
+  table). The chemicals' rise was price or mix, not quantity, and it was about three-fifths of the chapter's
+  rise that year ($141 M of $235 M). The deep falls of 2019–2021 (−44 %, −32 %, −51 % against 2018) can't be read as «less chlorine»
   without the kilograms for 2018–2020, which no document read here gives.
 - **Pipes matter a lot for colour and turbidity, and they matter for germs.** That is what WHO says in general,
-  and what SIAPA's own officials said in 2020. They wrote that «estos colores se generan primordialmente por arrastres de
-  sedimentos y la disolución de óxidos de fierro y manganeso» in its networks, and they listed old
+  and what SIAPA's own officials said in 2020. An informe técnico they sent wrote that «estos colores se generan primordialmente por
+  arrastres de sedimentos y la disolución de óxidos de fierro y manganeso» in its networks, and they listed old
   networks, corrosion, dead ends, pressure swings, service cuts and deferred maintenance among the origins. The
   human-rights commission concluded that «si influye el tiempo de vida y materiales de las redes» on the quality
   of the water. The source water matters too: the official account of the 2026 crisis points to Las Pintas,
   not to the pipes.
 - **What less public works can mean for water quality, and what can't be said.** In general, less spending on
-  works means slower replacement of old pipe, fewer dead ends closed and fewer network sectors finished, and
+  works means slower replacement of old pipe, less contracted maintenance of the networks, fewer dead ends
+  closed and fewer network sectors finished, and
   WHO and SIAPA tie each of these to dirtier water. SIAPA's own officials tied two of those tools to money in
-  2020. Sectorisation, which controls pressure and quality, advanced «de acuerdo a la disponibilidad de los
+  2020. Sectorisation, which controls pressure and quality, «avanza y se lleva a cabo a la disponibilidad de los
   recursos presupuestales»; of about 1,000 sectors, none operated fully. Closing dead ends was planned «teniendo
   en cuenta la disponibilidad de recursos financieros». They also wrote that the investments to improve
   treatment «no se habían priorizado». No document links SIAPA's 2019–2023 cut in chapter 6000 to a specific
@@ -52,8 +59,8 @@ claims. An admission against SIAPA's own interest weighs more than an excuse, an
   one caused the other.
 - **What else drives water quality** (section «Everything that affects the water in the tap»): the source (the
   Atequiza–Las Pintas canal, which SIAPA itself called contaminated in 2020, and clay in Presa Calderón after
-  rain), treatment (aluminium coagulant, pH), disinfection (chlorine residual, and wells that SIAPA said have
-  no disinfection system), the network (age, material, dead ends, leaks, pressure), interrupted supply (cuts
+  rain), treatment (aluminium coagulant, pH), disinfection (chlorine residual, and groundwater sources that, by ASEJ's account,
+  SIAPA said have no disinfection system), the network (age, material, dead ends, leaks, pressure), interrupted supply (cuts
   and rotations), storage tanks, and household tanks.
 
 ## The chapters, defined
@@ -71,15 +78,25 @@ changes are in real terms against 2018 (`salida/egresos_reales.csv`, 2023 pesos,
 |---|---|---|---|---|---|---|
 | 1000 Servicios personales | (staff) | Wages of plant operators, lab staff, crews | Indirectly: who runs the plants and labs | −3.2 % | −1.4 % | −2.0 % |
 | 2000 Materiales y suministros | «adquisición de toda clase de insumos y suministros requeridos para la prestación de bienes y servicios» | Chlorine, aluminium sulfate, PAC, polymers, permanganate (2500); pipe, fittings, cement (2400); fuel (2600); spare parts, tools (2900) | **Directly** for chemicals; repair materials too | −44.1 % | −50.7 % | −5.8 % |
-| 3000 Servicios generales | Includes 3100 «energía eléctrica, agua…» and 3500 «instalación, mantenimiento, reparación y conservación de toda clase de bienes muebles e inmuebles», which «Excluye… mantenimiento y rehabilitación de la obra pública» | Electricity for wells and pumping; contracted repairs; tank cleaning; outside lab services | Yes: contracted upkeep and pumping (pressure) | −1.5 % | −6.4 % | −9.4 % |
+| 3000 Servicios generales | Includes 3100 «energía eléctrica, agua…» and 3500 «instalación, mantenimiento, reparación y conservación de toda clase de bienes muebles e inmuebles», which «Excluye… mantenimiento y rehabilitación de la obra pública» | Electricity for wells and pumping; contracted repair of pumps, vehicles and buildings; cleaning; outside lab services | Yes: pumping (pressure) and upkeep of equipment | −1.5 % | −6.4 % | −9.4 % |
 | 5000 Bienes muebles, inmuebles e intangibles | «adquisición de toda clase de bienes muebles e inmuebles» (5600 maquinaria; 5800 bienes inmuebles) | Pumps, motors, vehicles, lab equipment, land | Partly: pumps, lab equipment | −3.7 % | −85.9 % | −79.3 % |
-| 6000 Inversión pública («Obras públicas» in SIAPA's plan) | «obras por contrato y proyectos productivos y acciones de fomento. Incluye los gastos en estudios de pre-inversión y preparación del proyecto» | New or replaced mains, wells, tanks, collectors, plants, pump stations (partida 613); works on SIAPA's own property (6200) | Yes, over years: the age and state of the network | −19.3 % | −5.3 % | −23.3 % |
-| 9000 Deuda pública and the rest | | Debt service | No | −1.2 % | −38.4 % | −7.5 % |
+| 6000 Inversión pública («Obras públicas» in SIAPA's plan) | «obras por contrato y proyectos productivos y acciones de fomento. Incluye los gastos en estudios de pre-inversión y preparación del proyecto» | New, enlarged or rebuilt mains, wells, tanks, plants, pump stations (partida 613); water and sewer networks, including their «mantenimiento o reparación integral» (614); works on SIAPA's own property (6200) | Yes, over years: the age and state of the network | −19.3 % | −5.3 % | −23.3 % |
+| The rest («resto» in Tabla 8; `9000` in our files) | | Not itemised in Tabla 8 | Unknown | −1.2 % | −38.4 % | −7.5 % |
 | Total | | | | −9.5 % | −14.9 % | −12.1 % |
 
-2020 and 2022 are in the README. Chapter 3000 barely moved (+7.9 % in 2020, −7.3 % in 2022), so contracted upkeep
-and electricity were not where the money fell. 5000 fell hardest in 2021 and 2023, but it was small to begin with
-($205.8 M in 2018).
+2020 and 2022 are in the README. Chapter 4000 (transfers) is left out: it was 0 in 2018 and is blank in 2023, so the
+2023 total omits it. In pesos, the falls look different from the percentages. Against 2018, in millions of 2023
+pesos:
+
+| Chapter | 2019 | 2020 | 2021 | 2022 | 2023 |
+|---|---|---|---|---|---|
+| 2000 | −217.6 | −159.6 | −250.0 | −15.3 | −28.7 |
+| 3000 | −23.1 | +119.9 | −96.9 | −110.4 | −142.1 |
+| 5000 | −7.5 | −82.9 | −176.8 | −56.9 | −163.1 |
+| 6000 | −169.0 | −58.1 | −46.2 | −203.1 | −204.0 |
+
+Chapter 3000 is the largest, so its small percentage falls in 2021–2023 (−6.4 %, −7.3 %, −9.4 %) are more money
+than chapter 2000 lost in 2022–2023. 5000 fell hardest in percentage, from a small base ($205.8 M in 2018).
 
 More of CONAC's text, as printed in the DOF:
 
@@ -96,7 +113,11 @@ More of CONAC's text, as printed in the DOF:
   e inmuebles».
 - 6100 «OBRA PÚBLICA EN BIENES DE DOMINIO PÚBLICO»; 6200 «OBRA PÚBLICA EN BIENES PROPIOS»; partida 613
   «Construcción de obras para el abastecimiento de agua, petróleo, gas, electricidad y telecomunicaciones»;
-  partida 617 «Instalaciones y equipamiento en construcciones» («instalaciones eléctricas, hidrosanitarias…»).
+  partida 614 «División de terrenos y construcción de obras de urbanización», for «construcción de obras
+  integrales para la dotación de servicios, tales como: guarniciones, banquetas, redes de energía, agua potable y
+  alcantarillado. Incluye construcción nueva, ampliación, remodelación, mantenimiento o reparación integral»
+  (624 repeats it for SIAPA's own property); partida 617 «Instalaciones y equipamiento en construcciones»
+  («instalaciones eléctricas, hidrosanitarias…»).
 
 That SIAPA books its chemicals in 2500, and its pipe works in 6100 rather than 6200, is an inference from the
 classifier. SIAPA's concept-level spending is in its *Estado Analítico del Ejercicio del Presupuesto de Egresos
@@ -131,6 +152,10 @@ P-DADMAC; i) quelato de cobre; y, j) sulfato de aluminio líquido estándar al 6
 
 How to read it:
 
+- **One input has no cost.** ASEJ: «Sobre el cloruro de sodio solamente se reportó información de los kilogramos
+  empleados, pero no sobre los costos del insumo» (footnote 3/, p. 30). So the kilograms include sodium
+  chloride and the costs don't. The cost per kg and the kg per 1,000 m³ are skewed by however much sodium
+  chloride was used each year (not given), and the chemicals' share of chapter 2000 is, if anything, understated.
 - **2023 is the cleanest comparison.** Both figures are in 2023 pesos with no deflator in between: $374.0 M of
   chemicals against $464.8 M for the whole chapter. For 2021 and 2022, ASEJ does not say which deflator Tabla 09
   used, and ours is the annual-average INPC, so the 73 % and 67 % carry a few points of uncertainty. (ASEJ used
@@ -140,27 +165,29 @@ How to read it:
   falls in different years in each. So «about two-thirds to four-fifths» is the honest reading, not an exact
   share.
 - **The 2022 jump was price or mix, not volume.** Chemicals by weight +0.8 %, their real cost +79 %, cost per
-  kg +78 %; chapter 2000 +96 %. ASEJ itself flags the rising cost: «aún descontando el efecto de la inflación, al
+  kg +78 %; chapter 2000 +96 %. The chemicals' rise ($141 M) was about three-fifths of the chapter's ($235 M). ASEJ itself flags the rising cost: «aún descontando el efecto de la inflación, al
   SIAPA le resultó más costoso procesar y desinfectar el agua» (p. 31). Whether SIAPA changed the mix (more PAC,
   more permanganate) or paid more for the same inputs is not said.
 - **So the 2019–2021 low can't be read as fewer chemicals.** It could be less chemical, cheaper chemical, a
   different mix, or other items in the chapter (fuel, materials) falling. ASEJ's series starts in 2021. For
   2021 the dose per 1,000 m³ (89.3 kg) is close to 2022's (86.6 kg), which points away from a deep cut in
-  chemicals that year. That is a weak inference from one year, not a finding.
+  chemicals that year. That is a weak inference from one year, with sodium chloride mixed into the kilograms,
+  not a finding.
 - **What would settle it:** the kilograms of each chemical, 2017–2020, by a transparency request to SIAPA, and its
   analytical spending by concept (2500 against 2400, 2600, 2900) for 2018–2023.
 
-## Disinfection: wells with no disinfection system
+## Disinfection: groundwater sources with no disinfection system
 
 DES pp. 31–32. SIAPA's inventory lists six springs and 194, 196 and 203 wells (2021, 2022, 2023). SIAPA sent
-disinfection data for 75, 85 and 67 groundwater sources. ASEJ asked why the counts differ, and SIAPA answered that
-it «se debió a que algunas instalaciones (fuentes de abastecimiento) no cuentan con sistemas de desinfección»
+disinfection data for 75, 85 and 67 groundwater sources. ASEJ asked why the counts differ, and, by ASEJ's account,
+SIAPA answered that it «se debió a que algunas instalaciones (fuentes de abastecimiento) no cuentan con sistemas de desinfección»
 (footnote 2/, p. 32).
 
-- This is SIAPA's own answer, an admission. The audit doesn't say how many of the sources lack disinfection,
+- This is SIAPA's answer as ASEJ reports it, an admission. «Instalaciones (fuentes de abastecimiento)» covers
+  springs as well as wells. The audit doesn't say how many of the sources lack disinfection,
   whether they were pumping, or whether their water is chlorinated later (in a tank, or mixed with treated
   water). So «130 pozos sin cloro» can't be said: the gap between the lists is not a count of undisinfected wells.
-- In 2020 SIAPA's officials said the opposite about the wells in service: «los pozos profundos que se encuentran
+- It sits in tension with what SIAPA's officials said in 2020 about the wells in service: «los pozos profundos que se encuentran
   operando cumplen con las especificaciones de calidad establecidas, por lo que solamente se someten a un
   proceso de desinfección» (CDH p. 32, the CEDHJ's summary of memorándum DAO305/2020). Both are SIAPA's accounts.
 - Groundwater disinfectants fell 5.79 % a year by weight while the volume pumped fell 5.50 % a year; their real
@@ -221,11 +248,12 @@ That is general guidance, the same for any city. It does not measure Guadalajara
 
 Source: CEDHJ Recomendación 10/2022 (CDH; link and caveats in `en-contra.md`, D). Page numbers are the PDF's. The
 documents were signed by SIAPA's director de Abastecimiento y Operación, José Luis Montaño Ochoa, and its
-subdirectores of Laboratorios, Distribución and Potabilización (p. 29). The CEDHJ summarises some of them in its
-own words and quotes others whole; each item says which.
+subdirectores of Laboratorios, Distribución and Potabilización (pp. 13, 17 and 29). The CEDHJ summarises some of
+them in its own words and quotes another in excerpts; each item says which.
 
-Oficio DAO 238/20, received 10 Sep 2020, quoted whole by the CEDHJ: «INFORME TECNICO: SOBRE PROBLEMAS DE COLOR
-FUERA DE NORMA EN LAS COLONIAS COLINAS DE LA NORMAL Y JARDÍNES ALCALDE» (pp. 17–19). These are SIAPA's words:
+Oficio DAO 238/20, received 10 Sep 2020, annexed an informe técnico, «INFORME TECNICO: SOBRE PROBLEMAS DE COLOR
+FUERA DE NORMA EN LAS COLONIAS COLINAS DE LA NORMAL Y JARDÍNES ALCALDE», which the CEDHJ quotes in excerpts, with
+cuts marked «[…]» and «…» (pp. 17–22). The quoted passages are SIAPA's words:
 
 - «En los análisis y revisiones realizadas se ha observado que estos colores se generan primordialmente por
   arrastres de sedimentos y la disolución de óxidos de fierro y manganeso, produciendo tonalidades que van de
@@ -240,14 +268,16 @@ FUERA DE NORMA EN LAS COLONIAS COLINAS DE LA NORMAL Y JARDÍNES ALCALDE» (pp. 1
   - «Aplazamiento en trabajos de mantenimiento en instalaciones del sistema de abastecimiento.»
   - «Las inversiones que ayudarían a mejorar los procesos de potabilización no se habían priorizado, sin embargo,
     desde el año 2019 y 2020, se están considerando los proyectos de ejecución que abonan a su modernización.»
-  - Rain bringing fine clay into Presa Elías González Chávez, which feeds plant 3. The same text calls plant 3
-    «Presa Calderón» on p. 15, so Calderón and Elías González Chávez are one dam here.
+  - Rain bringing fine clay into Presa Elías González Chávez, which feeds plant 3. The CEDHJ's own text says «La
+    presa Ing. Elías González Chávez también llamada presa Calderón» (p. 99), and its summary of DAO 235/20 calls
+    plant 3 «3 de la presa Calderón» (p. 13).
 - «… las colonias Colina de la Normal, Jardines Alcalde y Miraflores, cuentan con una vida útil cercana a su
   cumplimiento, redes que van desde 4, 6 y 8 pulgadas de diámetro,» (p. 18).
 - Sectorisation «requiere inversiones importantes, por lo que avanza y se lleva a cabo a la disponibilidad de los
   recursos presupuestales» (p. 19).
 
-Memorándum DAO 235/20, received 10 Sep 2020, in the CEDHJ's summary (pp. 13–15), not SIAPA's verbatim:
+Memorándum DAO 235/20, received 10 Sep 2020 with oficio DJ/0128/2020, in the CEDHJ's summary (pp. 13–17), not
+SIAPA's verbatim:
 
 - The diagnosis «resultó complejo y multifactorial»: the pandemic, tank washing «aplazados para evitar los cortes
   de agua», sediment in the lines, leaks from high pressure, and cuts for the state's paving works.
@@ -285,16 +315,18 @@ Memorándum DAO305/2020, received 25 Oct 2020, in the CEDHJ's summary (points 19
 
 How to weigh them:
 
-- **Admissions against interest:** the colour comes mainly from its own pipes; old networks; corrosion; deferred
+- **Admissions against interest:** the colour comes mainly from sediment and iron and manganese oxides in its
+  networks; old networks; corrosion; deferred
   maintenance; treatment investments «no se habían priorizado»; sectors and dead ends waiting on money; none of
   1,000 sectors fully working 22 years after the programme began; the Atequiza and Las Pintas canals
   contaminated.
 - **Excuses, which stay SIAPA's claims:** the pandemic, rain, raw water, demand, the state's paving works.
 - **Timing:** the «no se habían priorizado» line puts the neglect before 2019–2020 and says projects «se están
-  considerando» since then. In 2019 SIAPA's public works fell 19.3 % in real terms against 2018, and materials
-  and supplies 44.1 %, before the pandemic it cited for deferred maintenance in 2020. «Considering» projects is
-  not the same as spending on them, and treatment-plant projects need not sit in chapter 6000. A page can show
-  the claim and the figures together; it can't say SIAPA misled anyone (vetos.md, 25 Nov).
+  considerando» since then. In 2019 SIAPA's public works were 19.3 % below 2018 in real terms. «Considering»
+  projects is not the same as spending on them, and treatment-plant projects need not sit in chapter 6000. A
+  page can show the claim and the figure together; it can't say SIAPA misled anyone (vetos.md, 25 Nov), and it
+  must not set the 2019 figures against SIAPA's pandemic explanation for 2020, which was about staff and
+  deferred maintenance, not budgets.
 
 ## What the CEDHJ concluded
 
@@ -303,8 +335,8 @@ CDH pp. 90–91:
 - It cites CONAGUA for the network's age and materials (footnote 7) and concludes: «De lo anterior se observa que
   existen elementos para determinar que, si influye el tiempo de vida y materiales de las redes de distribución
   del agua, en la calidad del agua que se distribuye, sobre todo tomando en consideración que casi la mitad de las
-  tuberías del AMG tiene entre 30 y 49 años de antigüedad.» Its age bands don't match CONAGUA's chart (next
-  section): cite CONAGUA's.
+  tuberías del AMG tiene entre 30 y 49 años de antigüedad.» Its bands are CONAGUA's 2014 bands aged six years
+  (next section): cite CONAGUA's, with their year.
 - «esta CEDHJ es consiente, de la mala situación financiera que atraviesa el SIAPA, al tener 6 mil 881 millones
   905 mil 501 pesos, de cartera vencida cobrable, sin embargo, ello no exime de la responsabilidad de
   certificarse y crear planes preventivos». Footnote 8 says «Ibidem» (CONAGUA), but the figure is not in
@@ -318,9 +350,15 @@ CDH pp. 90–91:
   Normal, analysed by the Laboratorio Estatal de Salud Pública (pp. 22–28). Three had no coliforms detected
   and free chlorine of 0.30–0.50 mg/L (samples 49770–49772). Sample 49773, from a butcher's tap in Colinas de la
   Normal, had total coliforms of 2.6 NMP/100 ml and free chlorine of «0.00 mg/L» (p. 27). The chlorine test is
-  semi-quantitative DPD, marked «Prueba no autorizada» (p. 28). Those are total coliforms, not fecal. The result
-  was notified to SIAPA «para que realizara las debidas correcciones» (p. 28). A complainant's private lab
-  result on p. 7 gives more fecal than total coliforms, which is impossible: don't use it.
+  semi-quantitative DPD, marked «Prueba no autorizada» (p. 28). That is total coliforms; for this sample the
+  CEDHJ shows no fecal result. The result was notified to SIAPA «para que realizara las debidas correcciones»
+  (p. 28). Coprisjal's oficio names the colonias as «Miraflores y Colinas de la Normal» (p. 22), while the lab
+  sheets say Jardines Alcalde and Colinas de la Normal.
+- A complainant had their tap water tested in May 2020 by the Laboratorio de Microbiología of CIATEJ, the state's
+  public research centre (p. 7). As the CEDHJ reports it, the result gives 16 million total coliforms and 3,500
+  million fecal coliforms per 100 ml. Fecal coliforms are part of the total, so these figures can't both be right
+  (a transcription error is likely): don't use them. They may be what the CEDHJ's «residuos fecales» rests on;
+  the document doesn't say.
 
 ## The network's age and material: CONAGUA 2015, SIAPA's data for 2014
 
@@ -335,13 +373,14 @@ Figura 6.8, «Antigüedad de la red de distribución de agua potable» (printed 
 | Share of the network | 8 % | 22 % | 28 % | 18 % | 10 % | 5 % | 4 % | 5 % |
 
 The map legend of Figura 6.9 (SIAPA, dated 2014, read from a low-resolution image) gives the same bands to two
-decimals (7.68 % … 5.37 %) over 8,077,122.76 metres.
+decimals (7.68 % … 5.37 %) over 8,077,122.76 metres, as printed; Tabla 6.6's lengths add up to 8,077,127.76.
 
 - In 2014, 70 % of the network was 24 years old or more, and 24 % was 44 or more.
 - These are 2014 ages. Twelve years later every band is older, less whatever was replaced since, which no
   document read here gives.
-- The CEDHJ's «el 46% tiene actualmente de 30 a 49 años» (p. 90) is CONAGUA's 24–43 bands (28 + 18) relabelled:
-  use CONAGUA's bands.
+- The CEDHJ's «el 46% tiene actualmente de 30 a 49 años» (p. 90) is CONAGUA's 24–43 bands (28 + 18) plus six
+  years, as its «5% cuenta con 80 años y más» is the 74–83 band: 2014's shares aged to about 2020, assuming
+  nothing was replaced. Cite CONAGUA's bands with their year.
 
 Tabla 6.6, «Material de construcción de las tuberías» (printed p. 58): asbestos-cement 68.8 % (5,554,947.53 m),
 PVC 15.1 %, polyethylene 10.2 %, steel 5.9 %.
@@ -358,8 +397,8 @@ PVC 15.1 %, polyethylene 10.2 %, steel 5.9 %.
   últimos días, se ha detectado agua con olor y/ o color procedente de la Presa de Las Pintas a través del
   Sistema Antiguo»; the governor, 6 Oct, «Los expertos nos recomiendan que la mejor decisión es dejar de
   utilizar el agua de la presa Las Pintas y el sistema antiguo de Chapala para abastecer de agua a la ciudad».
-- So the official account of the 2026 crisis is about the source, not about the colonias' pipes. Old pipes and
-  source water are separate problems, and both are SIAPA's to run.
+- The two statements point to the source; they say nothing about the colonias' pipes. Old pipes and source
+  water are separate problems.
 
 ## Everything that affects the water in the tap
 
@@ -371,10 +410,10 @@ CEDHJ or its answers to ASEJ. The chapter column is ours: where such spending wo
 | Source | Sewage and farm runoff in the Atequiza–Las Pintas canals; clay in Presa Calderón after rain | SIAPA 2020 (CDH pp. 14, 18); 2026 statements | 6000 for works on canals and intakes |
 | Treatment | Harder-to-treat raw water; residual aluminium; low pH that loosens deposits in pipes | SIAPA 2020 (pp. 17–18, 35); WHO pp. 240, 361; ASEJ aluminium figures (B4) | 2000 (chemicals); 6000 for plant works |
 | Disinfection | Too little chlorine; sources with no disinfection system | WHO 2014 p. 21; SIAPA to ASEJ (DES p. 32); the state lab's 0.00 mg/L sample | 2000 (chlorine, hypochlorite) |
-| Pipes | Old pipe, iron and manganese deposits, corrosion, biofilm, dead ends, mixed materials | SIAPA 2020 (pp. 14, 17–18, 35–36); WHO; CEDHJ p. 90; CONAGUA 2015 | 6000 (replacement); 2400 and 3500 (repairs) |
+| Pipes | Old pipe, iron and manganese deposits, corrosion, biofilm, dead ends, mixed materials | SIAPA 2020 (pp. 14, 17–18, 35–36); WHO; CEDHJ p. 90; CONAGUA 2015 | 6000 (replacement, contracted network maintenance); 1000 and 2400 (repairs by SIAPA's own crews) |
 | Pressure and leaks | Pressure swings stir sediment; low pressure lets dirty water in through leaks | SIAPA 2020 (pp. 13–14, 18); WHO 2014 pp. 20–21 | 6000 (sectorisation, valves); 3100 (pumping) |
 | Interrupted supply | Cuts, rotations: negative pressure, stagnation, biofilm detachment | WHO 2014 pp. 28–29; SIAPA 2020 lists «cortes en servicio» (p. 18) and «cortes en el servicio» for bacteria (p. 14) | n/a |
-| Tanks | Tanks not washed | SIAPA 2020, Ciudad Granja (p. 29) | 3500 or own staff |
+| Tanks | Tanks not washed | SIAPA 2020, Ciudad Granja (p. 29) | Unclear: contracted cleaning (3500) or own staff (1000) |
 | Home | Cisterns and roof tanks | WHO 2014 p. 29 | the household |
 | Monitoring | Parameters not sampled; no year-end value for the chlorine indicator | ASEJ (B3, B13) | 1000, 2500, 5000 (labs) |
 
@@ -383,10 +422,11 @@ CEDHJ or its answers to ASEJ. The chapter column is ours: where such spending wo
 Spanish, blunt, attributed, no causal verb. Each needs `verificador` and its link before it goes on a page.
 
 1. **[A]** «En 2020, el propio SIAPA le explicó a la CEDHJ que el color del agua en sus redes se genera
-   "primordialmente por arrastres de sedimentos y la disolución de óxidos de fierro y manganeso".» (CDH p. 17)
+   "primordialmente por arrastres de sedimentos y la disolución de óxidos de fierro y manganeso".» (CDH p. 17,
+   in the informe técnico on two colonias; p. 36 repeats the sentence in general terms.)
 2. **[A]** «"Las inversiones que ayudarían a mejorar los procesos de potabilización no se habían priorizado":
-   el SIAPA, en un informe técnico de 2020.» Carry the rest: «…desde 2019 y 2020 se están considerando los
-   proyectos». (p. 18)
+   el SIAPA, en un informe técnico de 2020.» Carry the rest: «sin embargo, desde el año 2019 y 2020, se están
+   considerando los proyectos de ejecución que abonan a su modernización». (pp. 18 and 36)
 3. **[A]** «De unos 1,000 sectores para controlar la presión y la calidad del agua, el SIAPA reconoció en 2020
    que ninguno operaba al 100 %, 22 años después de crear el programa.» (p. 38; the year count is ours, 1998 to
    2020.)
@@ -394,30 +434,34 @@ Spanish, blunt, attributed, no causal verb. Each needs `verificador` and its lin
    que reparte el SIAPA.» (p. 90)
 5. **[A]** «En 2014, según datos del propio SIAPA, el 70 % de su red de agua tenía 24 años o más, y el 69 % era
    de asbesto-cemento.» (CONAGUA 2015, pp. 57–58)
-6. **[B]** «Ante la Auditoría Superior del Estado, el SIAPA explicó que algunas de sus fuentes subterráneas "no
-   cuentan con sistemas de desinfección".» Must not add a count. (DES p. 32)
-7. **[B]** «Según el SIAPA (2020), las bajas presiones y los cortes en el servicio favorecen que las bacterias se
-   queden en las tuberías.» A paraphrase of the CEDHJ's summary: quote it, and say it is about 2020, with no
-   measurement of the 2026–2027 rotation. (p. 14)
-8. **[B]** «En 2019, antes de la pandemia, el SIAPA gastó 19 % menos en obra pública y 44 % menos en materiales
-   y suministros que en 2018, descontando la inflación.» The caveat: the chapter totals show what fell, not what
+6. **[B]** «Según la Auditoría Superior del Estado, el SIAPA respondió que algunas de sus fuentes de
+   abastecimiento "no cuentan con sistemas de desinfección".» Must not add a count. (DES p. 32)
+7. **[B]** «Según el SIAPA (2020), las bajas presiones y los cortes en el servicio "por razones de mantenimiento o
+   libranzas realizadas" favorecen que las bacterias se queden en las tuberías.» A paraphrase of the CEDHJ's
+   summary: quote it, and say it is about 2020, with no measurement of the 2026–2027 rotation. (p. 14)
+8. **[B]** «En 2019, el SIAPA gastó 19 % menos en obra pública y 44 % menos en materiales y suministros que en
+   2018, descontando la inflación.» The caveat: the chapter totals show what fell, not what
    was left undone, and chapter 2000's swings are partly prices. Never beside a water-quality finding as if one
    explained the other.
-9. **[B]** «Potabilizar el agua de Chapala y la presa Calderón le costó al SIAPA 38 % más por metro cúbico cada
-   año entre 2021 y 2023, ya descontada la inflación, según la Auditoría Superior.» (DES p. 30; `en-contra.md`, B6)
+9. **[B]** «El costo de los insumos químicos para potabilizar el agua de Chapala y la presa Calderón subió 38 %
+   por metro cúbico cada año entre 2021 y 2023, ya descontada la inflación, según la Auditoría Superior.» (DES
+   pp. 29–31; `en-contra.md`, B6)
 
 ## What not to say
 
 - «Recortaron 44 % el cloro» or «menos químicos»: not shown. Chapter 2000 is probably mostly chemicals, but cost
   is not quantity, and 2022's doubling was price or mix.
 - «El recorte a obra pública causó el agua café»: no causation, and no project list shows what wasn't done.
-- «Obra pública es mantenimiento»: chapter 6000 is construction and rehabilitation; routine upkeep is in 3000 and
-  repair materials in 2000.
+- «Obra pública es solo mantenimiento» or «el 19 % menos fue en mantenimiento de tuberías»: chapter 6000 is
+  contracted works, which can include «mantenimiento o reparación integral» of networks, but Tabla 8 doesn't say
+  how much of it was maintenance, replacement or new construction.
 - «Las tuberías de asbesto envenenan» or «dan cáncer»: WHO finds no support for a cancer risk from drinking it.
-- «La mitad de las tuberías tiene de 30 a 49 años»: the CEDHJ's bands are wrong, and the ages are from 2014.
+- «La mitad de las tuberías tiene de 30 a 49 años»: the CEDHJ's bands are 2014 data aged six years with no
+  replacement assumed; cite CONAGUA's 2014 bands as 2014.
 - «130 pozos sin cloro»: the gap between ASEJ's lists is not a count of undisinfected wells.
 - «Agua con caca» or «residuos fecales» as fact: the state lab's positive sample was total coliforms at 2.6
-  NMP/100 ml, the CEDHJ's «residuos fecales» basis is not traced, and the private lab's numbers are impossible.
+  NMP/100 ml, the CEDHJ's «residuos fecales» basis is not traced, and the CIATEJ figures it reports can't both be
+  right.
 - «Los tandeos contaminan el agua»: WHO's warning about intermittent supply is general; no measurement here ties
   the 2026–2027 rotation to an episode.
 - «SIAPA mintió»: no (vetos.md, 25 Nov). Set its claim beside the figures.
