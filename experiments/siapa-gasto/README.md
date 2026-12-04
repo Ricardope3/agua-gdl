@@ -51,6 +51,11 @@ prints the summary quoted below. It touches nothing public.
   2021 that ASEJ calls «un desempeño crítico en el ejercicio del gasto» (in a report that still concludes «su
   manejo es aceptable»), no annual performance report in 2021 or 2022, and a 2023 performance audit with seven recommendations, among them reports attended within their deadline
   with a deadline falling to 25.63 % in 2023 (section «ASEJ's audits»).
+- **What reflects badly on SIAPA, ranked, is in `en-contra.md`.** It adds SIAPA's own *Plan Institucional*
+  self-diagnosis. Its FODA lists «Infraestructura, equipo y herramientas con alto nivel de obsolescencia», the
+  same words in 2022 and 2024. Wastewater «saneamiento» in its area fell from 65.08 % (end of 2021) to 61.88 %
+  (end of 2023). Its inventory gives 351 wells an average age of 40 years. The file ranks these with ASEJ's
+  standing findings and gives card copy and what not to say.
 - **Nothing here supports causation.** The tables show timing, not why. Agua GDL's rules forbid claiming
   causation and require nonpartisan copy: see «For the "Guadalajara wrapped"».
 
@@ -94,6 +99,7 @@ session.
 | `datos/reportes_turbia_anual.csv` | Colonias and reports of «agua sucia o turbia» per period, as the April deck's table gives them. The 2015 to Jan–Jun 2023 rows sum to the deck's 10,565 records. |
 | `datos/turbia_2025_2026.csv` | The processed sheet of SIAPA's 2025–Jan 2026 answer: 843 rows (colonia, reports, month, year, municipio). |
 | `datos/cruizch_posts_agua.csv` | 119 posts by @cruizch about water, 8 Nov 2021 to 3 Dec 2026: date (UTC), link, photo count and the first 240 characters. An index for finding things, not a quote source: quote from the post itself. |
+| `en-contra.md` | The findings that reflect badly on SIAPA and the state government, ranked A/B/C with pages, card copy and what not to say. |
 | `analisis.py` | The analysis. |
 | `salida/egresos_reales.csv` | Every chapter, total and income per year, nominal and in 2023 pesos, with each chapter's share of spending. |
 | `salida/charla_vs_fuente.csv` | Each slide cell against the 2024 plan and the corrected value, with a note where they differ. |
