@@ -94,18 +94,40 @@ const wb = (txt, size, w = 730) => `<span class="wb" style="font-size:${size}px;
 /* Logos in rows that are written out (a list of rows), each picture with its width: a row that wraps on its own depends on pictures that have not loaded when the slide is measured. */
 const logo1 = p => p.img ? `<img src="${p.img}" style="height:${p.h}px;width:${p.w}px">` : `<span class="ochip">${p.txt}</span>`;
 const logos = rows => (Array.isArray(rows[0]) ? rows : [rows]).map(r => `<div class="logos">${r.map(logo1).join("")}</div>`).join("");
+/* Video tiles (render b): each tile plays its clip as numbered JPEG frames, one per 1/30 s from its entrance (t0, scene time), held on the first before
+   and the last after. Each new frame's decode goes in window.__listo; rodar.mjs waits for them before the capture, so a frame never shows the last one's picture. */
+const vtile = v => `<div class="vt"><img class="vf" src="${v.base}0000.jpg" data-base="${v.base}" data-n="${v.n}" data-k="0"></div>`;
+function vidAt(s, t, t0) { s.el.querySelectorAll("img.vf").forEach((im, i) => {
+  const k = Math.max(0, Math.min(+im.dataset.n - 1, Math.floor((t - t0(i)) * 30 + 1e-6)));
+  if (+im.dataset.k === k) return; im.dataset.k = k; im.src = im.dataset.base + String(k).padStart(4, "0") + ".jpg";
+  (window.__listo = window.__listo || []).push(im.decode().catch(() => { window.__err = "no carga " + im.src.split("/").slice(-2).join("/"); })); }); }
 const circ = (src, z) => `<div class="face-c" style="width:${z}px;height:${z}px;background-image:url(${src})"></div>`;
 
-// b1. Mark intro (template scene 1), then the title over the photo of the water, and the governor's photo.
+// b1. The Agua GDL mark (Ricardo, 5 Dec 2026: «the logo agua gdl dropping with an expressive animation like the first version»; later the same day he
+// kept it as it is: «i like the intro you created here keep this». The panel film is a different video; don't measure this intro against it): the drop,
+// in its own colours, falls into the frame and lands where the intro's waves open; «Agua GDL» comes in under it with the template mark's
+// entrance (growth about its lower right, the blur clearing, MARK_Y's colour sweep), 0.25 s late; the whole mark grows and leaves as the template's (MARK_O),
+// then the title over the photo of the water, and the governor's photo. Ours, by eye: the fall (gravity, stretched as it speeds up), the squash on landing and
+// the bob after it (a spring with damping ratio 0.5: two bounces), the pale flash on landing.
+const GOTA_T = { cae: .1, llega: .5, alto: 1180 };   // seconds: starts to fall, lands; px it falls
 { const I = D.b1, s = scene("b1", t => { const pal = PAL.lavender;
     bgRipple(pal, t); post();
-    const halo = .7 * smooth(.5, .62, t) * smooth(.92, .78, t), sh = smooth(.85, 1.0, t), sb = pw2(MARK_S, t), sy = pw2(MARK_S, t - .025);
-    s.badge.style.backgroundImage = markGrad(MARK_B, t, "135deg", 21.7, 7.07); s.year.style.backgroundImage = markGrad(MARK_Y, t, "to bottom right", 10, 10);
-    s.badge.style.transform = `scale(${sb.toFixed(4)})`;
-    s.year.style.transform = `translate(506px,283px) scale(${sy.toFixed(4)}) translate(-506px,-283px) translate(0,162.5px) skewX(-12deg) scaleX(${s.yk.toFixed(4)}) translate(0,-162.5px)`;
-    s.badge.style.opacity = sb <= 0 ? 0 : 1 - prog(t, 2.75, .25); s.year.style.opacity = sy <= 0 ? 0 : 1 - prog(t, 2.85, .19); s.mark.style.opacity = pw2(MARK_O, t);
-    s.mark.style.filter = `blur(${pw2(MARK_BLUR, t).toFixed(2)}px) drop-shadow(0 0 22px rgba(190,225,235,${halo.toFixed(3)})) drop-shadow(0 0 2px rgba(58,40,160,${sh.toFixed(3)})) drop-shadow(10px 12px 14px rgba(76,55,203,${(.8 * sh).toFixed(3)}))`;
-    s.mark.style.transform = `scale(${(.935 + .072 * (t - 1)).toFixed(4)})`;
+    const G = GOTA_T, u = clamp((t - G.cae) / (G.llega - G.cae)), tau = t - G.llega, zw = 12.9, wd = 22.4, amort = Math.exp(-zw * Math.max(tau, 0));
+    let dy, sx, sy;
+    if (tau < 0) { dy = -G.alto * (1 - u * u); sy = 1 + .2 * u; sx = 1 - .1 * u; }                                  // falling: speed grows as u, so does the stretch
+    else { const q = .26 * amort * Math.cos(wd * tau); sy = 1 - q; sx = 1 + .75 * q; dy = 46 * amort * Math.sin(wd * tau); }   // squash, then it bobs and settles
+    s.drop.style.transform = `translateY(${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+    s.drop.style.visibility = t < G.cae ? "hidden" : "visible";
+    const flash = tau < 0 ? 0 : Math.exp(-tau / .18), fall = tau < 0 ? 5 * u * u : 0;
+    s.drop.style.filter = `blur(${fall.toFixed(2)}px) drop-shadow(0 0 ${(18 + 40 * flash).toFixed(1)}px rgba(190,225,235,${(.85 * flash).toFixed(3)}))`;
+    s.drop.style.opacity = 1 - prog(t, 2.75, .25);
+    const sh = .25 * (1 - prog(t, 1.2, 1.0)), tw = t - sh, sw = pw2(MARK_S, tw), wsh = smooth(.85 + sh, 1.0 + sh, t);          // the word's clock runs 0.25 s late, catching up by 2.2 s
+    s.wi.style.backgroundImage = markGrad(MARK_Y, tw, "to bottom right", 10, 10);
+    s.word.style.transform = `scale(${sw.toFixed(4)})`; s.word.style.opacity = sw <= 0 ? 0 : 1 - prog(t, 2.85, .19);
+    s.word.style.filter = `blur(${(t < 2.4 ? pw2(MARK_BLUR, tw) : 0).toFixed(2)}px) drop-shadow(0 0 2px rgba(58,40,160,${wsh.toFixed(3)})) drop-shadow(8px 10px 12px rgba(76,55,203,${(.8 * wsh).toFixed(3)}))`;
+    s.mark.style.opacity = pw2(MARK_O, t);
+    s.mark.style.filter = t < 2.4 ? "" : `blur(${pw2(MARK_BLUR, t).toFixed(2)}px)`;
+    s.mark.style.transform = `scale(${(.935 + .072 * Math.max(t - 1, 0) + .065 * smooth(.5, 1, t)).toFixed(4)})`;
     s.mark.style.visibility = t > 3.05 ? "hidden" : "visible";
     s.bgf.style.opacity = .42 * prog(t, 3.03, .6);
     enter(s.over, t, 3.03, .5, 100); enter(s.head, t, 3.03, .5, 100);          // M: the headline comes as the mark goes, rising about 100 px
@@ -113,11 +135,11 @@ const circ = (src, z) => `<div class="face-c" style="width:${z}px;height:${z}px;
     const p = outC(prog(t, 4.4, .2)); s.ph.style.opacity = p; s.ph.style.transform = `scale(${lerp(.9, 1, p)})`;
     return pal; });
   s.bgf = el(s.el, "tile", null, `inset:0;background-image:url(${I.fondo});filter:brightness(.6) saturate(1.1);-webkit-mask-image:linear-gradient(180deg,transparent 12%,#000 34%,#000 70%,transparent 92%)`);
-  s.mark = el(s.el, "", null, "position:absolute;inset:0;transform-origin:560px 922px"); s.mark.dataset.libre = "";   // the slanted year's box is wider than its ink: not for the layout check
-  s.badge = el(s.mark, "", null, "position:absolute;left:47px;top:747px;width:350px;height:350px;border-radius:50%;transform-origin:86% 97.5%");
-  const c = document.createElement("canvas").getContext("2d"); c.font = '900 condensed 400px "Helvetica Neue"'; const m = c.measureText(I.mark);
-  const q = 325 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent), inkW = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * q, k = (684 - 69) / inkW;
-  s.yk = k; s.year = el(s.mark, "", I.mark, `position:absolute;left:422.5px;top:759.5px;width:${inkW.toFixed(1)}px;height:325px;white-space:nowrap;font-family:"Helvetica Neue";font-weight:900;font-stretch:condensed;font-size:${(400 * q).toFixed(1)}px;line-height:${((2 * m.actualBoundingBoxAscent - m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) * q).toFixed(1)}px;text-indent:${(m.actualBoundingBoxLeft * q).toFixed(1)}px;-webkit-background-clip:text;background-clip:text;color:transparent;transform-origin:0 0`);
+  s.mark = el(s.el, "", null, "position:absolute;inset:0;transform-origin:540px 930px"); s.mark.dataset.libre = "";   // the drop falls in from above the frame: not for the layout check
+  s.drop = el(s.mark, "", I.svg, "position:absolute;left:399px;top:600px;width:282px;height:410px;transform-origin:50% 100%");   // web/logo.svg is 500 x 726
+  s.word = el(s.mark, "", `<span style="display:inline-block;transform:scaleX(1.28);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 6px">${I.mark}</span>`,
+    "position:absolute;left:0;width:1080px;top:1056px;text-align:center;font:800 112px/1.1 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.01em;transform-origin:905px 112px");
+  s.wi = s.word.firstChild;
   s.over = el(s.el, "abs small", `<b>${I.over}</b>`, "top:560px;letter-spacing:.12em;font-size:34px");
   s.head = el(s.el, "abs", wb(I.head, 88, 700), "top:620px");
   s.sub = el(s.el, "abs body", I.sub, "top:850px;font-size:46px");
@@ -136,8 +158,8 @@ blocks("n2", PAL.coral, (t, s) => { bgPetals(PAL.coral, t, 1, 75); post(fit(s));
   ["body", D.n2.lead, 0, .4],
   ["", `<span class="giant" style="font-size:168px"><span class="num" data-n="${D.n2.n}"></span> ${D.n2.unit}</span>`, "+24", .6],
   ["", wb(D.n2.b, 50, 700), "+30", 1.4],
-  ["", `<div class="vids">${D.n2.vids.map(v => `<div class="vt pop" style="background-image:url(${v.img})"><i>${v.tag}</i></div>`).join("")}</div>`, "+56", 2.0],
-  ["note", D.n2.note, "+50", 2.8]], null, 985);
+  ["", `<div class="vids">${D.n2.vids.map(vtile).join("")}</div>`, "+56", 2.0],
+  ["note", D.n2.note, "+50", 2.8]], (s, t) => vidAt(s, t, () => 2.0), 985);
 
 // b3b. New scene: question, statement, the chart drawing itself, the plant in a circle with where the ammonia comes from.
 { const C = D.b3b, s = blocks("b3b", PAL.coral, (t, s) => { bgArcsR(RAMP_B, t, .5); post(fit(s)); }, [
@@ -146,7 +168,7 @@ blocks("n2", PAL.coral, (t, s) => { bgPetals(PAL.coral, t, 1, 75); post(fit(s));
     ["", C.svg, "+10", 2.2],
     ["", `<div class="lado">${circ(C.foto, 260)}<div class="body" style="padding:0;text-align:left;font-size:42px">${C.line}</div></div>`, "+30", 5.0],
     ["note", C.note, "+40", 5.8]], (s, t) => { const p = ioC(prog(t, 2.5, 1.6));       // ours: the line draws left to right in 1.6 s, then its peak is named
-      s.el.querySelector("#clipr").setAttribute("width", (p * 86).toFixed(2)); s.el.querySelectorAll(".pk").forEach(n => n.style.opacity = prog(t, 4.1, .2)); }, 975); }
+      s.el.querySelector("#clipr").setAttribute("width", (p * 90).toFixed(2)); s.el.querySelectorAll(".pk").forEach(n => n.style.opacity = prog(t, 4.1, .2)); }, 975); }   // clip to 88: the whole line and its stroke (p * 86 cut it short: Ricardo, 5 Dec 2026)
 
 // n3. New scene: the date, Ricardo's two paragraphs and four video tiles, two by two, 76 % of the width.
 blocks("n3", PAL.lime, (t, s) => { bgArcsR(RAMP_A, t, .5); post(fit(s)); }, [
@@ -154,8 +176,9 @@ blocks("n3", PAL.lime, (t, s) => { bgArcsR(RAMP_A, t, .5); post(fit(s)); }, [
   ["", wb(D.n3.b, 66, 720), "+8", .4],
   ["body", D.n3.p1, "+30", .9, "font-size:36px;line-height:1.3;padding:0 90px"],
   ["body", D.n3.p2, "+26", 1.6, "font-size:36px;line-height:1.3;padding:0 90px"],
-  ["", `<div class="vids four">${D.n3.vids.map(v => `<div class="vt" style="background-image:url(${v})"></div>`).join("")}</div>`, "+40", 2.4]],
-  (s, t) => s.el.querySelectorAll(".vt").forEach((v, i) => { const p = outC(prog(t, 2.4 + i * .2, .2)); v.style.opacity = p; v.style.transform = `scale(${lerp(.9, 1, p)})`; }), 965);
+  ["", `<div class="vids four">${D.n3.vids.map(vtile).join("")}</div>`, "+40", 2.4]],
+  (s, t) => { s.el.querySelectorAll(".vt").forEach((v, i) => { const p = outC(prog(t, 2.4 + i * .2, .2)); v.style.opacity = p; v.style.transform = `scale(${lerp(.9, 1, p)})`; });
+    vidAt(s, t, i => 2.4 + i * .2); }, 965);
 
 // b5c. Statement over the neighbours' photos: the collage's mosaic (template scene 4), ten photos, then the sentences.
 { const C = D.b5c, s = scene("b5c", t => { bgWhirl(PAL.lime, rinde(t, D.dur.b5c, 5.2)); post({ top: 1090, bot: 1900 });   // COL_S ends 5.21 s in

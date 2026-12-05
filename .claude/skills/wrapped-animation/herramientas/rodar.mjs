@@ -1,6 +1,7 @@
 // rodar.mjs <html> <outdir> <framesfile> [escala]: one headless Chrome, renderAt(f/30) per frame, PNG via CDP.
 // Portrait 1080x1920 unless ANCHO / ALTO say otherwise (ANCHO=1920 ALTO=1080 for a 16:9 film); escala 2 shoots 4K-class frames.
-// FMT=jpeg Q=95 for JPEG; GPU=1 drops --disable-gpu and asks for ANGLE on Metal; MS=1 prints each frame's milliseconds.
+// FMT=jpeg Q=95 for JPEG; FMT=webp Q=100 for lossless WebP (5 Dec 2026: the same pixels as a PNG capture, and it shoots the 4K frames whose PNG
+// capture hangs, at 1.8-5.6 s a frame against PNG's 1.3 in render b); GPU=1 drops --disable-gpu and asks for ANGLE on Metal; MS=1 prints each frame's milliseconds.
 // REVISAR=1 also reads the layout of every frame shot and prints, each once with its first frame and how many frames had it:
 //   «ENCIMADO» two texts, or a text and a picture, whose ink overlaps; «PEGADO» two blocks' lines less than 16 px or .45 of a line apart (a headline
 //   that wrapped onto the block under it); «FUERA» text past the frame's edge; «PIE» text on the footer; «BAJO CONTRASTE» a text, the footer's included,
@@ -23,6 +24,8 @@
 //     A film whose renderAt catches its own errors reports them in window.__err, read here after every frame;
 //   - every picture the page names (img src, url(...) in a style) is loaded and decoded before the first frame,
 //     so a tile inside a scene that starts hidden is not blank on that scene's first frame.
+// A picture renderAt changes per frame (a video tile as numbered JPEG frames, wrapped-2026 render b) is not known before: the film pushes each new
+// picture's img.decode() into window.__listo, emptied here before every frame and awaited before the capture, so a frame never shows the last one's.
 import { spawn } from "node:child_process"; import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync, renameSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, resolve } from "node:path";
 const [html0, out, list, esc = "1"] = process.argv.slice(2);
 if (!list) { console.error("uso: node rodar.mjs <film.html> <carpeta> <archivo con cuadros> [escala]"); process.exit(1); }
@@ -96,12 +99,13 @@ const REVISAR = `(async (png) => { const st = document.getElementById("stage") |
 const avisos = new Map();
 for (const f of frames) {
   const t0 = Date.now(); actual = f;
-  const r = await send("Runtime.evaluate", { expression: `window.__err = null; renderAt(${f}/30); new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(window.__err || ""))))`, awaitPromise: true, returnByValue: true });
+  const r = await send("Runtime.evaluate", { expression: `window.__err = null; window.__listo = []; renderAt(${f}/30); Promise.all(window.__listo).then(() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(window.__err || "")))))`, awaitPromise: true, returnByValue: true });
   if (r.result.exceptionDetails) errs.push(`f${f}: ` + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text));
   else if (r.result.result?.value) errs.push(`f${f}: ` + String(r.result.result.value).split("\n").slice(0, 3).join(" | "));
-  const p = { format: FMT, clip: { x: 0, y: 0, width: W, height: H, scale: 1 } }; if (FMT === "jpeg") p.quality = Q;
+  if (errs.at(-1)?.startsWith(`f${f}: no carga`)) { console.log("ERRORES:\n" + errs.at(-1)); salir(2); }   // a picture that failed to decode: stop before saving a stale frame
+  const p = { format: FMT, clip: { x: 0, y: 0, width: W, height: H, scale: 1 } }; if (FMT !== "png") p.quality = Q;
   const m = await send("Page.captureScreenshot", p);
-  const nombre = String(f).padStart(6, "0") + (FMT === "jpeg" ? ".jpg" : ".png");   // written aside, then renamed: a frame stopped halfway never counts as shot
+  const nombre = String(f).padStart(6, "0") + (FMT === "jpeg" ? ".jpg" : "." + FMT);   // written aside, then renamed: a frame stopped halfway never counts as shot
   writeFileSync(join(out, "." + nombre), Buffer.from(m.result.data, "base64")); renameSync(join(out, "." + nombre), join(out, nombre));
   if (process.env.REVISAR) {
     await send("Runtime.evaluate", { expression: `(() => { const s = document.createElement("style"); s.id = "__rev"; s.textContent = "* { -webkit-text-fill-color: transparent !important; text-shadow: none !important; }"; document.head.appendChild(s); })()` });

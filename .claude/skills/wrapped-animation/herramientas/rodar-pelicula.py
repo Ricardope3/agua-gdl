@@ -11,8 +11,13 @@ grain baked in would send the grain through JPEG. So:
   2. a copy of the film with #grain hidden is written beside it (relative paths) and removed at the end;
   3. the missing frames are dealt to several rodar.mjs (one Chrome each, every call with a deadline), as JPEG 95 or, with
      --fmt png, lossless. JPEG: a hung frame is retried alone in a fresh Chrome, twice. PNG: the hung frame and the next 30
-     of that shooter's list are taken at once as JPEG 100 and turned into PNG (listed in POR-JPEG.txt): retrying a PNG that
-     hangs stalled the first run. Frames already in the folder are kept, so a stopped run resumes where it was;
+     of that shooter's list are taken at once as WebP at quality 100 and turned into PNG (listed in POR-WEBP.txt): retrying a
+     PNG that hangs stalled the first run, and the hang comes back on the same frames in a fresh Chrome (render b's photo
+     collage, 4 shooters of 4). Chrome's WebP at 100 is lossless (PSNR inf against a PNG capture of
+     the same frame) and shot every frame tried that had fallen back in render b: eight from six scenes alone (1.8-5.6 s a
+     frame) and 44 of the collage in a test run. Until 5 Dec 2026 the fallback was JPEG 100 (POR-JPEG.txt, still read): three of
+     render b's 922 such frames read 37.8, 40.8 and 43.4 dB in blue against the lossless frame. Frames already in the folder are
+     kept, so a stopped run resumes where it was;
   4. --comprobar N shoots N frames again, each alone in a fresh Chrome, and wants them identical (PSNR inf): frames must not
      depend on which frame the same Chrome drew before;
   5. --mp4 encodes once: the grain is computed from the film's own rnd() and grain loop (refused if they changed), enlarged
@@ -88,7 +93,7 @@ def rodar():
     faltan = [f for f in cuadros if not tiene(f)]
     print(f"{W}x{H} escala {a.escala}: faltan {len(faltan)} de {len(cuadros)}, {a.tiradores} tiradores, {a.fmt}", flush=True)
     if not faltan: return
-    colgados, errores, por_jpeg, t0, listo = [], [], [], time.time(), threading.Event()
+    colgados, errores, por_webp, t0, listo = [], [], [], time.time(), threading.Event()
 
     def tirador(lista):
         while lista and not parar.is_set():
@@ -99,16 +104,19 @@ def rodar():
             malo = [int(l.split()[1]) for l in txt.splitlines() if l.startswith("COLGADO ") and l.split()[1].isdigit()]
             for f in malo:
                 colgados.append(f)
-                if a.fmt == "png":       # PNG captures hang on some stretches (5 Dec: the photo collage, every frame from 1.5 s in); JPEG never has.
-                    k = lista.index(f) if f in lista else 0   # Don't try again: this frame and the next 30 of the list go as JPEG 100 and are turned into PNG
+                if a.fmt == "png":       # PNG captures hang on some stretches (5 Dec: the photo collage, every frame from 1.5 s in); JPEG never has, and WebP shot every hung frame tried.
+                    k = lista.index(f) if f in lista else 0   # Don't try again: this frame and the next 30 of the list go as lossless WebP and are turned into PNG
                     tramo = [g for g in (lista[k:k + 31] if f in lista else [f]) if not tiene(g)]
                     with tempfile.TemporaryDirectory() as d:
-                        chrome(tramo, d, "jpeg")
+                        chrome(tramo, d, "webp")
                         for g in tramo:
-                            jp = os.path.join(d, f"{g:06d}.jpg")
+                            wp = os.path.join(d, f"{g:06d}.webp")
                             tmp = os.path.join(out, f".{g:06d}.tmp.png")   # a leading dot: never read as a frame
-                            if os.path.exists(jp) and subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", jp, "-frames:v", "1", "-update", "1", "-compression_level", "2", tmp], timeout=120).returncode == 0:
-                                os.replace(tmp, ruta(g)); por_jpeg.append(g)
+                            if not os.path.exists(wp): continue   # not shot: still missing, so the no-progress check below says so
+                            try: ok = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", wp, "-frames:v", "1", "-update", "1", "-pix_fmt", "rgb24", "-compression_level", "2", tmp], timeout=120).returncode == 0
+                            except subprocess.TimeoutExpired: ok = False; errores.append(f"frame {g}: WebP to PNG passed 120 s")
+                            if ok: os.replace(tmp, ruta(g)); por_webp.append(g)   # rgb24 like Chrome's PNGs: the WebP decodes as argb
+                            elif os.path.exists(tmp): os.unlink(tmp)
                 else:
                     for _ in range(2):
                         if not tiene(f): chrome([f], out)
@@ -127,16 +135,16 @@ def rodar():
     for h in hilos: h.start()
     for h in hilos: h.join()
     listo.set(); dt = time.time() - t0; quedan = [f for f in cuadros if not tiene(f)]
-    print(f"rodados {len(faltan) - len(quedan)} en {dt:.0f} s ({(len(faltan) - len(quedan)) / dt * 60:.0f}/min); colgados {len(colgados)}; por JPEG {len(por_jpeg)} (POR-JPEG.txt); quedan {len(quedan)} {quedan[:10]}", flush=True)
-    if por_jpeg: open(os.path.join(out, "POR-JPEG.txt"), "a").write("\n".join(map(str, sorted(por_jpeg))) + "\n")
+    print(f"rodados {len(faltan) - len(quedan)} en {dt:.0f} s ({(len(faltan) - len(quedan)) / dt * 60:.0f}/min); colgados {len(colgados)}; por WebP {len(por_webp)} (POR-WEBP.txt); quedan {len(quedan)} {quedan[:10]}", flush=True)
+    if por_webp: open(os.path.join(out, "POR-WEBP.txt"), "a").write("\n".join(map(str, sorted(por_webp))) + "\n")
     if errores: print("ERRORES:\n" + "\n".join(sorted(set(errores))), flush=True); limpiar(); sys.exit(2)
     if quedan: limpiar(); sys.exit("frames missing: not encoding")
 
 def comprobar(n):
     """n frames again, each alone in a fresh Chrome: the same bytes, or the frame depends on what was drawn before it."""
-    pj = os.path.join(out, "POR-JPEG.txt"); jpeg = {int(x) for x in open(pj).read().split()} if os.path.exists(pj) else set()   # those came by another road and their PNG capture hangs
+    jpeg = {int(x) for n in ("POR-JPEG.txt", "POR-WEBP.txt") if os.path.exists(os.path.join(out, n)) for x in open(os.path.join(out, n)).read().split()}   # those came by another road and their PNG capture hangs
     rng = random.Random(417); resto = [f for f in cuadros if f not in jpeg]; elegidos = sorted(rng.sample(resto, min(n, len(resto)))); mal = []
-    if not elegidos: print("comprobar: every frame came by JPEG; none to draw again", flush=True); return
+    if not elegidos: print("comprobar: every frame came by the fallback; none to draw again", flush=True); return
     with tempfile.TemporaryDirectory() as d:
         def uno(f): chrome([f], d)
         hs = [threading.Thread(target=uno, args=(f,)) for f in elegidos]
@@ -148,7 +156,7 @@ def comprobar(n):
             if hashlib.md5(open(ruta(f, d), "rb").read()).digest() == hashlib.md5(open(ruta(f), "rb").read()).digest(): continue
             r = subprocess.run(["ffmpeg", "-nostdin", "-v", "info", "-i", ruta(f, d), "-i", ruta(f), "-lavfi", "psnr", "-f", "null", "-"], capture_output=True, text=True, timeout=120)
             p = re.search(r"average:(\S+)", r.stderr); mal.append(f"{f}: PSNR {p[1] if p else '?'}")
-    print(f"comprobar: {len(elegidos)} cuadros solos ({elegidos[0]}…{elegidos[-1]}; fuera del sorteo los {len(jpeg)} tomados por JPEG), " + ("todos idénticos a los de la carpeta" if not mal else "DISTINTOS: " + "; ".join(mal)), flush=True)
+    print(f"comprobar: {len(elegidos)} cuadros solos ({elegidos[0]}…{elegidos[-1]}; fuera del sorteo los {len(jpeg)} tomados por WebP o JPEG), " + ("todos idénticos a los de la carpeta" if not mal else "DISTINTOS: " + "; ".join(mal)), flush=True)
     if mal: limpiar(); sys.exit(4)
 
 def grano():

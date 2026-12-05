@@ -83,7 +83,7 @@ COBRO, GASTO24 = 5_479_702_372, 5_184_059_607
 assert COBRO - GASTO24 == 295_642_765 and round(GASTO24 / COBRO * 100, 1) == 94.6
 
 DEL_GUION = ["n1: 1,502 y 1,013 (El Informador, 21 jun 2026)", "n2: 13 veces, 40 unidades, norma 3 (Telediario, 19 mar 2026)",
-             "n3: 10 mil personas, 11 detenidos (el 11 no tiene fuente)", "b5c: 4 de cada 10 casas, 40 % (portal del gobierno)",
+             "n3: 10 mil personas, 10 detenidos (Ricardo, 5 dic 2026; fuente por verificar)", "b5c: 4 de cada 10 casas, 40 % (portal del gobierno)",
              "m3: CEDHJ feb. 2022, Milenio mar. 2026", "m4: $5,480M (ASEJ 2024, p. 67)", "b12b: lo que cada quien hizo o dijo (prensa)", "b15: la lista de fuentes"]
 
 # ---------- the chart (b3b) ----------
@@ -108,17 +108,34 @@ def logo(ruta, h):
     if ruta.endswith(".png"): w0, h0 = int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
     else: w0, h0 = map(float, re.search(r'viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"', b.decode()).groups())
     return {"img": ruta, "h": h, "w": round(h * w0 / h0, 1)}
+def video(nombre):
+    """A video tile (render b): the clip as numbered JPEG frames cut to the tile's size at 4K, written by videos_b.py; the scene shows one per 1/30 s."""
+    d = AQUI / F / "videos-b" / nombre; n = len(list(d.glob("*.jpg")))
+    assert n and (d / "0000.jpg").exists(), f"no frames for {nombre}: run python3 videos_b.py"
+    return {"base": F + f"videos-b/{nombre}/", "n": n}
 LSB, LGZ, LZA = logo(G + "logos/siapabot-lav.png", 62), logo(G + "logos/guazap-lav.png", 70), logo(G + "logos/zapopan-lav.png", 92)
 COLLAGE_FOTOS = [F + f"collage-{i}.jpg" for i in range(1, 11)]
+# The Agua GDL mark (web/logo.svg: the drop in two blues, its highlight and «GDL» in white). In the intro, in its own colours (ours; Ricardo kept it on
+# 5 Dec 2026); in the footer, one colour, the slide's accent (SKILL «Logos»): the drop as a mask with the white cut out.
+LOGO = (REPO / "web/logo.svg").read_text()
+TRAZOS, VB = re.findall(r"<path [^>]*/>", LOGO), re.search(r'viewBox="([^"]+)"', LOGO).group(1)
+assert len(TRAZOS) == 3 and 'fill="#ffffff"' in TRAZOS[2] and VB == "297 183 500 726", "web/logo.svg changed: look at it before rebuilding"
+GOTA = f"<svg viewBox='{VB}' width='100%' height='100%' style='display:block;overflow:visible'>{''.join(TRAZOS)}</svg>"
+negro = lambda tr: re.sub(r'fill="#[0-9a-f]{6}"', 'fill="black"', tr)
+CRECIENTE = negro(TRAZOS[1]).replace('fill="black"', 'fill="black" stroke="black" stroke-width="3"')   # the stroke closes the hairline where the two blues meet
+PIE_SVG = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='{VB}'><mask id='m'><rect x='297' y='183' width='500' height='726' fill='white'/>"
+           f"{negro(TRAZOS[2])}</mask><g mask='url(#m)'>{negro(TRAZOS[0])}{CRECIENTE}</g></svg>")
+from urllib.parse import quote
+PIE_URL = "data:image/svg+xml," + quote(PIE_SVG)
 DUR = dict(b1=7.0, n1=6.5, n2=7.5, b3b=10.5, n3=11.0, b5c=8.5, b7=8.5, b8=8.5, b8b=7.5, b9=8.5, b10=10.0, b11=2.5, b12=6.0,
-           m1=6.5, m2=8.0, m3=6.5, m4=10.5, m5=7.0, m6=4.5, b13=8.5, b12b=17.0, b15=6.0)
+           m1=6.5, m2=8.0, m3=6.5, m4=10.5, m5=7.0, m6=4.5, b13=8.5, b12b=17.0, b15=3.0)
 DATA = {
  "dur": DUR, "anios": ["2018", "2019", "2022", "2024", "2025"], "t": {"zoom": 5.2, "barra": 1.2},
- "b1": {"mark": "2026", "over": "AGUA GDL", "head": "Guadalajara Wrapped 2026", "sub": "El año del agua", "fondo": F + "b1-agua-sucia.jpg", "foto": F + "b1-gobernador.jpg"},
+ "b1": {"mark": "Agua GDL", "svg": GOTA, "over": "AGUA GDL", "head": "Guadalajara Wrapped 2026", "sub": "El año del agua", "fondo": F + "b1-agua-sucia.jpg", "foto": F + "b1-gobernador.jpg"},
  "n1": {"lead": "De enero a marzo de 2026:", "n": 1502, "after": "reportes por agua turbia, con olor, de color raro o con sedimentos.",
         "b": "En 2025, en los mismos meses, fueron 1,013.", "note": "*Datos del SIAPA, en El Informador, 21 jun 2026."},
  "n2": {"lead": "En marzo, investigadores de la UdeG encontraron muestras de agua en la ZMG con hasta", "n": 13, "unit": "veces", "b": "la turbiedad que permite la norma.*",
-        "vids": [{"img": G + "n2/vallarta-norte.jpg", "tag": "▶ video"}, {"img": G + "n2/el-rosario.jpg", "tag": "▶ video"}],
+        "vids": [video("n2-vallarta"), video("n2-rosario")],
         "note": "*Hasta 40 unidades; la norma (NOM-127) permite 3. Telediario, 19 mar 2026."},
  "b3b": {"head": "¿Por qué la mala calidad del agua?",
          "b": "Según datos del SIAPA, en enero de 2026 el agua que llegaba a la Planta Miravalle ya tenía más de 7 veces el límite de nitrógeno amoniacal.",
@@ -126,8 +143,8 @@ DATA = {
          "note": "*Llega con las aguas negras, según el SIAPA: de las descargas que caen al canal de Las Pintas. Agua antes de limpiarla, no la de tu llave."},
  "n3": {"a": "11 de octubre", "b": "La primera mega marcha",
         "p1": "<b>10 mil personas</b> caminaron de La Minerva a Casa Jalisco por agua limpia. La policía usó <b>gas lacrimógeno</b> cuando el gobernador había dicho que la marcha sería segura, incluso para las familias.",
-        "p2": "Se vio el uso de <b>fuerza excesiva</b> por la policía, y <b>11 detenidos</b> denunciaron golpes dentro de Casa Jalisco.",
-        "vids": [G + "n3/gas-puerca.jpg", G + "n3/nino.jpg", G + "n3/policia.jpg", G + "n3/cubre-cara.jpg"]},
+        "p2": "Se vio el uso de <b>fuerza excesiva</b> por la policía, y <b>10 detenidos</b> denunciaron golpes dentro de Casa Jalisco.",
+        "vids": [video("n3-policia"), video("n3-colmena"), video("n3-canon"), video("n3-humo")]},
  "b5c": {"a": "<b>En octubre, el gobierno dejó de usar el agua de Las Pintas</b>* y <b>el 15 de octubre</b> empezaron los cortes en <b>4 de cada 10 casas</b>.",
          "b": "Le llaman tandeo, pero hubo colonias sin agua hasta por semanas.**", "fotos": COLLAGE_FOTOS, "lugares": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
          "note": "*El gobernador dijo que le caían descargas irregulares y que los expertos recomendaron no usarla.<br>**787 publicaciones de vecinos hablan de dos semanas o más. 40 % de los hogares, según el portal del gobierno."},
@@ -174,7 +191,7 @@ DATA = {
  "b12b": {"head": "¿Quién decide sobre tu agua?", "pack": "¿Quién decide sobre tu agua?", "tab": "AGUA GDL 2026", "sw": [5.6, 10.0, 12.4, 14.6],
           "note": "*Lo que cada quien hizo o dijo, según la prensa.", "list": [
            {"foto": F + "cara-lemus.jpg", "name": "Pablo Lemus", "rol": "gobernador", "line": "Dejó de usar Las Pintas y acordó el tandeo con los alcaldes del SIAPA."},
-           {"foto": F + "cara-delgadillo.jpg", "name": "Verónica Delgadillo", "rol": "alcaldesa de Guadalajara", "line": "Su municipio está en la Junta del SIAPA que acordó el tandeo. Su representante votó por subir la tarifa del agua de 2026; ella dijo: “No es información que se consultó con nosotros”."},
+           {"foto": F + "cara-delgadillo-ricardo.jpg", "name": "Verónica Delgadillo", "rol": "alcaldesa de Guadalajara", "line": "Su municipio está en la Junta del SIAPA que acordó el tandeo. Su representante votó por subir la tarifa del agua de 2026; ella dijo: “No es información que se consultó con nosotros”."},
            {"foto": F + "cara-jauregui.jpg", "name": "Ismael Jáuregui", "rol": "director del SIAPA", "line": "“es complicado tener una vigilancia total” del canal."},
            {"foto": F + "cara-barboza1.jpg", "name": "Luis Barboza", "rol": "titular de la CEA", "line": "“De nada nos va a servir sanear” la presa si le sigue llegando agua residual."},
            {"foto": F + "cara-juarez1.jpg", "name": "Antonio Juárez Trueba", "rol": "exdirector del SIAPA", "line": "Despedido en marzo."}]},
@@ -182,8 +199,15 @@ DATA = {
           "SIAPA, oficio DG-135/2026 (amoniaco) y estados financieros 2018–2025", "ASEJ, Informe Individual del SIAPA 2024 · CEDHJ, Recomendación 10/2022",
           "Transparencia: folios 140279226001293 (SIAPA), 140284626008421 (Guadalajara) y 140292426004981 (Zapopan); Protección Civil de Zapopan, oficio 011300/2026/0150",
           "rotaciondeserviciosiapa.jalisco.gob.mx (cortes, 40 %)", "El Informador, 23 mar, 21 jun, 6 y 8 oct 2026 · Telediario, 24 jul 2025 y 19 mar 2026",
-          "Animal Político, 12, 15 y 18 oct 2026 · El Imparcial e Infobae, 11 oct 2026", "La Crónica, 12 y 20 oct 2026 · @PabloLemusN en X, 1 nov 2026", "Publicaciones de vecinos: aguagdl.com/reportes"]},
+          "Animal Político, 12, 15 y 18 oct 2026 · El Imparcial e Infobae, 11 oct 2026", "La Crónica, 12 y 20 oct 2026 · @PabloLemusN en X, 1 nov 2026", "Publicaciones de vecinos: aguagdl.com/reportes", "Fotos de Lemus: ComunicaciónJalisco, CC BY-SA 4.0"]},
 }
+# Render b: a picture with a larger copy of the same picture and crop in fotos/grandes/ (README «Render b») uses it; the rest keep render a's file.
+def mejor(o):
+    if isinstance(o, dict): return {k: mejor(v) for k, v in o.items()}
+    if isinstance(o, list): return [mejor(v) for v in o]
+    if isinstance(o, str): return re.sub(r"(?:fotos/|guion-v417/)((?:m/)?[\w.-]+\.jpg)", lambda m: F + "grandes/" + m.group(1) if (AQUI / F / "grandes" / m.group(1)).exists() else m.group(0), o)
+    return o
+DATA = mejor(DATA)
 ORDEN = "b1 n1 n2 b3b n3 b5c b7 b8 b8b b9 b10 b11 b12 m1 m2 m3 m4 m5 m6 b13 b12b b15".split()
 assert list(DUR) == ORDEN
 
@@ -193,7 +217,7 @@ def palabras(t):
     t = re.sub(r"<[^>]+>", " ", html.unescape(t)); t = re.sub(r"\[[^\]]*\]", " ", t)
     return [w.strip(".,:;").lower() for w in re.findall(r"[\wÁÉÍÓÚÑáéíóúñü$%,.−/@-]+", t) if w.strip(".,:;")]
 def cadenas(o, k=""):
-    if isinstance(o, str): return [] if k in ("foto", "fondo", "img", "escudo", "fotos", "tiles", "vids", "svg", "acc", "id", "draw", "txs", "mark", "tab", "pack", "n", "rank") or o.endswith((".jpg", ".png", ".svg")) else [o]
+    if isinstance(o, str): return [] if k in ("foto", "fondo", "img", "escudo", "fotos", "tiles", "vids", "base", "svg", "acc", "id", "draw", "txs", "mark", "tab", "pack", "n", "rank") or o.endswith((".jpg", ".png", ".svg")) else [o]
     if isinstance(o, dict): return [s for kk, v in o.items() for s in cadenas(v, kk)]
     if isinstance(o, list): return [s for v in o for s in cadenas(v, k)]
     return []
@@ -224,7 +248,7 @@ ESTILO = """
   .vids.four { display: grid; grid-template-columns: 398px 398px; gap: 24px; width: 820px; margin: 0 auto; }
   .vt { position: relative; width: 398px; height: 398px; background-size: cover; background-position: center; box-shadow: 0 10px 30px #0008; }
   .vids:not(.four) .vt { width: 400px; height: 500px; }
-  .vt i { position: absolute; left: 14px; bottom: 14px; font: 800 24px/1 "Helvetica Neue", Arial; color: #f2f2f2; background: #000a; padding: 8px 14px; border-radius: 30px; }
+  .vt .vf { display: block; width: 100%; height: 100%; object-fit: cover; }
   .lado { display: flex; gap: 40px; align-items: center; padding: 0 110px; }
   .bars { width: 860px; margin: 0 auto; text-align: left; }
   .bars > div { display: grid; grid-template-columns: 250px 1fr 150px; align-items: center; height: 116px; border-top: 2px solid var(--ink); }
@@ -259,7 +283,8 @@ ESTILO = """
   #deck .face .rk { position: absolute; right: 190px; top: 60px; font: 900 110px/1 "Helvetica Neue", Arial; color: #f2f2f2; }
   #pack b { font-size: 150px; }
   #pack { top: 374px; } #strip { top: 316px; }   /* the template's pack ends at 1760 px, on the footer's mark: 40 px higher (beside clip 08, 5 Dec 2026) */
-"""
+  #foot i { width: 69px; height: 100px; border-radius: 0; background: var(--ink); -webkit-mask: url("PIE_URL") center / contain no-repeat; mask: url("PIE_URL") center / contain no-repeat; }   /* Ricardo, 5 Dec 2026: the footer's circle is the Agua GDL drop */
+""".replace("PIE_URL", PIE_URL)
 p = PLANTILLA.read_text()
 MARCA = "/* ---------- scenes ---------- */"
 cabeza = p[: p.index(MARCA)]
