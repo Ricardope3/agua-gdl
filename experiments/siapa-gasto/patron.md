@@ -517,7 +517,17 @@ On naming the party:
       that its current index pages don't link
       (https://www.siapa.gob.mx/transparencia/actas-junta-de-gobierno-2015, `-2016`, `-2017` and
       `/transparencia/minutas-junta-de-gobierno`, all answering on 5 Dec; archive.org's 2016–2018 captures of
-      SIAPA's index pages led to them). No request is needed for them; they are not read yet.
+      SIAPA's index pages led to them). No request is needed for them.
+    - **Read, 5 Dec 2026.** The 38 files on the 2014–2017 pages (17 Junta actas, the Comisión Tarifaria's of 17 Jan
+      2018, 20 notices) were downloaded and read. Findings 9–13 of
+      `research/transparency/verification-2026-12-04-siapa-gasto/junta-actas/README.md` (gitignored) hold: who sat for
+      each body at the 21 sessions of 22 Jan 2014 – 6 Feb 2018, Guadalajara's and Zapopan's representatives among
+      them; how often the board met against the Reglamento Interno's «al menos dos veces por trimestre», as the
+      Director General quoted it on 1 Nov 2017 (14 sessions in the 11 quarters from Q2 2014 to Q4 2016, against at
+      least 22; that day the board voted unanimously that they had been «LAS NECESARIAS Y SUFICIENTES»); the 16 Jun
+      2016 acta that authorized refinancing the Banco Interacciones credit with Banorte (up to $1,074.8 M) and a new
+      $800 M credit, which no later published acta or notice puts to approval; and each notice against its acta. For
+      2018–2024 the actas are on disk; their seat table is not built.
   - Whether any of ASEJ's seven recommendations is closed: **no follow-up found**. Read: ASEJ's Informe Individual
     SIAPA 2024 (A24, 74 pp.) and its Informe General de la Cuenta Pública 2024 (184 pp., PDF created 31 Aug
     2026); neither mentions the 23-DAD-PR recommendations. Its table of observations and recommendations from the 2024
