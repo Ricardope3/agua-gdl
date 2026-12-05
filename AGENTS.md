@@ -6,7 +6,7 @@ This file says how things are now and stays under 10 KB (the pre-commit hook enf
 
 ## What this is
 
-Agua GDL sends free Telegram reminders before each block of cuts of SIAPA's water rotation in Guadalajara (Oct 2026 – Mar 2027): a notice two days before and a reminder the evening before. It also runs the neighbours' report map (/reportes), collects "how did the water come back" answers and publishes advocacy pages (/exige, /promesas, /contamina…). WhatsApp ran until 15 Oct 2026, when Meta closed the account; its code stays, off without `WA_TOKEN`. It's a civic project: no official affiliation, nonpartisan.
+Agua GDL sends free Telegram reminders before each block of cuts of SIAPA's water rotation in Guadalajara (Oct 2026 – Mar 2027): a notice two days before and a reminder the evening before. It also runs the neighbours' report map (/reportes), collects "how did the water come back" answers and publishes advocacy pages (/exige, /promesas, /contamina…). WhatsApp ran until 15 Oct 2026, when Meta closed the account; its code stays, off without `WA_TOKEN`. Civic, unofficial, nonpartisan: no party owns it; it may criticize any party.
 
 ## Read before you touch
 
@@ -55,7 +55,7 @@ Run `scripts/check.sh` and read its result before you push. Search with a path (
 
 ## How to change this repo
 
-Lessons from mistakes agents made here; each one shipped once.
+Lessons from agents' mistakes; each shipped once.
 
 - Verify before you state. A claim in docs, copy or a report needs its source in the code, the data or a cited page (see «No overstatement» below). A source's claim stays its claim (SIAPA says the cuts aren't total; neighbours report early loss and late return).
 - When you move or restructure a file, run a lost-lines check: every line of the old file is in a new file or deliberately dropped. List what you dropped.
