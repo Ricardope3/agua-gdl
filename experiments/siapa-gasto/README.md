@@ -572,11 +572,15 @@ What Agua GDL could use from this:
 - Municipal office holders, Sandoval's term and the 2017 leave come from Wikipedia; check them against the
   Periódico Oficial before publishing them. Governors and SIAPA directors from Dec 2018 are checked
   (`en-contra.md`, «Quién respondía»), but Torres Lugo's exact dates rest on Letra Fría, not on an appointment.
-- SIAPA's directors general before Dec 2018 and the board's members by year.
+- SIAPA's directors general before Dec 2018 and the board's members by year. SIAPA's published minutes (2014,
+  2018–2026, from https://www.siapa.gob.mx/transparencia/fraccion-vi-inciso-j) name both for each session; the
+  22 Jan 2014 acuerdos give Ing. Aristeo Mejía Durán as Director General (text layer, not image-checked). No
+  2015–2017 minutes are on the portal pages read on 4 Dec 2026. The table is not built.
 - Whether the 2025 committee report on art. 13 (INFOLEJ 1044/LXIV) passed the plenary. A search agent read
   INFOLEJ 2688/LXIV (14 May 2026) as calling it approved «en primera lectura», and as showing art. 6 III with
   El Salto, Juanacatlán and Tlajomulco added to the board, a reform the CNDH compilation lacks: neither checked
-  here.
+  here. El Salto's representative does attend the board's sessions of 20 Dec 2024 (acta p. 1) and 14 Oct 2026
+  (p. 3), both read on the page image.
 - The original 2013 text of art. 6 III h).
 - ASEJ's reports for 2017–2020: not found (a search agent found none on ASEJ's yearly index pages; not repeated
   here). ASEJ's follow-up of the 2024 investigations and of the 2023 performance recommendations.

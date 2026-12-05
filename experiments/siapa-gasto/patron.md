@@ -132,7 +132,10 @@ received and owed for in the year, as the real change against 2018 in 2023 pesos
     terms), but SIAPA approves large «provisiones para contingencias» (chapter 7000) every year and moves money
     into 6000 during the year: in 2025, +$473.7 M, for a modificado of $580.0 M and a devengado of $538.3 M
     (nominal). Approved 6000 + 7000 together were 67 % below 2018 in real terms. The aprobado alone misleads.
-    When the board approved the 2025 budget (before or after Lemus took office on 6 Dec 2024): not checked.
+    The board approved the 2025 budget on 20 Dec 2024, after Lemus took office on 6 Dec 2024, «SIN CONSIDERAR
+    EL AUMENTO DE TARIFA». Its president and the Director General held their posts by governor's acuerdos of
+    6 Dec 2024 (acta of the Junta de Gobierno's Octava Sesión Extraordinaria, pp. 1 and 20, read on the page
+    images on 4 Dec 2026; `hallazgos-2026-12-04.md` §1).
 - **It wasn't for lack of a diagnosis.** In its 2022 plan (PDF created 4 Nov 2022), SIAPA listed among its
   weaknesses «Infraestructura, equipo y herramientas con alto nivel de obsolescencia». It repeated the line in
   2024 (P22 and P24, p. 45; `en-contra.md` A1).
@@ -461,6 +464,7 @@ On naming the party:
 - That MC «no le importa la gente» as a fact. That is opinion. If Ricardo wants it, it goes in a signed opinion
   piece, not on an evidence card.
 - That Lemus or Alfaro sat on SIAPA's board: the municipio's representative did, and who that was is not checked.
+  SIAPA's published minutes name each session's representatives (see «Who represented…» below).
 - That the director was fired «hours after a protest»: not found.
 - That ASEJ or the CEDHJ found any named person responsible. Neither did.
 - That the polls caused any announcement.
@@ -502,6 +506,12 @@ On naming the party:
     council names someone, not that the mayor sits. The stenographic minutes buscador found on
     transparencia.info.jalisco.gob.mx are the CEA's board, not SIAPA's (the 26 Jun 2019 one, read). SIAPA's own
     board minutes would name them; a transparency request is the sure route.
+    - **Update, 4 Dec 2026 night.** SIAPA does publish its board minutes, for 2014 (acuerdos only) and 2018–2026,
+      from its fracción VI-j page (https://www.siapa.gob.mx/transparencia/fraccion-vi-inciso-j). Each acta opens
+      with who attended for each body; the 20 Dec 2024 one names, on its first page, the representatives of
+      Guadalajara, Zapopan (with a suplente), San Pedro Tlaquepaque, Tonalá and El Salto (page image). So El Salto
+      had a seat by then; Juanacatlán and Tlajomulco not checked. The seat table is not built. None of the portal
+      pages read that night links a 2015–2017 acta, so those years still need a transparency request.
   - Whether any of ASEJ's seven recommendations is closed: **no follow-up found**. Read: ASEJ's Informe Individual
     SIAPA 2024 (A24, 74 pp.) and its Informe General de la Cuenta Pública 2024 (184 pp., PDF created 31 Aug
     2026); neither mentions the 23-DAD-PR recommendations. Its table of observations and recommendations from the 2024

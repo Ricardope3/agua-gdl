@@ -32,8 +32,13 @@ root with `python3 -I experiments/siapa-gasto/analisis.py`.
     about $400 M a year in real terms in every year.
   - CONAC's partidas for 6300 describe public-private schemes, concessions and long-term infrastructure «de agua
     potable». Whether SIAPA's 6300 is the payment of such a contract is not checked.
-- **2025.** Lemus governed from 6 Dec 2024 (README timeline), so 2025 is his first full year; when the board
-  approved the 2025 budget is not checked.
+  - The board's minutes label partida 6321 «Otros de proyectos productivos (PPS)» (20 Dec 2024, p. 18) and
+    «Operación y mantenimiento plantas de tratamiento» (25 Mar 2025, p. 6), and give the 2025 ampliación the
+    objective «Asegurar Operación de Plantas de Tratamiento El Ahogado y Agua Prieta», two wastewater plants
+    (`hallazgos-2026-12-04.md` §1). That points at the plants' operation; which contract it pays, if any, is
+    still not checked.
+- **2025.** Lemus governed from 6 Dec 2024 (README timeline), so 2025 is his first full year. The board approved
+  the 2025 budget on 20 Dec 2024, without the tariff rise (`hallazgos-2026-12-04.md` §1).
   - The approved budget for chapter 6000 was $106.3 M nominal, 81.4 % below 2018's in real terms. **Don't use it
     alone**: every year SIAPA approves large «provisiones para contingencias» (chapter 7000: 516 M in 2018, 785 M
     in 2024, 318 M in 2025, nominal) and moves them into 6000 during the year. In 2025, 6000 got +$473.7 M in
@@ -319,7 +324,8 @@ above). «Real change against 2018» compares each year with 2018 at the same st
 ## Open
 
 - What concept 6300 pays for (a contract? which?). A transparency request or SIAPA's cuenta pública by
-  partida would settle it.
+  partida would settle it. The 2025 ampliación's stated objective is known (the El Ahogado and Agua Prieta
+  plants' operation, `hallazgos-2026-12-04.md` §1); what was paid, and to whom, is not.
 - What concept 2300 bought in 2018–2020 and why it fell to nearly zero in 2021 and 2025.
 - Whether the 2023 unpaid devengado in chapter 5000 ($145.5 M nominal) was paid in 2024, and under which line.
 - What the 2025 ADEFAS approval ($591.5 M) was meant to cover, and why none was exercised.
