@@ -22,24 +22,27 @@ claims. An admission against SIAPA's own interest weighs more than an excuse, an
   rehabilitación de la obra pública». Repairs by SIAPA's own crews are paid from 1000 (wages) and 2000 (materials).
   An example of a SIAPA work ASEJ treated as «Obra Pública»: in 2024, the rehabilitation of pumps and cables at
   Las Pintas' pumping plant, with motors at plant 1 (Miravalle) and a re-pumping station (`en-contra.md`, B11);
-  2024 is outside Tabla 8, and the report doesn't show the chapter. What SIAPA's own 6000 bought each year is
-  not in the table: Tabla 8 gives chapter totals only.
+  the report doesn't show the chapter. What SIAPA's own 6000 bought each year is not in Tabla 8 or the
+  statements: the statements split it only into 6100, 6200 and 6300 (`estado-analitico.md`).
 - **«Materiales y suministros» (chapter 2000) is what SIAPA uses up.** It covers treatment and disinfection
   chemicals (concept 2500; its partida 259 names «cloro»), construction and repair materials (2400), fuel (2600),
   spare parts and small tools (2900), plus office supplies, uniforms and the like. Electricity for pumping is
   not here: it is in 3000 (3100, «energía eléctrica»).
-- **Chapter 2000 is probably mostly water-treatment chemicals.** ASEJ's performance audit puts the cost of the
-  chemicals SIAPA used to treat and disinfect its water at $374.0 M in 2023, against $464.8 M for all of chapter
-  2000 in Tabla 8: about 80 %. It was about 73 % in 2021 and 67 % in 2022. This is our comparison of two
-  different sources, not something either says, and ASEJ's costs leave out one input, sodium chloride (caveats
-  under «Chapter 2000 and the chemicals»). If it holds, this chapter is the one most directly tied to water
-  quality.
-- **But a fall in chapter 2000 is not proof of less chlorine.** The chapter doubled in real terms from 2021 to
-  2022 (+96 %). In ASEJ's figures, the chemicals used in the plants rose only 0.8 % by weight that year, while
+- **Chemicals are concept 2500, and they are now most of chapter 2000.** SIAPA's year-end statements give the
+  concept directly (`estado-analitico.md`). On devengado, 2500 was 39 % of chapter 2000 in 2018, 61 % in 2021,
+  67 % in 2023 and 79 % in 2025.
+  - This replaces our earlier estimate: ASEJ's chemical costs set against Tabla 8's chapter 2000, about 80 % in
+    2023.
+  - ASEJ's chemical costs come within 1–4 % of 2500's devengado in 2021–2023 (table below), so the two sources
+    agree.
+  - 2500 is the concept most directly tied to water quality.
+- **But a fall in spending on chemicals is not proof of less chlorine.** Chapter 2000 nearly doubled in real
+  terms from 2021 to 2022 (+96 % on pagado, +92 % on devengado). In ASEJ's figures, the chemicals used in the plants rose only 0.8 % by weight that year, while
   their real cost per kilogram rose 78 % (the kilograms include sodium chloride, which has no cost in ASEJ's
   table). The chemicals' rise was price or mix, not quantity, and it was about three-fifths of the chapter's
-  rise that year ($141 M of $235 M). The deep falls of 2019–2021 (−44 %, −32 %, −51 % against 2018) can't be read as «less chlorine»
-  without the kilograms for 2018–2020, which no document read here gives.
+  rise that year ($141 M of $235 M). Concept 2500 itself (devengado) was 36.0 %, 10.7 % and 6.4 % below 2018 in 2019–2021. That
+  can't be read as «less chlorine» without the kilograms for 2018–2020, which no document read here gives. From
+  2022 it was 71 % to 140 % above 2018.
 - **Pipes matter a lot for colour and turbidity, and they matter for germs.** That is what WHO says in general,
   and what SIAPA's own officials said in 2020. An informe técnico they sent wrote that «estos colores se generan primordialmente por
   arrastres de sedimentos y la disolución de óxidos de fierro y manganeso» in its networks, and they listed old
@@ -71,32 +74,38 @@ Definitions: CONAC, *Clasificador por Objeto del Gasto*, DOF 10 Jun 2010
 was used. Later reforms of the classifier were not checked. SIAPA's plan names the chapters its own way
 («Obras públicas» for 6000), but the numbers are CONAC's.
 
-The examples column is ours: what such a chapter can hold at a water utility, not what SIAPA booked there. The
-changes are in real terms against 2018 (`salida/egresos_reales.csv`, 2023 pesos, annual-average INPC).
+The examples column is ours: what such a chapter can hold at a water utility, not what SIAPA booked there.
+- The changes are devengado in real terms against 2018: what SIAPA received and owed for in the year
+  (`salida/estado_analitico_reales.csv`, 2023 pesos, annual-average INPC).
+- Until 4 Dec 2026 this table used Tabla 8, which turned out to be pagado, cash paid in the year
+  (`estado-analitico.md`). Pagado gave 5000 at −85.9 % (2021) and −79.3 % (2023) and 6000 at −19.3 % (2019) and
+  −23.3 % (2023). The 2023 gaps are mostly bills left unpaid at year end; the 2019 and 2021 ones are real falls
+  that pagado overstated (devengado: 6000 −16.0 % in 2019, 5000 −49.3 % in 2021).
 
 | Chapter | CONAC's words | Water-utility examples (ours) | Tied to water quality? | 2019 | 2021 | 2023 |
 |---|---|---|---|---|---|---|
-| 1000 Servicios personales | (staff) | Wages of plant operators, lab staff, crews | Indirectly: who runs the plants and labs | −3.2 % | −1.4 % | −2.0 % |
-| 2000 Materiales y suministros | «adquisición de toda clase de insumos y suministros requeridos para la prestación de bienes y servicios» | Chlorine, aluminium sulfate, PAC, polymers, permanganate (2500); pipe, fittings, cement (2400); fuel (2600); spare parts, tools (2900) | **Directly** for chemicals; repair materials too | −44.1 % | −50.7 % | −5.8 % |
-| 3000 Servicios generales | Includes 3100 «energía eléctrica, agua…» and 3500 «instalación, mantenimiento, reparación y conservación de toda clase de bienes muebles e inmuebles», which «Excluye… mantenimiento y rehabilitación de la obra pública» | Electricity for wells and pumping; contracted repair of pumps, vehicles and buildings; cleaning; outside lab services | Yes: pumping (pressure) and upkeep of equipment | −1.5 % | −6.4 % | −9.4 % |
-| 5000 Bienes muebles, inmuebles e intangibles | «adquisición de toda clase de bienes muebles e inmuebles» (5600 maquinaria; 5800 bienes inmuebles) | Pumps, motors, vehicles, lab equipment, land | Partly: pumps, lab equipment | −3.7 % | −85.9 % | −79.3 % |
-| 6000 Inversión pública («Obras públicas» in SIAPA's plan) | «obras por contrato y proyectos productivos y acciones de fomento. Incluye los gastos en estudios de pre-inversión y preparación del proyecto» | New, enlarged or rebuilt mains, wells, tanks, plants, pump stations (partida 613); water and sewer networks, including their «mantenimiento o reparación integral» (614); works on SIAPA's own property (6200) | Yes, over years: the age and state of the network | −19.3 % | −5.3 % | −23.3 % |
-| The rest («resto» in Tabla 8; `9000` in our files) | | Not itemised in Tabla 8 | Unknown | −1.2 % | −38.4 % | −7.5 % |
-| Total | | | | −9.5 % | −14.9 % | −12.1 % |
+| 1000 Servicios personales | (staff) | Wages of plant operators, lab staff, crews | Indirectly: who runs the plants and labs | −3.7 % | −1.6 % | −1.5 % |
+| 2000 Materiales y suministros | «adquisición de toda clase de insumos y suministros requeridos para la prestación de bienes y servicios» | Chlorine, aluminium sulfate, PAC, polymers, permanganate (2500); pipe, fittings, cement (2400); fuel (2600); spare parts, tools (2900) | **Directly** for chemicals; repair materials too | −36.9 % | −40.6 % | +20.4 % |
+| 3000 Servicios generales | Includes 3100 «energía eléctrica, agua…» and 3500 «instalación, mantenimiento, reparación y conservación de toda clase de bienes muebles e inmuebles», which «Excluye… mantenimiento y rehabilitación de la obra pública» | Electricity for wells and pumping; contracted repair of pumps, vehicles and buildings; cleaning; outside lab services | Yes: pumping (pressure) and upkeep of equipment | +2.9 % | +4.2 % | +2.4 % |
+| 5000 Bienes muebles, inmuebles e intangibles | «adquisición de toda clase de bienes muebles e inmuebles» (5600 maquinaria; 5800 bienes inmuebles) | Pumps, motors, vehicles, lab equipment, land | Partly: pumps, lab equipment | +36.5 % | −49.3 % | +4.8 % |
+| 6000 Inversión pública («Obras públicas» in SIAPA's plan) | «obras por contrato y proyectos productivos y acciones de fomento. Incluye los gastos en estudios de pre-inversión y preparación del proyecto» | New, enlarged or rebuilt mains, wells, tanks, plants, pump stations (partida 613); water and sewer networks, including their «mantenimiento o reparación integral» (614); works on SIAPA's own property (6200) | Yes, over years: the age and state of the network | −16.0 % | +9.0 % | +2.6 % |
+| The rest (chapters 7000, 8000 and 9000; «resto» in Tabla 8) | | Debt service (9000) and provisions (7900) | Unknown | +2.8 % | −34.3 % | +0.1 % |
+| Total | | | | −5.1 % | −6.0 % | +3.0 % |
 
-2020 and 2022 are in the README. Chapter 4000 (transfers) is left out: it was 0 in 2018 and is blank in 2023, so the
-2023 total omits it. In pesos, the falls look different from the percentages. Against 2018, in millions of 2023
-pesos:
+2020, 2022, 2024 and 2025 are in `estado-analitico.md`. Chapter 4000 (transfers) is left out of the rows: it was
+0 in 2018 and 2023. In pesos, the changes look different from the percentages. Devengado against 2018, in
+millions of 2023 pesos:
 
 | Chapter | 2019 | 2020 | 2021 | 2022 | 2023 |
 |---|---|---|---|---|---|
-| 2000 | −217.6 | −159.6 | −250.0 | −15.3 | −28.7 |
-| 3000 | −23.1 | +119.9 | −96.9 | −110.4 | −142.1 |
-| 5000 | −7.5 | −82.9 | −176.8 | −56.9 | −163.1 |
-| 6000 | −169.0 | −58.1 | −46.2 | −203.1 | −204.0 |
+| 2000 | −179.6 | −103.2 | −197.5 | +68.5 | +99.2 |
+| 3000 | +43.3 | +208.5 | +62.7 | +43.9 | +36.8 |
+| 5000 | +65.6 | +4.2 | −88.6 | −29.5 | +8.5 |
+| 6000 | −135.5 | +34.8 | +75.6 | −107.0 | +21.7 |
 
-Chapter 3000 is the largest, so its small percentage falls in 2021–2023 (−6.4 %, −7.3 %, −9.4 %) are more money
-than chapter 2000 lost in 2022–2023. 5000 fell hardest in percentage, from a small base ($205.8 M in 2018).
+On devengado, chapter 3000 (the largest) was above 2018 in every year 2019–2023. The Tabla 8 (pagado) falls this
+paragraph used to cite (−6.4 %, −7.3 %, −9.4 % in 2021–2023) don't hold. Chapter 5000 moves most in percentage,
+from a small base ($179.7 M devengado in 2018).
 
 More of CONAC's text, as printed in the DOF:
 
@@ -120,9 +129,14 @@ More of CONAC's text, as printed in the DOF:
   («instalaciones eléctricas, hidrosanitarias…»).
 
 That SIAPA books its chemicals in 2500, and its pipe works in 6100 rather than 6200, is an inference from the
-classifier. SIAPA's concept-level spending is in its *Estado Analítico del Ejercicio del Presupuesto de Egresos
-por Objeto del Gasto* on siapa.gob.mx, which answers 403 to this session. It can be downloaded in a browser, and
-it would settle what fell inside chapter 2000.
+classifier. SIAPA's concept-level spending, its *Estado Analítico del Ejercicio del Presupuesto de Egresos* by
+chapter and concept, was read for 2018–2025 on 4 Dec 2026 (`estado-analitico.md`).
+- Inside chapter 2000, most of the 2019–2021 fall was concept 2300, «Materias primas y materiales de producción y
+  comercialización»: −105.0, −77.5 and −150.9 M (2023 pesos, devengado) against −67.8, −20.1 and −12.0 M in 2500.
+- CONAC's 2300 includes partida 235, «Productos químicos, farmacéuticos y de laboratorio adquiridos como materia
+  prima». Its text names medicines, antiseptics and diagnostics, not treatment chemicals. It also includes 236
+  (metal and mineral products) and 238 «Mercancías adquiridas para su comercialización». Which partidas SIAPA
+  used is not in the statement: not checked.
 
 ## Chapter 2000 and the chemicals
 
@@ -145,8 +159,10 @@ P-DADMAC; i) quelato de cobre; y, j) sulfato de aluminio líquido estándar al 6
 | Groundwater disinfectants, kg | 98,904 | 103,638 | 87,788 | DES p. 31 |
 | Cost, groundwater, 2023 pesos | 535,119.84 | 756,600.26 | 792,472.00 | DES p. 31 |
 | **Our arithmetic:** both costs, $ M | 178.4 | 319.7 | 374.0 | |
-| Chapter 2000, Tabla 8, 2023 pesos, $ M | 243.5 | 478.3 | 464.8 | README |
-| Chemicals as a share of chapter 2000 | 73 % | 67 % | 80 % | |
+| Concept 2500, devengado, 2023 pesos, $ M | 176.3 | 321.8 | 389.1 | Estado Analítico, p. 1 |
+| ASEJ's costs as a share of 2500's devengado | 101 % | 99 % | 96 % | |
+| Chapter 2000, Tabla 8 (pagado), 2023 pesos, $ M | 243.5 | 478.3 | 464.8 | README |
+| Superseded estimate: ASEJ's costs as a share of Tabla 8's chapter 2000 | 73 % | 67 % | 80 % | |
 | Real cost per kg, surface chemicals | $8.57 | $15.26 | $15.31 | |
 | Surface chemicals per 1,000 m³ treated, kg | 89.3 | 86.6 | 95.4 | |
 
@@ -157,15 +173,19 @@ How to read it:
   chloride and the costs don't. The cost per kg and the kg per 1,000 m³ are skewed by however much sodium
   chloride was used each year (not given), and the chemicals' share of chapter 2000 is, if anything, understated.
 - **2023 is the cleanest comparison.** Both figures are in 2023 pesos with no deflator in between: $374.0 M of
-  chemicals against $464.8 M for the whole chapter. For 2021 and 2022, ASEJ does not say which deflator Tabla 09
-  used, and ours is the annual-average INPC, so the 73 % and 67 % carry a few points of uncertainty. (ASEJ used
-  the GDP deflator for a different table, its sludge-disposal costs, footnote 2/, p. 134.)
-- **The two sources measure different things.** ASEJ's figure is chemicals used, priced at SIAPA's unit costs;
-  Tabla 8 is most likely what SIAPA paid in the year (README, caveats). Stock bought one year and used the next
-  falls in different years in each. So «about two-thirds to four-fifths» is the honest reading, not an exact
-  share.
+  chemicals used against $389.1 M of concept 2500 devengado.
+  - For 2021 and 2022, ASEJ does not say which deflator its Tabla 09 used, and ours is the annual-average INPC,
+    so those shares carry a few points of uncertainty.
+  - ASEJ used the GDP deflator for a different table, its sludge-disposal costs (footnote 2/, p. 134).
+- **The two sources measure different things, and still agree.** ASEJ's figure is chemicals used, priced at
+  SIAPA's unit costs. Concept 2500 devengado is chemicals and lab supplies received in the year. Stock bought one
+  year and used the next would fall in different years in each. They come within 1–4 % of each other in
+  2021–2023.
+  - The old shares (73 %, 67 %, 80 % of chapter 2000) compared ASEJ's costs with Tabla 8, which is pagado, and
+    are superseded.
 - **The 2022 jump was price or mix, not volume.** Chemicals by weight +0.8 %, their real cost +79 %, cost per
-  kg +78 %; chapter 2000 +96 %. The chemicals' rise ($141 M) was about three-fifths of the chapter's ($235 M). ASEJ itself flags the rising cost: «aún descontando el efecto de la inflación, al
+  kg +78 %; chapter 2000 +96 % on pagado (Tabla 8), +92 % on devengado. The chemicals' rise ($141 M) was about
+  three-fifths of the chapter's pagado rise ($235 M; $266 M on devengado). ASEJ itself flags the rising cost: «aún descontando el efecto de la inflación, al
   SIAPA le resultó más costoso procesar y desinfectar el agua» (p. 31). Whether SIAPA changed the mix (more PAC,
   more permanganate) or paid more for the same inputs is not said.
 - **So the 2019–2021 low can't be read as fewer chemicals.** It could be less chemical, cheaper chemical, a
@@ -173,8 +193,10 @@ How to read it:
   2021 the dose per 1,000 m³ (89.3 kg) is close to 2022's (86.6 kg), which points away from a deep cut in
   chemicals that year. That is a weak inference from one year, with sodium chloride mixed into the kilograms,
   not a finding.
-- **What would settle it:** the kilograms of each chemical, 2017–2020, by a transparency request to SIAPA, and its
-  analytical spending by concept (2500 against 2400, 2600, 2900) for 2018–2023.
+- **What would settle it:** the kilograms of each chemical, 2017–2020, by a transparency request to SIAPA. The
+  spending by concept is now read (`estado-analitico.md`). Concept 2300 (materias primas) fell most, in pesos, of chapter
+  2000's concepts in 2019–2021. Concept 2500 fell 36.0 % in 2019 (−$67.8 M, the second-largest drop in pesos)
+  and 6–11 % in 2020–2021, devengado, real.
 
 ## Disinfection: groundwater sources with no disinfection system
 
@@ -322,7 +344,8 @@ How to weigh them:
   contaminated.
 - **Excuses, which stay SIAPA's claims:** the pandemic, rain, raw water, demand, the state's paving works.
 - **Timing:** the «no se habían priorizado» line puts the neglect before 2019–2020 and says projects «se están
-  considerando» since then. In 2019 SIAPA's public works were 19.3 % below 2018 in real terms. «Considering»
+  considerando» since then. In 2019 chapter 6000 was 16.0 % below 2018 in real terms (devengado; works on SIAPA's own property, 6200, rose
+  from $8.8 M to $72.5 M). «Considering»
   projects is not the same as spending on them, and treatment-plant projects need not sit in chapter 6000. A
   page can show the claim and the figure together; it can't say SIAPA misled anyone (vetos.md, 25 Nov), and it
   must not set the 2019 figures against SIAPA's pandemic explanation for 2020, which was about staff and
@@ -449,11 +472,11 @@ Spanish, blunt, attributed, no causal verb. Each needs `verificador` and its lin
 
 ## What not to say
 
-- «Recortaron 44 % el cloro» or «menos químicos»: not shown. Chapter 2000 is probably mostly chemicals, but cost
-  is not quantity, and 2022's doubling was price or mix.
+- «Recortaron 44 % el cloro» or «menos químicos»: not shown. Concept 2500 (chemicals) fell 36 % in 2019 and much
+  less in 2020–2021 (devengado), and cost is not quantity. 2022's jump was price or mix.
 - «El recorte a obra pública causó el agua café»: no causation, and no project list shows what wasn't done.
 - «Obra pública es solo mantenimiento» or «el 19 % menos fue en mantenimiento de tuberías»: chapter 6000 is
-  contracted works, which can include «mantenimiento o reparación integral» of networks, but Tabla 8 doesn't say
+  contracted works, which can include «mantenimiento o reparación integral» of networks, but neither Tabla 8 nor the statements say
   how much of it was maintenance, replacement or new construction.
 - «Las tuberías de asbesto envenenan» or «dan cáncer»: WHO finds no support for a cancer risk from drinking it.
 - «La mitad de las tuberías tiene de 30 a 49 años»: the CEDHJ's bands are 2014 data aged six years with no

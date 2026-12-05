@@ -1,4 +1,4 @@
-# SIAPA's spending 2018–2023, the 2019 claim, and @cruizch's data
+# SIAPA's spending 2018–2025, the 2019 claim, and @cruizch's data
 
 Not deployed, nothing here is public on the site. Started 4 Dec 2026 from two photographed slides of the
 #DatosYTequilas talk by @cruizch (3 Dec 2026): «Ejercicio de egresos vs inflación anualizada» and «Egresos por
@@ -22,21 +22,33 @@ prints the summary quoted below. It touches nothing public.
   The slide's source URL is the 2024 plan's PDF on plan.jalisco.gob.mx (below). The table covers 2018–2023 only.
 - **Two cells on the slides are wrong** (details under «Slide errors»): the slide's 2023 obras públicas figure
   copies the «resto» (9000) column, and its 2021 servicios generales figure copies a typo in the 2024 plan.
-- **No «aggressive» cut to public works shows in these tables.** Chapter 6000 (obras públicas) never fell much in
-  pesos of each year: between $566 M (2019) and $727 M (2021), against $678 M in 2018. In 2023 pesos it averaged
-  15.6 % below 2018 over 2019–2023, and was 23 % below in 2022 and 2023.
-- **The deepest fall is in chapter 2000** (materiales y suministros): 44 %, 32 % and 51 % below 2018 in real
-  terms in 2019, 2020 and 2021. It was back within 6 % of 2018 by 2022–2023. Which items fell (chemicals,
-  fuel, pipe) is not in the table: not checked. Our comparison of ASEJ's chemical costs with Tabla 8 puts
-  water-treatment chemicals at about 80 % of the chapter in 2023. About three-fifths of the chapter's 2022
-  rebound was those chemicals, whose cost rose with the price per kilogram, not the quantity; so the 2019–2021
-  low is not proof of less chlorine (`capitulos-y-calidad.md`).
+- **Tabla 8 is what SIAPA paid in the year (pagado), and that changes the reading.** SIAPA's year-end statements
+  by chapter and concept, 2018–2025, are in `estado-analitico.md`. Every Tabla 8 chapter, 2018–2023, equals their
+  pagado to the peso (one 2018 cell differs by $29,127.15).
+  - Pagado swings with bills left unpaid at year end, so the analysis now uses devengado: what SIAPA received
+    and owed for in the year.
+  - On pagado, chapter 6000 averaged 15.6 % below 2018 over 2019–2023 and was 23 % below in 2022 and 2023. On
+    devengado it was −16.0 %, +4.1 %, +9.0 %, −12.7 % and +2.6 % in 2019–2023, then −18.7 % (2024) and
+    −41.4 % (2025).
+- **No «aggressive» cut to public works shows for 2019–2023; 2025 is different.** Obra pública proper, concepts
+  6100 + 6200 on devengado, was below 2018 in 2019 (−32.6 %) and 2022 (−25.5 %). It was at or above 2018 in 2020,
+  2021 and 2023. Then it fell 38.1 % in 2024 and 80.9 % in 2025, to $87.6 M (2023 pesos), the lowest of the
+  eight years. Chapter 6000 as a whole (6300 included) was 41.4 % below 2018 on devengado in 2025. Its approved
+  budget, $106.3 M, is misleading alone: $473.7 M was added during the year (`estado-analitico.md`).
+- **The deepest 2019–2021 fall is in chapter 2000** (materiales y suministros). On pagado (Tabla 8) it was 44 %,
+  32 % and 51 % below 2018 in real terms in 2019, 2020 and 2021. On devengado it was 37 %, 21 % and 41 % below.
+  - Most of the fall was concept 2300 (materias primas), not chemicals.
+  - Treatment chemicals (2500, devengado) were 36.0 %, 10.7 % and 6.4 % below 2018 in 2019–2021. From 2022 they
+    were 71 % to 140 % above it.
+  - ASEJ's chemical costs for 2021–2023 come within 1–4 % of concept 2500's devengado.
+  - Details in `estado-analitico.md` and `capitulos-y-calidad.md`.
 - **Income fell more than spending.** SIAPA's own income (tariffs and fees, Tabla 9) was 15.5 % lower in real
   terms in 2023 than in 2018, and 19–21 % lower in 2021–2022. Total spending was 10.5 % lower on average over
   2019–2023. (Total income falls 18 % by 2023, but the 2023 row has no federal or state figures: not
   comparable.)
-- **2018 is the only year before 2019 in the table.** It is also the previous state administration's last year (to 5 Dec 2018). There is no 2013–2017
-  or 2024–2025 spending here, so these tables can't show a break *at* 2019, only that 2019–2023 sit below 2018.
+- **2018 is the only year before 2019 here.** It is also the previous state administration's last year (to 5
+  Dec 2018). There is no 2013–2017 spending, so these figures can't show a break *at* 2019. 2024 and 2025 come
+  from the year-end statements (`estado-analitico.md`), not from Tabla 8.
 - **The party timeline in the question is off.** Movimiento Ciudadano has governed Guadalajara's municipality
   since October 2015 (Wikipedia, not checked against a primary source). What changed in December 2018 was the
   *state* government. SIAPA is a decentralised body of the state executive: the governor or a person he names
@@ -110,7 +122,9 @@ session.
 | `datos/egresos_pi2022.csv` | Tabla 8 of the 2022 plan (2018–2021), as printed. |
 | `datos/ingresos_pi2024.csv`, `datos/ingresos_pi2022.csv` | Tabla 9 of each plan, as printed. 2023's federal and state cells are blank in the source. |
 | `datos/charla_2026-12-03.csv` | The two slides' figures as shown, millions of pesos, including the slide's «gasto más inflación» and «variación» for chapters 2000 and 3000. Two of its cells are the slide errors below. |
-| `datos/inpc.csv` | Annual-average and December index (2015 = 100), Dec/Dec and average inflation, 2014–2023, from FRED. |
+| `datos/inpc.csv` | Annual-average and December index (2015 = 100), Dec/Dec and average inflation, 2014–2023, from FRED (MEXCPIALLMINMEI). 2024 and 2025 annual averages are chained from FRED's FPCPITOTLZGMEX (World Bank, annual-average inflation); their December columns are blank (`estado-analitico.md`, «Prices»). |
+| `datos/estado_analitico_2018_2025.csv` | SIAPA's Estado Analítico del Ejercicio del Presupuesto de Egresos, 2018–2025: every chapter and concept (73 rows a year) with aprobado, ampliaciones/reducciones, modificado, devengado, pagado and subejercicio, the period, source URL, page and a note for each inferred or untranscribed cell. |
+| `estado-analitico.md` | The year-end statements: sources with hashes and page pins, how they were read and checked, tables by stage, and the answers (Tabla 8 is pagado; devengado against pagado; chemicals, obra pública, machinery, 2024–2025). |
 | `datos/reportes_turbia_anual.csv` | Colonias and reports of «agua sucia o turbia» per period, as the April deck's table gives them. The 2015 to Jan–Jun 2023 rows sum to the deck's 10,565 records. |
 | `datos/turbia_2025_2026.csv` | The processed sheet of SIAPA's 2025–Jan 2026 answer: 843 rows (colonia, reports, month, year, municipio). |
 | `datos/cruizch_posts_agua.csv` | 119 posts by @cruizch about water, 8 Nov 2021 to 3 Dec 2026: date (UTC), link, photo count and the first 240 characters. An index for finding things, not a quote source: quote from the post itself. |
@@ -118,12 +132,16 @@ session.
 | `capitulos-y-calidad.md` | What chapters 2000 (materiales y suministros) and 6000 (obras públicas) hold, by CONAC's definitions; how much of chapter 2000 is treatment chemicals (our estimate from ASEJ's figures); and what drives water quality from source to tap (WHO, SIAPA's own 2020 explanations to the CEDHJ, CONAGUA's network age and material), with card copy and what not to say. |
 | `patron.md` | The pattern since 2018 as one argument: officials blaming «décadas» against SIAPA's own cuts to public works (6000) and bienes muebles e inmuebles (5000); SIAPA's 2020–2021 «cumple con la norma» to the CEDHJ against the commission's 2022 findings; who warned and what came of it; lack of urgency (ASEJ, Las Pintas, missed dates); the 2026 timeline of protests and announcements, with polls; counterweights, Spanish card copy and what not to say. |
 | `analisis.py` | The analysis. |
-| `salida/egresos_reales.csv` | Every chapter, total and income per year, nominal and in 2023 pesos, with each chapter's share of spending. |
+| `salida/egresos_reales.csv` | Every chapter, total and income per year, nominal and in 2023 pesos, with each chapter's share of spending (Tabla 8, so pagado). |
+| `salida/estado_analitico_reales.csv` | Every chapter and concept 2018–2025: aprobado, modificado, devengado and pagado, nominal and in 2023 pesos, and the real change of devengado and pagado against 2018. |
 | `salida/charla_vs_fuente.csv` | Each slide cell against the 2024 plan and the corrected value, with a note where they differ. |
 | `salida/turbia_vs_faltadeagua.csv` | Each turbid-water colonia (2025–Jan 2026) with its rows in Agua GDL's Guadalajara and Zapopan «Falta de agua» lists. |
 | `salida/encuesta_16nov_vs_faltadeagua.csv` | The colonias of @cruizch's 16 Nov 2026 survey thread with their rows in the same lists. |
 
 ## Spending, corrected and in real terms
+
+Tabla 8, which is the pagado column of SIAPA's year-end statements (`estado-analitico.md`). For what SIAPA
+received and owed for each year (devengado), and for 2024–2025, use `estado-analitico.md`.
 
 Millions of 2023 pesos (annual-average INPC). 2021's chapter 3000 is the 2022 plan's figure (see «Slide errors»).
 Every other 2018–2021 cell is the same in both editions, which `analisis.py` asserts.
@@ -137,15 +155,15 @@ Every other 2018–2021 cell is the same in both editions, which `analisis.py` a
 | 2022 | 1,349.9 | 478.3 | 1,400.6 | 71.9 | 148.9 | 670.8 | 302.6 | 4,422.8 | 4,691.0 |
 | 2023 | 1,411.3 | 464.8 | 1,369.0 | — | 42.7 | 669.8 | 374.3 | 4,331.9 | 4,638.7 |
 
-2023's chapter 4000 is blank in the source (`salida/` writes 0), so 2023's total leaves it out; it was $68 M
-in 2022. 2023's income is own income only: its federal and state cells are blank.
+2023's chapter 4000 is blank in Tabla 8 (`salida/` writes 0), so 2023's total leaves it out. It was $68 M in
+2022, and SIAPA's 2023 statement prints 0 for it. 2023's income is own income only: its federal and state cells are blank.
 
-Change against 2018, real terms:
+Change against 2018, real terms, on pagado (Tabla 8):
 
 | Series | 2019 | 2020 | 2021 | 2022 | 2023 | Mean 2019–2023 |
 |---|---|---|---|---|---|---|
-| 2000 materiales y suministros | −44.1 % | −32.3 % | −50.7 % | −3.1 % | −5.8 % | −27.2 % |
-| 6000 obras públicas | −19.3 % | −6.6 % | −5.3 % | −23.2 % | −23.3 % | −15.6 % |
+| 2000 materiales y suministros (pagado) | −44.1 % | −32.3 % | −50.7 % | −3.1 % | −5.8 % | −27.2 % |
+| 6000 obras públicas (pagado) | −19.3 % | −6.6 % | −5.3 % | −23.2 % | −23.3 % | −15.6 % |
 | Total egresos | −9.5 % | −5.7 % | −14.9 % | −10.3 % | −12.1 % | −10.5 % |
 | Total ingresos (Tabla 9) | −4.8 % | −9.9 % | −18.3 % | −17.1 % | −18.0 %* | −13.6 % |
 | Ingresos propios (Tabla 9) | −4.8 % | −11.2 % | −21.1 % | −19.4 % | −15.5 % | −14.4 % |
@@ -159,19 +177,16 @@ egresos del SIAPA se han concentrado en el personal y el 33% en sus servicios ge
 
 Caveats:
 
-- The plan doesn't say whether Tabla 8 is the approved, modified or exercised budget. ASEJ's audits point to
-  the amounts *paid* in SIAPA's Estado Analítico de Egresos, an inference, not something either document says:
-  - 2021: ASEJ finds «una diferencia de $87.57 millones» between the pagado of the Estado Analítico de Egresos
-    and the $3,596.80 M of the Ley de Disciplina Financiera balance. 3,596.80 + 87.57 = 3,684.37, exactly the
-    sum of Tabla 8's 2021 chapters with the 2022 plan's servicios generales figure (with the 2024 plan's
-    typo the sum is 2,684.37). The income side has the same gap in that direction: $4,058.70 M in the Estado
-    Analítico de Ingresos (Tabla 9's 2021 total) against $3,971.13 M in the balance.
-  - 2022, by analogy only: ASEJ states no gap for this year. Its income figures differ by 95.56 (4,445.30
-    against 4,349.74); if the spending side had the same gap, as in 2021, the analytical pagado would be
-    4,095.60 + 95.56 = 4,191.16, against Tabla 8's 4,191.15. A match to 0.01, but built on an assumption.
-  So Tabla 8 is most likely pagado (2021 is the real match; 2022 only fits the same pattern) by object of spending, not devengado ($4,002.60 M in 2021, $4,490.33 M in
-  2022). Still SIAPA's own figure: cite it as the plan's table, not as audited spending. Tabla 9's totals match
-  ASEJ's «ingresos recaudados» in both years ($4,058.70 M, $4,445.30 M).
+- **Tabla 8 is pagado (settled 4 Dec 2026).** The plan doesn't say which budget stage Tabla 8 is.
+  - SIAPA's year-end statements do. Every Tabla 8 chapter for 2018–2023 equals their pagado to the peso, with
+    «resto» = chapters 7000 + 8000 + 9000. The one exception is 2018's chapter 2000: Tabla 8 382,752,148,
+    pagado 382,723,020.85. `analisis.py` asserts all of this (`estado-analitico.md`).
+  - Before the statements were read, this caveat inferred pagado from ASEJ's 2021 audit. That audit's «diferencia
+    de $87.57 millones» between the Estado Analítico de Egresos' pagado and the $3,596.80 M of the Ley de
+    Disciplina Financiera balance gives 3,596.80 + 87.57 = 3,684.37, Tabla 8's 2021 sum with the 2022 plan's
+    servicios generales. The statements confirm it: 2021 total pagado is $3,684,372,509.64.
+  - Tabla 9's totals match ASEJ's «ingresos recaudados» in both years ($4,058.70 M, $4,445.30 M).
+  - Still SIAPA's own figures: cite them as SIAPA's statements or plan, not as audited spending.
 - Chapter 6000 is public works, not all investment: some capital spending sits in 5000 (bienes muebles e
   inmuebles), and some maintenance in 2000 and 3000. «Investment» on any page should name the chapter.
 - Tabla 9's income is almost all SIAPA's own (tariffs and fees): 2018 own income was $4,255 M of $4,388 M. Its
@@ -370,8 +385,9 @@ What the data supports:
 
 What it doesn't support:
 
-- That anyone «aggressively» cut public works: 6000's nominal figure stayed within 566–727 M, and its real fall
-  is 5–23 %.
+- That anyone «aggressively» cut public works in 2019–2023: 6000's nominal pagado (Tabla 8) stayed within
+  566–727 M, a real fall of 5–23 % on pagado; on devengado it ran from −16.0 % to +9.0 %. 2024 (−18.7 %) and 2025
+  (−41.4 %) are another matter (`estado-analitico.md`).
 - That spending caused the reports, or the shortage. Two short series moving together over six years, with one
   base year, can't carry that. Reports aren't water quality either: they depend on how SIAPA takes and logs them.
 - That a party caused anything, or that the change was in Guadalajara's city hall.
@@ -434,12 +450,15 @@ Agua GDL's rules (AGENTS.md: nonpartisan; every claim links its source; a source
 never causation) rule out «Movimiento Ciudadano lowered investment and caused the crisis». The documents don't
 show it. What a card can say, each line with its link:
 
-- «Según la tabla de egresos de su propio plan, en 2022 y 2023 el SIAPA destinó a obra pública (capítulo 6000)
-  23 % menos que en 2018, ya descontada la inflación. Sus ingresos propios, con el mismo cálculo, fueron 19.4 %
-  y 15.5 % menores que en 2018.» Link: the 2024 plan, p. 22. Not «gastó» as an audited fact: the plan doesn't
-  say which budget stage Tabla 8 is («Caveats»).
-- «En 2019, 2020 y 2021 el gasto en materiales y suministros cayó entre 32 % y 51 % frente a 2018, en términos
-  reales.»
+- «En 2025, el SIAPA ejerció en obra pública (conceptos 6100 y 6200) 81 % menos que en 2018, ya descontada la
+  inflación.» Link: SIAPA's Estado Analítico 2018 and 2025, p. 2 (`estado-analitico.md`).
+  - Superseded: «en 2022 y 2023 el SIAPA destinó a obra pública (capítulo 6000) 23 % menos que en 2018».
+    That line rested on Tabla 8, which is pagado. On devengado, 2022 was −12.7 % and 2023 +2.6 % (KNOWN_ERRORS
+    `tabla8-pagado`).
+  - SIAPA's own income in 2022 and 2023 was 19.4 % and 15.5 % below 2018 (Tabla 9, P24 p. 22).
+- «En 2019, 2020 y 2021 el gasto en materiales y suministros cayó entre 21 % y 41 % frente a 2018, en términos
+  reales.» This is devengado (`estado-analitico.md`); Tabla 8's pagado gives 32 % to 51 %. Most of the fall was
+  concept 2300, not treatment chemicals.
 - «El SIAPA es un organismo del Gobierno de Jalisco: el gobernador nombra a su director, y él o quien él
   designe preside su Junta de Gobierno (Ley del SIAPA, arts. 1, 6 y 13).» Then the period, by state
   administration: «2018–2024». If the card adds the board's powers, say «aprueba el proyecto de presupuesto» and
@@ -537,17 +556,14 @@ What Agua GDL could use from this:
 
 ## Open items
 
-- SIAPA's Estado Analítico by object of spending (capítulo y concepto) for 2018–2025: URLs found on 4 Dec 2026
-  and listed in `patron.md` §10; not yet downloaded (siapa.gob.mx refuses this container). They would split
-  chapters 2000, 5000 and 6000 into concepts and settle the next two items for those years.
-- Spending before 2018 and after 2023: SIAPA's cuenta pública or presupuesto pages (siapa.gob.mx/transparencia/
+- SIAPA's Estado Analítico by object of spending (capítulo y concepto) for 2018–2025: done
+  (`estado-analitico.md`). Its own open items are listed there.
+- Spending before 2018: SIAPA's cuenta pública or presupuesto pages (siapa.gob.mx/transparencia/
   presupuesto-y-contabilidad-siapa, now a 404; the index is /transparencia/contabilidad-gubernamental)) and ASEJ's reports for other years (2021–2023 found; the
   three print no spending by chapter). Without 2013–2017 there is no pre-2019 trend. A PNT request to SIAPA for its Estado Analítico
-  del Ejercicio del Presupuesto de Egresos por capítulo, 2013–2025 (approved, modified, devengado, pagado),
-  would settle both this and the next item.
-- What Tabla 8 measures: most likely the pagado of the Estado Analítico de Egresos (Caveats); inferred from
-  ASEJ's figures, not stated. The PNT request above would confirm it.
-- Which items in chapter 2000 fell in 2019–2021.
+  del Ejercicio del Presupuesto de Egresos por capítulo y concepto, 2013–2017, would settle it; SIAPA's
+  contabilidad page may also carry those years (not looked for).
+- What concept 2300 (materias primas) bought in 2018–2020, the bulk of chapter 2000's 2019–2021 fall.
 - The April deck's 878 records (821 + 57) against the sheet's 1,083 reports: unreconciled (Cross-reference).
   Ten of the thirteen months of the sheet were not compared with the scan.
 - Municipal office holders, Sandoval's term and the 2017 leave come from Wikipedia; check them against the

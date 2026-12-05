@@ -59,14 +59,91 @@ def egresos():
     return out
 
 
+ETAPAS = ["aprobado", "ampliaciones_reducciones", "modificado", "devengado", "pagado", "subejercicio"]
+
+
+def estado_analitico(prom, eg):
+    """SIAPA's Estado Analítico del Ejercicio del Presupuesto de Egresos by chapter and concept, 2018-2025
+    (datos/estado_analitico_2018_2025.csv, transcribed from SIAPA's year-end statements). Asserts the statement's
+    own arithmetic and that Tabla 8 of the plans is the pagado column, then writes real-peso series."""
+    filas = leer("estado_analitico_2018_2025.csv")
+    ea = collections.defaultdict(dict)
+    for r in filas:
+        clave = r["concepto"] or r["capitulo"]
+        ea[int(r["anio"])][clave] = {k: float(r[k]) for k in ETAPAS}
+    cent = 0.011
+    for y, rows in ea.items():
+        assert len(rows) == 73, (y, len(rows))
+        for k, v in rows.items():
+            assert abs(v["aprobado"] + v["ampliaciones_reducciones"] - v["modificado"]) < cent, (y, k)
+            assert abs(v["modificado"] - v["devengado"] - v["subejercicio"]) < cent, (y, k)
+        caps = [k for k in rows if k != "TOTAL" and k.endswith("000")]
+        for c in caps:
+            hijos = [k for k in rows if k[0] == c[0] and k != c and k != "TOTAL"]
+            for e in ETAPAS:
+                assert abs(sum(rows[k][e] for k in hijos) - rows[c][e]) < cent, (y, c, e)
+        for e in ETAPAS:
+            assert abs(sum(rows[c][e] for c in caps) - rows["TOTAL"][e]) < cent, (y, e)
+
+    # Tabla 8 (whole pesos) is the pagado column, chapter by chapter; its c9000 is chapters 7000+8000+9000.
+    # One cell differs: 2018's c2000 is 382,752,148 in Tabla 8 and 382,723,020.85 pagado in the statement.
+    for y in sorted(eg):
+        for c in CAPS:
+            pag = ea[y][c[1:]]["pagado"]
+            if c == "c9000":
+                pag = sum(ea[y][k]["pagado"] for k in ("7000", "8000", "9000"))
+            if (y, c) == (2018, "c2000"):
+                assert round(eg[y][c] - pag, 2) == 29127.15, eg[y][c] - pag
+            else:
+                assert abs(eg[y][c] - pag) < 1, (y, c, eg[y][c], pag)
+
+    f = {y: prom[BASE] / prom[y] for y in ea}
+    salida = []
+    for r in filas:
+        y, clave = int(r["anio"]), r["concepto"] or r["capitulo"]
+        v, b = ea[y][clave], ea[2018][clave]
+        fila = [y, r["capitulo"], r["concepto"], r["descripcion"]]
+        for e in ("aprobado", "modificado", "devengado", "pagado"):
+            fila += [round(v[e], 2), round(v[e] * f[y])]
+        for e in ("devengado", "pagado"):
+            base = b[e] * f[2018]
+            fila.append(f"{100 * (v[e] * f[y] / base - 1):+.1f}" if base else "")
+        salida.append(fila)
+    cab = ["anio", "capitulo", "concepto", "descripcion"]
+    for e in ("aprobado", "modificado", "devengado", "pagado"):
+        cab += [f"{e}_nominal", f"{e}_pesos_{BASE}"]
+    cab += ["devengado_real_vs_2018_pct", "pagado_real_vs_2018_pct"]
+    escribir("estado_analitico_reales.csv", cab, salida)
+
+    real = {y: {k: {e: v[e] * f[y] / 1e6 for e in ETAPAS} for k, v in rows.items()} for y, rows in ea.items()}
+    anios = sorted(ea)
+    print(f"Estado Analítico, millions of {BASE} pesos (annual-average INPC; 2024-25 chained from World Bank)")
+    for k in ["2000", "2500", "5000", "5600", "6000", "6100", "6200", "6300", "TOTAL"]:
+        for e in ("devengado", "pagado"):
+            print(f"  {k:5} {e[:3]} " + " ".join(f"{y % 100:02}:{real[y][k][e]:7.1f}" for y in anios))
+    print("\nChapters 5000 and 6000 below 2018, summed over the years where they were below (millions of "
+          f"{BASE} pesos); a year above 2018 adds nothing, as in patron.md §2:")
+    for e in ("pagado", "devengado"):
+        for tramo in ((2019, 2023), (2019, 2025)):
+            t = {}
+            for c in ("5000", "6000"):
+                base = real[2018][c][e]
+                t[c] = sum(max(0.0, base - real[y][c][e]) for y in range(tramo[0], tramo[1] + 1))
+            neto = sum(real[2018][c][e] - real[y][c][e] for c in ("5000", "6000")
+                       for y in range(tramo[0], tramo[1] + 1))
+            print(f"  {e:9} {tramo[0]}-{tramo[1]}: 5000 {t['5000']:7.1f}  6000 {t['6000']:7.1f}  "
+                  f"sum {t['5000'] + t['6000']:7.1f}   net of years above 2018 {neto:7.1f}")
+
+
 def main():
     inpc = {int(r["anio"]): r for r in leer("inpc.csv")}
     prom = {y: float(r["indice_promedio_anual_2015_100"]) for y, r in inpc.items()}
-    decdec = {y: float(r["inflacion_dic_dic_pct"]) for y, r in inpc.items()}
+    decdec = {y: float(r["inflacion_dic_dic_pct"]) for y, r in inpc.items() if r["inflacion_dic_dic_pct"]}
     eg = egresos()
     ing = {int(r["anio"]): float(r["total"]) for r in leer("ingresos_pi2024.csv")}
     anios = sorted(eg)
     factor = {y: prom[BASE] / prom[y] for y in anios}
+    estado_analitico(prom, eg)
 
     filas = []
     for y in anios:

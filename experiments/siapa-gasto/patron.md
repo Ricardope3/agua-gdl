@@ -26,8 +26,9 @@ abandonment: «un abandono brutal desde hace más de 20 años». Seven and a hal
 
 In those years:
 
-- SIAPA's own table puts public works (chapter 6000) and bienes muebles e inmuebles (chapter 5000) below 2018,
-  in real terms, in every year from 2019 to 2023.
+- SIAPA's own year-end statements put its obra pública (concepts 6100 + 6200, devengado) below 2018 in real
+  terms in 2019, 2022, 2024 and 2025. It was never more than 16 % above 2018. In 2025 it was 81 % below. All of
+  chapter 6000, concept 6300 (not obra in the ordinary sense) included, was 41 % below in 2025.
 - In 2022 its own plan listed «Infraestructura, equipo y herramientas con alto nivel de obsolescencia».
 - It told the state human rights commission in 2020–2021 that its water «cumple con la norma» and that it
   guaranteed access «de forma permanente, regular, continua y uniforme».
@@ -67,7 +68,8 @@ Notes on the table:
   works (art. 10).
 - **Municipal seats.** Guadalajara and Zapopan each have «Un representante» on the board (art. 6 III a, b; CNDH's
   copy of the law, read this session). The law doesn't say it is the mayor. So don't write that Lemus or Alfaro
-  sat on the board. Write that the municipios they governed had a seat. Who held those seats: not checked.
+  sat on the board. Write that the municipios they governed had a seat. Who held those seats: searched on 4 Dec
+  2026, not found (§10). The text in force when a later initiative was written keeps them as a) and b) (§10).
 
 ## 2. «Es un problema de décadas», said by those who governed for seven of those years
 
@@ -86,9 +88,12 @@ Notes on the table:
   agua, dedicando todos los recursos posibles para su rescate…». Expansión says he recognised «“un abandono
   institucional” del organismo operador durante décadas».
   https://politica.expansion.mx/mexico/2026/05/10/agua-contaminada-en-guadalajara-metales-pesados
-- **Jáuregui, SIAPA director** (La República, 19 Oct 2026, paraphrase): fixing the infrastructure «requerirá una
-  inversión superior a los 25,000 millones de pesos y un programa de obras que podría extenderse aproximadamente
-  18 años».
+- **Jáuregui, SIAPA director** (El Economista, Diego Badillo, 17 Oct 2026, paraphrase: «De acuerdo con el director
+  del SIAPA…»): fixing the infrastructure «requerirá una inversión superior a los 25,000 millones de pesos y un
+  programa de obras que podría extenderse aproximadamente 18 años». It gives no date or occasion for his words,
+  and no direct quote. La República (19 Oct) reprints the same sentence, credited to El Economista. Both read in
+  Chrome on 4 Dec 2026. Write «según El Economista, el director del SIAPA calcula…», not a quote of his.
+  https://www.eleconomista.com.mx/estados/llega-agua-sucia-casas-guadalajara-20261017-839090.html
   https://www.larepublica.co/globoeconomia/crisis-hidrica-de-guadalajara-es-consecuencia-de-decadas-de-desinversion-en-infraestructura-4505981
 - **Héctor Pérez Gómez, state health secretary, 6 Jul 2026** (El Financiero): «Como ha ocurrido desde hace muchos
   años, en el AMG la recomendación preventiva para las familias es no usar agua de la llave para beber ni preparar
@@ -98,21 +103,42 @@ Notes on the table:
 ### What they did with their years
 
 «Más de 20 años» before 13 Jul 2026 reaches back past 2006. Of that span, 7 years and 7 months had an MC
-governor (6 Dec 2018 to 13 Jul 2026, computed). SIAPA's own expenditure table, in millions of 2023 pesos against
-2018 (README; the 2022 and 2024 *Plan Institucional*, Tabla 8):
+governor (6 Dec 2018 to 13 Jul 2026, computed). SIAPA's own year-end statements (Estado Analítico del
+Ejercicio del Presupuesto de Egresos, page 2 of each year; `estado-analitico.md`) show devengado, what SIAPA
+received and owed for in the year, as the real change against 2018 in 2023 pesos:
 
-| Chapter | 2019 | 2020 | 2021 | 2022 | 2023 |
-|---|---|---|---|---|---|
-| 6000 obra pública | −19.3 % | −6.6 % | −5.3 % | −23.2 % | −23.3 % |
-| 5000 bienes muebles, inmuebles e intangibles (pumps, vehicles, lab equipment; also land and buildings) | −3.7 % | −40.3 % | −85.9 % | −27.6 % | −79.3 % |
-| 2000 materiales y suministros (includes treatment chemicals) | −44.1 % | −32.3 % | −50.7 % | −3.1 % | −5.8 % |
+| Concept, devengado | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|---|---|
+| 6100 + 6200 obra pública (works on public-domain assets and on SIAPA's own property) | −32.6 % | +5.5 % | +16.0 % | −25.5 % | +0.5 % | −38.1 % | −80.9 % |
+| 6000 inversión pública (6100 + 6200 + 6300, «proyectos productivos», flat at about $400 M a year) | −16.0 % | +4.1 % | +9.0 % | −12.7 % | +2.6 % | −18.7 % | −41.4 % |
+| 5000 bienes muebles, inmuebles e intangibles (pumps, vehicles, lab equipment; also land and buildings) | +36.5 % | +2.3 % | −49.3 % | −16.4 % | +4.8 % | −38.6 % | −29.0 % |
+| 5600 maquinaria (part of 5000) | +104.7 % | +105.1 % | +10.4 % | +72.7 % | +86.9 % | +19.5 % | +4.9 % |
+| 2500 productos químicos (treatment chemicals) | −36.0 % | −10.7 % | −6.4 % | +70.9 % | +106.6 % | +140.1 % | +134.4 % |
 
-- **The total.** Over 2019–2023, chapters 5000 and 6000 together came to about $1,168 M (2023 pesos) less than
-  five years at the 2018 level. That is 487.2 M in 5000 and 680.4 M in 6000, computed from
-  `salida/egresos_reales.csv`.
+2024 was Alfaro's last year in office (to 5 Dec 2024), and 2025 was Lemus's first full year.
+
+- **The correction.** This section used to cite Tabla 8 of SIAPA's plans, which is pagado (cash paid in the
+  year): chapter 6000 at −19.3 % to −23.3 % pagado,
+  chapter 5000 down to −85.9 % and −79.3 % pagado, and «about $1,168 M» less in 5000 and 6000 over 2019–2023
+  (withdrawn). On pagado, the $1,168 M still reproduces ($1,167.7 M).
+  On devengado it is $360.6 M, or $150.2 M net of the years above 2018.
+  - Most of the old gap was bills left unpaid at year end. In 2023 SIAPA paid only 23 % of that year's
+    chapter-5000 devengado.
+  - Those figures are withdrawn as evidence of less buying or building (KNOWN_ERRORS `tabla8-pagado`).
+- **What holds.** Obra pública proper (6100 + 6200) was below 2018 in 2019 and 2022. It was above 2018 only in
+  2020, 2021 and 2023, by 0.5 % to 16 %. In 2024 it was 38 % below, and in 2025 81 % below: $87.6 M against
+  $457.7 M (2023 pesos), the lowest of the eight years.
+  - Not the approved budget. 2025's aprobado for chapter 6000 was only $106.3 M (81 % below 2018's in real
+    terms), but SIAPA approves large «provisiones para contingencias» (chapter 7000) every year and moves money
+    into 6000 during the year: in 2025, +$473.7 M, for a modificado of $580.0 M and a devengado of $538.3 M
+    (nominal). Approved 6000 + 7000 together were 67 % below 2018 in real terms. The aprobado alone misleads.
+    When the board approved the 2025 budget (before or after Lemus took office on 6 Dec 2024): not checked.
 - **It wasn't for lack of a diagnosis.** In its 2022 plan (PDF created 4 Nov 2022), SIAPA listed among its
   weaknesses «Infraestructura, equipo y herramientas con alto nivel de obsolescencia». It repeated the line in
-  2024 (P22 and P24, p. 45; `en-contra.md` A1). In 2023, the year after it wrote that, public works stood 23.3 % below 2018 and chapter 5000 79.3 % below.
+  2024 (P22 and P24, p. 45; `en-contra.md` A1).
+  - In 2023, the year after it first wrote that, obra pública (6100 + 6200, devengado) was at the 2018 level
+    (+0.5 %), not above it.
+  - In 2025, the year after it wrote it again, obra pública was 81 % below 2018.
 - **Two of SIAPA's own accounts of its treatment plants, set side by side.**
   - 2020, the technical report attached to oficio DAO 238/20 (received 10 Sep 2020; CEDHJ 10/2022, p. 18), repeated in
     memorándum DAO305/2020 (p. 36): «Las inversiones que
@@ -122,7 +148,14 @@ governor (6 Dec 2018 to 13 Jul 2026, computed). SIAPA's own expenditure table, i
     los sistemas de filtración, tratamiento y potabilización en las plantas potabilizadoras a cargo del SIAPA».
   - 2026, the governor: «se dejó de invertir en las plantas potabilizadoras de agua, principalmente en la de
     Miravalle, la PP1».
-  - Its own table for the years in between: public works −19.3 % in 2019, chapter 5000 −85.9 % in 2021.
+  - Its statements for the years in between, devengado against 2018, can't confirm or refute «se aceleraron»:
+    they have no plant-level detail.
+    - Works on SIAPA's own property (6200) went from $8.8 M (2018) to $72.5 M, $224.5 M and $369.3 M in
+      2019–2021.
+    - Machinery (5600) doubled in 2019 and 2020.
+    - Works on public-domain assets (6100) fell by about half.
+    - The pagado figures this line used to cite (−19.3 % in 2019, −85.9 % in 2021) are withdrawn as a
+      counterpoint (`estado-analitico.md`).
   - A page can set these four lines next to each other. It may not say which one is false, nor «mintieron»
     (vetos.md, 25 Nov).
 - **SIAPA's sectorisation programme.** Its sectors control pressure and quality. In 2020 SIAPA wrote: «desde que
@@ -140,11 +173,16 @@ These are what keep the argument standing when SIAPA answers it:
 - **The base year.** 2018 is one base year, and the last of the previous administration.
 - **Income fell too.** SIAPA's own income fell 14.4 % on average over 2019–2023 in real terms (README). The board
   approves a budget; it doesn't print money. The rebuttal to that is the next point, not silence.
-- **What the table is.** Tabla 8 doesn't say whether it is the approved or the exercised budget (README,
-  «Caveats»). Write «destinó» or «presupuestó», not «gastó» as an audited fact.
-- **Not all plant work is in 6000.** Treatment-plant work need not sit in chapter 6000.
-- **Scale.** The $1.17 billion gap is small next to the $25 billion Jáuregui says is needed. The cut didn't cause
-  the decades of under-investment. It continued them.
+- **Name the stage.** Write «ejerció» or «gastó» with devengado, «pagó» with pagado and «aprobó» with aprobado.
+  Never use «destinó»: it reads as the budget.
+  - Tabla 8 of the plans is pagado, and 2023's pagado mostly reflects bills left unpaid, so don't use Tabla 8 for
+    «less buying» (`estado-analitico.md`).
+  - These are SIAPA's own statements, not audited figures.
+- **Not all plant work is in 6000.** Treatment-plant work need not sit in chapter 6000, and 6000's concept 6300
+  (about half the chapter) is not obra in the ordinary sense. What it pays for is not checked.
+- **Scale.** 2025's obra pública ($87.6 M, 2023 pesos) is small next to the more than $25 billion that,
+  according to El Economista, Jáuregui puts on the fix (§1). The statements can't tell whether 2018 was itself
+  enough; they only compare SIAPA with its own 2018.
 
 ## 3. «Ya les damos agua de calidad»: the denials, then the findings
 
@@ -188,8 +226,8 @@ card: it is the gap the commission found.
 | When | Who warned | What they said or asked | What followed |
 |---|---|---|---|
 | From Aug 2020 into 2021 | Residents' complaints to the CEDHJ, grouped into Recomendación 10/2022 | Turbid water, lack of water | SIAPA: «cumple con la norma», «garantiza de forma permanente» (§3) |
-| 14 Feb 2022 | CEDHJ, Recomendación 10/2022 | Among its points, to publish monitoring points and their results (`web/exige.html`) | March 2026: the CEDHJ's president said «de los puntos recomendatorios solamente tenemos un avance del dieciocho por ciento» (Milenio, 11 Mar 2026, via `web/promesas.json` B9; not re-checked). Four years after it was issued |
-| 2022 (PDF of 4 Nov) and again 2024 | SIAPA's own plan | «alto nivel de obsolescencia» | Chapters 5000 and 6000 below 2018 in 2023 (§2) |
+| 14 Feb 2022 | CEDHJ, Recomendación 10/2022 | Among its points, to publish monitoring points and their results (`web/exige.html`) | March 2026: the CEDHJ's president said «de los puntos recomendatorios solamente tenemos un avance del dieciocho por ciento» (Milenio, 11 Mar 2026, https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg; checked 4 Dec 2026). Four years after it was issued |
+| 2022 (PDF of 4 Nov) and again 2024 | SIAPA's own plan | «alto nivel de obsolescencia» | Obra pública (6100 + 6200, devengado) at the 2018 level in 2023 and 81 % below it in 2025 (§2) |
 | For 2021–2023 (report of 2025) | ASEJ, performance audit | «No se remitió información sobre el monitoreo de 23 parámetros» of the NOM (DES p. 36). Reports with a deadline attended on time: 34.58 % (2021), 35.35 % (2022), 25.63 % (2023) (DES p. 96). Seven recommendations | All seven «Con medidas de atención en proceso» when the report was written, PDF of 4 Jun 2025 (DES p. 138). Closed since: not checked |
 | From Dec 2025 | SIAPA's own monitoring | «se detectó desde diciembre de 2025 un deterioro significativo» in water entering the Las Pintas canal (SIAPA communiqué of 9 Mar 2026, as El Imparcial reports it) | 6 Mar 2026: oficio DG-135/2026 to Tlajomulco (`web/datos/`). The system was shut only after the 5 Oct blockade: announced 6 Oct, seven months after the oficio |
 | 13 Mar 2026 | Congress, all parties | Interpellation of the director; deputy Sergio Martín Castellanos «lo instó a renunciar si no puede resolver el problema» (adn40's paraphrase; its headline: «Si no puede, renuncie»). A citizens' comptroller filed for juicio político (adn40) | He said he wouldn't resign; ten days later the governor replaced him |
@@ -249,7 +287,11 @@ These are ASEJ's own calculations:
   la ciudad en las próximas semanas» (B7).
   - Our reading put the deadline at 1 Dec.
   - The entry still reads «sin pruebas»: no published lab results per point of plant 1's network were found when
-    it was last rated (16 Oct). Whether any have appeared since: not checked.
+    it was last rated (16 Oct). Searched again on 4 Dec 2026 (§10): none found. The nearest thing is a visit on
+    19 Nov to the Fray Pedro tank, where officials spoke of two pumping systems «provenientes de la Planta
+    Potabilizadora No. 1» (whether Fray Pedro is fed by them, the piece doesn't say) and Lemus said «Es un agua de calidad, vean ustedes la
+    calidad, sin olor y complemente transparente» (Milenio, Alan Castellanos, as written). That is a look, not a
+    lab result.
 - **La Calera.** On 13 Jul Lemus said the La Calera works «iniciará en un par de días y estará terminada en
   aproximadamente un lapso de cinco meses» (La Crónica). That is about mid-December 2026, computed.
   - On 6 Oct the estimate became «seis meses en una primera etapa» for La Calera and plant 1, that is April 2027
@@ -269,8 +311,17 @@ These are ASEJ's own calculations:
 
 Held back:
 
-- **The vacation.** El Congresista (22 Jul 2026, «con información de informador.mx») reports criticism of Lemus
-  for taking a vacation during the crisis. It gives no dates. Find the original before using it.
+- **The vacation.** Lemus announced it himself: «a partir de este jueves 16 y hasta el viernes 24 de julio tomaré
+  unos días de vacaciones con motivo de mi cumpleaños», with Salvador Zamora Zamora, secretario general de
+  Gobierno, «encargado del despacho» (Publimetro, Mariana A. Sánchez, 16 Jul 2026, quoting his post; back on
+  Monday 27 Jul). The criticism is unnamed: Informador's columnist Diego Petersen (22 Jul) writes that «Las
+  vacaciones del gobernador Pablo Lemus levantaron una absurda polémica en redes sociales» and that Lemus «ha sido criticado porque decidió
+  hacerlo en este momento, cuando la ciudad enfrenta la peor crisis de calidad del agua»; Petersen defends the
+  vacation itself. El Congresista's piece is a rewrite of that column. Both read in Chrome on 4 Dec 2026. Still
+  hold: the dates are solid, but the only «critics» on record are «redes sociales», and the column's own
+  argument is that the timing changed nothing.
+  https://www.publimetro.com.mx/jalisco/2026/07/16/lemus-tomara-vacaciones-del-16-al-24-de-julio-salvador-zamora-asumira-como-encargado-del-despacho/
+  https://www.informador.mx/ideas/diego-petersen-un-chapuzon-despues-de-las-vacaciones-20260722-0025.html
 - **The tap register.** adn40 says legislators demanded updating a «padrón de tomas, estancado desde 2013». It is
   unclear whose claim that is. Hold.
 
@@ -352,13 +403,16 @@ water.
 
 1. «“Hubo un abandono brutal desde hace más de 20 años del SIAPA”, dijo el gobernador Pablo Lemus en julio de
    2026. Su partido, Movimiento Ciudadano, gobierna Jalisco desde diciembre de 2018: siete años y medio de esos 20.»
-2. «En 2022, el SIAPA escribió en su propio plan que su infraestructura tenía un “alto nivel de obsolescencia”. Al año siguiente destinó a obra pública 23 % menos que en 2018, y a bienes muebles e inmuebles (equipo,
-   vehículos, terrenos) 79 % menos, ya descontada la inflación.»
-   Sources: P22 p. 45; P24 Tabla 8.
-3. «Entre 2019 y 2023, el SIAPA destinó a obra pública y a bienes muebles e inmuebles unos 1,170 millones de pesos menos que si hubiera
-   mantenido el nivel de 2018, ya descontada la inflación. En esos años lo dirigió el gobierno de Enrique Alfaro.»
-   Sources: P22 and P24, Tabla 8; our calculation in 2023 pesos. The board approved the budgets; the governor
-   appoints the director.
+2. «En 2022 y otra vez en 2024, el SIAPA escribió en su propio plan que su infraestructura tenía un “alto nivel de
+   obsolescencia”. En 2025 ejerció en obra pública (conceptos 6100 y 6200) 81 % menos que en 2018, ya descontada la inflación.»
+   Sources: P22 and P24, p. 45; SIAPA, Estado Analítico del Ejercicio del Presupuesto de Egresos 2018 and 2025,
+   p. 2 (concepts 6100 and 6200, devengado); our calculation in 2023 pesos (`estado-analitico.md`).
+3. Withdrawn, no replacement (4 Dec 2026). Two cards stood here in turn, both superseded:
+   - the old one, «unos 1,170 millones de pesos menos» over 2019–2023, rested on Tabla 8, which is pagado, and
+     doesn't hold on devengado (§2, «The correction»);
+   - its replacement, the 2025 approved budget for chapter 6000 (106 millones, 81 % below 2018), misleads: SIAPA
+     added $473.7 M to 6000 during 2025 from its contingency provisions, and the chapter's devengado was $538.3 M
+     (§2, «What holds»). It also tied the budget to Lemus without knowing when the board approved it.
 4. «En 2021, el SIAPA le dijo a la Comisión de Derechos Humanos que garantizaba “de forma permanente, regular, continua y uniforme, el acceso al agua potable”. En 2022, la Comisión concluyó que “se han descuidado los procesos de
    verificación de potabilización por parte del SIAPA”.» Source: CEDHJ 10/2022, pp. 55 and 158.
 5. «En 2020 el SIAPA reconoció que las inversiones para mejorar la potabilización “no se habían priorizado”. En
@@ -367,7 +421,9 @@ water.
    2026.
 6. «En 2022 la Comisión Estatal de Derechos Humanos le dijo al gobierno qué hacer con el agua turbia. Cuatro años
    después, su presidenta dijo que el avance era del dieciocho por ciento.» Sources: CEDHJ 10/2022; Milenio, 11 Mar
-   2026. Re-check the Milenio quote before printing.
+   2026 (Josefina Ruiz), https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg. Checked in
+   Chrome on 4 Dec 2026: Luz del Carmen Godínez González, the CEDHJ's president, «de los puntos recomendatorios
+   solamente tenemos un avance del dieciocho por ciento».
 7. «El SIAPA detectó desde diciembre de 2025 que el agua del canal de Las Pintas se estaba echando a perder. El
    gobierno anunció que dejaría de usarla el 6 de octubre de 2026, un día después de que los vecinos bloquearon el
    Tren Ligero.» Sources: El
@@ -411,31 +467,45 @@ On naming the party:
 
 ## 10. Open items
 
-- **SIAPA's Estado Analítico del Ejercicio del Presupuesto de Egresos por objeto del gasto (capítulo y concepto).**
-  - It would split chapters 2000, 5000 and 6000 into concepts: chemicals (2500), machinery (5600), works on public
-    goods (6100) and works on own goods (6200).
-  - Found with headless Chrome on Ricardo's Mac on 4 Dec 2026. siapa.gob.mx refuses this container (403 from
-    SIAPA's CloudFront). The Mac's permission check stopped a scripted download of the PDFs. They need to be saved
-    from a browser by hand. URLs:
-    - 2018: https://www.siapa.gob.mx/sites/default/files/12_eaepe_-_clasificacion_por_objeto_del_gasto_capitulo_y_concepto_dic18_-_copia.pdf
-    - 2019: https://www.siapa.gob.mx/sites/default/files/14_estado_analitico_del_ejercicio_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto.pdf
-    - 2020 (spreadsheet): https://www.siapa.gob.mx/sites/default/files/1_eaeg_x_objeto_del_gasto_dic20_0.xlsx
-    - 2021: https://www.siapa.gob.mx/sites/default/files/2.4_eaepe_por_clasificacion_por_objeto_del_gasto.pdf
-    - 2022: https://www.siapa.gob.mx/sites/default/files/2.4_estado_analitico_del_ejercicio_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto_0.pdf
-    - 2023: https://www.siapa.gob.mx/sites/default/files/13._eape_clasificacion_por_objeto_del_gasto_capitulo_y_concepto.pdf
-    - 2024: https://www.siapa.gob.mx/sites/default/files/13._eape_clasificacion_por_objeto_del_gasto_capitulo_y_concepto_0.pdf
-    - 2025: https://www.siapa.gob.mx/sites/default/files/13._estado_analitico_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto.pdf
-  - Index: https://www.siapa.gob.mx/transparencia/contabilidad-gubernamental. The fourth-quarter pages are
-    `/transparencia/4to-trimestre-informacion-contable-2018` … `-2021` and `…-informacion-financiera-2022` …
-    `-2026`.
-  - The generic file names may have been overwritten across quarters: check the period printed in each file.
-  - These statements give the exercised budget, which would also settle the README's «approved or exercised»
-    caveat.
-- **Other open items.**
-  - The governor's vacation: dates and an original source.
-  - The El Economista or original source for Jáuregui's 25,000 M and «18 años»: only La República's paraphrase
-    was read.
-  - Milenio's «dieciocho por ciento» (11 Mar 2026): 403 to this container, re-check in a browser.
-  - Whether B7's results (plant 1 lab results by point) have appeared since 16 Oct.
-  - Who represented Guadalajara and Zapopan on SIAPA's board, 2015–2024.
-  - Whether any of ASEJ's seven recommendations is closed.
+- **SIAPA's Estado Analítico del Ejercicio del Presupuesto de Egresos by chapter and concept: done on 4 Dec 2026.**
+  All eight years, 2018–2025, are in `estado-analitico.md` and `datos/estado_analitico_2018_2025.csv`, with the
+  files' URLs, hashes and page pins. Its own open items (what 6300 and 2300 pay for, the 2025 ADEFAS) are listed
+  there.
+- **Other open items, worked on 4 Dec 2026** (Chrome for the pages the cloud couldn't reach; buscador for leads;
+  each finding below re-read on its source in this session unless it says «not checked»).
+  - Milenio's «dieciocho por ciento» (11 Mar 2026): **checked** in Chrome (the page's article text;
+    the visible page loads only the headline). The quote is as written, said by the CEDHJ's president, Luz del
+    Carmen Godínez González, «a casi cuatros años de emitida» (Milenio's words, typo included). The same piece
+    says the CEDHJ «emitió medidas cautelares dirigidas al SIAPA» and that it had 26 complaints so far that year.
+  - Jáuregui's 25,000 M and «18 años»: **the earliest copy found is El Economista, 17 Oct 2026** (Diego Badillo),
+    a paraphrase with no date or occasion for his words; La República's is a reprint (§1). His own words: not
+    found. Other leads, **not checked**, on a different figure, the cartera vencida: Milenio (9 Jul, «aproximadamente 20
+    mil 500 millones», a paraphrase per buscador) and Milenio (27 Apr, Sonia G. Gamiño, per the reviewer a direct
+    quote of «cerca de 18 mil millones»,
+    https://www.milenio.com/comunidad/siapa-cobrara-cartera-vencida-mantenimiento-obras); the figures differ. Also, the 25,000 M federal-state plan Sheinbaum and Lemus announced
+    is a different figure that should not be merged with his.
+  - The governor's vacation: **checked**, 16–24 Jul 2026, announced by himself (§5, «Held back»). No destination
+    and no named critic found.
+  - B7's results (plant 1 lab results by point) since 16 Oct: **none found** by search on news and government
+    sites (siapa.gob.mx, the CEA and COPRISJAL were not browsed page by page). Absence in a search is not proof.
+    The 19 Nov Fray Pedro visit (§5) is the only «prueba» reported, and Milenio gives no lab, parameter or number.
+    A transparency request for sampling records after 16 Oct would settle it (draft with `/transparencia`).
+  - Who represented Guadalajara and Zapopan on SIAPA's board, 2015–2024: **not found**. Checked: the law's text
+    (CNDH copy, «Última reforma incorporada 12 de octubre de 2019», art. 6): the board's president is «el
+    Gobernador del Estado o la persona que éste designe»; III a–d give one representative each to Guadalajara,
+    Zapopan, San Pedro Tlaquepaque and Tonalá; art. 7 allows «suplentes». That copy is out of date: an initiative
+    of the Hagamos group in the LXIV Legislature (a scan, research/siapa-gasto/junta/ley-congreso/) sets the text in
+    force beside its proposal, and that text's art. 6 III lists seven municipios, adding El Salto, Juanacatlán and
+    Tlajomulco de Zúñiga (e–g), with Guadalajara and Zapopan still a) and b). When that reform passed: not checked,
+    so which list applied in 2015–2024 is open; Guadalajara's and Zapopan's seats are in both. Leads, **not checked**: Guadalajara's council refers in 2025–2026 to «nuestro representante ante
+    el SIAPA» (committee minutes of 24 Jul 2025; a 2026 initiative whose URL now returns 404), which suggests the
+    council names someone, not that the mayor sits. The stenographic minutes buscador found on
+    transparencia.info.jalisco.gob.mx are the CEA's board, not SIAPA's (the 26 Jun 2019 one, read). SIAPA's own
+    board minutes would name them; a transparency request is the sure route.
+  - Whether any of ASEJ's seven recommendations is closed: **no follow-up found**. Read: ASEJ's Informe Individual
+    SIAPA 2024 (A24, 74 pp.) and its Informe General de la Cuenta Pública 2024 (184 pp., PDF created 31 Aug
+    2026); neither mentions the 23-DAD-PR recommendations. Its table of observations and recommendations from the 2024
+    audits (pp. 10–28; SIAPA on p. 12) gives SIAPA's 24-… codes only, among them 24-DAD-ED-001-700006-A-02 (most entities in the
+    table carry a 24-DAD-ED-001 code), and its SIAPA paragraph gives the «recuperación probable» of
+    $195,556,461.41 (p. 130; B11 in `en-contra.md`). Their status stays «en proceso» as of DES (2025) until ASEJ publishes otherwise.
+    Downloads in the gitignored research/siapa-gasto/asej-2024/ and asej-informe-general-2024/.

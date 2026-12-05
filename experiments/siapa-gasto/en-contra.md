@@ -117,12 +117,13 @@ Copy is in Spanish for the «Guadalajara wrapped». Each line links its page.
    (A3).
 8. **B2** «Los metros de drenaje rehabilitados por cada 10,000 viviendas bajaron de 129 en 2021 a 89 en 2023,
    según la Auditoría Superior del Estado.» DES p. 67.
-9. **Spending**, from the README: «Según la tabla de egresos de su propio plan, en 2022 y 2023 el SIAPA
-   destinó a obra pública (capítulo 6000) 23 % menos que en 2018, ya descontada la inflación. Sus ingresos
-   propios, con el mismo cálculo, fueron 19.4 % y 15.5 % menores que en 2018.» P24 p. 22. Own income fell
-   more than *total* spending, not more than chapter 6000. The plan doesn't say whether Tabla 8 is the
-   approved or the exercised budget (README, «Caveats»), so don't write «gastó» as an audited fact. 2021 was
-   only 5.3 % below. Don't put it on the same card as 1–8.
+9. **Spending**, from SIAPA's year-end statements (`estado-analitico.md`): «En 2025, el SIAPA ejerció en obra
+   pública (conceptos 6100 y 6200) 81 % menos que en 2018, ya descontada la inflación.» Estado Analítico 2018 and
+   2025, p. 2, devengado.
+   - Don't put it on the same card as 1–8.
+   - Superseded: the old card «en 2022 y 2023 el SIAPA destinó a obra pública (capítulo 6000) 23 % menos
+     que en 2018». That rested on Tabla 8, which is pagado. On devengado, chapter 6000 was 12.7 % below 2018 in
+     2022 and 2.6 % above it in 2023 (KNOWN_ERRORS `tabla8-pagado`).
 10. **B7** «En su auditoría de desempeño de 2021–2023, la Auditoría Superior del Estado le hizo siete
    recomendaciones al SIAPA; al cerrar el informe, las siete figuraban “Con medidas de atención en proceso”.»
    DES p. 138. That is their state when the report was written (PDF created 4 Jun 2025). Whether any is closed
@@ -176,7 +177,7 @@ Who held the posts when each finding happened:
 
 Findings fall in both administrations' terms. ASEJ's review of 6–31 Dec 2024 left no probable damage, but B12
 covers the whole of 2024, B7 stayed open through 2025, and CEDHJ 10/2022's follow-up runs into the current term: `web/promesas.json` records the CEDHJ president saying in March
-2026 that its points had only «un avance del dieciocho por ciento» (not re-checked here).
+2026 that its points had only «un avance del dieciocho por ciento» (Milenio, 11 Mar 2026, checked 4 Dec 2026: https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg).
 
 What a card may say: «Estas observaciones corresponden a la revisión del 1 de enero al 5 de diciembre de 2024.
 En ese periodo dirigía el SIAPA Carlos Enrique Torres Lugo y gobernaba Jalisco Enrique Alfaro. Por ley, el
@@ -385,8 +386,11 @@ Context for /transparencia at most.
 
 From Tablas 8 and 9 (P24 p. 22), in real terms (README, «Spending, corrected and in real terms»):
 
-- obras públicas (chapter 6000) 23 % below 2018 in 2022 and 2023;
-- materiales y suministros (2000) 44 %, 32 % and 51 % below 2018 in 2019, 2020 and 2021;
+- obras públicas (chapter 6000) 23 % below 2018 in 2022 and 2023 on pagado (Tabla 8). On devengado (SIAPA's
+  Estado Analítico): −12.7 % and +2.6 %. Works proper (6100 + 6200) were −25.5 % and +0.5 %, then −80.9 % in 2025
+  (`estado-analitico.md`);
+- materiales y suministros (2000) 44 %, 32 % and 51 % below 2018 in 2019, 2020 and 2021 on pagado (37 %, 21 % and
+  41 % on devengado). Most of that fall was concept 2300, not chemicals (`estado-analitico.md`);
 - SIAPA's own income 21.1 %, 19.4 % and 15.5 % below 2018 in 2021, 2022 and 2023.
 
 Counterweights, all in the README:
@@ -580,8 +584,8 @@ president, Alfonso Hernández Barrón (p. 203).
   del Sol; certification before the Secretaría de Salud; to publish «los criterios para la selección de los
   puntos de monitoreo de calidad del agua suministrada, así como los resultados de éstos» (p. 199); a study of its hydraulic infrastructure to renew what is urgent.
 - **Follow-up**: `web/exige.html` and `web/promesas.json` already use it, with a 2026 recommendation that asked
-  again for the monitoring points, and the CEDHJ president's «avance del dieciocho por ciento» of March 2026. Not
-  re-checked here.
+  again for the monitoring points, and the CEDHJ president's «avance del dieciocho por ciento» of March 2026 (Milenio
+  quote checked 4 Dec 2026, `patron.md` §10; the rest not re-checked here).
 
 Possible card (D1 in the shortlist). Keep «según la CEDHJ», and don't present its finding as a laboratory result.
 
