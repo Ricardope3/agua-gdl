@@ -235,3 +235,35 @@ Ricardo, asked whether the rings and petals belong on the collage and crate: «F
 | Whole film, stillness | render g | near-still runs (≥ 10 frames, change < 0.05): 0.03 s (10) and 18.97 s (20, collage); none in the cards scene (least change there 0.047), where renders b and e had three. Why the cards scene changed was not checked | `medir.sh` |
 
 Rejected this loop: palette cycling and a periodic series for the crate; a looping zoom and a slanted turn for the collage; turning the collage's frame into heights. Not checked: `mosaico.py` on render g; every scene outside 16–27.5 s; whether shots of one frame are identical run to run (frame 540 shot alone and shot in sequence differ in the tile area: 76,592 px, mean 0.019 of 255; frame 720 is identical).
+
+## Added 5 Dec 2026 (wrapped-2026 v4.17: stills beside the clips)
+
+Read off frames pulled with `junto.py` and four frames of clip 11 at 603 px wide; by eye unless a number is given. The pairs of moments are in `experiments/animacion/wrapped-2026/pares-referencia.json`.
+
+| What | Clip, moment | Reading |
+|---|---|---|
+| Tunnel needles | 11, at 2.73, 3.40, 4.10 and 5.23 s | Pointed at both ends, widest near the outer end. Not white: about half are the accent alone and dim; the rest are red down the middle with blue on one side and green on the other, pink and orange where two meet. This differs from the eighth loop's «white/cyan core», which was not re-measured frame by frame here. |
+| Where a needle is born | same four frames, three needles | Inner end 327, 392 and 437 px (of 1080) from the circle's centre with lengths of 169, 310 and 229 px. At 107 px/s of lengthening that puts their birth 212–304 px out: at the circle's rim (radius 281), not at its centre. Positions read from a 603 px frame, so ±10 px. |
+| Tunnel fog | same | The accent in all four corners and along both sides at mid-height; the centre stays dark. The clip's green is more saturated than our lime at low alpha (not matched: ours is the accent's own colour). |
+| Stat slide over rings | 04, 1.05–4.55 s | Band in the top 35–38 % of the frame; text about 48 % down; a bright lobe bottom right from about 76 % of the height. |
+| Stat slide over petals | 05, 0.5–6.5 s | Petals in the top 30 %; a second row from about 70 % down to the bottom edge, as bright as the top one. |
+| Pack | 08, 0.4 s | 87.5 % of the width, from 27 to 87 % of the phone frame's height. In 9:16 the same shape takes about 70 % of the height (the template's 1,346 px of 1,920), which is why the template's pack reaches the footer. |
+| Collage | 06, 0.55–5.0 s | Title above the mosaic (18 % down), list under it; the whirl shows behind and beside the tiles. Ours has no title above and ten photos (the guion's). |
+| Year change | 11, 0.73 s | On the frame the palette cuts the old year's content is still faintly there; 0.83 s is empty; 1.03 s the new content at low opacity. |
+
+Ours on these moves: `experiments/animacion/wrapped-2026/escenas-v417.js` (`bgTunnel2`, `post`, `fit`, the b8 and b12b scenes).
+
+## Added 5 Dec 2026 (wrapped-2026 v4.17, 4K render: how long each traced background lasts)
+
+A slide longer than its background's trace stands still once the trace ends. `herramientas/quieto.mjs` found two such slides in the first film built from a script (SKILL.md, «The 4K render of a portrait film»). Lengths, from the tables in `plantilla.html` and the «Known gaps» list; compare them with each slide's length in `tiempos.json` before the stills:
+
+| Background | Lasts | Past its end | In wrapped-2026 |
+|---|---|---|---|
+| Collage whirl (`bgWhirl`, scale table `COL_S`) | 5.21 s | holds its last scale | b5c lasts 8.5 s: still for its last 3.2 s until `rinde` |
+| Reveal's ovals (`bgReveal`, `REV_*`) | 99 frames, 3.3 s | holds its last frame | b8 after the cut: still for its last 1.2 s until `rinde` |
+| Crate (`bgCrateH`) | 99 frames, 6.6 s | holds its last frame | b10 lasts 10 s: the film plays it at 0.66 of its speed |
+| Rings' top set (`RINGT`) | 14 grids over 3.6 s | the last grid slides outward (by eye) | no still stretch found |
+| Petals (`PETA`, `PETB`) | a 2.8 s loop | repeats | no still stretch found |
+| Grid glow (`GRB_M`), cards' stage (`CDB_M`) | stills | | b8's first 0.9 s before the scan and b12b's card holds stand still, as in the template |
+
+The template's own card holds stand still for 0.57–0.97 s: `quieto.mjs` on `plantilla.html` (5 Dec 2026, 1,455 frames) prints six runs, all in the cards scene (frames 840–861, 935–963, 971–992, 1006–1022, 1036–1052, 1066–1082) and none anywhere else. Ours hold 1.1–4.2 s because the cards carry sentences to read. The scan and the shot frames can differ by a frame at a run's end (b12b: 4928–4991 by fingerprint, 4928–4992 in the PNGs).
