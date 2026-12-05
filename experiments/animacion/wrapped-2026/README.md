@@ -1,13 +1,25 @@
 # Guadalajara Wrapped 2026 (guion v4.18): state on 5 Dec 2026
 
-Portrait film, 22 slides, 174.0 s, 5,220 frames. Render b's brief is `PROMPT-render-b.md` (render a's, `PROMPT-render-v417.md`); the look, the moves and the tools are the `wrapped-animation` skill (`.claude/skills/wrapped-animation/SKILL.md`: «A film from a script: stills first», «The 4K render of a portrait film» and «Video in a tile»).
+Portrait film, 22 slides, 174.0 s, 5,220 frames. After render b, n3 was changed and shot alone (below). Render b's brief is `PROMPT-render-b.md` (render a's, `PROMPT-render-v417.md`); the look, the moves and the tools are the `wrapped-animation` skill (`.claude/skills/wrapped-animation/SKILL.md`: «A film from a script: stills first», «The 4K render of a portrait film» and «Video in a tile»).
 
 ## What is here
 
 - `build.py` writes `film.html` and `tiempos.json`; `--tiempos` also prints the timeline, so it is never read-only: don't run it while frames are being shot unless the film is meant to change (a reviewer ran it in the middle of render b; it wrote the same bytes). It asserts the figures it can recompute and compares each slide's words with `guion-v417/index.html`.
 - `escenas-v417.js`: the scenes. `rinde(t, D, L)` there makes a traced background of L seconds last a slide of D seconds (b5c, b8); `vidAt` plays a video tile from numbered frames.
-- `videos_b.py` writes the six video tiles' frames (`fotos/videos-b/`); `marcas.swift` reads each frame's text and faces with Vision for it.
+- `videos_b.py` writes the five video tiles' frames (`fotos/videos-b/`; n2 two, n3 three; render b had six); `marcas.swift` reads each frame's text and faces with Vision for it.
 - `pares-referencia.json`: which moments of which reference clip each scene was put beside.
+
+## After render b: n3 alone (5 Dec 2026)
+
+Ricardo on render b's n3: «this slide with the videos doesnt show the police beating the young man, so on the left side please remove the lower left video and just have the policy brutality video take up the whole left side and clearly show the police beating the young man», then «dont render the whole thing just the one slide». He also declined the text fixes proposed after b («i don't like your fixes»; «Flags from the evidence check» below, and `.claude/rules/vetos.md`).
+
+- **Three tiles** (`.vids.tres` in `build.py`): his police clip down the whole left column (398×820 at 1080 wide), the Colmena clip top right and the smoke bottom right (398×398 each, gap 24). The block is still 820×820, so nothing else on the slide moves and the timeline is unchanged (n3 is frames 945–1274). The tiles enter at 2.4, 2.6 and 2.8 s.
+- **Police tile:** x 146–500, y 70–799 of the 576×1024 clip (render b: a 430 px square from y 90), 259 frames from 0.0 s. An officer raises a baton over the young man and swings it down at him in about the clip's frames 20–80 (n3's 3.1–5.1 s); where it lands is hidden behind helmets and shields. At frame 173 (film 1190) the clip cuts to a second shot, where another officer's baton is raised. The crop clears the watermark's two places (left, x 10–137, y 467–561, to frame 147; then bottom right, logo x 513–552, y 775–818, text x 440–574, y 820–873).
+- **Smoke tile:** third now, so it enters 0.2 s earlier and has 247 frames (241 in b), 13.0–21.2 s of the march clip. ffmpeg's `scdet` (threshold 8) flags no change of shot after its frame 136, so the six added frames continue the last shot.
+- **Water cannon:** out. Its frames are still in `fotos/videos-b/n3-canon/`; nothing reads them.
+- **Checks:** `python3 videos_b.py n3-policia n3-humo`: the control frame showed the watermark, then all 506 frames of both tiles read clean (the run's output was not kept; the script writes `fotos/videos-b/<tile>.json` only after the control and every frame pass, and both files hold the new stretch and crop). Looked at: eight stills at 1080 wide across n3 (`quietos-1080.png` in the revision folder), every 12th frame through the beating (`golpe-1080.png`) and the police tile's frames 44–104 (`policia-44-104.png`). The 4K shoot (`rodar-pelicula.py film.html <frames> 945 1274 --fmt png --tiradores 8 --comprobar 4 --mp4 …`): 330 frames in 65 s, none hung, the 4 redrawn alone identical; encoded in 29 s. Every 4K frame with a tile at rest (1023–1274) shows the clip frame it should (`espera.py`, tile boxes from the page by `cajas.mjs`, both beside the clip; `espera.log`): police 252 of 252 and smoke 240 of 240 by correlation (0.9993 or more), Colmena 244 of 246 and the other two its own white frames between shots (156–157), matched by level. `revisar-pelicula.py` on a one-scene timeline: all OK (330 frames, 2160×3840, 30 fps, tags; 23 frames of the mp4 against frames plus grain, 38.2–46.6 dB). The child's face is blurred in the encoded frames looked at (Colmena tile frames 162, 177, 192: `colmena-nino-borroso.png`).
+- **Files:** `~/Movies/agua-gdl/wrapped/pruebas/wrapped-2026-v417-4k-2026-12-05-c-n3.mp4` (n3 only, 11 s, 2160×3840, 42 MB) and beside it `wrapped-2026-v417-4k-2026-12-05-c-n3-revision/` (the sheets and logs above, `clips/n3.mp4` at 1080 wide). Frames: `~/Movies/agua-gdl/wrapped/cuadros/v417-4k-2026-12-05-c-n3/` (`000945.png` … `001274.png`, 712 MB). Render b stays in `pruebas/`: it is still the only whole film. A whole film with this n3 needs no new shooting: b's frames with these 330 in place of its 945–1274, encoded again.
+- **Not checked:** the whole film with this n3 is not encoded; nobody here has watched the clip at speed.
 
 ## Render b (5 Dec 2026)
 
@@ -16,7 +28,7 @@ Ricardo's calls on render a, all in chat on 5 Dec 2026, and what changed:
 - **Intro:** ours stays (the falling drop and «Agua GDL»). The panel film is a different video; don't compare this intro with it.
 - **Footer:** the Agua GDL drop in the slide's accent on every frame, so b is a full reshoot.
 - **n2:** both downloaded clips play (no «▶ video» tag, no sound).
-- **n3:** «10 detenidos» (his words: «Se vio el uso de fuerza excesiva por la policía y 10 detenidos denunciaron golpes dentro de Casa Jalisco»). All four tiles play video: top left his police clip (`~/Movies/agua-gdl/panel-aguagdl/policebrutality.mp4`), top right the Colmena de Mamás clip («show the video»: no other moment, no more cropping), bottom left the water cannon at the arches, bottom right the man covering his mouth. Marchers' faces stay. Children's faces are blurred.
+- **n3:** «10 detenidos» (his words: «Se vio el uso de fuerza excesiva por la policía y 10 detenidos denunciaron golpes dentro de Casa Jalisco»). All four tiles play video: top left his police clip (`~/Movies/agua-gdl/panel-aguagdl/policebrutality.mp4`), top right the Colmena de Mamás clip («show the video»: no other moment, no more cropping), bottom left the water cannon at the arches, bottom right the man covering his mouth. Marchers' faces stay. Children's faces are blurred. (Changed after b: «After render b: n3 alone» above.)
 - **b3b:** the chart's clip runs to p×90.
 - **b12b:** Verónica Delgadillo's photo is the one Ricardo sent (`fotos/cara-delgadillo-ricardo.jpg`, from `~/Downloads/veronicadelgadillo.avif`; no source on record). The cards keep our holds; b12b stays after b13.
 - **b15:** 3 s (was 6), with the row «Fotos de Lemus: ComunicaciónJalisco, CC BY-SA 4.0».
@@ -64,9 +76,9 @@ Checked: `revisar.log`, all OK (run with `--quietos b8:0.9,b12b:4.2,b15:6`): fra
 
 Stood still on purpose: 0.9 s of b8 before the scan, b12b's card holds (1.1–4.2 s), b15 (6 s, «sin animar» in the guion).
 
-## Still open in the film
+## Flags from the evidence check
 
-From the check of the press figures and the ASEJ page on 5 Dec 2026, read from live pages and the archives in `research/wrapped-2026/`; the n3 count, the 10 mil, the Telediario date, the portal's wording and ASEJ's p. 67 were read twice. None of these is changed in b: each is Ricardo's call.
+From the check of the press figures and the ASEJ page on 5 Dec 2026, read from live pages and the archives in `research/wrapped-2026/`; the n3 count, the 10 mil, the Telediario date, the portal's wording and ASEJ's p. 67 were read twice. None of these is changed in b. After b, Ricardo declined the text fixes proposed for 1–7 («i don't like your fixes», 5 Dec 2026): the copy stays as written; don't raise them again (`.claude/rules/vetos.md`). 9 and 10 were put to him in chat on 5 Dec 2026 as decisions, not fixes; he has not answered them.
 
 1. **n3, «10 detenidos denunciaron golpes dentro de Casa Jalisco»:** no source counts 10 detainees reporting beatings inside Casa Jalisco. For 11 Oct: 39 detained (state government, CNDH), «al menos 50» (organizations, Animal Político, 12 Oct); detainees «denunciaron golpes y amenazas … así como presuntas agresiones dentro de Casa Jalisco», no count (Animal Político, 15 Oct); «Al menos 10 personas denunciaron ante la FGR» torture and arbitrary detention (SDP Noticias, 26 Oct, whose lead says «Al menos dos»). Ten detained is the official count of the second march, 18 Oct (Uno TV, 19 Oct; Milenio, 20 Oct: reading notes in `research/transparency/public-sources/lecturas-agentes-2026-11-02/`).
 2. **n3, «10 mil personas»:** the state government's figure, «alrededor de 10 mil» (Animal Político, 12 Oct).
@@ -77,7 +89,7 @@ From the check of the press figures and the ASEJ page on 5 Dec 2026, read from l
 7. **m4, «su propio plan decía que su equipo estaba obsoleto»:** not checked. The line is SIAPA's *Plan Institucional* (2022 and 2024 editions, FODA: «Infraestructura, equipo y herramientas con alto nivel de obsolescencia», per `.claude/worktrees/siapa-gasto/experiments/siapa-gasto/README.md`); the PDFs are online and were not downloaded. b15 doesn't list it.
 8. **b3b, «orinas y heces»:** kept by Ricardo; SIAPA says only «descargas»; the guion's note points to UNAM theses that nobody here has read.
 9. **b12b's photos:** Barboza's (La Crónica, 20 Oct) and Juárez Trueba's (Telediario, 18 Mar) are the articles' photos, not confirmed to show them (guion note); Delgadillo's is Ricardo's, no source on record; only Lemus's are credited in b15.
-10. **Video tiles:** the second blurred figure in the Colmena tile (176–208) is our call, not Ricardo's; the water cannon's stretch runs into two more shots of the same clip.
+10. **Video tiles:** the second blurred figure in the Colmena tile (176–208) is our call, not Ricardo's.
 
 ## To change a scene
 

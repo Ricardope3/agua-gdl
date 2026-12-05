@@ -170,13 +170,14 @@ blocks("n2", PAL.coral, (t, s) => { bgPetals(PAL.coral, t, 1, 75); post(fit(s));
     ["note", C.note, "+40", 5.8]], (s, t) => { const p = ioC(prog(t, 2.5, 1.6));       // ours: the line draws left to right in 1.6 s, then its peak is named
       s.el.querySelector("#clipr").setAttribute("width", (p * 90).toFixed(2)); s.el.querySelectorAll(".pk").forEach(n => n.style.opacity = prog(t, 4.1, .2)); }, 975); }   // clip to 88: the whole line and its stroke (p * 86 cut it short: Ricardo, 5 Dec 2026)
 
-// n3. New scene: the date, Ricardo's two paragraphs and four video tiles, two by two, 76 % of the width.
+// n3. New scene: the date, Ricardo's two paragraphs and three video tiles, 76 % of the width: his police clip down the whole left column, where
+// the officer beating the young man shows (Ricardo, 5 Dec 2026, after render b: the water cannon's tile went), the Colmena clip and the smoke on the right.
 blocks("n3", PAL.lime, (t, s) => { bgArcsR(RAMP_A, t, .5); post(fit(s)); }, [
   ["", wb(D.n3.a, 56, 720), 0, .3],
   ["", wb(D.n3.b, 66, 720), "+8", .4],
   ["body", D.n3.p1, "+30", .9, "font-size:36px;line-height:1.3;padding:0 90px"],
   ["body", D.n3.p2, "+26", 1.6, "font-size:36px;line-height:1.3;padding:0 90px"],
-  ["", `<div class="vids four">${D.n3.vids.map(vtile).join("")}</div>`, "+40", 2.4]],
+  ["", `<div class="vids tres">${D.n3.vids.map(vtile).join("")}</div>`, "+40", 2.4]],
   (s, t) => { s.el.querySelectorAll(".vt").forEach((v, i) => { const p = outC(prog(t, 2.4 + i * .2, .2)); v.style.opacity = p; v.style.transform = `scale(${lerp(.9, 1, p)})`; });
     vidAt(s, t, i => 2.4 + i * .2); }, 965);
 

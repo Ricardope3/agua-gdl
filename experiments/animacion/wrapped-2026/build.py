@@ -144,7 +144,7 @@ DATA = {
  "n3": {"a": "11 de octubre", "b": "La primera mega marcha",
         "p1": "<b>10 mil personas</b> caminaron de La Minerva a Casa Jalisco por agua limpia. La policía usó <b>gas lacrimógeno</b> cuando el gobernador había dicho que la marcha sería segura, incluso para las familias.",
         "p2": "Se vio el uso de <b>fuerza excesiva</b> por la policía, y <b>10 detenidos</b> denunciaron golpes dentro de Casa Jalisco.",
-        "vids": [video("n3-policia"), video("n3-colmena"), video("n3-canon"), video("n3-humo")]},
+        "vids": [video("n3-policia"), video("n3-colmena"), video("n3-humo")]},
  "b5c": {"a": "<b>En octubre, el gobierno dejó de usar el agua de Las Pintas</b>* y <b>el 15 de octubre</b> empezaron los cortes en <b>4 de cada 10 casas</b>.",
          "b": "Le llaman tandeo, pero hubo colonias sin agua hasta por semanas.**", "fotos": COLLAGE_FOTOS, "lugares": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
          "note": "*El gobernador dijo que le caían descargas irregulares y que los expertos recomendaron no usarla.<br>**787 publicaciones de vecinos hablan de dos semanas o más. 40 % de los hogares, según el portal del gobierno."},
@@ -245,9 +245,10 @@ ESTILO = """
   .logos { display: flex; justify-content: center; align-items: center; gap: 34px; height: 100px; }
   .ochip { border: 3px solid var(--ink); border-radius: 40px; padding: 9px 30px; font-size: 27px; font-weight: 800; white-space: nowrap; }
   .vids { display: flex; justify-content: center; gap: 30px; }
-  .vids.four { display: grid; grid-template-columns: 398px 398px; gap: 24px; width: 820px; margin: 0 auto; }
+  .vids.tres { display: grid; grid-template-columns: 398px 398px; grid-template-rows: 398px 398px; gap: 24px; width: 820px; margin: 0 auto; }
+  .vids.tres .vt:first-child { grid-row: span 2; height: 820px; }
   .vt { position: relative; width: 398px; height: 398px; background-size: cover; background-position: center; box-shadow: 0 10px 30px #0008; }
-  .vids:not(.four) .vt { width: 400px; height: 500px; }
+  .vids:not(.tres) .vt { width: 400px; height: 500px; }
   .vt .vf { display: block; width: 100%; height: 100%; object-fit: cover; }
   .lado { display: flex; gap: 40px; align-items: center; padding: 0 110px; }
   .bars { width: 860px; margin: 0 auto; text-align: left; }

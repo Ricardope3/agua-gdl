@@ -1,13 +1,14 @@
-"""videos_b.py: the frames of render b's six video tiles (n2: two, n3: four), as fotos/videos-b/<tile>/0000.jpg … one per 1/30 s.
+"""videos_b.py: the frames of the film's five video tiles (n2: two, n3: three), as fotos/videos-b/<tile>/0000.jpg … one per 1/30 s.
 
 Each tile is a stretch of its clip, cut to the tile's shape and scaled to its size at 4K (escala 2); the scene shows frame floor((t - entrance) * 30)
-(escenas-v417.js, vidAt). Ricardo's calls, 5 Dec 2026: no sound; n3 top left is his police clip; the Colmena clip plays with the child's face blurred
-in every frame and the group's name left on; marchers' faces and the man covering his mouth (bottom right) are not blurred; the TikTok watermark,
-which carries the uploader's name, stays out. Every crop keeps it out (as render a's stills did), and every frame is read with Vision afterwards
-(marcas.swift): a frame with TikTok's name or the uploader's in it stops the script. Vision must first find the watermark in a whole frame
-known to show it (CONTROL), or the script stops.
+(escenas-v417.js, vidAt). Ricardo's calls, 5 Dec 2026: no sound; n3's left column is his police clip (after render b: it must show the officer beating
+the young man); the Colmena clip plays with the child's face blurred in every frame and the group's name left on; marchers' faces and the man covering
+his mouth (bottom right) are not blurred; the TikTok watermark, which carries the uploader's name, stays out. Every crop keeps it out (as render a's
+stills did), and every frame is read with Vision afterwards (marcas.swift): a frame with TikTok's name or the uploader's in it stops the script.
+Vision must first find the watermark in a whole frame known to show it (CONTROL), or the script stops.
 
-Stretches, crops and the child's boxes were chosen beside the clips (README «Render b»). Run from this folder: python3 videos_b.py [tile …]
+Stretches, crops and the child's boxes were chosen beside the clips (README «Render b» and «After render b: n3 alone»).
+Run from this folder: python3 videos_b.py [tile …]
 Needs ffmpeg, numpy and swiftc. Clips and frames are third-party and stay out of git (videos/, fotos/).
 """
 import json, os, re, shutil, subprocess, sys, tempfile
@@ -19,14 +20,19 @@ V = AQUI / "videos"; POLICIA = Path.home() / "Movies/agua-gdl/panel-aguagdl/poli
 FPS = 30
 # name: clip, start (s), frames, crop (x, y, w, h in the clip's pixels), size out. Frames: the tile's time on screen (n2 from 2.0 s of a 7.5 s
 # scene; n3 from 2.4 + 0.2 i s of an 11 s scene) plus one, except the Colmena tile, cut at the clip's cut: it holds its last frame for one.
+# n3 since render b (Ricardo, 5 Dec 2026: the tiles didn't show the police beating the young man): the police clip fills the left column, 398×820
+# on the stage, and the water cannon is gone; render b's cannon tile was (n3-mega-marcha.mp4, 32.6, 247, (0, 190, 576, 576), (800, 800)).
 TILES = {
     "n2-vallarta": (V / "n2-descarga-x/n2-vallarta-norte.mp4", 0.0, 166, (0, 129, 478, 598), (800, 1000)),   # render a's still: t 0, full width, 15 % down
     "n2-rosario": (V / "n2-descarga-fb/n2-el-rosario.mp4", 0.0, 166, (0, 130, 480, 600), (800, 1000)),      # the same
-    "n3-policia": (POLICIA, 0.0, 259, (146, 90, 430, 430), (800, 800)),        # Ricardo's clip; x from 146 and y to 520 leave out both watermark places
+    "n3-policia": (POLICIA, 0.0, 259, (146, 70, 354, 729), (800, 1648)),       # Ricardo's clip: an officer raises a baton over the young man and swings
+    # it down at him in about frames 20-80 (his head near x 300, y 520). Watermark (Vision text and the logo, 5 Dec 2026): left x 10-137, y 467-561,
+    # to frame 147; then bottom right, logo x 513-552, y 775-818, text x 440-574, y 820-873. x 146-500, y 70-799 clears both. Render b's tile was
+    # (146, 90, 430, 430), square.
     "n3-colmena": (V / "n3-no-son-tres.mp4", 2.9, 251, (0, 664, 1080, 1080), (800, 800)),   # render a's still (9.7 s); from y 664, below a picture-in-picture
     # of a man in a suit that reaches row 662 until 3.77 s; 251 frames, to the cut at 11.27 s (a split screen follows)
-    "n3-canon": (V / "n3-mega-marcha.mp4", 32.6, 247, (0, 190, 576, 576), (800, 800)),     # the water cannon at the arches, crowd from behind; above the watermark (y 766)
-    "n3-humo": (V / "n3-mega-marcha.mp4", 13.0, 241, (0, 610, 402, 402), (800, 800)),      # render a's still (19.4 s): the man in the smoke; left of the watermark (x 436)
+    "n3-humo": (V / "n3-mega-marcha.mp4", 13.0, 247, (0, 610, 402, 402), (800, 800)),      # render a's still (19.4 s): the man in the smoke; left of the watermark (x 436);
+    # third tile since render b, so it enters at 2.8 s: 247 frames (241 in b)
 }
 # The uploaders' names are read from videos/marcas.txt (one a line; ignored by git, like the clips): the repo is public. Without it the check is blind.
 if not (V / "marcas.txt").exists(): sys.exit("falta videos/marcas.txt: los nombres de quienes subieron los videos, uno por línea")
@@ -131,7 +137,7 @@ def _tile(nombre, tmp, herr):
     corre(["ffmpeg", "-nostdin", "-v", "error", "-start_number", "0", "-i", str(tmp / "%04d.png"), "-q:v", "2", "-start_number", "0", str(dest / "%04d.jpg")])
     assert len(list(dest.glob("*.jpg"))) == n
     (dest.parent / f"{nombre}.json").write_text(json.dumps(nota, ensure_ascii=False, indent=1))
-    print(nombre, n, "cuadros", "textos leídos:", nota["textos"][:8], f"niño difuminado en {len(nota['nino'])} cuadros" if "nino" in nota else "")
+    print(nombre, n, "cuadros;", len(nota["textos"]), "textos distintos leídos, en el .json (no se imprimen)", f"niño difuminado en {len(nota['nino'])} cuadros" if "nino" in nota else "")
 
 if __name__ == "__main__":
     herr = Path(tempfile.gettempdir()) / "videos-b"; herr.mkdir(exist_ok=True)
