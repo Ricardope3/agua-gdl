@@ -36,6 +36,7 @@ When you make a new kind of mistake, see «Keeping this page short» below.
 3. **Status** comes from section D of `subsequent-requests.md` and the newest `mis_solicitudes-*.xls`, never from a README, AGENT-CONTEXT or STATE.md. §1.3.
 4. **Deadlines.** Run `python3 ~/agua-gdl-notes/scripts/plazos.py` and `plazos.py --check` and read both. §1.4.
 5. **Other sessions.** List them (`ListAgents`), ask any that may hold the job or the file, and wait for the reply before you write. §1.5.
+6. **Find what exists.** `python3 ~/agua-gdl/research/tools/mapa.py id F70` (an id, a folio or its last digits) lists the card, the filing row, the appeals, the deadlines, the raw files and the round folders, and names the register each line came from; `~/agua-gdl/research/temas/` has one dossier per subject. They are finding aids: status still comes from step 3.
 
 ## Pick the job
 

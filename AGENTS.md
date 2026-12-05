@@ -18,7 +18,7 @@ Agua GDL sends free Telegram reminders before each block of cuts of SIAPA's wate
 | `pipelines/`, `api/data/`, a SIAPA or rotation change | `.claude/rules/pipelines.md` |
 | `experiments/` | `.claude/rules/experiments.md` |
 | Deploy, production, incidents | `docs/OPERATIONS.md`, `docs/RELEASE.md`, `docs/INCIDENT_RESPONSE.md` |
-| Sources and private research | `docs/SOURCES.md`; `research/` (gitignored, local only) |
+| Sources and private research | `docs/SOURCES.md`; `.claude/rules/research.md` |
 | Project state, open items, decisions | `~/agua-gdl-notes/STATE.md` (private; update it with `/handoff`) |
 
 Layout: `api/` Go module (Go 1.27, pgx v5) on Fly.io with Neon Postgres; `pipelines/` Python, standard library unless noted; `web/` plain HTML, no framework, deployed by Cloudflare Pages; `experiments/` not deployed.
