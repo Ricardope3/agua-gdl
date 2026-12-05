@@ -518,8 +518,8 @@ On naming the party:
       (https://www.siapa.gob.mx/transparencia/actas-junta-de-gobierno-2015, `-2016`, `-2017` and
       `/transparencia/minutas-junta-de-gobierno`, all answering on 5 Dec; archive.org's 2016–2018 captures of
       SIAPA's index pages led to them). No request is needed for them.
-    - **Read, 5 Dec 2026.** The 38 files on the 2014–2017 pages (17 Junta actas, the Comisión Tarifaria's of 17 Jan
-      2018, 20 notices) were downloaded and read. Findings 9–13 of
+    - **Read, 5 Dec 2026.** The 17 Junta actas and 20 notices those year pages link, and the Comisión Tarifaria's
+      acta of 17 Jan 2018, which none of them links, were downloaded and read (38 files). Findings 9–13 of
       `research/transparency/verification-2026-12-04-siapa-gasto/junta-actas/README.md` (gitignored) hold: who sat for
       each body at the 21 sessions of 22 Jan 2014 – 6 Feb 2018, Guadalajara's and Zapopan's representatives among
       them; how often the board met against the Reglamento Interno's «al menos dos veces por trimestre», as the
