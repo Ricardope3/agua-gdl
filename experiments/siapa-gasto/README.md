@@ -15,6 +15,9 @@ Run from the repo root: `python3 -I experiments/siapa-gasto/analisis.py` (standa
 from `pipelines/zapopan_reportes.py`). It reads `datos/` and `web/datos/*-reportes.csv`, writes `salida/` and
 prints the summary quoted below. It touches nothing public.
 
+`hallazgos-2026-12-04.md` adds two findings from SIAPA's own 2025 files: a $5.2 M move out of chapter 7000
+that no published budget modification records, and the OIC's audit of chemicals tender SIAPA-SP-10065767-2024.
+
 ## Short answer
 
 - **Source.** Both slides come from SIAPA's own *Plan Institucional* (2024 edition), PDF page 22, Tabla 8
