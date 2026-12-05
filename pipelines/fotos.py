@@ -326,7 +326,8 @@ def page(ts):
     foot = re.search(r"<footer>.*?</footer>", shell, re.S).group(0)
     desde = min(t["fecha"] for t in ts)
     n_med = len({t["quien"] for t in ts})
-    desc = "Fotos y videos de la crisis del agua en Guadalajara: protestas, filas en las pipas, cubetas vacías y agua sucia, cada una con su publicación original."
+    desc = ("Protestas, filas en las pipas, cubetas vacías y agua sucia: fotos y videos de la crisis del agua en Guadalajara "
+            "que publicaron medios, grupos y cuentas de vecinos, cada una con su publicación original.")
     return f"""<!doctype html>
 <html lang="es-MX">
 <head>
@@ -361,10 +362,10 @@ def page(ts):
   {nav}
   <main>
   <h1>La crisis del agua, en fotos</h1>
-  <p class="lede">{len(ts)} fotos y videos que publicaron {n_med} medios, grupos y cuentas de vecinos desde el {E(fecha_larga(desde))}: protestas, filas en las pipas, cubetas vacías y agua sucia. Toca una para abrir la publicación original.</p>
+  <p class="lede"><strong>Desde el {E(fecha_larga(desde))}, {n_med} medios, grupos y cuentas de vecinos publicaron estas {len(ts)} fotos y videos</strong>: protestas, filas en las pipas, cubetas vacías y agua sucia. Toca una para abrir la publicación original.</p>
   {filtros(ts)}
   <div class="collage">{"".join(tile(t) for t in ts)}</div>
-  <p class="aviso">Guardamos una copia pequeña de cada imagen, así tu navegador no se conecta a Facebook, a X ni a los medios para verlas. No incluimos publicaciones de solo texto, avisos oficiales ni imágenes con el nombre de una persona. Si apareces en una foto y quieres que la quitemos, escríbenos a <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a>.</p>
+  <p class="aviso"><em>En Agua GDL guardamos una copia pequeña de cada imagen para que tu navegador no se conecte a Facebook, a X ni a los medios al verlas. No incluimos publicaciones de solo texto, avisos oficiales ni imágenes con el nombre de una persona. Si apareces en una foto y quieres que la quitemos, escríbenos a <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a>.</em></p>
   </main>
   {foot}
 </div>

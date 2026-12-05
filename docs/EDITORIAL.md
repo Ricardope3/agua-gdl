@@ -2,6 +2,8 @@
 
 La credibilidad viene de corregir y mostrar límites, no de inflar cifras ni adjudicarse mejoras.
 
+Cómo se escribe (voz, estructura, cifras, siglas) está en `docs/ESTILO.md`; este documento manda sobre él.
+
 ## Antes de publicar
 
 1. ¿La afirmación está respaldada por la fuente enlazada y por sus palabras exactas?
