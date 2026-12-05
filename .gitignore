@@ -22,3 +22,9 @@ exports/
 skills-lock.json
 aguagdl_logo.png
 .claude/skills/security-audit
+
+# Local working folders at the root of the checkout (5 Dec 2026). Anchored, so a folder of the same
+# name deeper in the tree is not hidden.
+/working files/
+/deliverables/
+/audit/
