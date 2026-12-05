@@ -16,6 +16,8 @@ Prints one line per check, «OK» or «FALLA», and exits 1 on any FALLA:
      name and second printed here, not on the picture), to be looked at: this tool does not judge them;
   5. <salida>/movimiento.csv: per frame, the scene and the mean luma change against the frame before (at 135x240), and per
      scene the longest stretch under 0.02: a hold the beat list does not ask for is a bug.
+Everything it prints also goes to <salida>/revisar.log, with the command line, so the log beside the sheets is always the run
+that made them (5 Dec 2026: a log from an earlier run, ending «2 FALLA», was filed beside the passing run's psnr.log).
 What it does not see: whether a move looks right. Press play.
 """
 import argparse, hashlib, json, os, re, subprocess, sys, tempfile
@@ -27,6 +29,12 @@ ap.add_argument("--quietos", default="", help="still stretches the beat list ask
 a = ap.parse_args()
 mp4, dirc, sal = (os.path.abspath(os.path.expanduser(p)) for p in (a.mp4, a.cuadros, a.salida))
 os.makedirs(sal, exist_ok=True)
+class Doble:
+    def __init__(s, *fs): s.fs = fs
+    def write(s, x): [f.write(x) for f in s.fs]
+    def flush(s): [f.flush() for f in s.fs]
+sys.stdout = Doble(sys.stdout, open(os.path.join(sal, "revisar.log"), "w"))
+print("python3 revisar-pelicula.py " + " ".join(sys.argv[1:]))
 T = json.load(open(a.tiempos)); orden = T["orden"]
 ini = {e: round(T["inicio"][e] * 30) for e in orden}; fin = {e: round((T["inicio"][e] + T["dur"][e]) * 30) - 1 for e in orden}
 total = round(sum(T["dur"][e] for e in orden) * 30)
