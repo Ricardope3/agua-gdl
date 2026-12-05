@@ -510,8 +510,14 @@ On naming the party:
       from its fracción VI-j page (https://www.siapa.gob.mx/transparencia/fraccion-vi-inciso-j). Each acta opens
       with who attended for each body; the 20 Dec 2024 one names, on its first page, the representatives of
       Guadalajara, Zapopan (with a suplente), San Pedro Tlaquepaque, Tonalá and El Salto (page image). So El Salto
-      had a seat by then; Juanacatlán and Tlajomulco not checked. The seat table is not built. None of the portal
-      pages read that night links a 2015–2017 acta, so those years still need a transparency request.
+      had a seat by then; Juanacatlán and Tlajomulco not checked. The seat table is not built.
+    - **Correction, 5 Dec 2026.** On 4 Dec this note said that no portal page read that night links a 2015–2017
+      acta, so those years needed a transparency request. The first half is true of the pages today's fracción VI-j links;
+      the conclusion was wrong. SIAPA still serves the 2015–2017 minutes, and four more of 2014, from year pages
+      that its current index pages don't link
+      (https://www.siapa.gob.mx/transparencia/actas-junta-de-gobierno-2015, `-2016`, `-2017` and
+      `/transparencia/minutas-junta-de-gobierno`, all answering on 5 Dec; archive.org's 2016–2018 captures of
+      SIAPA's index pages led to them). No request is needed for them; they are not read yet.
   - Whether any of ASEJ's seven recommendations is closed: **no follow-up found**. Read: ASEJ's Informe Individual
     SIAPA 2024 (A24, 74 pp.) and its Informe General de la Cuenta Pública 2024 (184 pp., PDF created 31 Aug
     2026); neither mentions the 23-DAD-PR recommendations. Its table of observations and recommendations from the 2024
