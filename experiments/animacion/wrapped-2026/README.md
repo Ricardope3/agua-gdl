@@ -1,6 +1,6 @@
 # Guadalajara Wrapped 2026 (guion v4.18): state on 5 Dec 2026
 
-Portrait film, 22 slides, 174.0 s, 5,220 frames. After render b, n3 was changed and shot alone (below). Render b's brief is `PROMPT-render-b.md` (render a's, `PROMPT-render-v417.md`); the look, the moves and the tools are the `wrapped-animation` skill (`.claude/skills/wrapped-animation/SKILL.md`: «A film from a script: stills first», «The 4K render of a portrait film» and «Video in a tile»).
+Portrait film, 22 slides, 174.0 s, 5,220 frames. After render b, n3 was changed and shot alone; render c is render b with that n3 (below). Render b's brief is `PROMPT-render-b.md` (render a's, `PROMPT-render-v417.md`); the look, the moves and the tools are the `wrapped-animation` skill (`.claude/skills/wrapped-animation/SKILL.md`: «A film from a script: stills first», «The 4K render of a portrait film» and «Video in a tile»).
 
 ## What is here
 
@@ -8,6 +8,16 @@ Portrait film, 22 slides, 174.0 s, 5,220 frames. After render b, n3 was changed 
 - `escenas-v417.js`: the scenes. `rinde(t, D, L)` there makes a traced background of L seconds last a slide of D seconds (b5c, b8); `vidAt` plays a video tile from numbered frames.
 - `videos_b.py` writes the five video tiles' frames (`fotos/videos-b/`; n2 two, n3 three; render b had six); `marcas.swift` reads each frame's text and faces with Vision for it.
 - `pares-referencia.json`: which moments of which reference clip each scene was put beside.
+
+## Render c (5 Dec 2026): render b with the new n3
+
+Asked whether to build the whole film with this n3 now or wait for his own fixes, Ricardo said «Build it now». Nothing was shot.
+
+- **Film:** `~/Movies/agua-gdl/wrapped/pruebas/wrapped-2026-v417-4k-2026-12-05-c.mp4` (2160×3840, 30 fps, H.264, no sound, 174.0 s, 241 MB). Beside it, `wrapped-2026-v417-4k-2026-12-05-c-revision/`: `hoja-01.png` … `hoja-06.png`, `numeros-1.png` … `numeros-3.png`, `revisar.log`, `psnr.log`, `movimiento.csv`, `cuadros.md`, `clips/` (b3b, n3, b15) and two copies for viewing, `wrapped-2026-c-1080.mp4` (1080×1920, crf 20, 53 MB) and `wrapped-2026-c-720-movil.mp4` (720×1280, 1.25 Mbit/s in two passes, 27 MB: a file sent in chat may weigh at most 30 MiB, and the 1080 copy was refused).
+- **Frames:** `~/Movies/agua-gdl/wrapped/cuadros/v417-4k-2026-12-05-c/`: render b's `000000.png` … `005219.png` as hard links, frames 945–1274 linked from the n3 shoot (`v417-4k-2026-12-05-c-n3/`) instead. The links take no new space: `du` over the three folders together gives this one 3.5 MiB, its own files `grano.png`, `SIN-GRANO`, `POR-JPEG.txt` (b's 922 frames less n3's 133: 789) and `huellas.txt` (this film's fingerprints from the fixed `quieto.mjs`).
+- **Only n3 changed:** `film.html` differs from render b's (fcb48354) only in n3: its CSS (`.vids.tres`), its tiles in `DATA` (`n3.vids`, four to three) and its markup (`git diff fcb48354 31368f3f -- film.html`); `renderAt` sets every scene but the current one to `display: none`. Yet `quieto.mjs` against b's `huellas.txt` marked all 5,220 frames: its fingerprint held the hidden scenes' markup too. Fingerprinting only what is on show (as `quieto.mjs` does now), b's `film.html` and this one differ in frames 945–1274 alone; fingerprinted the old way, b's `film.html` today gives all 5,220 of b's recorded fingerprints. The fingerprint does not see picture files, so they were checked by date: of the files the film reads (`fotos/`, `guion-v417/`, `logos/`), only the police and smoke tiles' frames (`fotos/videos-b/n3-policia/`, `n3-humo/`, both shown only in n3) are newer than render b's first frame.
+- **Checks:** `rodar-pelicula.py film.html <frames> 0 5219 --fmt png --solo-codificar --comprobar 24 --mp4 …`: 24 random frames (from 2 to 4639) redrawn alone from this `film.html` matched the folder's byte for byte; encoded in 436 s. `revisar-pelicula.py` with render b's flags: all OK (5,220 frames in the file, the folder and the timeline; 2160×3840; 30 fps; `yuv420p`; the four colour tags; the eight still stretches all declared; 370 frames decoded from the mp4 against their source frame plus grain, 38.2–49.3 dB, mean 42.3). Looked at: the six sheets (n3's three tiles at 32–42 s; every other scene as in b) and the three number sheets (every number at rest).
+- **Not checked:** nobody here has watched the film at speed or looked at `clips/`; outside n3, b's 789 JPEG-fallback frames stay, a little softer in blue («Render b» below).
 
 ## After render b: n3 alone (5 Dec 2026)
 
@@ -18,8 +28,8 @@ Ricardo on render b's n3: «this slide with the videos doesnt show the police be
 - **Smoke tile:** third now, so it enters 0.2 s earlier and has 247 frames (241 in b), 13.0–21.2 s of the march clip. ffmpeg's `scdet` (threshold 8) flags no change of shot after its frame 136, so the six added frames continue the last shot.
 - **Water cannon:** out. Its frames are still in `fotos/videos-b/n3-canon/`; nothing reads them.
 - **Checks:** `python3 videos_b.py n3-policia n3-humo`: the control frame showed the watermark, then all 506 frames of both tiles read clean (the run's output was not kept; the script writes `fotos/videos-b/<tile>.json` only after the control and every frame pass, and both files hold the new stretch and crop). Looked at: eight stills at 1080 wide across n3 (`quietos-1080.png` in the revision folder), every 12th frame through the beating (`golpe-1080.png`) and the police tile's frames 44–104 (`policia-44-104.png`). The 4K shoot (`rodar-pelicula.py film.html <frames> 945 1274 --fmt png --tiradores 8 --comprobar 4 --mp4 …`): 330 frames in 65 s, none hung, the 4 redrawn alone identical; encoded in 29 s. Every 4K frame with a tile at rest (1023–1274) shows the clip frame it should (`espera.py`, tile boxes from the page by `cajas.mjs`, both beside the clip; `espera.log`): police 252 of 252 and smoke 240 of 240 by correlation (0.9993 or more), Colmena 244 of 246 and the other two its own white frames between shots (156–157), matched by level. `revisar-pelicula.py` on a one-scene timeline: all OK (330 frames, 2160×3840, 30 fps, tags; 23 frames of the mp4 against frames plus grain, 38.2–46.6 dB). The child's face is blurred in the encoded frames looked at (Colmena tile frames 162, 177, 192: `colmena-nino-borroso.png`).
-- **Files:** `~/Movies/agua-gdl/wrapped/pruebas/wrapped-2026-v417-4k-2026-12-05-c-n3.mp4` (n3 only, 11 s, 2160×3840, 42 MB) and beside it `wrapped-2026-v417-4k-2026-12-05-c-n3-revision/` (the sheets and logs above, `clips/n3.mp4` at 1080 wide). Frames: `~/Movies/agua-gdl/wrapped/cuadros/v417-4k-2026-12-05-c-n3/` (`000945.png` … `001274.png`, 712 MB). Render b stays in `pruebas/`: it is still the only whole film. A whole film with this n3 needs no new shooting: b's frames with these 330 in place of its 945–1274, encoded again.
-- **Not checked:** the whole film with this n3 is not encoded; nobody here has watched the clip at speed.
+- **Files:** `~/Movies/agua-gdl/wrapped/pruebas/anteriores/wrapped-2026-v417-4k-2026-12-05-c-n3.mp4` (n3 only, 11 s, 2160×3840, 42 MB; moved there with render b when render c landed) and beside it `wrapped-2026-v417-4k-2026-12-05-c-n3-revision/` (the sheets and logs above, `clips/n3.mp4` at 1080 wide). Frames: `~/Movies/agua-gdl/wrapped/cuadros/v417-4k-2026-12-05-c-n3/` (`000945.png` … `001274.png`, 712 MB), linked into render c's folder.
+- **Not checked:** nobody here has watched the clip at speed.
 
 ## Render b (5 Dec 2026)
 
@@ -55,9 +65,9 @@ Where a larger copy of the same picture and crop was found, `fotos/grandes/` hol
 
 ### The render
 
-- Film: `~/Movies/agua-gdl/wrapped/pruebas/wrapped-2026-v417-4k-2026-12-05-b.mp4` (2160×3840, 30 fps, H.264, no sound, 174.0 s, 240 MB).
+- Film: `~/Movies/agua-gdl/wrapped/pruebas/anteriores/wrapped-2026-v417-4k-2026-12-05-b.mp4` (2160×3840, 30 fps, H.264, no sound, 174.0 s, 240 MB), moved there with its revision folder when render c landed.
 - Beside it, `wrapped-2026-v417-4k-2026-12-05-b-revision/`: one frame a second (`hoja-01.png` … `hoja-06.png`); `numeros-1.png` … `numeros-3.png`, each scene where a number lands, four frames before its exit, from the mp4 (n1, n2, b7, b8, b8b, b10, b12, m2, m3, m4, m5, m6); `revisar.log`, `movimiento.csv`, `psnr.log`, `cuadros.md` (scene, start, frames); and `clips/`: b3b, n3 and b15 at 1080×1920 from the frames without grain (`*-sin-grano.mp4`), with a sheet each for b3b and n3. The number sheets, `cuadros.md` and the clips were made by hand for b; `revisar-pelicula.py` now writes them itself (`--numeros`, `--clips`: cut from the mp4, grain and all). The questions put to Ricardo before b (intro, footer, b3b's chart, the n3 tiles) are in `pruebas/anteriores/b-preguntas/`.
-- Frames, kept for stitching: `~/Movies/agua-gdl/wrapped/cuadros/v417-4k-2026-12-05-b/` (7.5 GB): `000000.png` … `005219.png` without grain, and beside them `grano.png`, `SIN-GRANO`, `huellas.txt` (b's fingerprints, from `quieto.mjs`) and `POR-JPEG.txt`. `cuadros/v417-4k-2026-12-05-b-clon-de-a/` is a copy of render a's frames made before the footer change turned b into a full reshoot; nothing reads it.
+- Frames, kept for stitching: `~/Movies/agua-gdl/wrapped/cuadros/v417-4k-2026-12-05-b/` (7.5 GB): `000000.png` … `005219.png` without grain, and beside them `grano.png`, `SIN-GRANO`, `huellas.txt` (b's fingerprints, from `quieto.mjs` before it left hidden scenes out) and `POR-JPEG.txt`. Render c's folder links to these frames: never write over one in place. `cuadros/v417-4k-2026-12-05-b-clon-de-a/` is a copy of render a's frames made before the footer change turned b into a full reshoot; nothing reads it.
 
 Shot with `rodar-pelicula.py film.html <frames> 0 5219 --mp4 … --fmt png --comprobar 24` and 8 shooters: first 90 test frames (1000–1089, the check of the tiles' wait), then the other 5,130 in 826 s (373 a minute). 28 captures hung in the shoot, all in its first seven minutes, and took 868 frames to the JPEG fallback; with 54 among the test frames, 922 in all, between frames 134 and 2142: b1 76, n1 172, n3 133, b5c 252, b7 134, b8 90, b8b 65. Encoding took 318 s.
 
@@ -96,13 +106,13 @@ From the check of the press figures and the ASEJ page on 5 Dec 2026, read from l
 ```sh
 python3 build.py
 node ../../../.claude/skills/wrapped-animation/herramientas/quieto.mjs film.html tiempos.json <huellas-new.txt> <huellas-before.txt>   # prints the frames that changed
-# move those frames out of the frames folder, then:
+# move those frames out of the frames folder (never write over one: render c's frames are hard links to b's), then:
 python3 ../../../.claude/skills/wrapped-animation/herramientas/rodar-pelicula.py film.html <frames folder> 0 5219 --mp4 <out.mp4> --fmt png --comprobar 24
 python3 ../../../.claude/skills/wrapped-animation/herramientas/revisar-pelicula.py <out.mp4> <frames folder> tiempos.json <out folder> --quietos b8:0.9,b12b:4.2,b15:3 \
     --numeros n1,n2,b7,b8,b8b,b10,b12,m2,m3,m4,m5,m6 --clips b3b,n3,b15
 ```
 
-Render b's fingerprints are `huellas.txt` in its frames folder: pass that file as `<huellas-before.txt>`. If a scene changes length, every later frame shifts: rename the kept frames by the shift before shooting, or shoot the film again (about 14 minutes of shooting and 5 of encoding). A change to a video tile: `python3 videos_b.py <tile>` first, then look at the new frames.
+Render c's fingerprints are `huellas.txt` in its frames folder: pass that file as `<huellas-before.txt>`. Render a's and b's were written before `quieto.mjs` left hidden scenes out, so they compare only with each other. `quieto.mjs` does not see a change to the CSS alone or a tile's frames re-made by `videos_b.py` (same file names): move that scene's frames out by hand. To make the next render as a new folder of links instead, as render c was, link the frames only: `rodar-pelicula.py` rewrites `SIN-GRANO` and `grano.png` in place, so they must be the new folder's own files. If a scene changes length, every later frame shifts: rename the kept frames by the shift before shooting, or shoot the film again (about 14 minutes of shooting and 5 of encoding). A change to a video tile: `python3 videos_b.py <tile>` first, then look at the new frames.
 
 ## In git and not
 
