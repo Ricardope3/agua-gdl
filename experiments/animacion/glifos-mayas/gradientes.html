@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>glifos-mayas · gradientes</title>
+<!-- Gradient loops: the wrapped look's contour bands, shaped by parts of a Maya glyph block, and their carved and painted versions (materiales.js). No text, no data.
+     ?f=<frame> draws one frame without grain (30 fps, 240 frames a loop; the render adds the grain in ffmpeg); ?play loops all; ?play&s=<number> loops one; ?z=0.4 shrinks the stage. -->
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #1a1a1a; transform-origin: 0 0; }
+  #cv { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+</style>
+<div id="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+<script src="gradientes.js"></script>
+<script src="materiales.js"></script>
+<script>
+const qs = new URLSearchParams(location.search);
+if (qs.has("z")) stage.style.transform = `scale(${+qs.get("z")})`;
+GRANO = qs.has("play") || qs.has("grano");
+if (qs.has("play")) {
+  const n = qs.has("s") ? Math.min(G.length, Math.max(1, +qs.get("s"))) - 1 : -1, s0 = performance.now();
+  (function loop(now) { const t = (now - s0) / 1000; renderAt(n < 0 ? t % (G.length * LOOP) : n * LOOP + t % LOOP); requestAnimationFrame(loop); })(s0);
+} else renderAt((+qs.get("f") || 0) / FPS);
+</script>
+</html>

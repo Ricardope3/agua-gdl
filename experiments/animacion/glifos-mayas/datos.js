@@ -1,0 +1,2 @@
+/* written by build.py; do not edit */
+window.DATOS = {"zonas": 7, "total": 24, "casillas": 49, "dias": [{"n": "Lunes", "z": [1, 2, 4, 5]}, {"n": "Martes", "z": [2, 4, 5]}, {"n": "Miércoles", "z": [3, 5]}, {"n": "Jueves", "z": [1, 2, 3, 5]}, {"n": "Viernes", "z": [1, 3, 6]}, {"n": "Sábado", "z": [4, 6, 7]}, {"n": "Domingo", "z": [1, 2, 4, 6, 7]}], "revisado": "2026-11-03", "bot": "@AvisoAguaGDLbot"};
