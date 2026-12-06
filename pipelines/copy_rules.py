@@ -184,6 +184,12 @@ KNOWN_ERRORS = [
          near=r"nestl|\bpozos?\b", ok=r"«[^»]*\bmas de una de nestle\b[^»]*»",
          msg="the RETC verificado registers two establishments under Nestlé's name in Lagos de Moreno in 2008 and 2012 (dairy, ice cream), only the ice-cream one in 2006, 2009 and 2013, one (dairy) in 2023 and 2024 and none in 2004, 2005, 2007, 2010, 2011 or 2014 to 2022; say what it registers and when, not how many plants there are",
          found="28 Nov 2026 (folleto review, /contamina-nestle)"),
+    dict(id="30216-vigente-al-15-dic",
+         bad='Decreto 30216/LXIV/26, artículo Cuarto (obligatorio hasta el 15 de diciembre de 2026)', good='Decreto 30216/LXIV/26, artículo Cuarto (abrogado el 4 de diciembre de 2026 por el decreto 30501/LXIV/26)',
+         wrong=r"(?:obligatori\w*|vigente|valido|rige|vence|vencio|termina)(?: hasta)? el (?:dia )?15 de (?:diciembre|dic)\b",
+         near=r"30216|obligacion del decreto|el descuento", ok=r"30501|abrog|\biba a (?:finalizar|vencer)",
+         msg="Decreto 30501/LXIV/26 (POE 4 Dec 2026, art. tercero, p. 37; in force on publication, transitorio primero, p. 38) abrogated 30216 on 4 Dec; it no longer runs to 15 Dec",
+         found="5 Dec 2026 (30501 sweep of /promesas and /noticias)"),
 ]
 
 
