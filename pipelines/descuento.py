@@ -56,6 +56,14 @@ NOTA_SEGUNDA = ("La segunda tabla de esta lista se titula «Sin registro en padr
 NOTA = {("E", 80): "así en el decreto", ("E", 270): "así en el decreto", ("E", 404): "así en el decreto",
         ("A", 216): "así en la lista"}
 ANEXO_TOTAL = 627
+# Earlier rows beside an annex row printed differently, both read on their page images (5 Dec 2026). The page
+# calls the annex row «parecido»: the documents never say the two are the same colonia.
+PARECIDAS = {("A", 4): [56], ("A", 113): [492], ("A", 138): [492], ("A", 189): [597],
+             ("B", 52): [69], ("B", 86): [91], ("B", 95): [106, 75], ("B", 138): [173], ("B", 174): [229],
+             ("B", 201): [325], ("B", 259): [344], ("B", 271): [263], ("B", 281): [367], ("B", 292): [384],
+             ("B", 335): [589, 483], ("B", 336): [597]}
+NOTA_PARECIDAS = ("Junto a algunas colonias anotamos un nombre parecido en el anexo. Los documentos no dicen si "
+                  "se trata de la misma colonia.")
 # Rows per list, municipio and table. A dropped, added or moved row fails the check until this changes with it.
 CUENTAS = {
     ("E", "Guadalajara", ""): 259, ("E", "Tlaquepaque", ""): 110, ("E", "Tonalá", ""): 49, ("E", "Zapopan", ""): 209,
@@ -157,6 +165,15 @@ def revisar(filas):
         if bool(r["grafia_siapa"]) != misprint:
             errores.append(f"{donde}: grafia_siapa belongs on the annex rows {sorted(n for l, n in NOTA if l == 'E')} only")
     errores += [f"NOTA names {l} {n}, which the table lacks" for l, n in NOTA if (l, n) not in vistos]
+    por_fila = {(r["lista"], r["n"]): r for r in filas}
+    for (l, n), es in PARECIDAS.items():
+        viejo = por_fila.get((l, n))
+        if l == "E" or viejo is None:
+            errores.append(f"PARECIDAS names {l} {n}, which is not an earlier row of the table")
+            continue
+        for e in es:
+            if ("E", e) not in por_fila or por_fila[("E", e)]["m"] != viejo["m"]:
+                errores.append(f"PARECIDAS: {l} {n} points to annex row {e}, missing or in another municipio")
     anexo = [r for r in filas if r["lista"] == "E"]
     if [r["n"] for r in anexo] != list(range(1, ANEXO_TOTAL + 1)):
         errores.append(f"annex: rows are not 1–{ANEXO_TOTAL} in order")
@@ -193,6 +210,9 @@ def revisar(filas):
     return cuenta
 
 
+ANEXO = {}
+
+
 def li(r):
     attrs = f' id="{r["lista"].lower()}{r["n"]}" data-p="{r["p"]}"'
     if r["lista"] != "E":
@@ -201,6 +221,10 @@ def li(r):
         attrs += f' data-g="{html.escape(r["grafia_siapa"])}"'
     nota = NOTA.get((r["lista"], r["n"]))
     nota = f" <small>({nota})</small>" if nota else ""
+    if (r["lista"], r["n"]) in PARECIDAS:
+        enlaces = ", ".join(f'<a href="#e{e}">{html.escape(ANEXO[e]["colonia"])}</a> (fila {e}, pág. {ANEXO[e]["p"]})'
+                            for e in PARECIDAS[(r["lista"], r["n"])])
+        nota += f" <small>(parecido en el anexo: {enlaces})</small>"
     return f"<li{attrs}>{html.escape(' '.join(r['colonia'].split()))}{nota}</li>"
 
 
@@ -229,6 +253,7 @@ def bloque_anexo(filas):
 
 def bloque_anteriores(filas):
     salida = []
+    ANEXO.update({r["n"]: r for r in filas if r["lista"] == "E"})
     for lista in "DBA":
         info = LISTAS[lista]
         rs = [r for r in filas if r["lista"] == lista]
@@ -239,6 +264,8 @@ def bloque_anteriores(filas):
         salida.append(f'<p class="via">{info["anexo"]}, Periódico Oficial El Estado de Jalisco, '
                       f'<a href="{info["url"]}#page={lo}" rel="noopener">{info["fecha"]}, págs. {lo} a {hi}</a> '
                       f'(PDF, {info["mb"]} MB).</p>')
+        if any(r["lista"] == lista and (r["lista"], r["n"]) in PARECIDAS for r in filas):
+            salida.append(f'<p class="via">{NOTA_PARECIDAS}</p>')
         for tabla in ("", SEGUNDA):
             if tabla and any(r["tabla"] == tabla for r in rs):
                 salida.append(f'<p>{NOTA_SEGUNDA} (<a href="{info["url"]}#page=4" rel="noopener">pág. 4</a>).</p>')

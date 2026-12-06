@@ -369,6 +369,14 @@ class TableTest(unittest.TestCase):
             d.revisar(filas)
         self.assertIn(esperado, str(e.exception))
 
+    def test_parecidas_stay_in_their_municipio(self):
+        self.assertEqual(len(d.PARECIDAS), 16)
+        for cambio, esperado in (({("B", 336): [56]}, "points to annex row 56"),
+                                 ({("B", 999): [597]}, "PARECIDAS names B 999"),
+                                 ({("E", 56): [56]}, "PARECIDAS names E 56")):
+            with mock.patch.object(d, "PARECIDAS", cambio):
+                self.falla(lambda fs: None, esperado)
+
     def test_planted_rows_fail(self):
         def renombra(lista, n, nombre):
             return lambda fs: fila(fs, lista, n).update(colonia=nombre)
