@@ -5,7 +5,8 @@
 /historias-1 … /historias-10 are web/index.html plus one idea and a bar to switch between them. Variants 1–5 live in
 the map: their landing frame loads /historias-mapa-N, a copy of web/reportes.html with two hooks (window.__mapa and
 window.__select) and the idea added. Photos come from pipelines/fotos.py's reviewed list. Writes straight into web/
-(public on push), hence --force. Retire them like the other variants once one is ported.
+(public on push), hence --force. Retired on 19 Nov 2026: the pages are gone from web/ and their URLs 301 to / and
+/reportes. Running this writes them back, and scripts/check_web.mjs fails on them.
 """
 import html
 import json

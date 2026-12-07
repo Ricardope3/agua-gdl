@@ -77,6 +77,34 @@ const target = (path) => {
   for (const c of [p, `${p}.html`, `${p.replace(/\/?$/, "/")}index.html`]) if (c !== "" && isFile(c)) return c;
   return p === "" && isFile("index.html") ? "index.html" : null;
 };
+// A rule whose source (splats and placeholders included) matches a path Pages serves a file of web/ at: Pages
+// follows the rule (301s checked live, 7 Dec 2026), so the file never shows there.
+const servedAt = new Map();
+for (const f of files) {
+  const at = [`/${f}`];
+  if (f.endsWith(".html")) at.push(`/${f.slice(0, -5)}`);
+  if (f === "index.html" || f.endsWith("/index.html")) { const d = `/${f.slice(0, -10)}`; at.push(d); if (d !== "/") at.push(d.slice(0, -1)); }
+  for (const u of at) if (!servedAt.has(u)) servedAt.set(u, f);
+}
+let redirectRules = 0, redirectSkipped = 0;
+for (const [from] of redirects) {
+  if (!from.startsWith("/")) { redirectSkipped++; continue; }
+  redirectRules++;
+  const raw = from.replace(/[?#].*$/, "");
+  let decoded = raw;
+  try { decoded = decodeURIComponent(raw); } catch {}
+  const hidden = new Set();
+  for (const src of new Set([raw, decoded])) {
+    if (/[*:]/.test(src)) {
+      const pattern = src.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/:\w+/g, "[^/]+");
+      const re = new RegExp(`^${pattern}$`);
+      for (const [u, f] of servedAt) if (re.test(u)) hidden.add(f);
+    } else if (servedAt.has(src)) hidden.add(servedAt.get(src));
+  }
+  const [first] = hidden;
+  if (first) fail("_redirects", `${from} hides web/${first}${hidden.size > 1 ? ` and ${hidden.size - 1} more files` : ""}: Pages follows the rule, so the file never shows there; delete the file or the rule`);
+}
+if (!redirectRules) fail("_redirects", "no rules read");
 let links = 0;
 const checkLink = (file, ref, where) => {
   if (!ref || /^(mailto|tel|javascript|data|blob|sms|whatsapp):/i.test(ref) || /^https?:\/\//i.test(ref) || ref.startsWith("//") || ref.includes("${")) return;
@@ -174,5 +202,5 @@ for (const f of files.filter((f) => f.endsWith(".js"))) { scripts++; try { new v
 for (const f of files.filter((f) => /\.(json|webmanifest)$/.test(f))) { jsons++; try { JSON.parse(read(f)); } catch (e) { fail(f, e.message); } }
 
 for (const p of problems) console.log(p);
-console.log(`check_web: ${pages} pages, ${scripts} scripts, ${jsons} JSON files, ${links} internal links, ${external} external loads, ${problems.length} problems`);
+console.log(`check_web: ${pages} pages, ${scripts} scripts, ${jsons} JSON files, ${links} internal links, ${external} external loads, ${redirectRules} redirect rules (${redirectSkipped} not paths, unchecked), ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);
