@@ -1,0 +1,18 @@
+{
+  "inclina": {"de":0,"a":73,"ini":5.22,"dur":10.31,"curva":"vaiven"},
+  "giro": {"de":-7,"a":79,"ini":4.2,"dur":7.82,"curva":"vaiven"},
+  "zoom": {"de":0.61,"a":1.24,"ini":4.89,"dur":8.25,"curva":"vaiven"},
+  "panX": {"de":143,"a":143,"ini":1.76,"dur":3.55,"curva":"vaiven"},
+  "panY": {"de":124,"a":526,"ini":3.9,"dur":9.78,"curva":"vaiven"},
+  "relieve": {"de":0,"a":0.043,"ini":3.9,"dur":5.48,"curva":"vaiven"},
+  "altura": {"de":0,"a":1,"ini":0,"dur":0,"curva":"vaiven2"},
+  "columnas": {"de":0,"a":1,"ini":12.54,"dur":5.18,"curva":"vaiven"},
+  "aparece": {"ini":1.77,"dur":7.98},
+  "calor": {"ini":1.53,"dur":8.43},
+  "nombres": {"ini":11.2,"dur":0.33,"paso":0.1},
+  "base": 1420,
+  "alto": 4.2,
+  "ancho": 0.28,
+  "tope": 1.4,
+  "recorte": {"izq":525,"der":1880,"arriba":0,"abajo":1015}
+}

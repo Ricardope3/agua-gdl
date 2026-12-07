@@ -1,0 +1,19 @@
+groove pixels, whole photo: 38.6%
+line directions, 15-degree bins, % of edge weight: 0-15:17.3 15-30:9.1 30-45:6.4 45-60:4.9 60-75:5.3 75-90:7.6 90-105:8.5 105-120:5.6 120-135:5.3 135-150:6.2 150-165:8.4 165-180:15.4
+even would be 8.3 each; largest/smallest 3.53
+blocks: 15; width min/mean/max 214/240/290; height 190/203/220; mean width/height 1.18
+A1 grooves 38% of the block; deepest vertical groove at 52% of its width
+B1 grooves 37% of the block; deepest vertical groove at 21% of its width
+C1 grooves 38% of the block; deepest vertical groove at 46% of its width
+D1 grooves 38% of the block; deepest vertical groove at 35% of its width
+E1 grooves 36% of the block; deepest vertical groove at 36% of its width
+A2 grooves 40% of the block; deepest vertical groove at 47% of its width
+B2 grooves 39% of the block; deepest vertical groove at 42% of its width
+C2 grooves 39% of the block; deepest vertical groove at 31% of its width
+D2 grooves 39% of the block; deepest vertical groove at 31% of its width
+E2 grooves 35% of the block; deepest vertical groove at 30% of its width
+A3 grooves 40% of the block; deepest vertical groove at 37% of its width
+B3 grooves 40% of the block; deepest vertical groove at 29% of its width
+C3 grooves 38% of the block; deepest vertical groove at 29% of its width
+D3 grooves 38% of the block; deepest vertical groove at 20% of its width
+E3 grooves 40% of the block; deepest vertical groove at 31% of its width

@@ -2,7 +2,7 @@
 <html lang="es-MX">
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<title>Tlajomulco y el amoniaco · animación</title>
+<title>Tlajomulco y el amoniaco · animación v2</title>
 <style>
   :root { --bg: #fbfaf6; --ink: #0c1328; --brand: #1d3f9e; --deep: #142d75; --muted: #4f5b7a; --line: #c4cfe9; --alto: #d95926; --hoja: #ddd7c6;
     --serif: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif; --sans: -apple-system, "Helvetica Neue", Arial, sans-serif }
@@ -10,11 +10,13 @@
   #lienzo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: var(--bg); color: var(--ink); font-family: var(--sans); transform-origin: 0 0; overflow: hidden }
   #lienzo > * { position: absolute; margin: 0 }
   .doble { left: 72px; right: 72px; top: 120px; height: 8px; border-top: 3px solid var(--deep); border-bottom: 1px solid var(--deep) }
-  .antetitulo { left: 72px; top: 156px; font: 600 34px/1 var(--sans); letter-spacing: .02em; color: var(--brand) }
-  .titulo { left: 72px; right: 72px; top: 220px; font: italic 82px/1.08 var(--serif); color: var(--deep) }
+  .antetitulo { left: 72px; top: 146px; display: flex; align-items: center; gap: 18px; font: 600 34px/1 var(--sans); letter-spacing: .02em; color: var(--brand) }
+  .antetitulo { mix-blend-mode: multiply }
+  .antetitulo img { height: 54px; display: block }
+  .titulo { left: 72px; right: 72px; top: 230px; font: italic 82px/1.08 var(--serif); color: var(--deep) }
   .bajada { left: 72px; right: 72px; top: 520px; font: 36px/1.3 var(--sans); color: var(--muted) }
-  svg { left: 0; top: 690px; width: 1080px; height: 720px; overflow: visible }
-  svg text { font: 30px var(--sans); fill: var(--muted) }
+  #grafica { left: 0; top: 690px; width: 1080px; height: 720px; overflow: visible; transform-origin: 540px 360px }
+  #grafica text { font: 30px var(--sans); fill: var(--muted) }
   .pie { left: 72px; right: 72px; top: 1775px; font: 26px/1.35 var(--sans); color: var(--muted) }
   .nota { left: 72px; right: 72px; top: 1470px; font: 46px/1.25 var(--sans) }
   .nota b { font: italic 54px/1.1 var(--serif); color: var(--deep) }
@@ -22,24 +24,35 @@
   .pico .cifra { font: italic 190px/1 var(--serif); color: var(--alto) }
   .pico .cifra small { font: 44px var(--sans); color: var(--muted); margin-left: 12px }
   .pico p { margin: 14px 0 0; font: 46px/1.25 var(--sans) }
-  .hoja { left: 72px; right: 72px; padding: 36px 40px 40px; background: #fff; border: 1px solid var(--hoja); border-radius: 4px; box-sizing: border-box }
-  .hoja .quien { font: 600 30px/1.2 var(--sans); color: var(--brand); letter-spacing: .02em }
-  .hoja .grande { margin-top: 14px; font: italic 80px/1.05 var(--serif); color: var(--deep) }
-  .hoja .cita { margin-top: 20px; font: 40px/1.4 var(--serif) }
+
+  .mapa-linea { left: 72px; right: 72px; top: 230px; font: 42px/1.3 var(--sans); color: var(--ink) }
+  .mapa-linea b { display: block; margin-bottom: 14px; font: italic 72px/1.08 var(--serif); color: var(--deep) }
+  #mapa { left: 72px; top: 640px; width: 936px; height: 980px; overflow: visible; transform-origin: 468px 490px }
+  .etiqueta { display: flex; flex-direction: column; align-items: center; gap: 8px; transform-origin: 50% 100% }
+  .etiqueta img { height: 88px; display: block; background: rgb(251 250 246 / .9); border-radius: 10px; padding: 6px }
+  .etiqueta span { font: 700 38px/1 var(--sans); padding: 6px 12px; border-radius: 6px; background: rgb(251 250 246 / .9) }
+
+  .hoja { left: 72px; right: 72px; padding: 30px 40px 34px; background: #fff; border: 1px solid var(--hoja); border-radius: 4px; box-sizing: border-box }
+  .hoja .quien { display: flex; align-items: center; gap: 14px; font: 600 36px/1.2 var(--sans); color: var(--brand); letter-spacing: .01em }
+  .hoja .quien img { height: 62px; display: block }
+  .hoja .quien img.pastilla { height: 76px; border-radius: 12px }
+  .hoja .fecha { margin-top: 10px; font: 28px/1.2 var(--sans); color: var(--muted) }
+  .hoja .grande { margin-top: 10px; font: italic 76px/1.05 var(--serif); color: var(--deep) }
+  .hoja .cita { margin-top: 16px; font: 37px/1.36 var(--serif) }
   .hoja .cita span { background: linear-gradient(rgb(242 200 75 / .55), rgb(242 200 75 / .55)) no-repeat; background-size: 0% 100% }
-  .hoja .fuente { margin-top: 20px; font: 26px/1.3 var(--sans); color: var(--muted) }
-  .cierre { left: 72px; right: 72px; top: 1420px }
+  .hoja .fuente { margin-top: 16px; font: 26px/1.3 var(--sans); color: var(--muted) }
+  .cierre { left: 72px; right: 72px }
   .cierre h2 { margin: 0; font: italic 60px/1.1 var(--serif); color: var(--deep) }
-  .cierre p { margin: 18px 0 0; font: 38px/1.35 var(--serif) }
+  .cierre p { margin: 16px 0 0; font: 38px/1.35 var(--serif) }
   .cierre .fuente { font: 26px/1.3 var(--sans); color: var(--muted) }
-  .firma { left: 72px; right: 72px; top: 1820px; font: 600 34px/1 var(--sans); color: var(--brand) }
+  .firma { left: 72px; right: 72px; font: 600 34px/1 var(--sans); color: var(--brand) }
 </style>
 <div id="lienzo">
   <div class="doble"></div>
-  <p class="antetitulo">No cuadra · Tlajomulco y el canal de Las Pintas</p>
+  <p class="antetitulo" id="ante"><img src="logos/tlajomulco.png" alt="">Tlajomulco y el canal de Las Pintas</p>
   <h1 class="titulo" id="t1">El amoniaco del agua que entra a la Planta 1</h1>
-  <h1 class="titulo" id="t2">Diez puntos contra «no existen descargas»</h1>
-  <p class="bajada" id="bajada">Nitrógeno amoniacal en el agua cruda que llega a la Planta Potabilizadora 1 del SIAPA, en Miravalle, antes de potabilizarse. Promedio de cada mes, en mg/L.</p>
+  <h1 class="titulo" id="t2">Se echan la culpa entre ellos</h1>
+  <p class="bajada" id="bajada">Nitrógeno amoniacal 💩 en el agua cruda que llega a la Planta Potabilizadora 1 del SIAPA, en Miravalle, antes de potabilizarse. Promedio de cada mes, en mg/L.</p>
   <svg id="grafica" viewBox="0 0 1080 720">
     <defs><clipPath id="arriba"><rect id="recorte" x="0" y="-40" width="1080" height="0"/></clipPath></defs>
     <g id="ejes"></g>
@@ -56,47 +69,60 @@
   <div class="pico" id="pico"><div class="cifra">3.62<small>mg/L</small></div><p><b>Enero de 2026.</b> Más de siete veces el límite</p></div>
   <p class="pie" id="pie1">Lectura de Agua GDL (±0.05 mg/L) sobre el Gráfico 1 del oficio DG-135/2026 del SIAPA, p. 5 del PDF; el oficio no incluye la tabla de valores.</p>
 
-  <div class="hoja" id="h1" style="top:480px">
-    <div class="quien">Lo que dice el SIAPA · 6 de marzo de 2026</div>
+  <p class="mapa-linea" id="mlinea"><b>Esta planta abastecía a 655 colonias y fraccionamientos</b><br>de Guadalajara, Zapopan, Tlaquepaque y Tonalá, según el SIAPA</p>
+  <svg id="mapa" viewBox="0 0 936 980"></svg>
+
+  <div class="hoja" id="h1">
+    <div class="quien">Según el <img class="pastilla" src="logos/siapa.png" alt="SIAPA"></div>
+    <div class="fecha">6 de marzo de 2026</div>
     <div class="grande">10 puntos de descarga</div>
     <div class="cita">«por el Canal Las Pintas transitan aguas residuales provenientes de <span id="m1">descargas de aguas sanitarias y/o residuales que se encuentran dentro del municipio de Tlajomulco de Zúñiga</span>»</div>
-    <div class="fuente">Oficio DG-135/2026, p. 1</div>
+    <div class="fuente">Oficio DG-135/2026, cita de p. 1; los 10 puntos, en el anexo (p. 4 del PDF)</div>
   </div>
-  <div class="hoja" id="h2" style="top:980px">
-    <div class="quien">Lo que dice Tlajomulco · finales de marzo</div>
+  <div class="hoja" id="h2">
+    <div class="quien">Según <img src="logos/tlajomulco.png" alt="Tlajomulco"> el gobierno de Tlajomulco</div>
+    <div class="fecha">finales de marzo</div>
     <div class="grande">«no existen descargas»</div>
     <div class="cita">«se realizaron tres recorridos en campo en conjunto con el SIAPA para visitar estos 10 puntos, <span id="m2">constatando que no existen descargas de aguas residuales al canal "Las pintas"</span>»</div>
     <div class="fuente">Oficio DAPIH/0331-01/2026, p. 3</div>
   </div>
   <div class="cierre" id="cierre">
-    <h2>Tlajomulco no le contestó el oficio al SIAPA</h2>
+    <h2>Tlajomulco no contestó ese oficio del SIAPA</h2>
     <p>«el municipio no emitió respuesta al referido oficio»</p>
-    <p class="fuente">Oficio DTRC/1740/2026 de Tlajomulco, 20 de noviembre de 2026, p. 4</p>
+    <p class="fuente">Respuesta de Tlajomulco a una solicitud de transparencia (DTRC/1740/2026), 20 de noviembre de 2026, p. 4</p>
   </div>
   <p class="firma" id="firma">Los documentos: aguagdl.com/tlajomulco</p>
 </div>
 <script>
 const SERIE = /*SERIE*/[];
-const FPS = 30, DUR = 37.5;
+const MAPA = /*MAPA*/[];
+const FPS = 30, DUR = 45;
 // Guion: cada entrada es [inicio, fin] en segundos. Todo lo que se mueve lee de aquí.
 const G = {
-  titulo: [0.3, 17.4], bajada: [1.4, 17.4], ejes: [2.6, 17.4], limite: [3.0, 3.8],
-  linea: [4.6, 12.6], n1: [7.0, 9.8], n2: [10.5, 12.3], pico: [12.7, 17.4], pie1: [3.0, 17.4],
-  titulo2: [17.8, DUR], h1: [18.4, DUR], m1: [19.4, 20.8], h2: [25.0, DUR], m2: [26.0, 27.2],
-  cierre: [31.5, DUR], firma: [33.0, DUR],
+  ante: [0.3, DUR], titulo: [0.3, 17.0], bajada: [1.4, 17.0], ejes: [2.6, 17.0], limite: [3.0, 3.8],
+  linea: [4.6, 12.6], n1: [7.0, 9.8], n2: [10.5, 12.3], pico: [12.7, 17.0], pie1: [3.0, 17.0],
+  encoge: [17.0, 17.6],                         // la gráfica se encoge y se va
+  mlinea: [17.6, 25.0], mapa: [17.9, 25.0],     // contornos grises; luego cada municipio
+  muni: [18.5, 19.5, 20.5, 21.5], pinta: 0.8,   // inicio de cada uno y lo que tarda en pintarse
+  titulo2: [25.5, DUR], h1: [26.0, DUR], m1: [26.5, 27.9], h2: [33.0, DUR], m2: [33.5, 34.9],
+  sube: [39.0, 39.6], cierre: [39.5, DUR], firma: [40.0, DUR],
 };
 const $ = id => document.getElementById(id);
 const clamp = x => Math.max(0, Math.min(1, x));
 const suave = x => 1 - Math.pow(1 - clamp(x), 3);
+const mezcla = (a, b, x) => a + (b - a) * x;
 // Opacidad y subida de 16 px al entrar (0.4 s); salida en 0.25 s, sin moverse.
-function entra(el, [a, b], t, sube = 16) {
+function entra(el, [a, b], t, sube = 16, extra = "") {
   const e = suave((t - a) / 0.4), s = b >= DUR ? 1 : 1 - clamp((t - b) / 0.25);
   el.style.opacity = (e * s).toFixed(3);
-  el.style.transform = `translateY(${((1 - e) * sube).toFixed(2)}px)`;
+  el.style.transform = `translateY(${((1 - e) * sube).toFixed(2)}px)` + extra;
 }
 const X0 = 150, X1 = 1010, Y0 = 640, Y1 = 40, MAX = 4;
 const px = i => X0 + (X1 - X0) * i / (SERIE.length - 1), py = v => Y0 - (Y0 - Y1) * v / MAX;
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const GRIS = [196, 207, 233];
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+let SUBE = 0;
 (function arma() {
   let ejes = "";
   for (let v = 0; v <= MAX; v++) ejes += `<line x1="${X0}" x2="${X1}" y1="${py(v)}" y2="${py(v)}" stroke="#c4cfe9" stroke-width="2"/><text x="${X0 - 18}" y="${py(v) + 10}" text-anchor="end">${v}</text>`;
@@ -108,19 +134,44 @@ const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "o
   $("lim").setAttribute("y1", py(0.5)); $("lim").setAttribute("y2", py(0.5)); $("lim").setAttribute("x1", X0);
   $("limtxt").setAttribute("x", X0 + 8); $("limtxt").setAttribute("y", py(0.5) - 16);
   const pon = (id, mes) => { const i = SERIE.findIndex(r => r[0] === mes); $(id).setAttribute("cx", px(i)); $(id).setAttribute("cy", py(SERIE[i][1])); return i; };
+  window.I2 = pon("aro1", "2024-07"); window.I3 = pon("aro2", "2026-01");
+  // Mapa: contornos de pipelines/municipios_amg.geojson, proyectados en build.py.
+  $("mapa").innerHTML = MAPA.map((m, i) => `<path id="mu${i}" d="${m.d}" stroke-linejoin="round"/>`).join("");
+  MAPA.forEach((m, i) => {
+    const e = document.createElement("div"); e.className = "etiqueta"; e.id = "et" + i;
+    e.innerHTML = `<img src="${m.logo}" alt=""><span style="color:${m.color}">${m.nombre}</span>`;
+    $("lienzo").appendChild(e);
+  });
   // La segunda escena se apila según la altura real de cada hoja.
   const bajo = (el, arriba, hueco) => { el.style.top = arriba.offsetTop + arriba.offsetHeight + hueco + "px"; };
-  bajo($("h2"), $("h1"), 28); bajo($("cierre"), $("h2"), 44); bajo($("firma"), $("cierre"), 36);
-  window.I2 = pon("aro1", "2024-07"); window.I3 = pon("aro2", "2026-01");
+  $("h1").style.top = $("t2").offsetTop + $("t2").offsetHeight + 30 + "px";
+  bajo($("h2"), $("h1"), 26); bajo($("cierre"), $("h2"), 40); bajo($("firma"), $("cierre"), 34);
+  // Si el cierre no cabe, toda la escena sube lo justo al entrar el cierre.
+  SUBE = Math.max(0, $("firma").offsetTop + $("firma").offsetHeight + 60 - 1920);
 })();
-// Largo acumulado de la línea, para que el trazo avance un mes por unidad de tiempo.
+// Las etiquetas se colocan después de cargar las imágenes, con su tamaño real.
+// Dónde va cada etiqueta: sobre su centro, o encima o debajo de su contorno cuando el centro choca con un vecino.
+const SITIO = { Zapopan: "centro", Guadalajara: "centro", "Tonalá": "encima", Tlaquepaque: "debajo" };
+function etiquetas() {
+  MAPA.forEach((m, i) => {
+    const e = $("et" + i), w = e.offsetWidth, h = e.offsetHeight, [x0, y0, x1, y1] = m.caja, sitio = SITIO[m.nombre];
+    let x = 72 + (sitio === "centro" ? m.cx : (x0 + x1) / 2), y = 640 + m.cy - h / 2;
+    if (sitio === "encima") y = 640 + y0 - h - 12;
+    if (sitio === "debajo") y = 640 + y1 + 12;
+    e.style.left = Math.min(1080 - 24 - w, Math.max(24, x - w / 2)) + "px"; e.style.top = y + "px";
+  });
+}
 const LARGO = (() => { const a = [0]; for (let i = 1; i < SERIE.length; i++) a.push(a[i - 1] + Math.hypot(px(i) - px(i - 1), py(SERIE[i][1]) - py(SERIE[i - 1][1]))); return a; })();
 
 window.renderAt = t => {
-  entra($("t1"), G.titulo, t); entra($("bajada"), G.bajada, t); entra($("grafica"), G.ejes, t, 0); entra($("pie1"), G.pie1, t, 0);
+  entra($("ante"), G.ante, t);
+  entra($("t1"), G.titulo, t); entra($("bajada"), G.bajada, t); entra($("pie1"), G.pie1, t, 0);
+  // La gráfica entra como en v1 y sale encogiéndose hacia su centro.
+  const gin = suave((t - G.ejes[0]) / 0.4), gout = suave((t - G.encoge[0]) / (G.encoge[1] - G.encoge[0]));
+  $("grafica").style.opacity = (gin * (1 - gout)).toFixed(3);
+  $("grafica").style.transform = `scale(${mezcla(1, 0.35, gout).toFixed(4)})`;
   const l = suave((t - G.limite[0]) / (G.limite[1] - G.limite[0]));
   $("lim").setAttribute("x2", X0 + (X1 - X0) * l); $("limtxt").style.opacity = l;
-  // La línea avanza a ritmo constante: el tiempo de pantalla es el tiempo del calendario.
   const k = clamp((t - G.linea[0]) / (G.linea[1] - G.linea[0])) * (SERIE.length - 1), i = Math.min(SERIE.length - 2, Math.floor(k)), f = k - i;
   const frac = (LARGO[i] + (LARGO[i + 1] - LARGO[i]) * f) / LARGO[LARGO.length - 1];
   for (const id of ["azul", "naranja"]) $(id).setAttribute("stroke-dashoffset", (1 - frac).toFixed(5));
@@ -131,14 +182,45 @@ window.renderAt = t => {
   $("mes").textContent = t >= G.linea[0] ? MESES[+SERIE[mi][0].slice(5) - 1] + " " + SERIE[mi][0].slice(0, 4) + " · " + SERIE[mi][1].toFixed(2) + " mg/L" : "";
   $("aro1").style.opacity = k >= I2 ? 1 : 0; $("aro2").style.opacity = k >= I3 ? 1 : 0;
   entra($("n1"), G.n1, t); entra($("n2"), G.n2, t); entra($("pico"), G.pico, t);
-  entra($("t2"), G.titulo2, t); entra($("h1"), G.h1, t); entra($("h2"), G.h2, t); entra($("cierre"), G.cierre, t); entra($("firma"), G.firma, t, 0);
+
+  // Mapa: entra desde 0.9 de escala; sale en 0.3 s encogiéndose un poco.
+  entra($("mlinea"), G.mlinea, t);
+  const min = suave((t - G.mapa[0]) / 0.5), mout = suave((t - G.mapa[1]) / 0.3);
+  $("mapa").style.opacity = (min * (1 - mout)).toFixed(3);
+  $("mapa").style.transform = `scale(${(mezcla(0.9, 1, min) * mezcla(1, 0.92, mout)).toFixed(4)})`;
+  MAPA.forEach((m, j) => {
+    const p = suave((t - G.muni[j]) / G.pinta), c = rgb(m.color).map((x, n) => Math.round(mezcla(GRIS[n], x, p)));
+    const el = $("mu" + j);
+    el.setAttribute("fill", m.color); el.setAttribute("fill-opacity", (0.06 + 0.24 * p).toFixed(3));
+    el.setAttribute("stroke", `rgb(${c})`); el.setAttribute("stroke-width", mezcla(2, 5, p).toFixed(2));
+    // Los ya pintados quedan encima del gris: se dibujan al final del svg al empezar.
+    if (p > 0 && el.nextSibling && !el.dataset.arriba) { el.dataset.arriba = 1; $("mapa").appendChild(el); }
+    if (p === 0 && el.dataset.arriba) { delete el.dataset.arriba; }
+    const et = $("et" + j), e = suave((t - G.muni[j] - 0.15) / 0.4), s = 1 - mout;
+    et.style.opacity = (e * s).toFixed(3);
+    et.style.transform = `translateY(${((1 - e) * 16).toFixed(2)}px)`;
+  });
+
+  // Escena 2. Al entrar el cierre, todo sube SUBE px si hace falta.
+  const up = -SUBE * suave((t - G.sube[0]) / (G.sube[1] - G.sube[0]));
+  const y = ` translateY(${up.toFixed(2)}px)`;
+  entra($("t2"), G.titulo2, t, 16, y); entra($("h1"), G.h1, t, 16, y); entra($("h2"), G.h2, t, 16, y);
+  entra($("cierre"), G.cierre, t, 16, y); entra($("firma"), G.firma, t, 0, y);
   for (const m of ["m1", "m2"]) $(m).style.backgroundSize = (100 * suave((t - G[m][0]) / (G[m][1] - G[m][0]))).toFixed(1) + "% 100%";
 };
 const q = new URLSearchParams(location.search);
 function ajusta() { const s = q.has("f") || q.has("t") ? +(q.get("s") || 1) : Math.min(innerWidth / 1080, innerHeight / 1920); $("lienzo").style.transform = `scale(${s})`; }
 ajusta(); addEventListener("resize", ajusta);
-if (q.has("f")) renderAt(+q.get("f") / FPS);
-else if (q.has("t")) renderAt(+q.get("t"));
-else { const t0 = performance.now(); (function paso(ms) { renderAt(((ms - t0) / 1000) % (DUR + 1.5)); requestAnimationFrame(paso); })(t0); }
+// El orden de los municipios en el svg depende del tiempo: se rehace en cada cuadro para que dependa solo de t.
+const base = renderAt;
+window.renderAt = t => { MAPA.forEach((_, j) => { const el = $("mu" + j); delete el.dataset.arriba; }); MAPA.forEach((_, j) => $("mapa").appendChild($("mu" + j))); base(t); };
+function arranca() {
+  etiquetas();
+  if (q.has("f")) renderAt(+q.get("f") / FPS);
+  else if (q.has("t")) renderAt(+q.get("t"));
+  else { const t0 = performance.now(); (function paso(ms) { renderAt(((ms - t0) / 1000) % (DUR + 1.5)); requestAnimationFrame(paso); })(t0); }
+}
+if (q.has("f") || q.has("t")) { etiquetas(); renderAt(q.has("f") ? +q.get("f") / FPS : +q.get("t")); }
+addEventListener("load", arranca);
 </script>
 </html>

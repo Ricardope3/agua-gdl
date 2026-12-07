@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>glifos-mayas · diez pruebas</title>
+<!-- Ten motion tests: the wrapped-animation look with the form of a Maya glyph block. Not for web/.
+     ?f=<frame> draws one frame (30 fps); ?play previews; ?s=<1-10> stays on one test; ?hoja shows the sign sheet; ?z=0.4 shrinks the stage. -->
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #1a1a1a; transform-origin: 0 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); --ink: #a0a0f4; }
+  .layer, #grain, #cv { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  .layer { overflow: hidden; }
+  .layer canvas { position: absolute; inset: -20px; width: 1120px; height: 1960px; filter: blur(10px); }
+  .layer canvas#bgh { filter: blur(2.5px); }
+  #grain { opacity: .10; mix-blend-mode: overlay; image-rendering: pixelated; }
+  #foot { position: absolute; left: 70px; right: 66px; bottom: 60px; display: flex; justify-content: space-between; align-items: center; font-size: 44px; font-weight: 800; }
+  #foot i { width: 100px; height: 100px; border-radius: 50%; background: var(--ink); display: block; }
+  #foot span { display: inline-block; letter-spacing: -.01em; transform: scaleX(1.28); transform-origin: 100% 50%; }
+</style>
+<div id="stage">
+  <div class="layer"><canvas id="bg" width="108" height="192"></canvas></div>
+  <div class="layer"><canvas id="bgh" width="270" height="480"></canvas></div>
+  <canvas id="cv"></canvas>
+  <canvas id="grain" width="1080" height="1920"></canvas>
+  <div id="foot"><i></i><span>AGUAGDL.COM</span></div>
+</div>
+<script src="datos.js"></script>
+<script src="kit.js"></script>
+<script src="escenas.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+/* A frame that throws shows its error in red on the stage, so a broken still can't pass for a blank one. */
+const _r = window.renderAt; window.renderAt = t => { try { _r(t); } catch (e) { let d = document.getElementById("err") || stage.appendChild(Object.assign(document.createElement("pre"), { id: "err" }));
+  d.style.cssText = "position:absolute;left:20px;top:300px;width:1040px;color:#f33;font:40px monospace;white-space:pre-wrap;z-index:9"; d.textContent = `t=${t.toFixed(3)} ${e.stack || e}`; } };
+if (q.has("z")) stage.style.transform = `scale(${+q.get("z")})`;
+if (q.has("hoja")) hoja();
+else if (q.has("play")) {
+  let a = 0, d = duracion();
+  if (q.has("s")) { const n = clamp(+q.get("s"), 1, SC.length) - 1; for (let i = 0; i < n; i++) a += SC[i].dur; d = SC[n].dur; }
+  const s0 = performance.now(); (function loop(n) { renderAt(a + ((n - s0) / 1000) % d); requestAnimationFrame(loop); })(s0);
+} else renderAt((+q.get("f") || 0) / FPS);
+</script>
+</html>

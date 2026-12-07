@@ -28,3 +28,9 @@ aguagdl_logo.png
 /working files/
 /deliverables/
 /audit/
+
+# Wrapped 2026: third-party pictures and clips, the video tiles (a child is in them, blurred) and the uploaders' names stay out of the public repo
+experiments/animacion/wrapped-2026/fotos/
+experiments/animacion/wrapped-2026/videos/
+experiments/animacion/wrapped-2026/preview/
+experiments/animacion/wrapped-2026/guion-v417/
