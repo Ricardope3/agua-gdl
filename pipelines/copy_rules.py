@@ -18,7 +18,13 @@ KNOWN_ERRORS = [
     dict(id="rotation-end",
          bad='Vigencia: 15 de octubre de 2026 a 31 de marzo de 2027.', good='Vigencia: desde el 15 de octubre de 2026, hasta marzo de 2027.',
          wrong=r"31 de marzo,? del? 2027|31 mar\w*\.? 2027|mar\w* 31,? 2027|31/0?3/2027",
-         ok=r"supuest|assum|asumid|hasta marzo|tomamos|seguimos|our reading|nuestra lectura|success|`end`|\bcontratos?\b|\bcontracts?\b",
+         ok=r"supuest|assum|asumid|hasta marzo|tomamos|seguimos|our reading|nuestra lectura|success|`end`|\bcontratos?\b|\bcontracts?\b"
+            # works ending on the date itself («las obras terminan el 31 de marzo», "works end on 30 and 31 March"),
+            # on a line that says nothing of SIAPA, the rotation, cuts, rationing, the service, water or a program
+            r"|^(?!.*\b(?:siapa|rotaci|rotation|cort(?:e|ar)|cuts?\b|racion|ration|tandeo|suspen|desabasto|interrupci|outage"
+            r"|restricci|servicio|service|normal|agua|water|calendario|schedule|horario|program|plan(?:es|s)?\b|esquema))"
+            r".*(?:\bobras? (?:termin|conclu|finaliz|acab)\w*(?: el)?|\bworks (?:end|finish|conclud|complet)\w*(?: on| by)?)"
+            r"(?: \d{1,2},?(?: and| y| o| or)?)* 31(?:/0?3/| de marzo| mar)",
          msg="SIAPA says «hasta marzo de 2027»; 31 March is our assumption, not a stated date",
          found="3 Nov 2026"),
     dict(id="corte-promise",
@@ -202,12 +208,31 @@ def fold(s):
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).casefold()
 
 
+def source_span(s, start, end):
+    """The span of s that fold(s)[start:end] comes from. fold() works one character at a time, but a
+    character can fold to more (ß, ﬁ, …) or to nothing (a decomposed accent), so positions shift."""
+    if s.isascii():
+        return start, end
+    k, a = 0, None
+    for i, c in enumerate(s):
+        k += len(fold(c))
+        if a is None and k > start:
+            a = i
+        if a is not None and k >= end:
+            b = i + 1
+            while b < len(s) and not fold(s[b]):  # an accent that folds away goes with its letter
+                b += 1
+            return a, b
+    return (len(s) if a is None else a), len(s)
+
+
 _KNOWN = [(e, re.compile(e["wrong"]), re.compile(e.get("near") or ""), re.compile(e.get("ok") or r"(?!)"))
           for e in KNOWN_ERRORS]
 
 
 def known_errors(line):
-    """(entry, match) for each KNOWN_ERRORS entry the line repeats."""
+    """(entry, match) for each KNOWN_ERRORS entry the line repeats. The match is in fold(line):
+    source_span() gives the part of line it comes from."""
     p = fold(line)
     return [(e, m) for e, wrong, near, ok in _KNOWN
             if (m := wrong.search(p)) and near.search(p) and not ok.search(p)]

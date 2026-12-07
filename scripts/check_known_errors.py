@@ -7,8 +7,9 @@
 The errors live in KNOWN_ERRORS (pipelines/copy_rules.py). Unlike lint_copy.py this reads inside
 quotes too: several errors were misquotes. research/ is gitignored, so CI scans only tracked files.
 Review records quote the errors on purpose and are skipped: fact-check-* files, error-hunt-* folders,
-findings.json in verification-* folders, audit-* folders and experiment «-before-» snapshots. So are
-lines that name KNOWN_ERRORS, which restate a rule. Others' text and files kept off git are skipped
+findings.json in verification-* folders, audit-* folders, dated rounds with «audit» among the words
+of their name (verification-2026-11-29-audit, not auditorias-siapa-2025) and experiment «-before-»
+snapshots. So are lines that name KNOWN_ERRORS, which restate a rule. Others' text and files kept off git are skipped
 too: the pages a verification round fetched (paginas/ directly in a verificacion-* or verification-*
 folder) and whatever git ignores in each folder's own repo, such as a virtualenv, downloads, ZonaDocs'
 articles (research/estilo-zonadocs/corpus/), and the Wrapped film's third-party pictures and clips and
@@ -24,12 +25,13 @@ import unicodedata
 
 root = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root / "pipelines"))
-from copy_rules import known_errors  # noqa: E402
+from copy_rules import known_errors, source_span  # noqa: E402
 
 SUFFIXES = {".html", ".json", ".md", ".py", ".go", ".txt", ".yml", ".mjs", ".js", ".ics", ".xml", ".svg", ".csv", ".webmanifest"}
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "worktrees", "combined", "text", "extracted", "ocr-images", "public-sources", "responses", "captures"}
 SKIP_FILES = {root / "pipelines/copy_rules.py"}
 DEFAULT = ["web", "docs", ".claude", ".github", "pipelines", "experiments", "api", "AGENTS.md", "README.md", "research"]
+DATED = re.compile(r"\d{4}-\d\d-\d\d")
 GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # a hook's GIT_DIR names the hook's repo
 _ignored = {}
 
@@ -59,6 +61,11 @@ def is_ignored(rel, paths):
     return s in paths or any(s[:i + 1] in paths for i, c in enumerate(s) if c == "/")
 
 
+def audit_folder(name):
+    """audit-*, or a dated round with «audit» among the words of its name (verification-2026-11-29-audit)."""
+    return name.startswith("audit-") or ("audit" in name.split("-") and DATED.search(name) is not None)
+
+
 def files(paths, skipped):
     """The files to read under paths; those git ignores go to skipped instead."""
     for p in paths:
@@ -70,7 +77,7 @@ def files(paths, skipped):
                 dirs = f.relative_to(p).parts[:-1]
                 if (f.is_file() and f.suffix in SUFFIXES and not f.name.startswith("fact-check-") and not (f.name == "findings.json" and any(d.startswith(("verification-", "error-hunt-")) for d in f.parts)) and not ("-before-" in f.name and "experiments" in f.parts)
                         and not any(d.startswith("error-hunt-") for d in dirs)
-                        and not any(d.startswith("audit-") for d in dirs)
+                        and not any(audit_folder(d) for d in dirs)
                         and not any(a.startswith(("verificacion-", "verification-")) and b == "paginas" for a, b in zip(f.parts, f.parts[1:-1]))
                         and not SKIP_DIRS & set(dirs)):
                     if at is not None and is_ignored(at / f.relative_to(p), gone):
@@ -93,7 +100,8 @@ def scan(f):
         if "KNOWN_ERRORS" in line:
             continue
         for e, m in known_errors(line):
-            hits.append(f"{f}:{n}: [{e['id']}] «{line.strip()[max(0, m.start() - 40):m.end() + 40]}»: {e['msg']}")
+            a, b = source_span(line, m.start(), m.end())  # m is a match in the folded line
+            hits.append(f"{f}:{n}: [{e['id']}] «{line[max(0, a - 40):b + 40].strip()}»: {e['msg']}")
     return hits
 
 

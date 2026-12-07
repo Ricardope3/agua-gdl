@@ -1,6 +1,8 @@
+import re
+import unicodedata
 import unittest
 
-from copy_rules import KNOWN_ERRORS, known_errors
+from copy_rules import KNOWN_ERRORS, fold, known_errors, source_span
 
 
 class KnownErrors(unittest.TestCase):
@@ -30,6 +32,39 @@ class KnownErrors(unittest.TestCase):
                      f"Hay que contratar pipas: la rotación termina el {date}.", "Contractors say it ends March 31, " + "2027."):
             with self.subTest(text=text):
                 self.assertIn(rule, [e for e, _ in known_errors(text)])
+
+    def test_rotation_end_passes_works_that_end_on_the_date(self):
+        rule = next(e for e in KNOWN_ERRORS if e["id"] == "rotation-end")
+        date, en = "31 de marzo de " + "2027", "31 March " + "2027"
+        for text in (f"$155,293,973.04 whose works end on 30 and {en} [G074, G075].", f"Las obras terminan el {date}.",
+                     "La obra concluye el 31/03/" + "2027.", f"Two works finishing by {en}."):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+        for text in (f"The rotation works until {en}.", f"Por las maniobras, la rotación termina el {date}.",
+                     f"It works: the rotation ends {en}.", f"Los cortes por obras terminan el {date}.",
+                     f"Las obras y el racionamiento terminan el {date}.", f"El tandeo sigue mientras haya obras, hasta el {date}.",
+                     f"The works end with the cuts, on {en}.", f"SIAPA terminará el programa el {date}, tras las obras.",
+                     f"El esquema de suspensiones del servicio dura hasta el {date} por las obras.",
+                     f"Sin agua por obras, hasta el {date}.", f"El desabasto programado, por obras, termina el {date}.",
+                     f"Calendario de obras de SIAPA: termina el {date}.", f"SIAPA's schedule ends {en}, when the works end.",
+                     f"SIAPA cortará el agua hasta el {date}, por obras.", f"Las obras terminan el {date} y el agua vuelve.",
+                     f"Las obras terminan el {date}; hasta entonces, horarios por sector.",
+                     f"Las obras terminan el 31 de mayo y la rotación el {date}.",
+                     f"Las obras terminan el {date} y con ellas el programa.",
+                     f"Las obras terminan el {date}; para entonces, se da por terminado el esquema.",
+                     f"Las obras terminan el {date}, fin de las interrupciones.",
+                     f"Las obras terminan el {date}, cuando acaban las restricciones.",
+                     f"Las obras terminan el {date} y todo vuelve a la normalidad.",
+                     f"Works end {en}, so the outages stop.", f"The works end on {en}, and the plan ends with them."):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text)])
+        # Each word of the guard, beside a works line that passes on its own.
+        for extra in ("SIAPA", "la rotación", "the rotation", "los cortes", "cortarán", "the cuts", "el racionamiento",
+                      "rationing", "el tandeo", "la suspensión", "el desabasto", "las interrupciones", "outages",
+                      "las restricciones", "el servicio", "service", "la normalidad", "el agua", "water", "el calendario",
+                      "the schedule", "los horarios", "el programa", "the program", "el plan", "planes", "plans", "el esquema"):
+            with self.subTest(extra=extra):
+                self.assertIn(rule, [e for e, _ in known_errors(f"Las obras terminan el {date}; {extra}.")])
 
     def test_sin_cortes_totales_only_flags_a_misquote(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "sin-cortes-totales")
@@ -78,6 +113,36 @@ class KnownErrors(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertNotIn(rule, [e for e, _ in known_errors(text.format(L=place))])
+
+
+class SourceSpan(unittest.TestCase):
+    # Characters that fold to more than one (ß, ﬁ, ½, ǅ, ŉ), to one from two (a decomposed accent),
+    # or by case rules with exceptions (İ, final ς, ẞ).
+    TRICKY = ("Ñandú Straße ﬁn İzmir ΣΑΣ ς ǰ ŉ ᾼ ½ ① ǅ ẞ ﬀ 한 e\N{COMBINING ACUTE ACCENT} "
+              "a\N{COMBINING DIAERESIS}\N{COMBINING ACUTE ACCENT}\N{IDEOGRAPHIC SPACE}x")
+
+    def test_fold_works_one_character_at_a_time(self):
+        # source_span() relies on it.
+        for s in (self.TRICKY, unicodedata.normalize("NFD", self.TRICKY), unicodedata.normalize("NFKC", self.TRICKY)):
+            with self.subTest(form=s[:12]):
+                self.assertEqual(fold(s), "".join(fold(c) for c in s))
+
+    def test_maps_a_match_back_to_its_source(self):
+        nfd = unicodedata.normalize("NFD", "Lo terminó.")
+        for line, found, source in (
+            ("Straße", "ss", "ß"),
+            ("Straße", "se", "ße"),  # starts inside a character's fold
+            ("    Gran Ñandú.", "nandu", "Ñandú"),
+            (nfd, "termino", nfd[3:-1]),  # an accent that folds away stays with its letter
+            ("½ de ①", "1\N{FRACTION SLASH}2 de 1", "½ de ①"),
+            ("ﬁn " * 30 + "y 31 de marzo", "31 de marzo", "31 de marzo"),
+            ("plain ascii", "ascii", "ascii"),
+        ):
+            with self.subTest(line=line[:20], found=found):
+                m = re.search(re.escape(found), fold(line))
+                a, b = source_span(line, m.start(), m.end())
+                self.assertEqual(line[a:b], source)
+        self.assertEqual(source_span("Straße", 7, 7), (6, 6))  # an empty match at the end
 
 
 if __name__ == "__main__":
