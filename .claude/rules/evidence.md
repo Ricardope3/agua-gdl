@@ -35,7 +35,7 @@ Four more from the 5 Nov appeals (private research repo, lessons-learned §18), 
 
 Field meanings, official terms to quote as written, and word pairs agents got wrong: `docs/GLOSARIO.md`.
 
-Errors a fact-check found are listed in `KNOWN_ERRORS` (`pipelines/copy_rules.py`); `scripts/check_known_errors.py` (in `check.sh`) fails when one comes back in `web/` (calendars included, read unfolded), `docs/`, `pipelines/` or the local `research/`, quotes included. When you find an error that could recur, add it there in the same commit as the fix.
+Errors a fact-check found are listed in `KNOWN_ERRORS` (`pipelines/copy_rules.py`); `scripts/check_known_errors.py` (in `check.sh`) fails when one comes back in `web/` (calendars included, read unfolded), `docs/`, `pipelines/` or the local `research/`, quotes included; review records, others' text and what git ignores are skipped (its docstring lists them). When you find an error that could recur, add it there in the same commit as the fix.
 
 ## `publicaciones.json` (checked by `pipelines/publicaciones.py`)
 

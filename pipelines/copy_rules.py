@@ -18,7 +18,7 @@ KNOWN_ERRORS = [
     dict(id="rotation-end",
          bad='Vigencia: 15 de octubre de 2026 a 31 de marzo de 2027.', good='Vigencia: desde el 15 de octubre de 2026, hasta marzo de 2027.',
          wrong=r"31 de marzo,? del? 2027|31 mar\w*\.? 2027|mar\w* 31,? 2027|31/0?3/2027",
-         ok=r"supuest|assum|asumid|hasta marzo|tomamos|seguimos|our reading|nuestra lectura|success|`end`",
+         ok=r"supuest|assum|asumid|hasta marzo|tomamos|seguimos|our reading|nuestra lectura|success|`end`|\bcontratos?\b|\bcontracts?\b",
          msg="SIAPA says «hasta marzo de 2027»; 31 March is our assumption, not a stated date",
          found="3 Nov 2026"),
     dict(id="corte-promise",

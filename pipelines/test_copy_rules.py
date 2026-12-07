@@ -20,6 +20,17 @@ class KnownErrors(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn(rule, [e for e, _ in known_errors(text)])
 
+    def test_rotation_end_passes_contract_dates_only(self):
+        rule = next(e for e in KNOWN_ERRORS if e["id"] == "rotation-end")
+        date = "31 de marzo de " + "2027"
+        for text in (f"El contrato vence el {date}.", "15 of 37 contracts, all ending by 31 Mar " + "2027."):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+        for text in (f"La rotación termina el {date}.", f"Por un contratiempo, la rotación termina el {date}.",
+                     f"Hay que contratar pipas: la rotación termina el {date}.", "Contractors say it ends March 31, " + "2027."):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text)])
+
     def test_sin_cortes_totales_only_flags_a_misquote(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "sin-cortes-totales")
         self.assertNotIn(rule, [e for e, _ in known_errors("El programa tendría racionamientos sin cortes totales.")])
