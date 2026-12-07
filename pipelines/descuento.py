@@ -58,8 +58,8 @@ NOTA = {("E", 80): "así en el decreto", ("E", 270): "así en el decreto", ("E",
 ANEXO_TOTAL = 627
 # Earlier rows beside an annex row printed differently, both read on their page images (5 Dec 2026). The page
 # calls the annex row «parecido»: the documents never say the two are the same colonia.
-PARECIDAS = {("A", 4): [56], ("A", 113): [492], ("A", 138): [492], ("A", 189): [597],
-             ("B", 52): [69], ("B", 86): [91], ("B", 95): [106, 75], ("B", 138): [173], ("B", 174): [229],
+PARECIDAS = {("A", 4): [56], ("A", 73): [109], ("A", 113): [492], ("A", 138): [492], ("A", 189): [597],
+             ("B", 52): [69], ("B", 86): [91], ("B", 95): [106, 75], ("B", 138): [173], ("B", 174): [229], ("B", 183): [109],
              ("B", 201): [325], ("B", 259): [344], ("B", 271): [263], ("B", 281): [367], ("B", 292): [384],
              ("B", 335): [589, 483], ("B", 336): [597]}
 NOTA_PARECIDAS = ("Junto a algunas colonias anotamos un nombre parecido en el anexo. Los documentos no dicen si "

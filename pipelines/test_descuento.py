@@ -370,7 +370,7 @@ class TableTest(unittest.TestCase):
         self.assertIn(esperado, str(e.exception))
 
     def test_parecidas_stay_in_their_municipio(self):
-        self.assertEqual(len(d.PARECIDAS), 16)
+        self.assertEqual(len(d.PARECIDAS), 18)
         for cambio, esperado in (({("B", 336): [56]}, "points to annex row 56"),
                                  ({("B", 999): [597]}, "PARECIDAS names B 999"),
                                  ({("E", 56): [56]}, "PARECIDAS names E 56")):
