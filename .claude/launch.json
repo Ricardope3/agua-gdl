@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["scripts/dev-server.mjs", "--host", "127.0.0.1"],
       "port": 7100
+    },
+    {
+      "name": "experiments",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "7200", "--bind", "127.0.0.1"],
+      "port": 7200
     }
   ]
 }
