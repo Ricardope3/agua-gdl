@@ -71,6 +71,36 @@ class KnownErrors(unittest.TestCase):
         self.assertNotIn(rule, [e for e, _ in known_errors("El programa tendría racionamientos sin cortes totales.")])
         self.assertIn(rule, [e for e, _ in known_errors("El programa tendría «sin cortes " + "totales».")])
 
+    def test_dos_a_tres_needs_the_page_change(self):
+        rule = next(e for e in KNOWN_ERRORS if e["id"] == "dos-a-tres-sin-el-cambio")
+        dos, promesa = "de 2 a 3 " + "racionamientos", "«por máximo un día» y que «no serán cortes totales»"
+        W = "https://web.archive.org/web/20261017060936/https://rotaciondeserviciosiapa.jalisco.gob.mx/"
+        cuatro = "desde el 3 de noviembre, su calendario marca cuatro días a las zonas 1, 2, 4 y 5"
+        for text in (  # /, /reportes, /mapa and /avisos until 7 Dec 2026
+            f"<blockquote>«Cada zona tendrá {dos} por semana <mark>por máximo un día</mark>»</blockquote>",
+            f"La página de la rotación, a nombre del Gobierno de Jalisco, promete {dos} por semana {promesa}.",
+            f"El Gobierno de Jalisco prometió {dos} por semana {promesa}; {cuatro}.",
+            "La página de la rotación promete de 2-3 " + "racionamientos por semana.",
+            "El Gobierno de Jalisco prometió de dos a tres " + "cortes por semana.",
+            "La página de la rotación dice que cada zona tendrá de 2  a 3 " + "racionamientos.",
+            "La página de la rotación decía y dice: de 2 a 3 " + "racionamientos.",
+            f"La página de la rotación promete {dos} por semana; hay quienes pasan de 3 a 4 días sin agua.",
+            f"La página de la rotación promete {dos} por semana (26 nov).",
+            f"Según la captura del 26 de noviembre, la página promete {dos} por semana.",
+        ):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text)])
+        for text in (
+            f"En octubre, el Gobierno de Jalisco prometió {dos} por semana {promesa}; {cuatro}, y al 7 de diciembre la página de la rotación dice «de 3 a 4 racionamientos».",
+            f"Al 7 de diciembre, la página de la rotación promete de 3 a 4 racionamientos por semana {promesa}; en octubre decía de 2 a 3, y {cuatro}.",
+            f"Según la captura del 3 de noviembre, la página prometía {dos} por semana.",
+            f'ok("Cada zona tendrá {dos} por semana por máximo un día" in CAP02, "b05: «2 a 3 ' + 'racionamientos por semana» en la captura del 2 nov")',
+            f'Fuente: la página de la rotación, revisada el 7 de diciembre. En octubre <a href="{W}" rel="noopener">decía «{dos}»</a>.',
+            f"| b05 | «Cada zona tendrá {dos} por semana por máximo un día» (2 nov) | The page promised this |",
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+
     def test_siapa_table_nondelivery_variants(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "siapa-numeros-no-entregados")
         for text in (
