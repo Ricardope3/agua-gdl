@@ -57,50 +57,6 @@ p > .i, h2 > .i { color: var(--ic) }
 .button.alt:hover { background: color-mix(in srgb, var(--brand) 22%, var(--surface)) }
 .button .i { color: inherit }
 .note { margin: 10px 0 0; font-size: .92rem; color: var(--muted); max-width: 80ch }
-.finder { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin: 0 0 12px }
-.search { position: relative; flex: 1 1 320px; min-width: 0 }
-.search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
-.search input { width: 100%; font: inherit; font-size: 1.05rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 40px 12px 42px; box-shadow: var(--shadow); transition: border-color .15s }
-.search input:focus-visible { border-color: var(--brand) }
-.search > .i { position: absolute; left: 14px; top: 15px; color: var(--muted) }
-.search .clear { position: absolute; right: 6px; top: 7px; width: 36px; height: 36px; display: grid; place-items: center; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 8px; cursor: pointer }
-.search .clear:hover { color: var(--fg); background: var(--subtle) }
-.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1100; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(3 14 22 / .18); max-height: 320px; overflow: auto }
-.suggest li { padding: 8px 10px; border-radius: 8px; cursor: pointer; line-height: 1.35 }
-.suggest li[aria-selected="true"], .suggest li:hover { background: var(--subtle) }
-.suggest .sub { display: block; color: var(--muted); font-size: .85rem }
-.suggest .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--zc, var(--muted)); margin-right: 6px; vertical-align: -1px }
-.mapwrap { position: relative }
-.bigmap { height: clamp(420px, 72vh, 760px); border-radius: 12px; border: 1px solid var(--line); background: var(--subtle) }
-.bigmap:focus-visible { outline: 3px solid var(--brand) }
-@media (prefers-color-scheme: dark) { .bigmap .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) } .bigmap.leaflet-container { background: #0c1e2c } }
-.map-label { background: var(--surface); color: var(--fg); border: 1px solid var(--line); font: 600 13px/1.3 var(--font); box-shadow: var(--shadow); padding: 6px 8px }
-.map-label::before { display: none }
-.map-label .sub { display: block; font-weight: 500; color: var(--muted) }
-.map-label .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--zc, var(--muted)); margin-right: 5px }
-.card { position: absolute; z-index: 1200; top: 12px; left: 12px; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 30px rgb(3 14 22 / .22) }
-@media (max-width: 760px) { .card { top: auto; bottom: 10px; left: 10px; width: calc(100% - 20px); max-height: 58% } }
-.card h2 { margin: 0 32px 2px 0; font-size: 1.3rem; line-height: 1.2; letter-spacing: -.02em; color: var(--link); text-transform: uppercase }
-.card .where { margin: 0 0 10px; color: var(--muted) }
-.card .close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 8px; cursor: pointer }
-.card .close:hover { color: var(--fg); background: var(--subtle) }
-.zbox { border-left: 6px solid var(--zc, var(--muted)); background: var(--subtle); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px }
-.zbox.side { background: transparent; border: 1px dashed var(--line); border-left: 6px solid var(--zc, var(--muted)) }
-.zbox p { margin: 0 }
-.zbox .zn { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
-.zbox .zd { font-weight: 700; font-size: 1.1rem; line-height: 1.3 }
-.zbox.side .zd { font-weight: 600; font-size: 1rem }
-.zbox .next { margin-top: 4px; font-size: .95rem }
-.card .warn { background: var(--warn-bg); border-left: 5px solid var(--warn); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; font-size: .95rem }
-.card .subscribe { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 }
-.card .subscribe .button { font-size: .9rem; padding: 8px 12px }
-.card .note { margin-top: 10px; font-size: .85rem }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; margin: 10px 0 0; padding: 0; list-style: none }
-.legend button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-weight: 600; font-size: .95rem; color: var(--fg); background: none; border: 1px solid transparent; padding: 5px 9px; border-radius: 999px; cursor: pointer }
-.legend button:hover { background: var(--subtle) }
-.legend button[aria-pressed="true"] { background: var(--subtle); border-color: var(--zc) }
-.legend .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--zc); border: 1px solid rgb(0 0 0 / .25) }
-.pin { background: var(--surface); border: 3px solid var(--fg); border-radius: 50%; width: 16px; height: 16px; box-shadow: var(--shadow) }
 section { padding: 30px 0 8px }
 h2.ih { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -.02em; font-weight: 600 }
 .ih .i-badge { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--subtle); color: var(--brand); flex-shrink: 0 }
@@ -215,6 +171,14 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
           <button type="button" id="auto1">Animación</button>
         </div>
       </div>
+      <div class="leyenda" aria-label="Colores de las capas">
+        <span>Zonas del tandeo:</span>
+        <span class="paso"><i style="background:#008300"></i>1</span><span class="paso"><i style="background:#2a78d6"></i>2</span><span class="paso"><i style="background:#eda100"></i>3</span><span class="paso"><i style="background:#1baf7a"></i>4</span><span class="paso"><i style="background:#6250d6"></i>5</span><span class="paso"><i style="background:#e87ba4"></i>6</span><span class="paso"><i style="background:#e34948"></i>7</span><span>· una colonia en dos zonas lleva el color de la primera</span>
+      </div>
+      <div class="leyenda">
+        <span>Reportes por cada mil habitantes:</span>
+        <span class="paso"><i style="background:#f9c9b4"></i>menos de 2</span><span class="paso"><i style="background:#f28b6b"></i>2 a 5</span><span class="paso"><i style="background:#e0402f"></i>5 a 10</span><span class="paso"><i style="background:#b3121f"></i>10 a 20</span><span class="paso"><i style="background:#7f0f17"></i>20 o más</span><span>· sin color: sin reportes o sin dato</span>
+      </div>
       <p class="note">Arrastra de lado para girar la pila. De abajo hacia arriba: 1 relieve, 2 curvas de nivel cada 100 m, 3 ríos y arroyos, 4 zonas del tandeo, 5 cisternas comunitarias y 6 reportes de falta de agua.</p>
     </section>
 
@@ -247,10 +211,10 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     <section aria-labelledby="ojo">
       <h2 id="ojo" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#info"/></svg></span>Ten en cuenta</h2>
       <ul class="plain">
-        <li><strong>Un reporte no es un corte.</strong> Las capas de reportes cuentan los registros de falta de agua que entregaron los gobiernos de Guadalajara y Zapopan, no personas ni días sin agua. En unas colonias se reporta más que en otras por razones que estos datos no ven. Están en <a href="/cruces">Cruces de datos</a>.</li>
+        <li><strong>Un reporte no es un corte.</strong> Las capas de reportes cuentan los registros de falta de agua que entregaron los gobiernos de Guadalajara y Zapopan, no personas ni días sin agua. En unas colonias se reporta más que en otras por razones que estos datos no ven. Las listas de los dos municipios cubren fechas distintas y no explican qué fecha es, así que las tasas no se comparan entre Guadalajara y Zapopan. Están en <a href="/cruces">Cruces de datos</a>.</li>
         <li><strong>Que una colonia esté en lo alto y tenga muchos reportes no prueba que una cosa cause la otra.</strong> Estos mapas ponen los datos uno sobre otro; no dicen por qué falta el agua.</li>
-        <li><strong>El relieve está exagerado</strong> (×4 al abrir) para que se note: en la realidad la ciudad es mucho más plana de lo que se ve aquí. El modelo del INEGI es de 30 m y es menos preciso en lo plano.</li>
-        <li><strong>Los ríos y arroyos son los que dibujó el INEGI</strong>, casi todos intermitentes: llevan agua solo en lluvias. Muchos ya no se ven en la calle porque la ciudad los entubó o los cubrió; el mapa marca por dónde corría el agua, no si hoy corre. Hay más en <a href="/capas">Relieve y ríos</a>.</li>
+        <li><strong>El relieve está exagerado</strong> (×4 al abrir) para que se note; con ×1 se ve a su escala. El modelo del INEGI es de 30 m y es menos preciso en lo plano.</li>
+        <li><strong>Los ríos y arroyos son los que dibujó el INEGI</strong>, la mayoría intermitentes (el 86 % de lo largo trazado, sin contar canales): llevan agua solo en lluvias. El mapa marca por dónde corre o corría el agua según el INEGI; no dice si hoy corre ni si está entubada. Hay más en <a href="/capas">Relieve y ríos</a>.</li>
       </ul>
     </section>
   </main>
@@ -283,7 +247,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     `No incluyen los reportes cuya colonia no se pudo ubicar en el mapa del SIAPA ni la carga de Zapopan del 1 nov hecha a nombre del SIAPA (fuera: ${fuera("G")} de Guadalajara y ${fuera("Z")} de Zapopan). Agua GDL no es del INEGI ni del SIAPA.`;
 
   // ================= Capa por capa: six sheets in CSS 3D (after EveryCityMap's «deconstruct» view)
-  (() => {
+  try { (() => {
     const CAPAS = [ // bottom to top
       { id: "relieve", t: "Relieve", f: "INEGI", base: true },
       { id: "curvas", t: "Curvas cada 100 m", f: "INEGI" },
@@ -356,16 +320,16 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
       document.querySelectorAll("[data-forma]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.forma === f)); };
     document.querySelectorAll("[data-forma]").forEach((b) => (b.onclick = () => forma(b.dataset.forma)));
     forma(["organica", "circulo"].includes(P.get("forma")) ? P.get("forma") : "placa");
-    if (P.get("modo") in MODOS) { auto = false; modo = P.get("modo"); marcar(); }
+    if (Object.hasOwn(MODOS, P.get("modo") || "")) { auto = false; modo = P.get("modo"); marcar(); }
     document.getElementById("gira1").onclick = () => { gira = !gira; marcar(); };
     document.getElementById("auto1").onclick = () => { auto = !auto; t0 = performance.now(); marcar(); };
-    let arr = null;
-    esc.addEventListener("pointerdown", (e) => { arr = [e.clientX, e.clientY]; });
-    esc.addEventListener("pointermove", (e) => { if (!arr) return; usr.rz -= (e.clientX - arr[0]) * 0.25; if (e.pointerType === "mouse") usr.rx = Math.max(-30, Math.min(25, usr.rx - (e.clientY - arr[1]) * 0.2)); arr = [e.clientX, e.clientY]; cambia(); });
-    const suelta = () => (arr = null);
+    let arr = null, quien = null; // the first pointer only: a second finger does nothing
+    esc.addEventListener("pointerdown", (e) => { if (quien != null) return; quien = e.pointerId; arr = [e.clientX, e.clientY]; });
+    esc.addEventListener("pointermove", (e) => { if (!arr || e.pointerId !== quien) return; usr.rz -= (e.clientX - arr[0]) * 0.25; if (e.pointerType === "mouse") usr.rx = Math.max(-30, Math.min(25, usr.rx - (e.clientY - arr[1]) * 0.2)); arr = [e.clientX, e.clientY]; cambia(); });
+    const suelta = (e) => { if (e.pointerId === quien) { arr = null; quien = null; } };
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => esc.addEventListener(t, suelta));
     addEventListener("resize", () => { medir(); salto = true; });
-  })();
+  })(); } catch (e) { const c = document.getElementById("cargando1"); if (c) c.textContent = "No se pudieron dibujar las capas."; }
 
   // ================= En relieve: a WebGL slab from INEGI's CEM 3.0 (experiments/mapas/prep.sh builds the files)
   (async () => {
@@ -399,8 +363,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     const cv = document.getElementById("gl");
     const gl = cv.getContext("webgl", { antialias: true });
     if (!gl || !gl.getExtension("OES_element_index_uint")) { aviso.textContent = "Tu navegador no puede dibujar este relieve en 3D (WebGL)."; return; }
-    aviso.remove();
-    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }; // a failed compile shows up as a failed link
     const prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, `
       attribute vec3 p; attribute vec2 uv; attribute vec3 col; attribute vec3 nrm;
@@ -411,7 +374,10 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
       precision mediump float; uniform sampler2D t; varying vec2 v; varying vec3 c; varying float lit;
       void main() { gl_FragColor = c.r < 0.0 ? texture2D(t, v) : vec4(c * lit, 1.0); }`));
-    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { aviso.textContent = "Tu navegador no puede dibujar este relieve en 3D (WebGL)."; return; }
+    gl.useProgram(prog);
+    aviso.remove();
     const A = (n) => gl.getAttribLocation(prog, n), U = (n) => gl.getUniformLocation(prog, n);
     // world: x across (−1..1 over the frame's width), y north–south, z up in the same units, scaled by `ex` in the shader
     const SX = 2 / (GW - 1), SY = SX, M2U = SX / CELDA;
@@ -482,19 +448,24 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     subir();
     requestAnimationFrame(dibujar);
     // one finger or the mouse turns and tilts (on touch, a vertical swipe scrolls the page: pan-y); two fingers pinch to zoom
-    let drag = null; const pts = new Map();
-    cv.addEventListener("pointerdown", (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; });
+    const pts = new Map();
+    cv.addEventListener("pointerdown", (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); });
     cv.addEventListener("pointermove", (e) => {
-      if (!pts.has(e.pointerId)) return;
+      const prev = pts.get(e.pointerId);
+      if (!prev) return;
+      if (pts.size > 2) return;
       if (pts.size === 2) { const [a, b] = [...pts.values()]; const d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pts.set(e.pointerId, [e.clientX, e.clientY]); const [c, dd] = [...pts.values()]; const d1 = Math.hypot(c[0] - dd[0], c[1] - dd[1]); if (d1 > 0) cam.dist = Math.max(0.9, Math.min(8, cam.dist * d0 / d1)); pinta = true; return; }
       pts.set(e.pointerId, [e.clientX, e.clientY]);
-      cam.yaw -= (e.clientX - drag[0]) * 0.006;
-      if (e.pointerType === "mouse") cam.pitch = Math.max(0.12, Math.min(1.5, cam.pitch + (e.clientY - drag[1]) * 0.005));
-      drag = [e.clientX, e.clientY]; pinta = true;
+      cam.yaw -= (e.clientX - prev[0]) * 0.006;
+      if (e.pointerType === "mouse") cam.pitch = Math.max(0.12, Math.min(1.5, cam.pitch + (e.clientY - prev[1]) * 0.005));
+      pinta = true;
     });
     const up = (e) => pts.delete(e.pointerId);
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => cv.addEventListener(t, up));
     cv.addEventListener("wheel", (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); cam.dist = Math.max(0.9, Math.min(8, cam.dist * Math.exp(e.deltaY * 0.004))); pinta = true; }, { passive: false });
+    let g0 = 0; // Safari's trackpad pinch
+    cv.addEventListener("gesturestart", (e) => { e.preventDefault(); g0 = cam.dist; });
+    cv.addEventListener("gesturechange", (e) => { e.preventDefault(); cam.dist = Math.max(0.9, Math.min(8, g0 / e.scale)); pinta = true; });
     cv.addEventListener("keydown", (e) => { const k = { ArrowLeft: [-.08, 0], ArrowRight: [.08, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key]; if (k) { cam.yaw += k[0]; cam.pitch = Math.max(.12, Math.min(1.5, cam.pitch + k[1])); pinta = true; e.preventDefault(); } });
     addEventListener("resize", () => (pinta = true));
     document.querySelectorAll("[data-capa]").forEach((i) => (i.onchange = subir));
