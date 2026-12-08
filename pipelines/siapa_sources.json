@@ -1,9 +1,10 @@
 {
  "index.html": {
   "url": "https://rotaciondeserviciosiapa.jalisco.gob.mx/index.html",
-  "sha256": "f6fc2c914a3b954e2c74d3539687aab60f7992f5d0918428935a86b333693fdd",
+  "sha256": "7377d25fd3e5f7f162a7d0a365453319e6217336c249e548917ba1a0eff06d92",
   "bytes": 21614,
-  "last_modified": "Wed, 21 Oct 2026 15:29:24 GMT"
+  "last_modified": "Mon, 09 Nov 2026 11:24:50 GMT",
+  "comment": "Last-Modified 9 Nov 2026; the watcher first reported it that day (issue #18). Checked 7 Dec: the same file as our 3 Nov capture (CloudFront's copy of 2 Nov) except that «de 2 a 3 racionamientos» now reads «de 3 a 4 racionamientos»."
  },
  "colonias_siapa.pdf": {
   "url": "https://rotaciondeserviciosiapa.jalisco.gob.mx/pdf/colonias_siapa.pdf",

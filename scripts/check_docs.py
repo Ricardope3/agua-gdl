@@ -141,9 +141,16 @@ elif len(vetos.splitlines()) >= int(limit.group(1)):
 # a workflow file issue and no jobs (19 Nov 2026). yaml.safe_load can't tell the two apart, so this is
 # a plain indent check with no PyYAML dependency.
 TOPLEVEL_ONLY = {"concurrency", "permissions", "defaults", "env", "jobs"}
+workflows = 0
 for wf in sorted((root / ".github/workflows").glob("*.y*ml")):
+    workflows += 1
     top = None
     for n, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
+        # `gh issue|pr --json` prints a bot as app/<name> (an issue's or PR's author) or <name> (a comment's);
+        # only `gh api` (REST) says <name>[bot]. siapa-watch compared github-actions[bot] and opened 81 issues.
+        if re.search(r'\.author\.login\s*==\s*\\?"[^"\\]*\[bot\]', line):
+            errors.append(f"{wf.relative_to(root)}:{n}: `gh issue|pr --json` never prints `.author.login` as <name>[bot]; "
+                          f"match app/<name> for an issue's or PR's author and <name> for a comment's")
         if re.match(r"^\S[^:]*:\s*$", line):
             top = line.split(":")[0].strip()
         elif top == "on":
@@ -157,5 +164,8 @@ for e in errors:
 if len(PROSE) < 15 or prose_lines < 300:
     print(f"check_docs.py: read only {len(PROSE)} agent docs, {prose_lines} lines; expected the rules, skills and agents")
     sys.exit(1)
-print(f"check_docs.py: {len(DOCS)} docs for paths, {len(PROSE)} agent docs ({prose_lines} lines) for history wording")
+if not workflows:
+    print("check_docs.py: no workflow files in .github/workflows")
+    sys.exit(1)
+print(f"check_docs.py: {len(DOCS)} docs for paths, {len(PROSE)} agent docs ({prose_lines} lines) for history wording, {workflows} workflows")
 sys.exit(1 if errors else 0)
