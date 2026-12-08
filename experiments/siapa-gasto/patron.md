@@ -522,12 +522,16 @@ On naming the party:
       acta of 17 Jan 2018, which none of them links, were downloaded and read (38 files). Findings 9–13 of
       `research/transparency/verification-2026-12-04-siapa-gasto/junta-actas/README.md` (gitignored) hold: who sat for
       each body at the 21 sessions of 22 Jan 2014 – 6 Feb 2018, Guadalajara's and Zapopan's representatives among
-      them; how often the board met against the Reglamento Interno's «al menos dos veces por trimestre», as the
-      Director General quoted it on 1 Nov 2017 (14 sessions in the 11 quarters from Q2 2014 to Q4 2016, against at
-      least 22; that day the board voted unanimously that they had been «LAS NECESARIAS Y SUFICIENTES»); the 16 Jun
-      2016 acta that authorized refinancing the Banco Interacciones credit with Banorte (up to $1,074.8 M) and a new
-      $800 M credit, which no later published acta or notice puts to approval; and each notice against its acta. For
-      2018–2024 the actas are on disk; their seat table is not built.
+      them; how often the board met against the «al menos dos veces por trimestre» of the 2014 Reglamento Interno's
+      art. 7 (read 5 Dec), which the Director General quoted on 1 Nov 2017 (14 sessions in the 11 quarters from Q2
+      2014 to Q4 2016, against at least 22; that day the board voted unanimously that they had been «LAS NECESARIAS Y
+      SUFICIENTES»), and against the state's laws on paraestatal entities, which ask the board to meet as often as its
+      own rules set and at least once a quarter (each law's floor read only in its edition of 27 Feb 2013, 5 Dec 2018 or
+      23 Feb 2023, no reform of it read, though the 2018 law's article on it was reformed in 2020; in 7 of the 51
+      quarters from Q1 2014 to Q3 2026 no session has a published acta); the 16 Jun 2016 acta that authorized
+      refinancing the Banco Interacciones credit with Banorte (up to $1,074.8 M) and a new credit of up to $800 M, which
+      no later published acta or notice puts to approval; and each notice against its acta. For 2018–2024 the actas are
+      on disk; their seat table is not built.
   - Whether any of ASEJ's seven recommendations is closed: **no follow-up found**. Read: ASEJ's Informe Individual
     SIAPA 2024 (A24, 74 pp.) and its Informe General de la Cuenta Pública 2024 (184 pp., PDF created 31 Aug
     2026); neither mentions the 23-DAD-PR recommendations. Its table of observations and recommendations from the 2024
