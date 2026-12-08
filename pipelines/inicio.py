@@ -13,6 +13,7 @@ import csv
 import datetime as dt
 import html
 import json
+import math
 import pathlib
 import re
 import sys
@@ -360,7 +361,8 @@ def main():
         colonias[id_] = {"p": [p], "lon": lon, "lat": lat, "t": t}
     mapa_datos = {"reportes": reportes, "pubs": pubs, "cisternas": zap_cis, "puntos": puntos, "colonias": colonias,
                   "dias_txt": [dia_txt(d) for d in dias_cr]}
-    cz = [sum(p[0] for p in zap_cis) / len(zap_cis), sum(p[1] for p in zap_cis) / len(zap_cis)]
+    # fsum, not sum: Python 3.12's sum() of floats rounds differently, and CI runs a newer Python than 3.9
+    cz = [round(math.fsum(p[i] for p in zap_cis) / len(zap_cis), 5) for i in (0, 1)]
 
     # ---------- the film ----------
     INF = "https://www.informador.mx/jalisco/siapa-la-mala-calidad-del-agua-en-guadalajara-se-agravo-durante-este-ano-20260621-0024.html"
