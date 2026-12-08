@@ -4,7 +4,7 @@ Read before proposing designs, copy or features. Add a line (dated, with what wa
 
 - 2026-10: «cortes del siapa» as a label — drop it.
 - 2026-10: auto-selecting a colonia (Ciudad Granja, Santa Cecilia) when the landing or /reportes opens.
-- 2026-10-28: auto-scrolling to the map on desktop. The landing still scrolls to the frame after 3 s (`.claude/rules/web.md`): unresolved whether he later changed his mind — ask before touching it.
+- 2026-10-28: auto-scrolling to the map on desktop. Since 8 Dec 2026 the landing opens on the recorrido and scrolls nowhere by itself (the 3 s scroll to the /reportes frame went with the frame); ask before adding any auto-scroll.
 - Relying on bot answers or «regresó el agua» posts as proof that water is back.
 - Styles that drift from the shared look: keep pages standardized.
 - 2026-11-19: five off-brand /anunciado prototypes. Keep the shared style; change only how the information is presented, with a consistent «Lo prometido / Lo entregado / La diferencia» comparison.

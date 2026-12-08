@@ -1,0 +1,517 @@
+/* Agua GDL · the landing (/): a video you can stop and touch. One clock drives every scene; a scene is a list of timed
+   blocks (inicio.json, written by pipelines/inicio.py, which also checks every figure). While it plays, the
+   map follows the script; paused, it can be dragged and zoomed, and play takes the camera back. */
+(function () {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const suave = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const sale = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const miles = (n) => Math.round(n).toLocaleString("en-US");
+  const cifra = (b, v) => (b.dec ? v.toLocaleString("en-US", { minimumFractionDigits: b.dec, maximumFractionDigits: b.dec }) : miles(v));
+  const reloj = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const ACC = { lavender: "#a0a0f4", coral: "#f49088", lime: "#c8e870" };
+  const QUIETO = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ENTRA = 0.25, SALE = 0.12;
+
+  const marco = $("#rec"), esc = $(".rec-escenario", marco), capasEl = $(".rec-escenas", marco);
+  const fondo = $(".rec-fondo", marco), luz = $(".rec-luz", marco), mapaCv = $(".rec-mapa", marco), cielo = $(".rec-cielo", marco);
+  const cabecera = document.querySelector("header.top");
+  const btnPlay = $(".rec-play", marco), barra = $(".rec-barra", marco), lleno = $(".rec-lleno", marco), globo = $(".rec-globo", marco);
+  const tiempo = $(".rec-tiempo", marco), fuentesEl = $(".rec-fuentes", marco), aviso = $(".rec-aviso", marco), tip = $(".rec-tip", marco);
+  const grande = $(".rec-grande", marco), capsEl = $(".rec-caps", marco);
+  const AVISO = aviso.textContent, avisar = (txt) => { aviso.textContent = txt; aviso.hidden = false; };
+  $(".rec-cargando", marco).hidden = false;
+
+  let D = null, E = [], inicio = [], total = 0, t = 0, jugando = false, vel = 1, actual = -1, ultimo = 0, sucio = true, raf = 0;
+  // the frame loop runs only while something moves: playing, the camera going back, or a change to draw
+  function pedir() { if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(cuadro); } }
+  function ensucia() { sucio = true; pedir(); }
+  let W = 0, H = 0, dpr = 1, retrato = false, autoPausa = false;
+
+  // ---------- scenes ----------
+  function bloque(b) {
+    const el = document.createElement(b.k === "boton" ? "a" : "div");
+    el.className = "b b-" + b.k + (b.c ? " " + b.c : "");
+    if (b.k === "boton") { el.href = b.href; el.textContent = b.h; }
+    else if (b.k === "num") {
+      el.innerHTML = (b.pre || "") + `<span class="n">${cifra(b, b.n)}</span>` + (b.suf || "");
+      // how wide the finished figure is, in digits (a suffix is set at .4 em), so a long one shrinks to fit a phone
+      const sin = (h) => (h || "").replace(/<[^>]+>/g, "").length;
+      el.style.setProperty("--cifras", (sin(b.pre) + cifra(b, b.n).length + 0.4 * sin(b.suf)).toFixed(1));
+    }
+    else if (b.k === "barra") el.innerHTML = `<span class="bn">${b.h}</span><span class="bt"><i></i></span><span class="bv">${miles(b.n)}</span>`;
+    else el.innerHTML = b.h || "";
+    el._b = b;
+    return el;
+  }
+
+  function construir(e) {
+    const el = document.createElement("section");
+    el.className = "esc esc-" + e.tipo;
+    el.dataset.id = e.id;
+    el.hidden = true;
+    const col = document.createElement("div");
+    col.className = "col";
+    el.append(col);
+    e.anim = [];
+    for (const b of e.b) {
+      const n = bloque(b);
+      (b.fuera ? el : col).append(n);
+      e.anim.push(n);
+    }
+    capasEl.append(el);
+    e.el = el;
+  }
+
+  function pintarBloques(e, lt) {
+    for (const el of e.anim) {
+      const b = el._b, en = b.en ?? 0;
+      const p = sale((lt - en) / ENTRA), q = b.sal == null ? 0 : clamp((lt - b.sal) / 0.15);
+      const o = p * (1 - q);
+      if (el._o !== o) {
+        el._o = o;
+        el.style.opacity = o;
+        el.style.visibility = o > 0.01 ? "" : "hidden";
+        el.style.translate = QUIETO || p >= 1 ? "" : `0 ${((1 - p) * 3.4).toFixed(3)}cqmin`;
+      }
+      if (b.k === "num") {
+        const r = sale((lt - en - 0.15) / 0.8), k = Math.pow(10, b.dec || 0), v = Math.round(b.n * r * k) / k;
+        if (el._v !== v) { el._v = v; el.querySelector(".n").textContent = cifra(b, v); }
+      } else if (b.k === "barra") {
+        const r = sale((lt - en) / 0.8);
+        if (el._r !== r) { el._r = r; el.querySelector("i").style.width = (100 * r * b.n / b.max).toFixed(2) + "%"; el.querySelector(".bv").textContent = miles(b.n * r); }
+      } else if (b.k === "linea") {
+        const r = suave((lt - en - 0.3) / (b.d || 2.4));
+        if (el._r !== r) { el._r = r; const c = el.querySelector(".corte"); if (c) c.setAttribute("width", (r * 104).toFixed(2)); el.classList.toggle("pico", r >= 0.999); }
+      } else if (b.k === "contador" && e.mapa && e.mapa.dias) {
+        const d = diaDe(e.mapa.dias, lt), txt = b.dias[Math.min(b.dias.length - 1, Math.floor(d))];
+        if (el._t !== txt) { el._t = txt; el.querySelector(".d").textContent = txt; }
+        if (b.cuenta) { const v = Math.round(interp(b.cuenta, d)); if (el._v !== v) { el._v = v; el.querySelector(".v").textContent = miles(v); } }
+      }
+    }
+    const fin = e.dur - lt;
+    e.el.style.opacity = fin < SALE ? clamp(fin / SALE) : 1;
+  }
+
+  const interp = (serie, d) => { const i = Math.floor(clamp(d, 0, serie.length - 1)), f = d - i; return serie[i] + ((serie[Math.min(i + 1, serie.length - 1)] - serie[i]) * clamp(f)); };
+  const diaDe = (w, lt) => clamp((lt - w[0]) / (w[1] - w[0])) * (w[2] - 1);
+
+  // ---------- the map ----------
+  const ventana = (w, lt) => (!w ? 0 : clamp((lt - w[0]) / 0.6) * (w[1] == null ? 1 : clamp((w[1] - lt) / 0.4)));
+  let camUsr = null, vuelta = null;
+
+  function camGuion(m, lt) {
+    const k = m.cam;
+    let i = 0;
+    while (i < k.length - 1 && k[i + 1][0] <= lt) i++;
+    const a = k[i], b = k[Math.min(i + 1, k.length - 1)], f = b === a ? 0 : suave((lt - a[0]) / (b[0] - a[0]));
+    return { x: MAPA.X(a[1] + (b[1] - a[1]) * f), y: MAPA.Y(a[2] + (b[2] - a[2]) * f), km: Math.exp(Math.log(a[3]) + (Math.log(b[3]) - Math.log(a[3])) * f) };
+  }
+
+  function camara(e, lt) {
+    const fx = retrato ? 0.5 : 0.63, fy = retrato ? 0.33 : 0.5;
+    let c = camGuion(e.mapa, lt);
+    if (camUsr) c = camUsr;
+    else if (vuelta) {
+      const f = sale((performance.now() - vuelta.t0) / 800);
+      if (f >= 1) vuelta = null;
+      else c = { x: vuelta.c.x + (c.x - vuelta.c.x) * f, y: vuelta.c.y + (c.y - vuelta.c.y) * f, km: Math.exp(Math.log(vuelta.c.km) + (Math.log(c.km) - Math.log(vuelta.c.km)) * f) };
+    }
+    return { ...c, fx, fy };
+  }
+
+  function capasMapa(e, lt) {
+    const m = e.mapa, c = m.capas || {}, L = D.mapa, o = { base: 1 };
+    o.relieve = ventana(c.relieve, lt);
+    o.rios = ventana(c.rios, lt);
+    if (c.zonas) o.zonas = { a: ventana(c.zonas, lt), z: c.zonas[2] ? Object.fromEntries(Object.entries(c.zonas[2]).map(([z, w]) => [z, ventana(w, lt)])) : null };
+    if (c.reportes) o.reportes = { a: ventana(c.reportes, lt), dia: diaDe(m.dias, lt), lista: L.reportes };
+    if (c.pubs) o.pubs = { a: ventana(c.pubs, lt), dia: diaDe(m.dias, lt), lista: L.pubs };
+    if (c.cisternas) o.cisternas = { a: ventana(c.cisternas, lt), lista: L.cisternas };
+    o.puntos = (c.puntos || []).map(([t0, t1, id, extra]) => ({ ...L.puntos[id], ...(extra || {}), a: ventana([t0, t1], lt) }));
+    o.resalta = (c.resalta || []).map(([t0, t1, id]) => ({ ...L.colonias[id], a: ventana([t0, t1], lt) }));
+    return o;
+  }
+
+  let necesitaRios = false, necesitaRelieve = false;
+  function dibujarMapa(e, lt) {
+    const ctx = mapaCv.getContext("2d");
+    MAPA.dibujar(ctx, W, H, dpr, camara(e, lt), capasMapa(e, lt), ACC[e.pal]);
+  }
+
+  // ---------- the glyph background ----------
+  const G = window.GLIFOS;
+  const fx = fondo.getContext("2d"), lx = luz.getContext("2d");
+  let img = null, gw = 0, gh = 0, ultimoFondo = -1, CW = 1, CH = 1, OY = 0;
+  // map scenes have no glyph of their own: the bands around the map follow the scene's colour
+  const GLIFO_PAL = { lavender: 0, coral: 1, lime: 2 };
+  function medirFondo() {
+    // the gradient also runs behind the menu bar above the player (none in fullscreen)
+    const fs = document.fullscreenElement || document.webkitFullscreenElement;
+    const cab = fs || !cabecera ? 0 : Math.max(0, Math.round(marco.getBoundingClientRect().top - cabecera.getBoundingClientRect().top));
+    marco.style.setProperty("--cab", cab + "px");
+    const rc = cielo.getBoundingClientRect();
+    CW = Math.max(1, rc.width); CH = Math.max(1, rc.height);
+    // the stage's top inside that strip: the field keeps its place on the stage and runs on past it
+    OY = esc.getBoundingClientRect().top - rc.top;
+    const k = CW / CH;
+    gw = Math.round(k >= 1 ? 150 : 84);
+    gh = Math.max(40, Math.round(gw / k));
+    fondo.width = luz.width = gw;
+    fondo.height = luz.height = gh;
+    img = fx.createImageData(gw, gh);
+    const m = Math.min(W, H);
+    fondo.style.filter = `blur(${(m * 0.006).toFixed(1)}px)`;
+    luz.style.filter = `blur(${(m * 0.045).toFixed(1)}px)`;
+  }
+  function pintarFondo(e, tg) {
+    if (!G) return;
+    const g = G.G[e.fondo != null ? e.fondo : GLIFO_PAL[e.pal] || 0], L = G.LUT[g.pal], NL = G.NL, T = G.fr(tg / 8), lat = 1 + 0.055 * G.golpe(T);
+    // half the stage's height in the field's units: on a wide stage the bands sit further out, behind the menu and the controls
+    const hy = clamp(0.6 + 0.25 * (H / W), 0.72, 0.8);
+    const esp = g.espejo || 0, gi = g.gira || 0, d = img.data, kx = clamp((2 * hy * W) / H, 1, 1.6);
+    for (let j = 0; j < gh; j++) {
+      const y = ((((j + 0.5) / gh) * CH - OY) / H - 0.5) * 2 * hy, cen = G.centro(y);
+      for (let i = 0; i < gw; i++) {
+        const k = (j * gw + i) * 4;
+        let h = 0;
+        if (cen > 0) {
+          const x = ((i + 0.5) / gw - 0.5) * kx;
+          h = g.f(x, y, T);
+          if (esp) h = Math.max(h, esp * g.f(x, -y, G.fr(T + 0.5)));
+          if (gi) h = Math.max(h, gi * g.f(-x, -y, G.fr(T + 0.5)));
+          h *= cen;
+        }
+        const a = Math.min(NL - 1, Math.max(0, (h * lat * (NL - 1)) | 0)) * 3;
+        d[k] = L[a]; d[k + 1] = L[a + 1]; d[k + 2] = L[a + 2]; d[k + 3] = 255;
+      }
+    }
+    fx.putImageData(img, 0, 0);
+    lx.clearRect(0, 0, gw, gh);
+    lx.drawImage(fondo, 0, 0);
+  }
+
+  // ---------- the clock ----------
+  function escenaEn(tt) {
+    let i = 0;
+    while (i < E.length - 1 && inicio[i + 1] <= tt) i++;
+    return i;
+  }
+
+  function mostrar(i) {
+    if (i === actual) return;
+    const prev = E[actual];
+    if (prev) { prev.el.hidden = true; prev.anim.forEach((el) => (el._o = el._v = el._r = el._t = undefined)); }
+    const e = E[i];
+    actual = i;
+    e.el.hidden = false;
+    marco.style.setProperty("--acc", ACC[e.pal]);
+    marco.dataset.tipo = e.tipo;
+    const esMapa = !!e.mapa;
+    marco.classList.toggle("con-mapa", esMapa);
+    camUsr = null; vuelta = null;
+    marco.classList.remove("agarrado");
+    aviso.hidden = true; tip.hidden = true;
+    if (esMapa) {
+      MAPA.cargar().then(ensucia, (err) => {
+        console.error(err);
+        if (E[actual] && E[actual].mapa) avisar("No se pudo cargar el mapa. Abajo está todo como texto.");
+      });
+      if (e.mapa.capas && e.mapa.capas.rios) MAPA.cargarRios().then(ensucia);
+      if (e.mapa.capas && e.mapa.capas.relieve) MAPA.cargarRelieve().then(ensucia);
+    }
+    fuentesEl.innerHTML = (e.fuentes || []).map(([txt, url]) => url ? `<a href="${url}" target="_blank" rel="noopener">${txt}</a>` : `<span>${txt}</span>`).join(" · ");
+    fuentesEl.classList.toggle("vacio", !(e.fuentes || []).length);
+    const cap = e.cap;
+    for (const b of capsEl.children) b.setAttribute("aria-current", b.dataset.cap === cap ? "true" : "false");
+    ultimoFondo = -1;
+    // preload what the next map scene needs
+    const sig = E.slice(i + 1, i + 4).find((x) => x.mapa);
+    if (sig) MAPA.cargar().catch(() => {});
+  }
+
+  function cuadro(ahora) {
+    raf = 0;
+    const dt = Math.min(0.1, Math.max(0, (ahora - ultimo) / 1000));
+    ultimo = ahora;
+    if (jugando) {
+      t += dt * vel;
+      if (t >= total) { t = total - 0.001; pausar(); }
+      sucio = true;
+    }
+    if (vuelta) sucio = true;
+    if (sucio && D) {
+      sucio = false;
+      const i = escenaEn(t);
+      mostrar(i);
+      const e = E[i], lt = t - inicio[i];
+      pintarBloques(e, lt);
+      if (e.mapa) dibujarMapa(e, lt);
+      if (ahora - ultimoFondo > 50 || !jugando) { ultimoFondo = ahora; pintarFondo(e, t); }
+      lleno.style.width = ((100 * t) / total).toFixed(3) + "%";
+      const txt = `${reloj(t)} / ${reloj(total)}`;
+      if (tiempo.textContent !== txt) tiempo.textContent = txt;
+      barra.setAttribute("aria-valuenow", Math.round(t));
+      barra.setAttribute("aria-valuetext", `${reloj(t)} de ${reloj(total)}: ${E[i].titulo || ""}`);
+    }
+    // re-arm without touching the clock (pedir() would); a pause inside this frame may have armed it already
+    if ((jugando || vuelta || sucio) && !raf) raf = requestAnimationFrame(cuadro);
+  }
+
+  function jugar() {
+    if (!D) return;
+    if (t >= total - 0.05) t = 0;
+    if (camUsr) { vuelta = { c: camUsr, t0: performance.now() }; camUsr = null; }
+    jugando = true; autoPausa = false; ensucia();
+    marco.classList.add("jugando");
+    marco.classList.remove("agarrado");
+    btnPlay.setAttribute("aria-label", "Pausar");
+    grande.hidden = true; aviso.hidden = true; tip.hidden = true;
+  }
+  function pausar() {
+    jugando = false; ensucia();
+    marco.classList.remove("jugando");
+    btnPlay.setAttribute("aria-label", "Reproducir");
+  }
+  const alternar = () => (jugando ? pausar() : jugar());
+  function ir(tt) { t = clamp(tt, 0, total - 0.001); camUsr = null; vuelta = null; marco.classList.remove("agarrado"); ensucia(); }
+
+  // ---------- size ----------
+  function medir() {
+    // the window's width without a classic scrollbar, which 100vw includes
+    marco.style.setProperty("--ancho", document.documentElement.clientWidth + "px");
+    const r = esc.getBoundingClientRect();
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    retrato = W / H < 1.05;
+    marco.classList.toggle("retrato", retrato);
+    mapaCv.width = Math.round(W * dpr); mapaCv.height = Math.round(H * dpr);
+    medirFondo();
+    ultimoFondo = -1; ensucia();
+  }
+
+  // ---------- controls ----------
+  btnPlay.addEventListener("click", alternar);
+  grande.addEventListener("click", jugar);
+  marco.querySelectorAll("[data-salto]").forEach((b) => b.addEventListener("click", () => ir(t + Number(b.dataset.salto))));
+  marco.querySelectorAll("[data-esc]").forEach((b) => b.addEventListener("click", () => {
+    const i = escenaEn(t), d = Number(b.dataset.esc);
+    ir(d < 0 && t - inicio[i] > 1.5 ? inicio[i] : inicio[clamp(i + d, 0, E.length - 1)]);
+  }));
+  const velBtn = $("[data-vel]", marco), VELS = [1, 1.25, 1.5, 0.75];
+  velBtn.addEventListener("click", () => { vel = VELS[(VELS.indexOf(vel) + 1) % VELS.length]; velBtn.textContent = vel + "×"; });
+  const full = $(".rec-full", marco);
+  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) full.hidden = true;
+  full.addEventListener("click", () => {
+    const f = document.fullscreenElement || document.webkitFullscreenElement;
+    const p = f ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (marco.requestFullscreen || marco.webkitRequestFullscreen).call(marco);
+    if (p && p.catch) p.catch(() => {});
+  });
+
+  // the scrub bar
+  let arrastrando = false, seguia = false;
+  const tDe = (ev) => { const r = barra.getBoundingClientRect(); return (clamp((ev.clientX - r.left) / r.width) * total); };
+  barra.addEventListener("pointerdown", (ev) => {
+    arrastrando = true; seguia = jugando; pausar();
+    barra.setPointerCapture(ev.pointerId); ir(tDe(ev));
+  });
+  barra.addEventListener("pointermove", (ev) => {
+    const tt = tDe(ev);
+    if (arrastrando) ir(tt);
+    const e = E[escenaEn(tt)];
+    globo.textContent = `${reloj(tt)} · ${e ? e.titulo : ""}`;
+    globo.style.left = ((100 * tt) / total).toFixed(2) + "%";
+    globo.hidden = false;
+  });
+  barra.addEventListener("pointerleave", () => { if (!arrastrando) globo.hidden = true; });
+  const suelta = () => { if (!arrastrando) return; arrastrando = false; globo.hidden = true; if (seguia) jugar(); };
+  barra.addEventListener("pointerup", suelta);
+  barra.addEventListener("pointercancel", suelta);
+  barra.addEventListener("keydown", (ev) => {
+    const paso = { ArrowLeft: -5, ArrowRight: 5, PageDown: -30, PageUp: 30 }[ev.key];
+    if (paso) { ev.preventDefault(); ir(t + paso); }
+    else if (ev.key === "Home") { ev.preventDefault(); ir(0); }
+    else if (ev.key === "End") { ev.preventDefault(); ir(total); }
+  });
+
+  // keys: in the player, the usual ones; elsewhere on the page, while it's on screen, only k, j and l (Space keeps scrolling)
+  let enVista = true;
+  document.addEventListener("keydown", (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey || !D) return;
+    const a = document.activeElement, dentro = marco.contains(a);
+    if (!dentro && a && a !== document.body) return;
+    if (!dentro && !enVista) return;
+    if (dentro && a.closest(".rec-barra") && /Arrow|Page|Home|End/.test(ev.key)) return;
+    const k = ev.key.toLowerCase();
+    if (!dentro && !/^[kjl]$/.test(k)) return;
+    if (k === " " || k === "k") { if (a && a.tagName === "BUTTON" && k === " ") return; ev.preventDefault(); alternar(); }
+    else if (k === "arrowleft" || k === "j") { ev.preventDefault(); ir(t - (k === "j" ? 10 : 5)); }
+    else if (k === "arrowright" || k === "l") { ev.preventDefault(); ir(t + (k === "l" ? 10 : 5)); }
+    else if (k === "f" && !full.hidden) full.click();
+    else if (/^[0-9]$/.test(k)) ir((Number(k) / 10) * total);
+  });
+
+  // a tap on the stage plays or pauses; on a map it pauses and grabs the map instead
+  const punteros = new Map();
+  let movio = false, toque = null;
+  esc.addEventListener("pointerdown", (ev) => {
+    if (ev.target.closest("a, button")) return;
+    toque = { x: ev.clientX, y: ev.clientY };
+    movio = false;
+    const e = E[actual];
+    if (e && e.mapa) punteros.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+  });
+  function agarrar(e) {
+    if (jugando) { pausar(); avisar(AVISO); }
+    if (!camUsr) camUsr = camara(e, t - inicio[actual]);
+    marco.classList.add("agarrado");
+  }
+  esc.addEventListener("pointermove", (ev) => {
+    const e = E[actual];
+    if (!e || !e.mapa) return;
+    const r = esc.getBoundingClientRect();
+    if (!punteros.has(ev.pointerId)) { if (!jugando && ev.pointerType === "mouse") mostrarTip(ev.clientX - r.left, ev.clientY - r.top); return; }
+    const p = punteros.get(ev.pointerId);
+    if (!movio) {
+      if (!toque || Math.hypot(ev.clientX - toque.x, ev.clientY - toque.y) < 6) return;
+      movio = true;
+      agarrar(e);
+      try { esc.setPointerCapture(ev.pointerId); } catch (_) {}
+    }
+    const dx = ev.clientX - p.x, dy = ev.clientY - p.y;
+    if (punteros.size === 1) {
+      const v = MAPA.vista(W, H, camUsr);
+      camUsr = { ...camUsr, x: camUsr.x - dx / v.s, y: camUsr.y - dy / v.s };
+    } else if (punteros.size === 2) {
+      const [a, b] = [...punteros.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      p.x = ev.clientX; p.y = ev.clientY;
+      const [c, d] = [...punteros.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y);
+      if (d0 > 0 && d1 > 0) zoom(d0 / d1, (c.x + d.x) / 2 - r.left, (c.y + d.y) / 2 - r.top);
+    }
+    p.x = ev.clientX; p.y = ev.clientY;
+    tip.hidden = true;
+    ensucia();
+  });
+  const fuera = (ev) => {
+    const e = E[actual], tap = ev.type === "pointerup" && toque && !movio && !ev.target.closest("a, button");
+    if (punteros.has(ev.pointerId)) {
+      punteros.delete(ev.pointerId);
+      if (tap && e && e.mapa) { agarrar(e); const r = esc.getBoundingClientRect(); mostrarTip(ev.clientX - r.left, ev.clientY - r.top); }
+    } else if (tap && !(e && e.mapa)) alternar();
+    if (!punteros.size) toque = null;
+  };
+  esc.addEventListener("pointerup", fuera);
+  esc.addEventListener("pointercancel", fuera);
+  esc.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") tip.hidden = true; });
+  // a plain wheel scrolls the page (as on /terreno); Ctrl/⌘ + wheel, a trackpad pinch, fullscreen or a grabbed map zoom it
+  esc.addEventListener("wheel", (ev) => {
+    const e = E[actual];
+    if (!e || !e.mapa) return;
+    if (!(ev.ctrlKey || ev.metaKey || camUsr || document.fullscreenElement || document.webkitFullscreenElement)) return;
+    ev.preventDefault();
+    agarrar(e);
+    const r = esc.getBoundingClientRect();
+    zoom(Math.exp(ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0018)), ev.clientX - r.left, ev.clientY - r.top);
+  }, { passive: false });
+
+  function zoom(f, sx, sy) {
+    const km = clamp(camUsr.km * f, 0.6, 90), [mx, my] = MAPA.aMapa(W, H, camUsr, sx, sy);
+    const n = { ...camUsr, km }, [nx, ny] = MAPA.aMapa(W, H, n, sx, sy);
+    camUsr = { ...n, x: n.x + (mx - nx), y: n.y + (my - ny) };
+    ensucia();
+  }
+
+  function mostrarTip(sx, sy) {
+    const e = E[actual];
+    if (!e || !e.mapa || jugando) return;
+    const c = camUsr || camara(e, t - inicio[actual]), i = MAPA.colonia(W, H, c, sx, sy);
+    if (i < 0) { tip.hidden = true; return; }
+    const g = MAPA.geo[i], lt = t - inicio[actual], capas = capasMapa(e, lt);
+    const partes = [`<b>${g.n}</b>`, g.m];
+    if (capas.zonas && capas.zonas.a > 0.3 && g.z) partes.push(`Zona ${String(g.z).replace(/,/g, " y ")} del SIAPA`);
+    if (capas.reportes && capas.reportes.a > 0.3) {
+      const fila = D.mapa.reportes.c.find(([ps]) => ps.includes(i));
+      const d = Math.floor(clamp(capas.reportes.dia, 0, D.mapa.reportes.dias - 1));
+      partes.push(`${miles(fila ? fila[1][d] : 0)} reportes en el mapa al ${D.mapa.dias_txt[d]}`);
+    }
+    tip.innerHTML = partes.join("<br>");
+    tip.style.left = clamp(sx + 12, 8, W - 220) + "px";
+    tip.style.top = clamp(sy + 12, 8, H - 90) + "px";
+    tip.hidden = false;
+  }
+
+  // pause when the page or the player is out of sight, and pick up again when it's back
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && jugando) { pausar(); autoPausa = true; }
+    else if (!document.hidden && autoPausa && enVista) jugar();
+  });
+  new IntersectionObserver(([en]) => {
+    enVista = en.intersectionRatio >= 0.35;
+    if (!enVista && jugando) { pausar(); autoPausa = true; }
+    else if (enVista && autoPausa && !document.hidden) jugar();
+  }, { threshold: [0, 0.35, 0.6] }).observe(esc);
+
+  addEventListener("resize", medir);
+  // the menu bar can change height after load (fonts, a wrapped row): the gradient behind it follows
+  if (cabecera && window.ResizeObserver) new ResizeObserver(() => { if (D) medir(); }).observe(cabecera);
+  addEventListener("load", medir);
+  document.addEventListener("fullscreenchange", medir);
+  document.addEventListener("webkitfullscreenchange", medir);
+
+  // the transcript's «ver» buttons
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-ir]");
+    if (!b || !D) return;
+    ev.preventDefault();
+    const i = E.findIndex((e) => e.id === b.dataset.ir);
+    if (i < 0) return;
+    ir(inicio[i]);
+    marco.scrollIntoView({ behavior: QUIETO ? "auto" : "smooth", block: "start" });
+    jugar();
+  });
+
+  // ---------- grain ----------
+  (function () {
+    const c = document.createElement("canvas");
+    c.width = c.height = 160;
+    const x = c.getContext("2d"), im = x.createImageData(160, 160);
+    for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    x.putImageData(im, 0, 0);
+    $(".rec-grano", marco).style.backgroundImage = `url(${c.toDataURL()})`;
+  })();
+
+  // ---------- start ----------
+  fetch("/inicio.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+    D = d;
+    E = d.escenas;
+    let acc = 0;
+    for (const e of E) { inicio.push(acc); acc += e.dur; construir(e); }
+    total = acc;
+    barra.setAttribute("aria-valuemax", Math.round(total));
+    for (const c of d.capitulos) {
+      const i = E.findIndex((e) => e.cap === c.id);
+      if (i < 0) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.cap = c.id;
+      b.textContent = c.t;
+      b.addEventListener("click", () => { ir(inicio[i]); jugar(); });
+      capsEl.append(b);
+      const m = document.createElement("span");
+      m.className = "rec-marca-cap";
+      m.style.left = ((100 * inicio[i]) / total).toFixed(3) + "%";
+      $(".rec-marcas", marco).append(m);
+    }
+    medir();
+    const q = new URLSearchParams(location.search).get("t") || (location.hash.match(/^#t=(\d+)/) || [])[1];
+    const h = location.hash.slice(1), k = E.findIndex((e) => e.id === h);
+    if (q) t = clamp(Number(q) || 0, 0, total - 0.001);
+    else if (k >= 0) t = inicio[k];
+    marco.classList.add("listo");
+    if (QUIETO) { grande.hidden = false; ensucia(); } else jugar();
+  }).catch((err) => {
+    console.error(err);
+    $(".rec-cargando", marco).textContent = "No se pudo cargar el recorrido. Abajo está todo como texto.";
+  });
+})();

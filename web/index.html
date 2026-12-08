@@ -51,7 +51,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: none; box-
 .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px }
 @media (min-width: 1100px) {
   .wrap { max-width: 1320px }
-  main > :not(.maphero), .maphero .mapnote, .wrap > footer { max-width: 928px; margin-left: auto; margin-right: auto }
+  main > :not(.rec), .wrap > footer { max-width: 928px; margin-left: auto; margin-right: auto }
 }
 
 /* Header and menu: the same on every page */
@@ -84,16 +84,6 @@ h2 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 16px }
   .cartel .ilus { width: 92px; justify-self: end }
   .headline .buttons .button { flex: 1 1 100% }
 }
-
-/* The /reportes frame */
-.maphero { margin: 4px 0 32px }
-.mapframe-box { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: min(88vh, 920px); min-height: 460px; border-block: 1px solid var(--fg); border-top: 0; overflow: hidden; background: var(--subtle) }
-.mapframe-box::before { content: "Cargando el mapa…"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: .9rem }
-.mapframe { position: relative; display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .3s }
-.mapframe.ready { opacity: 1 }
-.mapnote { margin: 8px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.45 }
-.mapnote a { white-space: nowrap; font-weight: 600 }
-@media (max-width: 760px) { .maphero { display: none } }
 
 /* What was promised against what is happening */
 .vs-grid { display: grid; margin: 0 0 8px; border-top: 3px double var(--brand); border-bottom: 1px solid var(--fg) }
@@ -163,50 +153,6 @@ a.box:hover { background: color-mix(in srgb, var(--brand) 6%, var(--surface)) }
 footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: .85rem }
 footer p { margin: 0 0 8px; max-width: 70ch }
 
-/* Phones: zone maps and four cards instead of the frame */
-.m-only { display: none }
-@media (max-width: 760px) { .m-only { display: block } }
-.m-num { font: 400 3.4rem/1 var(--serif); color: var(--alarm); font-variant-numeric: tabular-nums }
-.m-k { font-size: .85rem; color: var(--muted); font-weight: 600; margin: 0 0 8px }
-.m-rank { list-style: none; margin: 0; padding: 0 }
-.m-rank li { border-bottom: 1px solid var(--line) }
-.m-rank a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; color: inherit; text-decoration: none }
-.m-rank b { font-weight: 600 } .m-rank small { color: var(--muted); grid-column: 1 }
-.m-rank .d { grid-row: 1 / 3; grid-column: 2; align-self: center; font-weight: 600; color: var(--alarm); font-variant-numeric: tabular-nums }
-.m-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--subtle); overflow: hidden }
-.m-bar i { display: block; height: 100%; background: var(--alarm) }
-@media (prefers-color-scheme: dark) { .m5-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) } .m5-map.leaflet-container { background: #0c1e2c } }
-@media (max-width: 760px) {
-  .m4, .m5 { margin: 0 -16px 16px }
-  .m5 { padding-top: 16px }
-  .m4-track, .m5-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px; scrollbar-width: none }
-  .m4-dots, .m5-dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px }
-  .m4-dots i, .m5-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line) }
-  .m4-dots i.on, .m5-dots i.on { background: var(--brand) }
-  .m5-card { position: relative; flex: 0 0 84%; scroll-snap-align: center; border: 3px double var(--zc, var(--brand)); border-radius: 4px; background: var(--subtle); overflow: hidden }
-  .m5-card a { display: block }
-  .m5-map { display: block; width: 100%; aspect-ratio: 2 / 3; pointer-events: none; background: var(--subtle) }
-  .m5-card .leaflet-control-attribution { display: none }
-  .m5-b { display: grid; place-items: center; border-radius: 50%; border: 1px solid #fff; font: 600 9px/1 system-ui, sans-serif; color: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .35) }
-  .m5-b.l { color: #3b0d05 }
-  .m5-tag { position: absolute; z-index: 1000; left: 12px; top: 12px; font-size: .85rem; font-weight: 600; background: var(--zc, var(--fg)); color: #fff; padding: 2px 8px; border-radius: 4px; pointer-events: none }
-  .m5-over { position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0; padding: 32px 12px 12px; pointer-events: none;
-    background: linear-gradient(transparent, color-mix(in srgb, var(--surface) 92%, transparent) 38%); color: var(--fg); font-size: .9rem; line-height: 1.3 }
-  .m5-over:empty { display: none }
-  .h-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap }
-  .h-big { font: 400 2.4rem/1 var(--serif); color: var(--s3); font-variant-numeric: tabular-nums }
-  .m4-card { flex: 0 0 84%; scroll-snap-align: center; min-height: 260px; display: flex; flex-direction: column; border: 3px double var(--brand); border-radius: 4px; background: var(--surface); padding: 16px }
-  .m4-card h3 { font-family: var(--serif); font-size: 1.25rem; margin: 0 0 8px; font-style: italic; font-weight: 400 }
-  .m4-card p { margin: 8px 0 0 }
-  .m4-card .who { margin-top: auto; color: var(--muted); font-size: .85rem }
-  .m4-card .button { margin-top: auto }
-  .m4-card .m-rank a { padding: 8px 0 }
-  .m4-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px }
-  .m4-vs > div { border-top: 3px solid var(--line); padding-top: 8px }
-  .m4-vs .m-k { min-height: 2.6em }
-  .m4-vs .m-num { font-size: 2.6rem }
-  .m4-vs > div:first-child .m-num { color: var(--brand) }
-}
 </style>
 <style>/* Talavera */
 :root { --bg:#fbfaf6; --surface:#ffffff; --subtle:#e4eaf8; --fg:#14213d; --muted:#4f5b7a; --line:#c4cfe9;
@@ -223,9 +169,7 @@ main h1, main h2 { font-weight: 400; font-style: italic }
 footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-top: 34px }
 </style>
 <style>/* Muro de fotos: the headline over the protest-sign photos; pipelines/fotos.py writes the wall between its markers */
-main > .headline.cartel { position: relative; isolation: isolate; padding: 32px 0 40px; margin-top: -10px; margin-bottom: 0; color: #fff }
-main > .headline.cartel + .m-only + .m-only + .maphero { margin-top: 0 }
-.maphero .mapframe-box { border-top: 0 }
+main > .headline.cartel { position: relative; isolation: isolate; padding: 32px 0 40px; margin-bottom: 0; color: #fff }
 .headline .fondo { position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(0, 1fr); grid-auto-flow: dense; gap: 2px; background: #0a1022; overflow: hidden }
 .headline .fondo img.g { grid-column: span 2; grid-row: span 2 }
 .headline .fondo img.v { grid-column: 2; grid-row: 1 / span 3 }
@@ -239,11 +183,12 @@ main > .headline.cartel + .m-only + .m-only + .maphero { margin-top: 0 }
 @media (max-width: 760px) { .headline .fondo { grid-template-columns: repeat(4, 1fr) } main > .headline.cartel { padding: 16px 0 32px } }
 </style>
 <script src="/theme.js"></script>
-<link rel="stylesheet" href="/vendor/leaflet-1.9.4/leaflet.css">
-<script src="/vendor/leaflet-1.9.4/leaflet.js"></script>
-<script src="/mapa.js"></script>
+<link rel="stylesheet" href="/inicio.css">
+<script src="/inicio-glifos.js" defer></script>
+<script src="/inicio-mapa.js" defer></script>
+<script src="/inicio.js" defer></script>
 </head>
-<body>
+<body class="con-rec">
 <div class="wrap">
   <header class="top">
     <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
@@ -268,6 +213,33 @@ main > .headline.cartel + .m-only + .m-only + .maphero { margin-top: 0 }
 
 <!-- == SECTION: markup == -->
   <main>
+    <div class="rec" id="rec" role="region" aria-label="El recorrido: el agua en Guadalajara en 2026, en un video que puedes pausar">
+      <div class="rec-cielo" aria-hidden="true"><canvas class="rec-fondo"></canvas><canvas class="rec-luz"></canvas></div>
+      <div class="rec-grano" aria-hidden="true"></div>
+      <div class="rec-escenario" tabindex="-1">
+        <canvas class="rec-mapa" aria-hidden="true"></canvas>
+        <div class="rec-escenas"></div>
+        <div class="rec-pie"><span class="rec-marca" aria-hidden="true"></span><p class="rec-fuentes vacio"></p><span class="rec-url" aria-hidden="true">AGUAGDL.COM</span></div>
+        <p class="rec-aviso" hidden>En pausa: arrastra el mapa, acércate con dos dedos o Ctrl + rueda. ▶ sigue.</p>
+        <div class="rec-tip" hidden></div>
+        <button type="button" class="rec-grande" aria-label="Reproducir" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button>
+        <p class="rec-cargando" hidden>Cargando el recorrido…</p>
+        <noscript><p class="rec-cargando">El recorrido necesita JavaScript. <a href="#guion-texto">Aquí está todo como texto</a>.</p></noscript>
+      </div>
+      <div class="rec-ctrl">
+        <button type="button" class="rec-play" aria-label="Reproducir"><svg class="juega" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg></button>
+        <button type="button" data-esc="-1" class="menos" aria-label="Escena anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button type="button" data-salto="-10" aria-label="Atrasar 10 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.5L7 6l5 4.5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+        <div class="rec-barra" role="slider" tabindex="0" aria-label="Tiempo del recorrido" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="rec-lleno"></div><div class="rec-marcas"></div><span class="rec-globo" hidden></span></div>
+        <button type="button" data-salto="10" aria-label="Adelantar 10 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.5L17 6l-5 4.5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg></button>
+        <button type="button" data-esc="1" class="menos" aria-label="Escena siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <span class="rec-tiempo">0:00 / 0:00</span>
+        <button type="button" class="rec-vel" data-vel aria-label="Velocidad">1×</button>
+        <button type="button" class="rec-full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button>
+      </div>
+      <nav class="rec-caps" aria-label="Capítulos del recorrido"></nav>
+      <p class="rec-ayuda">Toca el video para pausarlo. En pausa, los mapas se arrastran y se acercan. Las fuentes de cada escena están abajo a la izquierda y, <a href="#guion-texto">abajo, todo como texto</a>.</p>
+    </div>
     <div class="headline cartel">
       <!-- fotos.py: muro --><div class="fondo" aria-hidden="true"><img src="/img/fondo/youtube-szoxagvQoUE-v.webp" class=v alt="" decoding="async"><img src="/img/fondo/2026-11-22-marcha-4.webp" alt="" decoding="async"><img src="/img/fondo/2026-11-22-marcha-3.webp" alt="" decoding="async"><img src="/img/fondo/2026-11-22-marcha-2.webp" alt="" decoding="async"><img src="/img/fondo/2026-11-05-congreso-2-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/2026-11-05-congreso-1-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/bd520b623f71-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/f137047d1c16-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/2026-11-22-marcha-1.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814123941862.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814120608529.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814113941863.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814110608530.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814107275197.webp" alt="" decoding="async"><img src="/img/fondo/737dd23baec1-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/zonadocs-2026-11-01-queremos-agua-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/7f33367dbe70-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/c1a35e45be99-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/196195af8b46.webp" alt="" decoding="async"><img src="/img/fondo/telediario-reel-1843437323326305.webp" alt="" decoding="async"><img src="/img/fondo/e5a5b9b3f16b.webp" alt="" decoding="async"><img src="/img/fondo/67408355f01b.webp" alt="" decoding="async"></div><p class="pie">Fotos de medios y vecinos · <a href="/fotos">ver las 244</a></p><!-- /fotos.py: muro -->
       <div>
@@ -277,23 +249,6 @@ main > .headline.cartel + .m-only + .m-only + .maphero { margin-top: 0 }
         <p class="buttons"><a class="button" href="/reportes">¿Hay agua en tu colonia?</a><a class="button alt" href="/avisos">Mi zona y avisos</a></p>
       </div>
       <img class="ilus" src="/img/ilustracion.webp" alt="Caricatura de Pablo Lemus con la mano en una llave de la que cae una gota, sobre la Catedral de Guadalajara y una multitud que protesta" width="517" height="640">
-    </div>
-    <section class="m-only m5" aria-label="Las zonas del SIAPA en el mapa">
-  <div class="m5-track" id="m5-track"><article class="m5-card"><div class="m5-map"></div></article></div>
-  <div class="m5-dots" id="m5-dots" aria-hidden="true"></div>
-</section>
-    <section class="m-only m4" aria-label="La crisis en cuatro tarjetas">
-  <div class="m4-track" id="m4-track">
-    <article class="m4-card"><p class="m-k">¿Hay agua en tu colonia?</p><div class="m-num" id="m4-num">—</div><p>colonias tienen <strong>publicaciones que reportan una semana o más sin agua</strong>, desde el 12 de octubre.</p><p class="who">Desliza para ver más →</p></article>
-    <article class="m4-card"><div class="m4-vs"><div><p class="m-k">Lo que prometió el Gobierno de Jalisco</p><div class="m-num">1</div>día de racionamiento «por máximo»</div><div><p class="m-k">La realidad</p><div class="m-num" id="m4-max">—</div>días sin agua, lo más largo que un medio publica de una protesta</div></div><p class="who">Fuente: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">página de la rotación del SIAPA</a></p></article>
-    <article class="m4-card"><h3>Por municipio</h3><ol class="m-rank" id="m4-munis"></ol></article>
-    <article class="m4-card"><h3>¿Y en tu colonia?</h3><p>Cada reporte es el testimonio de una vecina o un vecino y ayuda a ver dónde falta el agua. <strong>No es una medición oficial.</strong> Se hace sin cuenta y es anónimo.</p><a class="button" href="/reportes?reportar=1">Reportar mi colonia</a><p><a href="/exige">Exígele a quien le toca →</a></p></article>
-  </div>
-  <div class="m4-dots" id="m4-dots" aria-hidden="true"></div>
-</section>
-    <div class="maphero">
-      <div class="mapframe-box"><iframe class="mapframe" data-src="/reportes-portada" title="Mapa de lo que publican medios y vecinos, colonia por colonia"></iframe></div>
-      <p class="mapnote"><span>Toca una colonia o búscala para ver lo que publican medios y vecinos, y reporta la tuya.</span> <a href="/reportes">Abrir el mapa completo</a></p>
     </div>
     <div class="vs-grid contrast">
       <div class="vs-col promesa">
@@ -389,6 +344,75 @@ main > .headline.cartel + .m-only + .m-only + .maphero { margin-top: 0 }
         <a class="button alt" href="/contamina"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>¿Quién contamina?</a>
       </div>
     </section>
+    <section class="guion-texto" id="guion-texto" aria-labelledby="guion-h">
+      <h2 id="guion-h">Todo como texto</h2>
+      <p class="lede">Lo mismo que dice el recorrido, escena por escena, con sus fuentes. «Verlo» lleva a esa escena.</p>
+      <!-- inicio.py: guion -->
+  <div class="caps">
+    <details open><summary>2026</summary>
+    <ol>
+      <li>Agua GDL · el año en el agua. Guadalajara 2026. El año en que el agua llegó sucia, y luego dejó de llegar. Toca la pantalla para pausar. En los mapas, pausa y arrastra o acerca. Cada dato trae su fuente abajo. <button type="button" class="ir" data-ir="portada">Verlo</button></li>
+    </ol></details>
+    <details><summary>El agua sucia</summary>
+    <ol>
+      <li>De enero a marzo de 2026. 1,502 reportes por agua turbia, con olor, de color raro o con sedimentos. En los mismos meses de 2025 fueron <b>1,013</b>. Datos del SIAPA, según El Informador. <span class="src">Fuentes: <a href="https://www.informador.mx/jalisco/siapa-la-mala-calidad-del-agua-en-guadalajara-se-agravo-durante-este-ano-20260621-0024.html" rel="noopener">El Informador, 21 jun 2026</a></span> <button type="button" class="ir" data-ir="reportes-calidad">Verlo</button></li>
+      <li>En marzo, investigadores de la UdeG encontraron agua con hasta 13 veces la turbiedad que permite la norma. Hasta 40 unidades; la NOM-127 permite 3. Según Telediario. <span class="src">Fuentes: <a href="https://www.telediario.mx/comunidad/alerta-sanitaria-por-siapa-udg-acusa-gobernanza-toxica-en-jalisco" rel="noopener">Telediario, 19 mar 2026</a></span> <button type="button" class="ir" data-ir="turbiedad">Verlo</button></li>
+      <li>El amoniaco en el agua que llegaba a la Planta 1, mes por mes. Gráfica de 74 meses, de enero de 2020 a febrero de 2026. En enero de 2026: <b>3.62 mg/L</b>, más de siete veces el límite de la norma que cita el SIAPA. Es agua cruda, antes de potabilizarse: no dice cómo salió de la planta. Es nuestra lectura de la gráfica del oficio DG-135/2026 del SIAPA, con un margen de ±0.05. <span class="src">Fuentes: <a href="/tlajomulco">/tlajomulco</a> · <a href="/datos/siapa-dg-135-2026-amoniacal.csv">los 74 meses (CSV)</a> · <a href="/datos/siapa-dg-135-2026.pdf">oficio DG-135/2026 (PDF)</a></span> <button type="button" class="ir" data-ir="amoniaco">Verlo</button></li>
+      <li>De 2020 a 2022: nunca más de 0.27. Desde julio de 2023 en al menos 22 de 32 meses, aun con nuestro margen de lectura: arriba del límite. Enero de 2026: 3.62. «Esta condición rebasa la capacidad operativa de la planta potabilizadora, ya que no fue diseñada para tratar agua con estas características de calidad.» (El SIAPA a Tlajomulco, oficio DG-135/2026, 6 de marzo de 2026) <span class="src">Fuentes: <a href="/tlajomulco">/tlajomulco</a> · <a href="/datos/siapa-dg-135-2026.pdf">oficio DG-135/2026 (PDF)</a></span> <button type="button" class="ir" data-ir="amoniaco-meses">Verlo</button></li>
+      <li>En el mapa. Tlajomulco, marzo de 2026. El SIAPA marcó en un plano <b>diez puntos de descarga</b>; su anexo trae fotos y coordenadas de siete. «de los diez puntos señalados por el SIAPA, cinco actualmente no existen desde hace muchos años» (El director de Infraestructura Hidráulica de Tlajomulco, en el boletín del municipio, 10 de marzo) El boletín no dice cuáles son. Los documentos que dirían quién tiene razón no se han entregado. <span class="src">Fuentes: <a href="/tlajomulco">/tlajomulco</a> · <a href="https://tlajomulco.gob.mx/comunicacion-institucional/tlajomulco-descarta-descargas-irregulares-en-canal-de-las-pintas" rel="noopener">boletín de Tlajomulco, 10 mar 2026</a></span> <button type="button" class="ir" data-ir="descargas">Verlo</button></li>
+    </ol></details>
+    <details><summary>Los cortes</summary>
+    <ol>
+      <li>Octubre de 2026. 5 oct. Vecinos de El Sauz y Lomas del 4 bloquean avenidas y paran la Línea 1 del Tren Ligero. 6 oct. El gobernador Pablo Lemus anuncia cortes de agua por zonas durante seis meses. 11 oct. Miles de personas marchan de La Minerva a Casa Jalisco por agua limpia. Las dispersan con gas lacrimógeno y chorros de agua. El Gobierno de Jalisco reportó 39 detenidos; el IMDEC contó 51. 15 oct. Empiezan los cortes. <span class="src">Fuentes: <a href="https://grupoanimal.mx/explicaciones/crisis-agua-sucia-guadalajara-cronologia" rel="noopener">Grupo Animal</a> · <a href="https://www.informador.mx/jalisco/siapa-en-guadalajara-jalisco-lemus-anuncia-cortes-de-agua-por-seis-meses-20261006-0158.html" rel="noopener">El Informador, 6 oct</a> · <a href="https://www.unotv.com/estados/jalisco/confirman-39-detenidos-en-marcha-por-el-agua-mientras-universidades-critican-uso-de-la-fuerza/" rel="noopener">UnoTV, 11 oct</a> · <a href="https://laverdadjuarez.com/2026/10/12/queremos-agua-no-represion-marcha-por-agua-limpia-en-guadalajara-termina-con-51-detenciones-arbitrarias/" rel="noopener">La Verdad Juárez, 12 oct</a> · <a href="https://www.cronica.com.mx/jalisco/guadalajara/2026/10/12/siapa-aplicara-dias-de-tandeo-en-627-colonias-a-partir-del-15-de-octubre/" rel="noopener">La Crónica, 12 oct</a> · <a href="/noticias#marcha">/noticias</a></span> <button type="button" class="ir" data-ir="octubre">Verlo</button></li>
+      <li>«Es una decisión difícil, pero responsable. Significa que durante los próximos meses tendremos menos agua para distribuir, pero será agua de mejor calidad» (Pablo Lemus, gobernador de Jalisco, 6 de octubre, según UnoTV) <span class="src">Fuentes: <a href="https://www.unotv.com/estados/jalisco/gobierno-de-jalisco-reconoce-crisis-y-anuncia-medidas-para-combatir-mala-calidad-del-agua/" rel="noopener">UnoTV, 6 oct 2026</a></span> <button type="button" class="ir" data-ir="lemus">Verlo</button></li>
+      <li>627 colonias entran a la rotación de cortes. Según el portal de la rotación del gobierno, son el 40 % de los hogares. <span class="src">Fuentes: <a href="https://www.cronica.com.mx/jalisco/guadalajara/2026/10/12/siapa-aplicara-dias-de-tandeo-en-627-colonias-a-partir-del-15-de-octubre/" rel="noopener">La Crónica, 12 oct 2026</a> · <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">portal de la rotación</a></span> <button type="button" class="ir" data-ir="627-colonias">Verlo</button></li>
+      <li>En el mapa. Lo que prometió el Gobierno de Jalisco. «Cada zona tendrá de 3 a 4 racionamientos por semana por máximo un día» (Página de la rotación, revisada el 7 de diciembre. En octubre decía «de 2 a 3».) «No serán cortes totales. Los racionamientos consistirán en una disminución de la presión» (La misma página) <span class="src">Fuentes: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">página de la rotación</a> · <a href="https://web.archive.org/web/20261017060936/https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">copia de octubre</a></span> <button type="button" class="ir" data-ir="zonas">Verlo</button></li>
+      <li>Cuatro días después, el 19 de octubre. 94 colonias sin agua o con un caudal mínimo, reconoció la Comisión Estatal del Agua. Según Siker. Es el 15 % de las 627. <span class="src">Fuentes: <a href="https://siker.com.mx/zmg/94-colonias-se-quedan-sin-agua-o-reciben-caudal-minimo-tras-inicio-de-rotacion-en-la-zmg/" rel="noopener">Siker, 19 oct 2026</a></span> <button type="button" class="ir" data-ir="94-colonias">Verlo</button></li>
+      <li>En el mapa. Ciudad Granja, Zapopan. «15 días sin agua en Ciudad Granja, Zapopan; habitantes suman cuatro días de protestas.» (Somos El Medio, 22 de octubre) Sin agua desde el 8 de octubre, antes de la rotación, según Mural. <span class="src">Fuentes: <a href="https://www.youtube.com/watch?v=gkaYmZ5Dppw" rel="noopener">Somos El Medio (YouTube)</a> · <a href="https://www.mural.com.mx/bloquean-de-nuevo-vallarta-por-agua/ar3300275" rel="noopener">Mural, 22 oct 2026</a> · <a href="/reportes?q=Ciudad%20Granja">/reportes</a></span> <button type="button" class="ir" data-ir="ciudad-granja">Verlo</button></li>
+    </ol></details>
+    <details><summary>Lo que se publica</summary>
+    <ol>
+      <li>En el mapa. Lo que publican vecinos y medios, día por día. <b>2,562</b> publicaciones de <b>420</b> colonias, del 12 de octubre al 28 de noviembre. Es lo que encontramos donde buscamos, no una muestra de la ciudad. Cada punto es una colonia; crece con sus publicaciones. <span class="src">Fuentes: <a href="/reportes">/reportes</a></span> <button type="button" class="ir" data-ir="publicaciones">Verlo</button></li>
+      <li>787 publicaciones hablan de dos semanas o más sin agua. Y <b>252</b> colonias tienen al menos una que habla de una semana o más. Los días son los que escribió cada persona o medio. <span class="src">Fuentes: <a href="/reportes">/reportes</a></span> <button type="button" class="ir" data-ir="dos-semanas">Verlo</button></li>
+      <li>«tenemos al menos 16 días sin agua y ni siquiera puedo hacer reporte porque no entran las llamadas» (Santa Rosa y Santa Cecilia, Guadalajara · 19 de octubre · <a href="https://x.com/Izkallii/status/2112258094591787242" rel="noopener">en X</a>) «ya son 14 días en Chapalita inn Zapopan, hasta cuándo nos van a poner agua?? esos no son tandeos!!» (Chapalita Inn, Zapopan · 19 de octubre · <a href="https://x.com/AlmilliR/status/2112172566726975632" rel="noopener">en X</a>) «Ciudad Granja, Zapopan 11 dias sin agua....levantas reporte de apoyo en Zapopan para pipa...te dan folio y no dan tiempo de respuesta» (Ciudad Granja, Zapopan · 20 de octubre · <a href="https://x.com/barone_721/status/2112556848289042537" rel="noopener">en X</a>) <a href="/fotos">Ver las fotos</a>. <span class="src">Fuentes: <a href="https://x.com/Izkallii/status/2112258094591787242" rel="noopener">publicación en X, 19 de octubre</a> · <a href="https://x.com/AlmilliR/status/2112172566726975632" rel="noopener">publicación en X, 19 de octubre</a> · <a href="https://x.com/barone_721/status/2112556848289042537" rel="noopener">publicación en X, 20 de octubre</a></span> <button type="button" class="ir" data-ir="vecinos">Verlo</button></li>
+    </ol></details>
+    <details><summary>Los reportes oficiales</summary>
+    <ol>
+      <li>Lo que entregaron por transparencia. 29,332 reportes de falta de agua como mínimo, en las listas del SIAPA, Zapopan y Guadalajara. Zapopan: 13,784. Guadalajara: 10,481. Tlaquepaque: 2,779. Tonalá: 2,272. Contados una vez, son entre 29,332 y 29,917; 16 no dicen municipio. Del 15 de octubre al 19 de noviembre. La lista de Zapopan termina el 4 de noviembre; Tlaquepaque y Tonalá solo están en la del SIAPA, que empieza el 23 de octubre. <span class="src">Fuentes: <a href="/siapabot-reportes">/siapabot-reportes</a></span> <button type="button" class="ir" data-ir="reportes-oficiales">Verlo</button></li>
+      <li>En el mapa. Los reportes de Guadalajara y Zapopan, día por día. <b>13,519</b> reportes que pudimos ubicar en una colonia del mapa del SIAPA. La lista de Zapopan termina el 4 de noviembre; los 585 reportes que cargó de golpe el 1 de noviembre no están. <span class="src">Fuentes: <a href="/siapabot-reportes">/siapabot-reportes</a></span> <button type="button" class="ir" data-ir="mapa-reportes">Verlo</button></li>
+      <li>En el mapa. La colonia con más reportes en la lista de Guadalajara. Monumental. 390. Por el canal que la lista llama «API-SIAPA»: 371. Teléfono 070: 18. Presencial: 1. <span class="src">Fuentes: <a href="/siapabot-reportes">/siapabot-reportes</a> · <a href="/datos/guadalajara-reportes.csv">lista de Guadalajara (CSV)</a></span> <button type="button" class="ir" data-ir="monumental">Verlo</button></li>
+      <li>En el mapa. La colonia con más reportes en la lista de Zapopan. Lomas de la Primavera. 533. Zapopan 24/7: 375. SIAPA: 70. Visores Zapopan: 64. Otros canales: 24. <span class="src">Fuentes: <a href="/siapabot-reportes">/siapabot-reportes</a> · <a href="/datos/zapopan-reportes.csv">lista de Zapopan (CSV)</a></span> <button type="button" class="ir" data-ir="lomas">Verlo</button></li>
+      <li>Las colonias con más reportes. En la lista de Guadalajara. Monumental: 390. Oro: 347. Atlas: 327. En la lista de Zapopan. Lomas de la Primavera: 533. Ciudad Granja: 472. Santa Ana Tepetitlán: 374. Cada lista cuenta lo suyo: la de Zapopan llega al 4 de noviembre y la de Guadalajara al 19. <span class="src">Fuentes: <a href="/siapabot-reportes">/siapabot-reportes</a></span> <button type="button" class="ir" data-ir="mas-reportes">Verlo</button></li>
+      <li>El día con más reportes. 1,009 en la lista de Zapopan, el 23 de octubre. 785 en la de Guadalajara, el 11 de noviembre. Es la fecha que trae cada lista. <span class="src">Fuentes: <a href="/siapabot-reportes">/siapabot-reportes</a></span> <button type="button" class="ir" data-ir="picos">Verlo</button></li>
+      <li>En la lista de Zapopan del 6 de noviembre. 8,857 de sus 9,828 reportes aparecen «En proceso»: <b>9 de cada 10</b>. <span class="src">Fuentes: <a href="/zapopan">/zapopan</a> · <a href="/datos/zapopan-respuesta-140292426004981.pdf">respuesta de Zapopan (PDF)</a></span> <button type="button" class="ir" data-ir="en-proceso">Verlo</button></li>
+    </ol></details>
+    <details><summary>Lo que pedimos</summary>
+    <ol>
+      <li>En el mapa. Zapopan, 19 de octubre. Anunció «contará con», dijo su boletín: 45 pipas y 100 cisternas. La gráfica de pipas de su Protección Civil, el día con más: 34 pipas. Cisternas en la lista que nos entregó: 49. 34 es nuestra lectura de su gráfica. Su respuesta llama a las 45 pipas y 100 cisternas una meta por «materializar». Que una cisterna no esté en la lista no prueba que no exista. <span class="src">Fuentes: <a href="https://www.zapopan.gob.mx/v3/noticias/zapopan-pone-en-marcha-operativo-de-suministro-de-agua-con-45-pipas-y-100-cisternas" rel="noopener">boletín de Zapopan, 19 oct 2026</a> · <a href="/zapopan">/zapopan</a> · <a href="/datos/zapopan-respuesta-140292426004978.pdf">respuesta de Zapopan (PDF)</a> · <a href="/datos/pcyb-respuesta-ut-091-2026.pdf#page=4">gráfica de Protección Civil (PDF)</a></span> <button type="button" class="ir" data-ir="cisternas-zapopan">Verlo</button></li>
+      <li>Lo que pedimos por transparencia. Le pedimos al SIAPA los reportes de laboratorio del agua cruda y la tratada de la Planta 1, de julio a octubre de 2026. «no se cuenta con documentales o archivos que contengan la información con la desagregación y especificación pretendida» (Su Dirección de Abastecimiento y Operación, 13 de noviembre, solicitud 140279226001178) Nos remitió a una página con análisis «realizados en las fuentes de abastecimiento». <span class="src">Fuentes: <a href="/tlajomulco">/tlajomulco</a></span> <button type="button" class="ir" data-ir="analisis">Verlo</button></li>
+      <li>El oficio del amoniaco. 24 nov. Tlajomulco nos entrega los anexos de su respuesta; entre ellos, el oficio DG-135/2026 del SIAPA, con su gráfica. 26 nov. El SIAPA reserva su propio oficio: dice que está vinculado con una carpeta de investigación de la Fiscalía General de la República. 26 nov. Presentamos un recurso de revisión. <span class="src">Fuentes: <a href="/tlajomulco#reserva">/tlajomulco</a></span> <button type="button" class="ir" data-ir="dg-135">Verlo</button></li>
+    </ol></details>
+    <details><summary>¿Décadas?</summary>
+    <ol>
+      <li>«Desde el @GobiernoJalisco invertimos en infraestructura para darle solución a este tema de décadas, sin generar deuda pública ni aumentar las tarifas.» (Pablo Lemus, en X, 1 de noviembre) Veamos qué hizo Movimiento Ciudadano cuando llegó al poder. <span class="src">Fuentes: <a href="https://x.com/PabloLemusN/status/2116993529775841758" rel="noopener">Pablo Lemus en X</a></span> <button type="button" class="ir" data-ir="decadas">Verlo</button></li>
+      <li>El primer año de MC en el poder. 2019. El SIAPA gastó en obra pública 32.6 % menos que en 2018. Obra pública: conceptos 6100 y 6200, gasto devengado, ya descontada la inflación. <span class="src">Fuentes: <a href="https://www.siapa.gob.mx/sites/default/files/12_eaepe_-_clasificacion_por_objeto_del_gasto_capitulo_y_concepto_dic18_-_copia.pdf" rel="noopener">SIAPA, presupuesto ejercido 2018 (PDF)</a> · <a href="https://www.siapa.gob.mx/sites/default/files/14_estado_analitico_del_ejercicio_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto.pdf" rel="noopener">2019 (PDF)</a></span> <button type="button" class="ir" data-ir="mc-2019">Verlo</button></li>
+      <li>2022. En su Recomendación 10/2022, la Comisión Estatal de Derechos Humanos concluyó que se violaron los derechos al agua y a la salud. ¿Qué hizo MC con esta información? En marzo de 2026, según Milenio, la CEDHJ ubicó en 18 % el avance de su cumplimiento. <span class="src">Fuentes: <a href="https://zapotlanejo.gob.mx/transparencia/archivos/Reco%2010-2022%20VP.pdf" rel="noopener">Recomendación 10/2022 (PDF)</a> · <a href="https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg" rel="noopener">Milenio</a></span> <button type="button" class="ir" data-ir="mc-2022">Verlo</button></li>
+      <li>2024. El SIAPA cobró $5,480 millones, pero solo usó el 94.6 %. $295,642,765. ¿A dónde se fueron los $295 millones que no gastó? Auditoría Superior del Estado, p. 67: recaudado $5,479,702,372; devengado $5,184,059,607. La resta es nuestra. Alfaro gobernó hasta el 5 de diciembre; Lemus, desde el 6. <span class="src">Fuentes: <a href="https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/SIAPA%202024_0.pdf" rel="noopener">ASEJ, auditoría del SIAPA 2024 (PDF)</a></span> <button type="button" class="ir" data-ir="mc-2024">Verlo</button></li>
+      <li>2025. El SIAPA gastó en obra pública 81 % menos que en 2018. <span class="src">Fuentes: <a href="https://www.siapa.gob.mx/sites/default/files/12_eaepe_-_clasificacion_por_objeto_del_gasto_capitulo_y_concepto_dic18_-_copia.pdf" rel="noopener">SIAPA, presupuesto ejercido 2018 (PDF)</a> · <a href="https://www.siapa.gob.mx/sites/default/files/13._estado_analitico_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto.pdf" rel="noopener">2025 (PDF)</a></span> <button type="button" class="ir" data-ir="mc-2025">Verlo</button></li>
+      <li>Obra pública del SIAPA, en millones de pesos de 2023. 2018: 458. 2019: 308. 2020: 483. 2021: 531. 2022: 341. 2023: 460. 2024: 284. 2025: 88. Conceptos 6100 y 6200, gasto devengado. No baja en línea recta: 2020, 2021 y 2023 quedaron arriba de 2018. La serie empieza en 2018. <span class="src">Fuentes: <a href="https://www.siapa.gob.mx/sites/default/files/12_eaepe_-_clasificacion_por_objeto_del_gasto_capitulo_y_concepto_dic18_-_copia.pdf" rel="noopener">2018</a> · <a href="https://www.siapa.gob.mx/sites/default/files/14_estado_analitico_del_ejercicio_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto.pdf" rel="noopener">2019</a> · <a href="https://www.siapa.gob.mx/sites/default/files/1_eaeg_x_objeto_del_gasto_dic20_0.xlsx" rel="noopener">2020</a> · <a href="https://www.siapa.gob.mx/sites/default/files/2.4_eaepe_por_clasificacion_por_objeto_del_gasto.pdf" rel="noopener">2021</a> · <a href="https://www.siapa.gob.mx/sites/default/files/2.4_estado_analitico_del_ejercicio_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto_0.pdf" rel="noopener">2022</a> · <a href="https://www.siapa.gob.mx/sites/default/files/13._eape_clasificacion_por_objeto_del_gasto_capitulo_y_concepto.pdf" rel="noopener">2023</a> · <a href="https://www.siapa.gob.mx/sites/default/files/13._eape_clasificacion_por_objeto_del_gasto_capitulo_y_concepto_0.pdf" rel="noopener">2024</a> · <a href="https://www.siapa.gob.mx/sites/default/files/13._estado_analitico_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto.pdf" rel="noopener">2025</a></span> <button type="button" class="ir" data-ir="obra-publica">Verlo</button></li>
+      <li>No son décadas. Son los años en los que Movimiento Ciudadano ha estado en el poder. <button type="button" class="ir" data-ir="no-son-decadas">Verlo</button></li>
+      <li>POV: es 13 de julio de 2026 y tu gobernador te dice que el agua va a mejorar a finales de agosto. 13 jul. Pablo Lemus: «Vamos a empezar a ver mejor calidad del agua hacia finales de agosto y principios de septiembre». 5 oct. Vecinos bloquean avenidas y paran la Línea 1 del Tren Ligero. 6 oct. El mismo gobernador: «La ciudad está viviendo una crisis de agua potable como nunca antes». Y anuncia cortes por zonas: seis meses, «en una primera etapa». De «mejor calidad del agua» a «una crisis de agua potable como nunca antes»: 85 días. <span class="src">Fuentes: <a href="https://www.cronica.com.mx/jalisco/2026/07/13/mejor-calidad-del-agua-a-finales-de-agosto-y-principios-de-septiembre-pablo-lemus/" rel="noopener">La Crónica, 13 jul 2026</a> · <a href="https://grupoanimal.mx/explicaciones/crisis-agua-sucia-guadalajara-cronologia" rel="noopener">Grupo Animal</a> · <a href="https://www.unotv.com/estados/jalisco/gobierno-de-jalisco-reconoce-crisis-y-anuncia-medidas-para-combatir-mala-calidad-del-agua/" rel="noopener">UnoTV, 6 oct 2026</a></span> <button type="button" class="ir" data-ir="85-dias">Verlo</button></li>
+      <li>Antes. feb 2024. El gobernador Enrique Alfaro, de Movimiento Ciudadano, inaugura un acueducto. Según La Razón, dijo que con esa obra se resolvió el abasto de agua de Guadalajara «para los próximos 50 años». abr 2024. Sobre el riesgo de desabasto: «gracias al trabajo que hicimos hoy no tenemos ese riesgo». <span class="src">Fuentes: <a href="https://www.razon.com.mx/mexico/amlo-alfaro-inauguran-acueducto-salto-calderon-abastecer-agua-guadalajara-566374" rel="noopener">La Razón, 23 feb 2024</a> · <a href="https://www.razon.com.mx/estados/gobierno-jalisco-garantiza-agua-obras-han-evitado-desabasto-amg-573143" rel="noopener">La Razón, 16 abr 2024</a></span> <button type="button" class="ir" data-ir="antes">Verlo</button></li>
+      <li>Después. jul 2026. Su sucesor, Pablo Lemus, del mismo partido: «¿dónde está el problema?, que se dejó de invertir en las plantas potabilizadoras de agua». oct 2026. Según UnoTV: «hoy el problema ya no es el abasto de agua, sino la calidad con la que llega a los hogares». 15 oct. Empiezan los cortes por zonas. Nos dijeron que había agua para 50 años. De qué color, no dijeron. <span class="src">Fuentes: <a href="https://www.cronica.com.mx/jalisco/2026/07/13/mejor-calidad-del-agua-a-finales-de-agosto-y-principios-de-septiembre-pablo-lemus/" rel="noopener">La Crónica, 13 jul 2026</a> · <a href="https://www.unotv.com/estados/jalisco/gobierno-de-jalisco-reconoce-crisis-y-anuncia-medidas-para-combatir-mala-calidad-del-agua/" rel="noopener">UnoTV, 6 oct 2026</a> · <a href="https://www.cronica.com.mx/jalisco/guadalajara/2026/10/12/siapa-aplicara-dias-de-tandeo-en-627-colonias-a-partir-del-15-de-octubre/" rel="noopener">La Crónica, 12 oct 2026</a></span> <button type="button" class="ir" data-ir="despues">Verlo</button></li>
+    </ol></details>
+    <details><summary>¿Y ahora?</summary>
+    <ol>
+      <li>2026 en cinco líneas. Obra pública del SIAPA, 2025 contra 2018: −81 %. Amoniaco en el agua que llegaba a la Planta 1, enero: más de 7 veces el límite. Hogares en la rotación de cortes, según el gobierno: 4 de cada 10. Reportes de falta de agua en tres listas oficiales: más de 29 mil. En la lista de Zapopan del 6 de noviembre, «En proceso»: 9 de cada 10. <span class="src">Fuentes: <a href="https://www.siapa.gob.mx/sites/default/files/12_eaepe_-_clasificacion_por_objeto_del_gasto_capitulo_y_concepto_dic18_-_copia.pdf" rel="noopener">SIAPA, presupuesto ejercido 2018 (PDF)</a> · <a href="https://www.siapa.gob.mx/sites/default/files/13._estado_analitico_del_presupuesto_de_egresos_por_clasificacion_por_objeto_del_gasto.pdf" rel="noopener">2025 (PDF)</a> · <a href="/tlajomulco">/tlajomulco</a> · <a href="/siapabot-reportes">/siapabot-reportes</a> · <a href="/zapopan">/zapopan</a> · <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">portal de la rotación</a></span> <button type="button" class="ir" data-ir="cinco-lineas">Verlo</button></li>
+      <li>¿Y ahora? Recibe un aviso antes de cada corte de tu zona, di si hay agua en tu colonia y exígele a quien le toca. <a href="https://t.me/AvisoAguaGDLbot" rel="noopener">Avisos gratis por Telegram</a> · <a href="/reportes">¿Hay agua en tu colonia?</a> · <a href="/exige">Exige</a>. <button type="button" class="ir" data-ir="que-hacer">Verlo</button></li>
+    </ol></details>
+  </div>
+  <!-- /inicio.py: guion -->
+    </section>
     <section aria-labelledby="mas">
       <h2 id="mas">También puedes</h2>
       <ul class="indice">
@@ -452,120 +476,6 @@ main > .headline.cartel + .m-only + .m-only + .maphero { margin-top: 0 }
     <p><a href="/colonia/">Cortes por colonia</a> · <a href="/exige">Escríbele a Lemus y al Congreso</a> · <a href="/quien-somos">Quién somos</a> · <a href="/privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos de uso</a></p>
   </footer>
 </div>
-<!-- == SECTION: script: phone zone cards (aguaM) == -->
-<script>
-
-const aguaM = (() => {
-  const SMALL = ["de", "del", "la", "las", "los", "el", "y"];
-  const name = (k) => k.split("|")[0].toLowerCase().replace(/(^|[\s(])([^\s(]+)/g, (m, p, w) => p + (/^(i{1,3}|iv|vi{0,3}|ix|x)\)?$/.test(w) ? w.toUpperCase() : SMALL.includes(w) && p && p !== "(" ? w : w[0].toUpperCase() + w.slice(1)));
-  const link = (k) => { const [q, m, cp] = k.split("|"); return "/reportes?" + new URLSearchParams({ q, m, cp }); };
-  const fmt = (n) => n.toLocaleString("es-MX");
-  const datos = fetch("/publicaciones.json").then((r) => r.json()).then((d) => {
-    const m = new Map();
-    for (const e of d.publicaciones) for (const k of e.colonias) {
-      const r = m.get(k) || { k, dias: 0, n: 0, muni: k.split("|")[1] };
-      r.dias = Math.max(r.dias, e.dias || 0); r.n++; m.set(k, r);
-    }
-    const cols = [...m.values()], medios = d.publicaciones.filter((e) => e.fuente === "medio");
-    const munis = new Map();
-    for (const c of cols) for (const muni of c.muni.split(" y ")) munis.set(muni, (munis.get(muni) || 0) + 1);
-    return {
-      pubs: d.publicaciones, cols, semana: cols.filter((c) => c.dias >= 7).length, medios: medios.length,
-      max: Math.max(...medios.map((e) => e.dias || 0)),
-      top: [...cols].sort((a, b) => b.n - a.n || b.dias - a.dias),
-      peores: [...cols].sort((a, b) => b.dias - a.dias || b.n - a.n),
-      munis: [...munis].sort((a, b) => b[1] - a[1]),
-    };
-  });
-  // The frame is same-origin: a style element in it rearranges /reportes for this variant.
-  const frame = (css) => {
-    const f = document.querySelector(".mapframe");
-    if (!f) return;
-    const go = () => {
-      try {
-        const d = f.contentDocument;
-        if (!d || !d.head || d.location.href === "about:blank" || d.getElementById("movil")) return;
-        const s = d.createElement("style"); s.id = "movil"; s.textContent = css; d.head.append(s);
-      } catch {}
-    };
-    const t = setInterval(() => { go(); try { if (f.contentDocument.getElementById("movil")) clearInterval(t); } catch {} }, 50);
-    f.addEventListener("load", go);
-  };
-  return { datos, frame, name, link, fmt, phone: matchMedia("(max-width: 760px)").matches };
-})();
-{ const f = document.querySelector(".mapframe"); if (!aguaM.phone) f.src = f.dataset.src; }
-
-// On a phone m5 stays where the visitor lands: no scroll down to the map.
-if (aguaM.phone) document.documentElement.dataset.quieto = "";
-if (aguaM.phone) Promise.all([fetch(aguaMapa.DATA).then((r) => r.json()), aguaM.datos]).then(([topo, d]) => {
-  const g = aguaMapa.decode(topo), pubs = new Map(d.cols.map((c) => [c.k, c]));
-  // Colour and size both follow the colonia's reports: the more, the bigger and the deeper red, in either theme.
-  const STEP = (n) => n >= 15 ? 4 : n >= 5 ? 3 : n >= 2 ? 2 : 1, RED = [, "#f59d8b", "#ea6d56", "#cc361e", "#90200e"];
-  const zc = (z) => aguaMapa.COLORS[window.aguaDark && aguaDark() ? "dark" : "light"][z];
-  // The badge sits at the middle of the colonia's biggest ring.
-  const mid = (f) => {
-    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-    const r = polys.map((p) => p[0]).sort((a, b) => b.length - a.length)[0];
-    return [r.reduce((t, p) => t + p[1], 0) / r.length, r.reduce((t, p) => t + p[0], 0) / r.length];
-  };
-  const key = (f) => `${f.properties.n}|${f.properties.m}|${f.properties.cp}`;
-  const inZone = (f, n) => aguaMapa.zones(f.properties).main.includes(n);
-  const mine = (n) => g.colonias.filter((f) => inZone(f, n)).map((f) => ({ f, pub: pubs.get(key(f)) })).filter((c) => c.pub);
-  const unique = (list) => [...new Map(list.map((c) => [key(c.f), c])).values()];
-  // Each card's map is a still picture: no dragging or zooming, so the cards swipe; a tap opens /avisos.
-  const draw = (el, z) => {
-    const n = z.properties.z, map = L.map(el, { zoomControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0.25 });
-    aguaMapa.tiles(L, map);
-    const zone = L.geoJSON(z, { interactive: false, style: { color: zc(n), weight: 3, fillColor: zc(n), fillOpacity: 0.06 } }).addTo(map);
-    const all = mine(n), cs = unique(all);
-    L.geoJSON({ type: "FeatureCollection", features: all.map((c) => c.f) }, { interactive: false, style: (f) => {
-      const c = RED[STEP(pubs.get(key(f)).n)];
-      return { color: c, weight: 1, fillColor: c, fillOpacity: 0.45 };
-    } }).addTo(map);
-    for (const c of cs) {
-      const s = STEP(c.pub.n), px = Math.round(11 + 3.5 * Math.log2(c.pub.n));
-      L.marker(mid(c.f), { interactive: false, keyboard: false, zIndexOffset: -c.pub.n, icon: L.divIcon({
-        className: "", iconSize: [px, px],
-        html: `<span class="m5-b${s < 3 ? " l" : ""}" style="width:${px}px;height:${px}px;background:${RED[s]}">${c.pub.n}</span>`,
-      }) }).addTo(map);
-    }
-    const foot = el.closest(".m5-card").querySelector(".m5-over");
-    // Zoomed onto where the zone's reports are (the whole zone when it has none), a step closer than a plain fit.
-    const where = all.length ? L.latLngBounds(all.map((c) => mid(c.f))) : zone.getBounds();
-    map.fitBounds(where, { paddingTopLeft: [24, 56], paddingBottomRight: [24, 24 + (foot ? foot.offsetHeight - 24 : 0)], maxZoom: 15 });
-    map.setZoom(map.getZoom() + (n === 2 ? 0 : n === 3 ? 0.5 : 0.25), { animate: false }); // zone 2's two pieces need the whole width
-    if (n === 3) map.panBy([-30, 0], { animate: false }); // zone 3's reports sit left of its outline's middle
-  };
-
-  const info = (n) => {
-    const cs = unique(mine(n)), total = new Set(g.colonias.filter((f) => inZone(f, n)).map(key)).size;
-    return { total, week: cs.filter((c) => c.pub.dias >= 7).length };
-  };
-  const over = (n) => { const i = info(n); return `<div class="h-row"><span class="h-big">${i.week}</span><span>de sus ${i.total} colonias llegaron a <b>una semana o más sin agua</b></span></div>`; };
-  const track = document.getElementById("m5-track"), dots = document.getElementById("m5-dots");
-  track.innerHTML = g.zonas.map((z) => { const n = z.properties.z; return `<article class="m5-card" style="--zc:${zc(n)}"><a href="/reportes?zona=${n}" aria-label="La zona ${n} en el mapa de reportes"><div class="m5-map" data-z="${n}"></div></a><span class="m5-tag">Zona ${n}</span><div class="m5-over">${over(n)}</div></article>`; }).join("");
-  // A card's streets load only once it, or the card beside it, is in view.
-  const maps = [...track.querySelectorAll(".m5-map")], done = new Set();
-  const near = (i) => { for (const j of [i - 1, i, i + 1]) if (maps[j] && !done.has(j)) { done.add(j); draw(maps[j], g.zonas[j]); } };
-  dots.innerHTML = [...track.children].map(() => "<i></i>").join("");
-  const mark = () => { const i = Math.round(track.scrollLeft / (track.children[1].offsetLeft - track.children[0].offsetLeft)); [...dots.children].forEach((x, j) => x.classList.toggle("on", i === j)); near(i); };
-  track.addEventListener("scroll", mark, { passive: true }); mark();
-  // The cards open on zone 3, the one with the most colonias a week or more without water.
-  const tres = track.querySelector('[data-z="3"]');
-  if (tres) { track.scrollLeft = tres.closest(".m5-card").offsetLeft - track.children[0].offsetLeft; mark(); }
-});
-
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-aguaM.datos.then((d) => {
-  document.getElementById("m4-num").textContent = aguaM.fmt(d.semana);
-  document.getElementById("m4-max").textContent = d.max;
-  document.getElementById("m4-munis").innerHTML = d.munis.slice(0, 5).map(([m, n]) => `<li><a href="/reportes"><b>${esc(m.replace(/San Pedro Tlaquepaque/g, "Tlaquepaque"))}</b><span class="d">${n}</span><small>colonias con publicaciones</small></a></li>`).join("");
-});
-const track = document.getElementById("m4-track"), dots = document.getElementById("m4-dots");
-dots.innerHTML = [...track.children].map(() => "<i></i>").join("");
-const mark = () => { const i = Math.round(track.scrollLeft / (track.children[1].offsetLeft - track.children[0].offsetLeft)); [...dots.children].forEach((d, j) => d.classList.toggle("on", i === j)); };
-track.addEventListener("scroll", mark, { passive: true }); mark();
-</script>
 <!-- == SECTION: script: API counts == -->
 <script>
 (() => {
@@ -591,37 +501,6 @@ track.addEventListener("scroll", mark, { passive: true }); mark();
     pulse.replaceChildren(...kids);
     pulse.hidden = false;
   }).catch(() => {});
-})();
-</script>
-<!-- == SECTION: script: reportes frame == -->
-<script>
-(() => {
-  const f = document.querySelector(".mapframe");
-  if (!f) return;
-  const api = new URLSearchParams(location.search).get("api");
-  if (api) { const u = new URL(f.src); u.searchParams.set("api", api); f.src = u; }
-  // The frame lays itself out (only the map) and says when its map is drawn; its load event, which
-  // waits for every picture and street, is the fallback.
-  const show = () => f.classList.add("ready");
-  addEventListener("message", (e) => { if (e.source === f.contentWindow && e.origin === location.origin && e.data === "mapa-listo") show(); });
-  f.addEventListener("load", show);
-  document.addEventListener("tema", () => {
-    const w = f.contentWindow, b = f.contentDocument && f.contentDocument.querySelector(".theme-btn");
-    if (w && w.aguaDark && b && w.aguaDark() !== aguaDark()) b.click();
-  });
-  const box = f.parentElement;
-  // Three seconds after landing, the page scrolls down to the map, unless the visitor has already
-  // scrolled or touched something, or asked for less motion.
-  let touched = false;
-  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, () => { touched = true; }, { passive: true, once: true });
-  setTimeout(() => {
-    if (touched || scrollY > 40 || "quieto" in document.documentElement.dataset || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // A variant can name what to scroll to instead (data-ancla); the header only covers it while it sticks.
-    const to = [...document.querySelectorAll("[data-ancla]")].find((e) => e.offsetParent) || box;
-    if (!to.offsetParent) return;
-    const head = document.querySelector("header.top"), sticks = head && /sticky|fixed/.test(getComputedStyle(head).position);
-    scrollTo({ top: to.getBoundingClientRect().top + scrollY - (sticks ? head.offsetHeight : 0), behavior: "smooth" });
-  }, 3000);
 })();
 </script>
 </body>
