@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="facebook-domain-verification" content="li0vsm7edv0afccxodm5t0jvyiw0za">
+<title>El terreno y el agua · Agua GDL</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="La zona metropolitana de Guadalajara en capas y en relieve: el terreno, los ríos, las zonas del tandeo del SIAPA, las cisternas y los reportes oficiales de falta de agua.">
+<link rel="canonical" href="https://aguagdl.com/terreno">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aguagdl.com/terreno">
+<meta property="og:title" content="El terreno y el agua en Guadalajara">
+<meta property="og:description" content="El relieve, los ríos, las zonas del tandeo, las cisternas y los reportes de falta de agua, capa por capa. El agua es un derecho. Exígelo.">
+<meta property="og:image" content="https://aguagdl.com/android-chrome-512x512.png">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/menu.css">
+<style>
+:root {
+  --bg: #f6fbfe; --surface: #ffffff; --subtle: #e0f2fe; --fg: #0c1e2c; --muted: #557083; --line: #d7e9f5;
+  --brand: #0284c7; --brand-deep: #0369a1; --link: #0369a1; --on-brand: #ffffff;
+  --primary: #0284c7; --on-primary: #ffffff; --ring: #0284c766;
+  --shadow: 0 1px 2px rgb(3 105 161 / .08);
+  --font: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --warn: #8a5a00; --warn-bg: #fff3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #06141d; --surface: #0a1c28; --subtle: #0c3149; --fg: #f0f9ff; --muted: #9bb8ca; --line: #18384d;
+    --link: #7dd3fc; --primary: #0ea5e9; --on-primary: #ffffff; --ring: #38bdf866; --brand: #0ea5e9; --brand-deep: #0284c7;
+    --warn: #ffd27a; --warn-bg: #3a2c10;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased }
+a { color: var(--link); text-underline-offset: 3px }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); border-radius: 6px }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; margin: 12px 0 10px; text-wrap: balance }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 16px; max-width: 64ch }
+.i { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.17em; flex-shrink: 0 }
+.i { --ic: currentColor }
+p > .i, h2 > .i { color: var(--ic) }
+.button { display: inline-flex; align-items: center; gap: 6px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 500; font-size: .95rem; text-decoration: none; padding: 10px 16px; border: 1px solid transparent; border-radius: 8px; box-shadow: var(--shadow); cursor: pointer; transition: background .15s }
+.button:hover { background: var(--brand-deep) }
+.button:disabled { opacity: .6; cursor: progress }
+.button.alt { background: color-mix(in srgb, var(--brand) 12%, var(--surface)); color: var(--link); border: 1.5px solid var(--brand) }
+.button.alt:hover { background: color-mix(in srgb, var(--brand) 22%, var(--surface)) }
+.button .i { color: inherit }
+.note { margin: 10px 0 0; font-size: .92rem; color: var(--muted); max-width: 80ch }
+.finder { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin: 0 0 12px }
+.search { position: relative; flex: 1 1 320px; min-width: 0 }
+.search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.search input { width: 100%; font: inherit; font-size: 1.05rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 40px 12px 42px; box-shadow: var(--shadow); transition: border-color .15s }
+.search input:focus-visible { border-color: var(--brand) }
+.search > .i { position: absolute; left: 14px; top: 15px; color: var(--muted) }
+.search .clear { position: absolute; right: 6px; top: 7px; width: 36px; height: 36px; display: grid; place-items: center; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 8px; cursor: pointer }
+.search .clear:hover { color: var(--fg); background: var(--subtle) }
+.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1100; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(3 14 22 / .18); max-height: 320px; overflow: auto }
+.suggest li { padding: 8px 10px; border-radius: 8px; cursor: pointer; line-height: 1.35 }
+.suggest li[aria-selected="true"], .suggest li:hover { background: var(--subtle) }
+.suggest .sub { display: block; color: var(--muted); font-size: .85rem }
+.suggest .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--zc, var(--muted)); margin-right: 6px; vertical-align: -1px }
+.mapwrap { position: relative }
+.bigmap { height: clamp(420px, 72vh, 760px); border-radius: 12px; border: 1px solid var(--line); background: var(--subtle) }
+.bigmap:focus-visible { outline: 3px solid var(--brand) }
+@media (prefers-color-scheme: dark) { .bigmap .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) } .bigmap.leaflet-container { background: #0c1e2c } }
+.map-label { background: var(--surface); color: var(--fg); border: 1px solid var(--line); font: 600 13px/1.3 var(--font); box-shadow: var(--shadow); padding: 6px 8px }
+.map-label::before { display: none }
+.map-label .sub { display: block; font-weight: 500; color: var(--muted) }
+.map-label .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--zc, var(--muted)); margin-right: 5px }
+.card { position: absolute; z-index: 1200; top: 12px; left: 12px; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 30px rgb(3 14 22 / .22) }
+@media (max-width: 760px) { .card { top: auto; bottom: 10px; left: 10px; width: calc(100% - 20px); max-height: 58% } }
+.card h2 { margin: 0 32px 2px 0; font-size: 1.3rem; line-height: 1.2; letter-spacing: -.02em; color: var(--link); text-transform: uppercase }
+.card .where { margin: 0 0 10px; color: var(--muted) }
+.card .close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; display: grid; place-items: center; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 8px; cursor: pointer }
+.card .close:hover { color: var(--fg); background: var(--subtle) }
+.zbox { border-left: 6px solid var(--zc, var(--muted)); background: var(--subtle); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px }
+.zbox.side { background: transparent; border: 1px dashed var(--line); border-left: 6px solid var(--zc, var(--muted)) }
+.zbox p { margin: 0 }
+.zbox .zn { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.zbox .zd { font-weight: 700; font-size: 1.1rem; line-height: 1.3 }
+.zbox.side .zd { font-weight: 600; font-size: 1rem }
+.zbox .next { margin-top: 4px; font-size: .95rem }
+.card .warn { background: var(--warn-bg); border-left: 5px solid var(--warn); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; font-size: .95rem }
+.card .subscribe { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 }
+.card .subscribe .button { font-size: .9rem; padding: 8px 12px }
+.card .note { margin-top: 10px; font-size: .85rem }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; margin: 10px 0 0; padding: 0; list-style: none }
+.legend button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-weight: 600; font-size: .95rem; color: var(--fg); background: none; border: 1px solid transparent; padding: 5px 9px; border-radius: 999px; cursor: pointer }
+.legend button:hover { background: var(--subtle) }
+.legend button[aria-pressed="true"] { background: var(--subtle); border-color: var(--zc) }
+.legend .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--zc); border: 1px solid rgb(0 0 0 / .25) }
+.pin { background: var(--surface); border: 3px solid var(--fg); border-radius: 50%; width: 16px; height: 16px; box-shadow: var(--shadow) }
+section { padding: 30px 0 8px }
+h2.ih { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -.02em; font-weight: 600 }
+.ih .i-badge { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--subtle); color: var(--brand); flex-shrink: 0 }
+.ih .i { color: inherit }
+section p, section li { max-width: 70ch }
+ul.plain { padding-left: 1.3em; margin: 0 0 14px }
+ul.plain li { margin: 0 0 8px }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 28px 0 48px; color: var(--muted); font-size: .85rem }
+footer p { margin: 0 0 8px; max-width: 70ch }
+/* The top menu as on the landing: its frame is 960 px wide, and 1320 px from 1100 px, so it sits on one row. */
+.wrap:has(> header.top) { max-width: 960px }
+@media (min-width: 1100px) { .wrap:has(> header.top) { max-width: 1320px } }
+.wrap:has(> header.top) > :not(header.top) { max-width: 1068px; margin-left: auto; margin-right: auto }
+</style>
+<style>/* Talavera */
+:root { --bg:#fbfaf6; --surface:#ffffff; --subtle:#e4eaf8; --fg:#14213d; --muted:#4f5b7a; --line:#c4cfe9;
+ --brand:#1d3f9e; --brand-deep:#142d75; --link:#1d3f9e; --primary:#1d3f9e; --on-primary:#fff; --ring:#1d3f9e55; --alarm:#1d3f9e; --mark:#f2c84b; --mark-fg:#14213d;
+ --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --serif: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif; --shadow:none;
+ --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 2l4 10-4 10-4-10z M2 12l10-4 10 4-10 4z' fill='%231d3f9e'/%3E%3C/svg%3E") }
+@media (prefers-color-scheme: dark) { :root { --bg:#0c1328; --surface:#121b36; --subtle:#1a2850; --fg:#eef1fb; --muted:#a6b1d6; --line:#2a3a6e; --brand:#7f9cf5; --brand-deep:#5b7be8; --link:#a9bdfa; --primary:#5b7be8; --alarm:#9fb4ff; --mark:#c9a12f; --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 2l4 10-4 10-4-10z M2 12l10-4 10 4-10 4z' fill='%237f9cf5'/%3E%3C/svg%3E") } }
+header.top { position: relative; border-bottom: 0 } html { overflow-x: clip } header.top::after { content: ""; position: absolute; left: calc(50% - 50vw); width: 100vw; bottom: -6px; height: 12px; background: var(--tile) center/12px 12px repeat-x; transition: opacity .2s }
+main h1, main h2 { font-weight: 400; font-style: italic }
+.vs-grid, .wall { border-top: 3px double var(--brand) }
+.card, .congreso, .signup, .finder, .summary, .boxes > * { border-radius: 4px !important; border: 3px double var(--brand) !important; box-shadow: none !important }
+.posts li { border-left: 3px double var(--brand) }
+.button { border-radius: 4px }
+footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-top: 34px }
+</style>
+<style>
+.escena { position: relative; height: clamp(440px, 74vh, 780px); perspective: 2200px; perspective-origin: 50% 40%; cursor: grab; touch-action: pan-y; overflow: hidden; background: var(--surface); border-radius: 4px; border: 3px double var(--brand) }
+.escena:active { cursor: grabbing }
+.pila { position: absolute; left: 50%; top: 52%; width: var(--w); height: calc(var(--w) * var(--asp)); margin-left: calc(var(--w) / -2); margin-top: calc(var(--w) * var(--asp) / -2); transform-style: preserve-3d }
+.hoja { position: absolute; inset: 0; transform-style: preserve-3d; background: color-mix(in srgb, var(--surface) calc(var(--papel) * 100%), transparent); outline: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); box-shadow: 0 6px 16px rgb(18 22 28 / .05) }
+.hoja.acento { box-shadow: 0 22px 52px rgb(18 22 28 / .18) }
+.pila.organica .hoja { outline: 0; -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 58%, transparent 100%) }
+.pila.circulo .hoja { outline: 0; clip-path: circle(min(48%, calc(var(--w) * var(--asp) * .48)) at 50% 50%) }
+.pila.circulo .hoja .rotulo, .pila.organica .hoja .rotulo { left: 50%; bottom: 8%; translate: -50% 0 }
+.hoja canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.hoja .rotulo { position: absolute; left: 3%; bottom: 3%; transform-origin: 0 100%; font: 600 calc(var(--w) * .021 * var(--ls, 1))/1.25 var(--font); background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--fg); border: 1px solid var(--line); padding: .35em .6em; border-radius: 999px; white-space: nowrap; display: flex; gap: .5em; align-items: center }
+.hoja .rotulo i { font-style: normal; font-weight: 500; color: var(--muted) }
+.hoja .rotulo b { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--brand); color: var(--surface); font-size: .85em }
+.hoja.acento .rotulo b { background: #b3121f; color: #fff }
+.cargando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); pointer-events: none }
+.controles { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 0 }
+.grupo { display: flex; flex-wrap: wrap; gap: 6px }
+.controles button { font: inherit; font-size: .95rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; cursor: pointer }
+.controles button:hover { background: var(--subtle) }
+.controles button[aria-pressed="true"] { background: var(--subtle); border-color: var(--brand); font-weight: 600 }
+.caja3d { position: relative; height: clamp(420px, 72vh, 760px); background: var(--surface); border-radius: 4px; border: 3px double var(--brand); overflow: hidden }
+#gl { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; outline: none }
+#gl:active { cursor: grabbing }
+#gl:focus-visible { box-shadow: inset 0 0 0 3px var(--ring) }
+.capas3d { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 12px 0 0; padding: 0; list-style: none }
+.capas3d label { display: inline-flex; align-items: center; gap: 7px; font-size: .95rem; background: var(--surface); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; cursor: pointer }
+.capas3d label:has(input:checked) { background: var(--subtle); border-color: var(--brand); font-weight: 600 }
+.capas3d input, .fila input { accent-color: var(--brand) }
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 10px 0 0; font-size: .95rem }
+.fila input[type=range] { width: min(240px, 50vw) }
+.fila output { min-width: 2.4em; font-variant-numeric: tabular-nums }
+.fila .gira { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px }
+.leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 10px 0 0; font-size: .85rem; color: var(--muted) }
+.leyenda .paso { display: inline-flex; align-items: center; gap: 5px }
+.leyenda i { width: 14px; height: 10px; border-radius: 2px }
+@media (max-width: 700px) { .escena { height: min(70vh, 500px) } .pila { top: 46% } .caja3d { height: min(66vh, 460px) } }
+</style>
+<script src="/theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
+    <nav class="site-nav" aria-label="Secciones">
+      <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
+      <a href="/siapabot-reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg>Reportes<span class="nav-largo"> oficiales</span></a>
+      <a href="/nocuadra"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#question-marks"/></svg>No cuadra</a>
+      <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
+      <a href="/cisternas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Cisternas</a>
+      <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#newspaper"/></svg>Noticias</a>
+      <details class="nav-more"><summary>Más</summary>
+        <div class="mas-panel">
+          <a href="/descuento"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#check"/></svg>Condonación</a>
+          <a href="/exige"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#megaphone"/></svg>Exige</a>
+          <a href="/fotos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#video"/></svg>Fotos</a>
+          <a href="/promesas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#bar-chart"/></svg>Cuentas</a>
+          <a href="/contamina"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Contaminación</a>
+          <a href="/antisionismo"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#heart"/></svg>Antisionismo</a>
+        </div></details>
+    </nav>
+  </header>
+
+  <main>
+    <h1>El terreno y el agua</h1>
+    <p class="lede"><strong>La zona metropolitana de Guadalajara en capas</strong>: el relieve, los ríos y arroyos, las zonas del tandeo del SIAPA, las cisternas comunitarias y los reportes oficiales de falta de agua de Guadalajara y Zapopan. Sepáralas una por una o míralas sobre el terreno en tres dimensiones.</p>
+
+    <section aria-labelledby="t-capas">
+      <h2 id="t-capas" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg></span>Capa por capa</h2>
+      <div class="escena" id="escena" role="img" aria-label="Seis capas del área metropolitana de Guadalajara apiladas: relieve, curvas de nivel, ríos, zonas del tandeo, cisternas y reportes de falta de agua."><div class="pila" id="pila"></div><p class="cargando" id="cargando1">Cargando las capas…</p></div>
+      <div class="controles" aria-label="Acomodo de las capas">
+        <div class="grupo" role="group" aria-label="Acomodo">
+          <button type="button" data-modo="junta">Juntas</button>
+          <button type="button" data-modo="pila">Pila</button>
+          <button type="button" data-modo="cascada">Cascada</button>
+          <button type="button" data-modo="mesa">Las 6</button>
+        </div>
+        <div class="grupo" role="group" aria-label="Forma">
+          <button type="button" data-forma="placa">Placa</button>
+          <button type="button" data-forma="organica">Orgánica</button>
+          <button type="button" data-forma="circulo">Círculo</button>
+        </div>
+        <div class="grupo">
+          <button type="button" id="gira1">Girar</button>
+          <button type="button" id="auto1">Animación</button>
+        </div>
+      </div>
+      <p class="note">Arrastra de lado para girar la pila. De abajo hacia arriba: 1 relieve, 2 curvas de nivel cada 100 m, 3 ríos y arroyos, 4 zonas del tandeo, 5 cisternas comunitarias y 6 reportes de falta de agua.</p>
+    </section>
+
+    <section aria-labelledby="t-relieve">
+      <h2 id="t-relieve" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg></span>En relieve</h2>
+      <div class="caja3d">
+        <canvas id="gl" tabindex="0" role="img" aria-label="Relieve de la zona metropolitana de Guadalajara en tres dimensiones, con las capas elegidas encima."></canvas>
+        <p class="cargando" id="cargando2">Cargando el relieve…</p>
+      </div>
+      <ul class="capas3d" aria-label="Capas sobre el relieve">
+        <li><label><input type="checkbox" data-capa="zonas" checked> Zonas del tandeo</label></li>
+        <li><label><input type="checkbox" data-capa="reportes"> Reportes por cada mil habitantes</label></li>
+        <li><label><input type="checkbox" data-capa="rios" checked> Ríos y arroyos</label></li>
+        <li><label><input type="checkbox" data-capa="curvas"> Curvas cada 100 m</label></li>
+      </ul>
+      <div class="fila">
+        <label for="ex">Exagerar el relieve</label><input id="ex" type="range" min="1" max="8" step="0.5" value="4"><output id="exv" for="ex">×4</output>
+        <label class="gira"><input type="checkbox" id="gira2"> Girar solo</label>
+      </div>
+      <div class="leyenda" id="ley-reportes" hidden>
+        <span>Reportes por cada mil habitantes:</span>
+        <span class="paso"><i style="background:#f9c9b4"></i>menos de 2</span><span class="paso"><i style="background:#f28b6b"></i>2 a 5</span><span class="paso"><i style="background:#e0402f"></i>5 a 10</span><span class="paso"><i style="background:#b3121f"></i>10 a 20</span><span class="paso"><i style="background:#7f0f17"></i>20 o más</span><span>· sin color: sin reportes o sin dato</span>
+      </div>
+      <p class="note">Arrastra de lado para girar; con el ratón, arrastra hacia arriba o abajo para inclinar. Para acercar: Ctrl o ⌘ con la rueda, o pellizca con dos dedos. En el teclado, las flechas lo giran y lo inclinan.</p>
+    </section>
+
+    <p class="note" id="fuentes"></p>
+    <noscript><p class="note">Estos mapas necesitan JavaScript.</p></noscript>
+
+    <section aria-labelledby="ojo">
+      <h2 id="ojo" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#info"/></svg></span>Ten en cuenta</h2>
+      <ul class="plain">
+        <li><strong>Un reporte no es un corte.</strong> Las capas de reportes cuentan los registros de falta de agua que entregaron los gobiernos de Guadalajara y Zapopan, no personas ni días sin agua. En unas colonias se reporta más que en otras por razones que estos datos no ven. Están en <a href="/cruces">Cruces de datos</a>.</li>
+        <li><strong>Que una colonia esté en lo alto y tenga muchos reportes no prueba que una cosa cause la otra.</strong> Estos mapas ponen los datos uno sobre otro; no dicen por qué falta el agua.</li>
+        <li><strong>El relieve está exagerado</strong> (×4 al abrir) para que se note: en la realidad la ciudad es mucho más plana de lo que se ve aquí. El modelo del INEGI es de 30 m y es menos preciso en lo plano.</li>
+        <li><strong>Los ríos y arroyos son los que dibujó el INEGI</strong>, casi todos intermitentes: llevan agua solo en lluvias. Muchos ya no se ven en la calle porque la ciudad los entubó o los cubrió; el mapa marca por dónde corría el agua, no si hoy corre. Hay más en <a href="/capas">Relieve y ríos</a>.</li>
+      </ul>
+    </section>
+  </main>
+
+
+  <footer>
+    <p>Agua GDL es una iniciativa ciudadana, no oficial y sin partido. No tiene relación con el SIAPA ni con el Gobierno de Jalisco.</p>
+    <p><a href="/">Inicio</a> · <a href="/avisos">¿Qué zona me toca?</a> · <a href="/privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos de uso</a> · <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a></p>
+  </footer>
+</div>
+<script src="/terreno.js"></script>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const quieto = P.has("quieto") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // draw only while a map is on screen
+  const visible = new Map();
+  const io = new IntersectionObserver((es) => es.forEach((e) => visible.set(e.target, e.isIntersecting)));
+  const mira = (el) => { visible.set(el, true); io.observe(el); return () => visible.get(el); };
+  let d;
+  try { d = await MAPAS.cargar(); }
+  catch (e) { document.getElementById("cargando1").textContent = document.getElementById("cargando2").textContent = "No se pudieron cargar los datos del mapa."; return; }
+  const fin = (f) => { const [, m, dd] = f.split("-"); return +dd + " " + ["", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+m]; };
+  const fuera = (m) => (d.cruces.sin_unir[m] + d.cruces.carga[m]).toLocaleString("es-MX");
+  const fuentes = document.getElementById("fuentes");
+  fuentes.innerHTML =
+    `Fuentes: relieve, curvas y ríos del INEGI (<a href="https://www.inegi.org.mx/app/geo2/elevacionesmex/" rel="noopener">Continuo de Elevaciones Mexicano 3.0</a>, 30 m, y <a href="https://www.inegi.org.mx/temas/hidrografia/" rel="noopener">Red Hidrográfica 1:50 000</a>). ` +
+    `Zonas: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">mapa de la rotación del SIAPA</a>. Cisternas: las de <a href="/cisternas">/cisternas</a> (mapa de Tlaquepaque, respuesta de Zapopan, La Crónica y Milenio). ` +
+    `Reportes: los que registraron Guadalajara (15 oct – ${fin(d.cruces.fin.G)}) y Zapopan (15 oct – ${fin(d.cruces.fin.Z)}), por cada mil habitantes (censo 2020), en colonias de 500 habitantes o más, como en <a href="/cruces">Cruces de datos</a>. ` +
+    `No incluyen los reportes cuya colonia no se pudo ubicar en el mapa del SIAPA ni la carga de Zapopan del 1 nov hecha a nombre del SIAPA (fuera: ${fuera("G")} de Guadalajara y ${fuera("Z")} de Zapopan). Agua GDL no es del INEGI ni del SIAPA.`;
+
+  // ================= Capa por capa: six sheets in CSS 3D (after EveryCityMap's «deconstruct» view)
+  (() => {
+    const CAPAS = [ // bottom to top
+      { id: "relieve", t: "Relieve", f: "INEGI", base: true },
+      { id: "curvas", t: "Curvas cada 100 m", f: "INEGI" },
+      { id: "rios", t: "Ríos y arroyos", f: "INEGI" },
+      { id: "zonas", t: "Zonas del tandeo", f: "SIAPA" },
+      { id: "cisternas", t: "Cisternas comunitarias", f: "como en /cisternas" },
+      { id: "reportes", t: "Reportes de falta de agua", f: "Guadalajara y Zapopan", acento: true },
+    ];
+    const esc = document.getElementById("escena"), pila = document.getElementById("pila");
+    document.getElementById("cargando1").remove();
+    const angosto = () => esc.clientWidth < 700;
+    let W = 0;
+    const medir = () => { W = angosto() ? esc.clientWidth * 0.74 : Math.min(esc.clientWidth * 0.42, esc.clientHeight * 0.62); pila.style.setProperty("--w", W + "px"); };
+    medir();
+    pila.style.setProperty("--asp", MAPAS.ASPECT);
+    CAPAS.forEach((c, i) => {
+      const h = document.createElement("div");
+      h.className = "hoja" + (c.acento ? " acento" : "");
+      h.style.setProperty("--papel", c.base ? 1 : 0.35);
+      h.appendChild(MAPAS.pintar[c.id](d, 1600));
+      const r = document.createElement("span");
+      r.className = "rotulo";
+      r.innerHTML = `<b>${i + 1}</b>${c.t} <i>· ${c.f}</i>`;
+      h.appendChild(r);
+      pila.appendChild(h);
+      c.el = h;
+    });
+    const n = CAPAS.length, mid = (n - 1) / 2;
+    const MODOS = {
+      junta:   { rx: 34, rz: -10, hoja: (i) => [0, 0, (i - mid) * 2, 1] },
+      pila:    { rx: 58, rz: -36, hoja: (i) => [0, 0, (i - mid) * W * 0.17, 1] },
+      cascada: { rx: 60, rz: -34, hoja: (i) => { const k = angosto() ? 0.62 : 1; return [(i - mid) * W * 0.30 * k, -(i - mid) * W * 0.16 * k, (i - mid) * W * 0.13 * k, 0.72]; } },
+      mesa:    { rx: 0, rz: 0, hoja: (i) => { const H = W * MAPAS.ASPECT, cols = angosto() ? 2 : 3, rows = Math.ceil(n / cols), j = n - 1 - i, c = j % cols, r = Math.floor(j / cols), s = (angosto() ? 1.2 : 0.94) / cols;
+               return [(c - (cols - 1) / 2) * W * (s + 0.03), (r - (rows - 1) / 2) * H * (s + 0.05), 0, s]; } },
+    };
+    const est = CAPAS.map((_, i) => MODOS.junta.hoja(i)), ang = { rx: MODOS.junta.rx, rz: MODOS.junta.rz }, usr = { rx: 0, rz: 0 };
+    let modo = "junta", gira = false, auto = !quieto, t0 = performance.now(), last = t0, salto = true;
+    const GUION = [["junta", 1600], ["pila", 4200], ["cascada", 4200], ["mesa", 4600], ["pila", 2600]];
+    const CICLO = GUION.reduce((a, [, t]) => a + t, 0);
+    const marcar = () => {
+      document.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === modo));
+      document.getElementById("auto1").setAttribute("aria-pressed", auto);
+      document.getElementById("gira1").setAttribute("aria-pressed", gira);
+    };
+    const enVista = mira(esc);
+    function cuadro(now) {
+      const dt = Math.min(64, now - last); last = now;
+      if (enVista() || salto) {
+        if (auto) { let k = (now - t0) % CICLO; for (const [m, t] of GUION) { if (k < t) { if (m !== modo) { modo = m; marcar(); } break; } k -= t; } }
+        if (gira) usr.rz -= dt * 0.006;
+        const M = MODOS[modo], a = quieto || salto ? 1 : 1 - Math.pow(0.0025, dt / 1000);
+        salto = false;
+        ang.rx += (M.rx + (modo === "mesa" ? 0 : usr.rx) - ang.rx) * a;
+        ang.rz += (M.rz + (modo === "mesa" ? 0 : usr.rz) - ang.rz) * a;
+        pila.style.transform = `rotateX(${ang.rx}deg) rotateZ(${ang.rz}deg)`;
+        CAPAS.forEach((c, i) => {
+          const t = M.hoja(i), e = est[i];
+          for (let k = 0; k < 4; k++) e[k] += (t[k] - e[k]) * a;
+          c.el.style.transform = `translate3d(${e[0]}px, ${e[1]}px, ${e[2]}px) scale(${e[3]})`;
+          c.el.style.setProperty("--ls", Math.min(1.5, 1 / e[3]).toFixed(3));
+        });
+      }
+      requestAnimationFrame(cuadro);
+    }
+    requestAnimationFrame(cuadro);
+    marcar();
+    const cambia = () => { if (quieto) salto = true; };
+    document.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = () => { auto = false; modo = b.dataset.modo; marcar(); cambia(); }));
+    const forma = (f) => { pila.classList.remove("organica", "circulo"); if (f !== "placa") pila.classList.add(f);
+      document.querySelectorAll("[data-forma]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.forma === f)); };
+    document.querySelectorAll("[data-forma]").forEach((b) => (b.onclick = () => forma(b.dataset.forma)));
+    forma(["organica", "circulo"].includes(P.get("forma")) ? P.get("forma") : "placa");
+    if (P.get("modo") in MODOS) { auto = false; modo = P.get("modo"); marcar(); }
+    document.getElementById("gira1").onclick = () => { gira = !gira; marcar(); };
+    document.getElementById("auto1").onclick = () => { auto = !auto; t0 = performance.now(); marcar(); };
+    let arr = null;
+    esc.addEventListener("pointerdown", (e) => { arr = [e.clientX, e.clientY]; });
+    esc.addEventListener("pointermove", (e) => { if (!arr) return; usr.rz -= (e.clientX - arr[0]) * 0.25; if (e.pointerType === "mouse") usr.rx = Math.max(-30, Math.min(25, usr.rx - (e.clientY - arr[1]) * 0.2)); arr = [e.clientX, e.clientY]; cambia(); });
+    const suelta = () => (arr = null);
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => esc.addEventListener(t, suelta));
+    addEventListener("resize", () => { medir(); salto = true; });
+  })();
+
+  // ================= En relieve: a WebGL slab from INEGI's CEM 3.0 (experiments/mapas/prep.sh builds the files)
+  (async () => {
+    const GW = 512, GH = 421, BASE = 900; // alturas.bin: Int16, 512 × 421 cells of 84.8 Web Mercator metres
+    const CELDA = 84.794 * Math.cos((20.65 * Math.PI) / 180); // a cell's ground width at the frame's middle latitude, so ×N is true exaggeration
+    const aviso = document.getElementById("cargando2");
+    const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    let buf, color, sombra;
+    try {
+      [buf, color, sombra] = await Promise.all([
+        fetch("/capas/alturas.bin").then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }), img("/capas/color.jpg"), img("/capas/sombra.jpg"),
+      ]);
+    } catch (e) { aviso.textContent = "No se pudo cargar el relieve."; return; }
+    const alt = new Int16Array(buf);
+    const TW = 2048, tex = MAPAS.canvas(TW), tx = tex.getContext("2d"), capas = {};
+    const on = (k) => document.querySelector(`[data-capa=${k}]`).checked;
+    function textura() {
+      tx.globalCompositeOperation = "source-over"; tx.globalAlpha = 1;
+      tx.drawImage(color, 0, 0, tex.width, tex.height);
+      tx.globalCompositeOperation = "multiply"; tx.globalAlpha = 0.75;
+      tx.drawImage(sombra, 0, 0, tex.width, tex.height);
+      const draw = (k, a, opt) => { if (!on(k)) return; capas[k] ||= MAPAS.pintar[k](d, TW, opt); tx.globalAlpha = a; tx.drawImage(capas[k], 0, 0); };
+      draw("zonas", 0.8, { alpha: 0.7, edge: "rgba(20,33,61,.35)" }); // multiply, so the shading shows through
+      draw("reportes", 0.95, { alpha: 0.95 });
+      tx.globalCompositeOperation = "source-over";
+      draw("curvas", 0.6, { color: "#5a4128" });
+      draw("rios", 1);
+      tx.globalAlpha = 1;
+      document.getElementById("ley-reportes").hidden = !on("reportes");
+    }
+    const cv = document.getElementById("gl");
+    const gl = cv.getContext("webgl", { antialias: true });
+    if (!gl || !gl.getExtension("OES_element_index_uint")) { aviso.textContent = "Tu navegador no puede dibujar este relieve en 3D (WebGL)."; return; }
+    aviso.remove();
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, `
+      attribute vec3 p; attribute vec2 uv; attribute vec3 col; attribute vec3 nrm;
+      uniform mat4 m; uniform float ex; varying vec2 v; varying vec3 c; varying float lit;
+      void main() { vec3 q = vec3(p.x, p.y, p.z * ex); v = uv; c = col;
+        lit = col.r < 0.0 ? 1.0 : 0.55 + 0.45 * max(dot(normalize(nrm), normalize(vec3(-0.5, 0.7, 0.6))), 0.0);
+        gl_Position = m * vec4(q.x, q.z, q.y, 1.0); }`));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
+      precision mediump float; uniform sampler2D t; varying vec2 v; varying vec3 c; varying float lit;
+      void main() { gl_FragColor = c.r < 0.0 ? texture2D(t, v) : vec4(c * lit, 1.0); }`));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const A = (n) => gl.getAttribLocation(prog, n), U = (n) => gl.getUniformLocation(prog, n);
+    // world: x across (−1..1 over the frame's width), y north–south, z up in the same units, scaled by `ex` in the shader
+    const SX = 2 / (GW - 1), SY = SX, M2U = SX / CELDA;
+    const h = (i, j) => { const v = alt[j * GW + i]; return (v === 32767 ? 0 : v - BASE) * M2U; };
+    const HX = (GW - 1) / 2, HY = (GH - 1) / 2;
+    const pos = [], uvs = [], cols = [], nrms = [], idx = [];
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { pos.push((i - HX) * SX, (j - HY) * SY, h(i, j)); uvs.push(i / (GW - 1), j / (GH - 1)); cols.push(-1, 0, 0); nrms.push(0, 0, 1); }
+    for (let j = 0; j < GH - 1; j++) for (let i = 0; i < GW - 1; i++) { const a = j * GW + i; idx.push(a, a + 1, a + GW, a + 1, a + GW + 1, a + GW); }
+    const FLOOR = -0.06; // the slab's four walls, earth-coloured, down to a floor below the lowest point
+    const wall = (pts, nn) => {
+      const s = pos.length / 3;
+      pts.forEach(([i, j]) => {
+        pos.push((i - HX) * SX, (j - HY) * SY, h(i, j)); uvs.push(0, 0); cols.push(.55, .42, .30); nrms.push(...nn);
+        pos.push((i - HX) * SX, (j - HY) * SY, FLOOR); uvs.push(0, 0); cols.push(.36, .27, .2); nrms.push(...nn);
+      });
+      for (let k = 0; k < pts.length - 1; k++) { const a = s + 2 * k; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    };
+    const run = (n, f) => Array.from({ length: n }, (_, k) => f(k));
+    wall(run(GW, (k) => [k, GH - 1]), [0, 1, 0]); wall(run(GW, (k) => [k, 0]), [0, -1, 0]);
+    wall(run(GH, (k) => [0, k]), [-1, 0, 0]); wall(run(GH, (k) => [GW - 1, k]), [1, 0, 0]);
+    const buf3 = (arr, name, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); const l = A(name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); };
+    buf3(pos, "p", 3); buf3(uvs, "uv", 2); buf3(cols, "col", 3); buf3(nrms, "nrm", 3);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+    const glt = gl.createTexture();
+    let pinta = true;
+    function subir() {
+      textura();
+      gl.bindTexture(gl.TEXTURE_2D, glt);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      pinta = true;
+    }
+    const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
+    const persp = (f, asp, nn, fa) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + nn) / (nn - fa), -1, 0, 0, (2 * fa * nn) / (nn - fa), 0]); };
+    const look = (e, c) => {
+      const z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]], zl = Math.hypot(...z); z.forEach((_, i) => (z[i] /= zl));
+      const x = [z[2], 0, -z[0]], xl = Math.hypot(...x); x.forEach((_, i) => (x[i] /= xl));
+      const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+      return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
+        -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]);
+    };
+    const cam = { yaw: -0.35, pitch: 0.72, dist: 3.5 * Math.max(1, (cv.clientHeight / cv.clientWidth) * 1.15) };
+    let ex = 4, gira = false, last = performance.now(), fondo = [1, 1, 1];
+    const leeFondo = () => { const c = getComputedStyle(cv.parentNode).backgroundColor.match(/[\d.]+/g) || [255, 255, 255]; fondo = c.slice(0, 3).map((v) => v / 255); pinta = true; };
+    leeFondo();
+    document.addEventListener("tema", () => setTimeout(leeFondo, 0));
+    const enVista = mira(cv);
+    function dibujar(now) {
+      const dt = Math.min(64, now - last); last = now;
+      if (gira && enVista()) { cam.yaw += dt * 0.00006; pinta = true; }
+      if (pinta) {
+        const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), hh = Math.round(cv.clientHeight * dpr);
+        if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; }
+        gl.viewport(0, 0, w, hh);
+        gl.clearColor(fondo[0], fondo[1], fondo[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+        const eye = [Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, Math.sin(cam.pitch) * cam.dist, Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist];
+        gl.uniformMatrix4fv(U("m"), false, mul(persp(0.62, w / hh, 0.05, 20), look(eye, [0, -0.05, 0])));
+        gl.uniform1f(U("ex"), ex); gl.uniform1i(U("t"), 0);
+        gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0);
+        pinta = false;
+      }
+      requestAnimationFrame(dibujar);
+    }
+    subir();
+    requestAnimationFrame(dibujar);
+    // one finger or the mouse turns and tilts (on touch, a vertical swipe scrolls the page: pan-y); two fingers pinch to zoom
+    let drag = null; const pts = new Map();
+    cv.addEventListener("pointerdown", (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; });
+    cv.addEventListener("pointermove", (e) => {
+      if (!pts.has(e.pointerId)) return;
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; const d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pts.set(e.pointerId, [e.clientX, e.clientY]); const [c, dd] = [...pts.values()]; const d1 = Math.hypot(c[0] - dd[0], c[1] - dd[1]); if (d1 > 0) cam.dist = Math.max(0.9, Math.min(8, cam.dist * d0 / d1)); pinta = true; return; }
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      cam.yaw -= (e.clientX - drag[0]) * 0.006;
+      if (e.pointerType === "mouse") cam.pitch = Math.max(0.12, Math.min(1.5, cam.pitch + (e.clientY - drag[1]) * 0.005));
+      drag = [e.clientX, e.clientY]; pinta = true;
+    });
+    const up = (e) => pts.delete(e.pointerId);
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => cv.addEventListener(t, up));
+    cv.addEventListener("wheel", (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); cam.dist = Math.max(0.9, Math.min(8, cam.dist * Math.exp(e.deltaY * 0.004))); pinta = true; }, { passive: false });
+    cv.addEventListener("keydown", (e) => { const k = { ArrowLeft: [-.08, 0], ArrowRight: [.08, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key]; if (k) { cam.yaw += k[0]; cam.pitch = Math.max(.12, Math.min(1.5, cam.pitch + k[1])); pinta = true; e.preventDefault(); } });
+    addEventListener("resize", () => (pinta = true));
+    document.querySelectorAll("[data-capa]").forEach((i) => (i.onchange = subir));
+    const exI = document.getElementById("ex"), exV = document.getElementById("exv");
+    exI.oninput = () => { ex = +exI.value; exV.textContent = "×" + ex; pinta = true; };
+    const gI = document.getElementById("gira2"); gI.onchange = () => (gira = gI.checked);
+    if (P.get("capa") === "reportes") { document.querySelector("[data-capa=reportes]").checked = true; document.querySelector("[data-capa=zonas]").checked = false; subir(); }
+    window.__listo = true;
+  })();
+})();
+</script>
+</body>
+</html>
