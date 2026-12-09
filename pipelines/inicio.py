@@ -378,7 +378,7 @@ def main():
         kick("Agua GDL · el año en el agua"),
         tit("Guadalajara 2026", c="xl"),
         gancho("El año en que el agua llegó sucia, y luego dejó de llegar"),
-        nota("Toca la pantalla para pausar. En los mapas, pausa y arrastra o acerca. Cada dato trae su fuente abajo.", en=2.4),
+        nota("Desliza o usa la rueda para pasar de escena. Toca para pausar; en pausa, los mapas se arrastran y se acercan. Cada dato trae su fuente abajo.", en=2.4),
     ], [], fondo=0, dur=7.5))
 
     # El agua sucia

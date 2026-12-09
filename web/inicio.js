@@ -290,6 +290,81 @@
     ultimoFondo = -1; ensucia();
   }
 
+  // ---------- the rest of the page ----------
+  // the landing doesn't scroll (Ricardo, 8 Dec 2026: «the whole screen is the video»): what used to sit under the
+  // player opens over it as a sheet, from «Leer más», «Todo como texto» or a link to one of its sections
+  const hoja = document.getElementById("hoja"), raiz = document.documentElement;
+  let hojaAbierta = false, abridor = null, fijo = null, fijoHasta = 0, pausoHoja = false;
+  // the section it opened at stays under the bar while what's above it loads (5 s at most), until the visitor moves the sheet
+  function alinear() {
+    if (!fijo || !hojaAbierta || performance.now() > fijoHasta) return;
+    const alto = $(".hoja-barra", hoja).offsetHeight;
+    hoja.scrollTop = fijo.getBoundingClientRect().top - hoja.getBoundingClientRect().top + hoja.scrollTop - alto - 8;
+  }
+  // while it's open, the menu and the player behind it take no focus, keys or screen reader
+  function aparte(si) { marco.inert = si; if (cabecera) cabecera.inert = si; }
+  function abrirHoja(destino) {
+    if (!hoja || !raiz.classList.contains("pantalla")) return false;
+    // the sheet isn't part of the fullscreen player
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+    if (!hojaAbierta) {
+      hojaAbierta = true;
+      abridor = document.activeElement;
+      if (jugando) { pausar(); pausoHoja = true; }
+      hoja.classList.add("abierta");
+      aparte(true);
+    }
+    fijo = destino && destino !== hoja ? destino : null;
+    fijoHasta = performance.now() + 5000;
+    if (fijo) alinear(); else hoja.scrollTop = 0;
+    $(".hoja-cerrar", hoja).focus({ preventScroll: true });
+    return true;
+  }
+  function cerrarHoja(seguir = true) {
+    if (!hojaAbierta) return;
+    hojaAbierta = false;
+    fijo = null;
+    hoja.classList.remove("abierta");
+    aparte(false);
+    // a link to one of its sections (/#contacto) would open it again on reload
+    if (enHoja()) history.replaceState(null, "", location.pathname + location.search);
+    (abridor && marco.contains(abridor) ? abridor : esc).focus({ preventScroll: true });
+    // it plays again only if the sheet is what paused it
+    const seguia = pausoHoja;
+    pausoHoja = false;
+    if (seguir && seguia && !document.hidden) jugar();
+  }
+  const enHoja = () => {
+    let el = null;
+    try { el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (_) {}
+    return el && hoja && hoja.contains(el) ? el : null;
+  };
+  if (hoja) {
+    $(".hoja-cerrar", hoja).addEventListener("click", () => cerrarHoja());
+    for (const tipo of ["wheel", "touchstart", "pointerdown", "keydown"]) hoja.addEventListener(tipo, () => { fijo = null; }, { passive: true });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(alinear); for (const h of hoja.children) ro.observe(h); }
+    document.addEventListener("click", (ev) => {
+      const a = ev.target.closest && ev.target.closest('a[href^="#"]');
+      if (!a) return;
+      let el = null;
+      try { el = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); } catch (_) {}
+      if (el && hoja.contains(el) && abrirHoja(el)) ev.preventDefault();
+    });
+    // a link from elsewhere to one of its sections (/#contacto) opens it there
+    if (enHoja()) abrirHoja(enHoja());
+    addEventListener("hashchange", () => { const el = enHoja(); if (el) abrirHoja(el); });
+  }
+
+  // one step of a scroll, a swipe, ↑ or ↓: the next scene or the one before, from its start, playing
+  function paso(d) {
+    if (!D) return;
+    const i = escenaEn(t), j = clamp(i + d, 0, E.length - 1);
+    if (j === i && d > 0) return;
+    ir(inicio[j]);
+    jugar();
+  }
+
   // ---------- controls ----------
   btnPlay.addEventListener("click", alternar);
   grande.addEventListener("click", jugar);
@@ -337,27 +412,33 @@
   // keys: in the player, the usual ones; elsewhere on the page, while it's on screen, only k, j and l (Space keeps scrolling)
   let enVista = true;
   document.addEventListener("keydown", (ev) => {
+    if (hojaAbierta) { if (ev.key === "Escape") { ev.preventDefault(); cerrarHoja(); } return; }
     if (ev.metaKey || ev.ctrlKey || ev.altKey || !D) return;
     const a = document.activeElement, dentro = marco.contains(a);
     if (!dentro && a && a !== document.body) return;
     if (!dentro && !enVista) return;
     if (dentro && a.closest(".rec-barra") && /Arrow|Page|Home|End/.test(ev.key)) return;
+    // the page doesn't scroll, so the keys act anywhere but in the menu; ↑ and ↓ change scene like a scroll
     const k = ev.key.toLowerCase();
-    if (!dentro && !/^[kjl]$/.test(k)) return;
     if (k === " " || k === "k") { if (a && a.tagName === "BUTTON" && k === " ") return; ev.preventDefault(); alternar(); }
     else if (k === "arrowleft" || k === "j") { ev.preventDefault(); ir(t - (k === "j" ? 10 : 5)); }
     else if (k === "arrowright" || k === "l") { ev.preventDefault(); ir(t + (k === "l" ? 10 : 5)); }
+    else if (k === "arrowdown" || k === "pagedown") { ev.preventDefault(); paso(1); }
+    else if (k === "arrowup" || k === "pageup") { ev.preventDefault(); paso(-1); }
     else if (k === "f" && !full.hidden) full.click();
     else if (/^[0-9]$/.test(k)) ir((Number(k) / 10) * total);
   });
 
-  // a tap on the stage plays or pauses; on a map it pauses and grabs the map instead
-  const punteros = new Map();
+  // a tap on the stage plays or pauses; on a map it pauses and grabs the map instead. A finger swiped up or down
+  // changes scene, except on a map that is paused or taken sideways, which it drags
+  const punteros = new Map(), activos = new Set();
   let movio = false, toque = null;
   esc.addEventListener("pointerdown", (ev) => {
     if (ev.target.closest("a, button")) return;
-    toque = { x: ev.clientX, y: ev.clientY };
-    movio = false;
+    activos.add(ev.pointerId);
+    // a second finger makes it a pinch, never a tap or a swipe
+    if (activos.size === 1 || !toque) { toque = { x: ev.clientX, y: ev.clientY, dedo: ev.pointerType !== "mouse", id: ev.pointerId }; movio = false; }
+    else toque.varios = true;
     const e = E[actual];
     if (e && e.mapa) punteros.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   });
@@ -374,6 +455,7 @@
     const p = punteros.get(ev.pointerId);
     if (!movio) {
       if (!toque || Math.hypot(ev.clientX - toque.x, ev.clientY - toque.y) < 6) return;
+      if (jugando && toque.dedo && punteros.size === 1 && Math.abs(ev.clientY - toque.y) > Math.abs(ev.clientX - toque.x)) { punteros.delete(ev.pointerId); return; }
       movio = true;
       agarrar(e);
       try { esc.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -393,25 +475,46 @@
     ensucia();
   });
   const fuera = (ev) => {
-    const e = E[actual], tap = ev.type === "pointerup" && toque && !movio && !ev.target.closest("a, button");
+    activos.delete(ev.pointerId);
+    const e = E[actual], solo = toque && !toque.varios && toque.id === ev.pointerId;
+    const dx = solo ? ev.clientX - toque.x : 0, dy = solo ? ev.clientY - toque.y : 0;
+    const suelta = ev.type === "pointerup" && solo && !movio && !ev.target.closest("a, button");
+    const tap = suelta && Math.hypot(dx, dy) < 10;
+    const desliza = suelta && toque.dedo && Math.abs(dy) >= 40 && Math.abs(dy) > 1.3 * Math.abs(dx);
     if (punteros.has(ev.pointerId)) {
       punteros.delete(ev.pointerId);
       if (tap && e && e.mapa) { agarrar(e); const r = esc.getBoundingClientRect(); mostrarTip(ev.clientX - r.left, ev.clientY - r.top); }
     } else if (tap && !(e && e.mapa)) alternar();
-    if (!punteros.size) toque = null;
+    else if (desliza) paso(dy < 0 ? 1 : -1);
+    if (!activos.size) toque = null;
   };
   esc.addEventListener("pointerup", fuera);
   esc.addEventListener("pointercancel", fuera);
   esc.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") tip.hidden = true; });
-  // a plain wheel scrolls the page (as on /terreno); Ctrl/⌘ + wheel, a trackpad pinch, fullscreen or a grabbed map zoom it
-  esc.addEventListener("wheel", (ev) => {
-    const e = E[actual];
-    if (!e || !e.mapa) return;
-    if (!(ev.ctrlKey || ev.metaKey || camUsr || document.fullscreenElement || document.webkitFullscreenElement)) return;
+  // the page doesn't scroll: a wheel or a trackpad flick changes scene, one step per flick, its momentum included;
+  // over a map, Ctrl/⌘ + wheel or a pinch zooms it, and so does a plain wheel once the map is grabbed
+  let ruedaSuma = 0, ruedaUlt = 0, ruedaHasta = 0;
+  addEventListener("wheel", (ev) => {
+    if (!D || hojaAbierta || (ev.target instanceof Element && ev.target.closest("details[open]"))) return;
+    const e = E[actual], sobre = ev.target instanceof Element && esc.contains(ev.target);
+    if (e && e.mapa && sobre && (ev.ctrlKey || ev.metaKey || camUsr)) {
+      ev.preventDefault();
+      agarrar(e);
+      const r = esc.getBoundingClientRect();
+      zoom(Math.exp(ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0018)), ev.clientX - r.left, ev.clientY - r.top);
+      return;
+    }
+    if (ev.ctrlKey || ev.metaKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
     ev.preventDefault();
-    agarrar(e);
-    const r = esc.getBoundingClientRect();
-    zoom(Math.exp(ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0018)), ev.clientX - r.left, ev.clientY - r.top);
+    const ahora = performance.now();
+    if (ahora < ruedaHasta) { ruedaHasta = Math.max(ruedaHasta, ahora + 200); return; }
+    if (ahora - ruedaUlt > 300) ruedaSuma = 0;
+    ruedaUlt = ahora;
+    ruedaSuma += ev.deltaY * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 600 : 1);
+    if (Math.abs(ruedaSuma) < 30) return;
+    paso(Math.sign(ruedaSuma));
+    ruedaSuma = 0;
+    ruedaHasta = ahora + 650;
   }, { passive: false });
 
   function zoom(f, sx, sy) {
@@ -442,12 +545,12 @@
   // pause when the page or the player is out of sight, and pick up again when it's back
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && jugando) { pausar(); autoPausa = true; }
-    else if (!document.hidden && autoPausa && enVista) jugar();
+    else if (!document.hidden && autoPausa && enVista && !hojaAbierta) jugar();
   });
   new IntersectionObserver(([en]) => {
     enVista = en.intersectionRatio >= 0.35;
     if (!enVista && jugando) { pausar(); autoPausa = true; }
-    else if (enVista && autoPausa && !document.hidden) jugar();
+    else if (enVista && autoPausa && !document.hidden && !hojaAbierta) jugar();
   }, { threshold: [0, 0.35, 0.6] }).observe(esc);
 
   addEventListener("resize", medir);
@@ -465,7 +568,7 @@
     const i = E.findIndex((e) => e.id === b.dataset.ir);
     if (i < 0) return;
     ir(inicio[i]);
-    marco.scrollIntoView({ behavior: QUIETO ? "auto" : "smooth", block: "start" });
+    cerrarHoja(false);
     jugar();
   });
 
@@ -507,9 +610,12 @@
     if (q) t = clamp(Number(q) || 0, 0, total - 0.001);
     else if (k >= 0) t = inicio[k];
     marco.classList.add("listo");
-    if (QUIETO) { grande.hidden = false; ensucia(); } else jugar();
+    if (QUIETO) { grande.hidden = false; ensucia(); }
+    else if (hojaAbierta) { pausoHoja = true; ensucia(); }
+    else jugar();
   }).catch((err) => {
     console.error(err);
+    raiz.classList.remove("pantalla");
     $(".rec-cargando", marco).textContent = "No se pudo cargar el recorrido. Abajo está todo como texto.";
   });
 })();

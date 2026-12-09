@@ -177,7 +177,11 @@
 .rec-caps button { flex: 0 0 auto; background: rgb(20 20 22 / .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #f2f2f2; border: 1px solid rgb(255 255 255 / .16); border-radius: 99px; padding: 7px 13px;
   font: inherit; font-size: 13px; cursor: pointer; }
 .rec-caps button[aria-current="true"] { color: #151515; background: var(--acc); border-color: var(--acc); font-weight: 700; }
-.rec-ayuda { position: relative; z-index: 1; margin: 0; padding: 0 12px 12px; color: #e0e0e6; font-size: 12.5px; text-shadow: 0 1px 6px rgb(0 0 0 / .8); }
+.rec-abajo { position: relative; z-index: 1; display: flex; align-items: flex-start; }
+.rec-abajo .rec-caps { flex: 1; min-width: 0; }
+.rec-leer { flex: none; margin: 4px 10px 10px 0; padding: 7px 13px; border-radius: 99px; border: 1px solid var(--acc); color: var(--acc); background: rgb(20 20 22 / .5);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 13px; font-weight: 700; line-height: inherit; text-decoration: none; white-space: nowrap; }
+.rec-leer:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 @media (max-width: 560px) {
   .rec-ctrl { gap: 0; padding: 4px 4px; }
   .rec-ctrl .menos { display: none; }
@@ -201,4 +205,21 @@ main > .rec { width: var(--ancho, 100vw); margin: 0 0 0 calc(50% - var(--ancho, 
   text-shadow: 0 1px 8px rgb(0 0 0 / .6); }
 .con-rec header.top::after { display: none; }
 .con-rec header.top .mas-panel { text-shadow: none; }
-.rec-ayuda a { color: #d8d8d8; }
+
+/* ---------- the landing is one screen, the video (Ricardo, 8 Dec 2026); index.html sets .pantalla, inicio.js drops it
+   if the film can't load, and without JS the page scrolls as before ---------- */
+html.pantalla, html.pantalla body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.pantalla .wrap { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.pantalla header.top { flex: none; }
+.pantalla main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.pantalla main > .rec { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.pantalla .rec-escenario { flex: 1 1 0; height: auto; min-height: 0; max-height: none; touch-action: none; }
+.pantalla .rec-ctrl, .pantalla .rec-abajo { flex: none; }
+/* what used to sit under the player: a sheet over it, in the site's own look */
+.hoja-barra { display: none; }
+.pantalla main > .hoja { position: fixed; inset: 0; z-index: 30; max-width: none; margin: 0; padding: 0 16px 24px; overflow: hidden auto; overscroll-behavior: contain;
+  background: var(--bg); color: var(--fg); visibility: hidden; transform: translateY(100%); transition: transform .3s ease, visibility 0s .3s; }
+.pantalla main > .hoja.abierta { visibility: visible; transform: none; transition: transform .3s ease; }
+.pantalla .hoja > * { max-width: 928px; margin-left: auto; margin-right: auto; }
+.pantalla .hoja > .hoja-barra { display: flex; position: sticky; top: 0; z-index: 5; max-width: none; margin: 0 -16px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .pantalla main > .hoja, .pantalla main > .hoja.abierta { transition: none; } }

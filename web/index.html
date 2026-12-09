@@ -51,7 +51,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: none; box-
 .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px }
 @media (min-width: 1100px) {
   .wrap { max-width: 1320px }
-  main > :not(.rec), .wrap > footer { max-width: 928px; margin-left: auto; margin-right: auto }
+  main > :not(.rec) { max-width: 928px; margin-left: auto; margin-right: auto }
 }
 
 /* Header and menu: the same on every page */
@@ -169,7 +169,7 @@ main h1, main h2 { font-weight: 400; font-style: italic }
 footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-top: 34px }
 </style>
 <style>/* Muro de fotos: the headline over the protest-sign photos; pipelines/fotos.py writes the wall between its markers */
-main > .headline.cartel { position: relative; isolation: isolate; padding: 32px 0 40px; margin-bottom: 0; color: #fff }
+.headline.cartel { position: relative; isolation: isolate; padding: 32px 0 40px; margin-bottom: 0; color: #fff }
 .headline .fondo { position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(0, 1fr); grid-auto-flow: dense; gap: 2px; background: #0a1022; overflow: hidden }
 .headline .fondo img.g { grid-column: span 2; grid-row: span 2 }
 .headline .fondo img.v { grid-column: 2; grid-row: 1 / span 3 }
@@ -180,9 +180,11 @@ main > .headline.cartel { position: relative; isolation: isolate; padding: 32px 
 .headline.cartel .kicker { color: var(--mark) }
 .headline .pie { position: absolute; left: 0; bottom: 8px; margin: 0; font-size: .74rem; color: rgb(255 255 255 / .82) }
 .headline .pie a { color: #fff }
-@media (max-width: 760px) { .headline .fondo { grid-template-columns: repeat(4, 1fr) } main > .headline.cartel { padding: 16px 0 32px } }
+@media (max-width: 760px) { .headline .fondo { grid-template-columns: repeat(4, 1fr) } .headline.cartel { padding: 16px 0 32px } }
 </style>
 <script src="/theme.js"></script>
+<!-- the landing is one screen (inicio.css, .pantalla) unless one of the player's scripts fails to load or throws -->
+<script>document.documentElement.classList.add("pantalla");addEventListener("error",function(e){var s=(e.target&&e.target.src)||e.filename||"";if(/\/inicio(-mapa|-glifos)?\.js/.test(s))(document.documentElement.classList.remove("pantalla"),document.querySelectorAll("[inert]").forEach(function(n){n.inert=false}))},true)</script>
 <link rel="stylesheet" href="/inicio.css">
 <script src="/inicio-glifos.js" defer></script>
 <script src="/inicio-mapa.js" defer></script>
@@ -237,9 +239,10 @@ main > .headline.cartel { position: relative; isolation: isolate; padding: 32px 
         <button type="button" class="rec-vel" data-vel aria-label="Velocidad">1×</button>
         <button type="button" class="rec-full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button>
       </div>
-      <nav class="rec-caps" aria-label="Capítulos del recorrido"></nav>
-      <p class="rec-ayuda">Toca el video para pausarlo. En pausa, los mapas se arrastran y se acercan. Las fuentes de cada escena están abajo a la izquierda y, <a href="#guion-texto">abajo, todo como texto</a>.</p>
+      <div class="rec-abajo"><nav class="rec-caps" aria-label="Capítulos del recorrido"></nav><a class="rec-leer" href="#hoja">Leer más</a></div>
     </div>
+    <div class="hoja" id="hoja">
+    <div class="hoja-barra"><button type="button" class="button hoja-cerrar">Volver al video</button></div>
     <div class="headline cartel">
       <!-- fotos.py: muro --><div class="fondo" aria-hidden="true"><img src="/img/fondo/youtube-szoxagvQoUE-v.webp" class=v alt="" decoding="async"><img src="/img/fondo/2026-11-22-marcha-4.webp" alt="" decoding="async"><img src="/img/fondo/2026-11-22-marcha-3.webp" alt="" decoding="async"><img src="/img/fondo/2026-11-22-marcha-2.webp" alt="" decoding="async"><img src="/img/fondo/2026-11-05-congreso-2-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/2026-11-05-congreso-1-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/bd520b623f71-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/f137047d1c16-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/2026-11-22-marcha-1.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814123941862.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814120608529.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814113941863.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814110608530.webp" alt="" decoding="async"><img src="/img/fondo/coyotera-2026-11-10-1483814107275197.webp" alt="" decoding="async"><img src="/img/fondo/737dd23baec1-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/zonadocs-2026-11-01-queremos-agua-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/7f33367dbe70-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/c1a35e45be99-g.webp" class=g alt="" decoding="async"><img src="/img/fondo/196195af8b46.webp" alt="" decoding="async"><img src="/img/fondo/telediario-reel-1843437323326305.webp" alt="" decoding="async"><img src="/img/fondo/e5a5b9b3f16b.webp" alt="" decoding="async"><img src="/img/fondo/67408355f01b.webp" alt="" decoding="async"></div><p class="pie">Fotos de medios y vecinos · <a href="/fotos">ver las 244</a></p><!-- /fotos.py: muro -->
       <div>
@@ -351,7 +354,7 @@ main > .headline.cartel { position: relative; isolation: isolate; padding: 32px 
   <div class="caps">
     <details open><summary>2026</summary>
     <ol>
-      <li>Agua GDL · el año en el agua. Guadalajara 2026. El año en que el agua llegó sucia, y luego dejó de llegar. Toca la pantalla para pausar. En los mapas, pausa y arrastra o acerca. Cada dato trae su fuente abajo. <button type="button" class="ir" data-ir="portada">Verlo</button></li>
+      <li>Agua GDL · el año en el agua. Guadalajara 2026. El año en que el agua llegó sucia, y luego dejó de llegar. Desliza o usa la rueda para pasar de escena. Toca para pausar; en pausa, los mapas se arrastran y se acercan. Cada dato trae su fuente abajo. <button type="button" class="ir" data-ir="portada">Verlo</button></li>
     </ol></details>
     <details><summary>El agua sucia</summary>
     <ol>
@@ -463,12 +466,13 @@ main > .headline.cartel { position: relative; isolation: isolate; padding: 32px 
       <p>Si tienes dudas o datos sobre el agua en tu colonia, o quieres ayudar, puedes escribirnos. Si eres de una organización vecinal o civil que trabaja por el agua, también nos encantaría hablar.</p>
       <a class="email" href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a>
     </section>
-  </main>
 
   <footer>
     <p>Agua GDL es una iniciativa ciudadana, no oficial y sin partido. No tiene relación con el SIAPA ni con el Gobierno de Jalisco.</p>
     <p><a href="/colonia/">Cortes por colonia</a> · <a href="/exige">Escríbele a Lemus y al Congreso</a> · <a href="/quien-somos">Quién somos</a> · <a href="/privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos de uso</a></p>
   </footer>
+    </div>
+  </main>
 </div>
 <!-- == SECTION: script: API counts == -->
 <script>
