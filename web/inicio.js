@@ -142,7 +142,8 @@
   // ---------- the glyph background ----------
   const G = window.GLIFOS;
   const fx = fondo.getContext("2d"), lx = luz.getContext("2d");
-  let img = null, gw = 0, gh = 0, ultimoFondo = -1, CW = 1, CH = 1, OY = 0;
+  let img = null, gw = 0, gh = 0, fw = 0, fh = 0, ultimoFondo = -1, CW = 1, CH = 1, OY = 0;
+  let nvN = null, nvV = null, colI = null, colF = null;
   // map scenes have no glyph of their own: the bands around the map follow the scene's colour
   const GLIFO_PAL = { lavender: 0, coral: 1, lime: 2 };
   function medirFondo() {
@@ -154,13 +155,26 @@
     CW = Math.max(1, rc.width); CH = Math.max(1, rc.height);
     // the stage's top inside that strip: the field keeps its place on the stage and runs on past it
     OY = esc.getBoundingClientRect().top - rc.top;
-    const k = CW / CH;
+    const k = CW / CH, m = Math.min(W, H);
+    // the field costs up to 12 ms a frame on this coarse grid, so only its level is worked out there; the canvases are
+    // finer (a cell of 2 px on a phone, about 4 on a big screen) and the ramp's colours are laid on them from that level,
+    // so the thin rims between bands come out as lines and not as steps (Ricardo, 8 Dec 2026: «certain gradients look
+    // very pixelated»)
     gw = Math.round(k >= 1 ? 150 : 84);
     gh = Math.max(40, Math.round(gw / k));
-    fondo.width = luz.width = gw;
-    fondo.height = luz.height = gh;
-    img = fx.createImageData(gw, gh);
-    const m = Math.min(W, H);
+    const s = Math.max(2, m * 0.0045);
+    fw = Math.max(gw, Math.round(CW / s));
+    fh = Math.max(gh, Math.round(CH / s));
+    fondo.width = luz.width = fw;
+    fondo.height = luz.height = fh;
+    img = fx.createImageData(fw, fh);
+    nvN = new Float32Array(gw * gh); nvV = new Float32Array(gw * gh);
+    // each fine column: the coarse column on its left and how far it lies towards the next
+    colI = new Int32Array(fw); colF = new Float32Array(fw);
+    for (let i = 0; i < fw; i++) {
+      const u = clamp(((i + 0.5) * gw) / fw - 0.5, 0, gw - 1);
+      colI[i] = Math.min(gw - 2, Math.floor(u)); colF[i] = u - colI[i];
+    }
     fondo.style.filter = `blur(${(m * 0.006).toFixed(1)}px)`;
     luz.style.filter = `blur(${(m * 0.045).toFixed(1)}px)`;
   }
@@ -174,7 +188,7 @@
   function pintarFondo(e, tg) {
     if (!G) return;
     // half the stage's height in the field's units: on a wide stage the bands sit further out, behind the menu and the controls
-    const hy = clamp(0.6 + 0.25 * (H / W), 0.72, 0.8), kx = clamp((2 * hy * W) / H, 1, 1.6), NL = G.NL, d = img.data;
+    const hy = clamp(0.6 + 0.25 * (H / W), 0.72, 0.8), kx = clamp((2 * hy * W) / H, 1, 1.6), N1 = G.NL - 1, d = img.data;
     // while a step slides, the scene leaving and the one coming share these two canvases, one sky above the other (or
     // fading into it, with less motion): the canvases never move and no copy of a sky is laid over them (with copies,
     // iOS showed the new scene's sky at once; Ricardo, 8 Dec 2026)
@@ -184,37 +198,53 @@
     // where they meet, in the canvas's own rows, blended over a band on the incoming side, so the seam is soft and a
     // step that has not moved yet shows only the old sky (at px 0 the seam is the canvas's last visible row)
     const borde = viejo && !QUIETO ? CH / 2 + ((paso.dir > 0 ? paso.px + paso.D : paso.px) - CH / 2) / ESCALA : 0, banda = Math.max(24, CH * 0.07);
-    const nivel = (c, x, y, cen) => {
-      if (cen <= 0) return 0;
-      let h = c.g.f(x, y, c.T);
-      if (c.g.espejo) h = Math.max(h, c.g.espejo * c.g.f(x, -y, c.T2));
-      if (c.g.gira) h = Math.max(h, c.g.gira * c.g.f(-x, -y, c.T2));
-      return Math.min(NL - 1, Math.max(0, (h * cen * c.lat * (NL - 1)) | 0)) * 3;
-    };
+    // how much of the row yc px down the strip is the leaving sky's (it only grows or only shrinks down the strip)
+    const peso = (yc) => (!viejo ? 0 : QUIETO ? 1 - clamp(Math.abs(paso.px) / paso.D) : clamp((paso.dir > 0 ? borde - yc : yc - borde) / banda + 1));
     const fila = (c, yc) => ((yc - c.dy - OY) / H - 0.5) * 2 * hy;
-    for (let j = 0; j < gh; j++) {
-      const yc = ((j + 0.5) / gh) * CH;
-      // how much of this row is the leaving sky's
-      let w = 0;
-      if (viejo) w = QUIETO ? 1 - clamp(Math.abs(paso.px) / paso.D) : clamp((paso.dir > 0 ? borde - yc : yc - borde) / banda + 1);
-      const yn = fila(nuevo, yc), cn = G.centro(yn), yv = viejo ? fila(viejo, yc) : 0, cv = viejo ? G.centro(yv) : 0;
+    const niveles = (c, nv, j, yc) => {
+      const y = fila(c, yc), cen = G.centro(y), g = c.g, o = j * gw;
       for (let i = 0; i < gw; i++) {
-        const k = (j * gw + i) * 4, x = ((i + 0.5) / gw - 0.5) * kx;
-        if (w <= 0) {
-          const a = nivel(nuevo, x, yn, cn), L = nuevo.L;
-          d[k] = L[a]; d[k + 1] = L[a + 1]; d[k + 2] = L[a + 2];
-        } else if (w >= 1) {
-          const a = nivel(viejo, x, yv, cv), L = viejo.L;
-          d[k] = L[a]; d[k + 1] = L[a + 1]; d[k + 2] = L[a + 2];
-        } else {
-          const a = nivel(nuevo, x, yn, cn), b = nivel(viejo, x, yv, cv), L = nuevo.L, V = viejo.L;
-          d[k] = L[a] + (V[b] - L[a]) * w; d[k + 1] = L[a + 1] + (V[b + 1] - L[a + 1]) * w; d[k + 2] = L[a + 2] + (V[b + 2] - L[a + 2]) * w;
+        if (cen <= 0) { nv[o + i] = 0; continue; }
+        const x = ((i + 0.5) / gw - 0.5) * kx;
+        let h = g.f(x, y, c.T);
+        if (g.espejo) h = Math.max(h, g.espejo * g.f(x, -y, c.T2));
+        if (g.gira) h = Math.max(h, g.gira * g.f(-x, -y, c.T2));
+        nv[o + i] = h * cen * c.lat;
+      }
+    };
+    // the field's level on the coarse grid, in the rows where a fine row between them shows that sky
+    const alto = CH / gh;
+    for (let j = 0; j < gh; j++) {
+      const yc = (j + 0.5) * alto, wa = peso(yc - alto), wb = peso(yc + alto);
+      if (Math.min(wa, wb) < 1) niveles(nuevo, nvN, j, yc);
+      if (Math.max(wa, wb) > 0) niveles(viejo, nvV, j, yc);
+    }
+    // the ramp's colours on the fine canvas, from the level carried between the four coarse cells around each point
+    const idx = (v) => Math.min(N1, Math.max(0, (v * N1) | 0)) * 3;
+    const L = nuevo.L, V = viejo ? viejo.L : null;
+    for (let jj = 0; jj < fh; jj++) {
+      const w = peso(((jj + 0.5) / fh) * CH);
+      const v = clamp(((jj + 0.5) * gh) / fh - 0.5, 0, gh - 1), j0 = Math.min(gh - 2, Math.floor(v)), ty = v - j0, r0 = j0 * gw, r1 = r0 + gw;
+      let k = jj * fw * 4;
+      for (let ii = 0; ii < fw; ii++, k += 4) {
+        const i0 = colI[ii], tx = colF[ii];
+        let a = 0, b = 0;
+        if (w < 1) {
+          const p = nvN[r0 + i0] + (nvN[r0 + i0 + 1] - nvN[r0 + i0]) * tx, q = nvN[r1 + i0] + (nvN[r1 + i0 + 1] - nvN[r1 + i0]) * tx;
+          a = idx(p + (q - p) * ty);
         }
+        if (w > 0) {
+          const p = nvV[r0 + i0] + (nvV[r0 + i0 + 1] - nvV[r0 + i0]) * tx, q = nvV[r1 + i0] + (nvV[r1 + i0 + 1] - nvV[r1 + i0]) * tx;
+          b = idx(p + (q - p) * ty);
+        }
+        if (w <= 0) { d[k] = L[a]; d[k + 1] = L[a + 1]; d[k + 2] = L[a + 2]; }
+        else if (w >= 1) { d[k] = V[b]; d[k + 1] = V[b + 1]; d[k + 2] = V[b + 2]; }
+        else { d[k] = L[a] + (V[b] - L[a]) * w; d[k + 1] = L[a + 1] + (V[b + 1] - L[a + 1]) * w; d[k + 2] = L[a + 2] + (V[b + 2] - L[a + 2]) * w; }
         d[k + 3] = 255;
       }
     }
     fx.putImageData(img, 0, 0);
-    lx.clearRect(0, 0, gw, gh);
+    lx.clearRect(0, 0, fw, fh);
     lx.drawImage(fondo, 0, 0);
   }
 
