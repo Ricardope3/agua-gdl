@@ -60,6 +60,19 @@
       (b.fuera ? el : col).append(n);
       e.anim.push(n);
     }
+    // photos that open out of their point on the map (pintarPops)
+    e.pops = ((e.mapa && e.mapa.fotos) || []).map((f) => {
+      const fig = document.createElement("figure");
+      fig.className = "rec-pop";
+      fig.innerHTML = `<img decoding="async" width="${f.w}" height="${f.h}"><figcaption><b></b><span></span></figcaption>`;
+      const im = fig.querySelector("img");
+      im.alt = f.alt;
+      im.onload = ensucia;
+      fig.querySelector("b").textContent = f.pie;
+      fig.querySelector("span").textContent = f.sub;
+      el.append(fig);
+      return { f, fig, im, k: "" };
+    });
     capasEl.append(el);
     e.el = el;
   }
@@ -135,8 +148,44 @@
 
   let necesitaRios = false, necesitaRelieve = false;
   function dibujarMapa(e, lt) {
-    const ctx = mapaCv.getContext("2d");
-    MAPA.dibujar(ctx, W, H, dpr, camara(e, lt), capasMapa(e, lt), ACC[e.pal]);
+    const ctx = mapaCv.getContext("2d"), cam = camara(e, lt);
+    MAPA.dibujar(ctx, W, H, dpr, cam, capasMapa(e, lt), ACC[e.pal]);
+    return cam;
+  }
+
+  // a photo that opens out of its point like a tooltip and closes back into it, following the point; to its right, or
+  // its left when the right has no room
+  function pintarPops(e, lt, cam) {
+    if (!e.pops.length) return;
+    const v = MAPA.vista(W, H, cam), m = Math.min(W, H) / 100, base = Math.max(11, Math.min(W, H) * 0.024);
+    for (const p of e.pops) {
+      const [t0, t1] = p.f.t;
+      const s = clamp(Math.min(sale((lt - t0) / 0.45), 1 - Math.pow(clamp((lt - t1 + 0.3) / 0.3), 2)));
+      const o = clamp(Math.min((lt - t0) / 0.12, (t1 - lt) / 0.12));
+      const P = D.mapa.puntos[p.f.p], x = MAPA.X(P.lon) * v.s + v.ox, y = MAPA.Y(P.lat) * v.s + v.oy;
+      const fuera = x < 0 || x > W || y < 0 || y > H || !p.im.complete || !p.im.naturalWidth;
+      if (s <= 0.002 || o <= 0 || fuera) { if (p.o !== 0) { p.o = 0; p.fig.style.visibility = "hidden"; p.fig.style.opacity = 0; } continue; }
+      const key = `${W}x${H}`;
+      if (p.k !== key) {
+        p.k = key;
+        const ar = p.f.w / p.f.h;
+        let wp, hp;
+        if (retrato) { wp = 0.5 * W; hp = wp / ar; if (hp > 0.34 * H) { hp = 0.34 * H; wp = hp * ar; } }
+        else { hp = 0.42 * H; wp = hp * ar; if (wp > 0.3 * W) { wp = 0.3 * W; hp = wp / ar; } }
+        p.im.style.width = wp.toFixed(1) + "px"; p.im.style.height = hp.toFixed(1) + "px";
+        p.bw = p.fig.offsetWidth; p.bh = p.fig.offsetHeight;
+      }
+      const g = base * 0.34 + 2 * m, izq = x + g + p.bw > W - 2 * m && x - g - p.bw >= 2 * m;
+      const left = clamp(izq ? x - g - p.bw : x + g, 2 * m, Math.max(2 * m, W - 2 * m - p.bw)), top = clamp(y - p.bh / 2, 4 * m, Math.max(4 * m, H - 12 * m - p.bh));
+      p.fig.classList.toggle("izq", izq);
+      p.fig.style.left = left.toFixed(1) + "px";
+      p.fig.style.top = top.toFixed(1) + "px";
+      p.fig.style.setProperty("--cy", clamp(y - top, 2 * m, p.bh - 2 * m).toFixed(1) + "px");
+      p.fig.style.transformOrigin = `${(x - left).toFixed(1)}px ${(y - top).toFixed(1)}px`;
+      p.fig.style.transform = QUIETO ? "" : `scale(${s.toFixed(4)})`;
+      p.fig.style.opacity = o;
+      if (p.o !== 1) { p.o = 1; p.fig.style.visibility = "visible"; }
+    }
   }
 
   // ---------- the glyph background ----------
@@ -266,6 +315,8 @@
     marco.dataset.tipo = e.tipo;
     const esMapa = !!e.mapa;
     marco.classList.toggle("con-mapa", esMapa);
+    // this scene's map photos and the next one's start loading
+    for (const x of [e, E[i + 1]]) for (const p of (x && x.pops) || []) if (!p.im.getAttribute("src")) p.im.src = p.f.src;
     camUsr = null; vuelta = null;
     marco.classList.remove("agarrado");
     aviso.hidden = true; tip.hidden = true;
@@ -325,7 +376,7 @@
     mostrar(i);
     const e = E[i], lt = t - inicio[i];
     pintarBloques(e, lt);
-    if (e.mapa) dibujarMapa(e, lt);
+    if (e.mapa) pintarPops(e, lt, dibujarMapa(e, lt));
     if (ahora - ultimoFondo > 50 || !jugando) { ultimoFondo = ahora; pintarFondo(e, t); }
     relojBarra();
   }

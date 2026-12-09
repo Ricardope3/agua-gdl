@@ -438,14 +438,27 @@ def main():
              "El SIAPA a Tlajomulco, oficio DG-135/2026, 6 de marzo de 2026"),
     ], [["/tlajomulco", "/tlajomulco"], ["oficio DG-135/2026 (PDF)", "/datos/siapa-dg-135-2026.pdf"]], fondo=10))
     tp = puntos["t9"]
+    # three annex photographs open out of their points, one at a time (Ricardo, 8 Dec 2026: «just one picture so it's not a side by side»),
+    # as /tlajomulco's figures give them
+    fig = {n: (src, int(w), int(h), alt, nombre, pag) for n, src, w, h, alt, nombre, pag in re.findall(
+        r'<figure id="foto-(\w+)">\s*<a [^>]*>.*?<img src="([^"]+)" width="(\d+)" height="(\d+)" alt="([^"]+)"[^>]*>\s*'
+        r'<!-- /foto:[^>]*>\s*</a>\s*<figcaption>Descarga ([^<]+)<span class="sub">[^<]*<a href="[^"#]*#page=(\d+)', tl, re.S)}
+    POPS = [("9", 6.0), ("8", 8.8), ("6", 11.6)]
+    igual("the descargas pop-ups' PDF pages", [fig[n][5] for n, _ in POPS], ["13", "12", "10"])
+    igual("each pop-up's figure is its point's", [fig[n][4] for n, _ in POPS], [puntos["t" + n]["t"].split(" · ")[1] for n, _ in POPS])
+    igual("each pop-up holds one photograph", [bool(re.search(r"fotograf[ií]as", fig[n][3], re.I)) for n, _ in POPS], [False] * 3)
+    DG135 = "/datos/siapa-dg-135-2026.pdf"
+    fotos_tl = [{"t": [t0, round(t0 + 2.6, 2)], "p": "t" + n, "src": fig[n][0], "w": fig[n][1], "h": fig[n][2], "alt": fig[n][3],
+                 "pie": puntos["t" + n]["t"], "sub": f"Foto del SIAPA, oficio DG-135/2026, p.\N{NO-BREAK SPACE}{fig[n][5]}\N{NO-BREAK SPACE}del\N{NO-BREAK SPACE}PDF"} for n, t0 in POPS]
     E.append(escena("descargas", "calidad", "lime", "Los puntos de descarga en Tlajomulco", [
         kick("Tlajomulco, marzo de 2026"),
         txt("El SIAPA marcó en un plano <b>diez puntos de descarga</b>; su anexo trae fotos y coordenadas de siete."),
         cita("de los diez puntos señalados por el SIAPA, cinco actualmente no existen desde hace muchos años", "El director de Infraestructura Hidráulica de Tlajomulco, en el boletín del municipio, 10 de marzo", en=4.6),
         nota("El boletín no dice cuáles son. Los documentos que dirían quién tiene razón no se han entregado."),
-    ], [["/tlajomulco", "/tlajomulco"], ["boletín de Tlajomulco, 10 mar 2026", BOL_TL]], tipo="mapa", dur=14,
-        mapa={"cam": [ciudad, [1.2, -103.37, 20.665, 30], [4.2, tp["lon"] + 0.012, tp["lat"] - 0.025, 13], [14, tp["lon"] + 0.01, tp["lat"] - 0.03, 12]],
-              "capas": {"relieve": [0, None], "rios": [0.8, None], "puntos": [[3.4 + 0.35 * i, None, k] for i, k in enumerate(puntos)]}}))
+    ], [["/tlajomulco", "/tlajomulco"], ["boletín de Tlajomulco, 10 mar 2026", BOL_TL], ["SIAPA, oficio DG-135/2026 (PDF)", DG135]], tipo="mapa", dur=15,
+        mapa={"cam": [ciudad, [1.2, -103.37, 20.665, 30], [4.2, tp["lon"] + 0.012, tp["lat"] - 0.025, 13], [15, tp["lon"] + 0.01, tp["lat"] - 0.03, 12]],
+              "capas": {"relieve": [0, None], "rios": [0.8, None], "puntos": [[3.4 + 0.35 * i, None, k] for i, k in enumerate(puntos)]},
+              "fotos": fotos_tl}))
 
     # Los cortes
     E.append(escena("octubre", "cortes", "coral", "De los bloqueos a los cortes", [
