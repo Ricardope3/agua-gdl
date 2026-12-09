@@ -52,6 +52,14 @@ NUBES_MAX = 1.0  # % of the dam and its ring flagged by SCL; above this a date i
 BRUMA_MAX = 0.13  # median blue reflectance of the window; above it, haze SCL does not flag (10 Feb 2026)
 NDVI_PLANTAS = 0.4
 PLANTAS_NIR = 0.15  # plants also need this much near infrared: on dark water NDVI is noise
+# Old-collection items (Earth Search's «sentinel-2-l2a», baseline 04.00 on) whose pixels still carry Sentinel-2's
+# +1000. On 8 Dec 2026 each of the 62 such items historia.csv uses (all of 2022) was set beside Planetary
+# Computer's copy of the same scene, which keeps the +1000: on these six the two agree within a few DN; on 55 Earth
+# Search's sit about 1000 below, as they sit below Collection 1's on all 564 scenes both Earth Search collections
+# hold; 13 Nov 2022 has no copy there. The item flag «earthsearch:boa_offset_applied» is false on these and on
+# items without the offset alike. METODOS.md §1.
+CON_DESFASE = {"S2B_13QFC_20220201_0_L2A", "S2A_13QFC_20220206_0_L2A", "S2B_13QFC_20220211_0_L2A",
+               "S2A_13QFC_20220216_0_L2A", "S2B_13QFC_20220221_0_L2A", "S2A_13QFC_20220226_0_L2A"}
 HA = 0.01  # one 10 m pixel
 RECORTE = (70, 178, 56, 178)  # rows and columns drawn: the outline (rows 84–163, columns 71–162) and ~140 m around it
 # The dates the self-contained summary shows: covered, clearing, open, the last clear image before the closure, after it.
@@ -94,9 +102,9 @@ def correr(args):
         raise RuntimeError(f"{' '.join(args[:2])}… failed:\n{r.stderr.strip()}")
 
 
-def buscar():
+def buscar(coleccion=COLECCION, desde=DESDE, hasta=HASTA):
     """Every scene over the dam in the period, following the search's next links."""
-    cuerpo = {"collections": [COLECCION], "bbox": BUSQUEDA, "datetime": f"{DESDE}/{HASTA}", "limit": 100}
+    cuerpo = {"collections": [coleccion], "bbox": BUSQUEDA, "datetime": f"{desde}/{hasta}", "limit": 100}
     escenas = []
     while cuerpo:
         req = urllib.request.Request(STAC, data=json.dumps(cuerpo).encode(), headers={
@@ -111,7 +119,13 @@ def buscar():
             for comun, b in list(BANDAS.items()) + [("scl", "SCL")]:
                 a = it["assets"][comun]
                 rb = (a.get("raster:bands") or [{}])[0]
-                bandas[b] = {"href": a["href"], "escala": rb.get("scale", 1), "offset": rb.get("offset", 0)}
+                # The older collection lists -0.1 on every item, but before baseline 04.00 its pixels carry no
+                # offset, and from 04.00 most had the +1000 taken out: see CON_DESFASE.
+                if coleccion == "sentinel-2-l2a":
+                    offset = -0.1 if it["id"] in CON_DESFASE else 0
+                else:
+                    offset = rb.get("offset", 0)
+                bandas[b] = {"href": a["href"], "escala": rb.get("scale", 1), "offset": offset}
             escenas.append({"id": it["id"], "fecha": p["datetime"], "nubes_teja": p.get("eo:cloud_cover"),
                             "baseline": p.get("s2:processing_baseline"), "bandas": bandas})
         nxt = [l for l in d.get("links", []) if l.get("rel") == "next"]
@@ -156,10 +170,27 @@ def ventana(escena, banda):
     return leer_asc(ruta)
 
 
+def desfase(escena, leer=None):
+    """An old-collection item from baseline 04.00 cached with offset None (before 8 Dec 2026): -0.1 if it is in
+    CON_DESFASE, else 0. Given leer (band -> raw window), it also warns when the darkest 1% of the blue pixels SCL
+    calls vegetation, bare soil or water is 1000 DN or more on an item outside the list: worth checking against
+    another copy, though cloud and haze trip it too (20 of the 564 twinned items), so it doesn't decide."""
+    if escena.get("_desfase") is None:
+        escena["_desfase"] = -0.1 if escena["id"] in CON_DESFASE else 0.0
+        if leer is not None and not escena["_desfase"]:
+            dn, scl = leer("B02"), leer("SCL")
+            dn = dn[np.isin(scl, [4, 5, 6]) & (dn > 0)]
+            if dn.size >= 100 and np.percentile(dn, 1) >= 1000:
+                print(f"{escena['id']}: clear blue pixels at 1000 DN or more; check its offset (CON_DESFASE)",
+                      file=sys.stderr)
+    return escena["_desfase"]
+
+
 def reflectancia(escena, banda):
     b = escena["bandas"][banda]
     dn = ventana(escena, banda)
-    r = dn * b["escala"] + b["offset"]
+    offset = b["offset"] if b["offset"] is not None else desfase(escena, lambda x: ventana(escena, x))
+    r = dn * b["escala"] + offset
     r[dn == 0] = np.nan  # 0 is no data
     return r
 
@@ -261,7 +292,7 @@ def medir(escena, z):
     fila["agua_scl_ha"] = round((validos & (scl == AGUA_SCL)).sum() * HA, 2)
     fila["agua_ndwi_ha"] = round((validos & (ndwi > 0)).sum() * HA, 2)
     fila["agua_mndwi_ha"] = round((validos & (mndwi > 0)).sum() * HA, 2)
-    clave = escena["fecha"][:10] + "_" + escena["id"].split("_")[2][9:15]
+    clave = escena.get("clave") or escena["fecha"][:10] + "_" + escena["id"].split("_")[2][9:15]
     color = np.dstack([estirar(r["B04"], 0.25), estirar(r["B03"], 0.25), estirar(r["B02"], 0.25)])
     falso = np.dstack([estirar(r["B08"], 0.45), estirar(r["B04"], 0.25), estirar(r["B03"], 0.25)])
     infra = np.dstack([estirar(r["B11"], 0.35), estirar(r["B08"], 0.45), estirar(r["B04"], 0.25)])

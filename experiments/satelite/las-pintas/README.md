@@ -20,6 +20,13 @@ Nothing here is published, and nothing is a claim until `verificador` and Ricard
 | `resumen.html` | Ten dates with the images inside the file (about 1 MB), to send on its own. Gitignored; rebuilt by every run. |
 | `cache/` | Raw band windows as ASCII grids (113 MB). Gitignored. |
 | `img/` | Natural colour, infrared and class images per date, cropped to the dam (4.8 MB). Gitignored. |
+| `historia.py` | The same measure from 3 Jan 2017: every scene in both collections, and each announced or contracted clean-up set against it. |
+| `desfase.py` | Which items of the older collection still carry Sentinel-2's +1000, checked against Planetary Computer's copies (`../METODOS.md` §1). |
+| `historia.csv` | One row per date (697): 337 measured, 330 skipped for cloud, 30 for haze. None in 2017: its few clear dates flag 1.1–2.1% of the dam as cloud, over the 1% limit. |
+| `cruce.csv`, `parciales.csv` | Each window's dates and medians; partly cloudy dates read where the dam itself is clear (`--parciales`). |
+| `historia.html`, `img-historia/` | The sheet of every measured date since 2017 (images gitignored, 32 MB). |
+| `radar.py` | Sentinel-1 radar from 2019 (Microsoft Planetary Computer, anonymous token): `radar.csv`, `radar-calibracion.csv`, `radar-hoja.html` (images in `img-radar/`, gitignored). |
+| `CRUCE.md` | Every announced clean-up since 2019 against the images and the radar, with a verdict each. |
 
 ```sh
 python3 -I experiments/satelite/las-pintas/medir.py          # searches again, reads what isn't cached
@@ -80,7 +87,8 @@ water at 19.0–21.5.
 - Lirio rather than tule, grass or algae.
 - The shore as it is today: the outline is OSM's (way version 4 of 22 May 2024), not an official boundary.
 - Edges: pixels are 10 m and band 11 is 20 m, so the outline's edge pixels are mixed.
-- The spoil lots in El Salto and Tlajomulco (`web/noticias.html` l. 661): not looked at yet.
+- The spoil lots in El Salto and Tlajomulco (`web/noticias.html` l. 661): `../el-salto/README.md` looked and
+  found nothing the images can tie to them.
 
 ## Method
 
@@ -125,20 +133,23 @@ From `web/noticias.html` at `2494b02e`; each entry links its outlet.
 ## Licences
 
 Copernicus Sentinel data are free, full and open; the notice «Contains modified Copernicus Sentinel data
-2025–2026» goes on anything made from them (Legal notice on the use of Copernicus Sentinel Data and Service
+2025–2026» (2017–2026 for `historia.py`; «… processed by Microsoft» for the radar) goes on anything made from them (Legal notice on the use of Copernicus Sentinel Data and Service
 Information, sentinels.copernicus.eu). The outline is © OpenStreetMap contributors, ODbL, with a link to
 openstreetmap.org/copyright. Both notices are on the sheet.
 
 ## Next
 
-1. **The spoil lots.** The same reading over a wider window of El Salto and Tlajomulco could find ground that
-   turned bare after 21 Oct. It needs a way to tell a spoil heap from a building site.
-2. **June 2026.** What happened in the west lobe from 15 Jun, and the ring from 26 Aug? A news search for works
-   at Las Pintas in June–August.
-3. **The PNT answers.** The requests on the desazolve and the removal of aquatic weeds (`research/transparency`,
-   e.g. the SIAPA 1176/1177 and CEA 291–294 rounds) ask for dates and records; when they arrive, set them against
-   these images. An answer saying the work was «ordinario» can be compared with the cover that vanished in
-   February–March.
-4. **Further back.** The Sentinel-2 archive goes back years: the cover's cycles and earlier clean-ups set
-   against what was announced.
-5. **Before anything is published:** `verificador` on every sentence, and the images beside it.
+Done on 8 Dec 2026 (round two): the spoil lots (`../el-salto/README.md`), the archive back to 2017 and the
+announced clean-ups (`CRUCE.md`), radar for the cloudy months (`radar.py`, `../METODOS.md` §2), and a news search
+for June 2026 (none found). Still open:
+
+1. **June–October 2026.** What the pale patch in the west lobe from 15 Jun and the ring from 26 Aug are, and
+   when the change after 6 Oct began. The radar has eight passes from 14 Jun to 10 Oct 2026 (`radar.csv`, dates
+   in Guadalajara), two inside the six-week optical gap (6 and 25 Sep). Share of the west lobe below −20 dB: 59%
+   on 14 Jun, 71–84% from 6 Jul to 6 Sep, 58% on 25 Sep, 59% on 10 Oct (optical on 8 Oct: 8.5 of 14.1 ha open
+   water). 14 Jun and 25 Sep, both on orbit 151, read alike, so a drop of this size doesn't place the change. Sentinel-1's catalogue had no pass
+   after 10 Oct on 8 Dec.
+2. **The PNT answers.** Requests for the contracts' bitácoras, estimates and disposal records (drafted, not
+   yet filed); set the answers against `CRUCE.md` when they arrive.
+3. **Before anything is published:** `verificador` on every sentence, and the images beside it. A first review
+   ran on 8 Dec (`CRUCE.md`, `../el-salto/README.md`, `../METODOS.md` §2).
