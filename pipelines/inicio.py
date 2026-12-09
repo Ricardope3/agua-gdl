@@ -339,12 +339,30 @@ def main():
     cambio = lambda a: round(100 * (OBRA[a][0] - OBRA[2018][0]) / OBRA[2018][0], 1)
     igual("public works 2019 against 2018", cambio(2019), -32.6)
     igual("public works 2025 against 2018", round(cambio(2025)), -81)
+    # concept 2500, «Productos Químicos, Farmacéuticos y de Laboratorio», whose partidas name chlorine (ledger row C3):
+    # devengado in the same statements, millions of 2023 pesos
+    QUIM = {2018: 188.3, 2025: 441.3}
+    igual("chemicals 2025 against 2018", round(100 * (QUIM[2025] - QUIM[2018]) / QUIM[2018], 1), 134.4)
+    igual("chemicals more than doubled", QUIM[2025] > 2 * QUIM[2018], True)
+    # the price series the study deflates by: OECD's CPI for Mexico to 2023, World Bank inflation for 2024-25
+    PRECIOS = [["inflación (FRED)", "https://fred.stlouisfed.org/series/MEXCPIALLMINMEI"],
+               ["2024–25 (FRED)", "https://fred.stlouisfed.org/series/FPCPITOTLZGMEX"]]
     igual("years above 2018", [a for a in OBRA if OBRA[a][0] > OBRA[2018][0]], [2020, 2021, 2023])
     recaudado, devengado = 5_479_702_372, 5_184_059_607  # ASEJ, SIAPA 2024, table 05, p. 67
     igual("2024 left unspent", recaudado - devengado, 295_642_765)
     igual("2024 share spent", round(100 * devengado / recaudado, 1), 94.6)
     igual("85 days", (dt.date(2026, 10, 6) - dt.date(2026, 7, 13)).days, 85)
     ASEJ = "https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/SIAPA%202024_0.pdf"
+    igual("the year with the least public works", min(OBRA, key=lambda a: OBRA[a][0]), 2025)
+    # the 2025 tariff rise (ledger row C17, sources W18, W22 and W64): the roll call of session 30, 26 Jun 2025, counted
+    # by party on INFOLEJ's own page on 8 Dec 2026 (for: MC 11, PAN 5, Hagamos 3, PVEM 2; against: 16); the quote as
+    # Publimetro prints it (the committee's vote, 7-4), Telediario on the floor vote, read the same day; in force on
+    # 4 Jul 2025, the day after the gazette (transitory PRIMERO, p. 76, page image)
+    PUBLIMETRO = "https://www.publimetro.com.mx/jalisco/2025/06/26/congreso-de-jalisco-autoriza-alza-del-965-a-la-tarifa-del-agua/"
+    INFOLEJ = "https://infolej.congresojal.gob.mx/RegistroVotacion.php?id_cambios=156626"
+    TELEDIARIO = "https://www.telediario.mx/comunidad/incremento-siapa-aprobado-congreso-jalisco-subira"
+    GACETA = "https://apiperiodico.jalisco.gob.mx/api/newspaper/getAsset?q=newspaper/23758/1751583675-2025-07-03-V.pdf"
+    igual("the 2025 tariff vote", (11 + 5 + 3 + 2, 8 + 3 + 2 + 2 + 1), (21, 16))
 
     # ---------- the map's own layers ----------
     puntos = {}
@@ -589,9 +607,9 @@ def main():
         txt("El SIAPA gastó en obra pública", sigue=1),
         num(32.6, suf="<small> % menos</small>", dec=1, de="public works 2019 against 2018", en=1.6),
         txt("que en 2018"),
-        nota("Obra pública: conceptos 6100 y 6200, gasto devengado, ya descontada la inflación."),
+        nota("Obra pública: conceptos 6100 y 6200, gasto devengado en pesos de 2023: el cálculo con la inflación es nuestro."),
         chips(anios, "2019"),
-    ], [["SIAPA, presupuesto ejercido 2018 (PDF)", S + OBRA[2018][1]], ["2019 (PDF)", S + OBRA[2019][1]]], tipo="anio", fondo=12))
+    ], [["SIAPA, presupuesto ejercido 2018 (PDF)", S + OBRA[2018][1]], ["2019 (PDF)", S + OBRA[2019][1]], *PRECIOS], tipo="anio", fondo=12))
     E.append(escena("mc-2022", "mc", "lime", "2022", [
         anio("2022"),
         txt("En su Recomendación 10/2022, la Comisión Estatal de Derechos Humanos concluyó que se violaron los derechos al agua y a la salud."),
@@ -607,13 +625,27 @@ def main():
         nota("Auditoría Superior del Estado, p. 67: recaudado $5,479,702,372; devengado $5,184,059,607. La resta es nuestra. Alfaro gobernó hasta el 5 de diciembre; Lemus, desde el 6."),
         chips(anios, "2024"),
     ], [["ASEJ, auditoría del SIAPA 2024 (PDF)", ASEJ]], tipo="anio", fondo=13))
+    # Ricardo, 8 Dec 2026: «at the same time you're getting charged more, they are spending less». The two facts side
+    # by side, as the ledger keeps them: no source says the rise was to pay for those works, and nothing here says
+    # the water got worse because of the spending
+    E.append(escena("tarifa-2025", "mc", "lime", "2025: la tarifa", [
+        anio("2025"),
+        txt("El 26 de junio, el Congreso de Jalisco aprobó subir la tarifa del agua del SIAPA. Entró en vigor el 4 de julio."),
+        txt("Movimiento Ciudadano puso 11 de los 21 votos a favor."),
+        cita("subsanar años de abandono en infraestructura hídrica y asegurar la viabilidad financiera del Siapa", "La justificación en comisión, según Publimetro"),
+        nota("También votaron a favor el PAN, Hagamos y dos diputados del Verde; 16 votaron en contra."),
+        chips(anios, "2025"),
+    ], [["Telediario, 26 jun 2025", TELEDIARIO], ["la votación en el Congreso", INFOLEJ], ["Publimetro, 26 jun 2025", PUBLIMETRO], ["Periódico Oficial, 3 jul 2025 (PDF)", GACETA]], tipo="anio", fondo=8))
     E.append(escena("mc-2025", "mc", "lavender", "2025", [
         anio("2025"),
-        txt("El SIAPA gastó en obra pública", sigue=1),
+        txt("Ese mismo año, el SIAPA gastó en obra pública", sigue=1),
         num(81, suf="<small> % menos</small>", de="public works 2025 against 2018", en=1.4),
-        txt("que en 2018"),
+        txt("que en 2018: el año con menos obra de 2018 a 2025"),
+        txt("Y en productos químicos, como el cloro, más del doble que en 2018."),
+        gancho("Te cobran más. Gastan menos en obra."),
+        nota("Obra pública: conceptos 6100 y 6200; productos químicos: concepto 2500. Gasto devengado en pesos de 2023: el cálculo con la inflación es nuestro."),
         chips(anios, "2025"),
-    ], [["SIAPA, presupuesto ejercido 2018 (PDF)", S + OBRA[2018][1]], ["2025 (PDF)", S + OBRA[2025][1]]], tipo="anio", fondo=15))
+    ], [["SIAPA, presupuesto ejercido 2018 (PDF)", S + OBRA[2018][1]], ["2025 (PDF)", S + OBRA[2025][1]], *PRECIOS], tipo="anio", fondo=15))
     om = max(v for v, _ in OBRA.values())
     E.append(escena("obra-publica", "mc", "lavender", "La obra pública del SIAPA, año por año", [
         kick("Obra pública del SIAPA, en millones de pesos de 2023"),
