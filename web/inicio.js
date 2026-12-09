@@ -27,7 +27,7 @@
   // the frame loop runs only while something moves: playing, the camera going back, or a change to draw
   function pedir() { if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(cuadro); } }
   function ensucia() { sucio = true; pedir(); }
-  let W = 0, H = 0, dpr = 1, retrato = false, autoPausa = false;
+  let W = 0, H = 0, dpr = 1, retrato = false, autoPausa = false, lleva = null;
 
   // ---------- scenes ----------
   function bloque(b) {
@@ -240,22 +240,24 @@
       sucio = true;
     }
     if (vuelta) sucio = true;
-    if (sucio && D) {
-      sucio = false;
-      const i = escenaEn(t);
-      mostrar(i);
-      const e = E[i], lt = t - inicio[i];
-      pintarBloques(e, lt);
-      if (e.mapa) dibujarMapa(e, lt);
-      if (ahora - ultimoFondo > 50 || !jugando) { ultimoFondo = ahora; pintarFondo(e, t); }
-      lleno.style.width = ((100 * t) / total).toFixed(3) + "%";
-      const txt = `${reloj(t)} / ${reloj(total)}`;
-      if (tiempo.textContent !== txt) tiempo.textContent = txt;
-      barra.setAttribute("aria-valuenow", Math.round(t));
-      barra.setAttribute("aria-valuetext", `${reloj(t)} de ${reloj(total)}: ${E[i].titulo || ""}`);
-    }
+    if (sucio && D) pintar(ahora);
     // re-arm without touching the clock (pedir() would); a pause inside this frame may have armed it already
     if ((jugando || vuelta || sucio) && !raf) raf = requestAnimationFrame(cuadro);
+  }
+  // draws the frame at t now, so a step can change scene before the browser paints
+  function pintar(ahora) {
+    sucio = false;
+    const i = escenaEn(t);
+    mostrar(i);
+    const e = E[i], lt = t - inicio[i];
+    pintarBloques(e, lt);
+    if (e.mapa) dibujarMapa(e, lt);
+    if (ahora - ultimoFondo > 50 || !jugando) { ultimoFondo = ahora; pintarFondo(e, t); }
+    lleno.style.width = ((100 * t) / total).toFixed(3) + "%";
+    const txt = `${reloj(t)} / ${reloj(total)}`;
+    if (tiempo.textContent !== txt) tiempo.textContent = txt;
+    barra.setAttribute("aria-valuenow", Math.round(t));
+    barra.setAttribute("aria-valuetext", `${reloj(t)} de ${reloj(total)}: ${E[i].titulo || ""}`);
   }
 
   function jugar() {
@@ -305,6 +307,7 @@
   function aparte(si) { marco.inert = si; if (cabecera) cabecera.inert = si; }
   function abrirHoja(destino) {
     if (!hoja || !raiz.classList.contains("pantalla")) return false;
+    soltar(false);
     // the sheet isn't part of the fullscreen player
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
@@ -356,13 +359,97 @@
     addEventListener("hashchange", () => { const el = enHoja(); if (el) abrirHoja(el); });
   }
 
-  // one step of a scroll, a swipe, ↑ or ↓: the next scene or the one before, from its start, playing
+  // ---------- a step between scenes, like a feed ----------
+  // a step the visitor asks for (a scroll, a swipe, ↑ or ↓) moves the whole frame, sky, map and text: the scene leaves
+  // upward and the next one rises from below, or the other way back (Ricardo, 8 Dec 2026: «like a TikTok video, and
+  // the next section appears underneath»); a finger carries it and lets go. Scenes that follow each other while it
+  // plays still fade in place (vetos.md, 2 Dec 2026). With less motion asked for, the step is a short fade.
+  const MOVIL = [fondo, luz, mapaCv, capasEl];
+  let tr = null;
+  function copiaCv(cv) {
+    const c = document.createElement("canvas");
+    c.className = cv.className;
+    c.style.cssText = cv.style.cssText;
+    c.style.opacity = getComputedStyle(cv).opacity;
+    c.style.transition = "none";
+    c.width = cv.width; c.height = cv.height;
+    if (cv.width && cv.height) c.getContext("2d").drawImage(cv, 0, 0);
+    return c;
+  }
+  // the frame as it is, laid over the stage while the real one changes scene
+  function congelar() {
+    const e = E[actual], capa = document.createElement("div");
+    capa.className = "rec-viejo";
+    capa.setAttribute("aria-hidden", "true");
+    capa.inert = true;
+    capa.style.setProperty("--acc", ACC[e.pal]);
+    if (parseFloat(getComputedStyle(mapaCv).opacity) > 0) capa.append(copiaCv(mapaCv));
+    capa.append(e.el.cloneNode(true));
+    esc.insertBefore(capa, capasEl.nextSibling);
+    const cielos = [copiaCv(fondo), copiaCv(luz)];
+    luz.after(...cielos);
+    return { capa, viejos: [capa, ...cielos] };
+  }
+  // where a scene shows itself in a step: once its first lines are in
+  function asoma(j) {
+    const e = E[j], ens = e.b.map((b) => b.en || 0).sort((a, b) => a - b);
+    return ens.length ? Math.min(ens[Math.min(2, ens.length - 1)] + ENTRA, 1.5, e.dur * 0.3) : 0;
+  }
+  function empezar(dir, j, desde) {
+    tr = { dir, j, desde, raf: 0, px: 0, D: Math.max(1, cielo.getBoundingClientRect().height), ...congelar() };
+    marco.classList.add("pasando");
+    ir(inicio[j] + asoma(j));
+    pintar(performance.now());
+    poner(0);
+  }
+  // px: how far the old frame has gone (up is negative); the new one follows a whole frame behind it
+  function poner(px) {
+    tr.px = px;
+    if (QUIETO) { for (const v of tr.viejos) v.style.opacity = (v._o ?? (v._o = v.style.opacity === "" ? 1 : parseFloat(v.style.opacity))) * (1 - Math.abs(px) / tr.D); return; }
+    const nuevo = `0 ${(px + tr.dir * tr.D).toFixed(1)}px`, viejo = `0 ${px.toFixed(1)}px`;
+    for (const el of MOVIL) el.style.translate = nuevo;
+    for (const v of tr.viejos) v.style.translate = viejo;
+  }
+  function deslizar(hasta, ms, fin) {
+    cancelAnimationFrame(tr.raf);
+    tr.sigue = hasta !== 0;
+    const desde = tr.px, t0 = performance.now();
+    const f = (ahora) => {
+      if (!tr) return;
+      const k = clamp((ahora - t0) / ms);
+      poner(desde + (hasta - desde) * sale(k));
+      if (k < 1) tr.raf = requestAnimationFrame(f); else fin();
+    };
+    tr.raf = requestAnimationFrame(f);
+  }
+  // seguir: stay on the new scene (whoever started the step already pressed play, and a tap since may have paused it);
+  // otherwise back where it was, playing if it was
+  function acabar(seguir, reanudar = true) {
+    if (!tr) return;
+    cancelAnimationFrame(tr.raf);
+    const { desde } = tr;
+    if (!seguir) { ir(desde.t); pintar(performance.now()); }
+    for (const v of tr.viejos) v.remove();
+    for (const el of MOVIL) el.style.translate = "";
+    marco.classList.remove("pasando");
+    tr = null;
+    if (reanudar && !seguir && desde.jugando && !hojaAbierta && !document.hidden) jugar();
+  }
+  // nothing further that way: the frame gives a little and comes back
+  function rebote(d) {
+    if (QUIETO || !MOVIL[0].animate) return;
+    const k = `0 ${(-d * Math.min(56, H * 0.08)).toFixed(1)}px`;
+    for (const el of MOVIL) el.animate([{ translate: "0 0" }, { translate: k, offset: 0.35 }, { translate: "0 0" }], { duration: 380, easing: "ease-out" });
+  }
+  // one step of a scroll, ↑ or ↓, or a swipe: the next scene or the one before, playing
   function paso(d) {
-    if (!D) return;
+    if (!D || lleva || hojaAbierta) return;
+    if (tr) acabar(!!tr.sigue, false);
     const i = escenaEn(t), j = clamp(i + d, 0, E.length - 1);
-    if (j === i && d > 0) return;
-    ir(inicio[j]);
+    if (j === i) { rebote(d); if (d < 0) { ir(inicio[0]); jugar(); } return; }
+    empezar(d, j, { t, jugando });
     jugar();
+    deslizar(-d * tr.D, QUIETO ? 220 : 440, () => acabar(true));
   }
 
   // ---------- controls ----------
@@ -423,8 +510,8 @@
     if (k === " " || k === "k") { if (a && a.tagName === "BUTTON" && k === " ") return; ev.preventDefault(); alternar(); }
     else if (k === "arrowleft" || k === "j") { ev.preventDefault(); ir(t - (k === "j" ? 10 : 5)); }
     else if (k === "arrowright" || k === "l") { ev.preventDefault(); ir(t + (k === "l" ? 10 : 5)); }
-    else if (k === "arrowdown" || k === "pagedown") { ev.preventDefault(); paso(1); }
-    else if (k === "arrowup" || k === "pageup") { ev.preventDefault(); paso(-1); }
+    else if (k === "arrowdown" || k === "pagedown") { ev.preventDefault(); if (!ev.repeat || !tr) paso(1); }
+    else if (k === "arrowup" || k === "pageup") { ev.preventDefault(); if (!ev.repeat || !tr) paso(-1); }
     else if (k === "f" && !full.hidden) full.click();
     else if (/^[0-9]$/.test(k)) ir((Number(k) / 10) * total);
   });
@@ -438,7 +525,7 @@
     activos.add(ev.pointerId);
     // a second finger makes it a pinch, never a tap or a swipe
     if (activos.size === 1 || !toque) { toque = { x: ev.clientX, y: ev.clientY, dedo: ev.pointerType !== "mouse", id: ev.pointerId }; movio = false; }
-    else toque.varios = true;
+    else { toque.varios = true; soltar(false); }
     const e = E[actual];
     if (e && e.mapa) punteros.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   });
@@ -474,7 +561,65 @@
     tip.hidden = true;
     ensucia();
   });
+  // a finger moving up or down carries the frame, with the next scene (or the one before) under it
+  esc.addEventListener("pointermove", (ev) => {
+    if (QUIETO || !toque || !toque.dedo || toque.varios || toque.id !== ev.pointerId || movio || hojaAbierta) return;
+    const dx = ev.clientX - toque.x, dy = ev.clientY - toque.y, e = E[actual];
+    if (!lleva) {
+      if (Math.abs(dy) < 8 || Math.abs(dy) <= Math.abs(dx)) return;
+      if (e && e.mapa && (!jugando || camUsr)) return;
+      const jugaba = tr && !tr.sigue ? tr.desde.jugando : jugando;
+      if (tr) acabar(!!tr.sigue, false);
+      lleva = { desde: { t, jugando: jugaba }, i: escenaEn(t), y: ev.clientY, ts: ev.timeStamp, vel: 0, borde: 0 };
+      punteros.delete(ev.pointerId);
+      if (jugando) pausar();
+      tip.hidden = true;
+      try { esc.setPointerCapture(ev.pointerId); } catch (_) {}
+    }
+    const dt = ev.timeStamp - lleva.ts;
+    if (dt > 0) { lleva.vel = 0.6 * ((ev.clientY - lleva.y) / dt) + 0.4 * lleva.vel; lleva.y = ev.clientY; lleva.ts = ev.timeStamp; }
+    const dir = dy < 0 ? 1 : -1, j = clamp(lleva.i + dir, 0, E.length - 1);
+    if (j === lleva.i) {
+      // the first or the last scene: it gives a little under the finger
+      if (tr) acabar(false, false);
+      lleva.borde = dy * 0.25;
+      for (const el of MOVIL) el.style.translate = `0 ${lleva.borde.toFixed(1)}px`;
+      return;
+    }
+    if (lleva.borde) { lleva.borde = 0; for (const el of MOVIL) el.style.translate = ""; }
+    if (tr && tr.dir !== dir) acabar(false, false);
+    if (!tr) empezar(dir, j, lleva.desde);
+    poner(dy);
+  });
+  // the finger lets go: past a fifth of the frame, or flicked, it goes on to that scene; otherwise it goes back
+  function soltar(vale, ts) {
+    if (!lleva) return false;
+    const l = lleva;
+    lleva = null;
+    if (ts == null || ts - l.ts > 80) l.vel = 0;
+    if (l.borde) {
+      for (const el of MOVIL) {
+        el.style.translate = "";
+        if (el.animate) el.animate([{ translate: `0 ${l.borde.toFixed(1)}px` }, { translate: "0 0" }], { duration: 260, easing: "ease-out" });
+      }
+      if (l.desde.jugando) jugar();
+      return true;
+    }
+    if (!tr) { if (l.desde.jugando) jugar(); return true; }
+    const sigue = vale && (Math.abs(tr.px) > 0.2 * tr.D || (Math.abs(l.vel) > 0.4 && -Math.sign(l.vel) === tr.dir));
+    if (sigue) { jugar(); deslizar(-tr.dir * tr.D, 160 + 260 * (1 - Math.abs(tr.px) / tr.D), () => acabar(true)); }
+    else deslizar(0, 220, () => acabar(false));
+    return true;
+  }
   const fuera = (ev) => {
+    // the sheet opened while a finger was down: its lift is no tap and no swipe
+    if (hojaAbierta) { activos.delete(ev.pointerId); if (!activos.size) toque = null; return; }
+    if (lleva && (!toque || toque.id === ev.pointerId || toque.varios)) {
+      activos.delete(ev.pointerId);
+      soltar(ev.type === "pointerup" && toque && !toque.varios, ev.timeStamp);
+      if (!activos.size) toque = null;
+      return;
+    }
     activos.delete(ev.pointerId);
     const e = E[actual], solo = toque && !toque.varios && toque.id === ev.pointerId;
     const dx = solo ? ev.clientX - toque.x : 0, dy = solo ? ev.clientY - toque.y : 0;
@@ -490,6 +635,9 @@
   };
   esc.addEventListener("pointerup", fuera);
   esc.addEventListener("pointercancel", fuera);
+  // the stage's capture of the finger lost without a pointerup (made inert under it): the frame falls back. A touch
+  // starts captured by the element under it, which loses it, bubbling, when the stage takes it: that one doesn't count
+  esc.addEventListener("lostpointercapture", (ev) => { if (ev.target === esc && lleva && toque && toque.id === ev.pointerId) { soltar(false); activos.delete(ev.pointerId); if (!activos.size) toque = null; } });
   esc.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") tip.hidden = true; });
   // the page doesn't scroll: a wheel or a trackpad flick changes scene, one step per flick, its momentum included;
   // over a map, Ctrl/⌘ + wheel or a pinch zooms it, and so does a plain wheel once the map is grabbed
