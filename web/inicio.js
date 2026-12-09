@@ -19,7 +19,7 @@
   const cabecera = document.querySelector("header.top");
   const btnPlay = $(".rec-play", marco), barra = $(".rec-barra", marco), lleno = $(".rec-lleno", marco), globo = $(".rec-globo", marco);
   const tiempo = $(".rec-tiempo", marco), fuentesEl = $(".rec-fuentes", marco), aviso = $(".rec-aviso", marco), tip = $(".rec-tip", marco);
-  const grande = $(".rec-grande", marco), capsEl = $(".rec-caps", marco);
+  const grande = $(".rec-grande", marco), capsEl = $(".rec-caps", marco), pie = $(".rec-pie", marco);
   const AVISO = aviso.textContent, avisar = (txt) => { aviso.textContent = txt; aviso.hidden = false; };
   $(".rec-cargando", marco).hidden = false;
 
@@ -164,26 +164,53 @@
     fondo.style.filter = `blur(${(m * 0.006).toFixed(1)}px)`;
     luz.style.filter = `blur(${(m * 0.045).toFixed(1)}px)`;
   }
+  // .rec-fondo and .rec-luz are drawn at scale(1.06) about their middle (inicio.css)
+  const ESCALA = 1.06;
+  // one scene's sky: its glyph and colours at time tg, its frame moved dy px down the strip
+  function unCielo(e, tg, dy) {
+    const g = G.G[e.fondo != null ? e.fondo : GLIFO_PAL[e.pal] || 0], T = G.fr(tg / 8);
+    return { g, L: G.LUT[g.pal], T, T2: G.fr(T + 0.5), lat: 1 + 0.055 * G.golpe(T), dy: dy / ESCALA };
+  }
   function pintarFondo(e, tg) {
     if (!G) return;
-    const g = G.G[e.fondo != null ? e.fondo : GLIFO_PAL[e.pal] || 0], L = G.LUT[g.pal], NL = G.NL, T = G.fr(tg / 8), lat = 1 + 0.055 * G.golpe(T);
     // half the stage's height in the field's units: on a wide stage the bands sit further out, behind the menu and the controls
-    const hy = clamp(0.6 + 0.25 * (H / W), 0.72, 0.8);
-    const esp = g.espejo || 0, gi = g.gira || 0, d = img.data, kx = clamp((2 * hy * W) / H, 1, 1.6);
+    const hy = clamp(0.6 + 0.25 * (H / W), 0.72, 0.8), kx = clamp((2 * hy * W) / H, 1, 1.6), NL = G.NL, d = img.data;
+    // while a step slides, the scene leaving and the one coming share these two canvases, one sky above the other (or
+    // fading into it, with less motion): the canvases never move and no copy of a sky is laid over them (with copies,
+    // iOS showed the new scene's sky at once; Ricardo, 8 Dec 2026)
+    const paso = tr && E[tr.i0] ? tr : null;
+    const nuevo = unCielo(e, tg, paso && !QUIETO ? paso.px + paso.dir * paso.D : 0);
+    const viejo = paso ? unCielo(E[paso.i0], paso.desde.t, QUIETO ? 0 : paso.px) : null;
+    // where they meet, in the canvas's own rows, blended over a band on the incoming side, so the seam is soft and a
+    // step that has not moved yet shows only the old sky (at px 0 the seam is the canvas's last visible row)
+    const borde = viejo && !QUIETO ? CH / 2 + ((paso.dir > 0 ? paso.px + paso.D : paso.px) - CH / 2) / ESCALA : 0, banda = Math.max(24, CH * 0.07);
+    const nivel = (c, x, y, cen) => {
+      if (cen <= 0) return 0;
+      let h = c.g.f(x, y, c.T);
+      if (c.g.espejo) h = Math.max(h, c.g.espejo * c.g.f(x, -y, c.T2));
+      if (c.g.gira) h = Math.max(h, c.g.gira * c.g.f(-x, -y, c.T2));
+      return Math.min(NL - 1, Math.max(0, (h * cen * c.lat * (NL - 1)) | 0)) * 3;
+    };
+    const fila = (c, yc) => ((yc - c.dy - OY) / H - 0.5) * 2 * hy;
     for (let j = 0; j < gh; j++) {
-      const y = ((((j + 0.5) / gh) * CH - OY) / H - 0.5) * 2 * hy, cen = G.centro(y);
+      const yc = ((j + 0.5) / gh) * CH;
+      // how much of this row is the leaving sky's
+      let w = 0;
+      if (viejo) w = QUIETO ? 1 - clamp(Math.abs(paso.px) / paso.D) : clamp((paso.dir > 0 ? borde - yc : yc - borde) / banda + 1);
+      const yn = fila(nuevo, yc), cn = G.centro(yn), yv = viejo ? fila(viejo, yc) : 0, cv = viejo ? G.centro(yv) : 0;
       for (let i = 0; i < gw; i++) {
-        const k = (j * gw + i) * 4;
-        let h = 0;
-        if (cen > 0) {
-          const x = ((i + 0.5) / gw - 0.5) * kx;
-          h = g.f(x, y, T);
-          if (esp) h = Math.max(h, esp * g.f(x, -y, G.fr(T + 0.5)));
-          if (gi) h = Math.max(h, gi * g.f(-x, -y, G.fr(T + 0.5)));
-          h *= cen;
+        const k = (j * gw + i) * 4, x = ((i + 0.5) / gw - 0.5) * kx;
+        if (w <= 0) {
+          const a = nivel(nuevo, x, yn, cn), L = nuevo.L;
+          d[k] = L[a]; d[k + 1] = L[a + 1]; d[k + 2] = L[a + 2];
+        } else if (w >= 1) {
+          const a = nivel(viejo, x, yv, cv), L = viejo.L;
+          d[k] = L[a]; d[k + 1] = L[a + 1]; d[k + 2] = L[a + 2];
+        } else {
+          const a = nivel(nuevo, x, yn, cn), b = nivel(viejo, x, yv, cv), L = nuevo.L, V = viejo.L;
+          d[k] = L[a] + (V[b] - L[a]) * w; d[k + 1] = L[a + 1] + (V[b + 1] - L[a + 1]) * w; d[k + 2] = L[a + 2] + (V[b + 2] - L[a + 2]) * w;
         }
-        const a = Math.min(NL - 1, Math.max(0, (h * lat * (NL - 1)) | 0)) * 3;
-        d[k] = L[a]; d[k + 1] = L[a + 1]; d[k + 2] = L[a + 2]; d[k + 3] = 255;
+        d[k + 3] = 255;
       }
     }
     fx.putImageData(img, 0, 0);
@@ -205,7 +232,7 @@
     const e = E[i];
     actual = i;
     e.el.hidden = false;
-    marco.style.setProperty("--acc", ACC[e.pal]);
+    esc.style.setProperty("--acc", ACC[e.pal]);
     marco.dataset.tipo = e.tipo;
     const esMapa = !!e.mapa;
     marco.classList.toggle("con-mapa", esMapa);
@@ -222,12 +249,29 @@
     }
     fuentesEl.innerHTML = (e.fuentes || []).map(([txt, url]) => url ? `<a href="${url}" target="_blank" rel="noopener">${txt}</a>` : `<span>${txt}</span>`).join(" · ");
     fuentesEl.classList.toggle("vacio", !(e.fuentes || []).length);
-    const cap = e.cap;
-    for (const b of capsEl.children) b.setAttribute("aria-current", b.dataset.cap === cap ? "true" : "false");
+    if (!tr) cromo(i);
     ultimoFondo = -1;
     // preload what the next map scene needs
     const sig = E.slice(i + 1, i + 4).find((x) => x.mapa);
     if (sig) MAPA.cargar().catch(() => {});
+  }
+
+  // the player's colour and chapter, under the stage: in a step they change once the new scene has half the frame
+  function cromo(i) {
+    const e = E[i];
+    if (!e) return;
+    marco.style.setProperty("--acc", ACC[e.pal]);
+    grande.style.setProperty("--acc", ACC[e.pal]);
+    for (const b of capsEl.children) b.setAttribute("aria-current", b.dataset.cap === e.cap ? "true" : "false");
+  }
+  // the bar and the clock, likewise: the old scene's time until then
+  function relojBarra() {
+    const tb = tr && !tr.medio ? tr.desde.t : t;
+    lleno.style.width = ((100 * tb) / total).toFixed(3) + "%";
+    const txt = `${reloj(tb)} / ${reloj(total)}`;
+    if (tiempo.textContent !== txt) tiempo.textContent = txt;
+    barra.setAttribute("aria-valuenow", Math.round(tb));
+    barra.setAttribute("aria-valuetext", `${reloj(tb)} de ${reloj(total)}: ${E[escenaEn(tb)].titulo || ""}`);
   }
 
   function cuadro(ahora) {
@@ -253,11 +297,7 @@
     pintarBloques(e, lt);
     if (e.mapa) dibujarMapa(e, lt);
     if (ahora - ultimoFondo > 50 || !jugando) { ultimoFondo = ahora; pintarFondo(e, t); }
-    lleno.style.width = ((100 * t) / total).toFixed(3) + "%";
-    const txt = `${reloj(t)} / ${reloj(total)}`;
-    if (tiempo.textContent !== txt) tiempo.textContent = txt;
-    barra.setAttribute("aria-valuenow", Math.round(t));
-    barra.setAttribute("aria-valuetext", `${reloj(t)} de ${reloj(total)}: ${E[i].titulo || ""}`);
+    relojBarra();
   }
 
   function jugar() {
@@ -360,11 +400,13 @@
   }
 
   // ---------- a step between scenes, like a feed ----------
-  // a step the visitor asks for (a scroll, a swipe, ↑ or ↓) moves the whole frame, sky, map and text: the scene leaves
+  // a step the visitor asks for (a scroll, a swipe, ↑ or ↓) moves the whole frame, sky, map, text and sources: the scene leaves
   // upward and the next one rises from below, or the other way back (Ricardo, 8 Dec 2026: «like a TikTok video, and
   // the next section appears underneath»); a finger carries it and lets go. Scenes that follow each other while it
   // plays still fade in place (vetos.md, 2 Dec 2026). With less motion asked for, the step is a short fade.
-  const MOVIL = [fondo, luz, mapaCv, capasEl];
+  const MOVIL = [fondo, luz, mapaCv, capasEl, pie];
+  // in a step the sky stays put: pintarFondo draws both scenes' skies where they are
+  const PASA = [mapaCv, capasEl, pie];
   let tr = null;
   function copiaCv(cv) {
     const c = document.createElement("canvas");
@@ -376,7 +418,7 @@
     if (cv.width && cv.height) c.getContext("2d").drawImage(cv, 0, 0);
     return c;
   }
-  // the frame as it is, laid over the stage while the real one changes scene
+  // the stage as it is (map, scene and its sources), laid over it while the real one changes scene
   function congelar() {
     const e = E[actual], capa = document.createElement("div");
     capa.className = "rec-viejo";
@@ -384,11 +426,9 @@
     capa.inert = true;
     capa.style.setProperty("--acc", ACC[e.pal]);
     if (parseFloat(getComputedStyle(mapaCv).opacity) > 0) capa.append(copiaCv(mapaCv));
-    capa.append(e.el.cloneNode(true));
+    capa.append(e.el.cloneNode(true), pie.cloneNode(true));
     esc.insertBefore(capa, capasEl.nextSibling);
-    const cielos = [copiaCv(fondo), copiaCv(luz)];
-    luz.after(...cielos);
-    return { capa, viejos: [capa, ...cielos] };
+    return { capa, i0: actual };
   }
   // where a scene shows itself in a step: once its first lines are in
   function asoma(j) {
@@ -396,7 +436,7 @@
     return ens.length ? Math.min(ens[Math.min(2, ens.length - 1)] + ENTRA, 1.5, e.dur * 0.3) : 0;
   }
   function empezar(dir, j, desde) {
-    tr = { dir, j, desde, raf: 0, px: 0, D: Math.max(1, cielo.getBoundingClientRect().height), ...congelar() };
+    tr = { dir, j, desde, raf: 0, px: 0, medio: false, D: Math.max(1, cielo.getBoundingClientRect().height), ...congelar() };
     marco.classList.add("pasando");
     ir(inicio[j] + asoma(j));
     pintar(performance.now());
@@ -404,11 +444,27 @@
   }
   // px: how far the old frame has gone (up is negative); the new one follows a whole frame behind it
   function poner(px) {
+    px = Math.max(-tr.D, Math.min(tr.D, px));
     tr.px = px;
-    if (QUIETO) { for (const v of tr.viejos) v.style.opacity = (v._o ?? (v._o = v.style.opacity === "" ? 1 : parseFloat(v.style.opacity))) * (1 - Math.abs(px) / tr.D); return; }
-    const nuevo = `0 ${(px + tr.dir * tr.D).toFixed(1)}px`, viejo = `0 ${px.toFixed(1)}px`;
-    for (const el of MOVIL) el.style.translate = nuevo;
-    for (const v of tr.viejos) v.style.translate = viejo;
+    const medio = Math.abs(px) > tr.D / 2;
+    if (medio !== tr.medio) { tr.medio = medio; cromo(medio ? tr.j : tr.i0); relojBarra(); }
+    if (QUIETO) {
+      const k = clamp(Math.abs(px) / tr.D);
+      tr.capa.style.opacity = 1 - k;
+      pie.style.opacity = k;
+    } else {
+      const nuevo = `0 ${(px + tr.dir * tr.D).toFixed(1)}px`;
+      for (const el of PASA) el.style.translate = nuevo;
+      tr.capa.style.translate = `0 ${px.toFixed(1)}px`;
+    }
+    cieloPaso();
+  }
+  // the two skies cost a pass over every pixel: a finger moves 120 times a second on some phones
+  function cieloPaso() {
+    if (!img || !tr) return;
+    const ahora = performance.now();
+    if (ahora - (tr.cieloT || 0) >= 15) { tr.cieloT = ahora; pintarFondo(E[actual], t); }
+    else if (!tr.cieloPend) { tr.cieloPend = true; requestAnimationFrame(() => { if (tr) { tr.cieloPend = false; cieloPaso(); } }); }
   }
   function deslizar(hasta, ms, fin) {
     cancelAnimationFrame(tr.raf);
@@ -427,12 +483,16 @@
   function acabar(seguir, reanudar = true) {
     if (!tr) return;
     cancelAnimationFrame(tr.raf);
-    const { desde } = tr;
+    const { desde, capa } = tr;
     if (!seguir) { ir(desde.t); pintar(performance.now()); }
-    for (const v of tr.viejos) v.remove();
-    for (const el of MOVIL) el.style.translate = "";
+    capa.remove();
+    for (const el of PASA) el.style.translate = "";
+    pie.style.opacity = "";
     marco.classList.remove("pasando");
     tr = null;
+    cromo(actual);
+    relojBarra();
+    if (img && E[actual]) { ultimoFondo = performance.now(); pintarFondo(E[actual], t); }
     if (reanudar && !seguir && desde.jugando && !hojaAbierta && !document.hidden) jugar();
   }
   // nothing further that way: the frame gives a little and comes back

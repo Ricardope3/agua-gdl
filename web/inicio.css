@@ -25,7 +25,10 @@
 /* the frame that leaves during a step between scenes (inicio.js, congelar) */
 .rec-viejo { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .rec.pasando .rec-mapa, .rec.pasando .rec-fondo, .rec.pasando .rec-luz { transition: none; }
-.rec-mapa { opacity: 0; transition: opacity .35s; -webkit-mask: linear-gradient(transparent, #000 5%, #000 95%, transparent); mask: linear-gradient(transparent, #000 5%, #000 95%, transparent); }
+/* the map and the dark behind its text fade into the gradient above and below the stage, no edge (Ricardo, 8 Dec 2026:
+   «the gradients are all janky») */
+.rec-mapa { opacity: 0; transition: opacity .35s; --borde: linear-gradient(transparent, rgb(0 0 0 / .55) 7%, #000 16%, #000 84%, rgb(0 0 0 / .55) 93%, transparent);
+  -webkit-mask: var(--borde); mask: var(--borde); }
 .rec.con-mapa .rec-mapa { opacity: 1; }
 .rec-grano { position: absolute; left: 0; right: 0; top: calc(-1 * var(--cab)); bottom: 0; pointer-events: none; opacity: .1; mix-blend-mode: overlay; background-size: 160px 160px; image-rendering: pixelated; z-index: 3; }
 .rec-escenas { z-index: 2; pointer-events: none; }
@@ -89,7 +92,8 @@
 
 /* the map scenes: the text sits in a panel over the map, left in landscape and at the foot in portrait */
 .esc-mapa { justify-content: center; align-items: flex-start; text-align: left; padding: 6cqh 0 12cqh 4.5cqw; }
-.esc-mapa::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(21,21,21,.94) 0, rgba(21,21,21,.82) 30%, rgba(21,21,21,0) 50%); z-index: -1; }
+.esc-mapa::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(21,21,21,.94) 0, rgba(21,21,21,.82) 30%, rgba(21,21,21,0) 50%); z-index: -1;
+  -webkit-mask: linear-gradient(transparent, #000 11%, #000 86%, transparent); mask: linear-gradient(transparent, #000 11%, #000 86%, transparent); }
 .esc-mapa .col { width: 36cqw; gap: 1.4cqmin; }
 .esc-mapa .b-tit, .esc-mapa .b-num { transform-origin: 0 50%; margin-inline: 0; }
 .esc-mapa .b-tit { font-size: 5cqmin; }
