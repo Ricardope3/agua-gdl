@@ -83,8 +83,6 @@
 .b-contador { display: flex; flex-direction: column; align-items: flex-start; gap: .6cqmin; font-size: 2.8cqmin; text-align: left; }
 .b-contador .v { font-size: 9cqmin; font-weight: 800; font-variant-numeric: tabular-nums; transform: scaleX(var(--wide)); transform-origin: 0 50%; display: inline-block; line-height: 1; }
 .b-contador .d { font-weight: 800; }
-.b-leyenda { display: flex; flex-wrap: wrap; gap: 1cqmin 2.4cqmin; font-size: 2.1cqmin; text-align: left; }
-.b-leyenda i { display: inline-block; width: 1.8cqmin; height: 1.8cqmin; margin-right: .8cqmin; vertical-align: -.2cqmin; border-radius: 2px; }
 
 /* the map scenes: the text sits in a panel over the map, left in landscape and at the foot in portrait */
 .esc-mapa { justify-content: center; align-items: flex-start; text-align: left; padding: 6cqh 0 12cqh 4.5cqw; }
@@ -115,7 +113,7 @@
 .rec.retrato .b-gancho { font-size: 5.6cqmin; }
 .rec.retrato .b-boton { font-size: 3.8cqmin; }
 .rec.retrato .b-chips { font-size: 3.2cqmin; }
-.rec.retrato .b-leyenda, .rec.retrato .b-contador { font-size: 3.3cqmin; }
+.rec.retrato .b-contador { font-size: 3.3cqmin; }
 
 /* the year tunnel */
 .esc-anio .col { gap: 2.2cqmin; }

@@ -29,7 +29,6 @@ OUT = WEB / "inicio.json"
 INDEX = WEB / "index.html"
 INI, FIN = "<!-- inicio.py: guion -->", "<!-- /inicio.py: guion -->"
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
-ZONAS = {1: "#008300", 2: "#2a78d6", 3: "#eda100", 4: "#1baf7a", 5: "#6250d6", 6: "#e87ba4", 7: "#e34948"}  # mapa.js
 
 revisados = []  # (what, value) for every figure asserted
 dichos = {}  # what each assert checked, by its label: every big figure on screen names its assert (num(..., de=...))
@@ -129,10 +128,6 @@ def botones(lista, **kw):
     return B("grupo", a, c="botones", alt=" · ".join(t for t, _, _ in lista), **kw)
 
 
-def leyenda(pares, **kw):
-    return B("leyenda", "".join(f"<span><i style=\"background:{c}\"></i>{t}</span>" for t, c in pares), **kw)
-
-
 def contador(texto, dias, cuenta, **kw):
     h = f"<span class=\"v\">0</span><span>{texto} <span class=\"d\">{dias[0]}</span></span>"
     return B("contador", h, dias=dias, cuenta=cuenta, **kw)
@@ -141,7 +136,7 @@ def contador(texto, dias, cuenta, **kw):
 def palabras(b):
     if b["k"] == "num":
         return 2
-    if b["k"] in ("contador", "linea", "leyenda", "chips"):
+    if b["k"] in ("contador", "linea", "chips"):
         return 4
     t = b.get("alt") or re.sub(r"<[^>]+>", " ", b["h"])
     return len(t.split())
@@ -454,14 +449,11 @@ def main():
         txt("colonias entran a la rotación de cortes"),
         nota("Según el portal de la rotación del gobierno, son el 40 % de los hogares."),
     ], [["La Crónica, 12 oct 2026", CRO12], ["portal de la rotación", ROT]], fondo=6))
-    E.append(escena("zonas", "cortes", "coral", "Siete zonas", [
+    E.append(escena("promesa", "cortes", "coral", "Lo que prometió el Gobierno de Jalisco", [
         kick("Lo que prometió el Gobierno de Jalisco"),
         cita("Cada zona tendrá de 3 a 4 racionamientos por semana por máximo un día", "Página de la rotación, revisada el 7 de diciembre. En octubre decía «de 2 a 3»."),
         cita("No serán cortes totales. Los racionamientos consistirán en una disminución de la presión", "La misma página"),
-        leyenda([(f"Zona {z}", c) for z, c in ZONAS.items()], en=1.2),
-    ], [["página de la rotación", ROT], ["copia de octubre", "https://web.archive.org/web/20261017060936/https://rotaciondeserviciosiapa.jalisco.gob.mx/"]], tipo="mapa", dur=13,
-        mapa={"cam": [[0, -103.36, 20.67, 34], [13, -103.37, 20.665, 29]],
-              "capas": {"zonas": [0.3, None, {str(z): [0.6 + 0.45 * (z - 1), None] for z in ZONAS}]}}))
+    ], [["página de la rotación", ROT], ["copia de octubre", "https://web.archive.org/web/20261017060936/https://rotaciondeserviciosiapa.jalisco.gob.mx/"]], fondo=2))
     E.append(escena("94-colonias", "cortes", "coral", "94 colonias sin agua o con caudal mínimo", [
         kick("Cuatro días después, el 19 de octubre"),
         num(94, en=0.8, fuera="Siker"),
@@ -475,7 +467,7 @@ def main():
         nota("Sin agua desde el 8 de octubre, antes de la rotación, según Mural."),
     ], [[f"{granja['quien']} (YouTube)", granja["url"]], ["Mural, 22 oct 2026", "https://www.mural.com.mx/bloquean-de-nuevo-vallarta-por-agua/ar3300275"], ["/reportes", "/reportes?q=Ciudad%20Granja"]], tipo="mapa", dur=10,
         mapa={"cam": [[0, -103.37, 20.665, 26], [3.5, cg["lon"] + 0.012, cg["lat"], 5.5], [10, cg["lon"] + 0.012, cg["lat"], 5]],
-              "capas": {"zonas": [0, None], "resalta": [[2.6, None, "granja"]]}}))
+              "capas": {"resalta": [[2.6, None, "granja"]]}}))
 
     # Lo que publican
     E.append(escena("publicaciones", "vecinos", "lavender", "Lo que se publica, día por día", [
@@ -665,8 +657,8 @@ def main():
         ["/siapabot-reportes", "/siapabot-reportes"], ["/zapopan", "/zapopan"], ["portal de la rotación", ROT]], fondo=7))
     E.append(escena("que-hacer", "cierre", "lavender", "¿Y ahora?", [
         tit("¿Y ahora?", c="xl"),
-        txt("Recibe un aviso antes de cada corte de tu zona, di si hay agua en tu colonia y exígele a quien le toca."),
-        botones([("Avisos gratis por Telegram", "https://t.me/AvisoAguaGDLbot", False), ("¿Hay agua en tu colonia?", "/reportes", True), ("Exige", "/exige", True)], en=2.4),
+        txt("Di si hay agua en tu colonia y exígele a quien le toca."),
+        botones([("¿Hay agua en tu colonia?", "/reportes", True), ("Exige", "/exige", True)], en=2.4),
         botones([("Todo como texto", "#guion-texto", True)], en=2.8),
     ], [], fondo=12, dur=10))
 
@@ -735,7 +727,7 @@ def main():
             t, q = b["h"].split('<span class="quien">')
             q = re.sub(r"\s*\((.*?)\)", r", \1", q[:-len('</span>')].strip())
             return f"{t} ({q})"
-        if b["k"] in ("chips", "leyenda"):
+        if b["k"] == "chips":
             return ""
         return b["h"]
 

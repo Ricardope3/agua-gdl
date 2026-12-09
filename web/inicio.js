@@ -125,7 +125,6 @@
     const m = e.mapa, c = m.capas || {}, L = D.mapa, o = { base: 1 };
     o.relieve = ventana(c.relieve, lt);
     o.rios = ventana(c.rios, lt);
-    if (c.zonas) o.zonas = { a: ventana(c.zonas, lt), z: c.zonas[2] ? Object.fromEntries(Object.entries(c.zonas[2]).map(([z, w]) => [z, ventana(w, lt)])) : null };
     if (c.reportes) o.reportes = { a: ventana(c.reportes, lt), dia: diaDe(m.dias, lt), lista: L.reportes };
     if (c.pubs) o.pubs = { a: ventana(c.pubs, lt), dia: diaDe(m.dias, lt), lista: L.pubs };
     if (c.cisternas) o.cisternas = { a: ventana(c.cisternas, lt), lista: L.cisternas };
@@ -429,7 +428,6 @@
     if (i < 0) { tip.hidden = true; return; }
     const g = MAPA.geo[i], lt = t - inicio[actual], capas = capasMapa(e, lt);
     const partes = [`<b>${g.n}</b>`, g.m];
-    if (capas.zonas && capas.zonas.a > 0.3 && g.z) partes.push(`Zona ${String(g.z).replace(/,/g, " y ")} del SIAPA`);
     if (capas.reportes && capas.reportes.a > 0.3) {
       const fila = D.mapa.reportes.c.find(([ps]) => ps.includes(i));
       const d = Math.floor(clamp(capas.reportes.dia, 0, D.mapa.reportes.dias - 1));

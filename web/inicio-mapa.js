@@ -10,11 +10,10 @@
   const X = (lon) => (lon - LON0) * 1000;
   const Y = (lat) => (-(merc(lat) - M0) * 180 * 1000) / Math.PI;
   const BOUNDS = { s: 20.330297, w: -103.660125, n: 21.000178, e: -102.86015 }; // capas/relieve.jpg's corners (terreno.js)
-  const ZONAS = { 1: "#008300", 2: "#2a78d6", 3: "#eda100", 4: "#1baf7a", 5: "#6250d6", 6: "#e87ba4", 7: "#e34948" }; // mapa.js
   const RAMPA = [[0, [74, 30, 32]], [0.25, [161, 56, 62]], [0.5, [232, 79, 56]], [0.75, [244, 144, 136]], [1, [255, 226, 214]]];
 
   let listo = null, rios = null, relieve = null;
-  const C = { geo: [], todas: null, zona: {}, rios: null };
+  const C = { geo: [], todas: null, rios: null };
 
   const rampa = (k) => {
     k = Math.max(0, Math.min(1, k));
@@ -48,9 +47,7 @@
         const p = new Path2D();
         anillos(p, g.polys);
         anillos(C.todas, g.polys);
-        const z = String(g.props.z || "").split(",")[0];
-        if (ZONAS[z]) anillos((C.zona[z] = C.zona[z] || new Path2D()), g.polys);
-        C.geo.push({ p, n: g.props.n || "", m: g.props.m || "", z: g.props.z || "" });
+        C.geo.push({ p, n: g.props.n || "", m: g.props.m || "" });
       }
     }).catch((err) => { listo = null; throw err; }); // a failed load is tried again on the next map scene
     return listo;
@@ -111,7 +108,7 @@
     ctx.fillText(txt, x, y);
   }
 
-  /* capas: what to draw and how strongly, from inicio.js: relieve, rios, base, zonas {a, z: {zone: alpha}},
+  /* capas: what to draw and how strongly, from inicio.js: relieve, rios, base,
      reportes {a, dia, lista}, pubs {a, dia, lista}, cisternas {a, lista}, puntos [{x, y, t, a}], resalta [{p, a, t, x, y}] */
   function dibujar(ctx, W, H, dpr, cam, capas, acc) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -127,15 +124,6 @@
     ctx.globalAlpha = capas.base ?? 1;
     ctx.fillStyle = capas.relieve ? "rgba(40,40,42,.72)" : "#262628";
     ctx.fill(C.todas, "evenodd");
-    if (capas.zonas && capas.zonas.a > 0) {
-      for (const z in C.zona) {
-        const a = capas.zonas.a * (capas.zonas.z ? capas.zonas.z[z] ?? 0 : 1);
-        if (a <= 0) continue;
-        ctx.globalAlpha = a * 0.82;
-        ctx.fillStyle = ZONAS[z];
-        ctx.fill(C.zona[z], "evenodd");
-      }
-    }
     if (capas.reportes && capas.reportes.a > 0) {
       const r = capas.reportes, d = Math.max(0, Math.min(r.lista.dias - 1, r.dia)), d0 = Math.floor(d), f = d - d0, max = Math.log1p(r.lista.max);
       ctx.globalAlpha = r.a;
@@ -230,5 +218,5 @@
     return [(sx - v.ox) / v.s, (sy - v.oy) / v.s];
   }
 
-  window.MAPA = { X, Y, KM, cargar, cargarRios, cargarRelieve, dibujar, colonia, aMapa, vista, geo: C.geo, ZONAS };
+  window.MAPA = { X, Y, KM, cargar, cargarRios, cargarRelieve, dibujar, colonia, aMapa, vista, geo: C.geo };
 })();
