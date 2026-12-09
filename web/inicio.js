@@ -294,7 +294,7 @@
 
   // ---------- the rest of the page ----------
   // the landing doesn't scroll (Ricardo, 8 Dec 2026: «the whole screen is the video»): what used to sit under the
-  // player opens over it as a sheet, from «Leer más», «Todo como texto» or a link to one of its sections
+  // player opens over it as a sheet, from the last scene's «Todo como texto» or a link to one of its sections
   const hoja = document.getElementById("hoja"), raiz = document.documentElement;
   let hojaAbierta = false, abridor = null, fijo = null, fijoHasta = 0, pausoHoja = false;
   // the section it opened at stays under the bar while what's above it loads (5 s at most), until the visitor moves the sheet

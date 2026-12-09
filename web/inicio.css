@@ -161,14 +161,16 @@
   display: inline-grid; place-items: center; padding: 0 6px; }
 .rec-ctrl button:hover { background: rgb(20 20 22 / .45); }
 .rec-ctrl button:focus-visible, .rec-barra:focus-visible, .rec-caps button:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
-.rec-ctrl svg { width: 20px; height: 20px; fill: currentColor; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .75)); }
+.rec-ctrl svg { width: 20px; height: 20px; fill: currentColor; overflow: visible; }
+/* a dark halo drawn with the icon itself, not a CSS filter, which is repainted with the sky under it on every frame */
+.rec-ctrl svg path { stroke: rgb(0 0 0 / .5); stroke-width: 2.4px; stroke-linejoin: round; paint-order: stroke fill; }
 .rec-play .pausa { display: none; }
 .rec.jugando .rec-play .pausa { display: block; }
 .rec.jugando .rec-play .juega { display: none; }
 .rec-play { color: var(--acc) !important; }
 .rec-barra { flex: 1; position: relative; height: 40px; cursor: pointer; touch-action: none; min-width: 80px; }
 .rec-barra::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; height: 4px; background: rgb(20 20 22 / .55); box-shadow: 0 0 0 1px rgb(255 255 255 / .12); border-radius: 2px; }
-.rec-lleno { position: absolute; left: 0; top: 18px; height: 4px; background: var(--acc); border-radius: 2px; width: 0; }
+.rec-lleno { position: absolute; left: 0; top: 18px; height: 4px; background: var(--acc); border-radius: 2px; width: 0; z-index: 1; }
 .rec-lleno::after { content: ""; position: absolute; right: -7px; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--acc); }
 .rec-marcas { position: absolute; inset: 0; pointer-events: none; }
 .rec-marca-cap { position: absolute; top: 14px; width: 2px; height: 12px; background: #f2f2f2; opacity: .55; transform: translateX(-1px); }
@@ -182,9 +184,6 @@
 .rec-caps button[aria-current="true"] { color: #151515; background: var(--acc); border-color: var(--acc); font-weight: 700; }
 .rec-abajo { position: relative; z-index: 1; display: flex; align-items: flex-start; }
 .rec-abajo .rec-caps { flex: 1; min-width: 0; }
-.rec-leer { flex: none; margin: 4px 10px 10px 0; padding: 7px 13px; border-radius: 99px; border: 1px solid var(--acc); color: var(--acc); background: rgb(20 20 22 / .5);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 13px; font-weight: 700; line-height: inherit; text-decoration: none; white-space: nowrap; }
-.rec-leer:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 @media (max-width: 560px) {
   .rec-ctrl { gap: 0; padding: 4px 4px; }
   .rec-ctrl .menos { display: none; }
@@ -208,6 +207,19 @@ main > .rec { width: var(--ancho, 100vw); margin: 0 0 0 calc(50% - var(--ancho, 
   text-shadow: 0 1px 8px rgb(0 0 0 / .6); }
 .con-rec header.top::after { display: none; }
 .con-rec header.top .mas-panel { text-shadow: none; }
+/* the brand and the menu on one row at every width: «No cuadra», «Reportes oficiales», «Más» (index.html) */
+.con-rec header.top { grid-template-columns: auto minmax(0, 1fr); }
+.con-rec .site-nav { grid-column: 2; grid-row: 1; justify-self: end; max-width: 100%; display: flex; gap: 2px; margin: 0 -8px 0 0; }
+.con-rec .site-nav > * { flex: none; }
+/* where one line doesn't fit (a phone under about 430 px), «Reportes oficiales» takes two */
+.con-rec .site-nav .nav-oficiales { flex: 0 1 auto; min-width: 0; }
+.con-rec .site-nav .nav-oficiales span { white-space: normal; line-height: 1.05; text-align: center; }
+@media (max-width: 429px) {
+  .con-rec .site-nav a, .con-rec .site-nav summary { padding: 0 6px; }
+  .con-rec header.top { column-gap: 8px; }
+}
+/* the narrowest phones keep the drop and leave out the name beside it */
+@media (max-width: 350px) { .con-rec .brand { font-size: 0; gap: 0; } }
 
 /* ---------- the landing is one screen, the video (Ricardo, 8 Dec 2026); index.html sets .pantalla, inicio.js drops it
    if the film can't load, and without JS the page scrolls as before ---------- */

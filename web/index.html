@@ -192,17 +192,19 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 </head>
 <body class="con-rec">
 <div class="wrap">
-  <header class="top">
+  <!-- on the landing the menu shares the brand's row, two entries and «Más» with the rest, and no light/dark button
+       (Ricardo, 8 Dec 2026: «only have no cuadra and the rest in the más dropdown»; data-sin-tema tells theme.js) -->
+  <header class="top" data-sin-tema>
     <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
     <nav class="site-nav" aria-label="Secciones">
-      <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
-      <a href="/siapabot-reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg>Reportes<span class="nav-largo"> oficiales</span></a>
       <a href="/nocuadra"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#question-marks"/></svg>No cuadra</a>
-      <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
-      <a href="/cisternas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Cisternas</a>
-      <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#newspaper"/></svg>Noticias</a>
+      <a href="/siapabot-reportes" class="nav-oficiales"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg><span>Reportes oficiales</span></a>
       <details class="nav-more"><summary>Más</summary>
         <div class="mas-panel">
+          <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
+          <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
+          <a href="/cisternas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Cisternas</a>
+          <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#newspaper"/></svg>Noticias</a>
           <a href="/descuento"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#check"/></svg>Condonación</a>
           <a href="/exige"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#megaphone"/></svg>Exige</a>
           <a href="/fotos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#video"/></svg>Fotos</a>
@@ -239,7 +241,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
         <button type="button" class="rec-vel" data-vel aria-label="Velocidad">1×</button>
         <button type="button" class="rec-full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button>
       </div>
-      <div class="rec-abajo"><nav class="rec-caps" aria-label="Capítulos del recorrido"></nav><a class="rec-leer" href="#hoja">Leer más</a></div>
+      <div class="rec-abajo"><nav class="rec-caps" aria-label="Capítulos del recorrido"></nav></div>
     </div>
     <div class="hoja" id="hoja">
     <div class="hoja-barra"><button type="button" class="button hoja-cerrar">Volver al video</button></div>
