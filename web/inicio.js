@@ -781,13 +781,22 @@
   });
 
   // ---------- grain ----------
+  // one dot per screen pixel, as fine on a 4K or phone screen as on a plain one (Ricardo, 8 Dec 2026: «a finer grain»);
+  // the tile is resized when the window moves to a screen of another pixel ratio
   (function () {
-    const c = document.createElement("canvas");
-    c.width = c.height = 160;
-    const x = c.getContext("2d"), im = x.createImageData(160, 160);
+    const N = 256, el = $(".rec-grano", marco), c = document.createElement("canvas");
+    c.width = c.height = N;
+    const x = c.getContext("2d"), im = x.createImageData(N, N);
     for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
     x.putImageData(im, 0, 0);
-    $(".rec-grano", marco).style.backgroundImage = `url(${c.toDataURL()})`;
+    el.style.backgroundImage = `url(${c.toDataURL()})`;
+    let r0 = 0;
+    const medida = () => {
+      const r = window.devicePixelRatio || 1;
+      if (r !== r0) { r0 = r; el.style.backgroundSize = `${(N / r).toFixed(3)}px`; }
+    };
+    medida();
+    window.addEventListener("resize", medida);
   })();
 
   // ---------- start ----------

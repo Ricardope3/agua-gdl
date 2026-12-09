@@ -30,7 +30,7 @@
 .rec-mapa { opacity: 0; transition: opacity .35s; --borde: linear-gradient(transparent, rgb(0 0 0 / .55) 7%, #000 16%, #000 84%, rgb(0 0 0 / .55) 93%, transparent);
   -webkit-mask: var(--borde); mask: var(--borde); }
 .rec.con-mapa .rec-mapa { opacity: 1; }
-.rec-grano { position: absolute; left: 0; right: 0; top: calc(-1 * var(--cab)); bottom: 0; pointer-events: none; opacity: .1; mix-blend-mode: overlay; background-size: 160px 160px; image-rendering: pixelated; z-index: 3; }
+.rec-grano { position: absolute; left: 0; right: 0; top: calc(-1 * var(--cab)); bottom: 0; pointer-events: none; opacity: .1; mix-blend-mode: overlay; background-size: 128px; image-rendering: pixelated; z-index: 3; }
 .rec-escenas { z-index: 2; pointer-events: none; }
 .rec-escenas a, .rec-escenas button { pointer-events: auto; }
 
