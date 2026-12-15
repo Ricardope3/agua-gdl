@@ -2,8 +2,8 @@
 
 Every figure the film shows from the site's own data is computed here from web/ and asserted against the
 number the scene states, so a data change that moves a figure stops the build instead of reaching the film.
-The MC chapter's budget lines come from documents outside web/ (the SIAPA's year-end budget statements and the
-ASEJ's audit of 2024); they are typed in below with their sources, and the percentages the film states are
+The MC chapter's budget lines come from documents outside web/ (the SIAPA's year-end budget
+statements); they are typed in below with their sources, and the percentages the film states are
 computed from them. Quotes are copied as written, each with its source.
 
 --check fails when web/inicio.json or the transcript in web/index.html is out of date, and prints how many
@@ -348,11 +348,7 @@ def main():
     PRECIOS = [["inflación (FRED)", "https://fred.stlouisfed.org/series/MEXCPIALLMINMEI"],
                ["2024–25 (FRED)", "https://fred.stlouisfed.org/series/FPCPITOTLZGMEX"]]
     igual("years above 2018", [a for a in OBRA if OBRA[a][0] > OBRA[2018][0]], [2020, 2021, 2023])
-    recaudado, devengado = 5_479_702_372, 5_184_059_607  # ASEJ, SIAPA 2024, table 05, p. 67
-    igual("2024 left unspent", recaudado - devengado, 295_642_765)
-    igual("2024 share spent", round(100 * devengado / recaudado, 1), 94.6)
     igual("85 days", (dt.date(2026, 10, 6) - dt.date(2026, 7, 13)).days, 85)
-    ASEJ = "https://www.asej.gob.mx/transparencia_asej/sites/default/files/informes_finales/SIAPA%202024_0.pdf"
     igual("the year with the least public works", min(OBRA, key=lambda a: OBRA[a][0]), 2025)
     # the 2025 tariff rise (ledger row C17, sources W18, W22 and W64): the roll call of session 30, 26 Jun 2025, counted
     # by party on INFOLEJ's own page on 8 Dec 2026 (for: MC 11, PAN 5, Hagamos 3, PVEM 2; against: 16); the quote as
@@ -614,7 +610,9 @@ def main():
              "Pablo Lemus, en X, 1 de noviembre"),
         txt("Veamos qué hizo Movimiento Ciudadano cuando llegó al poder.", c="grande", en=4.2),
     ], [["Pablo Lemus en X", "https://x.com/PabloLemusN/status/2116993529775841758"]], fondo=11))
-    anios = ["2019", "2022", "2024", "2025"]
+    # the 2024 scene (recaudado minus devengado, ASEJ p. 67, asked as missing money) was dropped on 15 Dec 2026: payables fell 268.2 M that
+    # year, which absorbs most of the gap (research/analisis-integral-2026-12-14/informe.md, l. 239)
+    anios = ["2019", "2022", "2025"]
     E.append(escena("mc-2019", "mc", "lavender", "2019", [
         kick("El primer año de MC en el poder"),
         anio("2019"),
@@ -631,14 +629,6 @@ def main():
         nota("En marzo de 2026, según Milenio, la CEDHJ ubicó en 18 % el avance de su cumplimiento."),
         chips(anios, "2022"),
     ], [["Recomendación 10/2022 (PDF)", "https://zapotlanejo.gob.mx/transparencia/archivos/Reco%2010-2022%20VP.pdf"], ["Milenio", "https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg"]], tipo="anio", fondo=14))
-    E.append(escena("mc-2024", "mc", "coral", "2024", [
-        anio("2024"),
-        txt("El SIAPA cobró $5,480 millones, pero solo usó el 94.6 %"),
-        num(295642765, pre="$", de="2024 left unspent", en=1.8),
-        txt("¿A dónde se fueron los $295 millones que no gastó?", c="grande"),
-        nota("Auditoría Superior del Estado, p. 67: recaudado $5,479,702,372; devengado $5,184,059,607. La resta es nuestra. Alfaro gobernó hasta el 5 de diciembre; Lemus, desde el 6."),
-        chips(anios, "2024"),
-    ], [["ASEJ, auditoría del SIAPA 2024 (PDF)", ASEJ]], tipo="anio", fondo=13))
     # Ricardo, 8 Dec 2026: «at the same time you're getting charged more, they are spending less». The two facts side
     # by side, as the ledger keeps them: no source says the rise was to pay for those works, and nothing here says
     # the water got worse because of the spending

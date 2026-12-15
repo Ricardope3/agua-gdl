@@ -224,6 +224,11 @@ KNOWN_ERRORS = [
          ok=r"la razon|razon\.com|milenio|paraphras|parafras",
          msg="«para los próximos 50 años» is La Razón's paraphrase of Alfaro (23 Feb 2024), not his quoted words: name La Razón on the line («según La Razón»)",
          found="14 Dec 2026 (integral review: the landing's «Después» hook)"),
+    dict(id="295-millones-sin-gastar",
+         bad='¿A dónde se fueron los $295 millones que no gastó?', good='(dropped: the gap between recaudado and devengado is not missing money)',
+         wrong=r"a donde se fueron los \$?295 millones|\$?295 millones (?:que )?no (?:gasto|uso)|295 millones sin gastar",
+         msg="2024's recaudado minus devengado ($295.6 M, ASEJ p. 67) is not unaccounted money: payables fell 268.2 M that year, which absorbs most of it",
+         found="15 Dec 2026 (integral review: the landing's 2024 scene)"),
 ]
 
 
