@@ -18,7 +18,7 @@ Agua GDL sends free Telegram reminders before each block of cuts of SIAPA's wate
 | `pipelines/`, `api/data/`, a SIAPA or rotation change | `.claude/rules/pipelines.md` |
 | `experiments/` | `.claude/rules/experiments.md` |
 | Deploy, production, incidents | `docs/OPERATIONS.md`, `docs/RELEASE.md`, `docs/INCIDENT_RESPONSE.md` |
-| Sources and private research | `docs/SOURCES.md`; `.claude/rules/research.md` |
+| Any research (document all of it and push, always) | `.claude/rules/research.md`; `docs/SOURCES.md` |
 | Project state, open items, decisions | `~/agua-gdl-notes/STATE.md` (private; update it with `/handoff`) |
 
 Layout: `api/` Go module (Go 1.27, pgx v5) on Fly.io with Neon Postgres; `pipelines/` Python, standard library unless noted; `web/` plain HTML, no framework, deployed by Cloudflare Pages; `experiments/` not deployed.
@@ -67,7 +67,7 @@ Lessons from agents' mistakes; each shipped once.
 - A sweep that must reach `research/` or other gitignored files uses `command grep -r`: in Claude Code's shell `grep` is ugrep with `--ignore-files`, so `grep -r … ~/agua-gdl` silently skips them (5 Nov). Plain `grep` on a tracked path is fine.
 - Quote a scanned document from its page image, not its OCR, accents and capitals included. `refs.py check` matches a quote against the archived text of any cited source, OCR included, so an OCR error copied into a quote passes; it also ignores capitals: R3's «si pueda» (image: «sí»), copied from the OCR in the 4 Nov rewrite, passed it.
 - Get counts, rows and line or page pins from code, and read the output uncut: on 5 Nov a truncated dump nearly reported 12 samples where the file has 13, and four guessed pins in one ledger were wrong (listed in its README).
-- Start Agua GDL sessions in `~/agua-gdl`: `recolector`, `buscador`, `navegador`, `verificador` and `auditor` load only then. Outside it, put the agent file's rules into the prompt.
+- Start Agua GDL sessions in `~/agua-gdl`: the subagents above load only then. Outside it, put the agent file's rules into the prompt.
 - No overstatement. Every factual claim you write or tell Ricardo was checked against its source in this session, or says «not checked». A subagent's report, a summary or a status file is a lead, not a fact; when Ricardo asks «is that accurate?», re-check the source instead of defending the claim (5 Nov: a reviewer's date was relayed unchecked).
 - Legal work runs at high reasoning effort or above: transparency requests and appeals, amparos, legal options and anything citing a law. Pass that effort to every subagent doing it.
 - Don't trust git config: check the author of every commit you make (`git log -1 --format=%ae`).
