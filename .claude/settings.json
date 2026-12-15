@@ -39,11 +39,19 @@
       "mcp__Claude_Browser__read_page",
       "mcp__Claude_Browser__find",
       "mcp__Claude_Browser__read_console_messages",
-      "mcp__Claude_Browser__read_network_requests"
-    ],
-    "ask": [
+      "mcp__Claude_Browser__read_network_requests",
       "Bash(git push:*)",
       "Bash(git -C * push:*)",
+      "mcp__claude-artifacts__guide",
+      "mcp__claude-artifacts__get_artifact",
+      "mcp__claude-artifacts__read_artifact",
+      "mcp__claude-artifacts__list_artifacts",
+      "mcp__claude-artifacts__list_files",
+      "mcp__claude-artifacts__publish_files",
+      "mcp__claude-artifacts__publish_version",
+      "mcp__claude-artifacts__edit_version"
+    ],
+    "ask": [
       "Bash(fly deploy:*)",
       "Bash(fly * deploy:*)",
       "Bash(flyctl deploy:*)",
