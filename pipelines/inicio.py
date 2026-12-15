@@ -385,6 +385,7 @@ def main():
     CRO = "https://www.cronica.com.mx/jalisco/2026/07/13/mejor-calidad-del-agua-a-finales-de-agosto-y-principios-de-septiembre-pablo-lemus/"
     ANIMAL = "https://grupoanimal.mx/explicaciones/crisis-agua-sucia-guadalajara-cronologia"
     CRO12 = "https://www.cronica.com.mx/jalisco/guadalajara/2026/10/12/siapa-aplicara-dias-de-tandeo-en-627-colonias-a-partir-del-15-de-octubre/"
+    RAZON = "https://www.razon.com.mx/mexico/amlo-alfaro-inauguran-acueducto-salto-calderon-abastecer-agua-guadalajara-566374"
     INF6 = "https://www.informador.mx/jalisco/siapa-en-guadalajara-jalisco-lemus-anuncia-cortes-de-agua-por-seis-meses-20261006-0158.html"
     BOL_TL = "https://tlajomulco.gob.mx/comunicacion-institucional/tlajomulco-descarta-descargas-irregulares-en-canal-de-las-pintas"
     BOL_ZAP = "https://www.zapopan.gob.mx/v3/noticias/zapopan-pone-en-marcha-operativo-de-suministro-de-agua-con-45-pipas-y-100-cisternas"
@@ -665,9 +666,10 @@ def main():
         *[barra(str(a), round(v), round(om)) for a, (v, _) in OBRA.items()],
         nota("Conceptos 6100 y 6200, gasto devengado. No baja en línea recta: 2020, 2021 y 2023 quedaron arriba de 2018. La serie empieza en 2018."),
     ], [[f"{a}", S + f] for a, (_, f) in OBRA.items()], fondo=3))
-    E.append(escena("no-son-decadas", "mc", "coral", "No son décadas", [
-        tit("No son décadas.", c="xl"),
-        txt("Son los años en los que Movimiento Ciudadano ha estado en el poder.", c="grande", en=1.4),
+    # Ricardo's pick of three wordings (15 Dec 2026); the id stays, so links to #no-son-decadas still play it
+    E.append(escena("no-son-decadas", "mc", "coral", "¿Décadas?", [
+        tit("¿Décadas?", c="xl"),
+        txt("Estos son los años en los que Movimiento Ciudadano ha estado en el poder.", c="grande", en=1.4),
     ], [], fondo=6, dur=6.5))
     E.append(escena("85-dias", "mc", "lime", "85 días", [
         kick("POV: es 13 de julio de 2026 y tu gobernador te dice que el agua va a mejorar a finales de agosto"),
@@ -680,26 +682,29 @@ def main():
         kick("Antes"),
         paso("feb 2024", "El gobernador Enrique Alfaro, de Movimiento Ciudadano, inaugura un acueducto. Según La Razón, dijo que con esa obra se resolvió el abasto de agua de Guadalajara «para los próximos 50 años»."),
         paso("abr 2024", "Sobre el riesgo de desabasto: «gracias al trabajo que hicimos hoy no tenemos ese riesgo»."),
-    ], [["La Razón, 23 feb 2024", "https://www.razon.com.mx/mexico/amlo-alfaro-inauguran-acueducto-salto-calderon-abastecer-agua-guadalajara-566374"],
+    ], [["La Razón, 23 feb 2024", RAZON],
         ["La Razón, 16 abr 2024", "https://www.razon.com.mx/estados/gobierno-jalisco-garantiza-agua-obras-han-evitado-desabasto-amg-573143"]], fondo=0))
     E.append(escena("despues", "mc", "coral", "Después: cortes por zonas", [
         kick("Después"),
         paso("jul 2026", "Su sucesor, Pablo Lemus, del mismo partido: «¿dónde está el problema?, que se dejó de invertir en las plantas potabilizadoras de agua»."),
         paso("oct 2026", "Según UnoTV: «hoy el problema ya no es el abasto de agua, sino la calidad con la que llega a los hogares»."),
         paso("15 oct", "Empiezan los cortes por zonas."),
-        gancho("Nos dijeron que había agua para 50 años. De qué color, no dijeron."),
-    ], [["La Crónica, 13 jul 2026", CRO], ["UnoTV, 6 oct 2026", UNO], ["La Crónica, 12 oct 2026", CRO12]], fondo=4))
+        # La Razón's paraphrase of Alfaro (ledger row D2), not his words: the hook names the paper, as «antes» does
+        gancho("Nos dijeron, según La Razón, que había agua para 50 años. De qué color, no dijeron."),
+    ], [["La Crónica, 13 jul 2026", CRO], ["UnoTV, 6 oct 2026", UNO], ["La Crónica, 12 oct 2026", CRO12], ["La Razón, 23 feb 2024", RAZON]], fondo=4))
 
     # Qué hacer
+    # the works row says what «obra pública» counts, as «obra-publica» does; the price series go last, since on a phone
+    # the film's source line shows about two lines and the rows' own links come first
     E.append(escena("cinco-lineas", "cierre", "lavender", "2026 en cinco líneas", [
         tit("2026 en cinco líneas"),
-        fila("Obra pública del SIAPA, 2025 contra 2018", "−81 %"),
+        fila("Obra pública del SIAPA, 2025 contra 2018", "−81 %", sub="(conceptos 6100 y 6200, gasto devengado, en pesos de 2023)"),
         fila("Amoniaco en el agua que llegaba a la Planta 1, enero", "más de 7 veces el límite"),
         fila("Hogares en la rotación de cortes, según el gobierno", "4 de cada 10"),
         fila("Reportes de falta de agua en tres listas oficiales", "más de 29 mil"),
         fila("En la lista de Zapopan del 6 de noviembre, «En proceso»", "9 de cada 10", c="ultima"),
     ], [["SIAPA, presupuesto ejercido 2018 (PDF)", S + OBRA[2018][1]], ["2025 (PDF)", S + OBRA[2025][1]], ["/tlajomulco", "/tlajomulco"],
-        ["/siapabot-reportes", "/siapabot-reportes"], ["/zapopan", "/zapopan"], ["portal de la rotación", ROT]], fondo=7))
+        ["/siapabot-reportes", "/siapabot-reportes"], ["/zapopan", "/zapopan"], ["portal de la rotación", ROT], *PRECIOS], fondo=7))
     E.append(escena("que-hacer", "cierre", "lavender", "¿Y ahora?", [
         tit("¿Y ahora?", c="xl"),
         txt("Di si hay agua en tu colonia y exígele a quien le toca."),

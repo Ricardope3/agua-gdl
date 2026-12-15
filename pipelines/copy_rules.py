@@ -214,6 +214,16 @@ KNOWN_ERRORS = [
          near=r"30216|obligacion del decreto|el descuento", ok=r"30501|abrog|\biba a (?:finalizar|vencer)",
          msg="Decreto 30501/LXIV/26 (POE 4 Dec 2026, art. tercero, p. 37; in force on publication, transitorio primero, p. 38) abrogated 30216 on 4 Dec; it no longer runs to 15 Dec",
          found="5 Dec 2026 (30501 sweep of /promesas and /noticias)"),
+    dict(id="cincuenta-anos-sin-la-razon",
+         bad='Nos dijeron que había agua para 50 años. De qué color, no dijeron.', good='Nos dijeron, según La Razón, que había agua para 50 años. De qué color, no dijeron.',
+         # water *for* the next 50 years, not pipes 50 years old; the near words name who said it, not a quote's «garantizar»
+         wrong=r"\b(?:agua|abasto|water|supply)\b[^.;|]{0,60}?\b(?:para|por|for)(?: los| the)?(?: proximos| siguientes| next)? (?:50|cincuenta|fifty) (?:anos|years)\b"
+               r"|\b(?:50|cincuenta|fifty) (?:anos|years) (?:de agua|of water)\b|\bagua\b[^.;|]{0,40}\bmedio siglo\b|\bmedio siglo\b[^.;|]{0,30}\bagua\b",
+         near=r"nos dijeron|\bdij\w*|\bdicen?\b|promet\w*|promesa|asegur(?:o|a|aron)\b|garantiz(?:o|a|aron)\b|anunci\w*|declar\w*"
+              r"|alfaro|lemus|gobierno|gobernador|\bsaid\b|\btold\b|promis\w*|claim\w*",
+         ok=r"la razon|razon\.com|milenio|paraphras|parafras",
+         msg="«para los próximos 50 años» is La Razón's paraphrase of Alfaro (23 Feb 2024), not his quoted words: name La Razón on the line («según La Razón»)",
+         found="14 Dec 2026 (integral review: the landing's «Después» hook)"),
 ]
 
 
