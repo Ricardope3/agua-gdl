@@ -60,6 +60,7 @@ When you make a new kind of mistake, see «Keeping this page short» below.
 
 ## Requests and appeals
 
+0. **Draft only what's needed.** A new request must answer a question that a page, a story or an appeal of Agua GDL is waiting on. It must also have a fair chance of an answer (the addressee holds the document and is unlikely to reserve it). Otherwise don't draft it: offer it to Ricardo in one line instead (rule of 15 Dec 2026: «new drafts must really be necessary and advance the agua gdl purpose and not be some pie in the sky thing»).
 1. **Don't research or file twice.** `refs.py find`, «Already investigated», section D and the unfiled drafts; an appeal may beat a new request. §8.1.
 2. **Read the addressee's record.** Run `python3 score_answers.py --body "<addressee>"`. For each move it has used, name in the round's README the row of DRAFTING-GUIDE «Close their exits» or «Routes a well-advised official would use next» that the draft meets, and the clause that meets it. DRAFTING-GUIDE «Read the addressee's record».
 3. **Depth pass: deeper, not bigger.** Before any text, answer the four questions in the README: what a top professional would do that nobody asked for, the rawest material, the methods and tools, and what other than us would show the result is right (a full answer described in advance, then scored against it). Rewrite the brief to ask for exactly that. The pass never adds items or folios by itself. DRAFTING-GUIDE «Depth pass».
