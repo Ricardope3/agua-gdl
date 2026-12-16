@@ -1,10 +1,10 @@
 // Films laboratorio.html frame by frame in headless Chromium, to PNGs.
-//   node rodar.cjs <outdir> <frames> <simSecondsPerFrame> <width> [warmupFrames]
+//   node rodar.cjs <outdir> <frames> <simSecondsPerFrame> <width> [warmupFrames] [preset name]
 // simSecondsPerFrame is the «Speed of everything» slider / 30 for the speed the page shows at 30 fps.
 const { chromium } = require('playwright');
 const fs = require('fs');
 // the settings to film: a preset's name from laboratorio.html
-const PRESET = 'Ricardo 15 Dec';
+const PRESET = process.argv[7] || 'Ricardo 15 Dec';
 (async () => {
   const [out, n, dt, width, warm] = [process.argv[2], +process.argv[3], +process.argv[4], +process.argv[5], +(process.argv[6] || 90)];
   fs.mkdirSync(out, { recursive: true });
