@@ -121,6 +121,7 @@ const PRESETS = {
   "Calm corners": {},
   "More waves": { swellAmp: 60, swellLen: 300, swellPush: 34, ripAmp: 36, ripLen: 170, crest: 1.2, swellSpeed: 220, turb: 4, trail: 0.45 },
   "Clear motifs": { spread: 70, pull: 14, current: 50, haze: 0.15, life: 5, spray: 8, swellAmp: 18, ripAmp: 10, turb: 3, wisp: 0.5 },
+  "Ricardo 15 Dec": {"count":200000,"flow":3,"life":1.5,"swirl":0.5,"drag":0.15,"turb":14.5,"spray":8,"stir":80,"swellAmp":3,"swellLen":610,"swellSpeed":120,"swellAngle":50,"swellPush":32,"ripAmp":0,"ripLen":510,"ripSpeed":355,"crest":0,"current":1,"pull":30.5,"spread":385,"haze":0.45,"size":290,"corners":4,"breathe":0.35,"reach":280,"expo":0.7,"glow":0.25,"trail":0.14,"wisp":0.85,"grain":0.1,"hue":222,"sat":0.66,"detail":720,"motifs":{"scroll":false,"ese":false,"rings":false,"beads":true}},
   "Wild": { flow: 1.6, swirl: 9, turb: 20, swellAmp: 55, swellPush: 40, ripAmp: 30, current: 60, life: 6, corners: 4, trail: 0.4, spray: 26 },
 };
 const P = {};
@@ -377,7 +378,8 @@ function frame(dt) {
     const i0 = gx | 0, j0 = gy | 0, s1 = gx - i0, t1 = gy - j0, c = IX(i0, j0), w00 = (1 - s1) * (1 - t1), w10 = s1 * (1 - t1), w01 = (1 - s1) * t1, w11 = s1 * t1;
     const uu = w00 * u[c] + w10 * u[c + 1] + w01 * u[c + GW + 2] + w11 * u[c + GW + 3], vv = w00 * v[c] + w10 * v[c + 1] + w01 * v[c + GW + 2] + w11 * v[c + GW + 3];
     const jit = P.spray * Math.sqrt(dt) * 1.7;
-    x += (uu * CELL + aX[c] * P.pull * 2.5) * dt + (Math.random() - 0.5) * jit; y += (vv * CELL + aY[c] * P.pull * 2.5) * dt + (Math.random() - 0.5) * jit;
+    const pax = w00 * aX[c] + w10 * aX[c + 1] + w01 * aX[c + GW + 2] + w11 * aX[c + GW + 3], pay = w00 * aY[c] + w10 * aY[c + 1] + w01 * aY[c + GW + 2] + w11 * aY[c + GW + 3];
+    x += (uu * CELL + pax * P.pull * 2.5) * dt + (Math.random() - 0.5) * jit; y += (vv * CELL + pay * P.pull * 2.5) * dt + (Math.random() - 0.5) * jit;
     age[i] += dt;
     if (age[i] > lifeOf[i] || x < -80 || x > SW + 80 || y < -80 || y > SH + 80) { spawn(i, false); x = px[i]; y = py[i]; } else { px[i] = x; py[i] = y; }
     // light: wisp it was born with, fading in and out over its life, dimming away from its corner
@@ -479,7 +481,7 @@ function buildUI() {
   const pre = document.getElementById("presets");
   for (const name in PRESETS) {
     const b = document.createElement("button"); b.textContent = name;
-    b.addEventListener("click", () => { const keep = { guides: P.guides, sample: P.sample, detail: P.detail, count: P.count }; Object.assign(P, defaults(), keep); apply(PRESETS[name]); resize(); buildLut(); reseed(); changed(); say("Preset: " + name); });
+    b.addEventListener("click", () => { const keep = { guides: P.guides, sample: P.sample, detail: P.detail, count: P.count }; Object.assign(P, defaults(), keep); P.motifs = defaults().motifs; apply(PRESETS[name]); resize(); buildLut(); reseed(); changed(); say("Preset: " + name); });
     pre.appendChild(b);
   }
 }
