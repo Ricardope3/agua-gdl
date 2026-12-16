@@ -7,7 +7,7 @@ The reference is the first video of x.com/mamunrabbe/status/2127401924005941608 
 ## State
 
 - `anillo.py`: a replica of the reference ring, third pass. Calm stretches match the reference's numbers; the push-in, the crescent and the drain do not («The replica against the reference»). A study, not a deliverable.
-- `glifos.py`: four 8 s loops of glyph motifs holding water at the frame's edges (`cartucho`, `numeral`, `volutas`, `nube`), second pass. On the first pass Ricardo said **«it doesn't look very polished»** (15 Dec 2026); the second added glow, finer dust, tapered strokes and darker interiors. His view of the second pass is not known.
+- `glifos.py`: four 8 s loops of glyph motifs holding water at the frame's edges (`cartucho`, `numeral`, `volutas`, `nube`), third pass. On the first pass Ricardo said **«it doesn't look very polished»**, and while the second rendered, **«why doesn't it look more like the original style?»** (both 15 Dec 2026). The third pass answers that («Third pass»). His view of it is not known.
 - Nothing here is Maya writing: the motifs are outlines only and spell nothing.
 
 ## Files and commands
@@ -101,14 +101,16 @@ One idea carries over from the ring: **a form is a glass, and the water recedes 
 
 | Loop | Top and sides | Bottom |
 |---|---|---|
-| `cartucho` | a day sign's corner, cut by the top right: double outline, inner field, centre ring | three scroll feet on a base bar |
-| `numeral` | two bars and three dots down the left edge; rings cut by the top | two bars and three dots up the right edge |
-| `volutas` | a bar and four beads | two great scrolls with stems, ending in drops |
-| `nube` | three rings cut by the top right corner | a lying S with an arc of dots |
+| `cartucho` | a day sign's corner, cut by the top right: outer channel, inner field with a round hole | one great scroll on a base bar |
+| `numeral` | a bar and three dots down the left edge | a bar and three dots up the right edge |
+| `volutas` | three beads cut by the top | two great scrolls with stems, ending in drops |
+| `nube` | a ring and a disc with a hole, cut by the top right corner | a lying S and two dots |
 
 Second pass, after «it doesn't look very polished»: 1.8 M particles (finer dust); two soft glows around the water; strokes that thin toward their tips and end in a drop; bars that swell in the middle; the cloud texture read where each particle ends up (the first pass read it before the particles were pressed back, which cut the wisps into shards); smoother normals (the first pass showed ribs across the scrolls, from the spiral's straight segments); a 0.3 % colour fringe; interiors mostly dark with bright ribbons.
 
-Checked on the second pass's encoded files (15 Dec): 240 frames each; the change from the last frame to the first is within the range between neighbours or just over it (cartucho 1.00 against a largest of 0.94, numeral 0.91 / 0.88, volutas 1.21 / 1.20, nube 0.92 / 1.08; medians 0.72–0.98); mean luma 13.7–19.0, lit pixels 11–24 %. One sheet of five frames a loop was looked at.
+**Third pass**, after «why doesn't it look more like the original style?». Why it didn't: the reference is one fat volume of dust with smoky tendrils, soft at the edge and with no drawn outline until it is empty; the second pass was many thin outlined shapes (strokes 60–140 px wide) with a net of thin bright lines inside, a hard bright rim all the time, and nothing of the reference's crescent. Changed: 22 bodies in the four loops instead of 36, about 170–330 px across at their widest; the gathering fields weakened and the cloud texture made broad (tendrils with soft flanks, not a net); the rim half as bright; the hairline shown only while its body is empty; and an emptied body's water now waits outside it as a blurred crescent of haze on one side, as the reference's does.
+
+Checked on the third pass's encoded files (15 Dec): 240 frames each. Every term in the motion repeats in 8 s, and the step from the last frame to the first is about the size of the largest step between neighbours (cartucho 1.34 against 1.63, numeral 0.67 / 1.05, nube 2.07 / 2.15, volutas 1.70 / 1.54; medians 0.57–1.09). Mean luma 10.2–25.4, lit pixels 11–31 %. Two stills a loop were looked at (frames 40 and 150); the videos were not watched.
 
 ## Not done, not verified
 
@@ -116,6 +118,7 @@ Checked on the second pass's encoded files (15 Dec): 240 frames each; the change
 - The loops' pace, glow and fringe are choices, not measured against anything. The colour ramp is the reference's.
 - No text has been set over a loop. The middle of the frame is empty, but `numeral`'s side columns reach 348 px in from the left edge and 342 px in from the right, well past the wrapped look's 110 px side margins.
 - The wrapped look's ground is `#1a1a1a` with grain over everything; these are on black, like the reference.
+- The ring's push-in, snap and colour split have no counterpart in the loops; they only breathe.
 - The breathing pushes water along the distance field's normals, which meet in a seam down the middle of each stroke; a faint line can show there while a body fills.
 - In Python a frame takes about 3 s; a version for the site or for a film page would be WebGL.
 - The reference's text, face and brand are not ours to use; only the motion and the look were studied.

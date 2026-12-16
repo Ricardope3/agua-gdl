@@ -113,28 +113,23 @@ def cartouche(cx, cy, size, feet=True, inner="ring"):
 
 
 def layout(name):
+    # few bodies, each wide enough to hold smoke: the reference is one fat volume, not a drawing
     if name == "cartucho":
-        # a day sign's corner at the top right, its three scroll feet along the bottom
-        top = cartouche(1000, 30, 1150, feet=False)
-        feet = [scroll(150 + k * 390, 1770, 190, turn=1 if k < 2 else -1, start=-np.pi / 2, w=46) for k in range(3)]
-        return top + feet + [bar(-80, 1905, 1160, 1905, 30)]
+        out = rbox(1130, -120, 760, 720, 430)
+        top = [band(out, 85), np.maximum(rbox(1130, -120, 500, 460, 290), -circle(1010, 40, 120))]
+        return top + [scroll(330, 1700, 400, turn=1, start=-np.pi / 2, w=105, laps=1.2), bar(-120, 1990, 1200, 1990, 70)]
     if name == "numeral":
-        # bars and dots: a number down the left edge, another along the bottom right
-        left = [bar(8, 420, 8, 1330, 50), bar(140, 420, 140, 1330, 50)] + [circle(278, 560 + k * 310, 70) for k in range(3)]
-        right = [bar(1072, 900, 1072, 1700, 50), bar(940, 900, 940, 1700, 50)] + [circle(802, 1050 + k * 250, 64) for k in range(3)]
-        top = [band(circle(900, 20, 330), 48), circle(900, 20, 150)]
-        return left + right + top
+        left = [bar(-10, 380, -10, 1250, 95), circle(215, 520, 105), circle(215, 815, 105), circle(215, 1110, 105)]
+        right = [bar(1090, 980, 1090, 1800, 95), circle(872, 1130, 100), circle(872, 1400, 100), circle(872, 1670, 100)]
+        return left + right
     if name == "volutas":
-        # two great scrolls rising from the bottom, a row of beads under a bar at the top
-        feet = [scroll(250, 1650, 330, turn=1, start=np.pi / 2, w=70, stem=300), scroll(835, 1650, 330, turn=-1, start=np.pi / 2, w=70, stem=300)]
-        beads = [circle(130 + k * 273, 250, 112) for k in range(4)] + [bar(-80, 60, 1160, 60, 46)]
+        feet = [scroll(215, 1640, 400, turn=1, start=np.pi / 2, w=105, stem=320, laps=1.2), scroll(865, 1640, 400, turn=-1, start=np.pi / 2, w=105, stem=320, laps=1.2)]
+        beads = [circle(160 + k * 380, 110, 165) for k in range(3)]
         return feet + beads
     if name == "nube":
-        # the lying S of the cloud sign with its dots, and the rings of a water sign cut by the top right corner
-        s = [lazy_s(400, 1690, 300, 72, rot=-0.16)]
-        dots = [circle(400 + 760 * np.cos(a), 1690 + 520 * np.sin(a), 50) for a in np.linspace(np.pi * 1.08, np.pi * 1.92, 6)]
-        rings = [band(circle(1020, 120, 520), 50), band(circle(1020, 120, 330), 44), circle(1020, 120, 150)]
-        return s + dots + rings
+        s = [lazy_s(420, 1700, 330, 105, rot=-0.16)]
+        rings = [band(circle(1060, 60, 600), 95), np.maximum(circle(1060, 60, 330), -circle(960, 150, 95))]
+        return s + rings + [circle(150, 1180, 70), circle(880, 1330, 62)]
     sys.exit("layouts: " + " ".join(LAYOUTS))
 
 
@@ -153,8 +148,8 @@ def waves(seed, n, wavelength, laps):
         (m * TAU / T).astype(np.float32), (1 / k / np.sqrt(n)).astype(np.float32)
 
 
-FIELDS = [(waves(1, 5, 520, 1), 0.42, "curl"), (waves(2, 6, 240, 2), 0.22, "curl"), (waves(3, 6, 170, 2), 0.20, "grad"), (waves(4, 7, 80, 3), 0.07, "grad")]
-SMOKE = [(waves(5, 6, 300, 1), 1.0), (waves(6, 7, 130, 2), 0.55)]
+FIELDS = [(waves(1, 5, 520, 1), 0.42, "curl"), (waves(2, 6, 240, 2), 0.22, "curl"), (waves(3, 6, 230, 2), 0.13, "grad"), (waves(4, 7, 110, 3), 0.04, "grad")]
+SMOKE = [(waves(5, 6, 520, 1), 1.0), (waves(6, 7, 230, 2), 0.55), (waves(7, 8, 95, 3), 0.22)]
 
 
 def smooth(x):
@@ -191,6 +186,8 @@ class Scene:
                 deep[k] = max(np.percentile(self.depth0[self.g == k], 98), 6)
         self.deep = deep[self.g]
         big = ndi.zoom(self.d, S, order=1)
+        self.group_big = np.repeat(np.repeat(self.group, S, axis=0), S, axis=1)
+        self.phase_g = np.random.default_rng(5).random(self.ng).astype(np.float32) * TAU
         self.line = 30 * np.exp(-(big / 1.2) ** 2) + 9 * np.exp(-(np.maximum(big, 0) / 9) ** 2) * (big > 0)
 
     def at(self, field, x, y):
@@ -199,14 +196,14 @@ class Scene:
     def smoke(self, x, y, t):
         """How much each place shines: a cloud texture read where the particle ends up, so no seam follows the water."""
         w1, w2 = TAU / T, 2 * TAU / T
-        sx = x + 46 * np.sin(y / 97 + w1 * t) + 21 * np.sin(x / 53 - w2 * t + 1.7)
-        sy = y + 46 * np.cos(x / 113 - w1 * t + 0.6) + 21 * np.sin(y / 61 + w2 * t + 4.1)
+        sx = x + 120 * np.sin(y / 190 + w1 * t) + 45 * np.sin(x / 83 - w2 * t + 1.7)
+        sy = y + 120 * np.cos(x / 230 - w1 * t + 0.6) + 45 * np.sin(y / 97 + w2 * t + 4.1)
         v = np.zeros_like(x)
         for (kx, ky, ph, om, _), gain in SMOKE:
             for j in range(len(kx)):
                 v += gain * np.sin(kx[j] * sx + ky[j] * sy + ph[j] + om[j] * t) / np.sqrt(len(kx))
-        wisps = np.clip(1 - np.abs(v) * 1.5, 0, 1) ** 4
-        shine = 0.02 + 0.30 * smooth(0.5 + 0.55 * v) ** 2 + 2.6 * wisps
+        wisps = np.clip(1 - np.abs(v) * 1.15, 0, 1) ** 2.2     # broad tendrils with soft flanks
+        shine = 0.05 + 0.45 * smooth(0.5 + 0.55 * v) ** 2 + 1.9 * wisps * smooth(0.6 + 0.8 * np.sin(sx / 310 - sy / 270 + w1 * t))
         return shine * (0.36 / float(shine.mean()))
 
     def positions(self, f):
@@ -234,8 +231,9 @@ class Scene:
         level = 0.5 - 0.5 * np.cos(TAU * t / T + self.phase)
         level = smooth(level * 1.25)
         keep = self.deep * (0.10 + 0.90 * level)              # the deepest the water may sit, in px
-        limb = self.e2 < 0.05
-        halo = (self.e2 >= 0.05) & (self.e2 < 0.09)
+        limb = self.e2 < 0.025
+        halo = (self.e2 >= 0.025) & (self.e2 < 0.075)
+        self.level = level
         want_max = np.where(limb, 3.0 * self.e1, keep * (0.25 + 0.75 * self.e1 ** 0.8))
         pressed = np.zeros(N, bool)
         for _ in range(4):
@@ -248,28 +246,37 @@ class Scene:
             x += gx * step
             y += gy * step
         shine = self.smoke(x, y, t)
-        shine = np.where(limb, 0.55, np.where(pressed, 0.6 * shine + 0.22, shine))
+        shine = np.where(limb, 0.30, np.where(pressed, 0.6 * shine + 0.22, shine))
         # a little water outside the glass, as a glow
         dep = -self.at(self.d, x, y)
         gx, gy = self.at(self.gx, x, y), self.at(self.gy, x, y)
         reach = np.where(halo, dep + 30 * np.abs(self.n1) * self.e1, 0)
+        # emptied, a body's water waits outside it as a crescent of haze on one side, as the reference's does
+        side = np.clip(gx * np.cos(self.phase + 0.4 * np.sin(TAU * t / T)) + gy * np.sin(self.phase + 0.4 * np.sin(TAU * t / T)), 0, 1) ** 1.5
+        away = (1 - level) ** 2 * side * (self.e1 < 0.6) * ~limb * ~halo
+        reach = reach + away * (dep + 95 * (0.25 * np.abs(self.n1) + 0.75 * self.e2 ** 0.7))
         x += gx * reach + 1.2 * self.n1 * ~halo
         y += gy * reach + 1.2 * self.n2 * ~halo
         shine = np.where(halo, 0.22, shine)
-        return x, y, shine
+        return x, y, shine, away > 0.02
 
     def render(self, f):
-        x, y, shine = self.positions(f % FRAMES)
+        x, y, shine, hazy = self.positions(f % FRAMES)
         ix, iy = np.rint(x).astype(np.int32), np.rint(y).astype(np.int32)
         ok = (ix >= 0) & (ix < W) & (iy >= 0) & (iy < H)
-        dens = np.bincount(iy[ok] * W + ix[ok], weights=shine[ok], minlength=W * H).reshape(H, W).astype(np.float32)
-        dens *= (self.d < 0).sum() * S * S / N                  # one unit = one particle a pixel, whatever the layout
-        core = 0.45 * dens + 0.55 * ndi.gaussian_filter(dens, 1.1)
+        unit = (self.d < 0).sum() * S * S / N                   # one unit = one particle a pixel, whatever the layout
+        idx = iy[ok] * W + ix[ok]
+        dens = np.bincount(idx, weights=shine[ok] * ~hazy[ok], minlength=W * H).reshape(H, W).astype(np.float32) * unit
+        haze = np.bincount(idx, weights=hazy[ok] * 0.5, minlength=W * H).reshape(H, W).astype(np.float32) * unit
+        core = 0.45 * dens + 0.55 * ndi.gaussian_filter(dens, 1.1) + ndi.gaussian_filter(haze, 8.0)
+        dens = dens + haze
         # light spilling out of the water: two soft glows, worked at a quarter of the size
         small = dens.reshape(H // 4, 4, W // 4, 4).mean(axis=(1, 3))
         glow = ndi.zoom(0.50 * ndi.gaussian_filter(small, 2.2) + 0.55 * ndi.gaussian_filter(small, 9.0), 4, order=1)
         lum = 255 * (1 - np.exp(-(core * 0.60 + glow * 0.34)))
-        lum = np.maximum(lum, self.line)
+        t = (f % FRAMES) / FPS
+        lv = smooth((0.5 - 0.5 * np.cos(TAU * t / T + self.phase_g)) * 1.25)
+        lum = np.maximum(lum, self.line * (1 - 0.85 * lv)[self.group_big])   # the outline shows only while its body is empty
         dust = np.random.default_rng(900 + f % FRAMES).random((H, W)).astype(np.float32)
         lum *= 0.88 + 0.24 * dust
         rgb = np.stack([np.interp(lum, RAMP_L, RAMP[:, c]) for c in range(3)], axis=-1).astype(np.float32)
