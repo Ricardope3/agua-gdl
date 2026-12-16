@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agua viva: laboratorio</title>
-<meta name="claude:search" content="An interactive water animation lab. Glowing blue particles flow like water in the corners of a tall dark frame, pushed by a small fluid simulation, waves and currents shaped like scrolls, rings and curls. Sliders change the water, the waves, the motifs and the look; a button copies the settings as text. Drag on the picture to stir the water.">
+<meta name="claude:search" content="An interactive water animation lab. Glowing blue particles flow like water in the corners of a tall dark frame, pushed by a small fluid simulation, waves and currents shaped like scrolls, rings and curls. Sliders change the water, the waves and the look, and choose, move, resize and turn one motif at the top and one at the bottom (scroll, lying S, rings, beads, feathers); a button copies the settings as text. Drag on the picture to stir the water.">
 <style>
   :root { color-scheme: dark; --bg:#05070d; --panel:#0c111c; --line:#1b2538; --ink:#dfe8f7; --dim:#8494b3; --acc:#6f9bf0; }
   * { box-sizing: border-box; }
@@ -32,6 +32,7 @@
   label.s input { grid-column:1 / 3; width:100%; accent-color:var(--acc); margin:0; }
   label.s small { grid-column:1 / 3; color:var(--dim); font-size:11px; margin-top:-2px; }
   label.c { display:inline-flex; align-items:center; gap:6px; margin:4px 12px 4px 0; font-size:12.5px; }
+  select { font:inherit; color:var(--ink); background:#141c2c; border:1px solid var(--line); border-radius:6px; padding:3px 6px; }
   textarea { width:100%; height:92px; background:#070b13; color:#b9c8e6; border:1px solid var(--line); border-radius:8px; font:11px/1.35 ui-monospace, Menlo, monospace; padding:6px; resize:vertical; }
   #msg { font-size:12px; color:var(--acc); min-height:1.2em; }
   @media (max-width: 760px) {
@@ -74,71 +75,81 @@
 // ---------- parameters ----------------------------------------------------------------------------------------
 const GROUPS = [
   ["Water", [
-    ["count", "Particles", 10000, 200000, 5000, 70000, "More is smoother and slower"],
-    ["flow", "Speed of everything", 0.1, 3, 0.05, 1],
-    ["life", "Life of a particle (s)", 1.5, 20, 0.5, 8, "Short: the water keeps being reborn near the motifs"],
-    ["swirl", "Eddies (vorticity)", 0, 12, 0.25, 4, "How much the flow curls into whirls on its own"],
-    ["drag", "Thickness", 0, 3, 0.05, 0.5, "Higher: the water calms down sooner, like honey"],
-    ["turb", "Restlessness", 0, 30, 0.5, 6, "Random pushes that keep it from settling"],
-    ["spray", "Spray", 0, 60, 1, 16, "Each particle also wanders a little, so the water never thins to a line"],
+    ["count", "Particles", 10000, 200000, 5000, 200000, "More is smoother and slower"],
+    ["flow", "Speed of everything", 0.1, 3, 0.05, 3],
+    ["life", "Life of a particle (s)", 1.5, 20, 0.5, 1.5, "Short: the water keeps being reborn near the motifs"],
+    ["swirl", "Eddies (vorticity)", 0, 12, 0.25, 0.5, "How much the flow curls into whirls on its own"],
+    ["drag", "Thickness", 0, 3, 0.05, 0.15, "Higher: the water calms down sooner, like honey"],
+    ["turb", "Restlessness", 0, 30, 0.5, 14.5, "Random pushes that keep it from settling"],
+    ["spray", "Spray", 0, 60, 1, 8, "Each particle also wanders a little, so the water never thins to a line"],
     ["stir", "Stir strength (drag)", 0, 200, 5, 80],
   ]],
   ["Waves", [
-    ["swellAmp", "Swell height", 0, 80, 1, 40, "Long waves crossing the whole frame"],
-    ["swellLen", "Swell length", 120, 1200, 10, 380],
-    ["swellSpeed", "Swell speed", 0, 600, 5, 150],
-    ["swellAngle", "Swell direction (°)", 0, 360, 5, 60],
-    ["swellPush", "Swell push on the water", 0, 60, 1, 14, "The waves really move the fluid back and forth"],
-    ["ripAmp", "Ripple height", 0, 60, 1, 22, "Rings spreading out of each corner"],
-    ["ripLen", "Ripple length", 60, 600, 10, 210],
-    ["ripSpeed", "Ripple speed", 0, 400, 5, 90],
-    ["crest", "Bright crests", 0, 1.5, 0.05, 0.8],
+    ["swellAmp", "Swell height", 0, 80, 1, 3, "Long waves crossing the whole frame"],
+    ["swellLen", "Swell length", 120, 1200, 10, 610],
+    ["swellSpeed", "Swell speed", 0, 600, 5, 120],
+    ["swellAngle", "Swell direction (°)", 0, 360, 5, 50],
+    ["swellPush", "Swell push on the water", 0, 60, 1, 32, "The waves really move the fluid back and forth"],
+    ["ripAmp", "Ripple height", 0, 60, 1, 0, "Rings spreading out of each corner"],
+    ["ripLen", "Ripple length", 60, 600, 10, 510],
+    ["ripSpeed", "Ripple speed", 0, 400, 5, 355],
+    ["crest", "Bright crests", 0, 1.5, 0.05, 0],
   ]],
   ["Glyph motifs", [
-    ["current", "Current along the motif", 0, 80, 1, 30, "Water runs along the curl, the S, the rings"],
-    ["pull", "Pull toward the motif", 0, 40, 0.5, 5, "Higher: the form is easier to see"],
-    ["spread", "Cloud spread", 10, 400, 5, 150, "Low: water is born on the motif's line. High: a loose cloud"],
-    ["haze", "Loose haze share", 0, 1, 0.05, 0.35],
-    ["size", "Motif size", 120, 520, 10, 300],
-    ["corners", "Corners in use", 1, 4, 1, 2],
-    ["breathe", "Breathing", 0, 1, 0.05, 0.45, "Each current swells and eases on its own rhythm"],
-    ["reach", "Reach into the frame", 200, 1400, 20, 620, "How far from its corner the water stays lit"],
+    ["current", "Current along the motif", 0, 80, 1, 1, "Water runs along the curl, the S, the rings"],
+    ["pull", "Pull toward the motif", 0, 40, 0.5, 30.5, "Higher: the form is easier to see"],
+    ["spread", "Cloud spread", 10, 400, 5, 385, "Low: water is born on the motif's line. High: a loose cloud"],
+    ["haze", "Loose haze share", 0, 1, 0.05, 0.45],
+    ["breathe", "Breathing", 0, 1, 0.05, 0.35, "Each current swells and eases on its own rhythm"],
+    ["reach", "Reach", 40, 1400, 10, 280, "How far from the motif's lines the water stays lit"],
+  ]],
+  ["Top motif", [
+    ["topSize", "Size", 60, 800, 10, 290],
+    ["topX", "Left to right", -200, 1280, 10, 540],
+    ["topY", "Up and down", -200, 2120, 10, 300],
+    ["topRot", "Turn (°)", -180, 180, 5, 0],
+  ]],
+  ["Bottom motif", [
+    ["botSize", "Size", 60, 800, 10, 290],
+    ["botX", "Left to right", -200, 1280, 10, 540],
+    ["botY", "Up and down", -200, 2120, 10, 1620],
+    ["botRot", "Turn (°)", -180, 180, 5, 0],
   ]],
   ["Look", [
-    ["expo", "Exposure", 0.1, 4, 0.05, 1],
-    ["glow", "Glow", 0, 3, 0.05, 1],
-    ["trail", "Trails", 0, 0.95, 0.01, 0.55, "Higher: silkier and slower to change"],
-    ["wisp", "Wisp contrast", 0, 1, 0.05, 0.7, "Low: even dust. High: bright ribbons and dark gaps"],
-    ["grain", "Grain", 0, 0.6, 0.02, 0.18],
+    ["expo", "Exposure", 0.1, 4, 0.05, 0.7],
+    ["glow", "Glow", 0, 3, 0.05, 0.25],
+    ["trail", "Trails", 0, 0.95, 0.01, 0.14, "Higher: silkier and slower to change"],
+    ["wisp", "Wisp contrast", 0, 1, 0.05, 0.85, "Low: even dust. High: bright ribbons and dark gaps"],
+    ["grain", "Grain", 0, 0.6, 0.02, 0.1],
     ["hue", "Colour (hue °)", 150, 300, 1, 222],
-    ["sat", "Colour strength", 0, 1, 0.02, 0.7],
-    ["detail", "Sharpness (px wide)", 240, 720, 30, 420, "Higher is crisper and slower"],
+    ["sat", "Colour strength", 0, 1, 0.02, 0.66],
+    ["detail", "Sharpness (px wide)", 240, 720, 30, 720, "Higher is crisper and slower"],
   ]],
 ];
-const MOTIFS = [["scroll", "Scroll"], ["ese", "Lying S"], ["rings", "Rings"], ["beads", "Beads and bar"]];
-const TOGGLES = [["guides", "Show motif paths"], ["sample", "Show sample text"]];
+const MOTIFS = [["scroll", "Scroll"], ["ese", "Lying S"], ["rings", "Rings"], ["beads", "Beads and bar"], ["plumas", "Feathers"], ["none", "None"]];
+const SLOTNAMES = [["top", "Top motif"], ["bot", "Bottom motif"]];
+const TOGGLES = [["guides", "Show motif paths (then drag a motif to move it)"], ["sample", "Show sample text"]];
 const PRESETS = {
-  "Calm corners": {},
-  "More waves": { swellAmp: 60, swellLen: 300, swellPush: 34, ripAmp: 36, ripLen: 170, crest: 1.2, swellSpeed: 220, turb: 4, trail: 0.45 },
-  "Clear motifs": { spread: 70, pull: 14, current: 50, haze: 0.15, life: 5, spray: 8, swellAmp: 18, ripAmp: 10, turb: 3, wisp: 0.5 },
-  "Ricardo 15 Dec": {"count":200000,"flow":3,"life":1.5,"swirl":0.5,"drag":0.15,"turb":14.5,"spray":8,"stir":80,"swellAmp":3,"swellLen":610,"swellSpeed":120,"swellAngle":50,"swellPush":32,"ripAmp":0,"ripLen":510,"ripSpeed":355,"crest":0,"current":1,"pull":30.5,"spread":385,"haze":0.45,"size":290,"corners":4,"breathe":0.35,"reach":280,"expo":0.7,"glow":0.25,"trail":0.14,"wisp":0.85,"grain":0.1,"hue":222,"sat":0.66,"detail":720,"motifs":{"scroll":false,"ese":false,"rings":false,"beads":true}},
-  "Wild": { flow: 1.6, swirl: 9, turb: 20, swellAmp: 55, swellPush: 40, ripAmp: 30, current: 60, life: 6, corners: 4, trail: 0.4, spray: 26 },
+  "Ricardo 15 Dec": {},
+  "More waves": { swellAmp: 40, swellLen: 380, ripAmp: 25, ripLen: 220, ripSpeed: 120, crest: 0.9 },
+  "Clearer motifs": { spread: 90, current: 30, haze: 0.2, life: 4, reach: 420 },
+  "My first guess": {"count": 70000, "flow": 1, "life": 8, "swirl": 4, "drag": 0.5, "turb": 6, "spray": 16, "swellAmp": 40, "swellLen": 380, "swellSpeed": 150, "swellAngle": 60, "swellPush": 14, "ripAmp": 22, "ripLen": 210, "ripSpeed": 90, "crest": 0.8, "current": 30, "pull": 5, "spread": 150, "haze": 0.35, "breathe": 0.45, "reach": 620, "expo": 1, "glow": 1, "trail": 0.55, "wisp": 0.7, "grain": 0.18, "detail": 420, "topKind": "scroll", "botKind": "ese", "topX": 860, "topY": 300, "botX": 220, "botY": 1620},
 };
 const P = {};
 function defaults() {
   const d = {};
   for (const [, items] of GROUPS) for (const it of items) d[it[0]] = it[5];
-  d.motifs = { scroll: true, ese: true, rings: false, beads: false };
+  d.topKind = "beads"; d.botKind = "plumas";
   d.guides = false; d.sample = false;
   return d;
 }
 Object.assign(P, defaults());
-try { const s = JSON.parse(localStorage.getItem("agua-viva-lab") || "null"); if (s) apply(s, true); } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem("agua-viva-lab-2") || "null"); if (s) apply(s, true); } catch (e) {}
 function apply(s, quiet) {
   const d = defaults();
   for (const k in d) {
     if (!(k in s)) continue;
-    if (k === "motifs") { if (s.motifs && typeof s.motifs === "object") for (const m in d.motifs) if (m in s.motifs) P.motifs[m] = !!s.motifs[m]; }
+    if (typeof d[k] === "string") { if (MOTIFS.some(m => m[0] === s[k])) P[k] = s[k]; }
     else if (typeof d[k] === "boolean") P[k] = !!s[k];
     else if (isFinite(+s[k])) P[k] = +s[k];
   }
@@ -152,41 +163,61 @@ const NC = (GW + 2) * (GH + 2);
 const IX = (i, j) => i + (GW + 2) * j;
 let u = new Float32Array(NC), v = new Float32Array(NC), u0 = new Float32Array(NC), v0 = new Float32Array(NC);
 const pr = new Float32Array(NC), dv = new Float32Array(NC), curl = new Float32Array(NC);
-let fX = new Float32Array(NC), fY = new Float32Array(NC), aX = new Float32Array(NC), aY = new Float32Array(NC), fId = new Int8Array(NC);
+let fX = new Float32Array(NC), fY = new Float32Array(NC), aX = new Float32Array(NC), aY = new Float32Array(NC), fId = new Int8Array(NC), dF = new Float32Array(NC);
 let seed = 7;
 function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
 function gauss() { let a = 0; for (let i = 0; i < 4; i++) a += rnd(); return (a - 2) * 1.732; }
 
 // ---------- motifs: paths in stage px, drawn so their curl opens toward the middle -----------------------------
-const SLOTS = [[0.80, 0.155, -1, 1], [0.20, 0.845, 1, -1], [0.81, 0.86, -1, -1], [0.19, 0.14, 1, 1]];
-let paths = [];        // {pts: Float32Array [x,y,...], cx, cy, phase}
+let paths = [];        // {pts: Float32Array [x,y,...], cx, cy, size, phase}
 function spiral(cx, cy, r, turn, start, laps, n) {
   const o = [];
   for (let i = 0; i <= n; i++) { const a = laps * 2 * Math.PI * i / n, q = r * (1 - 0.74 * i / n); o.push(cx + q * Math.cos(start + turn * a), cy + q * Math.sin(start + turn * a)); }
   return o;
 }
 function ring(cx, cy, r, turn, n) { const o = []; for (let i = 0; i <= n; i++) { const a = turn * 2 * Math.PI * i / n; o.push(cx + r * Math.cos(a), cy + r * Math.sin(a)); } return o; }
+function feather(ang, len, wide, bend) {     // one plume from the origin: out along one edge to the tip, back along the other
+  const o = [], n = 26;
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i <= n; i++) {
+    const t = pass ? 1 - i / n : i / n, side = pass ? -1 : 1;
+    const along = len * t, off = side * wide * Math.sin(Math.PI * Math.pow(t, 0.75)) + bend * len * t * t;
+    o.push(along * Math.cos(ang) - off * Math.sin(ang), along * Math.sin(ang) + off * Math.cos(ang));
+  }
+  return o;
+}
+function motif(kind, s, dy) {                 // points around (0, 0); dy is +1 for the top slot, -1 for the bottom: forms open toward the middle
+  const out = [];
+  if (kind === "scroll") out.push(spiral(0, 0, s, dy, dy > 0 ? Math.PI / 2 : -Math.PI / 2, 1.35, 90));
+  if (kind === "ese") {
+    const r = s * 0.52, a = spiral(-r, 0, r, 1, 0, 1.2, 60), b = spiral(r, 0, r, 1, Math.PI, 1.2, 60), pts = [];
+    for (let i = a.length - 2; i >= 0; i -= 2) pts.push(a[i], a[i + 1]);
+    for (let i = 0; i < b.length; i += 2) pts.push(b[i], b[i + 1]);
+    out.push(pts);
+  }
+  if (kind === "rings") { out.push(ring(0, 0, s, dy, 80)); out.push(ring(0, 0, s * 0.52, -dy, 60)); }
+  if (kind === "beads") {
+    for (let k = -1; k <= 1; k++) out.push(ring(k * s * 0.72, dy * s * 0.35, s * 0.24, k ? dy : -dy, 36));
+    out.push([-s * 1.15, -dy * s * 0.12, s * 1.15, -dy * s * 0.12]);
+  }
+  if (kind === "plumas") {                    // five plumes fanning from a bead at the edge side, the longest in the middle
+    const base = dy * Math.PI / 2;
+    for (let k = -2; k <= 2; k++) {
+      const f = feather(base + k * 0.36, s * (1.25 - 0.13 * Math.abs(k)), s * 0.13, k * 0.07 * dy), pts = [];
+      for (let i = 0; i < f.length; i += 2) pts.push(f[i], f[i + 1] - dy * s * 0.45);
+      out.push(pts);
+    }
+    out.push(ring(0, -dy * s * 0.55, s * 0.14, dy, 30));
+  }
+  return out;
+}
 function buildPaths() {
   paths = [];
-  const kinds = MOTIFS.map(m => m[0]).filter(k => P.motifs[k]);
-  if (!kinds.length) return;
-  const s = P.size;
-  for (let c = 0; c < P.corners; c++) {
-    const [fx, fy, dx, dy] = SLOTS[c], cx = fx * SW, cy = fy * SH, kind = kinds[c % kinds.length], turn = (c % 2 ? -1 : 1);
-    const add = pts => paths.push({ pts: Float32Array.from(pts), cx, cy, phase: paths.length * 2.1 + c });
-    if (kind === "scroll") add(spiral(cx, cy, s, turn, dy > 0 ? Math.PI / 2 : -Math.PI / 2, 1.35, 90));
-    if (kind === "ese") {
-      const r = s * 0.52, a = spiral(-r, 0, r, 1, 0, 1.2, 60), b = spiral(r, 0, r, 1, Math.PI, 1.2, 60), pts = [];
-      for (let i = a.length - 2; i >= 0; i -= 2) pts.push(a[i], a[i + 1]);
-      for (let i = 0; i < b.length; i += 2) pts.push(b[i], b[i + 1]);
-      const rot = -0.2 * dx * dy, co = Math.cos(rot), si = Math.sin(rot), out = [];
-      for (let i = 0; i < pts.length; i += 2) out.push(cx + dx * 0.25 * s + pts[i] * co - pts[i + 1] * si, cy + pts[i] * si + pts[i + 1] * co);
-      add(out);
-    }
-    if (kind === "rings") { add(ring(cx, cy, s, turn, 80)); add(ring(cx, cy, s * 0.52, -turn, 60)); }
-    if (kind === "beads") {
-      for (let k = -1; k <= 1; k++) add(ring(cx + k * s * 0.72, cy + dy * s * 0.35, s * 0.24, k ? turn : -turn, 36));
-      add([cx - s * 1.15, cy - dy * s * 0.12, cx + s * 1.15, cy - dy * s * 0.12]);
+  for (const [slot] of SLOTNAMES) {
+    const kind = P[slot + "Kind"], s = P[slot + "Size"], cx = P[slot + "X"], cy = P[slot + "Y"], rot = P[slot + "Rot"] * Math.PI / 180, co = Math.cos(rot), si = Math.sin(rot);
+    for (const pts of motif(kind, s, slot === "top" ? 1 : -1)) {
+      const o = [];
+      for (let i = 0; i < pts.length; i += 2) o.push(cx + pts[i] * co - pts[i + 1] * si, cy + pts[i] * si + pts[i + 1] * co);
+      paths.push({ pts: Float32Array.from(o), cx, cy, size: s, slot, phase: paths.length * 2.1 });
     }
   }
   for (const p of paths) {                  // resample evenly, so water is born evenly along the line
@@ -201,10 +232,11 @@ function buildPaths() {
     }
     p.pts = out; p.total = total;
   }
+  let sum = 0; for (const p of paths) sum += p.total;      // water is shared out by length of line, so a long plume is not starved by a small bead
+  let run = 0; for (const p of paths) { run += p.total / (sum || 1); p.upto = run; }
 }
 function buildFields() {                   // per cell: the motif's direction there, and the way back to its line
-  fX.fill(0); fY.fill(0); aX.fill(0); aY.fill(0); fId.fill(-1);
-  const w = Math.max(P.size * 0.2, 40);
+  fX.fill(0); fY.fill(0); aX.fill(0); aY.fill(0); fId.fill(-1); dF.fill(0);
   for (let j = 1; j <= GH; j++) for (let i = 1; i <= GW; i++) {
     const x = (i - 0.5) * CELL, y = (j - 0.5) * CELL;
     let best = 1e9, bx = 0, by = 0, tx = 0, ty = 0, id = -1;
@@ -218,8 +250,8 @@ function buildFields() {                   // per cell: the motif's direction th
       }
     }
     if (id < 0) continue;
-    const d = Math.sqrt(best), g = Math.exp(-(d / w) * (d / w)), c = IX(i, j);
-    fX[c] = tx * g; fY[c] = ty * g; fId[c] = id;
+    const w = Math.max(paths[id].size * 0.2, 30), d = Math.sqrt(best), g = Math.exp(-(d / w) * (d / w)), c = IX(i, j);
+    fX[c] = tx * g; fY[c] = ty * g; fId[c] = id; dF[c] = d;
     const pullw = (d / (w * 2.2)) * Math.exp(-(d / (w * 2.2)) * (d / (w * 2.2))) * 2.33;
     aX[c] = (bx - x) / (d + 1e-6) * pullw; aY[c] = (by - y) / (d + 1e-6) * pullw;
   }
@@ -314,9 +346,10 @@ function wispAt(x, y) {                      // broad tendrils, read where a par
 function spawn(i, fresh) {
   if (!paths.length) { px[i] = rnd() * SW; py[i] = rnd() * SH; home[i] = 0; }
   else {
-    const q = (rnd() * paths.length) | 0, p = paths[q];
+    const pick = rnd(); let q = 0; while (q < paths.length - 1 && paths[q].upto < pick) q++;
+    const p = paths[q];
     home[i] = q;
-    if (rnd() < P.haze) { px[i] = p.cx + gauss() * P.size * 0.9; py[i] = p.cy + gauss() * P.size * 0.9; }
+    if (rnd() < P.haze) { px[i] = p.cx + gauss() * p.size * 0.9; py[i] = p.cy + gauss() * p.size * 0.9; }
     else { const k = ((rnd() * p.pts.length / 2) | 0) * 2; px[i] = p.pts[k] + gauss() * P.spread; py[i] = p.pts[k + 1] + gauss() * P.spread; }
   }
   lifeOf[i] = P.life * (0.6 + 0.8 * rnd());
@@ -386,7 +419,7 @@ function frame(dt) {
     const lf = Math.sin(Math.PI * age[i] / lifeOf[i]);
     let w = shine[i] * lf * lf;
     let hx = SW / 2, hy = SH / 2;
-    if (np) { const p = paths[home[i] < np ? home[i] : 0]; hx = p.cx; hy = p.cy; const d2 = ((x - hx) * (x - hx) + (y - hy) * (y - hy)) / reach2; w *= Math.exp(-d2 * d2); }
+    if (np) { const p = paths[home[i] < np ? home[i] : 0]; hx = p.cx; hy = p.cy; const dd = w00 * dF[c] + w10 * dF[c + 1] + w01 * dF[c + GW + 2] + w11 * dF[c + GW + 3], d2 = dd * dd / reach2; w *= Math.exp(-d2 * d2); }
     // waves: each particle is carried forward and back, so they bunch on the crests
     let ph = k1 * (x * sdx + y * sdy) - om1 * time, ox = sdx * a1 * Math.cos(ph), oy = sdy * a1 * Math.cos(ph), cr = Math.sin(ph) * (a1 > 0 ? 1 : 0);
     ph = k2 * (x * sdx2 + y * sdy2) - om1 * 1.3 * time; ox += sdx2 * a2 * Math.cos(ph); oy += sdy2 * a2 * Math.cos(ph); cr += 0.5 * Math.sin(ph) * (a2 > 0 ? 1 : 0);
@@ -436,21 +469,18 @@ window.__lab = { P, apply, step(n, dt) { for (let i = 0; i < n; i++) { time += d
 
 // ---------- controls ------------------------------------------------------------------------------------------
 const groupsEl = document.getElementById("groups"), jsonEl = document.getElementById("json"), msgEl = document.getElementById("msg"), inputs = {};
-const STRUCT = new Set(["size", "corners"]);
+const STRUCT = new Set(["topSize", "topX", "topY", "topRot", "botSize", "botX", "botY", "botRot"]);
 function fmt(vv, step) { return step >= 1 ? String(Math.round(vv)) : (+vv).toFixed(step < 0.1 ? 2 : 2).replace(/0$/, ""); }
 function buildUI() {
   for (const [name, items] of GROUPS) {
-    const d = document.createElement("details"); d.open = name !== "Look";
+    const d = document.createElement("details"); d.open = name !== "Look" && name !== "Water" && name !== "Waves";
     d.innerHTML = "<summary>" + name + "</summary>";
-    if (name === "Glyph motifs") {
-      const box = document.createElement("div");
-      for (const [k, label] of MOTIFS) {
-        const l = document.createElement("label"); l.className = "c"; l.innerHTML = '<input type="checkbox"> ' + label;
-        const inp = l.firstChild; inp.checked = P.motifs[k]; inputs["m_" + k] = inp;
-        inp.addEventListener("change", () => { P.motifs[k] = inp.checked; rebuild(); changed(); });
-        box.appendChild(l);
-      }
-      d.appendChild(box);
+    const slot = SLOTNAMES.find(q => q[1] === name);
+    if (slot) {
+      const l = document.createElement("label"); l.className = "c"; l.innerHTML = "Form <select>" + MOTIFS.map(m => "<option value='" + m[0] + "'>" + m[1] + "</option>").join("") + "</select>";
+      const sel = l.querySelector("select"), key = slot[0] + "Kind"; inputs[key] = sel;
+      sel.addEventListener("change", () => { P[key] = sel.value; rebuild(); changed(); });
+      d.appendChild(l);
     }
     for (const [k, label, min, max, step, , hint] of items) {
       const l = document.createElement("label"); l.className = "s";
@@ -481,14 +511,14 @@ function buildUI() {
   const pre = document.getElementById("presets");
   for (const name in PRESETS) {
     const b = document.createElement("button"); b.textContent = name;
-    b.addEventListener("click", () => { const keep = { guides: P.guides, sample: P.sample, detail: P.detail, count: P.count }; Object.assign(P, defaults(), keep); P.motifs = defaults().motifs; apply(PRESETS[name]); resize(); buildLut(); reseed(); changed(); say("Preset: " + name); });
+    b.addEventListener("click", () => { const keep = { guides: P.guides, sample: P.sample }; Object.assign(P, defaults(), keep); apply(PRESETS[name]); resize(); buildLut(); reseed(); changed(); say("Preset: " + name); });
     pre.appendChild(b);
   }
 }
 function toggles() { document.getElementById("sample").style.display = P.sample ? "flex" : "none"; drawGuide(); }
 function syncUI() {
   for (const [, items] of GROUPS) for (const [k, , , , step] of items) { inputs[k].inp.value = P[k]; inputs[k].out.textContent = fmt(P[k], step); }
-  for (const [k] of MOTIFS) inputs["m_" + k].checked = P.motifs[k];
+  for (const [slot] of SLOTNAMES) inputs[slot + "Kind"].value = P[slot + "Kind"];
   for (const [k] of TOGGLES) inputs["t_" + k].checked = P[k];
   toggles();
 }
@@ -496,7 +526,7 @@ function changed() {
   const d = defaults(), out = {};
   for (const k in d) if (k !== "guides" && k !== "sample") out[k] = P[k];
   jsonEl.value = JSON.stringify(out);
-  try { localStorage.setItem("agua-viva-lab", JSON.stringify(P)); } catch (e) {}
+  try { localStorage.setItem("agua-viva-lab-2", JSON.stringify(P)); } catch (e) {}
 }
 function say(t) { msgEl.textContent = t; clearTimeout(say.t); say.t = setTimeout(() => msgEl.textContent = "", 2500); }
 document.getElementById("pause").addEventListener("click", e => { paused = !paused; e.target.textContent = paused ? "Play" : "Pause"; e.target.classList.toggle("on", paused); });
@@ -512,14 +542,25 @@ document.getElementById("load").addEventListener("click", () => {
 });
 // stirring with the pointer
 const stage = document.getElementById("stage"); let lastPt = null;
-stage.addEventListener("pointerdown", e => { lastPt = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId); });
+let dragSlot = null, dragDue = false;
+function stagePt(e) { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) * SW / r.width, (e.clientY - r.top) * SH / r.height, r]; }
+stage.addEventListener("pointerdown", e => {
+  lastPt = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId); dragSlot = null;
+  if (!P.guides) return;                     // with the paths shown, a press on a motif moves it; elsewhere it stirs
+  const [x, y] = stagePt(e); let best = 1e9;
+  for (const [slot] of SLOTNAMES) { if (P[slot + "Kind"] === "none") continue; const d = Math.hypot(x - P[slot + "X"], y - P[slot + "Y"]); if (d < Math.max(P[slot + "Size"] * 1.2, 150) && d < best) { best = d; dragSlot = slot; } }
+});
 stage.addEventListener("pointermove", e => {
   if (!lastPt) return;
-  const r = stage.getBoundingClientRect(), k = GW / r.width;
-  stirs.push({ x: (e.clientX - r.left) * k + 0.5, y: (e.clientY - r.top) * k + 0.5, dx: (e.clientX - lastPt[0]) * k, dy: (e.clientY - lastPt[1]) * k });
+  const [, , r] = stagePt(e), k = GW / r.width;
+  if (dragSlot) {
+    P[dragSlot + "X"] = Math.round(Math.min(1280, Math.max(-200, P[dragSlot + "X"] + (e.clientX - lastPt[0]) * SW / r.width)));
+    P[dragSlot + "Y"] = Math.round(Math.min(2120, Math.max(-200, P[dragSlot + "Y"] + (e.clientY - lastPt[1]) * SH / r.height)));
+    if (!dragDue) { dragDue = true; requestAnimationFrame(() => { dragDue = false; syncUI(); rebuild(); changed(); }); }
+  } else stirs.push({ x: (e.clientX - r.left) * k + 0.5, y: (e.clientY - r.top) * k + 0.5, dx: (e.clientX - lastPt[0]) * k, dy: (e.clientY - lastPt[1]) * k });
   lastPt = [e.clientX, e.clientY];
 });
-for (const ev of ["pointerup", "pointercancel"]) stage.addEventListener(ev, () => { lastPt = null; });
+for (const ev of ["pointerup", "pointercancel"]) stage.addEventListener(ev, () => { lastPt = null; dragSlot = null; });
 
 buildUI(); syncUI(); rebuild(); resize(); buildLut(); reseed(); changed();
 requestAnimationFrame(tick);
