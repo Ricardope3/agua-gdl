@@ -75,3 +75,18 @@ Licences, from each repo's own files:
 HyperFrames keeps 27 large files in git-lfs, which is not installed here: those are pointer files, not the media. A plain clone of it fails; check it out with the lfs filter switched off.
 
 Remotion, Open Design and HyperFrames were trimmed on 25 Nov 2026 to README, licence, docs text and skills (no source code, media or git history): re-clone one to read its code.
+
+## Ring of water: the first video on x.com/mamunrabbe/status/2127401924005941608
+
+Studied 15 Dec 2026 (720 × 900, 30 fps, 1,304 frames, one shot; the post names no maker). Measured with `experiments/animacion/anillo-agua/medir.py`; the beat table, colours and our replica's numbers are in that folder's README. Ricardo wants its look for Agua GDL's brand backgrounds, with forms from Maya glyphs.
+
+| Move | Duration | What changes |
+|---|---|---|
+| Crescent, parked | 39 frames (1.3 s) | A hairline circle with a soft crescent of blue haze outside one side, hot hairline tips, red and green lens fringe. It sways; nothing else is lit (4 % of pixels, measured). |
+| Fill | 42 frames (1.4 s) | The haze pours in along the inside of the circle, then the dark middle closes to a small hole. Lit share 3 % → 16 % (measured). |
+| Calm | 14 s | Blue dust with smoky wisps and an off-centre hole. No rotation (0° over 10 frames, measured); the wisps drift (frames 10 apart correlate 0.87–0.94). |
+| Push in | 217 frames (7.2 s) | Camera to about 2.2× (by eye), fast at first then creeping; the dust resolves into grains. |
+| Snap back | 12 frames (0.4 s), settled in 24 | Full view again with red, green and blue pulled apart, one small bounce. |
+| Drain | 148 frames (4.9 s) | The middle empties to a band under the circle, the band runs round and becomes the crescent. |
+
+What it teaches: the form is a glass and the motion is the water's level in it; light comes from density alone (one colour ramp from navy to near-white, on black); the outline is never drawn except as a hairline when empty.

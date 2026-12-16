@@ -516,6 +516,8 @@ Everything draws on one canvas (`g`), over one of two background canvases, under
 
 ## Ideas not built
 
+- Built since (15 Dec 2026), in `../anillo-agua/`: glyph motifs holding water at the frame's edges, after a reference ring of blue dust Ricardo sent, and a study of three more glyph sheets (cartouche, scroll feet, bars and dots, beads, rings, curls). Its README has the measurements.
+
 - Gradients: one of these loops under a real wrapped slide's text; larger, off-centre and diagonal versions, as most of the reference's forms are; a loop driven by the wall's own groove trace (`trazo.png` blurred into a height field) instead of drawn shapes, which needs a photo we may use; a 16:9 set.
 - A zone's emblem: one block per zone whose prefix carries the zone's number in bars and dots and whose signs are its cut days.
 - A cut date written as a calendar block. It would need the real calendar's rules and a source for each sign; nothing here covers that.
