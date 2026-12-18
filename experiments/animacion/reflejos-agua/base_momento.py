@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The drawing the water shader warps, taken whole from one moment: base_momento.py <ref dir> <plates dir> <variant> [frame]
+"""A drawing for the water shader, taken whole from one moment: base_momento.py <ref dir> <plates dir> <variant> [frame]
 The source's shapes change slowly but completely (a patch is another shape two seconds later), so a base pieced
 together from different moments (base_nitida.py) cuts every large shape at its block seams. This one takes the
 moment with the least light on the water (rays, glow, sparkles; rows .50-.72) and the per-pixel median by brightness
 of 13 consecutive frames there (a ray lasts about 4 frames, the drawing moves a few px in 13), at 2160x3056.
 Near water (above row .60): flat fills without outlines (see DRAW below); far water (below .64) barely moves and is
-shown as drawn. Page pixels fall back to soft<n>.png. Writes softmo<n>.png and prints the frame it chose.
+shown as drawn. Page pixels fall back to soft<n>.png. Writes softmo<n>.png and prints the frame it chose; with
+a frame given and OUT=mb, mc or md it writes one of the other three drawn moments the shader takes turns with.
 The setting used in the end is HYBRID=1 FAR0=.95: the centre frame as drawn everywhere, and only the pixels that
 are light take the flat fill under them (README, «How the picture is made»)."""
 import sys,subprocess,numpy as np
@@ -84,4 +85,4 @@ band=near*(1-f)+far*f
 soft=np.repeat(np.repeat(rd(['-i',f'{tex}/soft{n}.png'],W//2,H//2)[0],2,0),2,1).copy()
 soft[y0:y1]=np.where((lab<0)[...,None]&((f<.999)|(not(FARRAW or FARWHITE))),soft[y0:y1],np.clip(band+.5,0,255).astype(np.uint8))
 print('unknown left: %.4f'%(lab<0).mean())
-subprocess.run([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-i','-',f'{tex}/softmo{n}.png'],input=soft.tobytes())
+subprocess.run([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-i','-',f"{tex}/{os.environ.get('OUT','softmo')}{n}.png"],input=soft.tobytes())

@@ -3,9 +3,9 @@
 <canvas id="c" width="1080" height="1528"></canvas>
 <script id="fs" type="x-shader/x-fragment">
 precision highp float;
-uniform sampler2D uSoft,uLo,uHi,uMed,uAux,uTxt,uFx,uQ8;
+uniform sampler2D uSoft,uLo,uHi,uMed,uAux,uTxt,uFx,uQ8,uWa,uWb,uWc;
 uniform float uT; uniform vec2 uRes; uniform vec3 uPal[24];
-uniform float uTxtPale,uFarLive,uFarEvo,uGlowK,uBlobSpd,uColY,uSpL,uColTop,uCol,uColX,uColW,uColFar,uYx,uBlob,uGlowFar,uGlowNear,uThVp,uFarCalm,uRough,uFar,uThick,uThK,uThP,uThW,uK,uPlus,uSwell,uSwSpd,uNear,uNearEvo,uNearAmp;
+uniform float uRank,uRkF,uRkY,uRkEvo,uRkGain,uRkO2,uRkAmp,uRkOut,uRkLk,uRkN,uRkTs,uRkSx,uRkSy,uShA,uShY,uShF,uShE,uSh2A,uSh2F,uSh2E,uTxtPale,uFarLive,uFarEvo,uGlowK,uBlobSpd,uColY,uSpL,uColTop,uCol,uColX,uColW,uColFar,uYx,uBlob,uGlowFar,uGlowNear,uThVp,uFarCalm,uRough,uFar,uThick,uThK,uThP,uThW,uK,uPlus,uSwell,uSwSpd,uNear,uNearEvo,uNearAmp;
 #define RES (uRes/uK)
 #define FC (gl_FragCoord/uK)
 uniform float uEdgeThr,uCauX,uCauY,uAmp,uSpd,uGlowSpd,uRaySpd,uRayThr,uRayDens,uBloom,uEdgeSpd,uCauSpd,uCauGain,uGlow,uRays,uStreaks,uSpark,uFreq,uLine,uFine,uQuant,uBlur,uQ2,uQ3,uTxtAmp,uTxtGlow,uHor,uRayDrift,uEvo,uSoftGlow,uVLx,uVLy,uVRx,uVRy,uCauEvo,uCauSoft,uFloor,uSharp;
@@ -50,8 +50,35 @@ vec2 disp(vec2 uv){ // ripple offset in pixels: a wave field lying on the surfac
   vec3 q0=vec3(w.x*.5,(w.y-tt)*.22,uT*uSwSpd); vec2 w0=vec2(n3(q0),n3(q0+vec3(13.1,7.7,3.3)))-.5;
   return (w1+w2*uFine)*vec2(1.1*k*k,k)+w0*vec2(.5,1.)*k*uSwell/max(uAmp,1.);}   // sideways shift falls off faster with distance, or far edges zigzag
 vec3 quant(vec3 c){float best=9.;vec3 o=c;for(int i=0;i<24;i++){vec3 d=c-uPal[i];float e=dot(d,d);if(e<best){best=e;o=uPal[i];}}return o;}
+// the water as the source's slices show it: nothing travels, the drawing is redrawn in place. Each pixel shows one whole
+// drawn moment of a sequence (four plates in turn, each return offset a little); a slow field staggers when a pixel moves on
+// to the next, so the next drawing opens as patches that grow where they are. A frame holds one or two drawings, never a bend
+// a lattice point's gradient must be the same from each of the 8 cells that share it: the sum below is a whole number however the
+// compiler orders it (with decimals in the weights, as in h3, two cells can disagree in the last bit, sin()*43758 turns that into
+// another gradient, and a straight seam appears along the cell's edge)
+vec3 hg(vec3 i){float n=dot(i,vec3(1.,157.,113.)); return 2.*fract(sin(vec3(n,n+31.,n+67.))*vec3(43758.5453,22578.1459,19642.349))-1.;}
+float g3(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.); vec2 o=vec2(0.,1.);   // gradient noise: value noise (n3) has boxy level lines along its cells, and here a level line is a seam
+  return mix(mix(mix(dot(hg(i),f),dot(hg(i+o.yxx),f-o.yxx),u.x),mix(dot(hg(i+o.xyx),f-o.xyx),dot(hg(i+o.yyx),f-o.yyx),u.x),u.y),
+             mix(mix(dot(hg(i+o.xxy),f-o.xxy),dot(hg(i+o.yxy),f-o.yxy),u.x),mix(dot(hg(i+o.xyy),f-o.xyy),dot(hg(i+o.yyy),f-o.yyy),u.x),u.y),u.z);}
+float rkfast(vec2 uv){vec2 w=surf(uv); vec3 q=vec3(w.x*uRkF,w.y*uRkF*uRkY,uT*uRkEvo);
+  return .5+(g3(q)+uRkO2*g3(vec3(mat2(.8,-.6,.6,.8)*q.xy*2.03,q.z*1.3+7.7)))*uRkAmp;}
+vec2 rksh(float i,vec2 uv){vec2 r=fract(sin(vec2(i*12.9898+4.1,i*78.233+1.7))*43758.5453)-.5;   // drawing i's own offset, less far away: a plate never comes back in the same place
+  return r*vec2(uRkSx,uRkSy)*clamp((uHor-uv.y)/.31,0.,1.)/RES;}
+// the fine shimmer every edge of the source has: bloques.py finds blocks 24 px apart shifting a few px, each on its own, from one
+// frame to the next. Small, short-waved and quick, so no neighbourhood ever sways together (that was round 14's jello)
+vec2 shim(vec2 uv){vec3 p=vec3(uv*RES*uShF,uT*uShE), r=vec3(uv*RES*uSh2F+3.3,uT*uSh2E);
+  return (vec2(g3(p),uShY*g3(p+vec3(31.7,11.3,5.1)))*uShA+vec2(g3(r),uShY*g3(r+vec3(13.1,47.9,9.4)))*uSh2A)/RES;}
+vec3 rkm(float i,vec2 uv){float k=mod(i,4.); vec2 q=uv+rksh(i,uv)+shim(uv);   // drawing number i of the sequence
+  return k<.5?texture2D(uSoft,q).rgb:(k<1.5?texture2D(uWa,q).rgb:(k<2.5?texture2D(uWb,q).rgb:texture2D(uWc,q).rgb));}
 vec3 water(vec2 uv,float isText){
   vec2 d=disp(uv)/RES; float wm=texture2D(uAux,uv).b;
+  if(uRank>.5){ vec2 px=uRkOut/RES; vec2 ux=uv+vec2(px.x,0.), uy=uv+vec2(0.,px.y);
+    float f=uni(rkfast(uv),uRkGain);
+    float gm=max(length(vec2(uni(rkfast(ux),uRkGain)-f,uni(rkfast(uy),uRkGain)-f))/uRkOut,2e-4)*uRkN;
+    float m=f*uRkN+uT*uRkTs, i=floor(m+.5);                  // which drawing of the sequence this pixel is on: the field staggers the change, time carries it
+    vec3 lo=rkm(i-1.,uv), hi=rkm(i,uv);
+    m+=uRkLk*(dot(lo+hi,vec3(.15,.3,.05))-.62);              // the seam between two drawings follows their strokes, not the field's curve
+    return mix(lo,hi,clamp((m-i)/gm+.5,0.,1.)); }
   float amp=uAmp*max(wm,isText*uTxtAmp);
   amp*=1.-uFar*uFarCalm*smoothstep(.58,.66,uv.y);   // far water is shown as drawn and hardly moves
   // the far water's small dashes change in place faster than the perspective-scaled warp moves them (luz_vida.py): a fine, quick field for those rows only
@@ -72,7 +99,7 @@ void main(){
   float cv=A.r>.5?mix(A.r,1.,smoothstep(.46,.50,uv.y)):A.r;
   float covered=max(step(thr,cv),step(.5,TX.r));
   // water: warped, snapped to the palette, with contour lines between bands
-  vec3 w0=water(uv,isText), wx=water(uv+vec2(px.x*uLine,0.),isText), wy=water(uv+vec2(0.,px.y*uLine),isText);
+  vec3 w0=water(uv,isText), wx=w0, wy=w0; if(uRank<.5){wx=water(uv+vec2(px.x*uLine,0.),isText); wy=water(uv+vec2(0.,px.y*uLine),isText);}
   float edge=step(uEdgeThr,dot(w0-wx,w0-wx)+dot(w0-wy,w0-wy))*(1.-uFar*smoothstep(.60,.64,uv.y));
   vec3 wat=mix(w0,uLineCol,edge*mix(.8,.35,isText)); wat=mix(wat,max(wat,vec3(.80,.84,.85)),uTxtPale*isText);   // video 3's letters hold only the pale fills
   // rocks and floor: lit fraction against a drifting threshold
@@ -156,9 +183,9 @@ const PAL={1:[[3,159,201],[33,177,213],[69,177,213],[123,195,219],[189,201,219],
  2:[[93,177,213],[129,189,219],[237,177,159],[201,201,201],[3,135,183],[45,159,195],[255,243,213],[93,171,135],[134,195,57],[28,142,121],[183,207,195]],
  3:[[195,207,213],[249,237,207],[75,177,207],[93,183,213],[135,195,213],[165,201,213]]};
 const PARAMS={
- 1:{uTxtPale:0,uFarLive:6,uFarEvo:3.5,uGlowK:1,uBlobSpd:1.5,uColY:.555,uSpL:.8,uColTop:1.7,uCol:1,uColX:.455,uColW:.12,uColFar:.55,uYx:.35,uBlob:2.5,uGlowFar:.5,uGlowNear:1.6,uThVp:.13,uFarCalm:.72,uRough:.2,uFar:1,uThick:1,uThK:22,uThP:.065,uThW:10,uNear:1,uNearEvo:2.4,uNearAmp:1,uSwell:30,uSwSpd:.35,uPlus:-1,uSharp:0,uFloor:1,uCauSoft:.012,uCauEvo:1.8,uVRy:-.08,uVRx:-.05,uVLy:.4,uVLx:2.0,uSoftGlow:1,uCauY:9,uCauX:5,uEdgeThr:9,uAmp:110,uSpd:.3,uGlowSpd:9,uRaySpd:9,uRayThr:0.70,uRayDens:0.25,uBloom:0,uEdgeSpd:1.2,uCauSpd:1.0,uCauGain:1,uGlow:1.45,uRays:1,uStreaks:0,uSpark:2.0,uTxtAmp:.3,uTxtGlow:1,uQ2:.70,uQ3:.92,uQuant:0,uBlur:0,uHor:.76,uRayDrift:.06,uEvo:1.55,uFreq:.35,uLine:2.0,uFine:0,uGlowCol:[.25,.9,.97],uRayCol:[1,.95,.85],uLineCol:[.03,.56,.72]},
- 2:{uTxtPale:0,uFarLive:7,uFarEvo:3,uGlowK:1,uBlobSpd:2.5,uColY:.55,uSpL:.6,uColTop:0,uCol:1,uColX:.475,uColW:.16,uColFar:.1,uYx:.35,uBlob:1.6,uGlowFar:.5,uGlowNear:1.6,uThVp:.13,uFarCalm:.72,uRough:.2,uFar:1,uThick:0,uThK:16,uThP:.16,uThW:9,uNear:1,uNearEvo:1.4,uNearAmp:1,uSwell:30,uSwSpd:.35,uPlus:-1,uSharp:0,uFloor:1,uCauSoft:.07,uCauEvo:1.6,uVRy:-1.6,uVRx:.2,uVLy:-.2,uVLx:1.5,uSoftGlow:1,uCauY:20,uCauX:9,uEdgeThr:9,uAmp:95,uSpd:.25,uGlowSpd:18,uRaySpd:9,uRayThr:.75,uRayDens:.5,uBloom:0.35,uEdgeSpd:1.2,uCauSpd:1.7,uCauGain:1,uGlow:.6,uRays:0,uStreaks:0,uSpark:.6,uTxtAmp:.5,uTxtGlow:1,uQ2:.78,uQ3:.95,uQuant:0,uBlur:0,uHor:.76,uRayDrift:.06,uEvo:1.3,uFreq:.35,uLine:1.4,uFine:0,uGlowCol:[.3,.9,.97],uRayCol:[1,1,.96],uLineCol:[.03,.54,.70]},
- 3:{uTxtPale:.85,uFarLive:5,uFarEvo:2,uGlowK:2.5,uBlobSpd:2,uColY:.56,uSpL:.5,uColTop:2,uCol:1,uColX:.45,uColW:.125,uColFar:.4,uYx:.35,uBlob:3.5,uGlowFar:.3,uGlowNear:1.5,uThVp:.13,uFarCalm:.72,uRough:.2,uFar:1,uThick:0,uThK:16,uThP:.16,uThW:9,uNear:1,uNearEvo:1.1,uNearAmp:1,uSwell:30,uSwSpd:.35,uPlus:-1,uSharp:0,uFloor:0,uCauSoft:.05,uCauEvo:1.0,uVRy:0,uVRx:0,uVLy:0,uVLx:0,uSoftGlow:1,uCauY:9,uCauX:5,uEdgeThr:9,uAmp:90,uSpd:.25,uGlowSpd:14,uRaySpd:9,uRayThr:.75,uRayDens:.5,uBloom:0.3,uEdgeSpd:.6,uCauSpd:0.9,uCauGain:1,uGlow:1.3,uRays:0,uStreaks:0,uSpark:1.2,uTxtAmp:.12,uTxtGlow:.25,uQ2:.70,uQ3:.92,uQuant:0,uBlur:0,uHor:.76,uRayDrift:.06,uEvo:1.0,uFreq:.35,uLine:1.4,uFine:0,uGlowCol:[.5,.94,.98],uRayCol:[1,1,.95],uLineCol:[.27,.68,.80]}}[V];
+ 1:{uRank:1,uRkF:2.5,uRkY:.9,uRkEvo:5,uRkGain:.1,uRkO2:.5,uRkAmp:.8,uRkOut:1.2,uRkLk:.6,uRkN:2,uRkTs:2,uRkSx:24,uRkSy:6,uShA:6,uShY:.5,uShF:.06,uShE:8,uSh2A:14,uSh2F:.025,uSh2E:2.5,uTxtPale:0,uFarLive:6,uFarEvo:3.5,uGlowK:1,uBlobSpd:1.5,uColY:.555,uSpL:.8,uColTop:1.7,uCol:1,uColX:.455,uColW:.12,uColFar:.55,uYx:.35,uBlob:2.5,uGlowFar:.5,uGlowNear:1.6,uThVp:.13,uFarCalm:.72,uRough:.2,uFar:1,uThick:1,uThK:22,uThP:.065,uThW:10,uNear:1,uNearEvo:2.4,uNearAmp:1,uSwell:30,uSwSpd:.35,uPlus:-1,uSharp:0,uFloor:1,uCauSoft:.012,uCauEvo:1.8,uVRy:-.08,uVRx:-.05,uVLy:.4,uVLx:2.0,uSoftGlow:1,uCauY:9,uCauX:5,uEdgeThr:9,uAmp:110,uSpd:.3,uGlowSpd:9,uRaySpd:9,uRayThr:0.70,uRayDens:0.25,uBloom:0,uEdgeSpd:1.2,uCauSpd:1.0,uCauGain:1,uGlow:1.45,uRays:1,uStreaks:0,uSpark:2.0,uTxtAmp:.3,uTxtGlow:1,uQ2:.70,uQ3:.92,uQuant:0,uBlur:0,uHor:.76,uRayDrift:.06,uEvo:1.55,uFreq:.35,uLine:2.0,uFine:0,uGlowCol:[.25,.9,.97],uRayCol:[1,.95,.85],uLineCol:[.03,.56,.72]},
+ 2:{uRank:1,uRkF:2.5,uRkY:.9,uRkEvo:5,uRkGain:.1,uRkO2:.5,uRkAmp:.8,uRkOut:1.2,uRkLk:.6,uRkN:2,uRkTs:1.5,uRkSx:24,uRkSy:6,uShA:6,uShY:.5,uShF:.06,uShE:8,uSh2A:14,uSh2F:.025,uSh2E:2.5,uTxtPale:0,uFarLive:7,uFarEvo:3,uGlowK:1,uBlobSpd:2.5,uColY:.55,uSpL:.6,uColTop:0,uCol:1,uColX:.475,uColW:.16,uColFar:.1,uYx:.35,uBlob:1.6,uGlowFar:.5,uGlowNear:1.6,uThVp:.13,uFarCalm:.72,uRough:.2,uFar:1,uThick:0,uThK:16,uThP:.16,uThW:9,uNear:1,uNearEvo:1.4,uNearAmp:1,uSwell:30,uSwSpd:.35,uPlus:-1,uSharp:0,uFloor:1,uCauSoft:.07,uCauEvo:1.6,uVRy:-1.6,uVRx:.2,uVLy:-.2,uVLx:1.5,uSoftGlow:1,uCauY:20,uCauX:9,uEdgeThr:9,uAmp:95,uSpd:.25,uGlowSpd:18,uRaySpd:9,uRayThr:.75,uRayDens:.5,uBloom:0.35,uEdgeSpd:1.2,uCauSpd:1.7,uCauGain:1,uGlow:.6,uRays:0,uStreaks:0,uSpark:.6,uTxtAmp:.5,uTxtGlow:1,uQ2:.78,uQ3:.95,uQuant:0,uBlur:0,uHor:.76,uRayDrift:.06,uEvo:1.3,uFreq:.35,uLine:1.4,uFine:0,uGlowCol:[.3,.9,.97],uRayCol:[1,1,.96],uLineCol:[.03,.54,.70]},
+ 3:{uRank:1,uRkF:2.5,uRkY:.9,uRkEvo:3.5,uRkGain:.1,uRkO2:.5,uRkAmp:.8,uRkOut:1.2,uRkLk:.6,uRkN:2,uRkTs:1,uRkSx:24,uRkSy:6,uShA:3,uShY:.5,uShF:.06,uShE:6,uSh2A:5,uSh2F:.025,uSh2E:1.6,uTxtPale:.85,uFarLive:5,uFarEvo:2,uGlowK:2.5,uBlobSpd:2,uColY:.56,uSpL:.5,uColTop:2,uCol:1,uColX:.45,uColW:.125,uColFar:.4,uYx:.35,uBlob:3.5,uGlowFar:.3,uGlowNear:1.5,uThVp:.13,uFarCalm:.72,uRough:.2,uFar:1,uThick:0,uThK:16,uThP:.16,uThW:9,uNear:1,uNearEvo:1.1,uNearAmp:1,uSwell:30,uSwSpd:.35,uPlus:-1,uSharp:0,uFloor:0,uCauSoft:.05,uCauEvo:1.0,uVRy:0,uVRx:0,uVLy:0,uVLx:0,uSoftGlow:1,uCauY:9,uCauX:5,uEdgeThr:9,uAmp:90,uSpd:.25,uGlowSpd:14,uRaySpd:9,uRayThr:.75,uRayDens:.5,uBloom:0.3,uEdgeSpd:.6,uCauSpd:0.9,uCauGain:1,uGlow:1.3,uRays:0,uStreaks:0,uSpark:1.2,uTxtAmp:.12,uTxtGlow:.25,uQ2:.70,uQ3:.92,uQuant:0,uBlur:0,uHor:.76,uRayDrift:.06,uEvo:1.0,uFreq:.35,uLine:1.4,uFine:0,uGlowCol:[.5,.94,.98],uRayCol:[1,1,.95],uLineCol:[.27,.68,.80]}}[V];
 for(const [k,v] of Q) if(k in PARAMS&&!Array.isArray(PARAMS[k])) PARAMS[k]=+v;
 const cv=document.getElementById('c'); const WD=+(Q.get('w')||1080); cv.width=WD; cv.height=Math.round(WD*1528/1080); const SOFT=Q.get('soft')||'softmo'; const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
 function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
@@ -170,7 +197,7 @@ const U=n=>gl.getUniformLocation(pr,n);
 async function tex(unit,name,uni){const b=await createImageBitmap(await (await fetch(`${TEX}/${name}${V}.png`)).blob());const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.uniform1i(U(uni),unit)}
 window.ready=(async()=>{const pj=await (await fetch(`${TEX}/params.json`)).json();
- await Promise.all([tex(0,SOFT,'uSoft'),tex(1,'lo','uLo'),tex(2,'hi','uHi'),tex(3,'med','uMed'),tex(4,'aux','uAux'),tex(5,'txt','uTxt'),tex(6,'fx','uFx'),tex(7,'q80','uQ8')]);
+ await Promise.all([tex(0,SOFT,'uSoft'),tex(1,'lo','uLo'),tex(2,'hi','uHi'),tex(3,'med','uMed'),tex(4,'aux','uAux'),tex(5,'txt','uTxt'),tex(6,'fx','uFx'),tex(7,'q80','uQ8')].concat(PARAMS.uRank>.5?[tex(8,'mb','uWa'),tex(9,'mc','uWb'),tex(10,'md','uWc')]:[]));
  const pal=PAL[V]?Array.from({length:24},(_,i)=>PAL[V][i%PAL[V].length].map(x=>x/255)):pj[V].pal; gl.uniform3fv(U('uPal'),new Float32Array(pal.flat()));
  gl.uniform2f(U('uRes'),cv.width,cv.height); gl.uniform1f(U('uK'),WD/1080);
  for(const [k,v] of Object.entries(PARAMS)) Array.isArray(v)?gl.uniform3fv(U(k),v):gl.uniform1f(U(k),v);
