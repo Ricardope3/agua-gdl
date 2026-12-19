@@ -43,6 +43,7 @@ ORIGIN = "https://aguagdl.com"
 DAYS = {"sun": "domingo", "mon": "lunes", "tue": "martes", "wed": "miércoles", "thu": "jueves", "fri": "viernes", "sat": "sábado"}
 MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 BORDER = 15  # as web/mapa.js: below this share a zone is only «al límite»
+NO_DAYS = " Una zona con «days» vacío no tiene días de corte en el calendario del SIAPA; eso no confirma que haya agua todos los días."
 NOTE = ("No oficial. Los días son días CON corte según el calendario del SIAPA. El Gobierno de Jalisco dice "
         "que no son cortes totales; vecinos reportan que el agua se va antes y tarda en volver.")
 NOTA = ("Esta página no es oficial. Los días son <strong>días con corte</strong> según el calendario del SIAPA. El Gobierno "
@@ -144,7 +145,7 @@ def build():
         q = urlencode({"q": n, "m": m, "cp": cp})
         data = {"name": n, "municipio": m, "cp": cp, "zones": zones, **({"list_zones": lz, "list_differs": True} if differs else {}), "rotation_end": end,
                 "rotation_end_note": "Proyección de Agua GDL: el SIAPA dice «hasta marzo de 2027» sin fecha exacta.",
-                "checked": checked, "source": source, "unofficial": True, "note": NOTE,
+                "checked": checked, "source": source, "unofficial": True, "note": NOTE + ("" if all(z["days"] for z in zones) else NO_DAYS),
                 "page": f"{ORIGIN}/colonia/{s}", "map": f"{ORIGIN}/avisos?{q}"}
         files[f"{s}.json"] = json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
 
@@ -155,7 +156,9 @@ def build():
             items = "<ul>" + "".join(
                 f'<li><strong>Zona {z["zone"]}</strong>' + (f' ({z["share"]} % del área)' if len(zones) > 1 else "")
                 + (" · al límite" if len(zones) > 1 and z["share"] < BORDER else "")
-                + f': días de corte {", ".join(z["days"])}. <a href="/calendario/zona-{z["zone"]}.ics">Calendario</a> · '
+                + (f': días de corte {", ".join(z["days"])}.' if z["days"] else
+                   ': <strong>sin días de corte programados</strong> en el calendario del SIAPA; eso no confirma que haya agua todos los días.')
+                + f' <a href="/calendario/zona-{z["zone"]}.ics">Calendario</a> · '
                 f'<a href="https://t.me/AvisoAguaGDLbot?start=z{z["zone"]}" rel="noopener">Avisos por Telegram</a></li>'
                 for z in zones) + "</ul>"
             if len(zones) > 1:
@@ -172,10 +175,13 @@ def build():
                 f'Fuente: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">SIAPA</a>.</small></p>'
                 f'<p class="acciones"><a href="/avisos?{e(q)}">Ver en el mapa y próximas fechas</a> · <a href="/reportes?{e(q)}">¿Hay agua? Reporta</a> · '
                 f'<a href="/pipas">¿Sin agua? Pide una pipa</a> · <a href="/colonia/{s}.json">Datos (JSON)</a></p>')
-        if zones:
+        if any(z["days"] for z in zones):
             zt = "; ".join(f"zona {z['zone']}" + (" (al límite)" if len(zones) > 1 and z["share"] < BORDER else "")
-                           + f", corte {y(z['days'])}" for z in zones)
+                           + (f", corte {y(z['days'])}" if z["days"] else ", sin días de corte programados") for z in zones)
             desc = f"El mapa y el calendario del tandeo del SIAPA marcan estos días de corte de agua en {where}: {zt}."
+        elif zones:
+            desc = (f"El calendario del tandeo del SIAPA no marca días de corte en {where} "
+                    f"({'zona' if len(zones) == 1 else 'zonas'} {y(z['zone'] for z in zones)}). Eso no confirma que haya agua todos los días.")
         else:
             desc = (f"Días de corte de agua en {where}: el mapa del tandeo del SIAPA no le da zona"
                     + (f", pero su lista de colonias le da {'la zona' if len(lz) == 1 else 'las zonas'} {y(lz)}" if differs else "") + ".")
@@ -210,8 +216,8 @@ def build():
             here = [c for c in con if int(z) in c[4]]
             if not here:
                 continue
-            days = ", ".join(DAYS[d] for d in rot["zones"][z])
-            sections.append(f'<h2 id="zona-{z}">Zona {z}: días de corte {days}</h2><p class="enlaces"><a href="/calendario/zona-{z}.ics">Calendario</a> · '
+            days = "días de corte " + ", ".join(DAYS[d] for d in rot["zones"][z]) if rot["zones"][z] else "sin días de corte programados"
+            sections.append(f'<h2 id="zona-{z}">Zona {z}: {days}</h2><p class="enlaces"><a href="/calendario/zona-{z}.ics">Calendario</a> · '
                             f'<a href="https://t.me/AvisoAguaGDLbot?start=z{z}" rel="noopener">Avisos por Telegram</a></p><ul>'
                             + "".join(f'<li><a href="/colonia/{s}">{e(n)}</a>' + (f" <small>{e(cp)}</small>" if cp else "") + "</li>" for _, n, cp, s, _ in here)
                             + "</ul>")

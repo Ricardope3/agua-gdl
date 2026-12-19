@@ -586,3 +586,68 @@ func TestColoniaWhoseListZoneTheMapContradictsAsks(t *testing.T) {
 		t.Fatalf("must not subscribe before the person picks: %+v", h.store.Subs)
 	}
 }
+
+func TestZoneWithoutCutsSubscribes(t *testing.T) {
+	for _, channel := range []string{store.WhatsApp, store.Telegram} {
+		h := newTGHarness(t, "2026-12-19 10:00")
+		say := func(v string) string {
+			if channel == store.Telegram {
+				return h.say(t, v).Text
+			}
+			return h.send(t, text(v))
+		}
+		for _, got := range []string{say("zona 7"), say("hola")} {
+			if !strings.Contains(got, "Sin días de corte programados") || !strings.Contains(got, "Eso no confirma que tengas agua") {
+				t.Errorf("%s: zone 7 has no cut days, got:\n%s", channel, got)
+			}
+			for _, bad := range []string{"Días de corte:", "Próximo aviso", "¡Ojo!", "**", "<b></b>", "dos días antes"} {
+				if strings.Contains(got, bad) {
+					t.Errorf("%s: %q doesn't apply to a zone without cuts:\n%s", channel, bad, got)
+				}
+			}
+		}
+		if got := say("zona 2"); !strings.Contains(got, "También: Zona 7") || !strings.Contains(got, "· Sin días de corte programados") {
+			t.Errorf("%s: the other zone's line:\n%s", channel, got)
+		}
+		if got := say("baja zona 7"); !strings.Contains(got, "ya no recibirás avisos de la") {
+			t.Errorf("%s: zone 7 can be dropped:\n%s", channel, got)
+		}
+	}
+	if got := zoneDays(""); got != "Sin días de corte programados" {
+		t.Errorf("button: %q", got)
+	}
+}
+
+func TestSubscribingShowsTheNewDays(t *testing.T) {
+	h := newTGHarness(t, "2026-12-19 10:00")
+	got := h.say(t, "/start z2").Text
+	for _, want := range []string{"Días de corte: <b>jueves</b>", "Próximo aviso: <b>martes 22 de diciembre, 8 p. m.</b> (corte del jueves 24 de diciembre)"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in:\n%s", want, got)
+		}
+	}
+}
+
+// Zone 7's last cut was Sunday 13 Dec 2026: it can be reported for 14 days, and after that
+// REPORTAR must not offer answers the bot would refuse.
+func TestReportInAZoneLeftWithoutCuts(t *testing.T) {
+	h := newTGHarness(t, "2026-12-01 10:00")
+	h.say(t, "zona 7")
+	at := func(v string) func() time.Time {
+		d, err := time.ParseInLocation("2006-01-02 15:04", v, h.bot.Schedule.Location())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return func() time.Time { return d }
+	}
+	h.bot.Now = at("2026-12-27 10:00")
+	if got := h.say(t, "reportar").Text; !strings.Contains(got, "domingo 13 de diciembre") {
+		t.Errorf("14 days after the cut:\n%s", got)
+	}
+	for _, now := range []string{"2026-12-28 10:00", "2027-01-20 10:00"} { // PrevCut looks back 31 days
+		h.bot.Now = at(now)
+		if got := h.say(t, "reportar").Text; !strings.Contains(got, "no marca cortes recientes en tu zona") || !strings.Contains(got, "/reportes") {
+			t.Errorf("%s:\n%s", now, got)
+		}
+	}
+}

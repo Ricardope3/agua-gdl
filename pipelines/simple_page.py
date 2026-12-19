@@ -29,8 +29,9 @@ def build():
     day_names = {"mon": "lunes", "tue": "martes", "wed": "miércoles", "thu": "jueves", "fri": "viernes", "sat": "sábado", "sun": "domingo"}
     zone_rows = []
     for zone, days in sorted(rotation["zones"].items(), key=lambda item: int(item[0])):
-        label = ", ".join(day_names[day] for day in days)
-        zone_rows.append(f'''<section class="zone" id="zona-{zone}"><h2>Zona {zone}</h2><p><strong>Días de corte:</strong> {esc(label)}.</p><p><a href="/calendario/zona-{zone}.ics">Agregar al calendario</a> · <a href="https://t.me/AvisoAguaGDLbot?start=z{zone}" rel="noopener">Avisos gratuitos por Telegram</a></p></section>''')
+        label = (f"<strong>Días de corte:</strong> {esc(', '.join(day_names[day] for day in days))}." if days else
+                 "<strong>Sin días de corte programados</strong>, según el calendario del SIAPA. Eso no confirma que haya agua todos los días.")
+        zone_rows.append(f'''<section class="zone" id="zona-{zone}"><h2>Zona {zone}</h2><p>{label}</p><p><a href="/calendario/zona-{zone}.ics">Agregar al calendario</a> · <a href="https://t.me/AvisoAguaGDLbot?start=z{zone}" rel="noopener">Avisos gratuitos por Telegram</a></p></section>''')
     latest = max((p["fecha"] for p in publications), default=rotation["checked"])
     recent = sorted((p for p in publications if p["fecha"] >= (dt.date.fromisoformat(latest) - dt.timedelta(days=6)).isoformat()), key=lambda p: (p["fecha"], p["url"]), reverse=True)
     colonias = Counter()

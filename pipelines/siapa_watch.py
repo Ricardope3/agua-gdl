@@ -42,7 +42,7 @@ HINTS = {
     "index.html": "Revisa el texto de la página (los días de corte están en `ajustes.php`; el mapa, en `rotacion-siapa.topo.json`).",
     "colonias_siapa.pdf": "Revisa que el PDF nuevo esté completo antes de regenerar `api/data/colonias.json` con `pipelines/siapa_colonias.py`.",
     TOPO: "El SIAPA cambió su mapa. Regenéralo con `python3 pipelines/siapa_mapa.py` (escribe `web/colonias_siapa.topo.json` y su copia en `api/data`, que usa el bot para ubicar zonas) y luego `python3 pipelines/mapa_colonias.py`; revisa el diff.",
-    AJUSTES: "El SIAPA cambió días de corte o zonas de colonias desde su panel. Si cambiaron los días, corrige `api/data/rotation.json` (con `checked` y `checked_by`), corre `go run ./cmd/calendars` desde `api/` y avisa a las zonas con `cmd/notify -channel tg`. Si cambiaron colonias, `pipelines/siapa_mapa.py` todavía no aplica esos cambios a mano: revísalos en el mapa del SIAPA.",
+    AJUSTES: "El SIAPA cambió días de corte o zonas de colonias desde su panel. Si cambiaron los días, corrige `api/data/rotation.json` (con `checked` y `checked_by`), y corre `scripts/rotation-changed.sh`; avisa a las zonas con `cmd/notify` solo si Ricardo lo pide. Si cambiaron colonias, `pipelines/siapa_mapa.py` todavía no aplica esos cambios a mano: revísalos en el mapa del SIAPA.",
 }
 
 

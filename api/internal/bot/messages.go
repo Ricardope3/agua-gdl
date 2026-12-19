@@ -204,12 +204,18 @@ const msgUnsupported = "Por ahora solo entiendo texto y ubicación 📍 Escribe 
 
 const msgNoReportYet = "Todavía no hay un corte que reportar en tu zona 👍"
 
+// msgNoRecentCut answers REPORTAR when the zone's last cut is too old to report, as in a zone
+// whose days SIAPA took off.
+func msgNoRecentCut(base string) string {
+	return "El calendario del SIAPA no marca cortes recientes en tu zona. " + msgAnonymousReport(base)
+}
+
 const msgReportClosed = "Ese reporte ya cerró. ¡Gracias de todos modos! 🙏"
 
 const msgReportBeforeJoin = "Solo contamos reportes de cortes que empezaron después de tu suscripción. Podrás reportar el próximo 🙏"
 
-func msgRotationOver(base string) string {
-	return `🗓️ La rotación de agua del SIAPA ya terminó según el calendario vigente (revisado el 3 de noviembre de 2026), así que ya no mandamos avisos ni guardamos suscripciones. Si el SIAPA anuncia una extensión, avísanos y la seguimos.
+func msgRotationOver(base, checked string) string {
+	return `🗓️ La rotación de agua del SIAPA ya terminó según el calendario vigente (revisado el ` + checked + `), así que ya no mandamos avisos ni guardamos suscripciones. Si el SIAPA anuncia una extensión, avísanos y la seguimos.
 
 Novedades: ` + base
 }
@@ -252,18 +258,26 @@ type subscribedInfo struct {
 
 func msgSubscribed(i subscribedInfo) string {
 	var b strings.Builder
-	if i.fresh {
+	noCuts := i.days == "" && !i.over
+	if i.fresh && noCuts {
+		fmt.Fprintf(&b, "✅ ¡Listo! Quedaste en la *Zona %d*.\n\n", i.zone)
+	} else if i.fresh {
 		fmt.Fprintf(&b, "✅ ¡Listo! Te avisaré de los cortes de agua de la *Zona %d*: %s.\n\n", i.zone, whenES(i.channel))
 	} else {
 		fmt.Fprintf(&b, "👋 Estás suscrito a los avisos de la *Zona %d*.\n\n", i.zone)
 	}
-	fmt.Fprintf(&b, "📅 Días de corte: *%s*\n", i.days)
+	if noCuts {
+		b.WriteString("📅 *Sin días de corte programados*, según el calendario del SIAPA. Eso no confirma que tengas agua todos los días. Si el SIAPA vuelve a ponerle días a tu zona, te avisaremos antes de los cortes.\n")
+	} else if i.days != "" {
+		fmt.Fprintf(&b, "📅 Días de corte: *%s*\n", i.days)
+	}
 	if len(i.cutTomorrow) > 0 {
 		fmt.Fprintf(&b, "⚠️ ¡Ojo! *Mañana %s* hay corte%s. Si todavía tienes agua, llena hoy tu tinaco.\n", rotation.DateES(i.cutTomorrow[0]), alsoES(i.cutTomorrow))
 	} else if len(i.cutsLeft) > 0 {
 		fmt.Fprintf(&b, "⚠️ ¡Ojo! Hoy hay corte en tu zona, y también el *%s*. De esos días no te llegará aviso: si todavía tienes agua, llena tu tinaco.\n", rotation.DatesES(i.cutsLeft))
 	}
 	switch {
+	case noCuts: // this zone has no message coming
 	case i.off && !i.over:
 		b.WriteString("🔔 Los avisos automáticos empiezan en unos días.\n")
 	case i.nextReminder != "":
@@ -280,6 +294,9 @@ func msgSubscribed(i subscribedInfo) string {
 }
 
 func msgOtherZone(zone int, days string, next []time.Time) string {
+	if days == "" {
+		return fmt.Sprintf("\n*También: Zona %d* · Sin días de corte programados, según el calendario del SIAPA.", zone)
+	}
 	text := fmt.Sprintf("\n*También: Zona %d* · Días de corte: *%s*.", zone, days)
 	if len(next) == 0 {
 		return text + " Por ahora no hay más cortes programados."
@@ -411,7 +428,12 @@ const (
 
 func zoneTitle(zone int) string { return fmt.Sprintf("Zona %d", zone) }
 
-func zoneDays(days string) string { return "Cortes: " + days }
+func zoneDays(days string) string {
+	if days == "" {
+		return "Sin días de corte programados"
+	}
+	return "Cortes: " + days
+}
 
 // zoneLabel is "zona 3" or "zonas 1, 5 y 6"; theZoneLabel adds the article.
 func zoneLabel(zones []int) string {

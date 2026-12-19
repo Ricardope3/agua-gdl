@@ -75,7 +75,7 @@ class KnownErrors(unittest.TestCase):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "dos-a-tres-sin-el-cambio")
         dos, promesa = "de 2 a 3 " + "racionamientos", "«por máximo un día» y que «no serán cortes totales»"
         W = "https://web.archive.org/web/20261017060936/https://rotaciondeserviciosiapa.jalisco.gob.mx/"
-        cuatro = "desde el 3 de noviembre, su calendario marca cuatro días a las zonas 1, 2, 4 y 5"
+        cuatro = "desde el 3 de noviembre, su calendario marca cuatro días " + "a las zonas 1, 2, 4 y 5"
         for text in (  # /, /reportes, /mapa and /avisos until 7 Dec 2026
             f"<blockquote>«Cada zona tendrá {dos} por semana <mark>por máximo un día</mark>»</blockquote>",
             f"La página de la rotación, a nombre del Gobierno de Jalisco, promete {dos} por semana {promesa}.",

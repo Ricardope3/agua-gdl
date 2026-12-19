@@ -167,3 +167,60 @@ func TestBlocks(t *testing.T) {
 		}
 	}
 }
+
+// SIAPA cut its days on 15 Dec 2026 and left zone 7 without any.
+func TestDecemberPattern(t *testing.T) {
+	s := load(t, data.Rotation)
+	if got := s.Zones(); !slices.Equal(got, []int{1, 2, 3, 4, 5, 6, 7}) {
+		t.Fatalf("zones = %v: a zone without cut days is still a zone", got)
+	}
+	week := map[string][]int{
+		"2026-12-12": {4, 6, 7},       // Saturday, the 3 Nov pattern
+		"2026-12-13": {1, 2, 4, 6, 7}, // Sunday
+		"2026-12-14": {1, 2, 4, 5},    // Monday, its last day
+		"2026-12-15": {5},             // Tuesday, the new pattern's first day
+		"2026-12-16": {3},
+		"2026-12-17": {2},
+		"2026-12-18": {6},
+		"2026-12-19": {4, 6},
+		"2026-12-20": {1, 4},
+		"2026-12-21": {5},
+	}
+	for d, want := range week {
+		if got := s.ZonesOn(day(s, d)); !slices.Equal(got, want) {
+			t.Errorf("%s: got %v, want %v", d, got, want)
+		}
+	}
+	// Zone 5's block runs across the change: Monday by the old pattern, Tuesday by both.
+	if got := DatesES(s.Block(5, day(s, "2026-12-14"))); got != "lunes 14 y martes 15 de diciembre" {
+		t.Errorf("zone 5's block across the change = %q", got)
+	}
+	if !s.EndsBlock(5, day(s, "2026-12-15")) || !s.EndsBlock(2, day(s, "2026-12-14")) || !s.StartsBlock(2, day(s, "2026-12-17")) {
+		t.Error("the new pattern must close the old one's blocks")
+	}
+	if got := s.CheckedES(); got == "" {
+		t.Error("the checked date must read in Spanish")
+	}
+}
+
+func TestZoneWithoutCuts(t *testing.T) {
+	s := load(t, data.Rotation)
+	if !s.HasZone(7) || s.HasZone(8) {
+		t.Fatal("zone 7 is known, zone 8 isn't")
+	}
+	for d := day(s, "2026-12-14"); !d.After(day(s, "2027-04-07")); d = d.AddDate(0, 0, 1) {
+		if s.IsCut(7, d) || s.StartsBlock(7, d) || s.EndsBlock(7, d) || s.Block(7, d) != nil {
+			t.Fatalf("zone 7 has no cut on %s", d.Format(DateLayout))
+		}
+	}
+	now := day(s, "2026-12-19")
+	if got := s.NextCuts(7, now, 3); len(got) != 0 {
+		t.Errorf("next cuts = %v", got)
+	}
+	if got := DaysES(s.WeekdaysOn(7, now)); got != "" {
+		t.Errorf("days = %q", got)
+	}
+	if got, ok := s.PrevCut(7, now); !ok || got.Format(DateLayout) != "2026-12-13" {
+		t.Errorf("last cut = %v %v, want Sunday 13 Dec", got, ok)
+	}
+}
