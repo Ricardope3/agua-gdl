@@ -12,3 +12,4 @@ paths:
 - A new investigation is one folder with a README, never a loose file at the top of `research/`. When the round ends, name the folder in its tema: `python3 ~/agua-gdl/research/tools/mapa.py check` fails until you do.
 - Paths there are evidence (ledgers pin `file:line`, `SHA256SUMS` seal files). Before you move or rename a folder, follow the README's «Moving or renaming».
 - It has its own commits and hooks: commit by path as `soporte@aguagdl.com`, and never add its files to this repo.
+- Video, carousel and post scripts written here follow «Patterns, not proof» and «Everyday words» in `.claude/rules/evidence.md`. The research pre-commit runs `python3 ~/agua-gdl/research/tools/jerga.py` on what is staged in files named `guion*.md`: it reads the voice from «>» lines and names a script with none as not checked.
