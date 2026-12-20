@@ -435,7 +435,7 @@ func TestEveryMessageIsHTMLTelegramTakes(t *testing.T) {
 		msgPickColonia, msgPickOneColonia, msgOtherColonia("EL MIRADOR", "Tonalá", nil), msgOtherColonia("EL MIRADOR", "Tonalá", []int{5, 6}),
 		msgOrOneOfThese, msgOrThisOne, msgPickZone("AMERICANA", []int{6}), msgPickZone("AMERICANA", []int{5, 6}), msgPickZoneAtPoint,
 		msgPipa(base), msgWrite(base), msgFull(base), msgUnsubscribed, msgNotSubscribed, msgNoUserID, msgUnsupported,
-		msgNoReportYet, msgReportClosed, msgReportBeforeJoin, msgRotationOver(base), msgAskReport("jueves 15 de octubre"), msgThanks,
+		msgNoReportYet, msgReportClosed, msgReportBeforeJoin, msgRotationOver(base, "18 de diciembre de 2026"), msgNoRecentCut(base), msgAskReport("jueves 15 de octubre"), msgThanks,
 		msgAskPlace, ScheduleChange(4, "lunes y jueves", "lunes 2 de noviembre"), ManualReminder("lunes 19 de octubre", 4),
 		reminderBody("lunes 19 de octubre", 4), msgNotice(one, 3), msgNotice(block, 1), msgFollowUp(block, 1), msgReportMap(base),
 		AvisosChange(base, 1, block), AvisosChange(base, 1, nil), msgTelegramReminder(one, 3), msgTelegramReminder(block, 1),

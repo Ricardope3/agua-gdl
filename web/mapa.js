@@ -244,7 +244,7 @@ window.aguaMapa = (() => {
   // card builds the colonia card the pages float over the map (an <aside class="card">).
   // o: title, subtitle, sentence (a warning above the zones, or null), main (zones the
   // colonia is in), side (zones it only borders), extra (zones the other source gives) with
-  // extraNote, days(z) → text or null, next(z) → ISO date or null, dateES(iso), color(z),
+  // extraNote, days(z) → text or null, next(z) → ISO date or null, noCuts(z) → its calendar has no days, dateES(iso), color(z),
   // links(z) → nodes for the buttons, note (text or node), onClose().
   function card(o) {
     const c = node("aside", "card");
@@ -264,7 +264,7 @@ window.aguaMapa = (() => {
         const line = node("p", "next");
         line.append(icon("calendar"), " Próximo racionamiento: ", node("strong", "", o.dateES(next)));
         box.append(line);
-      }
+      } else if (o.noCuts && o.noCuts(z)) box.append(node("p", "next", "Es lo que dice el calendario del SIAPA; no confirma que haya agua todos los días."));
       return box;
     };
     const main = o.main || [], side = o.side || [], extra = o.extra || [];

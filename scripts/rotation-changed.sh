@@ -18,7 +18,8 @@ Regenerated. Human-only steps that can't be scripted:
      api/data/rotation.json on its own, apart from the regeneration churn.
   2. If the sources changed too: python3 pipelines/siapa_watch.py --update
      and commit pipelines/siapa_sources.json.
-  3. Notify each zone whose days changed (dry run first, then -send):
+  3. Only if the maintainer asks for a message (by default the next reminder
+     carries the new days, .claude/rules/vetos.md), dry run first, then -send:
      cd api && DATABASE_URL='…' go run ./cmd/notify -zone N -from YYYY-MM-DD
   4. Grep web/, .claude/ and research/ for the old day strings and update
      the copy, calendars and handouts that repeat them.

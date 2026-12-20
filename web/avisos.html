@@ -360,7 +360,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
         <p>Si buscas por ubicación y por nombre y te dan zonas distintas, prepárate para los días de las dos.</p>
       </div>
       <ul class="plain">
-        <li>En octubre, el Gobierno de Jalisco <a href="https://web.archive.org/web/20261017060936/https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">prometió de 2 a 3 racionamientos por semana</a> «por máximo un día» y que «no serán cortes totales»; <strong>desde el 3 de noviembre, su calendario marca cuatro días a las zonas 1, 2, 4 y 5</strong>, y al 7 de diciembre <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">la página de la rotación</a> dice «de 3 a 4 racionamientos». Cada racionamiento empieza a las cero horas del día programado, según <a href="https://lasillarota.com/estados/2026/10/14/como-funcionara-la-rotacion-de-agua-en-guadalajara-aqui-las-claves-533014.html" rel="noopener">publicó La Silla Rota</a>. Vecinas y vecinos nos cuentan que en sus colonias el agua se va desde antes y tarda más en volver: míralo en <a href="/reportes">¿Hay agua en tu colonia?</a></li>
+        <li>En octubre, el Gobierno de Jalisco <a href="https://web.archive.org/web/20261017060936/https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">prometió de 2 a 3 racionamientos por semana</a> «por máximo un día» y que «no serán cortes totales»; el 3 de noviembre su calendario subió a cuatro días en las zonas 1, 2, 4 y 5, y <strong>desde el 15 de diciembre marca uno o dos días por zona, y ninguno en la zona 7</strong>. Al 18 de diciembre, <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">la página de la rotación</a> todavía dice «de 3 a 4 racionamientos». <strong>Que una zona tenga menos días, o ninguno, no confirma que haya agua</strong>: el propio SIAPA dijo que todavía hay afectaciones, sobre todo en colonias altas o al final de las redes, según <a href="https://www.cronica.com.mx/jalisco/guadalajara/2026/12/15/reduce-siapa-los-dias-de-rotacion-del-agua-siete-zonas-tendran-menos-suspensiones/" rel="noopener">La Crónica</a>. Cada racionamiento empieza a las cero horas del día programado, según <a href="https://lasillarota.com/estados/2026/10/14/como-funcionara-la-rotacion-de-agua-en-guadalajara-aqui-las-claves-533014.html" rel="noopener">publicó La Silla Rota</a>. Vecinas y vecinos nos cuentan que en sus colonias el agua se va desde antes y tarda más en volver: míralo en <a href="/reportes">¿Hay agua en tu colonia?</a></li>
         <li>Algunas colonias reciben agua de varios acueductos, y en otras el límite entre zonas pasa por dentro: ahí <strong>una parte de la colonia puede tener otro calendario</strong>. Si tu colonia sale en dos zonas, usa tu ubicación o mira en el mapa de qué lado queda tu casa.</li>
         <li>Las colonias, sus contornos y las zonas son los del <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">mapa de la rotación del SIAPA</a>; los contornos son aproximados. Los días de cada zona salen de su calendario. También puedes ver <a href="/mapa">todo el mapa de colonias y zonas</a>.</li>
         <li><strong>Tu privacidad.</strong> Si usas tu ubicación o tocas un punto del mapa fuera de las colonias, ese punto se manda a nuestro servidor solo para encontrar su zona, y no lo guardamos. Lo que escribes en el buscador se manda para buscar tu colonia en la lista del SIAPA, y tampoco lo guardamos. Las calles del mapa vienen de OpenStreetMap, que recibe tu dirección IP y ve qué parte del mapa se carga (si usas tu ubicación, la de tu alrededor). <a href="/privacidad">Aviso de privacidad</a>.</li>
@@ -476,7 +476,10 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     .catch(() => fetch("/zones.json").then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then((data) => useZones(data, true))
       .catch(() => { zonesState = zinfo.size ? "ok" : "failed"; $("calendario-fuente").textContent = "No pudimos cargar el calendario. Confirma los días en el SIAPA."; }));
-  const daysText = (z) => zinfo.has(z) ? cap(joinES(zinfo.get(z).days)) : zonesState === "loading" ? "Cargando los días…" : null;
+  // SIAPA can leave a zone without cut days (zone 7 since 15 Dec 2026): that isn't proof of water.
+  const NO_CUTS = "Sin días de corte programados";
+  const noCuts = (z) => zinfo.has(z) && !zinfo.get(z).days.length;
+  const daysText = (z) => zinfo.has(z) ? cap(joinES(zinfo.get(z).days)) || NO_CUTS : zonesState === "loading" ? "Cargando los días…" : null;
   const nextCut = (z, after) => {
     const i = zinfo.get(z); if (!i) return null;
     const listed = (i.next || []).find((d) => after ? d > after : d >= today);
@@ -854,7 +857,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
       if (!z.all.length) box.append(el("span", { class: "sub" }, M.zonesOf(p.l || "").length ? `Sin zona en el mapa; la lista la pone en ${M.theZones(M.zonesOf(p.l))}` : "Fuera de la rotación"));
       for (const zone of z.main) {
         const i = zinfo.get(zone);
-        box.append(el("span", { class: "sub" }, el("span", { class: "dot", style: `--zc:${zoneColor(zone)}` }), `Zona ${zone}${i ? ` · corte ${weekdaysES(i.days)}` : ""}`));
+        box.append(el("span", { class: "sub" }, el("span", { class: "dot", style: `--zc:${zoneColor(zone)}` }), `Zona ${zone}${noCuts(zone) ? " · sin días de corte programados" : i ? ` · corte ${weekdaysES(i.days)}` : ""}`));
       }
       if (z.border.length) box.append(el("span", { class: "sub" }, cap(M.borderWord(z.border))));
       const e = ev.get(k);
@@ -997,9 +1000,9 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     const after = cut ? nextCut(z, today) : nx;
     const c = counts.get(z) || { main: 0 };
     const b = el("button", { type: "button", class: `ztile${focus && focus.has(z) ? " on" : ""}`, "data-z": String(z), style: `--zc:${zoneColor(z)}`, "aria-pressed": String(locked === z),
-      "aria-label": `Zona ${z}${i ? `: corte ${weekdaysES(i.days)}` : ""}${cut ? ". Hoy hay corte" : ""}${after ? `. ${cut ? "Siguiente" : "Próximo"}: ${lowerDate(after)}` : ""}` },
+      "aria-label": `Zona ${z}${noCuts(z) ? ": sin días de corte programados" : i ? `: corte ${weekdaysES(i.days)}` : ""}${cut ? ". Hoy hay corte" : ""}${after ? `. ${cut ? "Siguiente" : "Próximo"}: ${lowerDate(after)}` : ""}` },
       el("span", { class: "zt-head" }, el("span", {}, `Zona ${z}`), el("small", {}, nice(zoneName.get(z) || ""))),
-      el("span", { class: "zt-cut" }, ...(i ? ["Corte: ", el("b", {}, i.days.map((d) => d.slice(0, 3)).join(" · "))] : [zonesState === "loading" ? "Cargando días…" : "Días: no cargaron"])),
+      el("span", { class: "zt-cut" }, ...(noCuts(z) ? [el("b", {}, "Sin días de corte")] : i ? ["Corte: ", el("b", {}, i.days.map((d) => d.slice(0, 3)).join(" · "))] : [zonesState === "loading" ? "Cargando días…" : "Días: no cargaron"])),
       after ? el("span", { class: "zt-next" }, cut ? "Siguiente: " : "Próximo: ", el("b", {}, shortES(after))) : null,
       el("span", { class: "zt-sub" }, `${fmt(c.main)} colonias en el mapa`),
       cut ? el("span", { class: "hoy" }, "Hoy hay corte") : null);
@@ -1117,7 +1120,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
   const pinAt = (latlng) => L.marker(latlng, { icon: L.divIcon({ className: "pin", iconSize: [18, 18] }), keyboard: false, interactive: false, pane: "marcas" }).addTo(map);
 
   // The common card options: SIAPA's days and next cut per zone, and the buttons to get the notices.
-  const cardOpts = () => ({ days: daysText, next: (z) => nextCut(z), dateES: lowerDate, color: zoneColor, links: (z) => [telegramLink(z), calendarLink(z)], onClose: closeSheet });
+  const cardOpts = () => ({ days: daysText, noCuts, next: (z) => nextCut(z), dateES: lowerDate, color: zoneColor, links: (z) => [telegramLink(z), calendarLink(z)], onClose: closeSheet });
   // finish adds to M.card's card the grab handle, the calendar details per zone, and extra nodes.
   function finish(c, zones, extra = []) {
     c.setAttribute("aria-live", "polite");
@@ -1377,12 +1380,13 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
   function lockZone(z) {
     const render = () => {
       const i = zinfo.get(z), c = counts.get(z) || { main: 0, border: 0 };
-      const next = i ? (i.next || []).filter((d) => d >= today).slice(0, 3) : [];
+      const next = [];
+      for (let d = nextCut(z); d && next.length < 3; d = nextCut(z, d)) next.push(d);
       const box = el("div", { class: "zbox", style: `--zc:${zoneColor(z)}` },
         el("p", { class: "zn" }, "Días de racionamiento"),
         el("p", { class: "zd" }, daysText(z) || "No pudimos cargar los días"),
         next.length ? el("p", { class: "next" }, icon("calendar"), " Próximos:") : null,
-        next.length ? el("ul", {}, ...next.map((d) => el("li", {}, dateES(d)))) : i ? el("p", { class: "next" }, "No hay más días en el calendario que publicó el SIAPA.") : null);
+        next.length ? el("ul", {}, ...next.map((d) => el("li", {}, dateES(d)))) : noCuts(z) ? el("p", { class: "next" }, "Es lo que dice el calendario del SIAPA; no confirma que haya agua todos los días.") : i ? el("p", { class: "next" }, "No hay más días en el calendario que publicó el SIAPA.") : null);
       const kids = [el("h2", {}, el("small", {}, nice(zoneName.get(z) || "")), `Zona ${z}`), box,
         el("p", { class: "lead" }, `El mapa del SIAPA pone ${plural(c.main, "colonia", "colonias")} en esta zona${c.border ? `, y otras ${fmt(c.border)} tocan su límite` : ""}. Busca la tuya para confirmar: el límite entre zonas pasa por dentro de algunas colonias.`)];
       const cols = [...ev].filter(([k]) => (zonesByKey.get(k) || []).includes(z)).sort((a, b) => (b[1].dias ?? 0) - (a[1].dias ?? 0) || b[1].fuentes - a[1].fuentes);
