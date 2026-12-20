@@ -235,6 +235,17 @@ KNOWN_ERRORS = [
          wrong=r"a donde se fueron los \$?295 millones|\$?295 millones (?:que )?no (?:gasto|uso)|295 millones sin gastar",
          msg="2024's recaudado minus devengado ($295.6 M, ASEJ p. 67) is not unaccounted money: payables fell 268.2 M that year, which absorbs most of it",
          found="15 Dec 2026 (integral review: the landing's 2024 scene)"),
+    dict(id="zapopan-lecturas-grafica",
+         bad='La gráfica marca entre 25 y 34 pipas por día y entre 600 mil y 1.01 millones de litros diarios.', good='La gráfica marca entre 26 y 34 pipas por día y entre 680 mil y 1.08 millones de litros diarios.',
+         wrong=r"entre 25 y 34 pipas|entre 600 mil y 1[.,]01 millones|840(?: mil|,000) litros: 25 pipas|2026-10-25,25,840000",
+         ok=r"misread|had been misread|leimos mal",
+         msg="misread chart labels: 25 Oct is 26 pipas, and 25 Oct-3 Nov runs from 680,000 to 1,080,000 litres (UT-132/2026, oficio 011304/2026/0484, PDF pp. 8-9)",
+         found="18 Dec 2026 (/zapopan, /pipas, the CSV)"),
+    dict(id="zapopan-minuta-no-entregada",
+         bad='<strong>La minuta no la entregaron.</strong>', good='Primero no entregaron la minuta; llegó el 7 de diciembre.',
+         wrong=r"la minuta no la entregaron|la minuta de la mesa del 13 de octubre\b.{0,220}no entregada",
+         msg="Zapopan delivered the 13 Oct minuta on 7 Dec 2026 (folio 140292426005299, oficio 02050000/2026/8492)",
+         found="19 Dec 2026 (/zapopan)"),
 ]
 
 
