@@ -114,9 +114,12 @@ lists what he has already rejected.
    document crops free of names. A take about a river, canal, dam, plant or green area goes over the painted map (below). `armar.py episodio.json --vistas graficos/dia-NN/vistas` leaves a still per take
    without needing his takes, and the reading page puts each still beside its take. Fix every «aviso:» it prints.
 8. **Order and calendar.** The round README keeps the table of Días (file, hook, length, what to check before
-   recording), a calendar computed by code (three a week), and the ranked bank. Set each pending answer's due
-   date (`python3 ~/agua-gdl-notes/scripts/plazos.py`) against its Día's posting date, and say in the table
-   whether the Día waits for it or goes out without it. Name the round in its tema file:
+   recording), the calendar and the ranked bank. Posting dates come only from the first day Ricardo gives, the
+   README's «First day» line; code works out the rest, three a week. While it says «none yet», no Día has a date:
+   don't call one due, don't ask him for takes against a day, and don't write a guion that only works on one. Once
+   there is a day, set each pending answer's due date (`python3 ~/agua-gdl-notes/scripts/plazos.py`) against its
+   Día's posting date, and say in the table whether the Día waits for it or goes out without it. Name the round in
+   its tema file:
    `python3 ~/agua-gdl/research/tools/mapa.py check` must pass (it also fails when a guion cites, between backticks, a
    file of ours that isn't on disk).
    A guion is only as good as the last round of research: when one closes, read every guion not yet posted against
