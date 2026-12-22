@@ -378,7 +378,7 @@ window.aguaMapa = (() => {
 
   // cisternas puts the community water points from /cisternas.json on map, in a pane above the colonias,
   // with a «Cisternas» switch at position: a drop where an official map gives the spot, and at the
-  // colonia's centre where a source names only the colonia (a hollow drop).
+  // colonia's centre where a source names only the colonia (a hollow drop, also for an «aprox» address).
   // opts.control false (the /cisternas page) skips the switch: the drops are the page's content.
   function cisternas(L, map, position = "topright", opts = {}) {
     map.createPane("cisternas").style.zIndex = 590;
@@ -418,13 +418,14 @@ window.aguaMapa = (() => {
         m.on("tooltipopen", () => { if (m.isPopupOpen()) m.closeTooltip(); });
         return m;
       };
+      const APROX = "Ubicación aproximada: la fuente no da el punto exacto.";
       const srcText = (k) => esc(d.fuentes[k].titulo);
       wasSmall = small();
       for (const x of d.puntos) {
-        tip(L.marker([x.lat, x.lon], { pane: "cisternas", icon: drop(true, small()), solid: true, keyboard: false }),
+        tip(L.marker([x.lat, x.lon], { pane: "cisternas", icon: drop(!x.aprox, small()), solid: !x.aprox, keyboard: false }),
           x.capa === "SIAPA" ? "Punto de agua (capa «SIAPA» del mapa)" : "Cisterna comunitaria",
-          [`${esc(x.lugar || "Sin dirección publicada")}, ${esc(x.municipio)}`, `Fuente: ${srcText(x.fuente)}`])
-          .bindPopup(`<b>${x.capa === "SIAPA" ? "Punto de agua (capa «SIAPA» del mapa)" : "Cisterna comunitaria"}</b><br>${esc(x.lugar || "Sin dirección publicada")}, ${esc(x.municipio)}<br>Fuente: ${src(x.fuente)}${foot}`)
+          [`${esc(x.lugar || "Sin dirección publicada")}, ${esc(x.municipio)}`, ...(x.aprox ? [APROX] : []), `Fuente: ${srcText(x.fuente)}`])
+          .bindPopup(`<b>${x.capa === "SIAPA" ? "Punto de agua (capa «SIAPA» del mapa)" : "Cisterna comunitaria"}</b><br>${esc(x.lugar || "Sin dirección publicada")}, ${esc(x.municipio)}${x.aprox ? `<br>${APROX}` : ""}<br>Fuente: ${src(x.fuente)}${foot}`)
           .addTo(layer);
       }
       for (const x of d.colonias) {
