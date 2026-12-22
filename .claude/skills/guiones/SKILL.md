@@ -109,7 +109,7 @@ lists what he has already rejected.
    check above and fails here. Two rounds at most; then the evidence review of what changed.
    Then draw it: `graficos/dia-NN/episodio.json` in the round folder, one block per take (its `id` opens with the
    take's number), each graphic timed to the words that call it, in the series' style (`"fondo": "foto"`, below) and the
-   document crops free of names. `armar.py episodio.json --vistas graficos/dia-NN/vistas` leaves a still per take
+   document crops free of names. A take about a river, canal, dam, plant or green area goes over the painted map (below). `armar.py episodio.json --vistas graficos/dia-NN/vistas` leaves a still per take
    without needing his takes, and the reading page puts each still beside its take. Fix every «aviso:» it prints.
 8. **Order and calendar.** The round README keeps the table of Días (file, hook, length, what to check before
    recording), a calendar computed by code (three a week), and the ranked bank. Set each pending answer's due
@@ -136,6 +136,14 @@ it or propose it again for this series.
   with no faces or plates, and is calm where the words go. Never one person's home for another person's case. Most of
   that archive is news outlets' and neighbours' work: list each photo's source for him, because the permission and
   the credit are his to settle before posting.
+- **Rivers, streams, canals, dams, water and wastewater plants, trees:** the background is the painted 3D map of the
+  whole city, not a photo or a flat map. Ricardo: «when making videos about rivers and plants and things like that
+  remember to use this map», and «when using the map we don't want the filter or the grain, remember that». In
+  `episodio.json` the block says `"mapa": "VIEW"` instead of `foto`: it goes in as painted, with its place names. Views:
+  `ciudad`, `plantas`, `barranca`, `colomos`, `sur` (El Ahogado and Las Pintas), `canal` (Atequiza and Las Pintas),
+  `acueducto` (the planned one), or a flight's .mp4; a new one is a camera and its labels in
+  `experiments/animacion/terreno-pintado/cuadros.py`. Names come from its `lugares.py`, never by eye.
+  Its README has the source line to show, and what the map can't say.
 - The measures and colours live in `video/plantillas/foto.html`; he tries changes in Taller (`dia-a`), and what he
   settles there is copied into that file.
 

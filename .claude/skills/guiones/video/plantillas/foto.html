@@ -34,6 +34,13 @@ body { position: relative; color: var(--tinta); font-family: var(--letra); font-
 .pagina img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .res { position: absolute; background: rgba(86, 135, 222, .42); mix-blend-mode: multiply; transform-origin: left center; z-index: 1; }
 .tapa { position: absolute; background: #0b1536; box-shadow: 0 0 0 3px #0b1536; z-index: 2; }
+
+.velos { position: absolute; inset: 0; }
+.velo { position: absolute; border-radius: 60px; opacity: 0; }
+.nombre { position: absolute; white-space: pre; line-height: 1.2; opacity: 0; }
+.punto { position: absolute; border-radius: 50%; background: var(--tinta); border: 7px solid #5c86ea; opacity: 0; }
+.punto.cafe { border-color: #e2603a; }
+.mapa .nombre, .mapa .g { text-shadow: 0 0 14px #080c1c, 0 0 5px #080c1c, 0 1px 3px #080c1c; }
 </style>
 </head>
 <body>
@@ -54,6 +61,9 @@ const TINTA = '#f5efdc';
 /* Hasta dónde pueden subir los textos: en yo y en recorte, sin llegar a la cara. */
 const TOPE = { yo: 960, recorte: 1010, completo: 350 };
 const HUECO = 54, W = 1080, H = 1920;
+/* El mapa pintado de la ciudad va tal cual: sin el filtro ni el grano, y sin la sombra de arriba y de abajo (Ricardo, 21 dic 2026).
+   Solo lleva un velo suave detrás de las letras, mientras se ven. velo: su fuerza; aire: cuánto rebasa al texto; difumina: su orilla. */
+const MAPA = { nombre: 36, grande: 46, punto: 26, velo: .64, aire: 50, difumina: 66, orilla: 28 };
 
 const escena = document.getElementById('escena'), avisos = [];
 let E = null, cambio = false;
@@ -177,6 +187,7 @@ const HAZ = {
     const cuando = datos.map((d, i) => (Number.isFinite(d.t) ? d.t : g.entra + .2 + i * paso)), cierra = !entero ? Infinity : Number.isFinite(g.cierra) ? g.cierra : cuando[n - 1] + Math.min(.6, paso * .5);
     const pasos = datos.map(d => nodo('div', 'tit', caja, d.texto)), tramos = datos.slice(1).map(traza), regreso = traza(), punta = traza();
     pie(g, g.fuente, 36);
+    g.sueltos = [...pasos, ...g.partes.slice(1)];
     let largos = [], vuelta = 0;
     g.mide = k => {
       const s = LETRA.titular * .88 * k, x = 44, m = 78;
@@ -261,9 +272,72 @@ function acomoda(grupo, tope) {
   return suelo - h;
 }
 
+/* ---- el mapa pintado: el velo de los textos y los nombres de los lugares ---- */
+
+function cajaDe(el) {   // lo que ocupan las letras, no el renglón entero
+  if (el.childElementCount) return el.getBoundingClientRect();
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  return r.getBoundingClientRect();
+}
+/* Un rectángulo liso detrás de cada letrero que sale por su cuenta; se difumina la caja que los junta, así que donde se enciman no oscurecen más. */
+function ponVelos(gs) {
+  const juntos = nodo('div', 'velos'), a = MAPA.aire;
+  escena.prepend(juntos);
+  Object.assign(juntos.style, { opacity: MAPA.velo, filter: `blur(${MAPA.difumina}px)` });
+  return gs.flatMap(g => (g.sueltos || [...new Set([...g.partes, ...g.textos.map(x => x.el)])]).map(de => {
+    const b = cajaDe(de), el = nodo('div', 'velo', juntos);
+    Object.assign(el.style, { left: b.left - a + 'px', top: b.top - a + 'px', width: b.width + 2 * a + 'px', height: b.height + 2 * a + 'px', background: SOMBRA.color });
+    return { el, de, raiz: g.raiz, caja: [b.left - 16, b.top - 16, b.right + 16, b.bottom + 16] };
+  }));
+}
+function seVe(el, raiz) {   // qué tanto se ve ahora: su opacidad por la de lo que lo contiene
+  let o = 1;
+  for (let e = el; ; e = e.parentNode) { if (e.__c && e.__c.opacity !== undefined) o *= Number(e.__c.opacity) / (e.__tope || 1); if (e === raiz) return o; }
+}
+/* Cada nombre va junto a su punto, del lado que trae; si ahí no cabe, prueba los otros tres. Los centrados se recorren si se salen, sin
+   dejar su punto. No pisa los textos, otro nombre, el punto de otro lugar ni lo que TikTok tapa. Si no sale, avisa por qué, salvo que su
+   lugar quede fuera del cuadro y nadie lo haya pedido. `figura`: en recorte, qué parte del alto ocupas; ahí avisa si te cae encima. */
+const LADOS = { der: ['der', 'izq', 'arriba', 'abajo'], izq: ['izq', 'der', 'arriba', 'abajo'], arriba: ['arriba', 'abajo', 'der', 'izq'], abajo: ['abajo', 'arriba', 'der', 'izq'], centro: ['centro'] };
+const chocan = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+function ponNombres(lista, letras, figura) {
+  const tapado = [...letras, [W - 190, 800, W, H]], hechos = [], r = MAPA.punto / 2, disco = n => [n.x - r, n.y - r, n.x + r, n.y + r];
+  for (const n of lista) {
+    const el = nodo('div', 'nombre', escena, n.nombre), aire = n.punto ? r + 16 : 16, hueco = n.punto ? r + 8 : 10, dice = m => aviso(`el nombre «${n.nombre.replace('\n', ' ')}» ${m}`);
+    el.style.fontSize = (n.grande ? MAPA.grande : MAPA.nombre) + 'px';
+    const w = el.offsetWidth, h = el.offsetHeight, y = n.y - h / 2;
+    const recorre = y => { const x = clamp(n.x - w / 2, MAPA.orilla, (y + h > 800 ? W - 190 : W - MAPA.orilla) - w); return [Math.abs(x + w / 2 - n.x) < w / 2 ? x : -W, y]; };
+    const lugar = { der: [n.x + aire, y], izq: [n.x - aire - w, y], centro: recorre(y), abajo: recorre(n.y + hueco), arriba: recorre(n.y - hueco - h) };
+    const caja = k => [...lugar[k], lugar[k][0] + w, lugar[k][1] + h], encima = k => figura && enFigura(caja(k), figura);
+    const cabe = k => { const c = caja(k); return c[0] >= MAPA.orilla && c[2] <= W - MAPA.orilla && c[1] >= 255 && c[3] <= H - 420 && !tapado.some(o => chocan(c, o)) && !lista.some(o => o !== n && o.punto && chocan(c, disco(o))); };
+    const bajo = letras.some(c => chocan(n.punto ? disco(n) : [n.x, n.y, n.x, n.y], c)), lados = bajo && n.punto ? [] : LADOS[n.lado], k = lados.find(k => cabe(k) && !encima(k)) || lados.find(cabe);
+    if (!k) {
+      el.remove();
+      if (!(n.x > 0 && n.x < W && n.y > 0 && n.y < H)) { if (n.pedido) dice('no sale: su lugar queda fuera de este encuadre del mapa'); }
+      else dice(bajo ? 'no sale: las letras tapan su lugar en el mapa' : n.y < 255 || n.y > H - 420 ? 'no sale: su lugar queda donde TikTok tapa el mapa' : 'no cabe en este encuadre del mapa');
+      continue;
+    }
+    if (encima(k)) dice('cae sobre tu figura, según la silueta de las vistas');
+    Object.assign(el.style, { left: lugar[k][0] + 'px', top: lugar[k][1] + 'px', textAlign: k === 'izq' ? 'right' : k === 'der' ? 'left' : 'center' });
+    tapado.push([lugar[k][0] - 8, lugar[k][1] - 4, lugar[k][0] + w + 8, lugar[k][1] + h + 4]);
+    hechos.push({ el, t: n.t });
+    if (n.punto) {
+      const p = nodo('div', 'punto ' + n.punto, escena);
+      Object.assign(p.style, { left: n.x - r + 'px', top: n.y - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px' });
+      hechos.push({ el: p, t: n.t });
+    }
+  }
+  return hechos;
+}
+
 /* ---- la vista previa: el fondo y una silueta donde va Ricardo ---- */
 
 const SILUETA = 'M80 1920 C82 1560 78 1330 118 1210 C150 1112 262 1062 382 1026 C446 1006 472 978 474 930 L474 846 C420 800 392 722 392 640 C392 520 452 446 540 446 C628 446 688 520 688 640 C688 722 660 800 606 846 L606 930 C608 978 634 1006 698 1026 C818 1062 930 1112 962 1210 C1002 1330 998 1560 1000 1920 Z';
+const figura2D = new Path2D(SILUETA), pluma = document.createElement('canvas').getContext('2d');
+function enFigura(c, k) {   // si una caja toca la silueta, puesta a k partes del alto
+  for (let i = 0; i <= 12; i++) for (const y of [c[1], (c[1] + c[3]) / 2, c[3]]) if (pluma.isPointInPath(figura2D, (c[0] + (c[2] - c[0]) * i / 12 - 540) / k + 540, (y - 1920) / k + 1920)) return true;
+  return false;
+}
 async function pintaVista(v, modo) {
   const d = document.getElementById('vista');
   d.innerHTML = modo === 'yo' ? '<div class="capa" style="background:linear-gradient(100deg,#d8d3ca,#c2bcb1)"></div>' : '<img class="capa">';
@@ -280,6 +354,7 @@ window.preparar = async function (cfg) {
   const s = document.body.style, v = { letra: `"${LETRA.fuente}", Helvetica, Arial, sans-serif`, peso: LETRA.peso, renglon: LETRA.renglon, junta: LETRA.junta + 'em', izq: LUGAR.izquierda + 'px', ancho: LUGAR.ancho + 'px', tinta: TINTA };
   for (const k in v) s.setProperty('--' + k, v[k]);
   escena.innerHTML = ''; avisos.length = 0;
+  document.body.classList.toggle('mapa', !!cfg.mapa);
   if (cfg.vista) await pintaVista(cfg.vista, modo);
   const gs = (cfg.graficos || []).map((g, i) => {
     const entra = Number.isFinite(g.entra) ? g.entra : 0, saleDada = Number.isFinite(g.sale);
@@ -301,13 +376,15 @@ window.preparar = async function (cfg) {
   // Cuando el texto sube más de lo normal, la sombra de abajo sube con él para que se siga leyendo.
   const desde = Math.min(SOMBRA.desde, (arriba - 420) / H * 100), llena = desde + SOMBRA.llena - SOMBRA.desde, c = SOMBRA.color;
   const alfa = a => Math.round(255 * a).toString(16).padStart(2, '0');
-  document.getElementById('sombra').style.background = `linear-gradient(${c}${alfa(SOMBRA.arriba)}, ${c}00 ${SOMBRA.baja}%), linear-gradient(${c}00 ${desde}%, ${c}${alfa(SOMBRA.abajo)} ${llena}%)`;
-  E = { graficos: gs, dur };
+  document.getElementById('sombra').style.background = cfg.mapa ? 'none' : `linear-gradient(${c}${alfa(SOMBRA.arriba)}, ${c}00 ${SOMBRA.baja}%), linear-gradient(${c}00 ${desde}%, ${c}${alfa(SOMBRA.abajo)} ${llena}%)`;
+  const velos = cfg.mapa ? ponVelos(gs.filter(g => g.tipo !== 'dia')) : [], dias = gs.filter(g => g.tipo === 'dia').map(g => { const b = cajaDe(g.textos[0].el); return [b.left, b.top, b.right, b.bottom]; });
+  E = { graficos: gs, dur, velos, nombres: ponNombres(cfg.mapa || [], [...velos.map(v => v.caja), ...dias], cfg.persona) };
   return { duracion: dur, transparente: !cfg.vista, avisos: [...avisos] };
 };
 
 window.dibujar = function (t) {
   cambio = false;
+  for (const n of E.nombres) pon(n.el, 'opacity', f3(Number.isFinite(n.t) ? sale3((t - n.t) / ENTRA.dur) : 1));
   for (const g of E.graficos) {
     const o = t < g.entra ? 0 : g.saleDada ? clamp((g.sale - t) / SALE) : 1;
     pon(g.raiz, 'opacity', f3(o));
@@ -320,6 +397,7 @@ window.dibujar = function (t) {
     });
     if (g.anima) g.anima(t);
   }
+  for (const v of E.velos) pon(v.el, 'opacity', f3(seVe(v.de, v.raiz)));
   return { cambio };
 };
 

@@ -865,6 +865,196 @@ def prueba_cabe():
              s is not None and (bool(cortes) if avisa else not extra))
 
 
+def color(archivo, cuadro, caja):
+    """Color medio (rojo, verde, azul) de una zona del cuadro y cuánto varía de un píxel a otro: el grano se ve en lo segundo.
+    Sin accurate_rnd, ffmpeg convierte con prisa y la medida sale hasta 4 niveles abajo de lo que trae el archivo. Un .jpg no es bt709."""
+    x, y, w, h = caja
+    entra = 'in_color_matrix=bt601:in_range=pc' if Path(archivo).suffix == '.jpg' else 'in_color_matrix=bt709:in_range=tv'
+    _, out, _, _ = corre([FF, '-nostdin', '-v', 'error', '-i', archivo, '-vf',
+                          f'select=eq(n\\,{cuadro}),scale={entra}:flags=accurate_rnd+full_chroma_int,format=gbrp,crop={w}:{h}:{x}:{y},format=rgb24',
+                          '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], log=False)
+    if len(out) != w * h * 3:
+        return (-1, -1, -1), 999
+    canales = [out[k::3] for k in range(3)]
+    medias = [sum(c) / len(c) for c in canales]
+    return tuple(medias), max((sum((v - m) ** 2 for v in c) / len(c)) ** .5 for c, m in zip(canales, medias))
+
+
+VERDE, AZUL = (143, 179, 106), (47, 111, 208)
+
+
+def pinta_mapa(d, nombres):
+    """Una pintura de dos colores lisos, con su vista.json."""
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'color=c=0x8fb36a:s=2160x3840,format=rgb24,drawbox=x=1300:y=0:w=860:h=3840:c=0x2f6fd0:t=fill',
+           '-frames:v', '1', d / 'vista.png'], f'{d.name}-vista.log')
+    (d / 'vista.json').write_text(json.dumps({'imagen': 'vista.png', 'ancho': 2160, 'alto': 3840, 'credito': 'Crédito de ejemplo', 'nombres': nombres}, ensure_ascii=False), encoding='utf-8')
+    return str(d / 'vista.json')
+
+
+def prueba_mapa():
+    """El mapa pintado sale como se pintó: sin el filtro, el grano ni la sombra de las fotos. La misma imagen puesta como «foto» sí
+    los lleva, y así consta que la medida los ve. Los nombres salen donde y cuando se pide."""
+    d = D / 'mapa'
+    if d.exists():
+        shutil.rmtree(d)
+    tomas = d / 'dia-94' / 'tomas'
+    tomas.mkdir(parents=True)
+    (tomas / '1.mov').symlink_to(TOMAS / '02-tono.mov')
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=30:duration=1', '-vf',
+           'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-crf', '12', '-colorspace', 'bt709',
+           '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', d / 'vuelo.mp4'], 'mapa-vuelo.log')
+    vista = pinta_mapa(d, [{'nombre': 'Río\nUno', 'x': .3, 'y': .3, 'lado': 'der', 'punto': 'azul'},
+                           {'nombre': 'Presa Dos', 'x': .3, 'y': .45, 'lado': 'centro', 'grande': True}])
+    letrero = {'tipo': 'texto', 'texto': 'Una frase corta'}
+    ep = {'dia': 94, 'fondo': 'foto', 'tomas': str(tomas), 'salida': str(d / 'dia-94.mp4'), 'bloques': [
+        {'id': 'limpio', 'modo': 'completo', 'mapa': vista, 'duracion': 1, 'graficos': [{**letrero, 'entra': '50%'}]},
+        {'id': 'recorte', 'modo': 'recorte', 'mapa': {'vista': vista, 'nombres': [{'nombre': 'Presa Dos', 't': '40%'}]}, 'desde': 1, 'hasta': 2, 'graficos': []},
+        {'id': 'foto', 'modo': 'completo', 'foto': {'archivo': str(d / 'vista.png')}, 'duracion': .5, 'graficos': []},
+        {'id': 'vuelo', 'modo': 'completo', 'mapa': str(d / 'vuelo.mp4'), 'duracion': 1.5, 'graficos': []}]}
+    f = d / 'dia-94' / 'episodio.json'
+    f.write_text(json.dumps(ep, ensure_ascii=False), encoding='utf-8')
+    c, _, texto, t = corre([PY, ARMAR, f, '--rapido', '--kit'], 'mapa.log')
+    final = d / 'dia-94.mp4'
+    v, _, _ = sonda(final) if final.exists() else ({}, {}, 0)
+    fila('mapa pintado: el episodio termina con sus 120 cuadros', f'código {c}, {cuadros(v)} cuadros, {t:.0f} s', c == 0 and cuadros(v) == 120)
+    if not final.exists():
+        return
+    zonas = (((60, 30, 400, 160), VERDE), ((60, 1740, 400, 160), VERDE), ((760, 30, 280, 160), AZUL), ((760, 1740, 280, 160), AZUL))
+
+    def lejos(n):   # lo peor de las cuatro zonas: cuánto cambia el color y cuánto varía entre píxeles
+        r = [(color(final, n, caja), pintado) for caja, pintado in zonas]
+        return max(abs(a - b) for (m, _), p in r for a, b in zip(m, p)), max(s for (_, s), _ in r)
+    (c1, g1), (c2, g2), (c3, g3) = lejos(25), lejos(58), lejos(70)
+    fila('mapa pintado: los colores salen como se pintaron, arriba y abajo', f'a lo más {max(c1, c2):.1f} niveles de 255', max(c1, c2) <= 3)
+    fila('mapa pintado: no lleva grano', f'varía {max(g1, g2):.2f}', max(g1, g2) < 1)
+    fila('mapa pintado: la medida sí ve el filtro y el grano en una foto', f'{c3:.0f} niveles, varía {g3:.1f}', c3 > 12 and 2 < g3 < 900)
+
+    def claros(n, x, y, w, h):
+        return sum(1 for p in gris(final, f'select=eq(n\\,{n}),crop={w}:{h}:{x}:{y},format=gray') if p > 225)
+    uno, dos = (340, 520, 240, 112), (200, 830, 260, 70)
+    vistos = [claros(5, *uno), claros(5, *dos), claros(35, *uno), claros(58, *uno), claros(32, *dos), claros(58, *dos)]
+    fila('mapa pintado: en completo salen los nombres; en recorte, solo el pedido y a su tiempo', str(vistos),
+         vistos[0] > 500 and vistos[1] > 500 and vistos[2] == vistos[3] == vistos[4] == 0 and vistos[5] > 500)
+    dif = []
+    for en_final, en_vuelo in ((75, 0), (90, 15), (104, 29), (119, 29)):
+        a, b = (gris(x, f'select=eq(n\\,{k}),scale=108:192:flags=area,format=gray') for x, k in ((final, en_final), (d / 'vuelo.mp4', en_vuelo)))
+        dif.append(distinto(a, b) / len(a[::7]) if a and len(a) == len(b) else 999)
+    fila('mapa pintado: un vuelo corre cuadro por cuadro y al final se queda en el último', ' '.join(f'{x:.2f}' for x in dif), max(dif) < 1.5)
+    capas = sorted(x.name for x in (d / 'dia-94-kit').glob('*'))
+    fila('mapa pintado: el kit trae el mapa y no lo llama foto', ' '.join(x for x in capas if 'mapa' in x or 'foto' in x),
+         {'01-limpio-mapa.jpg', '02-recorte-mapa.jpg', '03-foto-foto.jpg', '04-vuelo-mapa.mp4'} <= set(capas))
+    fila('mapa pintado: al final da el crédito, y avisa que el vuelo no lo trae', '', texto.count('crédito del mapa, para la publicación: Crédito de ejemplo') == 1
+         and texto.count('vuelo.mp4 no trae su crédito') == 1 and texto.count('no trae su crédito') == 1)
+    _, puestos = armar.revisa_mapa({'vista': vista, 'zoom': 2, 'x': 0, 'y': 1}, d, 'x', 'completo')
+    lugar = [puestos[0]['x'], puestos[0]['y']]
+    fila('mapa pintado: con zoom, los nombres siguen en su lugar', str(lugar), lugar == [648, -768])
+    # como las plantas 1 y 4 en el mapa: la segunda no cabe a su derecha (la tapa TikTok) ni a su izquierda (pisa a la primera)
+    (d / 'lleno.json').write_text(json.dumps({'imagen': 'vista.png', 'ancho': 2160, 'alto': 3840, 'credito': '', 'nombres': [
+        {'nombre': 'Planta Una', 'x': .453, 'y': .425, 'lado': 'der', 'punto': 'azul'}, {'nombre': 'Planta Cuatro', 'x': .627, 'y': .407, 'lado': 'der', 'punto': 'azul'},
+        {'nombre': 'Lago', 'x': .3, 'y': .2, 'lado': 'centro', 'grande': True}, {'nombre': 'Encimado', 'x': .3, 'y': .2, 'lado': 'centro'}]}), encoding='utf-8')
+    g = d / 'dia-94' / 'lleno.json'
+    g.write_text(json.dumps({**ep, 'bloques': [{'id': 'lleno', 'modo': 'completo', 'mapa': str(d / 'lleno.json'), 'duracion': 1, 'graficos': []}]}), encoding='utf-8')
+    _, _, texto, _ = corre([PY, ARMAR, g, '--vistas', d / 'vistas'], 'mapa-lleno.log')
+    vista_jpg = d / 'vistas' / '01-lleno.jpg'
+    arriba = sum(1 for p in gris(vista_jpg, 'crop=120:26:279:356,format=gray') if p > 225) if vista_jpg.exists() else 0
+    calla = [x.split('«')[1].split('»')[0] for x in texto.splitlines() if 'no cabe en este encuadre' in x]
+    fila('mapa pintado: un nombre sin lugar a los lados sube; el que no cabe se avisa', f'{arriba} claros, avisa {calla}', arriba > 150 and calla == ['Encimado'])
+    (d / 'rota.json').write_text('{"imagen": "vista.png", ', encoding='utf-8')
+    (d / 'manca.json').write_text(json.dumps({'imagen': 'vista.png', 'ancho': 2160, 'nombres': []}), encoding='utf-8')
+    (d / 'sin-pintura.json').write_text(json.dumps({'imagen': 'no-esta.png', 'ancho': 2160, 'alto': 3840, 'nombres': []}), encoding='utf-8')
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=30:duration=0.2', '-pix_fmt', 'yuv420p', d / 'acostado.mp4'], 'mapa-acostado.log')
+    malos = (
+        ('la vista no está', {'mapa': 'no-esta'}, 'no encuentro el mapa'),
+        ('un nombre que no trae', {'mapa': {'vista': vista, 'nombres': ['Tres']}}, 'no tiene el nombre «Tres». Tiene: Río Uno, Presa Dos'),
+        ('zoom de menos de 1', {'mapa': {'vista': vista, 'zoom': .5}}, 'va de 1 en adelante'),
+        ('el tiempo de un nombre mal escrito', {'mapa': {'vista': vista, 'nombres': [{'nombre': 'Río Uno', 't': 'luego'}]}}, 'el «t» de un nombre'),
+        ('mapa y foto a la vez', {'mapa': vista, 'foto': str(D / 'foto.jpg')}, 'en lugar de «foto»'),
+        ('en un bloque yo', {'modo': 'yo', 'mapa': vista}, 'en modo recorte o completo'),
+        ('el mapa puesto como foto', {'foto': '../mapa-pintado/ciudad.png'}, 'no lleva el filtro ni el grano'),
+        ('un vuelo con zoom', {'mapa': {'vista': str(d / 'vuelo.mp4'), 'zoom': 2}}, 'un vuelo del mapa va entero'),
+        ('un vuelo acostado', {'mapa': str(d / 'acostado.mp4')}, 'saldría estirado'),
+        ('la imagen en lugar de su vista', {'mapa': str(d / 'vista.png')}, 'no su imagen: "mapa": "vista"'),
+        ('una vista a medio escribir', {'mapa': str(d / 'rota.json')}, 'no es una vista del mapa pintado'),
+        ('una vista sin su alto', {'mapa': str(d / 'manca.json')}, 'no es una vista del mapa pintado'),
+        ('una vista sin su pintura', {'mapa': str(d / 'sin-pintura.json')}, 'falta la pintura'),
+        ('algo que «mapa» no lleva', {'mapa': {'vista': vista, 'nombre': 'Río Uno'}}, '«mapa» no lleva «nombre»'),
+        ('un solo nombre, sin lista', {'mapa': {'vista': vista, 'nombres': 'Río Uno'}}, '«nombres» es una lista'),
+        ('un nombre repetido', {'mapa': {'vista': vista, 'nombres': ['Río Uno', {'nombre': 'Río Uno', 't': 1}]}}, '«nombres» repite «Río Uno»'))
+    fallan = []
+    for k, (nombre, cambio, espera) in enumerate(malos):
+        g = d / 'dia-94' / f'malo-{k}.json'
+        g.write_text(json.dumps({**ep, 'bloques': [{'id': 'b', 'modo': 'completo', 'duracion': 1, 'graficos': [], **cambio}]}, ensure_ascii=False), encoding='utf-8')
+        c, _, texto, _ = corre([PY, ARMAR, g, '--plan'], f'mapa-error-{k}.log')
+        if c != 1 or espera not in texto or 'Traceback' in texto:
+            fallan.append(nombre)
+    fila('mapa pintado: cada error se explica', f'{len(malos) - len(fallan)} de {len(malos)}' + (f' (mal: {"; ".join(fallan)})' if fallan else ''), not fallan)
+
+
+def prueba_mapa_vistas():
+    """El mapa en las vistas quietas: el velo va solo detrás de lo que se ve, un nombre que no sale dice por qué, y un vuelo sale con sus colores."""
+    d = D / 'mapa-vistas'
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir()
+    vista = pinta_mapa(d, [{'nombre': 'Libre', 'x': .3, 'y': .3, 'lado': 'der', 'punto': 'azul'}, {'nombre': 'Entre letras', 'x': .25, 'y': .72, 'lado': 'der', 'punto': 'azul'},
+                           {'nombre': 'Muy abajo', 'x': .3, 'y': .9, 'lado': 'centro'}, {'nombre': 'Muy arriba', 'x': .3, 'y': .05, 'lado': 'centro'},
+                           {'nombre': 'En medio', 'x': .5, 'y': .45, 'lado': 'centro'}, {'nombre': 'De lado', 'x': .3, 'y': .39, 'lado': 'der', 'punto': 'azul'}])
+    # su imagen dura un segundo y el último cuadro es azul; su audio dura dos
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'color=c=0x8fb36a:s=1080x1920:r=30:d=1,format=rgb24,drawbox=c=0x2f6fd0:t=fill:enable=eq(n\\,29)',
+           '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000:duration=2', '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=yuv420p', '-c:v', 'libx264', '-crf', '8',
+           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'aac', d / 'vuelo.mp4'], 'mapa-vistas-vuelo.log')
+    largo = 'un hecho que tarda en salir y que por eso ocupa cinco renglones de este letrero, para que el último quede lejos de lo que ya se ve en la pantalla y del velo que lleva detrás'
+    liso = {'vista': vista, 'nombres': []}
+    bloques = [
+        {'id': 'frase', 'mapa': liso, 'estimado': 3, 'vista': [.3, 1.9, 2.8], 'graficos': [{'tipo': 'texto', 'texto': 'Una frase corta', 'entra': 1, 'sale': 2.2}]},
+        {'id': 'linea', 'mapa': liso, 'estimado': 5, 'vista': 1.5, 'graficos': [{'tipo': 'linea', 'filas': [{'t': 0, 'anio': str(2019 + k), 'texto': 'Un hecho'} for k in range(4)] + [{'t': 4, 'anio': '2026', 'texto': largo}]}]},
+        {'id': 'ciclo', 'mapa': liso, 'estimado': 5, 'vista': 1.5, 'graficos': [{'tipo': 'ciclo', 'pasos': [{'texto': 'Uno', 't': 0}] + [{'texto': x, 't': 4} for x in ('Dos', 'Tres', 'Cuatro')]}]},
+        {'id': 'nombres', 'mapa': vista, 'estimado': 3, 'graficos': [{'tipo': 'numero', 'valor': '35 %', 'texto': 'una cifra de ejemplo'}]},
+        {'id': 'cerca', 'mapa': {'vista': vista, 'zoom': 2, 'x': 1, 'y': 0}, 'estimado': 3, 'graficos': []},
+        {'id': 'pedido', 'mapa': {'vista': vista, 'zoom': 3, 'x': 1, 'y': 0, 'nombres': ['Libre']}, 'estimado': 3, 'graficos': []},
+        {'id': 'figura', 'modo': 'recorte', 'mapa': {'vista': vista, 'nombres': ['En medio', 'De lado']}, 'estimado': 3, 'graficos': []},
+        {'id': 'vuelo', 'mapa': str(d / 'vuelo.mp4'), 'estimado': 3, 'vista': [.3, 2.8], 'graficos': []}]
+    f = d / 'episodio.json'
+    f.write_text(json.dumps({'dia': 93, 'fondo': 'foto', 'bloques': [{'modo': 'completo', **b} for b in bloques]}, ensure_ascii=False), encoding='utf-8')
+    c, _, texto, _ = corre([PY, ARMAR, f, '--vistas', d / 'vistas'], 'mapa-vistas.log')
+    hechas = sorted(x.name for x in (d / 'vistas').glob('*.jpg'))
+    if not fila('mapa pintado, vistas: salen todas', f'código {c}, {len(hechas)}', c == 0 and len(hechas) == 11):
+        return
+
+    def ve(nombre, x, y, w, h):   # las vistas miden la mitad
+        return color(d / 'vistas' / f'{nombre}.jpg', 0, (x // 2, y // 2, w // 2, h // 2))[0]
+
+    def lejos(medio, pintado):
+        return max(abs(a - b) for a, b in zip(medio, pintado))
+    antes, durante, luego = (ve(f'01-frase-{k}', 200, 1506, 200, 28) for k in (1, 2, 3))
+    fila('mapa pintado: el velo sale con las letras y se va con ellas', f'verde {antes[1]:.0f}, {durante[1]:.0f}, {luego[1]:.0f}',
+         max(lejos(antes, VERDE), lejos(luego, VERDE)) <= 3 and 80 < durante[1] < 140)
+    x = [lejos(ve(n, 100, 1444, 300, 40), VERDE) for n in ('02-linea', '03-ciclo')]
+    fila('mapa pintado: donde un renglón o un paso no ha salido, no hay velo', ' '.join(f'{v:.1f}' for v in x) + ' niveles', max(x) <= 3)
+    x = ve('02-linea', 560, 1050, 80, 60)[1]   # cuatro renglones seguidos: sus velos se enciman
+    fila('mapa pintado: donde se enciman varios velos no oscurece más', f'verde {x:.0f}; un velo entero da 72', 66 < x < 90)
+    avisos, quien = {}, None
+    for linea in texto.splitlines():
+        if linea.strip().endswith('.jpg'):
+            quien = linea.strip()[3:-4]
+        elif 'aviso: el nombre' in linea and quien:
+            avisos.setdefault(quien, []).append(linea.split('«')[1].split('»')[0] + ':' + linea.split('»')[1])
+    esperados = {
+        'nombres': ['Entre letras: no sale: las letras tapan su lugar en el mapa', 'Muy abajo: no sale: su lugar queda donde TikTok tapa el mapa', 'Muy arriba: no sale: su lugar queda donde TikTok tapa el mapa'],
+        'pedido': ['Libre: no sale: su lugar queda fuera de este encuadre del mapa'],
+        'figura': ['En medio: cae sobre tu figura, según la silueta de las vistas']}
+    fila('mapa pintado: un nombre que no sale dice por qué, y si nadie lo pidió y queda fuera, no', f'{sum(map(len, avisos.values()))} avisos' if avisos == esperados else str(avisos), avisos == esperados)
+
+    def claros(x, y, w, h):
+        return sum(1 for p in gris(d / 'vistas' / '07-figura.jpg', f'crop={w // 2}:{h // 2}:{x // 2}:{y // 2},format=gray') if p > 225)
+    izq, der = claros(140, 724, 156, 50), claros(350, 724, 50, 50)
+    fila('mapa pintado: un nombre que caería en tu figura se pone del otro lado', f'{izq} claros a la izquierda, {der} a la derecha', izq > 100 and der == 0)
+    x = [lejos(ve(f'08-vuelo-{k}', 100, 300, 800, 1200), c) for k, c in ((1, VERDE), (2, AZUL))]
+    fila('mapa pintado: un cuadro del vuelo sale con sus colores, y pasado su final, el último', ' '.join(f'{v:.1f}' for v in x) + ' niveles', max(x) <= 3)
+    borrosos = [l for l in texto.splitlines() if 'se ve borroso' in l]
+    fila('mapa pintado: avisa cuando el zoom pasa del tamaño de la pintura', f'{len(borrosos)}', len(borrosos) == 1 and '«pedido»' in borrosos[0] and 'hasta 2 sale nítido' in borrosos[0])
+
+
 def grupo_piezas():
     prueba_a_tiempo()
     prueba_cabe()
@@ -902,7 +1092,7 @@ def main():
     genera()
     for n in ('preparar', 'ubicar'):   # una sola vez y antes que nada: los grupos los usan al mismo tiempo
         corre([PY, ARMAR, '--herramienta', n], f'compilar-{n}-antes.log')
-    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, grupo_episodio)
+    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, prueba_mapa, prueba_mapa_vistas, grupo_episodio)
     FILAS, tiempos = [], []
     with ThreadPoolExecutor(len(grupos)) as ex:
         for filas, nombre, t in ex.map(corre_grupo, grupos):

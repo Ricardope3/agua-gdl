@@ -4,7 +4,7 @@ Estas herramientas arman cada episodio vertical (1080×1920, 30 cuadros por segu
 
 Ricardo revisa los resultados: las pruebas solo miden números.
 
-**El estilo de la serie es `"fondo": "foto"`** (Ricardo lo eligió el 21 dic 2026): pocas palabras en Helvetica clara, abajo a la izquierda, sobre una sombra suave. Cuando su propio fondo no se ve (modos recorte y completo), detrás va una foto con el grano «Talavera suave». Nada de tarjetas ni letras gigantes. Se escribe en minúsculas normales, no en mayúsculas. Lo dibuja `plantillas/foto.html`; sus medidas y colores están en las tablas del principio.
+**El estilo de la serie es `"fondo": "foto"`** (Ricardo lo eligió el 21 dic 2026): pocas palabras en Helvetica clara, abajo a la izquierda, sobre una sombra suave. Cuando su propio fondo no se ve (modos recorte y completo), detrás va una foto con el grano «Talavera suave», o el mapa pintado de la ciudad, sin filtro ni grano. Nada de tarjetas ni letras gigantes. Se escribe en minúsculas normales, no en mayúsculas. Lo dibuja `plantillas/foto.html`; sus medidas y colores están en las tablas del principio.
 
 Quedan dos fondos de antes, que la serie ya no usa: liso y de agua (`"fondo": "agua"`): claro arriba, donde van los textos, y agua con luz abajo. El agua es nuestra: sale de fórmulas, en `plantillas/agua.js`. No usa láminas, cuadros ni recortes de los videos que inspiraron el estilo, que son obra de otra persona.
 
@@ -50,7 +50,7 @@ Otras formas:
 
 - `--solo gancho`: arma un solo bloque en `dia-01.gancho.mp4`.
 - `--rapido`: una máscara más tosca y un codificador más rápido, para borradores.
-- `--kit`: además deja en `dia-01-kit/` las capas de cada bloque, para retocar en CapCut o DaVinci: los gráficos en ProRes 4444 con transparencia; en los bloques recorte, tu figura sin fondo, también en ProRes 4444; y en cada bloque con toma, la toma ya cortada (H.264, audio en estéreo); con el estilo de foto, también la foto con su grano. En un bloque completo esa toma solo da la voz: el episodio no muestra su imagen.
+- `--kit`: además deja en `dia-01-kit/` las capas de cada bloque, para retocar en CapCut o DaVinci: los gráficos en ProRes 4444 con transparencia; en los bloques recorte, tu figura sin fondo, también en ProRes 4444; y en cada bloque con toma, la toma ya cortada (H.264, audio en estéreo); con el estilo de foto, también la foto con su grano, o el mapa como se pintó. En un bloque completo esa toma solo da la voz: el episodio no muestra su imagen.
 - `--vistas CARPETA`: deja un cuadro quieto y chico (540×960) de cada bloque, para ver el episodio antes de grabar. No necesita las tomas: donde vas tú pone una silueta. Cada bloque necesita su `estimado`. También escribe `vistas.json`, con el bloque y el segundo de cada cuadro y la huella del `episodio.json`, para que la página de lectura sepa si las vistas son de otra versión.
 - `--ubicar documento.pdf 19 "frase"`: da la caja de una frase en la página 19 para usarla en `resaltar`. La busca renglón por renglón; si la frase ocupa dos, con `"*"` salen todos los renglones de la página con su caja. Solo da cajas. La cita se copia leyendo la página, nunca de lo que lee la máquina.
 
@@ -91,7 +91,9 @@ Un ejemplo con todos los tipos está en `ejemplo/episodio.json`.
 
 Las rutas pueden empezar con `~`. Si una ruta es relativa, cuenta desde la carpeta del `episodio.json`. Sin `salida`, el episodio queda junto a la carpeta del día, como en el dibujo de arriba (`serie-dia/dia-01.mp4`).
 
-Con `"fondo": "foto"` junto a `dia`, todo el episodio lleva el estilo de la serie, y cada bloque recorte o completo necesita su `foto`. El grano se pone una vez y se guarda en la caché del día. Escoge fotos que digan lo mismo que el bloque, sin caras ni placas, y deja oscura o tranquila la parte de abajo, donde van las letras: una foto con letreros grandes ahí se pelea con el texto. Una foto de la casa de alguien no ilustra el caso de otra persona. El programa no pone crédito ni revisa permisos: eso se decide antes de publicar.
+Con `"fondo": "foto"` junto a `dia`, todo el episodio lleva el estilo de la serie, y cada bloque recorte o completo necesita su `foto` o su `mapa`. El grano se pone una vez y se guarda en la caché del día. Escoge fotos que digan lo mismo que el bloque, sin caras ni placas, y deja oscura o tranquila la parte de abajo, donde van las letras: una foto con letreros grandes ahí se pelea con el texto. Una foto de la casa de alguien no ilustra el caso de otra persona. El programa no pone crédito ni revisa permisos: eso se decide antes de publicar.
+
+**El mapa pintado de la ciudad va en `mapa`, nunca en `foto`.** Es para ríos, arroyos, canales, presas, plantas y árboles. Sale tal como se pintó, sin el filtro, el grano ni la sombra de las fotos (Ricardo, 21 dic 2026): solo lleva un velo suave detrás de las letras, mientras se ven. En `completo` salen los nombres de los lugares que caben, y si uno a la vista no sale dice por qué; en `recorte`, donde tu figura tapa el centro, solo los que pidas, y avisa si alguno cae sobre ella. Si el mapa llega en `foto`, el programa se detiene y lo dice. Al terminar escribe el crédito, que va en la publicación; un vuelo no lo trae, y lo avisa. Las vistas que hay, y cómo pintar otra: `experiments/animacion/terreno-pintado/README.md`.
 
 Con `"fondo": "agua"` junto a `dia`, todo el episodio lleva agua; con `"fondo"` en un bloque, solo ese. El agua sigue donde iba al pasar de un bloque a otro, así que no brinca en los cortes. En los bloques yo el fondo es tu toma: de la marca del agua solo llegan los colores y las letras.
 
@@ -109,6 +111,7 @@ Con `"fondo": "agua"` junto a `dia`, todo el episodio lleva agua; con `"fondo"` 
 | `persona` | Opcional, modo recorte: qué parte del alto ocupa tu figura (0.62 si no se da; 0.9 con el estilo de foto). |
 | `fondo` | `"foto"`, `"agua"` o `"liso"`. Si no se da, el del episodio (liso si tampoco). |
 | `foto` | Con `"fondo": "foto"`, en recorte y completo: la ruta de la foto, o `{"archivo": "…", "zoom": 1, "x": 0.5, "y": 0.5}`. `x` y `y` dicen qué parte se ve (0 es la orilla izquierda o de arriba, 1 la otra). |
+| `mapa` | En lugar de `foto`: el nombre de una vista (`"ciudad"`), o `{"vista": "ciudad", "zoom": 1, "x": 0.5, "y": 0.5, "nombres": ["Río Atemajac", {"nombre": "Presa de las Pintas", "t": "40%"}]}`. Las vistas de la ciudad salen nítidas hasta `zoom` 2; `canal` y `acueducto`, solo en 1: si te pasas, avisa. `nombres` dice cuáles salen (`[]`, ninguno) y `t`, desde cuándo. También puede ser un vuelo del mapa en `.mp4`, vertical y sin más datos: corre desde su principio y, si la voz dura más, se queda en el último cuadro. |
 | `estimado` | Segundos que calcula el guion. Solo lo usan las vistas; al armar manda la toma. |
 | `vista` | Qué momento muestra la vista: segundos, `"40%"` o una lista (una vista por cada uno). Si no se da, 0.4 s antes del final. |
 | `graficos` | Lista de gráficos del bloque. |
@@ -149,7 +152,7 @@ Las páginas del PDF se pasan a imagen a 200 ppp tal como son: las cajas negras 
 - `preparar.swift`: endereza la toma, la pasa a 1080×1920 a 30 cps en color normal y saca la máscara de la persona con Vision.
 - `capturar.mjs`: dibuja los gráficos cuadro por cuadro con Chrome sin ventana. `chrome.mjs` abre y cierra ese Chrome.
 - `plantillas/plantilla.html`: cómo se ven y se mueven los gráficos, con los colores y letras del sitio.
-- `plantillas/foto.html`: el estilo de la serie. `plantillas/grano.js` y `grano.html` ponen el grano a la foto, y `grano.mjs` la guarda: `node grano.mjs FOTO SALIDA.jpg ZOOM X Y`.
+- `plantillas/foto.html`: el estilo de la serie, y los nombres y el velo del mapa pintado. `plantillas/grano.js` y `grano.html` ponen el grano a la foto, y `grano.mjs` la guarda: `node grano.mjs FOTO SALIDA.jpg ZOOM X Y`.
 - `plantillas/agua.js` y `agua.html`: el agua, calculada en la tarjeta gráfica; `agua.mjs` guarda su vuelta de 10 s, que se repite sin costura. Regla del movimiento: las manchas se mueven cada una por su cuenta; si toda el agua se dobla junta, parece gelatina.
 - `ubicar.swift`: busca una frase en la imagen de una página y da su caja.
 - `pruebas/`: las pruebas numéricas y un PDF de prueba que se genera solo.
