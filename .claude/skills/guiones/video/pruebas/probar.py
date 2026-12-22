@@ -1,0 +1,927 @@
+#!/usr/bin/env python3
+"""Pruebas de las herramientas de video. Solo miden números: esta prueba no mira las imágenes; las revisa una persona.
+
+Uso: zsh probar.sh   (o python3 probar.py)
+  PRUEBAS_DIR    carpeta de salida (por omisión $TMPDIR/guiones-video-pruebas)
+  CLIP_PERSONAS  un video con personas para medir la máscara; sin él, el bloque recorte usa una toma sintética
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+VIDEO = AQUI.parent
+ARMAR = VIDEO / 'armar.py'
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(VIDEO))
+os.environ.setdefault('GUIONES_A_LA_VEZ', '2')   # aquí ya corren varios grupos a la vez
+import armar  # solo para leer sus modos y tipos de gráfico
+EJEMPLO = VIDEO / 'ejemplo' / 'episodio.json'
+D = Path(os.environ.get('PRUEBAS_DIR') or os.path.join(os.environ.get('TMPDIR') or '/tmp', 'guiones-video-pruebas')).expanduser()
+CLIP = os.environ.get('CLIP_PERSONAS') or ''
+LOGS, TOMAS, E = D / 'logs', D / 'tomas', D / 'e2e'
+DIA = E / 'dia-99'
+LOCAL = threading.local()   # cada grupo de pruebas corre en su hilo y guarda sus filas aparte
+# Recorte por silencios: hasta medio cuadro de redondeo (1/60 s) más el paso del detector; lo medido llega a 0.033 s.
+# Un relleno que falte (0.15 s antes, 0.30 s después) queda muy por fuera.
+TOL_CORTE = 0.05
+DESDE_HASTA = {True: (10, 16), False: (0.3, 5.2)}
+
+
+def herramienta(n):
+    return shutil.which(n) or f'/opt/homebrew/bin/{n}'
+
+
+FF, FP, PDFTOPPM = herramienta('ffmpeg'), herramienta('ffprobe'), herramienta('pdftoppm')
+PY = sys.executable or 'python3'
+
+
+def corre(cmd, log=None):
+    cmd = [str(c) for c in cmd]
+    t = time.time()
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True)
+    texto = (r.stdout + r.stderr).decode('utf-8', 'replace') if log is not False else ''
+    if log:
+        (LOGS / log).write_text(' '.join(cmd) + '\n\n' + texto, encoding='utf-8')
+    return r.returncode, r.stdout, texto, time.time() - t
+
+
+def fila(nombre, medido, ok):
+    LOCAL.filas.append((nombre, str(medido), 'PASS' if ok else 'FAIL'))
+    return ok
+
+
+def omite(nombre, porque):
+    LOCAL.filas.append((nombre, porque, 'OMITIDA'))
+
+
+def sonda(archivo):
+    _, out, _, _ = corre([FP, '-v', 'error', '-count_packets', '-show_entries',
+                          'stream=codec_type,codec_name,profile,width,height,pix_fmt,r_frame_rate,color_primaries,color_transfer,'
+                          'color_space,sample_rate,channels,nb_read_packets:format=duration', '-of', 'json', archivo], log=False)
+    d = json.loads(out or b'{}')
+    v = next((s for s in d.get('streams', []) if s.get('codec_type') == 'video'), {})
+    a = next((s for s in d.get('streams', []) if s.get('codec_type') == 'audio'), {})
+    return v, a, float((d.get('format') or {}).get('duration') or 0)
+
+
+def formato(v):
+    return (f'{v.get("width")}x{v.get("height")} {v.get("r_frame_rate")} '
+            f'{v.get("color_primaries")}/{v.get("color_transfer")}/{v.get("color_space")}')
+
+
+def es_709(v):
+    return (v.get('width'), v.get('height'), v.get('r_frame_rate')) == (1080, 1920, '30/1') and \
+        (v.get('color_primaries'), v.get('color_transfer'), v.get('color_space')) == ('bt709', 'bt709', 'bt709')
+
+
+def cuadros(v):
+    return int(v.get('nb_read_packets') or -1)
+
+
+def gris(archivo, filtro='format=gray'):
+    _, out, _, _ = corre([FF, '-nostdin', '-v', 'error', '-i', archivo, '-vf', filtro] +
+                         ['-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], log=False)
+    return out
+
+
+def alfa_media(png):
+    _, out, _, _ = corre([FF, '-nostdin', '-v', 'error', '-i', png, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], log=False)
+    a = out[3::4]
+    return sum(a) / max(1, len(a)) / 255 * 100
+
+
+def alfa_cuadro(video, k):
+    _, out, _, _ = corre([FF, '-nostdin', '-v', 'error', '-i', video, '-vf', f'select=eq(n\\,{k})', '-frames:v', '1',
+                          '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], log=False)
+    a = out[3::4]
+    return sum(a) / max(1, len(a)) / 255 * 100
+
+
+def prueba_tiempos(cache):
+    malos, total = [], 0
+    for lista in sorted((cache / 'graficos').glob('*/lista.txt')):
+        texto = lista.read_text(encoding='utf-8')
+        esperados, t = [], 0.0
+        for d in re.findall(r'^duration ([\d.]+)$', texto, re.M):
+            esperados.append(round(t * 30))
+            t += float(d)
+        esperados.append(round(t * 30))
+        _, out, _, _ = corre([FP, '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lista, '-select_streams', 'v',
+                              '-show_entries', 'packet=pts_time', '-of', 'csv=p=0'], log=False)
+        pts = [float(x.strip(',')) for x in out.decode().split() if re.match(r'^[\d.]+,?$', x)]
+        total += 1
+        if len(pts) != len(esperados) or any(abs(p * 30 - e) > 0.01 for p, e in zip(pts, esperados)):
+            malos.append(f'{lista.parent.name}: {len(pts)} vs {len(esperados)}')
+    fila('gráficos: cada captura cae en su cuadro (30 cps exactos)', f'{total - len(malos)}/{total} bloques exactos' +
+         (f' ({"; ".join(malos)})' if malos else ''), total > 0 and not malos)
+
+
+def media_region(png, caja):
+    v, _, _ = sonda(png)
+    w, h = v['width'], v['height']
+    x0, y0, x1, y1 = int(caja[0] * w), int(caja[1] * h), int(caja[2] * w), int(caja[3] * h)
+    px = gris(png, f'crop={x1 - x0}:{y1 - y0}:{x0}:{y0},format=gray')
+    return sum(px) / max(1, len(px))
+
+
+def genera():
+    for d in (LOGS, TOMAS):
+        d.mkdir(parents=True, exist_ok=True)
+
+    def tono(f, a, b, dur):
+        return f"sine=frequency={f}:sample_rate=48000:duration={dur},volume='if(between(t,{a},{b}),1,0)':eval=frame"
+    x264 = ['-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ar', '48000', '-b:a', '128k']
+    pasos = {
+        '00-base.mov': [FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=30:duration=5',
+                        '-f', 'lavfi', '-i', tono(440, 1.0, 4.0, 5)] + x264,
+        '01-rotada.mov': [FF, '-nostdin', '-y', '-display_rotation', '90', '-i', TOMAS / '00-base.mov', '-c', 'copy'],
+        '02-tono.mov': [FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=30:duration=5.5',
+                        '-f', 'lavfi', '-i', tono(523, 0.6, 4.6, 5.5)] + x264,
+        '04-hlg.mov': [FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=30:duration=4',
+                       '-f', 'lavfi', '-i', tono(330, 0.5, 3.5, 4), '-vf',
+                       'setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc:range=tv,format=p010le',
+                       '-c:v', 'hevc_videotoolbox', '-profile:v', 'main10', '-tag:v', 'hvc1', '-b:v', '12M',
+                       '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc',
+                       '-c:a', 'aac', '-ar', '48000'],
+    }
+    for nombre, cmd in pasos.items():
+        genera_uno(TOMAS / nombre, lambda tmp, cmd=cmd: cmd + [tmp])
+    genera_uno(D / 'documento.pdf', lambda tmp: [PY, AQUI / 'pdf_prueba.py', tmp])
+    genera_uno(D / 'foto.jpg', lambda tmp: [FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1600x1200:duration=1',
+                                            '-frames:v', '1', tmp])
+
+
+def genera_uno(destino, orden):
+    """Escribe con otro nombre y renombra al final: un archivo a medias no se queda como bueno."""
+    if destino.exists():
+        return
+    tmp = destino.with_name('.tmp-' + destino.name)
+    c, _, _, _ = corre(orden(tmp), f'genera-{destino.name}.log')
+    if c != 0 or not tmp.exists():
+        tmp.unlink(missing_ok=True)
+        sys.exit(f'No pude generar {destino.name}; registro en {LOGS}')
+    os.replace(tmp, destino)
+
+
+def prueba_herramientas():
+    bins = {}
+    for n in ('preparar', 'ubicar'):
+        c, out, texto, t = corre([PY, ARMAR, '--herramienta', n], f'compilar-{n}.log')
+        bins[n] = out.decode().strip()
+        fila(f'compila {n}.swift', f'código {c}, {t:.1f} s', c == 0 and Path(bins[n]).exists())
+    return bins
+
+
+def prueba_preparar(binario):
+    salida = D / 'prep'
+    salida.mkdir(exist_ok=True)
+    for toma, nombre in (('01-rotada.mov', 'giro 90° + tono'), ('02-tono.mov', 'vertical + tono'), ('04-hlg.mov', 'HLG HEVC 10 bits')):
+        c, _, texto, t = corre([binario, TOMAS / toma, salida, '--calidad', 'balanced'], f'preparar-{toma}.log')
+        fila(f'preparar {toma} ({nombre}): termina', f'código {c}, {t:.1f} s', c == 0)
+        base = Path(toma).stem
+        vn, an, _ = sonda(salida / f'{base}.norm.mp4')
+        vm, _, _ = sonda(salida / f'{base}.mask.mp4')
+        ve, _, _ = sonda(TOMAS / toma)
+        fila(f'preparar {toma}: formato del video', formato(vn), es_709(vn) and not an)
+        fila(f'preparar {toma}: formato de la máscara', formato(vm), es_709(vm))
+        fila(f'preparar {toma}: cuadros entrada = video = máscara', f'{cuadros(ve)} = {cuadros(vn)} = {cuadros(vm)}',
+             cuadros(ve) == cuadros(vn) == cuadros(vm) > 0)
+    ref = ('[1:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,format=yuv420p[r];'
+           '[0:v]format=yuv420p[n];[n][r]ssim')
+    for nombre, filtro, bien in (('giro igual al de ffmpeg (SSIM ≥ 0.90)', ref, lambda s: s >= 0.90),
+                                 ('giro contrario da otra imagen (SSIM < 0.80)',
+                                  ref.replace('[1:v]scale', '[1:v]transpose=clock,scale'), lambda s: s < 0.80)):
+        args = [FF, '-nostdin', '-hide_banner', '-i', salida / '01-rotada.norm.mp4']
+        if 'transpose' in filtro:
+            args += ['-noautorotate']
+        args += ['-i', TOMAS / '01-rotada.mov', '-filter_complex', filtro, '-frames:v', '30', '-f', 'null', '-']
+        c, _, texto, _ = corre(args, 'ssim.log')
+        m = re.findall(r'All:([\d.]+)', texto)
+        s = float(m[-1]) if m else -1
+        fila(f'preparar: {nombre}', f'{s:.4f}', c == 0 and bien(s))
+    sin = D / 'prep-sin'
+    sin.mkdir(exist_ok=True)
+    for f in sin.glob('*.mp4'):
+        f.unlink()
+    c, _, _, t = corre([binario, TOMAS / '02-tono.mov', sin, '--sin-mascara'], 'preparar-sin.log')
+    vn, _, _ = sonda(sin / '02-tono.norm.mp4')
+    fila('preparar --sin-mascara: solo el video', f'código {c}, máscara {"sí" if (sin / "02-tono.mask.mp4").exists() else "no"}, '
+         f'{cuadros(vn)} cuadros', c == 0 and not (sin / '02-tono.mask.mp4').exists() and cuadros(vn) == 165)
+
+
+def prueba_pdf(ubicar):
+    pdf = D / 'documento.pdf'
+    caja = [66 / 612 + 0.01, (792 - 562) / 792 + 0.005, 300 / 612 - 0.01, (792 - 532) / 792 - 0.005]
+    medias = {}
+    for clave, extra in (('normal', []), ('sin anotaciones', ['-hide-annotations'])):
+        destino = D / f'pagina-{"n" if not extra else "s"}'
+        corre([PDFTOPPM, '-r', '200', '-f', '2', '-l', '2', '-singlefile', '-png'] + extra + [pdf, destino], 'pdftoppm.log')
+        medias[clave] = media_region(destino.with_suffix('.png'), caja)
+    fila('PDF: la anotación negra se queda al renderizar (luma < 60)', f'{medias["normal"]:.1f}', medias['normal'] < 60)
+    fila('PDF: la prueba distingue (sin anotaciones, luma > 120)', f'{medias["sin anotaciones"]:.1f}', medias['sin anotaciones'] > 120)
+    texto_armar = ARMAR.read_text(encoding='utf-8')
+    fila('armar.py nunca oculta anotaciones', f'{texto_armar.count("hide-annotations")} apariciones', 'hide-annotations' not in texto_armar)
+    c, out, texto, _ = corre([PY, ARMAR, '--ubicar', pdf, '2', 'inversion en obras'], 'ubicar.log')
+    linea = out.decode('utf-8', 'replace').strip().splitlines()[:1]
+    try:
+        x0, y0, x1, y1 = [float(v) for v in linea[0].split()[:4]]
+    except (IndexError, ValueError):
+        x0 = y0 = x1 = y1 = -1
+    esperada = (72 / 612, (792 - 663) / 792, 220 / 612, (792 - 646) / 792)
+    ok = c == 0 and all(abs(a - b) <= 0.04 for a, b in zip((x0, y0, x1, y1), esperada))
+    fila('ubicar: frase sin acentos en su caja (±0.04)', f'{x0:.3f} {y0:.3f} {x1:.3f} {y1:.3f} '
+         f'(esperada {" ".join(f"{v:.3f}" for v in esperada)})', ok)
+    c, _, texto, _ = corre([ubicar, D / 'pagina-n.png', 'frase que no aparece'], 'ubicar-no.log')
+    fila('ubicar: frase ausente sale con código 1', f'código {c}', c == 1 and 'no encontré' in texto)
+
+
+def arma_episodio():
+    if E.exists():
+        if not (E / '.pruebas').exists():
+            sys.exit(f'{E} ya existe y no es de estas pruebas: bórrala o usa otra PRUEBAS_DIR.')
+        shutil.rmtree(E)
+    tomas = DIA / 'tomas'
+    tomas.mkdir(parents=True)
+    (E / '.pruebas').write_text('carpeta de pruebas\n', encoding='utf-8')
+    personas = Path(os.path.expanduser(CLIP)) if CLIP else None
+    # Nombres como los del iPhone: en orden natural IMG_8 va antes de IMG_10; en orden de letras, no.
+    enlaces = {'IMG_8.MOV': TOMAS / '01-rotada.mov', 'IMG_9.MOV': TOMAS / '02-tono.mov',
+               ('IMG_10' + (personas.suffix if personas else '.MOV')): personas or (TOMAS / '02-tono.mov'),
+               'IMG_11.MOV': TOMAS / '04-hlg.mov', 'IMG_12.MOV': TOMAS / '02-tono.mov'}
+    for nombre, destino in enlaces.items():
+        (tomas / nombre).symlink_to(destino)
+    # Los dos quedarían primeros si no se ignoraran: un .AAE del iPhone y un ._ como los que deja macOS en una memoria.
+    (tomas / 'IMG_7.AAE').write_text('no es video\n', encoding='utf-8')
+    (tomas / '._IMG_8.MOV').write_bytes(bytes(4096))
+    ep = json.loads(EJEMPLO.read_text(encoding='utf-8'))
+    ep.update({'dia': 99, 'tomas': str(tomas), 'salida': str(E / 'dia-99.mp4')})
+    for b in ep['bloques']:
+        for g in b.get('graficos') or []:
+            if g['tipo'] == 'oficio':
+                g['pdf'] = str(D / 'documento.pdf')
+            if g['tipo'] == 'imagen':
+                g['archivo'] = str(D / 'foto.jpg')
+        if b['id'] == 'documento':
+            b['desde'], b['hasta'] = DESDE_HASTA[bool(personas)]
+    archivo = DIA / 'episodio.json'
+    archivo.write_text(json.dumps(ep, ensure_ascii=False, indent=1), encoding='utf-8')
+    return archivo, ep, personas
+
+
+def lee_plan(texto):
+    bloques = {}
+    for m in re.finditer(r'^\s+\d+\. (\S+) · (\w+) · (?:toma (\S+) · desde ([\d.]+) · hasta ([\d.]+)|sin toma) · ([\d.]+) s \((\d+) cuadros\)',
+                         texto, re.M):
+        bloques[m.group(1)] = {'toma': m.group(3), 'desde': float(m.group(4)) if m.group(4) else None,
+                               'hasta': float(m.group(5)) if m.group(5) else None, 'n': int(m.group(7))}
+    t = re.search(r'^total: ([\d.]+) s \((\d+) cuadros\)', texto, re.M)
+    return bloques, (float(t.group(1)), int(t.group(2))) if t else (0.0, 0)
+
+
+def prueba_errores(archivo, ep):
+    malo = json.loads(json.dumps(ep))
+    malo['bloques'][2]['graficos'][0]['pdf'] = str(D / 'no-existe.pdf')
+    f = DIA / 'malo-pdf.json'
+    f.write_text(json.dumps(malo, ensure_ascii=False), encoding='utf-8')
+    c, _, texto, _ = corre([PY, ARMAR, f, '--plan'], 'error-pdf.log')
+    fila('error claro: falta el PDF', f'código {c}', c == 1 and 'No encuentro el PDF' in texto)
+    malo = json.loads(json.dumps(ep))
+    malo['bloques'].append({'id': 'extra', 'modo': 'yo', 'graficos': []})
+    f = DIA / 'malo-toma.json'
+    f.write_text(json.dumps(malo, ensure_ascii=False), encoding='utf-8')
+    c, _, texto, _ = corre([PY, ARMAR, f, '--plan'], 'error-toma.log')
+    fila('error claro: falta una toma', f'código {c}', c == 1 and 'Falta la toma' in texto)
+    casos = (
+        ('error claro: id que no sirve como nombre de archivo', lambda m: m['bloques'][0].update(id='../fuera'), 'solo puede llevar'),
+        ('error claro: duración escrita en letras',
+         lambda m: m['bloques'].append({'id': 'mal', 'modo': 'completo', 'duracion': 'diez'}), 'va en segundos'),
+        ('error claro: nivel del letrero fuera de 0 a 1', lambda m: m['bloques'][4]['graficos'][1].update(nivel=[1, 3]), '«nivel» es del letrero'),
+        ('error claro: relleno de agua en un gráfico que no lo lleva', lambda m: m['bloques'][1]['graficos'][0].update(relleno='agua'), '«relleno» solo puede'),
+        ('error claro: un tiempo mal escrito', lambda m: m['bloques'][1]['graficos'][0].update(entra='a la mitad'), 'en parte del bloque'),
+        ('error claro: fondo que no existe', lambda m: m.update(fondo='mar'), '"foto", "agua" o "liso"'),
+        ('error claro: fondo de foto sin foto', lambda m: m['bloques'][1].update(fondo='foto'), 'necesitan «foto»'),
+        ('error claro: foto con un encuadre imposible',
+         lambda m: m['bloques'][1].update(fondo='foto', foto={'archivo': 'x.jpg', 'x': 3}), '«foto» es una ruta'),
+        ('error claro: la foto no está', lambda m: m['bloques'][1].update(fondo='foto', foto='no-esta.jpg'), 'No encuentro la foto'),
+        ('error claro: un paso del ciclo sin texto', lambda m: m['bloques'][1]['graficos'][0]['pasos'].append({'t': 1}), 'cada paso del ciclo'),
+        ('error claro: el tramo de las barras nombra un año que no está',
+         lambda m: next(g for b in m['bloques'] for g in b.get('graficos') or [] if g['tipo'] == 'barras').update(
+             tramo={'de': '1900', 'a': '1901', 'texto': 'x'}), '«tramo» es solo de las barras'),
+        ('error claro: página que no es número', lambda m: m['bloques'][2]['graficos'][0].update(pagina='dos'), 'número de la página'),
+    )
+    for k, (nombre, cambia, espera) in enumerate(casos):
+        malo = json.loads(json.dumps(ep))
+        cambia(malo)
+        f = DIA / f'malo-{k}.json'
+        f.write_text(json.dumps(malo, ensure_ascii=False), encoding='utf-8')
+        c, _, texto, _ = corre([PY, ARMAR, f, '--plan'], f'error-{k}.log')
+        fila(nombre, f'código {c}' + (', con traza de Python' if 'Traceback' in texto else ''),
+             c == 1 and espera in texto and 'Traceback' not in texto)
+    for f in DIA.glob('malo-*.json'):
+        f.unlink()
+
+
+def procesos(carpeta):
+    """Los procesos que nombran esa carpeta en su línea de comando."""
+    r = subprocess.run(['ps', '-axww', '-o', 'pid=,command='], stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True)
+    return [l for l in r.stdout.splitlines() if str(carpeta) in l]
+
+
+def prueba_vigilante():
+    """El vigilante de ffmpeg con límite de 3 s: detiene al que no avanza o se congela, deja al que avanza aunque llene
+    el registro de líneas, y un SIGTERM al armado no deja su ffmpeg corriendo."""
+    d = D / 'vigilante'
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    codigo = ('import json, sys\n'
+              'sys.path.insert(0, sys.argv[1])\n'
+              'import armar\n'
+              'armar.ATORADO = 3\n'
+              'armar.senales()\n'
+              'try:\n'
+              '    armar.corre([armar.programa("ffmpeg")] + json.loads(sys.argv[2]), armar.Path(sys.argv[3]), "La prueba")\n'
+              'except armar.Fallo as e:\n'
+              '    print(e)\n'
+              '    sys.exit(1)\n'
+              'except KeyboardInterrupt:\n'
+              '    print("Interrumpido.")\n'
+              '    sys.exit(130)\n')
+    escribe = ('import sys, time\n'
+               'with open(sys.argv[1], "wb") as f:\n'
+               '    for _ in range(20):\n'
+               '        f.write(bytes(9600))\n'
+               '        f.flush()\n'
+               '        time.sleep(0.2)\n'
+               '    time.sleep(60)\n')
+    pcm = ['-nostdin', '-y', '-f', 's16le', '-ar', '48000', '-ac', '1', '-i']
+
+    def caso(nombre, cmd, escritor=None, senal=None):
+        t = time.time()
+        p = subprocess.Popen([PY, '-B', '-c', codigo, str(VIDEO), json.dumps([str(c) for c in cmd]), str(LOGS / f'vigilante-{nombre}.log')],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        w = subprocess.Popen([PY, '-c', escribe, str(escritor)], stdin=subprocess.DEVNULL) if escritor else None
+        try:
+            if senal:
+                time.sleep(senal)
+                p.send_signal(signal.SIGTERM)
+            salida, _ = p.communicate(timeout=60)
+            cod = p.returncode
+        except subprocess.TimeoutExpired:
+            p.kill()
+            salida, _ = p.communicate()
+            cod = None
+        finally:
+            if w:
+                w.kill()
+                w.wait()
+        salida = salida.decode('utf-8', 'replace')
+        (LOGS / f'vigilante-{nombre}-salida.log').write_text(salida, encoding='utf-8')
+        return cod, salida, time.time() - t
+
+    sin_datos, congela = d / 'sin-datos', d / 'se-congela'
+    for tubo in (sin_datos, congela):
+        os.mkfifo(tubo)
+    cod, salida, s = caso('sin-datos', pcm + [sin_datos, d / 'a.wav'])
+    fila('vigilante: ffmpeg que no avanza (tubería sin datos) se detiene', f'código {cod}, {s:.1f} s',
+         cod == 1 and 'atorado' in salida and 'Traceback' not in salida and s < 20)
+    cod, salida, s = caso('se-congela', pcm + [congela, d / 'b.wav'], escritor=congela)
+    fila('vigilante: ffmpeg que avanza 4 s y se congela se detiene después (de 6 a 20 s)', f'código {cod}, {s:.1f} s',
+         cod == 1 and 'atorado' in salida and 6 <= s < 20)
+    cod, salida, s = caso('ruidoso', ['-nostdin', '-y', '-re', '-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=120:duration=6',
+                                      '-vf', 'showinfo', '-f', 'md5', d / 'c.md5'])
+    tam = (LOGS / 'vigilante-ruidoso.log').stat().st_size if (LOGS / 'vigilante-ruidoso.log').exists() else 0
+    fila('vigilante: ffmpeg sano que llena el registro (6 s, límite 3 s) no se detiene',
+         f'código {cod}, {s:.1f} s, registro de {tam // 1024} KB', cod == 0 and s >= 5 and tam > 64 * 1024)
+    cod, salida, s = caso('senal', ['-nostdin', '-y', '-re', '-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=30:duration=30',
+                                    '-f', 'md5', d / 'd.md5'], senal=2)
+    fila('SIGTERM al armado: sale con código 130 sin esperar a ffmpeg', f'código {cod}, {s:.1f} s',
+         cod == 130 and 'Interrumpido' in salida and s < 15)
+    dibuja = {'dia': 96, 'tomas': str(d / 'tomas'), 'bloques': [
+        {'id': f'largo{i}', 'modo': 'completo', 'duracion': 30, 'graficos': [
+            {'tipo': 'barras', 'relleno': 'agua', 'datos': [['a', 3 + i], ['b', 1]]}]} for i in range(3)]}
+    for c in ('tomas', 'tmp'):
+        (d / c).mkdir()
+    (d / 'episodio.json').write_text(json.dumps(dibuja), encoding='utf-8')
+    with open(LOGS / 'interrumpe-dibujo.log', 'wb') as f:
+        p = subprocess.Popen([PY, '-B', str(ARMAR), str(d / 'episodio.json')], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT,
+                             env={**os.environ, 'TMPDIR': str(d / 'tmp'), 'GUIONES_A_LA_VEZ': '2'})
+    abiertos = 0
+    for _ in range(100):   # hasta que los dos Chrome estén abiertos
+        time.sleep(0.2)
+        abiertos = len({l for l in procesos(d) if 'Google Chrome' in l and '--type=' not in l})
+        if abiertos >= 2 or p.poll() is not None:
+            break
+    time.sleep(1)
+    t = time.time()
+    p.send_signal(signal.SIGTERM)
+    try:
+        cod = p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        cod = p.wait()
+    fila('SIGTERM mientras dibuja dos bloques a la vez: sale con código 130', f'código {cod}, {abiertos} Chrome abiertos, {time.time() - t:.1f} s',
+         cod == 130 and abiertos == 2 and time.time() - t < 15)
+    for tubo in (sin_datos, congela):
+        try:
+            os.close(os.open(tubo, os.O_WRONLY | os.O_NONBLOCK))
+        except OSError:
+            pass
+    time.sleep(0.5)
+    vivos = [l.split(None, 1)[0] for l in procesos(d)]
+    fila('vigilante y SIGTERM: no queda vivo ningún proceso de estas pruebas', f'{len(vivos)} vivos' + (f' (pid {", ".join(vivos)})' if vivos else ''),
+         not vivos)
+
+
+def prueba_cortes():
+    """Solo --plan, con tres tomas cortas: sin audio, voz desde el primer instante y una pausa a media frase."""
+    d = D / 'cortes'
+    tomas = d / 'tomas'
+    tomas.mkdir(parents=True, exist_ok=True)
+    video = ['-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=30:duration=4']
+    x264 = ['-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p']
+    aac = ['-c:a', 'aac', '-ar', '48000', '-b:a', '128k']
+
+    def voz(expr):
+        return ['-f', 'lavfi', '-i', f"sine=frequency=440:sample_rate=48000:duration=4,volume='{expr}':eval=frame"]
+    pasos = {'1-sinaudio.mov': video + x264,
+             '2-arranque.mov': video + voz('if(lt(t,3),1,0)') + x264 + aac,
+             '3-pausa.mov': video + voz('if(between(t,0.5,1.5)+between(t,2.5,3.5),1,0)') + x264 + aac}
+    for nombre, args in pasos.items():
+        genera_uno(tomas / nombre, lambda tmp, args=args: [FF, '-nostdin', '-y'] + args + [tmp])
+    ep = {'dia': 98, 'tomas': str(tomas), 'salida': str(d / 'dia-98.mp4'),
+          'bloques': [{'id': 'sinaudio', 'modo': 'yo'}, {'id': 'arranque', 'modo': 'yo'}, {'id': 'pausa', 'modo': 'yo'}]}
+    archivo = d / 'episodio.json'
+    archivo.write_text(json.dumps(ep), encoding='utf-8')
+    c, _, texto, _ = corre([PY, ARMAR, archivo, '--plan'], 'cortes-plan.log')
+    bloques, _ = lee_plan(texto)
+    nota = any('sinaudio' in l and 'sin voz detectada' in l for l in texto.splitlines())
+    for bid, (a, b), que in (('sinaudio', (0.0, 4.0), 'toma sin audio: entera, con aviso'),
+                             ('arranque', (0.0, 3.3), 'voz desde el primer instante: empieza en 0'),
+                             ('pausa', (0.35, 3.8), 'pausa a media frase: se queda dentro')):
+        x = bloques.get(bid, {})
+        dd, hh = x.get('desde'), x.get('hasta')
+        ok = c == 0 and dd is not None and abs(dd - a) <= TOL_CORTE and abs(hh - b) <= TOL_CORTE and (bid != 'sinaudio' or nota)
+        fila(f'cortes, {que} ({a}–{b} s)', f'desde {dd} hasta {hh}' if dd is not None else f'código {c}, sin plan', ok)
+
+
+def prueba_episodio():
+    archivo, ep, personas = arma_episodio()
+    c, _, texto, _ = corre([PY, ARMAR, archivo, '--plan'], 'plan.log')
+    bloques, (total_s, total_n) = lee_plan(texto)
+    fila('armar --plan: termina y lista los 7 bloques', f'código {c}, {len(bloques)} bloques, {total_s:.3f} s', c == 0 and len(bloques) == 7)
+    esperado = {'gancho': 'IMG_8.MOV', 'ciclo': 'IMG_9.MOV', 'documento': 'IMG_10' + (personas.suffix if personas else '.MOV'),
+                'numero': 'IMG_11.MOV', 'foto': None, 'linea': 'IMG_12.MOV', 'cierre': None}
+    orden = ' '.join(f'{k}={x.get("toma") or "-"}' for k, x in bloques.items())
+    fila('tomas en orden natural (IMG_8 antes de IMG_10), sin el .AAE ni el oculto', orden,
+         {k: x.get('toma') for k, x in bloques.items()} == esperado)
+    for bid, (a, b) in (('gancho', (1.0, 4.0)), ('ciclo', (0.6, 4.6)), ('numero', (0.5, 3.5))):
+        x = bloques.get(bid, {})
+        d, h = x.get('desde') or -1, x.get('hasta') or -1
+        fila(f'recorte por silencios, {bid} (voz {a}–{b} s, ±{TOL_CORTE})', f'desde {d:.3f} hasta {h:.3f} (esperado {a - 0.15:.2f}, {b + 0.30:.2f})',
+             abs(d - (a - 0.15)) <= TOL_CORTE and abs(h - (b + 0.30)) <= TOL_CORTE)
+    x, (a, b) = bloques.get('documento', {}), DESDE_HASTA[bool(personas)]
+    fila(f'desde/hasta dados se respetan ({a}–{b} s)', f'{x.get("desde")}–{x.get("hasta")}',
+         abs((x.get('desde') or -1) - a) < 0.02 and abs((x.get('hasta') or -1) - b) < 0.04)
+    prueba_errores(archivo, ep)
+
+    c, _, texto, t = corre([PY, ARMAR, archivo], 'armar.log')
+    final = E / 'dia-99.mp4'
+    modos = {b.get('modo') or 'yo' for b in ep['bloques']}
+    tipos = {g['tipo'] for b in ep['bloques'] for g in b.get('graficos') or []}
+    fila(f'armar: episodio con los {len(armar.MODOS)} modos y los {len(armar.REQUERIDOS)} tipos de gráfico termina',
+         f'código {c}, {t:.0f} s; el episodio trae {len(modos)} modos y {len(tipos)} tipos',
+         c == 0 and final.exists() and modos == set(armar.MODOS) and tipos == set(armar.REQUERIDOS))
+    if not final.exists():
+        return bloques
+    c, _, solo, _ = corre([PY, ARMAR, archivo, '--solo', 'foto'], 'solo.log')
+    vs, _, _ = sonda(E / 'dia-99.foto.mp4')
+    fila('armar --solo: un bloque en su propio archivo', f'código {c}, {cuadros(vs)} cuadros (plan {bloques.get("foto", {}).get("n")})',
+         c == 0 and cuadros(vs) == bloques.get('foto', {}).get('n'))
+    cambio = json.loads(archivo.read_text(encoding='utf-8'))
+    for b in cambio['bloques']:
+        if b['id'] == 'foto':
+            b['graficos'][0]['fuente'] = (b['graficos'][0].get('fuente') or '') + ' (cambio)'
+    f = DIA / 'cambio.json'
+    f.write_text(json.dumps(cambio, ensure_ascii=False), encoding='utf-8')
+    c2, _, rehecho, _ = corre([PY, ARMAR, f, '--solo', 'foto'], 'cambio.log')
+    f.unlink()
+    sin = 'dibujando' not in solo and 'componiendo' not in solo
+    con = 'dibujando' in rehecho and 'componiendo' in rehecho
+    fila('caché: sin cambios no se vuelve a dibujar ni componer; con un texto cambiado, sí',
+         f'sin cambio: {"nada" if sin else "rehízo"}; con cambio: {"rehízo" if con else "nada"} (código {c2})',
+         c == 0 and c2 == 0 and sin and con)
+    v, a, dur = sonda(final)
+    fila('final: 1080x1920, 30/1, bt709', formato(v), es_709(v))
+    fila('final: audio AAC 48 kHz', f'{a.get("codec_name")} {a.get("sample_rate")}', a.get('codec_name') == 'aac' and a.get('sample_rate') == '48000')
+    fila('final: cuadros = suma del plan', f'{cuadros(v)} = {total_n}', cuadros(v) == total_n)
+    fila('final: duración = suma del plan (±0.2 s)', f'{dur:.3f} s vs {total_s:.3f} s', abs(dur - total_s) <= 0.2)
+    c, _, texto, _ = corre([FF, '-nostdin', '-hide_banner', '-i', final, '-map', '0:a', '-af', 'ebur128=peak=true', '-f', 'null', '-'], 'ebur128.log')
+    i = re.findall(r'I:\s+(-?[\d.]+) LUFS', texto)
+    p = re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS', texto)
+    li = float(i[-1]) if i else 0.0
+    pk = float(p[-1]) if p and p[-1] != '-inf' else None
+    fila('final: volumen integrado −14 ±1 LUFS', f'{li:.1f} LUFS', abs(li + 14) <= 1)
+    fila('final: pico real ≤ −1.0 dBTP', f'{pk:.1f} dBTP' if pk is not None else f'sin medida ({p[-1] if p else "ebur128 no dio el pico"})',
+         pk is not None and pk <= -1.0)
+    cabeza = final.read_bytes()[:4 << 20]
+    fila('final: moov antes de mdat (+faststart)', f'moov {cabeza.find(b"moov")}, mdat {cabeza.find(b"mdat")}',
+         0 <= cabeza.find(b'moov') < cabeza.find(b'mdat'))
+
+    cache = DIA / '.cache'
+    prueba_tiempos(cache)
+    paginas = sorted((cache / 'paginas').glob('*.png'))
+    if paginas:
+        m = media_region(paginas[0], [66 / 612 + 0.01, (792 - 562) / 792 + 0.005, 300 / 612 - 0.01, (792 - 532) / 792 - 0.005])
+        fila('armar: su página del PDF conserva la anotación (luma < 60)', f'{m:.1f}', m < 60)
+    infos = [(json.loads(f.read_text(encoding='utf-8')), f.parent) for f in (cache / 'graficos').glob('*/info.json')]
+    tapadas = [(i['tapadas'], d) for i, d in infos if i.get('tapadas')]
+    if tapadas:
+        tp, d = tapadas[0]
+        peor = 0
+        for x0, y0, x1, y1 in tp['cajas']:
+            x0, y0, x1, y1 = int(x0) + 2, int(y0) + 2, int(x1) - 2, int(y1) - 2
+            px = gris(d / tp['captura'], f'crop={x1 - x0}:{y1 - y0}:{x0}:{y0},format=gray')
+            peor = max(peor, max(px) - min(px)) if px else 999
+        fila('tapar: cada caja es un color sólido (YMAX−YMIN ≤ 2)', f'{len(tp["cajas"])} cajas, opacidad {tp["opacidad"]}, rango {peor}', peor <= 2)
+    else:
+        fila('tapar: cada caja es un color sólido', 'no hay cajas en info.json', False)
+    yo = [(i, d) for i, d in infos if i.get('transparente') and json.loads((d / 'bloque.json').read_text(encoding='utf-8'))['modo'] == 'yo']
+    for i, d in yo:
+        capturas = sorted(d.glob('f*.png'))
+        a0, a1 = alfa_media(capturas[0]), alfa_media(capturas[-1])
+        fila(f'yo: primer cuadro transparente, último con gráficos ({i["cuadros"]} cuadros)', f'alfa {a0:.2f} % → {a1:.2f} %', a0 == 0 and 0.5 < a1 < 80)
+    errores = [e for i, _ in infos for e in i.get('errores') or []]
+    avisos = [e for i, _ in infos for e in i.get('avisos') or []]
+    fila('plantilla: sin errores de página', f'{len(errores)} errores, {len(avisos)} avisos', not errores)
+    if avisos:
+        (LOGS / 'avisos-plantilla.txt').write_text('\n'.join(avisos), encoding='utf-8')
+
+    if personas:
+        m = sorted((cache / 'tomas').glob(f'*/{personas.resolve().stem}.mask.mp4'))
+        n = sorted((cache / 'tomas').glob(f'*/{personas.resolve().stem}.norm.mp4'))
+        if m and n:
+            vm, _, _ = sonda(m[0])
+            vn, _, _ = sonda(n[0])
+            fila('personas: cuadros del video = de la máscara', f'{cuadros(vn)} = {cuadros(vm)}', cuadros(vn) == cuadros(vm) > 0)
+            _, out, _, _ = corre([FF, '-nostdin', '-v', 'error', '-i', m[0], '-vf',
+                                  "select='not(mod(n,15))',scale=270:480:flags=area:out_range=pc,format=gray",
+                                  '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], log=False)
+            cob = sum(out) / max(1, len(out)) / 255 * 100
+            fila('personas: la máscara cubre entre 3 % y 70 %', f'{cob:.1f} % ({len(out) // (270 * 480)} cuadros medidos)', 3 <= cob <= 70)
+        else:
+            fila('personas: máscara en la caché', 'no está', False)
+    else:
+        omite('personas: máscara', 'sin CLIP_PERSONAS')
+    return bloques
+
+
+def prueba_kit(bloques):
+    archivo = DIA / 'episodio.json'
+    c, _, texto, t = corre([PY, ARMAR, archivo, '--kit'], 'kit.log')
+    kit = E / 'dia-99-kit'
+    fila('armar --kit: termina', f'código {c}, {t:.0f} s', c == 0 and kit.is_dir())
+    ep = json.loads(archivo.read_text(encoding='utf-8'))
+    esperados, malos, audio_mal, con_audio = set(), [], [], 0
+    for k, b in enumerate(ep['bloques'], 1):
+        x = bloques.get(b['id'], {})
+        n = x.get('n')
+        partes = ['graficos.mov']
+        if b['modo'] != 'yo' and (b.get('fondo') or ep.get('fondo')) == 'agua':
+            partes.append('agua.mp4')
+        if x.get('toma'):
+            partes += (['recorte.mov'] if b.get('modo') == 'recorte' else []) + ['toma.mp4']
+        for sufijo in partes:
+            f = kit / f'{k:02d}-{b["id"]}-{sufijo}'
+            esperados.add(f.name)
+            v, a, _ = sonda(f) if f.exists() else ({}, {}, 0)
+            if sufijo.endswith('.mov'):
+                bien = v.get('codec_name') == 'prores' and v.get('profile') == '4444' and str(v.get('pix_fmt')).startswith('yuva444p')
+            else:
+                bien = v.get('codec_name') == 'h264' and v.get('pix_fmt') == 'yuv420p'
+                _, fuente, _ = sonda(DIA / 'tomas' / x['toma']) if sufijo == 'toma.mp4' else ({}, {}, 0)
+                if fuente and a.get('codec_name') == 'aac' and a.get('channels') == 2:
+                    con_audio += 1
+                elif fuente:
+                    audio_mal.append(f'{f.name}: {a.get("codec_name")}, {a.get("channels")} canales')
+            if not bien or cuadros(v) != n or (v.get('width'), v.get('height')) != (1080, 1920):
+                malos.append(f'{f.name}: {v.get("codec_name")} {v.get("profile")} {v.get("pix_fmt")} {cuadros(v)}/{n}')
+    hay = {p.name for p in kit.iterdir()} if kit.is_dir() else set()
+    sobran, faltan = sorted(hay - esperados), sorted(esperados - hay)
+    fila('kit: capas con su formato y cuadros; figura sin fondo solo en los bloques recorte',
+         f'{len(esperados) - len(malos)}/{len(esperados)} bien' + (f' ({"; ".join(malos)})' if malos else '') +
+         (f'; sobran {", ".join(sobran)}' if sobran else '') + (f'; faltan {", ".join(faltan)}' if faltan else ''),
+         esperados and not malos and not sobran and not faltan)
+    fila('kit: la toma cortada trae su audio en AAC estéreo', f'{con_audio} bien' + (f' ({"; ".join(audio_mal)})' if audio_mal else ''),
+         con_audio > 0 and not audio_mal)
+    recorte = kit / '03-documento-recorte.mov'
+    if not CLIP:
+        omite('kit: el recorte de la persona trae transparencia', 'sin CLIP_PERSONAS')
+    elif recorte.exists():
+        a = alfa_cuadro(recorte, bloques.get('documento', {}).get('n', 2) // 2)
+        fila('kit: el recorte de la persona trae transparencia (3–70 % opaco)', f'{a:.1f} %', 3 <= a <= 70)
+    else:
+        fila('kit: el recorte de la persona trae transparencia', 'no está', False)
+    yo = kit / '01-gancho-graficos.mov'
+    if yo.exists():
+        a = alfa_cuadro(yo, bloques.get('gancho', {}).get('n', 2) - 1)
+        fila('kit: la capa de gráficos del modo yo es transparente fuera de las tarjetas', f'{a:.1f} % opaco', 0.5 < a < 80)
+
+
+def cambios(entrada, filtro, n):
+    """Cuánto cambia cada cuadro respecto del anterior (media de la diferencia de luma), en n cuadros."""
+    _, out, _, _ = corre([FF, '-nostdin', '-v', 'error'] + entrada + ['-vf', f'{filtro},format=gray,tblend=all_mode=difference,signalstats,'
+                          'metadata=print:key=lavfi.signalstats.YAVG:file=-', '-frames:v', str(n), '-f', 'null', '-'], log=False)
+    return [float(x) for x in re.findall(r'YAVG=([\d.]+)', out.decode())][:n]   # ffmpeg mide un cuadro más del que se le pide
+
+
+def minimo(entrada, filtro, n):
+    _, out, _, _ = corre([FF, '-nostdin', '-v', 'error'] + entrada + ['-vf', f'{filtro},format=gray,signalstats,'
+                          'metadata=print:key=lavfi.signalstats.YMIN:file=-', '-frames:v', str(n), '-f', 'null', '-'], log=False)
+    v = [float(x) for x in re.findall(r'YMIN=([\d.]+)', out.decode())]
+    return min(v[:n]) if len(v) >= n else -1.0
+
+
+def serie(entrada, filtro, n):
+    """Los primeros n cuadros en gris, chicos, para compararlos uno por uno."""
+    _, out, _, _ = corre([FF, '-nostdin', '-v', 'error'] + entrada + ['-vf', f'{filtro},format=gray', '-frames:v', str(n),
+                          '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], log=False)
+    alto = len(out) // n
+    return [out[i * alto:(i + 1) * alto] for i in range(n)] if alto else []
+
+
+def distinto(a, b):
+    return sum(abs(x - y) for x, y in zip(a[::7], b[::7]))
+
+
+def prueba_agua():
+    """La vuelta de cada modo: que esté entera, que se cierre sin costura y que la espuma no llegue a donde van los gráficos."""
+    cache = D / 'agua' / '.cache'
+    vueltas = {}
+    with ThreadPoolExecutor(2) as ex:
+        for modo, (d, n) in zip(armar.LINEAS, ex.map(lambda m: armar.agua(m, cache), armar.LINEAS)):
+            vueltas[modo] = (d, n)
+
+    def mide(modo):
+        d, n = vueltas[modo]
+        entrada = ['-framerate', '30', '-loop', '1', '-i', d / 'a%04d.jpg']
+        return cambios(entrada, 'scale=540:960:flags=area', n), minimo(entrada, f'crop=1080:{armar.LINEAS[modo][2]}:0:0', n)
+    with ThreadPoolExecutor(2) as ex:
+        for modo, (c, claro) in zip(vueltas, ex.map(mide, vueltas)):
+            d, n = vueltas[modo]
+            enteros = sum(1 for f in d.glob('a*.jpg') if f.stat().st_size > 50000)
+            fila(f'agua, {modo}: los {n} cuadros de la vuelta están', f'{enteros}', enteros == n == 300)
+            adentro, costura = c[:-1], c[-1] if c else 99
+            fila(f'agua, {modo}: la vuelta se cierra sin costura (el salto no pasa del mayor entre cuadros vecinos)',
+                 f'costura {costura:.2f}, vecinos {min(adentro):.2f}–{max(adentro):.2f}', len(c) == n and costura <= max(adentro) * 1.02)
+            fila(f'agua, {modo}: la espuma nunca llega a los gráficos (arriba de y = {armar.LINEAS[modo][2]}, luma ≥ 240)', f'{claro:.0f}', claro >= 240)
+
+
+def prueba_fondo():
+    """Un episodio chico con agua: dos bloques recorte seguidos (el agua no brinca en el corte), letras y tiempos en porcentaje; y las vistas."""
+    d = D / 'fondo'
+    if d.exists():
+        shutil.rmtree(d)
+    tomas = d / 'dia-97' / 'tomas'
+    tomas.mkdir(parents=True)
+    (tomas / '1.mov').symlink_to(TOMAS / '02-tono.mov')
+    (tomas / '2.mov').symlink_to(TOMAS / '02-tono.mov')
+    ep = {'dia': 97, 'fondo': 'agua', 'tomas': str(tomas), 'salida': str(d / 'dia-97.mp4'), 'bloques': [
+        {'id': 'a', 'modo': 'recorte', 'desde': 1, 'hasta': 2, 'persona': 0.3, 'estimado': 5, 'graficos': [
+            {'tipo': 'texto', 'texto': 'Uno', 'entra': '50%'}]},
+        {'id': 'b', 'modo': 'recorte', 'desde': 1, 'hasta': 2, 'persona': 0.3, 'estimado': 5, 'vista': [1, '90%'], 'graficos': [
+            {'tipo': 'barras', 'relleno': 'agua', 'datos': [['a', 3], ['b', 1]], 'resaltar': ['a']}]},
+        {'id': '3c-letras', 'modo': 'completo', 'duracion': 1.5, 'graficos': [
+            {'tipo': 'letrero', 'pos': 'agua', 'texto': 'AGUA SUCIA', 'entra': -1}]}]}
+    f = d / 'dia-97' / 'episodio.json'
+    f.write_text(json.dumps(ep, ensure_ascii=False), encoding='utf-8')
+    sin = json.loads(json.dumps(ep))
+    sin['tomas'] = str(d / 'dia-97' / 'todavia-no')
+    g = d / 'dia-97' / 'sin-tomas.json'
+    g.write_text(json.dumps(sin, ensure_ascii=False), encoding='utf-8')
+    with ThreadPoolExecutor(2) as ex:
+        armado = ex.submit(corre, [PY, ARMAR, f, '--rapido'], 'fondo.log')
+        previas = ex.submit(corre, [PY, ARMAR, g, '--vistas', d / 'vistas'], 'vistas.log')
+        (c, _, texto, t), (cv, _, tv, sv) = armado.result(), previas.result()
+    final = d / 'dia-97.mp4'
+    v, _, _ = sonda(final) if final.exists() else ({}, {}, 0)
+    fila('fondo de agua: el episodio termina con sus 105 cuadros', f'código {c}, {cuadros(v)} cuadros, {t:.0f} s', c == 0 and cuadros(v) == 105)
+    if not final.exists():
+        return
+    vuelta, _ = armar.agua('recorte', D / 'agua' / '.cache')
+    lado = 'crop=200:800:0:1060,scale=50:200:flags=area'
+    video, aguas = (serie(e, lado, k) for e, k in ((['-i', final], 60), (['-framerate', '30', '-i', vuelta / 'a%04d.jpg'], 70)))
+    bien = sum(1 for k, v in enumerate(video) if min(range(len(aguas)), key=lambda j: distinto(v, aguas[j])) == k)
+    fila('fondo de agua: sigue donde iba al pasar de un bloque a otro (cada cuadro lleva el agua que le toca)', f'{bien} de 60 cuadros', bien == 60)
+    arriba, abajo = (gris(final, f'select=eq(n\\,45),crop=1080:{a}:0:{y},scale=1:1:flags=area,format=gray') for a, y in ((180, 20), (420, 1060)))
+    fila('fondo de agua: claro arriba (luma > 235), agua abajo (luma < 200)', f'{arriba[0]} y {abajo[0]}', arriba[0] > 235 and abajo[0] < 200)
+    listas = [json.loads((x.parent / 'info.json').read_text()) | {'d': x.parent} for x in (d / 'dia-97' / '.cache' / 'graficos').glob('*/lista.txt')
+              if '"Uno"' in (x.parent / 'bloque.json').read_text(encoding='utf-8')]
+    primera = re.search(r'^duration ([\d.]+)$', (listas[0]['d'] / 'lista.txt').read_text(), re.M) if listas else None
+    seg = float(primera.group(1)) if primera else -1
+    fila('tiempos en porcentaje: con "entra": "50%" el gráfico espera a la mitad del bloque (1 s)', f'entra después de {seg:.2f} s', 0.5 <= seg <= 0.57)
+    hechas = sorted((d / 'vistas').glob('*.jpg'))
+    medidas = {(sonda(x)[0].get('width'), sonda(x)[0].get('height')) for x in hechas}
+    fila('vistas: un cuadro por bloque (dos si se piden dos), sin tomas, de 540x960', f'código {cv}, {" ".join(x.stem for x in hechas)}, {sv:.0f} s',
+         cv == 0 and [x.stem for x in hechas] == ['01-a', '02-b-1', '02-b-2', '03-3c-letras'] and medidas == {(540, 960)})
+    lista = json.loads((d / 'vistas' / 'vistas.json').read_text(encoding='utf-8')) if (d / 'vistas' / 'vistas.json').exists() else {}
+    fila('vistas.json: nombra cada vista con su bloque y su segundo, y trae la huella del episodio',
+         ' '.join(f'{v["bloque"]}@{v["t"]}' for v in lista.get('vistas', [])) or 'no está',
+         [(v['archivo'], v['bloque'], v['t']) for v in lista.get('vistas', [])]
+         == [('01-a.jpg', 'a', 4.6), ('02-b-1.jpg', 'b', 1), ('02-b-2.jpg', 'b', 4.5), ('03-3c-letras.jpg', '3c-letras', 1.1)]
+         and lista.get('episodio') == hashlib.sha256(g.read_bytes()).hexdigest())
+    letras = [x for x in (d / 'dia-97' / '.cache' / 'vistas').glob('*/vista.jpg') if 'AGUA SUCIA' in (x.parent / 'bloque.json').read_text(encoding='utf-8')]
+    if letras:
+        px = gris(letras[0], 'crop=820:400:75:1040,format=gray')   # las dos líneas de letras, paradas sobre el agua
+        oscuro = sum(1 for p in px[::7] if p < 200) / max(1, len(px[::7])) * 100
+        fila('letrero: las letras llenan su lugar (entre 25 % y 85 % de su caja va con agua)', f'{oscuro:.0f} %', 25 <= oscuro <= 85)
+    avisos = [l for l in tv.splitlines() + texto.splitlines() if 'aviso:' in l]
+    fila('fondo de agua: la plantilla no avisa que algo no cabe', f'{len(avisos)} avisos', not avisos)
+
+
+def prueba_foto():
+    """El estilo de la serie: foto con grano detrás de los bloques recorte y completo, y todos los gráficos sin avisos."""
+    d = D / 'foto'
+    if d.exists():
+        shutil.rmtree(d)
+    tomas = d / 'dia-95' / 'tomas'
+    tomas.mkdir(parents=True)
+    for k in (1, 2):
+        (tomas / f'{k}.mov').symlink_to(TOMAS / '02-tono.mov')
+    foto = {'archivo': str(D / 'foto.jpg'), 'x': 0.2}
+    dia = {'tipo': 'dia', 'texto': 'Día 1 de hablar sobre el agua en Guadalajara', 'entra': -0.5}
+    datos = [[str(a), 100 + 60 * (a % 3)] for a in range(2018, 2026)]
+    todos = [
+        [{'tipo': 'letrero', 'texto': 'Una frase corta de ejemplo'}, {'tipo': 'cita', 'texto': 'una cita de ejemplo que ocupa dos o tres renglones', 'fuente': 'Quién · dónde, fecha'}],
+        [{'tipo': 'numero', 'valor': '$30,000', 'texto': 'texto bajo la cifra', 'fuente': 'Fuente'}],
+        [{'tipo': 'barras', 'titulo': 'Un título de ejemplo', 'unidad': 'Millones', 'datos': datos, 'resaltar': ['2025'],
+          'tramo': {'de': '2019', 'a': '2025', 'texto': 'Unos años de ejemplo'}, 'fuente': 'Fuente'}],
+        [{'tipo': 'ciclo', 'pasos': [{'texto': 'Uno'}, {'texto': 'Un paso que ocupa más de un renglón de texto'}, {'texto': 'Tres'}], 'fuente': 'Fuente'}],
+        [{'tipo': 'linea', 'filas': [{'t': 0, 'anio': '2019', 'texto': 'Un hecho'}, {'t': 1, 'anio': '2024', 'texto': 'Otro hecho'}]}],
+        [{'tipo': 'oficio', 'pdf': str(D / 'documento.pdf'), 'pagina': 1, 'recorte': [0, 0, 1, 0.2], 'fuente': 'Documento'}, {'tipo': 'texto', 'texto': 'Texto'}],
+        [{'tipo': 'cierre', 'texto': '¿Una pregunta de ejemplo?'}]]
+    armado = {'dia': 95, 'fondo': 'foto', 'tomas': str(tomas), 'salida': str(d / 'dia-95.mp4'), 'bloques': [
+        {'id': 'yo', 'modo': 'yo', 'desde': 1, 'hasta': 2, 'graficos': [dia, {**todos[0][1], 'entra': -0.5}]},
+        {'id': 'recorte', 'modo': 'recorte', 'foto': foto, 'desde': 1, 'hasta': 2, 'graficos': [{**todos[0][1], 'entra': -0.5}]},
+        {'id': 'completo', 'modo': 'completo', 'foto': foto, 'duracion': 1.5, 'graficos': [{**todos[1][0], 'entra': '50%'}]}]}
+    quietos = {'dia': 95, 'fondo': 'foto', 'bloques': [
+        {'id': f'v{k}', 'modo': 'completo' if k in (2, 3) else 'recorte', 'foto': foto, 'estimado': 5, 'graficos': [dia] + g} for k, g in enumerate(todos)]}
+    f, g = d / 'dia-95' / 'episodio.json', d / 'dia-95' / 'quietos.json'
+    f.write_text(json.dumps(armado, ensure_ascii=False), encoding='utf-8')
+    g.write_text(json.dumps(quietos, ensure_ascii=False), encoding='utf-8')
+    c, _, texto, t = corre([PY, ARMAR, f, '--rapido', '--kit'], 'foto.log')
+    cv, _, tv, _ = corre([PY, ARMAR, g, '--vistas', d / 'vistas'], 'foto-vistas.log')
+    final = d / 'dia-95.mp4'
+    v, _, _ = sonda(final) if final.exists() else ({}, {}, 0)
+    fila('fondo de foto: el episodio termina con sus 105 cuadros', f'código {c}, {cuadros(v)} cuadros, {t:.0f} s', c == 0 and cuadros(v) == 105)
+    if not final.exists():
+        return
+    grano = list((d / 'dia-95' / '.cache' / 'fotos').glob('*.jpg'))
+    fila('fondo de foto: el grano se pone una sola vez por foto y encuadre', f'{len(grano)}', len(grano) == 1)
+    centro = 'crop=1080:300:0:540,scale=54:15:flags=area,format=gray'   # entre las dos sombras
+    base = gris(grano[0], centro)
+    orig = gris(D / 'foto.jpg', 'scale=2560:1920,crop=1080:1920:296:0,' + centro)
+    def nivel(a, b):   # niveles de gris por muestra; sin cuadro no hay medida
+        return distinto(a, b) / len(a[::7]) if a and len(a) == len(b) else 999
+    x = nivel(gris(final, 'select=eq(n\\,100),' + centro), base)
+    fila('fondo de foto, completo: detrás va la foto con su grano', f'diferencia {x:.1f}', x < 7)
+    x = nivel(base, orig)
+    fila('fondo de foto: el filtro cambia la foto', f'diferencia {x:.1f}', 8 < x < 999)
+    abajo = 'crop=800:480:90:1010,format=gray'
+    claros = [sum(1 for p in gris(final, f'select=eq(n\\,{n}),' + abajo) if p > 200) for n in (15, 45, 65, 100)]
+    fila('fondo de foto: el texto claro se ve en los tres modos, y en el completo no antes de su segundo', str(claros),
+         min(claros[0], claros[1], claros[3]) > 4000 and claros[2] < 400)
+    capas = sorted(x.name for x in (d / 'dia-95-kit').glob('*'))
+    fila('fondo de foto: el kit trae la foto de los bloques que la llevan', ' '.join(x for x in capas if 'foto' in x),
+         [x for x in capas if x.endswith('-foto.jpg')] == ['02-recorte-foto.jpg', '03-completo-foto.jpg'])
+    _, out, _, _ = corre([FP, '-v', 'error', '-select_streams', 'v', '-show_entries', 'frame=pix_fmt,sample_aspect_ratio,color_range,color_space,chroma_location',
+                          '-of', 'csv=p=0', final], log=False)
+    tipos = {l.strip() for l in out.decode().splitlines() if l.strip()}
+    fila('los bloques salen con los mismos parámetros de video', f'{len(tipos)}: ' + ' / '.join(sorted(tipos)), len(tipos) == 1)
+    avisos = [l for l in tv.splitlines() + texto.splitlines() if 'aviso:' in l]
+    fila('fondo de foto: los diez tipos de gráfico caben, sin avisos', f'código {cv}, {len(avisos)} avisos', cv == 0 and not avisos)
+
+
+def movimientos(nombre, graficos, dur):
+    """Los segundos en que cambia algo en un bloque de puros gráficos."""
+    d = D / 'tiempos' / nombre
+    d.mkdir(parents=True, exist_ok=True)
+    (d / 'bloque.json').write_text(json.dumps({'modo': 'completo', 'duracion': dur, 'graficos': graficos}, ensure_ascii=False), encoding='utf-8')
+    c, _, texto, _ = corre([herramienta('node'), armar.CAPTURAR, d / 'bloque.json', d], f'tiempos-{nombre}.log')
+    if c:
+        return None, texto
+    t, s = 0.0, []
+    for x in re.findall(r'^duration ([\d.]+)$', (d / 'lista.txt').read_text(encoding='utf-8'), re.M):
+        s.append(round(t, 2))
+        t += float(x)
+    return s, json.loads((d / 'info.json').read_text(encoding='utf-8')).get('avisos')
+
+
+def prueba_a_tiempo():
+    """Los pasos del ciclo y la llave de las barras salen en su segundo: fuera de sus ratos no se mueve nada."""
+    casos = (
+        ('ciclo', [{'tipo': 'ciclo', 'entra': 0, 'cierra': 3, 'pasos': [{'texto': 'Uno', 't': 0.2}, {'texto': 'Dos', 't': 1.7}]}],
+         'ciclo: cada paso sale en su segundo, su flecha justo antes y la vuelta se cierra cuando se pide', ((0, 0.65), (1.2, 2.15), (3, 3.55))),
+        ('tramo', [{'tipo': 'barras', 'entra': 0, 'datos': [['2018', 3], ['2019', 1]], 'tramo': {'de': '2019', 'a': '2019', 'texto': 'Dos', 't': 2.5}}],
+         'barras: la llave bajo los años sale en su segundo', ((0, 1.2), (2.5, 3.15))),
+    )
+    for nombre, graficos, titulo, ratos in casos:
+        s, extra = movimientos(nombre, graficos, 4)
+        if s is None:
+            fila(titulo, extra.strip().splitlines()[-1] if extra.strip() else 'no dibujó', False)
+            continue
+        fuera = [x for x in s if not any(a - 0.02 <= x <= b + 0.02 for a, b in ratos)]
+        vacios = [r for r in ratos if not any(r[0] <= x <= r[1] for x in s)]
+        fila(titulo, f'{len(s)} cambios, {len(fuera)} fuera de tiempo, {len(vacios)} ratos sin movimiento, {len(extra or [])} avisos',
+             not fuera and not vacios and not extra)
+
+
+def prueba_cabe():
+    """Ningún texto sale cortado: uno largo se encoge hasta caber y, si ni así cabe, la plantilla lo avisa."""
+    largo = 'Aquí va una frase larga que ocupa muchos renglones y que tiene que caber completa en su lugar. '
+    fuente = 'Quién lo dijo · dónde lo dijo · 1 de enero de 2026, p. 1'
+    barras = {'tipo': 'barras', 'titulo': 'Un título de las barras que ocupa dos renglones completos', 'unidad': 'Millones de pesos',
+              'datos': [['2018', 4], ['2019', 1]], 'fuente': fuente + '. ' + largo}
+    casos = (
+        ('cabe-cita', [{'tipo': 'cita', 'texto': largo * 4, 'fuente': fuente}, barras], 'una cita larga y unas barras con pie largo caben sin que nada salga cortado', False),
+        ('cabe-numero', [{'tipo': 'numero', 'valor': '25.63 %', 'texto': largo * 2, 'fuente': fuente}, {'tipo': 'texto', 'texto': largo * 2}],
+         'una cifra con texto largo y un texto caben sin que nada salga cortado', False),
+        ('no-cabe', [{'tipo': 'cita', 'texto': largo * 40, 'fuente': fuente}], 'si un texto no cabe ni en su letra más chica, la plantilla avisa cuánto se corta', True),
+    )
+    for nombre, graficos, titulo, avisa in casos:
+        s, extra = movimientos(nombre, graficos, 1)
+        cortes = [a for a in extra or [] if 'se corta' in a] if s is not None else []
+        fila(titulo, f'{len(cortes)} textos cortados, {len(extra or [])} avisos' if s is not None else 'no dibujó',
+             s is not None and (bool(cortes) if avisa else not extra))
+
+
+def grupo_piezas():
+    prueba_a_tiempo()
+    prueba_cabe()
+    bins = prueba_herramientas()
+    if Path(bins.get('preparar', '')).exists():
+        prueba_preparar(bins['preparar'])
+    if Path(bins.get('ubicar', '')).exists():
+        prueba_pdf(bins['ubicar'])
+
+
+def grupo_agua():
+    prueba_agua()
+    prueba_fondo()
+
+
+def grupo_episodio():
+    bloques = prueba_episodio()
+    if (E / 'dia-99.mp4').exists():
+        prueba_kit(bloques)
+
+
+def corre_grupo(g):
+    LOCAL.filas = []
+    t = time.time()
+    try:
+        g()
+    except Exception as e:   # un grupo que truena no tapa lo que midieron los demás
+        fila(f'{g.__name__}: corre completo', f'{type(e).__name__}: {e}', False)
+    return LOCAL.filas, g.__name__, time.time() - t
+
+
+def main():
+    t0 = time.time()
+    D.mkdir(parents=True, exist_ok=True)
+    genera()
+    for n in ('preparar', 'ubicar'):   # una sola vez y antes que nada: los grupos los usan al mismo tiempo
+        corre([PY, ARMAR, '--herramienta', n], f'compilar-{n}-antes.log')
+    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, grupo_episodio)
+    FILAS, tiempos = [], []
+    with ThreadPoolExecutor(len(grupos)) as ex:
+        for filas, nombre, t in ex.map(corre_grupo, grupos):
+            FILAS += filas
+            tiempos.append(f'{nombre} {t:.0f} s')
+    fallos = sum(1 for f in FILAS if f[2] == 'FAIL')
+    pie = f'\n{len(FILAS) - fallos} de {len(FILAS)} sin fallas · {time.time() - t0:.0f} s ({", ".join(tiempos)}) · registros en {LOGS}'
+
+    def tabla(corta):
+        filas = [(a, b if not corta or len(b) <= 90 else b[:89] + '…', c) for a, b, c in FILAS]
+        ancho, medido = max(len(f[0]) for f in filas), max(len(f[1]) for f in filas)
+        lineas = [f'{"prueba".ljust(ancho)}  {"medido".ljust(medido)}  resultado', '-' * (ancho + medido + 11)]
+        return '\n'.join(lineas + [f'{a.ljust(ancho)}  {b.ljust(medido)}  {c}' for a, b, c in filas]) + pie
+
+    (D / 'resultado.txt').write_text(tabla(False) + '\n', encoding='utf-8')
+    print(tabla(True))
+    print('Estas pruebas solo miden números; cómo se ve el video lo revisa una persona.')
+    return 1 if fallos else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

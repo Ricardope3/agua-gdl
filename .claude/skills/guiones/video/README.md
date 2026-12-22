@@ -1,0 +1,157 @@
+# Video de la serie «Día N»
+
+Estas herramientas arman cada episodio vertical (1080×1920, 30 cuadros por segundo). Juntan las tomas del iPhone con gráficas, citas y recortes de documentos. Tú escribes un archivo `episodio.json`, y `armar.py` corta los silencios, quita el fondo cuando hace falta, dibuja los gráficos, empareja el volumen y entrega un `.mp4` listo para TikTok o Reels.
+
+Ricardo revisa los resultados: las pruebas solo miden números.
+
+**El estilo de la serie es `"fondo": "foto"`** (Ricardo lo eligió el 21 dic 2026): pocas palabras en Helvetica clara, abajo a la izquierda, sobre una sombra suave. Cuando su propio fondo no se ve (modos recorte y completo), detrás va una foto con el grano «Talavera suave». Nada de tarjetas ni letras gigantes. Se escribe en minúsculas normales, no en mayúsculas. Lo dibuja `plantillas/foto.html`; sus medidas y colores están en las tablas del principio.
+
+Quedan dos fondos de antes, que la serie ya no usa: liso y de agua (`"fondo": "agua"`): claro arriba, donde van los textos, y agua con luz abajo. El agua es nuestra: sale de fórmulas, en `plantillas/agua.js`. No usa láminas, cuadros ni recortes de los videos que inspiraron el estilo, que son obra de otra persona.
+
+## Grabar con el iPhone
+
+- Ajustes › Cámara › Grabar video: **1080p a 30 cps**.
+- Ajustes › Cámara › Grabar video › **Video HDR: desactivado**. Si se queda prendido, el armado lo pasa a color normal, pero los tonos quedan menos fieles.
+- Una pared lisa detrás y la luz de frente: una ventana o una lámpara delante de ti, nunca detrás.
+- Encuadre de la cintura para arriba, con aire sobre la cabeza.
+- El teléfono fijo (en un tripié o apoyado) y vertical.
+- Un clip por bloque, en el orden del guion.
+- Un segundo callado antes y después de hablar. El armado corta esos silencios solo.
+
+## Carpetas
+
+```
+~/Movies/agua-gdl/serie-dia/dia-01/
+  episodio.json
+  tomas/      los clips del día, en orden: el primer bloque que usa toma lleva el primer video, y así
+  .cache/     lo que el armado guarda para no repetir trabajo; se puede borrar
+~/Movies/agua-gdl/serie-dia/dia-01.mp4    el episodio terminado
+```
+
+El `episodio.json` también puede vivir junto al guion, para que quede en git con él; entonces lleva escritos `tomas` y `salida` con sus rutas en `~/Movies`. Las tomas y los videos nunca van a un repositorio.
+
+Las tomas se ordenan por nombre como las ordena una persona (`IMG_8` va antes de `IMG_10`). Se ignoran los archivos que no son video (como los `.AAE` del iPhone) y los ocultos (como los `._` que deja una memoria USB). Un bloque con `"toma": "IMG_1234.MOV"` usa ese archivo y de todos modos ocupa su lugar en el orden.
+
+## Comandos
+
+Antes de armar, revisa el plan: bloques, qué toma lleva cada uno, dónde corta y cuánto dura todo. No dibuja nada.
+
+```bash
+python3 ~/agua-gdl/.claude/skills/guiones/video/armar.py ~/Movies/agua-gdl/serie-dia/dia-01/episodio.json --plan
+```
+
+Armar el episodio:
+
+```bash
+python3 ~/agua-gdl/.claude/skills/guiones/video/armar.py ~/Movies/agua-gdl/serie-dia/dia-01/episodio.json
+```
+
+Otras formas:
+
+- `--solo gancho`: arma un solo bloque en `dia-01.gancho.mp4`.
+- `--rapido`: una máscara más tosca y un codificador más rápido, para borradores.
+- `--kit`: además deja en `dia-01-kit/` las capas de cada bloque, para retocar en CapCut o DaVinci: los gráficos en ProRes 4444 con transparencia; en los bloques recorte, tu figura sin fondo, también en ProRes 4444; y en cada bloque con toma, la toma ya cortada (H.264, audio en estéreo); con el estilo de foto, también la foto con su grano. En un bloque completo esa toma solo da la voz: el episodio no muestra su imagen.
+- `--vistas CARPETA`: deja un cuadro quieto y chico (540×960) de cada bloque, para ver el episodio antes de grabar. No necesita las tomas: donde vas tú pone una silueta. Cada bloque necesita su `estimado`. También escribe `vistas.json`, con el bloque y el segundo de cada cuadro y la huella del `episodio.json`, para que la página de lectura sepa si las vistas son de otra versión.
+- `--ubicar documento.pdf 19 "frase"`: da la caja de una frase en la página 19 para usarla en `resaltar`. La busca renglón por renglón; si la frase ocupa dos, con `"*"` salen todos los renglones de la página con su caja. Solo da cajas. La cita se copia leyendo la página, nunca de lo que lee la máquina.
+
+Probar las herramientas (mide números, no mira imágenes):
+
+```bash
+zsh ~/agua-gdl/.claude/skills/guiones/video/pruebas/probar.sh
+```
+
+Para medir también la máscara, ponle `CLIP_PERSONAS=/ruta/a/un/video-con-gente.mp4` delante.
+
+Al volver a armar, solo se rehace lo que cambió: si corriges un texto, se vuelve a dibujar y componer ese bloque; los demás salen de `.cache/` y solo se repite la unión final.
+
+Los gráficos de hasta tres bloques se dibujan a la vez (`GUIONES_A_LA_VEZ=1` delante del comando los dibuja uno por uno). El agua se dibuja una sola vez en la computadora y sirve para todos los episodios: son 300 cuadros por modo, unos 140 MB en total, en `~/Library/Caches/guiones-video/agua/`.
+
+Si ffmpeg deja de avanzar 90 s en cualquier paso, `armar.py` lo detiene y dice qué paso era y dónde está su registro, en vez de quedarse esperando. El dibujo de los gráficos se detiene solo si Chrome no responde en 60 s; preparar, pdftoppm y sips no tienen límite. Con Ctrl-C o un `kill`, `armar.py` primero le pide al programa en curso que termine, para que cierre lo suyo, y a los 5 s lo detiene a la fuerza.
+
+## Los tres modos
+
+- **yo**: tu toma a pantalla completa, con un acercamiento lento opcional (`zoom`). Los gráficos van encima: con el estilo de foto, letras claras sobre una sombra; con los otros, en tarjetas con fondo propio.
+- **recorte**: los gráficos llenan la pantalla. Tu figura, sin fondo, aparece abajo al centro. Los gráficos se quedan entre y = 260 y y = 1000 para no taparte (y = 940 con fondo de agua, para que no los salpique). Con el estilo de foto van abajo, sobre la sombra que cubre tu pecho, y nunca llegan a tu cara.
+- **completo**: solo gráficos, con el audio de la toma. Si el bloque no tiene toma y sí `duracion`, va en silencio. Así salen el cierre y las fotos.
+
+Los cortes entre bloques son secos. `"transicion": "fundido"` hace que el bloque entre desde negro en un cuarto de segundo.
+
+En pantalla se respetan los márgenes de TikTok: nada importante en los 260 px de arriba, los 420 de abajo ni los 190 de la derecha.
+
+## El archivo del episodio
+
+Un ejemplo con todos los tipos está en `ejemplo/episodio.json`.
+
+```json
+{"dia": 1, "titulo": "…",
+ "tomas": "~/Movies/agua-gdl/serie-dia/dia-01/tomas",
+ "salida": "~/Movies/agua-gdl/serie-dia/dia-01.mp4",
+ "bloques": [ … ]}
+```
+
+Las rutas pueden empezar con `~`. Si una ruta es relativa, cuenta desde la carpeta del `episodio.json`. Sin `salida`, el episodio queda junto a la carpeta del día, como en el dibujo de arriba (`serie-dia/dia-01.mp4`).
+
+Con `"fondo": "foto"` junto a `dia`, todo el episodio lleva el estilo de la serie, y cada bloque recorte o completo necesita su `foto`. El grano se pone una vez y se guarda en la caché del día. Escoge fotos que digan lo mismo que el bloque, sin caras ni placas, y deja oscura o tranquila la parte de abajo, donde van las letras: una foto con letreros grandes ahí se pelea con el texto. Una foto de la casa de alguien no ilustra el caso de otra persona. El programa no pone crédito ni revisa permisos: eso se decide antes de publicar.
+
+Con `"fondo": "agua"` junto a `dia`, todo el episodio lleva agua; con `"fondo"` en un bloque, solo ese. El agua sigue donde iba al pasar de un bloque a otro, así que no brinca en los cortes. En los bloques yo el fondo es tu toma: de la marca del agua solo llegan los colores y las letras.
+
+### Bloque
+
+| Campo | Qué es |
+|---|---|
+| `id` | Nombre corto y único: `gancho`, `cifra`, `cierre`. |
+| `modo` | `yo`, `recorte` o `completo`. |
+| `toma` | Archivo de la carpeta de tomas. Si va `null`, se usa el siguiente video en orden. |
+| `desde`, `hasta` | Segundos de la toma que se usan. Si van `null`, se corta del inicio de la voz menos 0.15 s al final de la voz más 0.30 s. |
+| `duracion` | Solo para bloques sin toma: cuántos segundos duran (van en silencio). |
+| `zoom` | `[1.0, 1.06]`: acercamiento lento de tu toma en modo yo, del primer valor al segundo. Si no se da, la toma no se acerca. |
+| `transicion` | `null` (corte seco) o `"fundido"`. |
+| `persona` | Opcional, modo recorte: qué parte del alto ocupa tu figura (0.62 si no se da; 0.9 con el estilo de foto). |
+| `fondo` | `"foto"`, `"agua"` o `"liso"`. Si no se da, el del episodio (liso si tampoco). |
+| `foto` | Con `"fondo": "foto"`, en recorte y completo: la ruta de la foto, o `{"archivo": "…", "zoom": 1, "x": 0.5, "y": 0.5}`. `x` y `y` dicen qué parte se ve (0 es la orilla izquierda o de arriba, 1 la otra). |
+| `estimado` | Segundos que calcula el guion. Solo lo usan las vistas; al armar manda la toma. |
+| `vista` | Qué momento muestra la vista: segundos, `"40%"` o una lista (una vista por cada uno). Si no se da, 0.4 s antes del final. |
+| `graficos` | Lista de gráficos del bloque. |
+
+### Gráficos
+
+Los tiempos van en segundos desde el inicio del bloque, ya cortado, o en parte del bloque (`"40%"`). El porcentaje sirve mientras no hay tomas: se acomoda a lo que dure la tuya. Todos los gráficos aceptan:
+
+- `entra`: cuándo empieza a aparecer (0 si no se da); tarda 0.45 s en verse entero. Con `-0.5` o menos ya está entero desde el primer cuadro, y sus animaciones (barras que crecen, cifras que ruedan) van igual de adelantadas.
+- `sale`: cuándo se va. Si no se da, se queda hasta el final del bloque.
+- `pos`: opcional. En modo yo: `arriba`, `centro`, `abajo` o `completa`. En los otros dos, un `letrero` con `"pos": "agua"` queda parado sobre la línea del agua. El estilo de foto no lo usa: todo sube desde abajo a la izquierda.
+
+Si dos gráficos coinciden en el tiempo, se apilan sin encimarse. El texto se encoge hasta un mínimo y nunca se sale de su lugar; si ni así cabe, o si una palabra queda cortada en la orilla, el armado escribe una línea que empieza con «aviso:». Un armado limpio no escribe ninguna.
+
+| Tipo | Campos |
+|---|---|
+| `dia` | `texto` («Día 1 de hablar sobre el agua en Guadalajara»). Sin texto dice «Día N». |
+| `cita` | `texto` tal cual lo dice la fuente (las comillas «» se ponen solas) y `fuente`: «Quién · dónde · fecha, p. N». |
+| `oficio` | `pdf`, `pagina`, `recorte` (la parte de la página que se ve), `resaltar` (cajas que se marcan como con plumón, una tras otra), `tapar` (cajas que se cubren con un color sólido, para datos personales), `fuente` y `zoom` (si no se da, la hoja se acerca despacio de 1 a 1.06; con `[1, 1]` se queda quieta). |
+| `barras` | `titulo`, `unidad`, `datos` (`[["2018", 457.7], …]`), `resaltar` (las claves en azul fuerte), `etiquetas` (`{"2019": "−32.6 %"}`, en rojo sobre la barra), `tramo` (`{"de": "2019", "a": "2025", "texto": "…", "t": "70%"}`, una llave bajo esos años que sale en su segundo `t`) y `fuente`. |
+| `numero` | `valor` («25.63 %», rueda hasta la cifra), `texto` y `fuente`. |
+| `texto` | `texto`. Con `"estilo": "titulo"` sale en cursiva grande. |
+| `letrero` | `texto` corto (de una a cinco palabras) en letras gigantes llenas de agua, y `fuente`. `nivel`: `[1, 0.1]` las vacía durante el bloque y `[0, 1]` las llena. |
+| `imagen` | `archivo` (jpg, png o heic), `recorte`, `fuente` y `zoom`, como en `oficio`. |
+| `ciclo` | `pasos` (de 2 en adelante; las flechas cierran la vuelta en rojo) y `fuente`. Salen uno tras otro cada `paso` segundos (opcional). Para que cada uno salga cuando lo dices: `{"texto": "…", "t": "40%"}` en lugar del texto, y `cierra` para la última flecha. |
+| `linea` | `filas`: `{"t": 0, "anio": "2019", "texto": "…"}`. Cada fila se enciende en su segundo `t`. |
+| `cierre` | `texto` y `dia` (si no se da, se toma el del episodio). Abajo dice aguagdl.com. |
+
+En `barras` y `numero`, `"relleno": "agua"` llena de agua la cifra o las barras (las que no se resaltan van más pálidas). El estilo de foto ignora `relleno` y `nivel`; ahí el `letrero` es una frase corta en letra más grande, las barras van acostadas y el `ciclo` es una lista con una línea que baja y regresa al primer paso. Un paso cuyo `t` queda después de que se va el gráfico no aparece.
+
+Las cajas de `recorte`, `resaltar` y `tapar` son fracciones de la página, con el origen arriba a la izquierda: `[x0, y0, x1, y1]`, de 0 a 1. Una caja de `resaltar` también puede ser `{"caja": [...], "t": 2.5}` para marcarla en un segundo exacto.
+
+Las páginas del PDF se pasan a imagen a 200 ppp tal como son: las cajas negras de testado del documento se quedan, y el armado nunca mira debajo de ellas. `tapar` solo agrega cajas encima.
+
+## Qué hace cada archivo
+
+- `armar.py`: lee el episodio, corta, compone y une. Solo usa la biblioteca estándar de Python.
+- `preparar.swift`: endereza la toma, la pasa a 1080×1920 a 30 cps en color normal y saca la máscara de la persona con Vision.
+- `capturar.mjs`: dibuja los gráficos cuadro por cuadro con Chrome sin ventana. `chrome.mjs` abre y cierra ese Chrome.
+- `plantillas/plantilla.html`: cómo se ven y se mueven los gráficos, con los colores y letras del sitio.
+- `plantillas/foto.html`: el estilo de la serie. `plantillas/grano.js` y `grano.html` ponen el grano a la foto, y `grano.mjs` la guarda: `node grano.mjs FOTO SALIDA.jpg ZOOM X Y`.
+- `plantillas/agua.js` y `agua.html`: el agua, calculada en la tarjeta gráfica; `agua.mjs` guarda su vuelta de 10 s, que se repite sin costura. Regla del movimiento: las manchas se mueven cada una por su cuenta; si toda el agua se dobla junta, parece gelatina.
+- `ubicar.swift`: busca una frase en la imagen de una página y da su caja.
+- `pruebas/`: las pruebas numéricas y un PDF de prueba que se genera solo.
+
+Hace falta ffmpeg, pdftoppm (poppler), Node 22 o más nuevo, Google Chrome y las herramientas de línea de comandos de Xcode (`swiftc`). Las piezas en Swift se compilan solas la primera vez y se guardan en `~/Library/Caches/guiones-video/`.

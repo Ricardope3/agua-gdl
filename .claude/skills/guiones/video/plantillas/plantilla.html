@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>plantilla</title>
+<style>
+:root {
+  --fondo: #fbfaf6; --tinta: #14213d; --azul: #1d3f9e; --claro: #b4c3ea;
+  --gris: #4f5b7a; --linea: #d5dcec; --rojo: #c0392b;
+  --serif: "Iowan Old Style", Palatino, serif;
+  --titulo: Baskerville, "Iowan Old Style", Palatino, serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+body { font-family: var(--serif); color: var(--tinta); -webkit-font-smoothing: antialiased; position: relative; }
+body.opaco { background: var(--fondo); }
+body.agua { --fondo: #fdfdfb; --azul: #0a6ea6; --claro: #a9dcea; --linea: #a5d3e5; }
+.g { position: absolute; opacity: 0; visibility: hidden; overflow: hidden; }
+.lamina { display: block; }
+.detras, .delante { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.detras { z-index: -1; }
+.delante { z-index: 5; }
+.tarjeta { background: var(--fondo); border-radius: 4px; padding: 30px 36px; box-shadow: 0 10px 40px rgba(20, 33, 61, .2); }
+.titulo { font-family: var(--titulo); font-style: italic; font-weight: normal; }
+.una { white-space: nowrap; }
+.regla { border-top: 3px double var(--tinta); }
+.fuente { color: var(--gris); line-height: 1.3; }
+.equilibrado { text-wrap: balance; }
+.cifra { font-variant-numeric: lining-nums tabular-nums; }
+
+.dia { overflow: visible; }
+.dia.pastilla { background: var(--fondo); border-radius: 4px; padding: 10px 18px; box-shadow: 0 6px 24px rgba(20, 33, 61, .2); }
+.dia.raya { border-bottom: 3px double var(--tinta); padding-bottom: 10px; }
+
+.cita-t { line-height: 1.18; }
+.cita-t, .texto-t, .num-t, .fuente { padding-bottom: .06em; }
+.cita .regla, .numero .regla { width: 110px; margin: 26px 0 16px; }
+.texto-t { line-height: 1.16; }
+.letrero { overflow: visible; }
+.letrero .fuente { margin-top: 14px; }
+.letrero.suelto .fuente { background: var(--fondo); padding: 6px 12px; border-radius: 4px; width: max-content; max-width: 100%; }
+.num { color: var(--azul); font-weight: 700; line-height: 1; }
+.num-t { line-height: 1.2; margin-top: 18px; }
+
+.marco { position: relative; overflow: hidden; margin: 0 auto; border: 1px solid var(--linea); background: #fff; box-shadow: 0 8px 30px rgba(20, 33, 61, .14); }
+.zoom { position: absolute; inset: 0; }
+.pagina { position: absolute; }
+.pagina img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.res { position: absolute; background: rgba(192, 57, 43, .30); mix-blend-mode: multiply; border-radius: 3px; transform-origin: left center; z-index: 1; }
+.tapa { position: absolute; background: var(--tinta); box-shadow: 0 0 0 3px var(--tinta); z-index: 2; }
+.hoja .fuente { margin-top: 18px; }
+
+.b-tit { line-height: 1.15; margin-bottom: 18px; }
+.b-graf { position: relative; }
+.b-barra { position: absolute; border-radius: 3px 3px 0 0; }
+.b-val, .b-clave, .b-etq { position: absolute; text-align: center; }
+.b-val { color: var(--tinta); }
+.b-clave { color: var(--gris); }
+.b-etq { color: var(--rojo); font-style: italic; }
+.b-base { position: absolute; left: 0; right: 0; height: 2px; background: var(--linea); }
+.b-pie { margin-top: 14px; }
+.b-tramo { position: absolute; text-align: center; color: var(--tinta); font-weight: 700; }
+.b-llave { position: absolute; border: 3px solid var(--tinta); border-top: 0; height: 12px; transform-origin: left center; }
+
+.lienzo { position: relative; }
+.ciclo .c-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.c-paso { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; background: #fff; border: 2px solid var(--linea); border-radius: 4px; padding: 14px 18px; line-height: 1.15; }
+.ciclo .fuente { position: absolute; left: 0; right: 0; bottom: 0; }
+
+.l-fila { position: absolute; left: 0; right: 0; display: flex; align-items: baseline; gap: 22px; }
+.l-anio { flex: 0 0 auto; }
+.l-texto { flex: 1 1 auto; line-height: 1.2; }
+.l-punto { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--azul); }
+.l-eje { position: absolute; width: 3px; background: var(--linea); }
+.l-lleno { position: absolute; width: 3px; background: var(--azul); transform-origin: top center; }
+
+.cierre { text-align: center; }
+.ci-t { line-height: 1.12; }
+.cierre .regla { width: 140px; margin: 30px auto 24px; }
+.ci-dia { color: var(--azul); }
+.ci-web { color: var(--gris); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="escena"></div>
+<script src="agua.js"></script>
+<script>
+'use strict';
+const W = 1080, H = 1920;
+const SEG = { x0: 80, x1: 890, y0: 260, y1: 1500 };
+const BANDA = 1000;
+const ENTRA = 0.45, SALE = 0.3, SUBE = 28;
+const PESO = { cita: 3, texto: 2, letrero: 4, numero: 3, barras: 5, oficio: 5, imagen: 5, ciclo: 5, linea: 5, cierre: 4 };
+const GRANDES = new Set(['oficio', 'imagen', 'barras', 'ciclo', 'linea']);
+const LISO = { fondo: [251, 250, 246], gris: [79, 91, 122], azul: [29, 63, 158] };
+const MOJADO = { fondo: [253, 253, 251], gris: [79, 91, 122], azul: [10, 110, 166] };
+let RGB = LISO;
+let FONDO = null;
+const escena = document.getElementById('escena');
+let E = null;
+let cambio = false;
+const avisos = [];
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sale3 = x => 1 - Math.pow(1 - x, 3);
+const suave = x => x * x * (3 - 2 * x);
+const f3 = x => (Math.round(x * 1000) / 1000).toFixed(3);
+const mezcla = (a, b, p) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(',')})`;
+
+function pon(el, prop, v) {
+  const c = el.__c || (el.__c = {});
+  if (c[prop] !== v) { c[prop] = v; el.style[prop] = v; cambio = true; }
+}
+function escribe(el, v) {
+  if (el.__t !== v) { el.__t = v; el.textContent = v; cambio = true; }
+}
+function nodo(tag, clase, padre, txt) {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  if (txt !== undefined) e.textContent = txt;
+  if (padre) padre.appendChild(e);
+  return e;
+}
+function aviso(m) { avisos.push(m); console.warn(m); }
+
+// ---- agua dentro de una forma: letras, cifras y barras ----
+
+const AGUA_FPS = 15, ESCALA = 2, TRAZO = '#0a5f9e', PAPEL = '#fdfdfb';
+const LETRA = '900 100px Optima, "Avenir Next", sans-serif';
+let motor = null;
+
+// Un lienzo que solo se vuelve a pintar cuando cambia lo que muestra o le toca un cuadro nuevo de agua.
+function lamina(padre, w, h) {
+  const cv = nodo('canvas', 'lamina', padre);
+  cv.width = Math.ceil(w * ESCALA);
+  cv.height = Math.ceil(h * ESCALA);
+  cv.style.width = w + 'px';
+  cv.style.height = h + 'px';
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  let ultima = '';
+  return {
+    cv, w, h,
+    pinta(t, clave, fn) {
+      const paso = Math.floor(t * AGUA_FPS + 1e-6), k = `${paso}|${clave}`;
+      if (k === ultima) return;
+      ultima = k;
+      cx.setTransform(ESCALA, 0, 0, ESCALA, 0, 0);
+      cx.globalCompositeOperation = 'source-over';
+      cx.clearRect(0, 0, w, h);
+      motor = motor || creaAgua(10);
+      fn(cx, motor.relleno(((paso / AGUA_FPS) % 10 + 10) % 10, 0, 0, w, h, ESCALA), paso / AGUA_FPS);
+      cambio = true;
+    },
+  };
+}
+
+// La línea de la superficie dentro de una forma, con un oleaje chico.
+function ola(cx, y, w, t) {
+  cx.moveTo(0, y);
+  for (let x = 0; x <= w + 12; x += 12) cx.lineTo(x, y + 5 * Math.sin(x / 41 + t * 2.6) + 3 * Math.sin(x / 17 - t * 3.7));
+}
+
+// Pinta la forma llena de agua hasta `nivel` (0 a 1), con halo claro por fuera y contorno azul. `traza(que)` dibuja la forma
+// con fill o con stroke.
+function moja(cx, agua, t, w, h, nivel, traza, halo) {
+  cx.lineJoin = 'round';
+  cx.fillStyle = '#000';
+  traza('fill');
+  cx.globalCompositeOperation = 'source-atop';
+  cx.fillStyle = PAPEL;
+  cx.fillRect(0, 0, w, h);
+  const y = nivel >= 1 ? -20 : h * (1 - nivel);
+  if (nivel > 0) {
+    cx.save();
+    cx.beginPath();
+    ola(cx, y, w, t);
+    cx.lineTo(w + 12, h + 20);
+    cx.lineTo(0, h + 20);
+    cx.closePath();
+    cx.clip();
+    cx.drawImage(agua, 0, 0, w, h);
+    cx.restore();
+    if (nivel < 1) {
+      for (const [ancho, color] of [[9, '#ffffff'], [3, TRAZO]]) {
+        cx.beginPath();
+        ola(cx, y - (color === TRAZO ? 5 : 0), w, t);
+        cx.strokeStyle = color;
+        cx.lineWidth = ancho;
+        cx.stroke();
+      }
+    }
+  }
+  if (halo) {
+    cx.globalCompositeOperation = 'destination-over';
+    cx.strokeStyle = PAPEL;
+    cx.lineWidth = halo;
+    traza('stroke');
+  }
+  cx.globalCompositeOperation = 'source-over';
+  cx.strokeStyle = TRAZO;
+  cx.lineWidth = 4;
+  traza('stroke');
+}
+
+const mideLetra = (() => {
+  const cx = document.createElement('canvas').getContext('2d');
+  return txt => {
+    cx.font = LETRA;
+    const m = cx.measureText(txt);
+    return { izq: m.actualBoundingBoxLeft / 100, der: m.actualBoundingBoxRight / 100, sube: m.actualBoundingBoxAscent / 100, baja: m.actualBoundingBoxDescent / 100 };
+  };
+})();
+
+// Reparte el letrero en renglones que llenan el ancho, como un cartel. Un salto de línea en el texto manda sobre el reparto.
+function renglones(texto, w, h) {
+  const t = String(texto).trim();
+  const opciones = [];
+  if (t.includes('\n')) opciones.push(t.split('\n').map(x => x.trim()).filter(Boolean));
+  else {
+    const p = t.split(/[ \t]+/);   // el espacio duro mantiene junta una cifra con su unidad
+    if (p.length > 9) throw new Error(`el letrero «${t}» lleva ${p.length} palabras; caben hasta 9`);
+    for (let m = 0; m < 1 << (p.length - 1); m++) {
+      const r = [[p[0]]];
+      for (let i = 1; i < p.length; i++) if (m >> (i - 1) & 1) r.push([p[i]]); else r[r.length - 1].push(p[i]);
+      if (r.length <= 4) opciones.push(r.map(x => x.join(' ')));
+    }
+  }
+  let mejor = null;
+  for (const o of opciones) {
+    const ls = o.map(txt => { const m = mideLetra(txt); return { txt, m, s: Math.min(430, w / (m.izq + m.der)) }; });
+    const smin = Math.min(...ls.map(l => l.s));
+    for (const l of ls) l.s = Math.min(l.s, smin * 2.1);
+    const hueco = 0.1 * smin;
+    const total = ls.reduce((a, l) => a + (l.m.sube + l.m.baja) * l.s, 0) + hueco * (ls.length - 1);
+    const k = Math.min(1, h / total);
+    const nota = k * k * total;
+    if (!mejor || nota > mejor.nota) mejor = { nota, k, total: total * k, hueco: hueco * k, ls };
+  }
+  let y = 0;
+  for (const l of mejor.ls) {
+    l.s *= mejor.k;
+    l.x = (w - (l.m.izq + l.m.der) * l.s) / 2 + l.m.izq * l.s;
+    y += l.m.sube * l.s;
+    l.y = y;
+    y += l.m.baja * l.s + mejor.hueco;
+  }
+  return mejor;
+}
+
+function parteNumero(s) {
+  const m = String(s).match(/^([\s\S]*?)([−-]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?([\s\S]*)$/);
+  if (!m) return null;
+  const [, pre, signo, ent, dec = '', suf] = m;
+  const valor = Number(ent.replace(/,/g, '') + (dec ? '.' + dec : '')) * (signo ? -1 : 1);
+  return { pre, valor, decimales: dec.length, miles: ent.includes(','), suf };
+}
+function formatea(v, decimales, miles) {
+  let s = Math.abs(v).toFixed(decimales);
+  if (miles) {
+    const [e, d] = s.split('.');
+    s = e.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d !== undefined ? '.' + d : '');
+  }
+  return (v < 0 && Number(s.replace(/,/g, '')) !== 0 ? '−' : '') + s;
+}
+function decimalesDe(vs) {
+  let d = 0;
+  for (const v of vs) { const p = String(v).split('.')[1]; if (p) d = Math.max(d, p.length); }
+  return Math.min(d, 2);
+}
+function conComillas(t) {
+  t = String(t || '').trim();
+  return /^[«"“]/.test(t) ? t : `«${t}»`;
+}
+
+// Encoge los textos de un gráfico hasta que quepa en su caja; si ni al mínimo cabe, avisa y recorta.
+function encoge(raiz, maxW, maxH, textos, kmin = 0.42, callado = false) {
+  let k = 1;
+  for (;;) {
+    for (const t of textos) t.el.style.fontSize = (t.base * k).toFixed(1) + 'px';
+    const ok = raiz.offsetHeight <= maxH + 0.5 && !desborda(raiz, maxW);
+    if (ok) return k;
+    if (k <= kmin) { if (!callado) aviso(`no cabe el gráfico ${raiz.dataset.tipo}: se recorta`); return k; }
+    k = Math.max(kmin, k - 0.03);
+  }
+}
+function desborda(raiz, maxW) {
+  if (raiz.scrollWidth > maxW + 0.5) return true;
+  for (const e of raiz.querySelectorAll('.una')) if (e.scrollWidth > e.clientWidth + 0.5) return true;
+  return false;
+}
+
+// Un texto que se sale de su gráfico se vería cortado: se avisa siempre, aunque el gráfico crea que cupo.
+function cortado(g) {
+  const b = g.raiz.getBoundingClientRect(), r = document.createRange();
+  for (const e of g.raiz.querySelectorAll('div')) {
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    r.selectNodeContents(e);
+    const q = r.getBoundingClientRect(), lh = parseFloat(getComputedStyle(e).lineHeight);
+    const aire = Number.isFinite(lh) ? Math.max(0, (r.getClientRects()[0].height - lh) / 2) : 0;   // la fuente mide más que su renglón: ahí no hay letra
+    const px = Math.max(q.bottom - aire - b.bottom, q.right - b.right, b.left - q.left, b.top - q.top - aire);
+    if (px > 1.5) aviso(`se corta el texto del gráfico ${g.tipo}, por ${Math.round(px)} px: «${e.textContent.trim().slice(0, 40)}»`);
+  }
+}
+
+function normaliza(g, i, dur, modo) {
+  const tipo = g.tipo;
+  if (!PESO[tipo] && tipo !== 'dia') throw new Error(`tipo de gráfico desconocido: ${tipo}`);
+  const entra = Number.isFinite(g.entra) ? g.entra : 0;
+  const saleDada = Number.isFinite(g.sale);
+  const sale = saleDada ? Math.min(g.sale, dur) : dur;
+  let pos = g.pos;
+  if (!pos) pos = modo === 'yo' ? (GRANDES.has(tipo) ? 'centro' : 'abajo') : 'area';
+  return { ...g, i, tipo, entra, sale, saleDada, pos };
+}
+
+function regiones(modo, arriba, linea, seco) {
+  if (modo !== 'yo') {
+    const tope = modo === 'recorte' ? BANDA : SEG.y1;
+    return {
+      area: { y0: arriba, y1: linea ? seco : tope, ancla: 'centro' },
+      agua: { y0: arriba, y1: linea ? linea + 6 : tope, ancla: 'abajo' },
+    };
+  }
+  return {
+    arriba: { y0: arriba, y1: BANDA, ancla: 'arriba' },
+    centro: { y0: 620, y1: 1380, ancla: 'centro' },
+    abajo: { y0: BANDA, y1: SEG.y1, ancla: 'abajo' },
+    completa: { y0: arriba, y1: SEG.y1, ancla: 'centro' },
+    area: { y0: BANDA, y1: SEG.y1, ancla: 'abajo' },
+  };
+}
+
+function agrupa(gs) {
+  const orden = [...gs].sort((a, b) => a.entra - b.entra || a.i - b.i);
+  const grupos = [];
+  let actual = null, fin = -Infinity;
+  for (const g of orden) {
+    if (actual && g.entra < fin - 1e-6) { actual.push(g); fin = Math.max(fin, g.sale); }
+    else { actual = [g]; grupos.push(actual); fin = g.sale; }
+  }
+  for (const gr of grupos) gr.sort((a, b) => a.i - b.i);
+  return grupos;
+}
+
+function reparte(grupo, r) {
+  const hueco = 36;
+  const total = grupo.reduce((s, g) => s + PESO[g.tipo], 0);
+  const util = r.y1 - r.y0 - hueco * (grupo.length - 1);
+  let y = r.y0;
+  for (const g of grupo) {
+    const h = util * PESO[g.tipo] / total;
+    g.caja = { x: SEG.x0, y, w: SEG.x1 - SEG.x0, h, ancla: r.ancla };
+    y += h + hueco;
+  }
+}
+
+function coloca(g) {
+  const c = g.caja, alto = g.raiz.offsetHeight;
+  let y = c.y;
+  if (c.ancla === 'abajo') y = c.y + c.h - alto;
+  else if (c.ancla === 'centro') y = c.y + (c.h - alto) / 2;
+  g.raiz.style.left = c.x + 'px';
+  g.raiz.style.top = Math.round(y) + 'px';
+}
+
+function raiz(g, yo, extra) {
+  const r = nodo('div', `g ${g.tipo}${extra ? ' ' + extra : ''}${yo ? ' tarjeta' : ''}`, escena);
+  r.dataset.tipo = g.tipo;
+  r.style.width = g.caja.w + 'px';
+  return r;
+}
+const relleno = (yo) => (yo ? 72 : 0);
+
+// ---- tipos ----
+
+function hazDia(g, yo, modo) {
+  const r = nodo('div', `g dia ${yo ? 'pastilla' : 'raya'}`, escena);
+  r.dataset.tipo = 'dia';
+  const t = nodo('div', 'titulo una', r, g.texto || '');
+  t.style.fontSize = '34px';
+  r.style.left = SEG.x0 + 'px';
+  r.style.top = SEG.y0 + 'px';
+  r.style.maxWidth = (SEG.x1 - SEG.x0) + 'px';
+  g.ajusta = () => {
+    let s = 34;
+    while (s > 20 && (r.offsetWidth > SEG.x1 - SEG.x0 + 0.5 || t.scrollWidth > t.clientWidth + 0.5)) { s -= 1; t.style.fontSize = s + 'px'; }
+  };
+  g.anima = () => {};
+  return r;
+}
+
+function hazCita(g, yo) {
+  const r = raiz(g, yo);
+  const q = nodo('div', 'cita-t equilibrado', r, conComillas(g.texto));
+  const textos = [{ el: q, base: 70 }];
+  if (g.fuente) {
+    nodo('div', 'regla', r);
+    textos.push({ el: nodo('div', 'fuente', r, g.fuente), base: 26 });
+  }
+  g.ajusta = () => encoge(r, g.caja.w, g.caja.h, textos);
+  g.anima = () => {};
+  return r;
+}
+
+function hazTexto(g, yo) {
+  const r = raiz(g, yo);
+  const q = nodo('div', 'texto-t equilibrado' + (g.estilo === 'titulo' ? ' titulo' : ''), r, g.texto || '');
+  g.ajusta = () => encoge(r, g.caja.w, g.caja.h, [{ el: q, base: 68 }]);
+  g.anima = () => {};
+  return r;
+}
+
+// Letras gigantes con agua adentro. `nivel`: [inicio, fin] de cuánta agua llevan (1 llenas, 0 vacías).
+function hazLetrero(g, yo) {
+  const r = nodo('div', `g letrero${yo ? ' suelto' : ''}`, escena);
+  r.dataset.tipo = 'letrero';
+  r.style.width = g.caja.w + 'px';
+  const fuente = g.fuente ? nodo('div', 'fuente', null, g.fuente) : null;
+  const m = 14;
+  let hoja = null, L = null;
+  g.ajusta = () => {
+    let fh = 0;
+    if (fuente) { r.appendChild(fuente); encoge(fuente, g.caja.w, Infinity, [{ el: fuente, base: 26 }], 0.75); fh = fuente.offsetHeight + 14; }
+    L = renglones(g.texto, g.caja.w - 2 * m, g.caja.h - fh - 2 * m);
+    if (Math.min(...L.ls.map(l => l.s)) < 70) aviso(`no cabe el gráfico letrero: las letras quedan de ${Math.round(Math.min(...L.ls.map(l => l.s)))} px`);
+    hoja = lamina(r, g.caja.w, Math.ceil(L.total + 2 * m));
+    if (fuente) r.appendChild(fuente);
+  };
+  const [n0, n1] = Array.isArray(g.nivel) ? g.nivel : [1, 1];
+  g.anima = (t) => {
+    const d = Math.max(0.6, (g.saleDada ? g.sale - SALE : g.sale) - g.entra - 0.9);
+    const nivel = n0 === n1 ? n0 : n0 + (n1 - n0) * suave(clamp((t - g.entra - 0.6) / (d * 0.8)));
+    hoja.pinta(t, nivel.toFixed(3), (cx, agua, ta) => {
+      cx.translate(m, m);
+      moja(cx, agua, ta, hoja.w, hoja.h - 2 * m, nivel, que => {
+        for (const l of L.ls) {
+          cx.font = LETRA.replace('100px', l.s.toFixed(2) + 'px');
+          if (que === 'fill') cx.fillText(l.txt, l.x, l.y); else cx.strokeText(l.txt, l.x, l.y);
+        }
+      }, yo ? 20 : 0);
+    });
+  };
+  return r;
+}
+
+function hazNumeroAgua(g, yo) {
+  const r = raiz(g, yo);
+  const p = parteNumero(g.valor ?? '');
+  const textos = [];
+  const sitio = nodo('div', '', r);
+  if (g.texto) textos.push({ el: nodo('div', 'num-t equilibrado', r, g.texto), base: 44 });
+  if (g.fuente) { nodo('div', 'regla', r); textos.push({ el: nodo('div', 'fuente', r, g.fuente), base: 26 }); }
+  let hoja = null, L = null;
+  const m = 6;
+  g.ajusta = () => {
+    const ancho = g.caja.w - relleno(yo);
+    encoge(r, g.caja.w, g.caja.h * 0.55, textos, 0.6, true);
+    L = renglones(String(g.valor).replace(/\s+/g, '\u00a0'), ancho - 2 * m, Math.min(300, g.caja.h - r.offsetHeight - 2 * m));
+    L.ls[0].x = m;
+    hoja = lamina(sitio, ancho, Math.ceil(L.total + 2 * m));
+    if (r.offsetHeight > g.caja.h + 0.5) aviso('no cabe el gráfico numero: se recorta');
+  };
+  g.anima = (t) => {
+    const k = p ? sale3(clamp((t - g.entra - 0.2) / 1.4)) : 1;
+    const txt = (p ? p.pre + formatea(p.valor * k, p.decimales, p.miles) + p.suf : String(g.valor)).replace(/\s+/g, '\u00a0');
+    const l = L.ls[0];
+    hoja.pinta(t, txt, (cx, agua, ta) => {
+      cx.translate(0, m);
+      moja(cx, agua, ta, hoja.w, hoja.h - 2 * m, 1, que => {
+        cx.font = LETRA.replace('100px', l.s.toFixed(2) + 'px');
+        if (que === 'fill') cx.fillText(txt, l.x, l.y); else cx.strokeText(txt, l.x, l.y);
+      }, 0);
+    });
+  };
+  return r;
+}
+
+function hazNumero(g, yo) {
+  if (g.relleno === 'agua') return hazNumeroAgua(g, yo);
+  const r = raiz(g, yo);
+  const n = nodo('div', 'num una cifra', r, String(g.valor ?? ''));
+  const textos = [{ el: n, base: 230 }];
+  if (g.texto) textos.push({ el: nodo('div', 'num-t equilibrado', r, g.texto), base: 44 });
+  if (g.fuente) { nodo('div', 'regla', r); textos.push({ el: nodo('div', 'fuente', r, g.fuente), base: 26 }); }
+  const p = parteNumero(g.valor ?? '');
+  g.ajusta = () => encoge(r, g.caja.w, g.caja.h, textos, 0.36);
+  g.anima = (t) => {
+    if (!p) return;
+    const k = sale3(clamp((t - g.entra - 0.2) / 1.4));
+    escribe(n, p.pre + formatea(p.valor * k, p.decimales, p.miles) + p.suf);
+  };
+  return r;
+}
+
+function hazHoja(g, yo) {
+  const r = raiz(g, yo, 'hoja');
+  const marco = nodo('div', 'marco', r);
+  const zoom = nodo('div', 'zoom', marco);
+  const pagina = nodo('div', 'pagina', zoom);
+  const img = nodo('img', '', pagina);
+  img.decoding = 'sync';
+  img.src = g.src;
+  g.img = img;
+  const rec = Array.isArray(g.recorte) && g.recorte.length === 4 ? g.recorte : [0, 0, 1, 1];
+  const [x0, y0, x1, y1] = rec;
+  const res = (g.resaltar || []).map((b, k) => {
+    const caja = Array.isArray(b) ? b : b.caja;
+    const cuando = Array.isArray(b) ? null : b.t;
+    const d = nodo('div', 'res', pagina);
+    const m = 0.004;
+    d.style.left = ((caja[0] - m) * 100) + '%';
+    d.style.top = ((caja[1] - m) * 100) + '%';
+    d.style.width = ((caja[2] - caja[0] + 2 * m) * 100) + '%';
+    d.style.height = ((caja[3] - caja[1] + 2 * m) * 100) + '%';
+    d.style.transform = 'scaleX(0)';
+    return { d, caja, cuando: Number.isFinite(cuando) ? cuando : g.entra + 0.7 + k * 0.5 };
+  });
+  for (const caja of g.tapar || []) {
+    const d = nodo('div', 'tapa', pagina);
+    d.style.left = (caja[0] * 100) + '%';
+    d.style.top = (caja[1] * 100) + '%';
+    d.style.width = ((caja[2] - caja[0]) * 100) + '%';
+    d.style.height = ((caja[3] - caja[1]) * 100) + '%';
+  }
+  const fuente = g.fuente ? nodo('div', 'fuente', r, g.fuente) : null;
+  const z = Array.isArray(g.zoom) && g.zoom.length === 2 ? g.zoom : [1, 1.06];
+  g.ajusta = () => {
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (fuente) encoge(r, g.caja.w, Infinity, [{ el: fuente, base: 24 }], 0.75);
+    const pad = relleno(yo);
+    const libre = g.caja.h - (r.offsetHeight - marco.offsetHeight);
+    const cw = (x1 - x0) * iw, ch = (y1 - y0) * ih;
+    const s = Math.min((g.caja.w - pad) / cw, Math.max(40, libre) / ch);
+    const bw = cw * s, bh = ch * s;
+    marco.style.width = bw.toFixed(1) + 'px';
+    marco.style.height = bh.toFixed(1) + 'px';
+    pagina.style.width = (iw * s).toFixed(2) + 'px';
+    pagina.style.height = (ih * s).toFixed(2) + 'px';
+    pagina.style.left = (-x0 * iw * s).toFixed(2) + 'px';
+    pagina.style.top = (-y0 * ih * s).toFixed(2) + 'px';
+    let fx = bw / 2, fy = bh / 2;
+    if (res.length) {
+      const c = res[0].caja;
+      fx = clamp(((c[0] + c[2]) / 2 - x0) / (x1 - x0)) * bw;
+      fy = clamp(((c[1] + c[3]) / 2 - y0) / (y1 - y0)) * bh;
+    }
+    zoom.style.transformOrigin = `${fx.toFixed(1)}px ${fy.toFixed(1)}px`;
+    if (r.offsetHeight > g.caja.h + 0.5) aviso(`no cabe el gráfico ${g.tipo}: se recorta`);
+  };
+  g.anima = (t) => {
+    const p = clamp((t - g.entra) / Math.max(0.5, g.sale - g.entra));
+    pon(zoom, 'transform', `scale(${(z[0] + (z[1] - z[0]) * p).toFixed(5)})`);
+    for (const x of res) pon(x.d, 'transform', `scaleX(${f3(suave(clamp((t - x.cuando) / 0.45)))})`);
+  };
+  return r;
+}
+
+function hazBarras(g, yo) {
+  const r = raiz(g, yo);
+  const datos = (g.datos || []).map(([k, v]) => [String(k), Number(v)]);
+  if (!datos.length) throw new Error('barras sin datos');
+  const resaltar = new Set((g.resaltar || []).map(String));
+  const etiquetas = g.etiquetas || {};
+  const tit = g.titulo ? nodo('div', 'b-tit titulo equilibrado', r, g.titulo) : null;
+  const graf = nodo('div', 'b-graf', r);
+  const base = nodo('div', 'b-base', graf);
+  const conAgua = g.relleno === 'agua';
+  let hoja = null, altoG = 0;
+  const dec = decimalesDe(datos.map(d => d[1]));
+  const miles = datos.some(d => Math.abs(d[1]) >= 10000);
+  const cols = datos.map(([k, v], i) => {
+    const barra = nodo('div', 'b-barra', graf);
+    const fuerte = resaltar.size === 0 || resaltar.has(k);
+    barra.style.background = conAgua ? 'none' : fuerte ? 'var(--azul)' : 'var(--claro)';
+    const val = nodo('div', 'b-val una cifra', graf, formatea(v, dec, miles));
+    const clave = nodo('div', 'b-clave una cifra', graf, k);
+    const etq = etiquetas[k] ? nodo('div', 'b-etq una', graf, etiquetas[k]) : null;
+    return { k, v, i, fuerte, barra, val, clave, etq };
+  });
+  // El tramo es una llave bajo los años: de qué barra a qué barra, y qué pasó en esos años.
+  const tr = g.tramo ? { a: cols.findIndex(c => c.k === String(g.tramo.de)), b: cols.findIndex(c => c.k === String(g.tramo.a)),
+    llave: nodo('div', 'b-llave', graf), txt: nodo('div', 'b-tramo equilibrado', graf, g.tramo.texto) } : null;
+  if (tr && !(tr.a >= 0 && tr.b >= tr.a)) throw new Error('el tramo de las barras nombra claves que no están en los datos');
+  const pieTxt = [g.unidad, g.fuente].filter(Boolean).join(' · ');
+  const pie = pieTxt ? nodo('div', 'b-pie fuente', r, pieTxt) : null;
+  const vmax = Math.max(0, ...datos.map(d => d[1]));
+  const vmin = Math.min(0, ...datos.map(d => d[1]));
+  g.ajusta = () => {
+    const n = cols.length, pad = relleno(yo);
+    const ancho = g.caja.w - pad;
+    const colW = ancho / n;
+    let fv = 28;
+    const mide = () => {
+      for (const c of cols) {
+        for (const e of [c.val, c.clave, c.etq]) if (e) { e.style.width = colW + 'px'; e.style.fontSize = (e === c.etq ? fv * 1.07 : fv).toFixed(1) + 'px'; }
+      }
+      return cols.some(c => [c.val, c.clave, c.etq].some(e => e && e.scrollWidth > e.clientWidth + 0.5));
+    };
+    while (mide() && fv > 16) fv -= 1;
+    const textos = [];
+    if (tit) textos.push({ el: tit, base: 42 });
+    if (pie) textos.push({ el: pie, base: 22 });
+    graf.style.height = '0px';
+    encoge(r, g.caja.w, g.caja.h - 300, textos, 0.6);
+    altoG = Math.max(200, g.caja.h - r.offsetHeight);
+    graf.style.height = altoG + 'px';
+    const sobra = r.offsetHeight - g.caja.h;   // con la gráfica en cero, los márgenes del título y del pie se encimaban
+    if (sobra > 0) { altoG -= sobra; graf.style.height = altoG + 'px'; }
+    if (conAgua) { hoja = lamina(graf, ancho, altoG); hoja.cv.style.position = 'absolute'; graf.insertBefore(hoja.cv, graf.firstChild); }
+    const lv = Math.max(fv * 1.3, ...cols.map(c => c.clave.offsetHeight)), letq = cols.some(c => c.etq) ? fv * 1.45 : 0;
+    let ht = 0;
+    if (tr) {
+      const x0 = tr.a * colW + 8, w = (tr.b - tr.a + 1) * colW - 16;
+      tr.txt.style.width = tr.llave.style.width = w + 'px';
+      tr.txt.style.left = tr.llave.style.left = x0 + 'px';
+      let ft = 34;
+      do { tr.txt.style.fontSize = ft + 'px'; ft -= 1; } while (ft > 20 && (tr.txt.offsetHeight > ft * 1.7 || tr.txt.scrollWidth > w + 0.5));
+      if (tr.txt.scrollWidth > w + 0.5) aviso('no cabe el tramo de las barras: se recorta');
+      ht = tr.txt.offsetHeight + 26;
+      tr.txt.style.top = (altoG - tr.txt.offsetHeight) + 'px';
+      tr.llave.style.top = (altoG - ht + 6) + 'px';
+    }
+    const arriba = letq + lv + 6, abajo = lv + 10 + ht;
+    const util = altoG - arriba - abajo - (vmin < 0 ? lv + 6 : 0);
+    const escala = util / Math.max(1e-9, vmax - vmin);
+    const cero = arriba + vmax * escala;
+    base.style.top = (cero - 1) + 'px';
+    const bw = Math.min(110, colW * 0.62);
+    for (const c of cols) {
+      const x = c.i * colW;
+      const h = Math.abs(c.v) * escala;
+      c.h = h;
+      c.x = x + (colW - bw) / 2;
+      c.w = bw;
+      c.cero = cero;
+      c.barra.style.left = (x + (colW - bw) / 2).toFixed(1) + 'px';
+      c.barra.style.width = bw.toFixed(1) + 'px';
+      c.barra.style.height = h.toFixed(1) + 'px';
+      c.barra.style.top = (c.v >= 0 ? cero - h : cero).toFixed(1) + 'px';
+      c.barra.style.transformOrigin = c.v >= 0 ? 'bottom center' : 'top center';
+      c.barra.style.borderRadius = c.v >= 0 ? '3px 3px 0 0' : '0 0 3px 3px';
+      for (const e of [c.val, c.clave, c.etq]) if (e) e.style.left = x.toFixed(1) + 'px';
+      c.valTop = c.v >= 0 ? cero - lv - 4 : cero + 6;
+      c.val.style.top = c.valTop.toFixed(1) + 'px';
+      c.clave.style.top = (altoG - ht - lv).toFixed(1) + 'px';
+      if (c.etq) c.etq.style.top = (c.v >= 0 ? cero - h - lv - letq : cero + h + lv + 4).toFixed(1) + 'px';
+    }
+  };
+  // Cada barra es una columna de agua: arriba lleva oleaje y las que no se resaltan van más pálidas.
+  const pintaAgua = (t) => {
+    const altos = cols.map(c => c.h * sale3(clamp((t - g.entra - 0.3 - 0.12 * c.i) / 0.7)));
+    hoja.pinta(t, altos.map(a => a.toFixed(1)).join(','), (cx, agua, ta) => {
+      const traza = que => {
+        cols.forEach((c, i) => {
+          if (altos[i] < 1) return;
+          const o = Math.min(4, altos[i] * 0.2), arriba = c.v >= 0, y = arriba ? c.cero - altos[i] : c.cero + altos[i];
+          cx.beginPath();
+          cx.moveTo(c.x, c.cero);
+          for (let k = 0; k <= 16; k++) cx.lineTo(c.x + c.w * k / 16, y + o * Math.sin(k * 0.55 + ta * 3.1 + i * 1.9));
+          cx.lineTo(c.x + c.w, c.cero);
+          cx.closePath();
+          if (que === 'fill') cx.fill(); else cx.stroke();
+        });
+      };
+      moja(cx, agua, ta, hoja.w, hoja.h, 1, traza, 0);
+      cx.globalCompositeOperation = 'source-atop';
+      cx.fillStyle = 'rgba(253, 253, 251, .58)';
+      for (const c of cols) if (!c.fuerte) cx.fillRect(c.x - 6, 0, c.w + 12, hoja.h);
+    });
+  };
+  g.anima = (t) => {
+    if (conAgua) pintaAgua(t);
+    for (const c of cols) {
+      const p = sale3(clamp((t - g.entra - 0.3 - 0.12 * c.i) / 0.7));
+      pon(c.barra, 'transform', `scaleY(${f3(p)})`);
+      const dy = (c.v >= 0 ? -1 : 1) * c.h * p;
+      pon(c.val, 'transform', `translateY(${dy.toFixed(1)}px)`);
+      pon(c.val, 'opacity', f3(clamp(p * 3)));
+      escribe(c.val, formatea(c.v * p, dec, miles));
+      if (c.etq) pon(c.etq, 'opacity', f3(sale3(clamp((t - g.entra - 1.0 - 0.12 * c.i) / 0.35))));
+    }
+    if (tr) {
+      const p = suave(clamp((t - (Number.isFinite(g.tramo.t) ? g.tramo.t : g.entra + 1.2)) / 0.6));
+      pon(tr.llave, 'transform', `scaleX(${f3(p)})`);
+      pon(tr.llave, 'opacity', f3(clamp(p * 4)));
+      pon(tr.txt, 'opacity', f3(clamp((p - 0.4) / 0.6)));
+    }
+  };
+  return r;
+}
+
+function hazCiclo(g, yo) {
+  const r = raiz(g, yo);
+  const lienzo = nodo('div', 'lienzo', r);
+  const datos = (g.pasos || []).map(p => (p && typeof p === 'object' ? p : { texto: p }));
+  const pasos = datos.map(p => String(p.texto));
+  if (pasos.length < 2) throw new Error('ciclo con menos de dos pasos');
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'c-svg');
+  lienzo.appendChild(svg);
+  const cartas = pasos.map(p => nodo('div', 'c-paso equilibrado', lienzo, p));
+  const fuente = g.fuente ? nodo('div', 'fuente', lienzo, g.fuente) : null;
+  const fin = g.sale;
+  const paso = Number.isFinite(g.paso) ? g.paso : clamp((fin - g.entra - 1.2) / pasos.length, 0.8, 3.0);
+  const t0 = g.entra + 0.2;
+  // Un paso con su propio segundo sale a tiempo con la voz; su flecha llega justo antes que él. `cierra`: cuándo se cierra la vuelta.
+  const cuando = k => (Number.isFinite(datos[k].t) ? datos[k].t : t0 + k * paso);
+  const flecha = k => {
+    if (k === pasos.length - 1 && Number.isFinite(g.cierra)) return g.cierra;
+    if (k + 1 < pasos.length && Number.isFinite(datos[k + 1].t)) return Math.max(cuando(k) + 0.25, datos[k + 1].t - 0.45);
+    return cuando(k) + Math.min(0.45, paso * 0.4);
+  };
+  let flechas = [];
+  g.ajusta = () => {
+    const pad = relleno(yo);
+    const ancho = g.caja.w - pad;
+    r.style.height = g.caja.h + 'px';
+    lienzo.style.width = ancho + 'px';
+    lienzo.style.height = (g.caja.h - (yo ? 60 : 0)) + 'px';
+    let fh = 0;
+    if (fuente) { encoge(fuente, ancho, Infinity, [{ el: fuente, base: 24 }], 0.75); fh = fuente.offsetHeight + 20; }
+    const alto = g.caja.h - (yo ? 60 : 0) - fh;
+    const cw = Math.min(380, ancho * 0.46);
+    let fs = 38, ch = 0;
+    for (;;) {
+      ch = 0;
+      for (const c of cartas) { c.style.width = cw + 'px'; c.style.height = 'auto'; c.style.fontSize = fs + 'px'; ch = Math.max(ch, c.offsetHeight); }
+      const ancha = cartas.some(c => c.scrollWidth > c.clientWidth + 0.5);
+      if ((!ancha && ch <= alto * 0.3) || fs <= 20) break;
+      fs -= 1;
+    }
+    for (const c of cartas) c.style.height = ch + 'px';
+    const cx = ancho / 2, cy = alto / 2;
+    const rx = Math.max(10, (ancho - cw) / 2), ry = Math.max(10, (alto - ch) / 2);
+    const n = cartas.length;
+    const ang = k => -Math.PI / 2 + (2 * Math.PI * k) / n;
+    const rects = cartas.map((c, k) => {
+      const x = cx + rx * Math.cos(ang(k)) - cw / 2, y = cy + ry * Math.sin(ang(k)) - ch / 2;
+      c.style.left = x.toFixed(1) + 'px';
+      c.style.top = y.toFixed(1) + 'px';
+      return { x0: x - 16, y0: y - 16, x1: x + cw + 16, y1: y + ch + 16 };
+    });
+    const dentro = (p, q) => p[0] > q.x0 && p[0] < q.x1 && p[1] > q.y0 && p[1] < q.y1;
+    const punto = a => [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+    svg.setAttribute('width', ancho);
+    svg.setAttribute('height', alto);
+    flechas = [];
+    for (let k = 0; k < n; k++) {
+      const a0 = ang(k), a1 = ang(k) + (2 * Math.PI) / n, sig = (k + 1) % n;
+      const pts = [];
+      for (let s = 0; s <= 240; s++) {
+        const p = punto(a0 + ((a1 - a0) * s) / 240);
+        if (!dentro(p, rects[k]) && !dentro(p, rects[sig])) pts.push(p);
+      }
+      if (pts.length < 4) continue;
+      const camino = document.createElementNS(ns, 'path');
+      camino.setAttribute('d', 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'));
+      camino.setAttribute('fill', 'none');
+      const cierra = k === n - 1;
+      const color = cierra ? '#c0392b' : FONDO === 'agua' ? '#0a6ea6' : '#4f5b7a';
+      camino.setAttribute('stroke', color);
+      camino.setAttribute('stroke-width', '4');
+      camino.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(camino);
+      const L = camino.getTotalLength();
+      camino.style.strokeDasharray = L.toFixed(1);
+      camino.style.strokeDashoffset = L.toFixed(1);
+      const [ex, ey] = pts[pts.length - 1], [px, py] = pts[pts.length - 3];
+      const th = Math.atan2(ey - py, ex - px), tam = 18;
+      const punta = document.createElementNS(ns, 'path');
+      const p1 = [ex - tam * Math.cos(th - 0.45), ey - tam * Math.sin(th - 0.45)];
+      const p2 = [ex - tam * Math.cos(th + 0.45), ey - tam * Math.sin(th + 0.45)];
+      punta.setAttribute('d', `M${ex.toFixed(1)} ${ey.toFixed(1)} L${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)} Z`);
+      punta.setAttribute('fill', color);
+      punta.style.opacity = '0';
+      svg.appendChild(punta);
+      flechas.push({ k, camino, punta, L });
+    }
+  };
+  g.anima = (t) => {
+    cartas.forEach((c, k) => {
+      const p = sale3(clamp((t - cuando(k)) / 0.4));
+      pon(c, 'opacity', f3(p));
+      pon(c, 'transform', `translateY(${((1 - p) * 16).toFixed(1)}px)`);
+    });
+    for (const f of flechas) {
+      const p = suave(clamp((t - flecha(f.k)) / Math.min(0.5, paso * 0.55)));
+      pon(f.camino, 'strokeDashoffset', (f.L * (1 - p)).toFixed(1));
+      pon(f.punta, 'opacity', f3(clamp((p - 0.85) / 0.15)));
+    }
+  };
+  return r;
+}
+
+function hazLinea(g, yo) {
+  const r = raiz(g, yo);
+  const lienzo = nodo('div', 'lienzo', r);
+  const filas = (g.filas || []).map(f => ({ t: Number(f.t) || 0, anio: String(f.anio ?? ''), texto: String(f.texto ?? '') }));
+  if (!filas.length) throw new Error('linea sin filas');
+  const eje = nodo('div', 'l-eje', lienzo);
+  const lleno = nodo('div', 'l-lleno', lienzo);
+  const els = filas.map(f => {
+    const fila = nodo('div', 'l-fila', lienzo);
+    const punto = nodo('div', 'l-punto', lienzo);
+    const anio = nodo('div', 'l-anio titulo una cifra', fila, f.anio);
+    const tx = nodo('div', 'l-texto', fila, f.texto);
+    return { ...f, fila, punto, anio, tx };
+  });
+  g.ajusta = () => {
+    const pad = relleno(yo);
+    const ancho = g.caja.w - pad, alto = g.caja.h - (yo ? 60 : 0);
+    r.style.height = g.caja.h + 'px';
+    lienzo.style.width = ancho + 'px';
+    lienzo.style.height = alto + 'px';
+    const izq = 50;
+    let k = 1, filaH = 0;
+    for (;;) {
+      let total = 0;
+      for (const e of els) {
+        e.fila.style.left = izq + 'px';
+        e.fila.style.width = (ancho - izq) + 'px';
+        e.anio.style.fontSize = (46 * k).toFixed(1) + 'px';
+        e.tx.style.fontSize = (34 * k).toFixed(1) + 'px';
+        total = Math.max(total, e.fila.offsetHeight);
+      }
+      filaH = total;
+      const ancha = els.some(e => e.fila.scrollWidth > e.fila.clientWidth + 0.5);
+      if ((!ancha && filaH * els.length + 18 * (els.length - 1) <= alto) || k <= 0.45) break;
+      k -= 0.03;
+    }
+    const paso = Math.min(filaH + 60, (alto - filaH) / Math.max(1, els.length - 1));
+    const y0 = (alto - (paso * (els.length - 1) + filaH)) / 2;
+    els.forEach((e, i) => {
+      const y = y0 + i * paso;
+      e.fila.style.top = y.toFixed(1) + 'px';
+      e.cy = y + e.anio.offsetHeight * 0.55;
+      e.punto.style.left = (izq / 2 - 11) + 'px';
+      e.punto.style.top = (e.cy - 11).toFixed(1) + 'px';
+    });
+    const ya = els[0].cy, yb = els[els.length - 1].cy;
+    for (const x of [eje, lleno]) { x.style.left = (izq / 2 - 1.5) + 'px'; x.style.top = ya.toFixed(1) + 'px'; x.style.height = Math.max(1, yb - ya).toFixed(1) + 'px'; }
+    lleno.style.transform = 'scaleY(0)';
+  };
+  g.anima = (t) => {
+    let alcance = 0;
+    els.forEach((e, i) => {
+      const p = sale3(clamp((t - e.t) / 0.35));
+      pon(e.fila, 'opacity', f3(0.28 + 0.72 * p));
+      pon(e.anio, 'color', mezcla(RGB.gris, RGB.azul, p));
+      pon(e.punto, 'background', mezcla(RGB.fondo, RGB.azul, p));
+      if (p > 0 && i > 0) alcance = (els[i - 1].cy - els[0].cy) + (e.cy - els[i - 1].cy) * p;
+    });
+    const total = els[els.length - 1].cy - els[0].cy;
+    pon(lleno, 'transform', `scaleY(${f3(total > 0 ? alcance / total : 0)})`);
+  };
+  return r;
+}
+
+function hazCierre(g, yo) {
+  const r = raiz(g, yo);
+  const t = nodo('div', 'ci-t titulo equilibrado', r, g.texto || '');
+  const regla = nodo('div', 'regla', r);
+  const textos = [{ el: t, base: 80 }];
+  const partes = [regla];
+  if (g.dia !== undefined && g.dia !== null && g.dia !== '') {
+    const d = nodo('div', 'ci-dia una', r, `Día ${g.dia}`);
+    textos.push({ el: d, base: 42 });
+    partes.push(d);
+  }
+  const web = nodo('div', 'ci-web una', r, 'aguagdl.com');
+  textos.push({ el: web, base: 30 });
+  partes.push(web);
+  g.ajusta = () => encoge(r, g.caja.w, g.caja.h, textos);
+  g.anima = (tt) => {
+    partes.forEach((e, i) => pon(e, 'opacity', f3(sale3(clamp((tt - g.entra - 0.35 - 0.2 * i) / 0.4)))));
+  };
+  return r;
+}
+
+const HAZ = { cita: hazCita, texto: hazTexto, letrero: hazLetrero, numero: hazNumero, oficio: hazHoja, imagen: hazHoja, barras: hazBarras, ciclo: hazCiclo, linea: hazLinea, cierre: hazCierre };
+
+// ---- la vista previa: un cuadro quieto, con una silueta donde va Ricardo ----
+
+const SILUETA = 'M80 1920 C82 1560 78 1330 118 1210 C150 1112 262 1062 382 1026 C446 1006 472 978 474 930 L474 846 C420 800 392 722 392 640 C392 520 452 446 540 446 C628 446 688 520 688 640 C688 722 660 800 606 846 L606 930 C608 978 634 1006 698 1026 C818 1062 930 1112 962 1210 C1002 1330 998 1560 1000 1920 Z';
+function pintaEscenario(vista, modo) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const capa = (clase, contenido) => {
+    const s = document.createElementNS(ns, 'svg');
+    s.setAttribute('class', clase);
+    s.setAttribute('viewBox', '0 0 1080 1920');
+    s.innerHTML = contenido;
+    document.body.appendChild(s);
+  };
+  document.querySelectorAll('.detras, .delante').forEach(e => e.remove());
+  const letra = 'font-family="Baskerville, Palatino, serif" font-style="italic" text-anchor="middle"';
+  if (modo === 'yo') {
+    capa('detras', `<rect width="1080" height="1920" fill="#dde5ea"/><path d="${SILUETA}" fill="#93a1b5"/><text x="540" y="664" ${letra} font-size="76" fill="#fdfdfb">tú</text>`);
+    return null;
+  }
+  let img = null;
+  if (vista.agua) {
+    img = nodo('img', 'detras', document.body);
+    img.src = vista.agua;
+  }
+  if (modo === 'recorte') {
+    const k = vista.persona || 0.62;
+    capa('delante', `<g transform="translate(${540 - 540 * k} ${1920 - 1920 * k}) scale(${k})"><path d="${SILUETA}" fill="#14213d" stroke="#fdfdfb" stroke-width="10"/><text x="540" y="690" ${letra} font-size="110" fill="#fdfdfb">tú</text></g>`);
+  }
+  return img;
+}
+
+window.preparar = async function (cfg) {
+  const modo = cfg.modo || 'completo';
+  if (!['yo', 'recorte', 'completo'].includes(modo)) throw new Error(`modo desconocido: ${modo}`);
+  const dur = Number(cfg.duracion);
+  if (!(dur > 0)) throw new Error('duracion inválida');
+  const yo = modo === 'yo';
+  FONDO = cfg.fondo || null;
+  RGB = FONDO === 'agua' ? MOJADO : LISO;
+  const transparente = yo || FONDO === 'agua';
+  document.body.className = (transparente && !cfg.vista ? '' : 'opaco') + (FONDO === 'agua' ? ' agua' : '');
+  const escenario = cfg.vista ? pintaEscenario(cfg.vista, modo) : null;
+  escena.innerHTML = '';
+  avisos.length = 0;
+  const gs = (cfg.graficos || []).map((g, i) => normaliza(g, i, dur, modo));
+  const dias = gs.filter(g => g.tipo === 'dia');
+  const resto = gs.filter(g => g.tipo !== 'dia');
+  for (const g of dias) g.raiz = hazDia(g, yo, modo);
+  let arriba = SEG.y0;
+  if (dias.length) {
+    for (const g of dias) g.ajusta();
+    arriba = SEG.y0 + Math.max(...dias.map(g => g.raiz.offsetHeight)) + 30;
+  }
+  const reg = regiones(modo, arriba, cfg.linea, cfg.seco);
+  const porPos = new Map();
+  for (const g of resto) {
+    const p = reg[g.pos] ? g.pos : (yo ? 'abajo' : 'area');
+    if (!porPos.has(p)) porPos.set(p, []);
+    porPos.get(p).push(g);
+  }
+  for (const [p, lista] of porPos) for (const grupo of agrupa(lista)) reparte(grupo, reg[p]);
+  for (const g of resto) g.raiz = HAZ[g.tipo](g, yo);
+  await document.fonts.ready;
+  const imgs = resto.filter(g => g.img).map(g => g.img.decode().catch(() => { throw new Error(`no pude cargar la imagen ${g.src}`); }));
+  if (escenario) imgs.push(escenario.decode().catch(() => { throw new Error(`no pude cargar el fondo ${cfg.vista.agua}`); }));
+  if (resto.some(g => g.tipo === 'letrero' || g.relleno === 'agua')) await document.fonts.load(LETRA, '0');
+  await Promise.all(imgs);
+  for (const g of resto) {
+    g.ajusta();
+    if (g.tipo !== 'letrero') g.raiz.style.maxHeight = g.caja.h + 'px';   // después de ajustar: con el tope puesto, la altura siempre parece caber
+    coloca(g);
+  }
+  resto.forEach(cortado);
+  E = { graficos: gs, modo, dur };
+  return { duracion: dur, transparente: transparente && !cfg.vista, avisos: [...avisos] };
+};
+
+window.dibujar = function (t) {
+  cambio = false;
+  for (const g of E.graficos) {
+    const a = sale3(clamp((t - g.entra) / ENTRA));
+    const b = g.saleDada ? clamp((g.sale - t) / SALE) : 1;
+    const o = a * b;
+    pon(g.raiz, 'opacity', f3(o));
+    pon(g.raiz, 'visibility', o > 0 ? 'visible' : 'hidden');
+    pon(g.raiz, 'transform', `translateY(${((1 - a) * SUBE).toFixed(1)}px)`);
+    if (o > 0) g.anima(t);
+  }
+  return { cambio };
+};
+
+window.tapadas = function () {
+  const cajas = [];
+  let opacidad = 0;
+  for (const d of document.querySelectorAll('.tapa')) {
+    const g = d.closest('.g');
+    if (getComputedStyle(g).visibility !== 'visible') continue;
+    const b = d.getBoundingClientRect(), m = d.closest('.marco').getBoundingClientRect();
+    const c = [Math.max(b.left, m.left), Math.max(b.top, m.top), Math.min(b.right, m.right), Math.min(b.bottom, m.bottom)]
+      .map(v => Math.round(v * 10) / 10);
+    if (c[2] > c[0] && c[3] > c[1]) { cajas.push(c); opacidad = Math.max(opacidad, +getComputedStyle(g).opacity); }
+  }
+  return { opacidad, cajas };
+};
+</script>
+</body>
+</html>

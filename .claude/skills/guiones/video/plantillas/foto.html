@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>estilo foto</title>
+<!-- El estilo de la serie («A», elegido por Ricardo el 21 dic 2026): letra chica abajo a la izquierda, sin tarjetas, sobre su toma
+     o sobre una foto con grano. armar.py pone el fondo y la figura debajo; aquí solo van la sombra y los textos. -->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+body { position: relative; color: var(--tinta); font-family: var(--letra); font-weight: var(--peso); -webkit-font-smoothing: antialiased; }
+.capa { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.g { position: absolute; left: var(--izq); width: var(--ancho); opacity: 0; visibility: hidden; }
+.g > div { text-wrap: balance; }
+.tit { line-height: var(--renglon); letter-spacing: var(--junta); }
+.apoyo { line-height: 1.25; }
+.num { line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
+.pie { line-height: 1.35; font-weight: 400; }
+.cifra { font-variant-numeric: lining-nums tabular-nums; }
+.una { white-space: nowrap; }
+
+.fila { display: flex; align-items: center; }
+.fila i { display: block; flex: none; background: var(--tinta); }
+.barras .filas { position: relative; }
+.llave { position: absolute; width: 14px; border: 3px solid var(--tinta); border-left: 0; }
+.tramo { position: absolute; display: flex; align-items: center; line-height: 1.2; }
+.linea .fila { align-items: baseline; }
+.ciclo .vuelta { position: relative; }
+.ciclo svg { position: absolute; left: 0; top: 0; overflow: visible; fill: none; stroke: var(--tinta); stroke-linecap: round; stroke-linejoin: round; }
+
+.marco { position: relative; overflow: hidden; background: #fff; }
+.zoom { position: absolute; inset: 0; }
+.pagina { position: absolute; }
+.pagina img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.res { position: absolute; background: rgba(86, 135, 222, .42); mix-blend-mode: multiply; transform-origin: left center; z-index: 1; }
+.tapa { position: absolute; background: #0b1536; box-shadow: 0 0 0 3px #0b1536; z-index: 2; }
+</style>
+</head>
+<body>
+<div id="vista"></div>
+<div id="sombra" class="capa"></div>
+<div id="escena"></div>
+<script>
+'use strict';
+/* Tamaños en px de un cuadro de 1080 × 1920. Las tablas se llaman como en experiments/animacion/estilo-dia/film.html, que es donde se
+   mueven en el taller: lo que Ricardo cambie allá se copia aquí. */
+const LETRA = { fuente: 'Helvetica Neue', peso: 500, titular: 66, letrero: 84, cifra: 190, apoyo: 44, pie: 27, dia: 32, renglon: 1.14, junta: -.015 };
+/* abajo: del texto a la orilla de abajo. TikTok tapa los últimos 420 px, los 260 de arriba y los 190 de la derecha. */
+const LUGAR = { izquierda: 90, ancho: 800, abajo: 430, dia: 262 };
+const SOMBRA = { color: '#080c1c', abajo: .85, desde: 45, llena: 82, arriba: .6, baja: 24 };
+const ENTRA = { ini: .15, dur: .45, paso: .12, sube: 24 }, SALE = .3;
+const BARRA = { grueso: 14, crece: .8 };
+const TINTA = '#f5efdc';
+/* Hasta dónde pueden subir los textos: en yo y en recorte, sin llegar a la cara. */
+const TOPE = { yo: 960, recorte: 1010, completo: 350 };
+const HUECO = 54, W = 1080, H = 1920;
+
+const escena = document.getElementById('escena'), avisos = [];
+let E = null, cambio = false;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sale3 = x => 1 - Math.pow(1 - clamp(x), 3);
+const suave = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const f3 = x => (Math.round(x * 1000) / 1000).toFixed(3);
+function pon(el, prop, v) { const c = el.__c || (el.__c = {}); if (c[prop] !== v) { c[prop] = v; el.style[prop] = v; cambio = true; } }
+function escribe(el, v) { if (el.__t !== v) { el.__t = v; el.textContent = v; cambio = true; } }
+function nodo(tag, clase, padre, txt) { const e = document.createElement(tag); if (clase) e.className = clase; if (txt !== undefined) e.textContent = txt; if (padre) padre.appendChild(e); return e; }
+function aviso(m) { avisos.push(m); console.warn(m); }
+
+function parteNumero(s) {
+  const m = String(s).match(/^([\s\S]*?)([−-]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?([\s\S]*)$/);
+  if (!m) return null;
+  const [, pre, signo, ent, dec = '', suf] = m;
+  return { pre, valor: Number(ent.replace(/,/g, '') + (dec ? '.' + dec : '')) * (signo ? -1 : 1), decimales: dec.length, miles: ent.includes(','), suf };
+}
+function formatea(v, decimales, miles) {
+  let s = Math.abs(v).toFixed(decimales);
+  if (miles) { const [e, d] = s.split('.'); s = e.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d !== undefined ? '.' + d : ''); }
+  return (v < 0 && Number(s.replace(/,/g, '')) !== 0 ? '−' : '') + s;
+}
+const decimalesDe = vs => Math.min(2, Math.max(0, ...vs.map(v => (String(v).split('.')[1] || '').length)));
+const conComillas = t => { t = String(t || '').trim(); return /^[«"“]/.test(t) ? t : `«${t}»`; };
+
+/* ---- piezas: cada gráfico arma sus partes, que entran una tras otra ---- */
+
+// Un texto. `base` es su tamaño; `mide` lo achica con el resto cuando el bloque no cabe, hasta `min` px.
+function letra(g, clase, base, txt, arriba = 0, min = 24) {
+  const el = nodo('div', clase, g.raiz, txt);
+  g.textos.push({ el, base, arriba, min });
+  g.partes.push(el);
+  return el;
+}
+const pie = (g, txt, arriba = 30) => { if (txt) letra(g, 'pie', LETRA.pie, txt, arriba, 22).__tope = .85; };
+
+const HAZ = {
+  texto(g) { letra(g, 'tit', LETRA.titular, g.texto); pie(g, g.fuente); },
+  letrero(g) { letra(g, 'tit', LETRA.letrero, g.texto); pie(g, g.fuente); },
+  cita(g) { letra(g, 'tit', LETRA.titular, conComillas(g.texto)); pie(g, g.fuente); },
+
+  numero(g) {
+    const n = letra(g, 'num cifra', LETRA.cifra, String(g.valor), 0, 90), p = parteNumero(g.valor);
+    if (g.texto) letra(g, 'apoyo', LETRA.apoyo, g.texto, 20);
+    pie(g, g.fuente);
+    g.anima = t => { if (p) escribe(n, p.pre + formatea(p.valor * sale3((t - g.entra - .2) / 1.4), p.decimales, p.miles) + p.suf); };
+  },
+
+  cierre(g) {
+    letra(g, 'tit', LETRA.titular, g.texto);
+    const d = g.dia !== undefined && g.dia !== null && g.dia !== '' ? `Día ${g.dia} · ` : '';
+    letra(g, 'apoyo una', LETRA.dia, `${d}aguagdl.com`, 30);
+  },
+
+  barras(g) {
+    const datos = g.datos.map(([k, v]) => [String(k), Number(v)]), fuertes = new Set((g.resaltar || []).map(String)), etq = g.etiquetas || {};
+    const dec = decimalesDe(datos.map(d => d[1])), miles = datos.some(d => Math.abs(d[1]) >= 1000), vmax = Math.max(1e-9, ...datos.map(d => Math.abs(d[1])));
+    if (g.titulo) letra(g, 'tit', LETRA.titular, g.titulo);
+    const caja = nodo('div', 'filas', g.raiz);
+    g.partes.push(caja);
+    const filas = datos.map(([k, v]) => {
+      const f = nodo('div', 'fila apoyo', caja), a = nodo('span', 'una cifra', f, k), b = nodo('i', '', f), c = nodo('span', 'una cifra', f, formatea(v, dec, miles));
+      const e = etq[k] ? nodo('span', 'una', f, etq[k]) : null;
+      return { f, a, b, c, e, v, k, tenue: fuertes.size && !fuertes.has(k) };
+    });
+    const tr = g.tramo ? { a: datos.findIndex(d => d[0] === String(g.tramo.de)), b: datos.findIndex(d => d[0] === String(g.tramo.a)), llave: nodo('div', 'llave', caja), txt: nodo('div', 'tramo', caja, g.tramo.texto) } : null;
+    pie(g, [g.unidad, g.fuente].filter(Boolean).join(' · '));
+    let largo = 1;
+    g.mide = k => {
+      const s = LETRA.apoyo * (datos.length > 4 ? .82 : 1) * k, aire = 24 * k;
+      caja.style.marginTop = (g.titulo ? 34 * k : 0) + 'px';
+      caja.style.fontSize = s + 'px';
+      for (const x of filas) { x.a.style.width = 'auto'; x.f.style.gap = aire + 'px'; x.f.style.marginTop = (x === filas[0] ? 0 : 10 * k) + 'px'; x.c.style.width = 'auto'; }
+      const wa = Math.max(...filas.map(x => x.a.offsetWidth)), wc = Math.max(...filas.map(x => { escribe(x.c, formatea(x.v, dec, miles)); return x.c.offsetWidth; })), we = Math.max(0, ...filas.map(x => (x.e ? x.e.offsetWidth + aire : 0)));
+      const lado = tr ? 230 : 0;
+      largo = LUGAR.ancho - wa - wc - we - 2 * aire - lado;
+      for (const x of filas) x.a.style.width = wa + 'px';
+      if (tr) {
+        const y0 = filas[tr.a].f.offsetTop + 8, y1 = filas[tr.b].f.offsetTop + filas[tr.b].f.offsetHeight - 8, x = LUGAR.ancho - lado + 6;
+        Object.assign(tr.llave.style, { left: x + 'px', top: y0 + 'px', height: y1 - y0 + 'px' });
+        Object.assign(tr.txt.style, { left: x + 32 + 'px', top: y0 + 'px', height: y1 - y0 + 'px', width: lado - 38 + 'px', fontSize: Math.max(26, 32 * k) + 'px' });
+      }
+      return largo >= 150 && (!tr || tr.txt.scrollWidth <= tr.txt.clientWidth + 1);
+    };
+    g.anima = t => {
+      filas.forEach((x, i) => {
+        const p = sale3((t - g.entra - ENTRA.ini - ENTRA.paso * (i + 1)) / BARRA.crece);
+        pon(x.f, 'opacity', f3((x.tenue ? .6 : 1) * clamp(p * 3)));
+        pon(x.b, 'width', (Math.abs(x.v) / vmax * largo * p).toFixed(1) + 'px');
+        pon(x.b, 'height', BARRA.grueso + 'px');
+        escribe(x.c, formatea(x.v * p, dec, miles));
+        if (x.e) pon(x.e, 'opacity', f3(sale3((t - g.entra - 1 - ENTRA.paso * i) / .35)));
+      });
+      if (tr) { const p = suave((t - (Number.isFinite(g.tramo.t) ? g.tramo.t : g.entra + 1.2)) / .5); pon(tr.llave, 'opacity', f3(p)); pon(tr.txt, 'opacity', f3(p)); }
+    };
+  },
+
+  linea(g) {
+    const filas = g.filas.map((f, i) => {
+      const el = nodo('div', 'fila apoyo', g.raiz), a = nodo('span', 'una cifra', el, String(f.anio ?? '')), b = nodo('span', '', el, String(f.texto ?? ''));
+      a.style.flex = 'none'; a.style.opacity = .7;
+      g.textos.push({ el, base: LETRA.apoyo, arriba: i ? 22 : 0, min: 28 });
+      return { el, a, t: Number(f.t) || 0 };
+    });
+    pie(g, g.fuente);
+    g.mide = () => { for (const f of filas) { f.a.style.width = 'auto'; f.el.style.gap = '28px'; } const w = Math.max(...filas.map(f => f.a.offsetWidth)); for (const f of filas) f.a.style.width = w + 'px'; return true; };
+    g.anima = t => { for (const f of filas) { const p = sale3((t - Math.max(f.t, g.entra)) / ENTRA.dur); pon(f.el, 'opacity', f3(p)); pon(f.el, 'transform', `translateY(${((1 - p) * ENTRA.sube).toFixed(1)}px)`); } };
+  },
+
+  // Los pasos en una lista; una línea baja junto a ellos y, al cerrar, regresa por fuera hasta el primero.
+  // Un paso que en este bloque no llega a salir no ocupa lugar, y entonces la vuelta no se cierra.
+  ciclo(g) {
+    const todos = g.pasos.map(p => (typeof p === 'object' ? p : { texto: p })), datos = todos.filter(d => !(d.t >= g.sale)), entero = datos.length === todos.length;
+    if (!datos.length) throw new Error('ningún paso del ciclo sale durante el gráfico');
+    const caja = nodo('div', 'vuelta', g.raiz), ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg'), traza = () => svg.appendChild(document.createElementNS(ns, 'path'));
+    caja.appendChild(svg);
+    g.partes.push(caja);
+    const n = datos.length, paso = Number.isFinite(g.paso) ? g.paso : clamp((g.sale - g.entra - 1.2) / n, .8, 3);
+    const cuando = datos.map((d, i) => (Number.isFinite(d.t) ? d.t : g.entra + .2 + i * paso)), cierra = !entero ? Infinity : Number.isFinite(g.cierra) ? g.cierra : cuando[n - 1] + Math.min(.6, paso * .5);
+    const pasos = datos.map(d => nodo('div', 'tit', caja, d.texto)), tramos = datos.slice(1).map(traza), regreso = traza(), punta = traza();
+    pie(g, g.fuente, 36);
+    let largos = [], vuelta = 0;
+    g.mide = k => {
+      const s = LETRA.titular * .88 * k, x = 44, m = 78;
+      pasos.forEach((p, i) => { p.style.fontSize = s + 'px'; p.style.paddingLeft = m + 'px'; p.style.marginTop = (i ? 40 * k : 0) + 'px'; });
+      const y = pasos.map(p => p.offsetTop + s * LETRA.renglon / 2), R = 22;
+      svg.setAttribute('width', LUGAR.ancho); svg.setAttribute('height', caja.offsetHeight); svg.setAttribute('stroke-width', 4);
+      largos = tramos.map((p, i) => { p.setAttribute('d', `M${x} ${y[i]} V${y[i + 1]}`); return y[i + 1] - y[i]; });
+      regreso.setAttribute('d', `M${x} ${y[n - 1]} a${R} ${R} 0 0 1 ${-2 * R} 0 V${y[0]} a${R} ${R} 0 0 1 ${2 * R} 0`);
+      vuelta = regreso.getTotalLength();
+      punta.setAttribute('d', `M${x - 11} ${y[0] - 13} L${x} ${y[0]} L${x + 11} ${y[0] - 13}`);
+      tramos.forEach((p, i) => { p.style.strokeDasharray = largos[i] + ' 9999'; });
+      regreso.style.strokeDasharray = vuelta + ' 9999';
+      return true;
+    };
+    g.anima = t => {
+      pasos.forEach((p, i) => { const q = sale3((t - cuando[i]) / ENTRA.dur); pon(p, 'opacity', f3(q)); pon(p, 'transform', `translateY(${((1 - q) * ENTRA.sube).toFixed(1)}px)`); });
+      tramos.forEach((p, i) => { const q = suave((t - cuando[i + 1] + .3) / .5); pon(p, 'strokeDashoffset', (largos[i] * (1 - q)).toFixed(1)); pon(p, 'opacity', q > 0 ? '1' : '0'); });
+      const q = suave((t - cierra) / .9);
+      pon(regreso, 'strokeDashoffset', (vuelta * (1 - q)).toFixed(1)); pon(regreso, 'opacity', q > 0 ? '1' : '0'); pon(punta, 'opacity', f3((q - .9) / .1 > 0 ? (q - .9) / .1 : 0));
+    };
+  },
+
+  oficio(g) {
+    const marco = nodo('div', 'marco', g.raiz), zoom = nodo('div', 'zoom', marco), pagina = nodo('div', 'pagina', zoom), img = nodo('img', '', pagina);
+    g.partes.push(marco);
+    img.decoding = 'sync'; img.src = g.src; g.img = img;
+    const [x0, y0, x1, y1] = Array.isArray(g.recorte) && g.recorte.length === 4 ? g.recorte : [0, 0, 1, 1];
+    const pct = (d, c, m) => Object.assign(d.style, { left: (c[0] - m) * 100 + '%', top: (c[1] - m) * 100 + '%', width: (c[2] - c[0] + 2 * m) * 100 + '%', height: (c[3] - c[1] + 2 * m) * 100 + '%' });
+    const res = (g.resaltar || []).map((b, k) => { const caja = Array.isArray(b) ? b : b.caja, d = nodo('div', 'res', pagina); pct(d, caja, .004); return { d, caja, cuando: !Array.isArray(b) && Number.isFinite(b.t) ? b.t : g.entra + .7 + k * .5 }; });
+    for (const caja of g.tapar || []) pct(nodo('div', 'tapa', pagina), caja, 0);
+    pie(g, g.fuente, 22);
+    const z = Array.isArray(g.zoom) && g.zoom.length === 2 ? g.zoom : [1, 1.06];
+    g.mide = (k, libre) => {
+      const iw = img.naturalWidth, ih = img.naturalHeight, cw = (x1 - x0) * iw, ch = (y1 - y0) * ih;
+      marco.style.height = '0px';
+      const s = Math.min(LUGAR.ancho / cw, Math.max(60, Math.min(libre - g.raiz.offsetHeight, LUGAR.ancho * 1.2 * k)) / ch), bw = cw * s, bh = ch * s;
+      Object.assign(marco.style, { width: bw + 'px', height: bh + 'px' });
+      Object.assign(pagina.style, { width: iw * s + 'px', height: ih * s + 'px', left: -x0 * iw * s + 'px', top: -y0 * ih * s + 'px' });
+      const c = res.length ? res[0].caja : [x0, y0, x1, y1];
+      zoom.style.transformOrigin = `${clamp(((c[0] + c[2]) / 2 - x0) / (x1 - x0)) * bw}px ${clamp(((c[1] + c[3]) / 2 - y0) / (y1 - y0)) * bh}px`;
+      return true;
+    };
+    g.anima = t => {
+      pon(zoom, 'transform', `scale(${(z[0] + (z[1] - z[0]) * clamp((t - g.entra) / Math.max(.5, g.sale - g.entra))).toFixed(5)})`);
+      for (const x of res) pon(x.d, 'transform', `scaleX(${f3(suave((t - x.cuando) / .45))})`);
+    };
+  },
+};
+HAZ.imagen = HAZ.oficio;
+
+/* ---- acomodo: lo que coincide en el tiempo se apila, parado en la misma línea de abajo ---- */
+
+function agrupa(gs) {
+  const grupos = [];
+  let fin = -Infinity;
+  for (const g of [...gs].sort((a, b) => a.entra - b.entra || a.i - b.i)) {
+    if (g.entra < fin - 1e-6) grupos[grupos.length - 1].push(g); else { grupos.push([g]); fin = -Infinity; }
+    fin = Math.max(fin, g.sale);
+  }
+  for (const x of grupos) x.sort((a, b) => a.i - b.i);
+  return grupos;
+}
+
+function acomoda(grupo, tope) {
+  const suelo = H - LUGAR.abajo, alto = suelo - tope;
+  let k = 1, h = 0;
+  for (;;) {
+    let ok = true;
+    for (const g of grupo) for (const x of g.textos) { x.el.style.fontSize = Math.max(x.min, x.base * k) + 'px'; x.el.style.marginTop = x.arriba * k + 'px'; }
+    for (const g of grupo) if (g.mide) {
+      const otros = grupo.reduce((s, o) => s + (o === g ? 0 : o.raiz.offsetHeight), 0) + HUECO * k * (grupo.length - 1);
+      ok = g.mide(k, alto - otros) && ok;
+    }
+    h = grupo.reduce((s, g) => s + g.raiz.offsetHeight, 0) + HUECO * k * (grupo.length - 1);
+    ok = ok && h <= alto + .5 && grupo.every(g => g.raiz.scrollWidth <= LUGAR.ancho + 1);
+    if (ok) break;
+    if (k <= .5) { aviso(`no cabe el gráfico ${grupo.map(g => g.tipo).join(' + ')}: mide ${Math.round(h)} px y hay ${alto}`); break; }
+    k = Math.max(.5, k - .03);
+  }
+  let y = suelo - h;
+  for (const g of grupo) { g.raiz.style.top = Math.round(y) + 'px'; y += g.raiz.offsetHeight + HUECO * k; }
+  return suelo - h;
+}
+
+/* ---- la vista previa: el fondo y una silueta donde va Ricardo ---- */
+
+const SILUETA = 'M80 1920 C82 1560 78 1330 118 1210 C150 1112 262 1062 382 1026 C446 1006 472 978 474 930 L474 846 C420 800 392 722 392 640 C392 520 452 446 540 446 C628 446 688 520 688 640 C688 722 660 800 606 846 L606 930 C608 978 634 1006 698 1026 C818 1062 930 1112 962 1210 C1002 1330 998 1560 1000 1920 Z';
+async function pintaVista(v, modo) {
+  const d = document.getElementById('vista');
+  d.innerHTML = modo === 'yo' ? '<div class="capa" style="background:linear-gradient(100deg,#d8d3ca,#c2bcb1)"></div>' : '<img class="capa">';
+  if (modo !== 'yo') { const i = d.firstChild; i.src = v.foto; await i.decode().catch(() => { throw new Error(`no pude cargar el fondo ${v.foto}`); }); }
+  if (modo === 'completo') return;
+  const k = modo === 'yo' ? 1 : v.persona;
+  d.insertAdjacentHTML('beforeend', `<svg class="capa" viewBox="0 0 1080 1920"><g transform="translate(${540 - 540 * k} ${1920 - 1920 * k}) scale(${k})"><path d="${SILUETA}" fill="#8d98ab"/><text x="540" y="664" font-family="Baskerville, serif" font-style="italic" font-weight="400" text-anchor="middle" font-size="64" fill="#fff">tú</text></g></svg>`);
+}
+
+window.preparar = async function (cfg) {
+  const modo = cfg.modo, dur = Number(cfg.duracion);
+  if (!TOPE[modo]) throw new Error(`modo desconocido: ${modo}`);
+  if (!(dur > 0)) throw new Error('duracion inválida');
+  const s = document.body.style, v = { letra: `"${LETRA.fuente}", Helvetica, Arial, sans-serif`, peso: LETRA.peso, renglon: LETRA.renglon, junta: LETRA.junta + 'em', izq: LUGAR.izquierda + 'px', ancho: LUGAR.ancho + 'px', tinta: TINTA };
+  for (const k in v) s.setProperty('--' + k, v[k]);
+  escena.innerHTML = ''; avisos.length = 0;
+  if (cfg.vista) await pintaVista(cfg.vista, modo);
+  const gs = (cfg.graficos || []).map((g, i) => {
+    const entra = Number.isFinite(g.entra) ? g.entra : 0, saleDada = Number.isFinite(g.sale);
+    return { ...g, i, entra, saleDada, sale: saleDada ? Math.min(g.sale, dur) : dur, textos: [], partes: [] };
+  });
+  for (const g of gs) {
+    g.raiz = nodo('div', `g ${g.tipo}`, escena);
+    if (g.tipo === 'dia') { letra(g, 'una', LETRA.dia, g.texto || ''); g.raiz.style.top = LUGAR.dia + 'px'; }
+    else if (HAZ[g.tipo]) HAZ[g.tipo](g);
+    else throw new Error(`tipo de gráfico desconocido: ${g.tipo}`);
+  }
+  await document.fonts.ready;
+  await Promise.all(gs.filter(g => g.img).map(g => g.img.decode().catch(() => { throw new Error(`no pude cargar la imagen ${g.src}`); })));
+  for (const g of gs) if (g.tipo === 'dia') {
+    g.textos[0].el.style.fontSize = LETRA.dia + 'px';
+    if (g.raiz.scrollWidth > LUGAR.ancho + 1) aviso('no cabe el gráfico dia en un renglón');
+  }
+  const arriba = Math.min(H, ...agrupa(gs.filter(g => g.tipo !== 'dia')).map(x => acomoda(x, TOPE[modo])));
+  // Cuando el texto sube más de lo normal, la sombra de abajo sube con él para que se siga leyendo.
+  const desde = Math.min(SOMBRA.desde, (arriba - 420) / H * 100), llena = desde + SOMBRA.llena - SOMBRA.desde, c = SOMBRA.color;
+  const alfa = a => Math.round(255 * a).toString(16).padStart(2, '0');
+  document.getElementById('sombra').style.background = `linear-gradient(${c}${alfa(SOMBRA.arriba)}, ${c}00 ${SOMBRA.baja}%), linear-gradient(${c}00 ${desde}%, ${c}${alfa(SOMBRA.abajo)} ${llena}%)`;
+  E = { graficos: gs, dur };
+  return { duracion: dur, transparente: !cfg.vista, avisos: [...avisos] };
+};
+
+window.dibujar = function (t) {
+  cambio = false;
+  for (const g of E.graficos) {
+    const o = t < g.entra ? 0 : g.saleDada ? clamp((g.sale - t) / SALE) : 1;
+    pon(g.raiz, 'opacity', f3(o));
+    pon(g.raiz, 'visibility', o > 0 ? 'visible' : 'hidden');
+    if (!o) continue;
+    g.partes.forEach((el, i) => {
+      const p = g.entra <= -.5 ? 1 : sale3((t - g.entra - i * ENTRA.paso) / ENTRA.dur);
+      pon(el, 'opacity', f3(p * (el.__tope || 1)));
+      pon(el, 'transform', `translateY(${((1 - p) * ENTRA.sube).toFixed(1)}px)`);
+    });
+    if (g.anima) g.anima(t);
+  }
+  return { cambio };
+};
+
+window.tapadas = function () {
+  const cajas = [];
+  let opacidad = 0;
+  for (const d of document.querySelectorAll('.tapa')) {
+    const g = d.closest('.g'), marco = d.closest('.marco');
+    if (getComputedStyle(g).visibility !== 'visible') continue;
+    const b = d.getBoundingClientRect(), m = marco.getBoundingClientRect();
+    const c = [Math.max(b.left, m.left), Math.max(b.top, m.top), Math.min(b.right, m.right), Math.min(b.bottom, m.bottom)].map(v => Math.round(v * 10) / 10);
+    if (c[2] > c[0] && c[3] > c[1]) { cajas.push(c); opacidad = Math.max(opacidad, getComputedStyle(g).opacity * getComputedStyle(marco).opacity); }
+  }
+  return { opacidad, cajas };
+};
+</script>
+</body>
+</html>
