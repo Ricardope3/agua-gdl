@@ -21,6 +21,12 @@ h2 { font-size: 13px; margin: 0; font-weight: 650 }
 #comparar[aria-pressed=true] { background: var(--tinta); border-color: var(--tinta); color: #fff }
 
 #lado { grid-area: l; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--raya) }
+#fotos { padding: 10px 8px 0 }
+#fotos button { width: 100% }
+.quita { display: block; margin: 0 0 6px 16px; border: 0; padding: 3px 8px; color: var(--gris); font-size: 12px }
+.quita:hover, .quita[data-seguro] { color: var(--rojo) }
+body.foto #tiempo, body.foto [data-p=elemento] { display: none }
+body.suelta #mesa { outline: 3px dashed var(--cobalto); outline-offset: -10px }
 #peliculas { flex: 1.25; overflow-y: auto; padding: 10px 8px; min-height: 0 }
 #peliculas h2 { padding: 10px 8px 4px; color: var(--gris); font-weight: 500 }
 #peliculas h2:first-child { padding-top: 2px }

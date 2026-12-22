@@ -1,11 +1,18 @@
 /* Las películas que abre el taller. archivo: desde experiments/animacion/. ad: su adaptador (adaptadores.js).
    fuente: [archivo, qué vive ahí], desde la raíz del repo; film.html casi siempre sale de un build.py y lo que se escriba en ella se pierde. rehacer: cómo se reconstruye.
    texto: qué más cambiar cuando cambia un texto. «Copiar cambios» copia todo esto, y prueba.mjs revisa que cada valor que ofrece el taller esté en uno de esos archivos. */
-import { existsSync } from "node:fs"; import { homedir } from "node:os"; import { join } from "node:path";
+import { existsSync, readdirSync, openSync, readSync, closeSync } from "node:fs"; import { homedir } from "node:os"; import { dirname, join } from "node:path"; import { fileURLToPath } from "node:url";
 /* reflejos-agua es un archivo con tres videos (?v=1, 2 o 3) y lee sus láminas de ?tex=. Salen de los videos de otra persona, así que no van en el repo: placas-reflejos.sh las deja aquí. */
 export const PLACAS = process.env.PLACAS || join(homedir(), "Movies/agua-gdl/reflejos-agua/placas");
 /* Lo que sigue del nombre del archivo al abrirlo. placas: de dónde lee sus láminas. ancho: a cuántos pixeles dibuja su lienzo, si no es a su tamaño. */
-export const consulta = (p, placas = "/placas", ancho = 0) => "?f=0" + (p.v ? `&v=${p.v}&tex=${encodeURIComponent(placas)}${ancho ? `&w=${ancho}` : ""}` : "");
+export const consulta = (p, placas = "/placas", ancho = 0) => "?f=0" + (p.foto ? `&foto=${placas === "/placas" ? "/fotos/" : "file://" + FOTOS + "/"}${p.foto}${ancho ? `&w=${ancho}` : ""}` : p.v ? `&v=${p.v}&tex=${encodeURIComponent(placas)}${ancho ? `&w=${ancho}` : ""}` : "");
+/* Las fotos que agregas desde la ventana: PNG de 2048 px de lado largo, en fotos/ (fuera del repo). Cada una es una entrada, con el grano de filtro-grano/. */
+export const FOTOS = process.env.FOTOS || join(dirname(fileURLToPath(import.meta.url)), "fotos");
+const mide = f => { const b = Buffer.alloc(24), d = openSync(f, "r"); try { readSync(d, b, 0, 24, 0); } finally { closeSync(d); } return b.toString("latin1", 12, 16) === "IHDR" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+export function fotos() { let l = []; try { l = readdirSync(FOTOS).filter(x => /^[a-z0-9-]+\.png$/.test(x)).sort(); } catch {}
+  return l.flatMap(x => { const t = mide(join(FOTOS, x)), n = x.slice(0, -4).replaceAll("-", " "); return t ? [{ id: "foto-" + x.slice(0, -4), serie: "Fotos con grano", nombre: n[0].toUpperCase() + n.slice(1), foto: x, ajustes: "grano", archivo: "filtro-grano/film.html", w: t[0], h: t[1], ad: "grano", rehacer: DIRECTA,
+    fuente: [[A + "filtro-grano/film.html", "GRANO, LUZ y COLOR. filtro.py tiene los mismos números y se cambian también ahí"], [A + "filtro-grano/paletas.js", "PALETAS"]] }] : []; }); }
+export const todas = () => [...fotos(), ...PELICULAS];
 const A = "experiments/animacion/", P = A + "panel-aguagdl/", constructor = (...g) => `Después, desde la raíz del repo: ${g.map(x => "python3 " + x).join(" && ")}`, DIRECTA = "No hay que reconstruir nada: la página lee esos archivos.";
 const molde = que => [".claude/skills/wrapped-animation/plantilla.html", `${que}. La comparten Wrapped, el panel con ondas y Zapopan: lo que cambies ahí cambia en los tres cuando se reconstruyan`];
 const ONDAS = [P + "build.py", P + "herramientas/wrapped.py film-wrapped-v5.html"], GUION = "Los textos: build.py los compara con el guion aprobado (panel-aguagdl/guion-v3.html) y se detiene si no son iguales. El que cambies se declara en RETOQUES.";

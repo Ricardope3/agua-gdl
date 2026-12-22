@@ -1,9 +1,9 @@
 /* Taller: el editor local de las animaciones de Agua GDL.   node experiments/animacion/taller/servidor.mjs   →  http://localhost:7140
    Solo escucha en esta máquina. Nunca escribe en una película: la lee, le cambia en memoria los «const» del principio de renglón por «let»
-   (así cualquier número se puede mover en vivo), le agrega adaptadores.js y puente.js, y la sirve en /peli/. Escribe nada más en ajustes/ y salidas/. */
+   (así cualquier número se puede mover en vivo), le agrega adaptadores.js y puente.js, y la sirve en /peli/. Escribe nada más en ajustes/, fotos/ y salidas/. */
 import { createServer } from "node:http"; import { readFile, writeFile, readdir, mkdir, unlink, rename, realpath, stat } from "node:fs/promises"; import { createReadStream, readFileSync, existsSync } from "node:fs";
-import { join, resolve, extname, dirname, sep } from "node:path"; import { fileURLToPath } from "node:url"; import { spawn } from "node:child_process"; import { createHash, randomUUID } from "node:crypto";
-import { PELICULAS, PLACAS, consulta } from "./catalogo.mjs";
+import { join, resolve, extname, dirname, sep } from "node:path"; import { fileURLToPath } from "node:url"; import { spawn } from "node:child_process"; import { createHash, randomUUID } from "node:crypto"; import { tmpdir } from "node:os";
+import { FOTOS, PLACAS, consulta, todas } from "./catalogo.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), ANIM = resolve(AQUI, ".."), REPO = resolve(ANIM, "../.."), PUERTO = +(process.env.PORT || 7140);
 const TIPO = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
@@ -40,18 +40,26 @@ async function busca(url, q) {
   let m;
   if (m = /^\/taller\/([\w.-]+\.(?:js|mjs|css|svg))$/.exec(url)) return { f: await dentro(AQUI, m[1]) };
   if (m = /^\/placas\/(params\.json|[a-z0-9]+\.png)$/.exec(url)) return { f: await dentro(PLACAS, m[1]) };
+  if (m = /^\/fotos\/([a-z0-9-]+\.png)$/.exec(url)) return { f: await dentro(FOTOS, m[1]) };
   if (m = /^\/salidas\/([\w.-]+\.(?:mp4|png))$/.exec(url)) return { f: await dentro(join(AQUI, "salidas"), m[1]) };
-  if (m = /^\/peli\/(.+)$/.exec(url)) { const rel = limpio(m[1]); if (!rel || rel.split("/").some(x => x.startsWith("."))) return {}; const f = await dentro(ANIM, rel); return { f, peli: PELICULAS.find(p => p.archivo === rel && (!p.v || String(p.v) === (q.get("v") || "1"))), js: extname(rel) === ".js" }; }
+  if (m = /^\/peli\/(.+)$/.exec(url)) { const rel = limpio(m[1]); if (!rel || rel.split("/").some(x => x.startsWith("."))) return {}; const f = await dentro(ANIM, rel); return { f, peli: todas().find(p => p.archivo === rel && (!p.v || String(p.v) === (q.get("v") || "1")) && (!p.foto || q.get("foto") === "/fotos/" + p.foto)), js: extname(rel) === ".js" }; }
   if (m = /^\/repo\/(.+)$/.exec(url)) { const rel = limpio(m[1]); if (!rel) return {}; const ok = /^(web|experiments)\//.test(rel) || /^\.claude\/worktrees\/[\w-]+\/experiments\//.test(rel); if (!ok || !IMAGEN.has(extname(rel).toLowerCase())) return {}; return { f: await dentro(REPO, rel) }; }
   return {}; }
 
 /* ---------- ajustes guardados: ajustes/<película>/<nombre>.json ---------- */
-const NOMBRE = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,59}$/u, esPeli = id => PELICULAS.some(p => p.id === id);
+const NOMBRE = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,59}$/u, esPeli = id => todas().some(p => p.id === id), esCajon = id => id === "grano" || esPeli(id);   // las fotos comparten sus ajustes guardados: ajustes/grano/
 async function ajustes(id) { try { const d = join(AQUI, "ajustes", id), l = (await readdir(d)).filter(x => x.endsWith(".json")); return Promise.all(l.map(async x => ({ nombre: x.slice(0, -5), fecha: (await stat(join(d, x))).mtimeMs }))).then(a => a.sort((p, q) => q.fecha - p.fecha)); } catch { return []; } }
+
+/* ---------- fotos: la ventana las manda ya en PNG y a su tamaño; la que Chrome no sabe abrir (HEIC) pasa antes por sips ---------- */
+const FIRMA = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+async function bytes(req, tope) { const l = []; let n = 0; for await (const c of req) { n += c.length; if (n > tope) throw new Error("La foto pesa demasiado."); l.push(c); } return Buffer.concat(l); }
+async function guardaFoto(nombre, b) { if (!b.subarray(0, 8).equals(FIRMA)) return null; const base = nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-$/, "") || "foto"; await mkdir(FOTOS, { recursive: true });
+  for (let i = 1; ; i++) { const x = base + (i > 1 ? "-" + i : ""); try { await writeFile(join(FOTOS, x + ".png"), b, { flag: "wx" }); return "foto-" + x; } catch (e) { if (e.code !== "EEXIST") throw e; } } }
+async function convierte(b) { const t = join(tmpdir(), "taller-" + randomUUID()), e = t + ".img", s = t + ".jpg"; try { await writeFile(e, b); const c = await new Promise(si => { const h = spawn("/usr/bin/sips", ["-s", "format", "jpeg", "-s", "formatOptions", "best", e, "--out", s], { stdio: "ignore", timeout: 30000 }); h.on("close", si); h.on("error", () => si(1)); }); return c === 0 && existsSync(s) ? await readFile(s) : null; } finally { for (const f of [e, s]) await unlink(f).catch(() => {}); } }
 
 /* ---------- exportar: un trabajo a la vez ---------- */
 let trabajo = null; const dados = new Set();   // dados: los nombres que ya usó, para que dos salidas en el mismo segundo no compartan archivo
-function exporta(b) { const p = PELICULAS.find(x => x.id === b.pelicula), n = ++exporta.n; const sello = new Date().toLocaleString("sv-SE").replace(/[-: ]/g, "").slice(2, 14);
+function exporta(b) { const p = todas().find(x => x.id === b.pelicula), n = ++exporta.n; const sello = new Date().toLocaleString("sv-SE").replace(/[-: ]/g, "").slice(2, 14);
   const base = `${p.id}${b.escena ? "-" + String(b.escena).replace(/[^\w-]/g, "") : ""}-${sello}`; let nombre; for (let i = 1; !nombre || dados.has(nombre) || existsSync(join(AQUI, "salidas", nombre)); i++) nombre = `${base}${i > 1 ? "-" + i : ""}.${b.tipo === "png" ? "png" : "mp4"}`; dados.add(nombre);
   const t = trabajo = { id: n, estado: "corre", hecho: 0, total: 0, archivo: nombre, error: null, desde: Date.now() };
   const h = t.h = spawn(process.execPath, [join(AQUI, "exporta.mjs")], { stdio: ["pipe", "pipe", "pipe"] }); let resto = "", err = "";
@@ -69,11 +77,15 @@ const json = (res, c, o) => { res.writeHead(c, { "content-type": TIPO[".json"], 
 async function cuerpo(req) { req.setEncoding("utf8"); let s = ""; for await (const c of req) { s += c; if (s.length > 4e6) throw new Error("demasiado grande"); } return JSON.parse(s || "{}"); }
 async function api(req, res, url) {
   if (req.method !== "GET") {   // solo la propia página puede escribir
-    const o = req.headers.origin; if (!o || !HUESPED.has(o.replace(/^http:\/\//, "")) || !/^application\/json/.test(req.headers["content-type"] || "")) return json(res, 403, { error: "solo desde el taller" }); }
-  if (url === "/api/peliculas") return json(res, 200, await Promise.all(PELICULAS.map(async p => ({ ...p, url: "/peli/" + p.archivo + consulta(p), falta: p.falta || (existsSync(join(ANIM, p.archivo)) ? null : "No está su archivo: " + p.archivo) }))));
+    const o = req.headers.origin; if (!o || !HUESPED.has(o.replace(/^http:\/\//, "")) || !(url.startsWith("/api/fotos") ? /^application\/octet-stream/ : /^application\/json/).test(req.headers["content-type"] || "")) return json(res, 403, { error: "solo desde el taller" }); }
+  if (url === "/api/peliculas") return json(res, 200, await Promise.all(todas().map(async p => ({ ...p, url: "/peli/" + p.archivo + consulta(p), limpia: p.foto && "/peli/" + p.archivo + consulta(p) + "&sin=1", falta: p.falta || (existsSync(join(ANIM, p.archivo)) ? null : "No está su archivo: " + p.archivo) }))));
   let m;
-  if (m = /^\/api\/ajustes\/([\w-]+)$/.exec(url)) return esPeli(m[1]) ? json(res, 200, await ajustes(m[1])) : json(res, 404, {});
-  if (m = /^\/api\/ajustes\/([\w-]+)\/([^/]+)$/.exec(url)) { const nom = limpio(m[2]); if (!esPeli(m[1]) || !nom || !NOMBRE.test(nom)) return json(res, 400, { error: "Usa letras, números, espacios o guiones en el nombre." }); const d = join(AQUI, "ajustes", m[1]), f = join(d, nom + ".json");
+  if (url === "/api/fotos/convierte" && req.method === "POST") { const b = await convierte(await bytes(req, 8e7)); if (!b) return json(res, 415, { error: "No pude abrir esa foto." }); res.writeHead(200, { "content-type": "image/jpeg", "cache-control": "no-store" }); return res.end(b); }
+  if (m = /^\/api\/fotos\/([^/]+)$/.exec(url)) { let nom; try { nom = decodeURIComponent(m[1]); } catch { nom = ""; }
+    if (req.method === "PUT") { const id = await guardaFoto(nom, await bytes(req, 8e7)); return id ? json(res, 200, { id }) : json(res, 415, { error: "Eso no es una foto." }); }
+    if (req.method === "DELETE") { if (!/^[a-z0-9-]+\.png$/.test(nom)) return json(res, 400, { error: "No es una foto del taller." }); await unlink(join(FOTOS, nom)).catch(() => {}); return json(res, 200, { ok: true }); } }
+  if (m = /^\/api\/ajustes\/([\w-]+)$/.exec(url)) return esCajon(m[1]) ? json(res, 200, await ajustes(m[1])) : json(res, 404, {});
+  if (m = /^\/api\/ajustes\/([\w-]+)\/([^/]+)$/.exec(url)) { const nom = limpio(m[2]); if (!esCajon(m[1]) || !nom || !NOMBRE.test(nom)) return json(res, 400, { error: "Usa letras, números, espacios o guiones en el nombre." }); const d = join(AQUI, "ajustes", m[1]), f = join(d, nom + ".json");
     if (req.method === "PUT") { const b = await cuerpo(req), c = b.cambios, igualito = x => x.normalize("NFC").toLowerCase(); if (!c || typeof c !== "object" || Array.isArray(c) || !Object.keys(c).length) return json(res, 400, { error: "No hay cambios que guardar." });
       await mkdir(d, { recursive: true }); const t = join(d, `.${randomUUID()}.tmp`);   // entero o nada: se escribe aparte y luego toma su nombre
       try { await writeFile(t, JSON.stringify({ pelicula: m[1], version: b.version, cambios: c }, null, 1) + "\n"); for (const x of await readdir(d)) if (x !== nom + ".json" && igualito(x) === igualito(nom + ".json")) await unlink(join(d, x)); await rename(t, f); } catch (e) { await unlink(t).catch(() => {}); throw e; }

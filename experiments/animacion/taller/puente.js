@@ -156,9 +156,9 @@ const N = (ruta, nombre, min, max, paso, u, mas) => ({ ruta, nombre, tipo: "num"
 T.N = N; T.C = (ruta, nombre) => ({ ruta, nombre, tipo: "color" }); T.S = (ruta, nombre, opciones) => ({ ruta, nombre, tipo: "lista", opciones }); T.SI = (ruta, nombre) => ({ ruta, nombre, tipo: "si" });
 const filtros = k => [N(k + "tono", "Tono", -180, 180, 1, "°"), N(k + "sat", "Saturación", 0, 3, .01, "×"), N(k + "brillo", "Brillo", 0, 2.5, .01, "×"), N(k + "contraste", "Contraste", 0, 2.5, .01, "×"), N(k + "blur", "Desenfoque", 0, 60, .5, "px"), N(k + "opac", "Opacidad", 0, 1, .01)];
 function controles(id) { const s = escenas().find(x => x.id === id) || escenas()[0], a = AD.controles(s, T), e = `esc:${s.id}.`;
-  return completa([{ id: "ritmo", titulo: "Ritmo", controles: [N(e + "vel", "Velocidad", .1, 4, .01, "×"), ...(a.ritmo || [])] }, ...(a.antes || []),
+  return completa([!a.sinRitmo && { id: "ritmo", titulo: "Ritmo", controles: [N(e + "vel", "Velocidad", .1, 4, .01, "×"), ...(a.ritmo || [])] }, ...(a.antes || []),
     !a.sinFondo && capas.some(c => c.checkVisibility()) && { id: "fondo", titulo: "Fondo", controles: [...(a.fondo || []), ...(a.sinFiltros ? [] : filtros(e))] }, ...(a.grupos || []),
-    { id: "imagen", titulo: "Toda la película", cerrado: true, controles: [...(a.todo || []), ...filtros("g:img.")] }]); }
+    !a.sinImagen && { id: "imagen", titulo: "Toda la película", cerrado: true, controles: [...(a.todo || []), ...filtros("g:img.")] }]); }
 /* Todos los números y colores que la película declara al principio de un renglón, tengan o no un control propio. */
 const SIN = new Set(["FPS", "DUR", "W", "H", "q", "qs", "G0", "NL", "WC", "HC", "WR", "HR", "OX", "OY", "RX", "RY", "CEL", "CR", "RV", "DPR", "TAU", "REV_N", "CR_N", "CRH_N", "MAPA", "SERIE", "DATOS", "u", "v", "wx", "wy", "d1", "d2", "d3", "d4", "e1", "e2", "c1", "ml", "mf", "mc", "mh", "mt", "md", "SUBE", "bgUsed", "GEO"]);
 function todos() { const out = [], vio = new Set();   // vio: un valor con dos nombres se ofrece una sola vez
