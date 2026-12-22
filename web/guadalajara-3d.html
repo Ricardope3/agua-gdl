@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="facebook-domain-verification" content="li0vsm7edv0afccxodm5t0jvyiw0za">
+<title>Guadalajara en 3D · Agua GDL</title>
+<meta name="description" content="La zona metropolitana de Guadalajara en 3D, para recorrerla en el navegador: 1.5 millones de edificios, el relieve, los ríos, las presas y las potabilizadoras, con datos abiertos.">
+<link rel="canonical" href="https://aguagdl.com/guadalajara-3d">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aguagdl.com/guadalajara-3d">
+<meta property="og:title" content="Guadalajara en 3D">
+<meta property="og:description" content="La zona metropolitana de Guadalajara en 3D, para recorrerla en el navegador: 1.5 millones de edificios, el relieve, los ríos, las presas y las potabilizadoras, con datos abiertos.">
+<meta property="og:image" content="https://aguagdl.com/img/og-guadalajara-3d.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/menu.css">
+<style>
+:root {
+  --bg: #f6fbfe; --surface: #ffffff; --subtle: #e0f2fe; --fg: #0c1e2c; --muted: #557083; --line: #d7e9f5;
+  --brand: #0284c7; --brand-deep: #0369a1; --link: #0369a1; --on-brand: #ffffff;
+  --primary: #0284c7; --on-primary: #ffffff; --ring: #0284c766;
+  --shadow: 0 1px 2px rgb(3 105 161 / .08);
+  --font: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --warn: #8a5a00; --warn-bg: #fff3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #06141d; --surface: #0a1c28; --subtle: #0c3149; --fg: #f0f9ff; --muted: #9bb8ca; --line: #18384d;
+    --link: #7dd3fc; --primary: #0ea5e9; --on-primary: #ffffff; --ring: #38bdf866; --brand: #0ea5e9; --brand-deep: #0284c7;
+    --warn: #ffd27a; --warn-bg: #3a2c10;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased }
+a { color: var(--link); text-underline-offset: 3px }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); border-radius: 6px }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; margin: 12px 0 10px; text-wrap: balance }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 16px; max-width: 64ch }
+.i { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.17em; flex-shrink: 0 }
+.i { --ic: currentColor }
+p > .i, h2 > .i { color: var(--ic) }
+.button { display: inline-flex; align-items: center; gap: 6px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 500; font-size: .95rem; text-decoration: none; padding: 10px 16px; border: 1px solid transparent; border-radius: 8px; box-shadow: var(--shadow); cursor: pointer; transition: background .15s }
+.button:hover { background: var(--brand-deep) }
+.button:disabled { opacity: .6; cursor: progress }
+.button.alt { background: color-mix(in srgb, var(--brand) 12%, var(--surface)); color: var(--link); border: 1.5px solid var(--brand) }
+.button.alt:hover { background: color-mix(in srgb, var(--brand) 22%, var(--surface)) }
+.button .i { color: inherit }
+.note { margin: 10px 0 0; font-size: .92rem; color: var(--muted); max-width: 80ch }
+section { padding: 30px 0 8px }
+h2.ih { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -.02em; font-weight: 600 }
+.ih .i-badge { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--subtle); color: var(--brand); flex-shrink: 0 }
+.ih .i { color: inherit }
+section p, section li { max-width: 70ch }
+ul.plain { padding-left: 1.3em; margin: 0 0 14px }
+ul.plain li { margin: 0 0 8px }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 28px 0 48px; color: var(--muted); font-size: .85rem }
+footer p { margin: 0 0 8px; max-width: 70ch }
+/* The top menu as on the landing: its frame is 960 px wide, and 1320 px from 1100 px, so it sits on one row. */
+.wrap:has(> header.top) { max-width: 960px }
+@media (min-width: 1100px) { .wrap:has(> header.top) { max-width: 1320px } }
+.wrap:has(> header.top) > :not(header.top) { max-width: 1068px; margin-left: auto; margin-right: auto }
+</style>
+<style>/* Talavera */
+:root { --bg:#fbfaf6; --surface:#ffffff; --subtle:#e4eaf8; --fg:#14213d; --muted:#4f5b7a; --line:#c4cfe9;
+ --brand:#1d3f9e; --brand-deep:#142d75; --link:#1d3f9e; --primary:#1d3f9e; --on-primary:#fff; --ring:#1d3f9e55; --alarm:#1d3f9e; --mark:#f2c84b; --mark-fg:#14213d;
+ --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --serif: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif; --shadow:none;
+ --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 2l4 10-4 10-4-10z M2 12l10-4 10 4-10 4z' fill='%231d3f9e'/%3E%3C/svg%3E") }
+@media (prefers-color-scheme: dark) { :root { --bg:#0c1328; --surface:#121b36; --subtle:#1a2850; --fg:#eef1fb; --muted:#a6b1d6; --line:#2a3a6e; --brand:#7f9cf5; --brand-deep:#5b7be8; --link:#a9bdfa; --primary:#5b7be8; --alarm:#9fb4ff; --mark:#c9a12f; --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 2l4 10-4 10-4-10z M2 12l10-4 10 4-10 4z' fill='%237f9cf5'/%3E%3C/svg%3E") } }
+header.top { position: relative; border-bottom: 0 } html { overflow-x: clip } header.top::after { content: ""; position: absolute; left: calc(50% - 50vw); width: 100vw; bottom: -6px; height: 12px; background: var(--tile) center/12px 12px repeat-x; transition: opacity .2s }
+main h1, main h2 { font-weight: 400; font-style: italic }
+.vs-grid, .wall { border-top: 3px double var(--brand) }
+.card, .congreso, .signup, .finder, .summary, .boxes > * { border-radius: 4px !important; border: 3px double var(--brand) !important; box-shadow: none !important }
+.posts li { border-left: 3px double var(--brand) }
+.button { border-radius: 4px }
+footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-top: 34px }
+</style>
+<style>
+html, body { overscroll-behavior: none }
+header.top { margin-bottom: 6px }
+#escena { position: relative; height: calc(100dvh - var(--cab, 72px)); min-height: min(460px, calc(100dvh - var(--cab, 72px))); overflow: hidden; background: #dbe0d9; color: #0c1e2c; --surface: #fff; --fg: #0c1e2c; --line: #c4cfe9; --muted: #4f5b7a; --link: #1d3f9e; --brand: #1d3f9e; --brand-deep: #142d75; color-scheme: light }
+#escena.de-noche { background: #090d1a }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline-offset: -3px }
+#lienzo:active { cursor: grabbing }
+#lienzo:focus-visible { outline: 3px solid var(--brand) }
+.sin-mapa > :not(#aviso):not(.titulo) { display: none !important }
+.sin-mapa .titulo { z-index: 7 }
+#aviso { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; background: #eef4f2; color: #0c1e2c; z-index: 6 }
+.titulo { position: absolute; left: 14px; top: 14px; max-width: min(330px, calc(100% - 84px)); padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-top: 3px double var(--brand); border-radius: 4px; z-index: 4 }
+.titulo h1 { font-size: 1.2rem; line-height: 1.2; letter-spacing: -.02em; margin: 0 }
+.titulo p { margin: 4px 0 0; font-size: .85rem; line-height: 1.4; color: var(--muted) }
+.palanca, .barra button { font: inherit; font-size: .88rem; font-weight: 500; line-height: 1; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; white-space: nowrap }
+.palanca { position: static; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; font-size: 1.2rem }
+.lado { position: absolute; right: 14px; top: 14px; display: grid; gap: 6px; z-index: 4 }
+.palanca svg { width: 18px; height: 18px }
+.barra { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; gap: 6px; padding: 6px 14px; overflow-x: auto; scrollbar-width: none; z-index: 4 }
+.barra::-webkit-scrollbar { display: none }
+.barra button { height: 40px; padding: 0 13px; flex: none }
+.barra button:hover, .palanca:hover { border-color: var(--brand) }
+.barra button[aria-pressed="true"] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff }
+.barra .aparte { margin-right: 8px }
+.credito { position: absolute; right: 0; bottom: 0; margin: 0; padding: 2px 8px; font-size: .72rem; line-height: 1.5; background: rgb(255 255 255 / .86); color: #33485a; z-index: 3; max-width: 100% }
+.credito a { color: inherit }
+#estado { position: absolute; left: 14px; bottom: 78px; margin: 0; padding: 3px 9px; font-size: .78rem; background: rgb(255 255 255 / .9); border-radius: 4px; z-index: 3 }
+#rotulos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2 }
+.rot { position: absolute; left: 0; top: -.75em; padding-left: 12px; font-size: .86rem; line-height: 1.5; font-weight: 600; white-space: nowrap; color: #fff; text-shadow: 0 0 3px #0c1e2c, 0 0 6px #0c1e2c, 0 1px 2px #0c1e2c; opacity: 0; transition: opacity .2s }
+.rot.ve { opacity: 1 }
+.rot::before { content: ""; position: absolute; left: -5px; top: calc(.75em - 5px); width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 3px solid #1d3f9e; box-sizing: border-box; box-shadow: 0 0 3px #0c1e2c }
+.rot.sucia::before { border-color: #c2410c }
+.rot.sitio { font-size: .95rem; padding-left: 0; margin-left: -1.6em }
+.rot.sitio::before { display: none }
+@media (max-width: 760px) { .titulo { left: 10px; top: 10px; padding: 8px 12px } .titulo h1 { font-size: 1.02rem } .titulo p { font-size: .8rem } .lado { right: 10px; top: 10px } .barra { padding: 6px 10px; bottom: 38px } .credito { font-size: .68rem; left: 0 } #estado { left: 10px; bottom: 92px } .rot { font-size: .8rem } }
+@media (prefers-reduced-motion: reduce) { .rot { transition: none } }
+</style>
+<noscript><style>#escena { height: auto; min-height: 0; padding: 14px } #escena > :not(.titulo) { display: none !important } .titulo { position: static !important }</style></noscript>
+<script src="/theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
+    <nav class="site-nav" aria-label="Secciones">
+      <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
+      <a href="/siapabot-reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg>Reportes<span class="nav-largo"> oficiales</span></a>
+      <a href="/nocuadra"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#question-marks"/></svg>No cuadra</a>
+      <a href="/cisternas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Cisternas</a>
+      <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#newspaper"/></svg>Noticias</a>
+      <details class="nav-more"><summary>Más</summary>
+        <div class="mas-panel">
+          <a href="/descuento"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#check"/></svg>Condonación</a>
+          <a href="/exige"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#megaphone"/></svg>Exige</a>
+          <a href="/fotos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#video"/></svg>Fotos</a>
+          <a href="/promesas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#bar-chart"/></svg>Cuentas</a>
+          <a href="/contamina"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Contaminación</a>
+          <a href="/antisionismo"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#heart"/></svg>Antisionismo</a>
+          <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
+        </div></details>
+    </nav>
+  </header>
+</div>
+<main>
+  <div id="escena">
+    <canvas id="lienzo" tabindex="0" role="application" aria-label="Mapa en 3D de la zona metropolitana de Guadalajara. Flechas para moverte, más y menos para acercarte, Q y E para girar, R y F para inclinar."></canvas>
+    <div id="rotulos" aria-hidden="true"></div>
+    <div class="titulo"><h1>Guadalajara en 3D</h1><p>1.5 millones de edificios y el agua que los rodea. <a href="#datos">De dónde salen</a></p></div>
+    <div class="lado">
+      <button class="palanca" id="mas" type="button" aria-label="Acercar">+</button>
+      <button class="palanca" id="menos" type="button" aria-label="Alejar">−</button>
+      <button class="palanca" id="norte" type="button" aria-label="Poner el norte arriba"><svg id="aguja" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1l4 8H5z" fill="#c2410c"/><path d="M9 17l4-8H5z" fill="#8aa0b0"/></svg></button>
+    </div>
+    <p id="estado" role="status" hidden>Cargando edificios…</p>
+    <div class="barra" role="group" aria-label="Vistas">
+      <button type="button" id="paseo" aria-pressed="false">Pasear</button><button type="button" id="noche" aria-pressed="false">Noche</button><button type="button" id="nombres" class="aparte" aria-pressed="true">Nombres</button>
+      <button type="button" data-vista="ciudad" aria-pressed="false">Toda la ciudad</button><button type="button" data-vista="centro" aria-pressed="false">Centro</button><button type="button" data-vista="andares" aria-pressed="false">Andares</button><button type="button" data-vista="colomos" aria-pressed="false">Los Colomos</button><button type="button" data-vista="barranca" aria-pressed="false">Barranca</button><button type="button" data-vista="ahogado" aria-pressed="false">Presa El Ahogado</button><button type="button" data-vista="pintas" aria-pressed="false">Las Pintas</button><button type="button" data-vista="pp1" aria-pressed="false">Planta 1, Miravalle</button><button type="button" data-vista="pp2" aria-pressed="false">Planta 2, Las Huertas</button><button type="button" data-vista="pp3" aria-pressed="false">Planta 3, San Gaspar</button><button type="button" data-vista="pp4" aria-pressed="false">Planta 4, Toluquilla</button>
+    </div>
+    <p class="credito">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>, Google, Microsoft, INEGI, Meta y WRI</p>
+    <p id="aviso" role="status">Cargando la ciudad…</p>
+  </div>
+  <div class="wrap">
+    <noscript><p>Este mapa necesita JavaScript.</p></noscript>
+    <section id="datos">
+      <h2 class="ih">De dónde sale cada cosa</h2>
+      <p>Es un modelo hecho con datos abiertos, a escala real: un edificio de 20 metros mide 20 metros junto a la barranca. No es un levantamiento ni sirve para medir un predio.</p>
+      <ul class="plain">
+        <li><b>Edificios:</b> 1,539,179, de <a href="https://overturemaps.org/">Overture Maps</a> (edición 2026-12-16.0, licencia ODbL), que junta los de OpenStreetMap, Google y Microsoft. Nueve de cada diez se dibujan como una caja del tamaño de su planta; los demás, con su contorno.</li>
+        <li><b>Alturas:</b> casi todas son un cálculo por satélite de <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D</a>, de junio de 2023 (CC BY 4.0). Los edificios de mediana altura suelen salir más bajos de lo que son, y lo construido después puede faltar o verse plano. De 44,626 edificios no hay dato y se dibujan de 3 metros.</li>
+        <li><b>Relieve y ríos:</b> INEGI, Continuo de Elevaciones Mexicano 3.0 y Red Hidrográfica 1:50 000; los cauces que ahí faltan son de OpenStreetMap. En azul más claro van los arroyos de temporada según INEGI y los arroyos de OpenStreetMap, que no trae ese dato. Los ríos se dibujan más anchos de lo que son.</li>
+        <li><b>Calles:</b> Overture Maps (ODbL). <b>Lagos, presas y plantas:</b> © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). La planta 4, Toluquilla, está puesta por la dirección que da el directorio de INEGI, con unos 100 metros de margen.</li>
+        <li><b>Árboles:</b> altura de copas de Meta y WRI (CC BY 4.0). Se dibuja a lo más uno cada 10 metros entre las casas y uno cada 20 en el bosque, y ninguno donde casi no hay edificios: no es un conteo de árboles.</li>
+        <li><b>Inventado para que se vea bien:</b> los colores de casas y techos, las ventanas, las luces de noche y las parcelas del campo.</li>
+      </ul>
+      <p>Para moverte: arrastra. Para acercarte: la rueda o dos dedos. Para girar e inclinar: clic derecho, Mayús y arrastrar, o dos dedos.</p>
+    </section>
+  <footer>
+    <p>Agua GDL es una iniciativa ciudadana, no oficial y sin partido. No tiene relación con el SIAPA ni con el Gobierno de Jalisco.</p>
+    <p><a href="/">Inicio</a> · <a href="/avisos">¿Qué zona me toca?</a> · <a href="/privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos de uso</a> · <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a></p>
+  </footer>
+  </div>
+</main>
+<script src="/guadalajara-3d.js"></script>
+</body>
+</html>

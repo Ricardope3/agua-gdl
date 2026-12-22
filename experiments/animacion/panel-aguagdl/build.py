@@ -125,6 +125,25 @@ for x in BEATS[k:]:
     x["a"] += DUR_R; x["b"] += DUR_R; x["n"] += 1
 BEATS.insert(k, NUEVA)
 B["b26r"] = NUEVA
+# Ricardo, 2 dic: «show a bar chart with the total numbers of reports, including gdl and zapopan»: los reportes por municipio de
+# las tres listas juntas (research/…/consolidado, consolidar.py), entre el mapa y las rachas, de 8 s. Texto aprobado el 2 dic (sin «juntas y sin repetidos»). El mapa no cambia: la
+# lista junta solo suma reportes sin colonia.
+DUR_M = 8
+MUNICIPIOS = {"id": "b26m", "n": B["b26r"]["n"], "t": "", "a": B["b26r"]["a"], "b": B["b26r"]["a"] + DUR_M,
+              "texto": "<b>29,316 reportes</b> en cuatro municipios<br>Las listas de Zapopan, Guadalajara y el SIAPA<br>"
+                       "<span class='que'>15 oct – 19 nov · Tlaquepaque y Tonalá solo vienen en la lista del SIAPA, desde el 23 oct, "
+                       "y Zapopan después del 4 nov también · un reporte no es una casa</span>",
+              "fuente": "Las tres listas juntas, sin los reportes que aparecen en dos (research/transparency/verification-2026-12-02-answers/consolidado, "
+                        "consolidar.py): SIAPA, solicitud 140279226001293 (oficio UT/2709/2026), 21,740 reportes del SIAPABOT del 23 oct al 19 nov, "
+                        "municipio por las letras del folio; Zapopan 140292426004981; Guadalajara 140284626008421. Zapopan 13,784, Guadalajara 10,481, "
+                        "Tlaquepaque 2,779, Tonalá 2,272; fuera, 585 de Zapopan marcados como probable duplicado (carga masiva del 1 nov) y 16 sin municipio · "
+                        "cambio del 2 dic (Ricardo)",
+              "que": "Cuatro barras, una por municipio, que crecen de mayor a menor con su cifra; el total rueda en el título."}
+k = BEATS.index(B["b26r"])
+for x in BEATS[k:]:
+    x["a"] += DUR_M; x["b"] += DUR_M; x["n"] += 1
+BEATS.insert(k, MUNICIPIOS)
+B["b26m"] = MUNICIPIOS
 # Ricardo, 1 dic: «add the slide saying where we got our data from we should only add the logos, add the PNT logo the siapa
 # bot logo the 24/7 logo and the other logos if you can find them». Entra antes del mapa, de 7 s. Los logos y de dónde
 # salió cada uno: datos/logos/README.md. La Línea 24/7, Visores Zapopan y el 070 no tienen logo propio: van con su nombre.
@@ -161,6 +180,18 @@ DATOS_ABIERTOS = {"id": "b31", "n": B["b30"]["n"] + 1, "t": "", "a": B["b30"]["b
                   "que": "Fondo crema, logo arriba; tres renglones, cada uno con qué es y su dirección en cobalto, y la nota al pie."}
 BEATS.append(DATOS_ABIERTOS)
 B["b31"] = DATOS_ABIERTOS
+# Ricardo, 2 dic: «remove this slide» (b29, correcciones y perfil de Instagram). Su escena se sigue armando y comprobando, pero no sale;
+# las que vienen después se recorren lo que duraba.
+k = BEATS.index(B["b29"]); DUR_29 = B["b29"]["b"] - B["b29"]["a"]
+for x in BEATS[k + 1:]:
+    x["a"] -= DUR_29; x["b"] -= DUR_29; x["n"] -= 1
+BEATS.pop(k)
+# Ricardo, 2 dic: «this should be the last slide»: el cierre (b30, aguagdl.com e Instagram) va después de los datos abiertos (b31)
+c, d = B["b30"], B["b31"]
+ok(BEATS[-2:] == [c, d], "b30 y b31 son las dos últimas antes de cambiarlas")
+d["a"], d["b"], c["a"], c["b"] = c["a"], c["a"] + (d["b"] - d["a"]), c["a"] + (d["b"] - d["a"]), d["b"]
+c["n"], d["n"] = d["n"], c["n"]
+BEATS[-2:] = [d, c]
 for x, y in zip(BEATS, BEATS[1:]):
     ok(x["b"] == y["a"], f"{x['id']} termina donde empieza {y['id']}")
 DUR = BEATS[-1]["b"]
@@ -385,6 +416,23 @@ ok([(c["clave"], c["reportes"]) for c in TOP_SB] == [("LOMAS DE LA PRIMAVERA", 5
 ok(all(fold(NOMBRE_SB[c["clave"]]) == c["clave"] and c["poligonos"] == 1 for c in TOP_SB), "b26: los nombres de las cinco corresponden a su clave y a un solo polígono")
 for k_, v_ in (("20,093 reportes", 20093), ("13,900", 13900)):
     ok(k_ in B["b26"]["texto"], f"b26: «{k_}» en pantalla")
+# b26m: reportes por municipio en las tres listas juntas
+CONS = list(csv.DictReader(open(REPO / "research/transparency/verification-2026-12-02-answers/consolidado/reportes-consolidados.csv", encoding="utf-8")))
+ok(len(CONS) == 29917, "b26m: 29,917 renglones en la lista junta")
+DUP_M = [r for r in CONS if r["nota"].startswith("probable duplicado: carga masiva")]
+ok(len(DUP_M) == 585 and all(r["municipio"] == "Zapopan" for r in DUP_M), "b26m: 585 probables duplicados, todos de Zapopan")
+ID_DUP = {id(r) for r in DUP_M}
+POR_MUN = Counter(r["municipio"] for r in CONS if id(r) not in ID_DUP)
+BARRAS_M = [("Zapopan", POR_MUN["Zapopan"]), ("Guadalajara", POR_MUN["Guadalajara"]), ("Tlaquepaque", POR_MUN["San Pedro Tlaquepaque"]), ("Tonalá", POR_MUN["Tonalá"])]
+ok(BARRAS_M == [("Zapopan", 13784), ("Guadalajara", 10481), ("Tlaquepaque", 2779), ("Tonalá", 2272)], "b26m: las cuatro barras")
+ok(sum(v for _, v in BARRAS_M) == 29316 and sum(POR_MUN.values()) - 29316 == 16, "b26m: 29,316 en cuatro municipios y 16 sin municipio")
+ok(min(r["fecha_hora"] for r in CONS)[:10] == "2026-10-15" and max(r["fecha_hora"] for r in CONS)[:10] == "2026-11-19", "b26m: del 15 oct al 19 nov")
+ok(min(r["fecha_hora"] for r in CONS if r["municipio"] in ("San Pedro Tlaquepaque", "Tonalá"))[:10] == "2026-10-23"
+   and all(r["fuentes"] == "SIAPA" for r in CONS if r["municipio"] in ("San Pedro Tlaquepaque", "Tonalá")), "b26m: Tlaquepaque y Tonalá solo en la lista del SIAPA, desde el 23 oct")
+ok(all(r["fuentes"] == "SIAPA" for r in CONS if r["municipio"] == "Zapopan" and r["fecha_hora"][:10] > "2026-11-04"), "b26m: Zapopan después del 4 nov solo en la lista del SIAPA")
+for f_ in ("13,784", "10,481", "2,779", "2,272", "585", "16 sin municipio", "140279226001293", "UT/2709/2026", "21,740"):
+    ok(f_ in B["b26m"]["fuente"], f"b26m: «{f_}» en las notas")
+ok("29,316 reportes" in B["b26m"]["texto"], "b26m: «29,316 reportes» en pantalla")
 # b26r: la racha más larga de cada colonia es [días, primer índice, último índice]; se ordena por días y luego por reportes.
 def racha_ok(c):
     ix = sorted(i for i, _ in c["dias"])
@@ -839,9 +887,32 @@ for f, g in todas:
 ok(pintadas == set(DIAS_K), "b20: las 420 colonias están en el mapa del SIAPA")
 ok(sum(1 for k in pintadas if DIAS_K[k] >= 7) == 252, "b20: el mapa pinta 252 de una semana o más")
 colores = {0: "#c4cfe9", **SEV}
-mapa20 = (f'<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><defs><clipPath id="caja20"><rect x="{CAJA20[0]}" y="{CAJA20[1]}" width="{CAJA20[2]}" height="{CAJA20[3]}"/></clipPath></defs>'
+# municipios (Ricardo, 2 dic 2026): no hay límites municipales en el repo, así que el contorno sale de sus propias colonias.
+# Un filtro SVG junta las colonias de cada municipio, cierra los huecos de menos de ~10 px entre ellas y deja un borde
+# interior de 2 px, más grueso que el de colonia (0.5) y en un color que no está en la rampa ni en la base.
+MUN20 = {"Zapopan": "Zapopan", "Guadalajara": "Guadalajara", "San Pedro Tlaquepaque": "Tlaquepaque", "Tonalá": "Tonalá",
+         "Tlajomulco de Zúñiga": "Tlajomulco", "El Salto": "El Salto"}
+MUN_COLOR = "#9fe870"
+mun_capas, mun_rot = defaultdict(list), ""
+for f, g in todas:
+    m = f["properties"].get("m")
+    if m in MUN20: mun_capas[m].append(trazo(g, pr20, 1.2))
+for m, corto in MUN20.items():
+    pts = [pr20(*p) for f, g in todas if f["properties"].get("m") == m for poly in g for p in poly[0]]
+    pts = [q for q in pts if CAJA20[0] + 40 < q[0] < CAJA20[0] + CAJA20[2] - 40 and CAJA20[1] + 30 < q[1] < CAJA20[1] + CAJA20[3] - 30]
+    if len(pts) < 50: continue
+    mx, my = sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)
+    mun_rot += f'<text x="{mx:.0f}" y="{my:.0f}" text-anchor="middle">{corto}</text>'
+ok(len(mun_rot.split("<text")) - 1 >= 4, "b20: al menos cuatro municipios llevan nombre dentro del cuadro")
+FILTRO20 = ('<filter id="borde20" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">'
+            '<feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feMorphology in="d" operator="erode" radius="5" result="c"/>'
+            '<feMorphology in="c" operator="erode" radius="2" result="e"/><feComposite in="c" in2="e" operator="out" result="r"/>'
+            f'<feFlood flood-color="{MUN_COLOR}"/><feComposite in2="r" operator="in"/></filter>')
+mun20 = ("".join(f'<g filter="url(#borde20)"><path d="{"".join(mun_capas[m])}" fill="#000"/></g>' for m in MUN20 if mun_capas[m])
+         + f'<g style="font:700 26px var(--sans, sans-serif);fill:{MUN_COLOR};paint-order:stroke;stroke:#1a1a1a;stroke-width:6px;stroke-linejoin:round">{mun_rot}</g>')
+mapa20 = (f'<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><defs><clipPath id="caja20"><rect x="{CAJA20[0]}" y="{CAJA20[1]}" width="{CAJA20[2]}" height="{CAJA20[3]}"/></clipPath>{FILTRO20}</defs>'
           f'<g clip-path="url(#caja20)"><g class="obj" data-caja="{",".join(map(str, CAJA20))}"{E(0.4, 0.6, "aparece")}><path d="{"".join(base)}" fill="#f1eee4" stroke="#c9cdd8" stroke-width="0.6"/></g>'
-          + "".join(f'<path d="{"".join(capas[s])}" fill="{colores[s]}" stroke="#fff" stroke-width="0.5"{E(1.4 + 0.5 * j, 0.6, "aparece")}/>' for j, s in enumerate([0, 1, 2, 3, 4])) + "</g>"
+          + "".join(f'<path d="{"".join(capas[s])}" fill="{colores[s]}" stroke="#fff" stroke-width="0.5"{E(1.4 + 0.5 * j, 0.6, "aparece")}/>' for j, s in enumerate([0, 1, 2, 3, 4])) + f'<g{E(3.0, 0.6, "aparece")}>{mun20}</g>' + "</g>"
           + f'<g{E(3.6, 0.5, "aparece")} style="font:italic 28px var(--serif);fill:#4f5b7a">'
           + "".join(f'<rect x="{970 + j * 168}" y="890" width="26" height="26" fill="{colores[s]}"/><text x="{1004 + j * 168}" y="912">{n}</text>'
                     for j, (s, n) in enumerate([(1, "1–2 días"), (2, "3–6"), (3, "7–13"), (4, "14 o más"), (0, "sin días")]))
@@ -1066,7 +1137,20 @@ reloj = (f'<div style="position:absolute;left:0;top:520px;width:640px"{E(T0 - 0.
          f'<p class="leyenda" style="color:#b9c3dd;margin-top:6px">densidad suavizada · reportes por km²</p></div></div>')
 p26 = [P("b26", L[0], 0.3), P("b26", L[1], 0.8), P("b26", L[2], 1.2)]
 esc("b26", '<div class="fondo"></div>' + CAPA + mapa26 + "</div>"
-    + txt("b26", p26, "oscuro", "top:-90px;bottom:auto;width:640px;justify-content:flex-start;gap:14px") + reloj)
+    + txt("b26", p26, "oscuro", "top:-20px;bottom:auto;width:640px;justify-content:flex-start;gap:14px") + reloj)
+
+# b26m: cuatro barras, como b17
+L = lineas("b26m")
+l0 = deco(L[0], "29,316", E(0.4, 1.6, "cuenta", k=29316))
+barras = []
+for k, (n, v) in enumerate(BARRAS_M):
+    y = 150 + 200 + k * 130
+    w = 760 * v / BARRAS_M[0][1]
+    barras.append(f'<text x="960" y="{y}" style="font:italic 34px var(--serif);fill:#14213d"{E(1.4 + 0.3 * k, 0.4, "aparece")}>{n}</text>'
+                  f'<rect x="960" y="{y + 14}" width="{w:.0f}" height="48" rx="3" fill="#1d3f9e" style="transform-box:fill-box;transform-origin:0 50%"{E(1.6 + 0.3 * k, 0.8, "crece")}/>'
+                  f'<text x="{960 + w + 14:.0f}" y="{y + 52}" style="font:700 36px var(--serif);fill:#14213d"{E(2.3 + 0.3 * k, 0.4, "aparece")}>{miles(v)}</text>')
+bar26m = f'<svg class="obj" style="position:absolute;left:0;top:0" width="1920" height="1080"><g>{"".join(barras)}</g></svg>'
+esc("b26m", txt("b26m", [P("b26m", l0, 0.3), P("b26m", L[1], 0.8), P("b26m", L[2], 3.4)]) + CAPA + bar26m + "</div>")
 
 # b26r: días seguidos con reportes, las tres colonias de cada lista (como /siapabot-reportes)
 L = lineas("b26r")
@@ -1179,7 +1263,7 @@ GRAF = (f'<div class="pieza" data-w="{a2},{B["m03"]["b"]}">'
         f'<text x="{gx(i_ene) - 36:.0f}" y="{gy(3.62) + 10:.0f}" text-anchor="end" style="font:700 34px var(--serif);fill:#d95926">3.62</text></g>'
         f'<text x="{gx(73) + 16:.0f}" y="{gy(3.01) + 10:.0f}" style="font:700 30px var(--serif);fill:#14213d"{E(TL1 + 0.1, 0.4, "aparece")}>3.01</text>'
         f'</g></svg>'
-        f'<div style="position:absolute;left:0;top:0;width:1920px;height:1080px"{E(B["m03"]["a"] + 0.2, 0.6, "atenua", k=0.3)}><div class="doc obj" style="left:{GX0 + 30}px;top:{GY0 - 10}px;width:330px;padding:6px"{E(a2 + 1.0, 0.5, "aparece")}>{recorte("tlaj-grafica-3", 0, 0, 0).replace("position:absolute;left:0px;top:0px;width:0px;height:0px", "width:318px;height:auto;position:static")}</div></div>'
+        # sin el recorte de la gráfica del SIAPA encima: la gráfica animada ya la muestra (Ricardo, 2 dic 2026)
         f'</div>')
 esc("m02", txt("m02", [P("m02", L2[0], 0.3), P("m02", L2[1], 1.0)], "ancho", "gap:16px"))
 # m03: tres renglones sobre la gráfica atenuada, con lo que cada uno señala
@@ -1418,6 +1502,9 @@ for k, cosas in lee.hay.items():
     for c in cosas:
         c = junta(html.unescape(c).replace("\u00a0", " "))
         if re.fullmatch(r"[\d.,]+|\d{1,2} (oct|nov|dic)|[LMJVSD]", c) or c in CREDITOS:
+            continue
+        # rótulos de municipio en el mapa de b20 (Ricardo, 2 dic 2026): nombres de lugar del campo «m» de las colonias, no afirmaciones
+        if k == "b20" and c in MUN20.values():
             continue
         if "(p-" in c:
             PENDIENTES.append(f"{k}: {c}")
