@@ -99,8 +99,9 @@ lists what he has already rejected.
    block's seconds and the length from the word count, and prints the numbers and quotes said: never write times
    by hand (the pre-commit checks them with `--verificar` on staged `guion-dia-*.md`).
    `python3 ~/agua-gdl/research/tools/hilo.py <guion>` prints every sentence with the word that links it to the one
-   before and fails on a list of facts (step 4; the pre-commit runs it too). It counts link words and can't tell a
-   true «porque» from a false one. A clean jerga run only says no listed word is in the voice, not that the guion is
+   before and fails on a list of facts (step 4; the pre-commit runs it too). It also fails on a date like «dos semanas
+   antes» in an *(opcional)* line, or right after one, that doesn't say from what: skip the line and the date moves. It
+   counts link words and can't tell a true «porque» from a false one. A clean jerga run only says no listed word is in the voice, not that the guion is
    easy: read the counts against step 5. Re-read your own Ojo and Fuentes against what you read: every pin opens to
    the quote.
    Then let someone hear it who knows nothing. One read-only agent gets the voice alone (no Ojo, no screen, no
