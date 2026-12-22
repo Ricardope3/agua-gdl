@@ -517,7 +517,11 @@
       },
       "plazo": {"fecha": "2026-09-15", "tipo": "lectura", "texto": "«Finales de agosto y principios de septiembre»: tomamos el 15 de septiembre de 2026. La segunda parte de la frase se sigue en B8."},
       "pasos": [
-        {"texto": "Resultados de laboratorio de agosto y septiembre que muestren la mejora. No los encontramos.", "estado": "pendiente"},
+        {
+          "texto": "Resultados de laboratorio de agosto y septiembre que muestren la mejora. Al 21 de diciembre, los que publica el SIAPA no la muestran: de las 78 muestras en tomas domiciliarias del 31 de agosto y el 1 de septiembre, 58 traen al menos un resultado fuera del límite que imprime la misma hoja. El archivo no dice cómo eligieron los puntos.",
+          "estado": "pendiente",
+          "evidencia": [{"url": "https://www.siapa.gob.mx/sites/default/files/muestreos_domiciliarios_-_ene-sep_2026.pdf", "archive": null, "medio": "SIAPA, resultados en tomas domiciliarias, enero a septiembre de 2026, pp. 6 a 9 y 14", "fecha": "2026-10-27", "tipo": "primaria", "captura": "privada"}]
+        },
         {
           "texto": "Mejor calidad del agua hacia el 15 de septiembre. Después del plazo, el SIAPA reconoció agua con olor y color, y el gobernador habló de una crisis; con las respuestas de transparencia no se puede medir si hubo mejora.",
           "estado": "en_disputa",
