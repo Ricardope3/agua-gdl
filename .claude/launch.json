@@ -12,6 +12,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "7200", "--bind", "127.0.0.1"],
       "port": 7200
+    },
+    {
+      "name": "taller",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["experiments/animacion/taller/servidor.mjs"],
+      "port": 7140
     }
   ]
 }

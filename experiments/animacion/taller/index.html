@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>Taller · animaciones de Agua GDL</title>
+<link rel="stylesheet" href="/taller/taller.css">
+<header id="barra">
+  <h1>Taller</h1>
+  <p id="titulo"></p>
+  <div class="grupo">
+    <button id="deshacer" title="Deshacer (⌘Z)">Deshacer</button><button id="rehacer" title="Rehacer (⇧⌘Z)">Rehacer</button>
+  </div>
+  <div class="grupo">
+    <button id="comparar" aria-pressed="false" title="Ver el original al lado (C)">Comparar</button>
+    <button id="guardados" aria-expanded="false">Ajustes</button>
+    <button id="copiar" title="Copia la lista de cambios, con el nombre de cada valor y su archivo">Copiar cambios</button>
+    <button id="exportar" class="fuerte">Exportar</button>
+  </div>
+</header>
+<nav id="lado" aria-label="Animaciones y capas">
+  <section id="peliculas"></section>
+  <section id="capas" aria-label="Elementos de la escena"><h2>En esta escena</h2><ol></ol></section>
+</nav>
+<main id="mesa" tabindex="0" aria-label="Lienzo">
+  <div id="hojas">
+    <figure id="f-original" hidden><figcaption>Original</figcaption><div class="cuadro"><iframe title="Original"></iframe></div></figure>
+    <figure id="f-mio"><figcaption>Con tus cambios</figcaption><div class="cuadro"><iframe title="Con tus cambios"></iframe><div id="toca"><i id="roce"></i><i id="marco"><b id="esquina" title="Arrastra para cambiar el tamaño"></b></i></div></div></figure>
+  </div>
+  <p id="aviso" role="status"></p>
+  <div id="lupa"><button data-z="-" aria-label="Alejar">−</button><button data-z="0" id="porciento" title="Ajustar a la ventana (0)">100 %</button><button data-z="+" aria-label="Acercar">+</button></div>
+</main>
+<aside id="panel" aria-label="Controles">
+  <div id="pestanas" role="tablist"><button role="tab" data-p="escena" aria-selected="true">Escena</button><button role="tab" data-p="elemento" aria-selected="false">Elemento</button><button role="tab" data-p="todo" aria-selected="false">Todos los valores</button></div>
+  <div id="buscador"><input type="search" id="busca" placeholder="Buscar" aria-label="Buscar un control"><label><input type="checkbox" id="solo"> Solo cambiados</label></div>
+  <div id="controles"></div>
+</aside>
+<footer id="tiempo">
+  <div id="mandos">
+    <button id="juega" class="fuerte" aria-label="Reproducir (espacio)" title="Reproducir (espacio)">Reproducir</button>
+    <button data-paso="-1" title="Un cuadro atrás (←)" aria-label="Un cuadro atrás">‹</button><button data-paso="1" title="Un cuadro adelante (→)" aria-label="Un cuadro adelante">›</button>
+    <output id="reloj"></output>
+    <label>Repetir <select id="repite"><option value="escena">la escena</option><option value="todo">toda la película</option></select></label>
+    <label>A <select id="ritmo"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option><option value="2">2×</option></select></label>
+    <span id="lento" title="Tu computadora no alcanza a dibujar todos los cuadros en vivo. El video exportado los lleva todos."></span>
+  </div>
+  <div id="pistaescena" class="pista" aria-label="Entradas de la escena"><div class="reglas"></div><div class="pines"></div><i class="aguja"></i></div>
+  <div id="pistafilm" class="pista" aria-label="Escenas"><div class="tramos"></div><i class="aguja"></i></div>
+</footer>
+<dialog id="d-cambios"><h2>Lo que cambiaste</h2><p class="ojo" hidden>La película se volvió a construir desde que hiciste estos cambios. Si ya están en la fuente, quítalos: los que se suman (lugar, tamaño, velocidad) se verían dos veces.</p><ul></ul><div class="pie"><button id="quitatodo">Quitar todos</button><button class="cierra">Cerrar</button></div></dialog>
+<dialog id="d-guardados"><h2>Ajustes guardados</h2><form method="dialog"><label>Nombre<input id="nombre" maxlength="60" autocomplete="off" placeholder="por ejemplo: ondas lentas"></label><button type="button" id="guardar" class="fuerte">Guardar</button></form><ul></ul><p class="error" role="alert"></p><button class="cierra">Cerrar</button></dialog>
+<dialog id="d-exportar"><h2>Exportar</h2>
+  <fieldset><legend>Qué</legend><label><input type="radio" name="que" value="escena" checked> Esta escena, en video</label><label><input type="radio" name="que" value="todo"> Toda la película, en video</label><label><input type="radio" name="que" value="png"> Este cuadro, en imagen</label></fieldset>
+  <fieldset><legend>Tamaño</legend><label><input type="radio" name="escala" value="1" checked> <span id="t1"></span></label><label><input type="radio" name="escala" value="2"> <span id="t2"></span></label></fieldset>
+  <p id="avance" role="status"></p><progress id="barrita" max="1" value="0" hidden></progress>
+  <div class="pie"><button id="sale" class="fuerte">Exportar</button><button id="cancela" hidden>Cancelar</button><button class="cierra">Cerrar</button></div></dialog>
+<script type="module" src="/taller/taller.js"></script>
+</html>

@@ -85,6 +85,7 @@ The beats and timings are set on the script Ricardo approved in step 0; show him
 - Write numbers, not adjectives: durations in frames, colours in hex, curves as `cubic-bezier`, bounce as a damping ratio (1.0 none, for text; 0.8 one small bounce; 0.5 two, for characters). Exits run shorter than entrances.
 - Draw frames in code at 30 fps and encode them; say what had to be installed (ffmpeg is not on this Mac).
 - Render a contact sheet of 10–12 frames and fix overlaps, empty stretches and text off-frame before the full render.
+- Ricardo tunes a finished film by eye in Taller (`experiments/animacion/taller/`, 21 Dec 2026). When he pastes a list that starts «Cambios del taller en…», change the files it names, rebuild only as it says (some films need no rebuild, and one must not be rebuilt yet), and tell him to clear the edits there. That folder's README explains every route in the list. It also says how to add a new film.
 - Ricardo publishes; this skill only produces the file.
 
 ## 3. Check your own output
