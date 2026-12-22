@@ -157,7 +157,7 @@ S_TLJ = ("https://www.cronica.com.mx/jalisco/guadalajara/2025/12/29/tlajo-ofrece
 S_BOTNOTA = ("https://www.siapa.gob.mx/prensa/siapa-bot-realiza-consultas-y-reportes-por-whatsapp-de-forma-facil-y-rapida", "SIAPA, 27 de octubre")
 S_CEDHJ = ("https://cedhj.org.mx/", "CEDHJ, cómo presentar una queja")
 S_NMAS = ("https://www.nmas.com.mx/jalisco/sociedad/siapa-habilita-linea-para-reportar-desabasto-y-mala-calidad-del-agua-en-guadalajara/", "N+, 23 de octubre")
-S_PRECIO = ("https://labcsa.org/2026/10/23/suben-precio-de-pipas-tras-cortes-de-agua/", "MURAL, 23 de octubre (copia de LabCSA)")
+S_PRECIO = ("https://ocsaj.org/2026/10/23/suben-precio-de-pipas-tras-cortes-de-agua/", "MURAL, 23 de octubre (copia de OCSAJ)")
 S_LEY = ("https://congresoweb.congresojal.gob.mx/bibliotecavirtual/legislacion/Leyes/Documentos_PDF-Leyes/Ley%20del%20Agua%20para%20el%20Estado%20y%20sus%20Municipios-300626.pdf", "artículo 90, fracción VI")
 
 
