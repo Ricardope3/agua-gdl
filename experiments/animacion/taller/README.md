@@ -21,7 +21,7 @@ node experiments/animacion/taller/servidor.mjs   # then open http://localhost:71
 
 `catalogo.mjs` lists sixteen entries: Wrapped 2026, the panel in both styles, the six Zapopan altitude tests, the 29 Maya backgrounds, the ten Maya tests, Nestlé, Tlajomulco and the three videos of `reflejos-agua`. For each it says which file holds what (`fuente`) and how to rebuild the film (`rehacer`). An entry whose file is missing shows closed, with the reason.
 
-**In a fresh clone** (21 Dec 2026) four are closed: both panel films, Nestlé and Tlajomulco are not in git yet. Git also lacks `panel-aguagdl/herramientas/wrapped.*`, has older copies of `panel-aguagdl/build.py` and of the template Wrapped, the panel and Zapopan share, and ignores Wrapped's photos. There `prueba.mjs` fails and names each missing source, and `prueba-ventana.mjs` runs only its `arranque` and `servidor` parts.
+**In a fresh clone** (21 Dec 2026) three are closed: both panel films and Tlajomulco are not in git yet. Git also lacks `panel-aguagdl/herramientas/wrapped.*`, has older copies of `panel-aguagdl/build.py` and of the template Wrapped, the panel and Zapopan share, and ignores Wrapped's photos. There `prueba.mjs` fails and names each missing source, and `prueba-ventana.mjs` runs only its `arranque` and `servidor` parts.
 
 **`reflejos-agua` needs its plates.** It is one page with three videos (`?v=1`, `2`, `3`), and it redraws someone else's artwork: @putrikarunian's «Daylight» footers, with the author's contact details on them. It is for studying the water, not for publishing. The plates it reads are cut from those videos, so they stay out of the repo, in `~/Movies/agua-gdl/reflejos-agua/placas` (`PLACAS` overrides it); without them its three entries show closed. `placas-reflejos.sh` rebuilds them (33 PNG, 60 MB) in about five minutes from the left half of `comparacion-v1..v3.mp4`, which is the original video at 1080 wide. The first plates came from the 2160-wide files, no longer on this Mac, so these are a little softer.
 
@@ -32,8 +32,9 @@ Its **Movimiento nuevo** box switches between the current water (on, `uRank` 1, 
 «Copiar cambios» gives one line per change, `route: before → now`, then which file holds what, the command that rebuilds the film, and a note where a number is not enough (a text, a speed, a limit in the source). Most films' HTML is generated: change the source and rebuild, never the page. The exceptions:
 
 - The Maya pages read their `.js` files, and `reflejos-agua/film.html` is its own source: nothing to rebuild.
-- **Don't rebuild Nestlé yet.** On 21 Dec 2026 its `film.html` has three corrected sentences, about the water it ceded to the CONAGUA, that `plantilla.html` lacks; `build.py` would undo them. The other ten generated films came out byte for byte the same when rebuilt in a copy of the repo that day.
-- The builders of Wrapped and the panel also read files inside `.claude/worktrees/`, so they run only on the Mac that has them.
+- The builders of Wrapped, the panel and Nestlé also read files inside `.claude/worktrees/`, so they run only on the Mac that has them. Nestlé's can read them elsewhere: `build.py <carousel folder>`.
+
+The eleven generated films came out byte for byte the same when rebuilt in a copy of the repo on 21 Dec 2026.
 
 **Then clear them in Taller** («N cambios», «Quitar todos»). A change that adds up (`x`, `y`, `escala`, `giro` and everything marked ×) would otherwise show twice. Taller keeps a fingerprint of the film with the edits (its HTML and its local scripts) and asks when the film is no longer the one they were made on. Routes go by position (`ESC[3]`, `:nth-child(2)`): after a rebuild that adds or removes scenes or pieces, an old edit can land on another one.
 
