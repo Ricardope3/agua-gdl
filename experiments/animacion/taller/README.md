@@ -1,16 +1,16 @@
 # taller: a local editor for our animations
 
-**What Ricardo asked for (his words, 21 Dec 2026):** «with this info make me a lunagraph.com clone so i can tweak all of the animations that we've been working on». «This info» was a post by @putrikarunian (18 Dec 2026) with a video of Lunagraph, a design tool: canvas in the middle, a panel of live controls («Props») for the piece in view. Taller copies that way of working, not Lunagraph's name, look, text or art. It has no chat: «Copiar cambios» gives a text to paste into Claude instead.
+**What Ricardo asked for (his words, 21 Dec 2026):** «with this info make me a lunagraph.com clone so i can tweak all of the animations that we've been working on». «This info» was a post by @putrikarunian (18 Dec 2026) with a video of Lunagraph, a design tool: canvas in the middle, a panel of live controls («Props») for the piece in view. Taller copies that way of working, not Lunagraph's name, look, text or art. It has no chat: «Copiar cambios» gives a text to paste into Claude instead. Since 22 Dec 2026 it is also where he puts his photo on each take of a «Día N» video (below).
 
 ```sh
 node experiments/animacion/taller/servidor.mjs   # then open http://localhost:7140
 ```
 
-`?peli=panel&escena=b06` opens a film on a scene. In the Claude app, launch.json calls it «taller». No packages to install; it needs Node, Chrome and, for video, ffmpeg. `CHROME=` and `FFMPEG=` say where they are if it doesn't find them; `PORT=` changes the port, for the tests too.
+`?peli=panel&escena=b06` opens a film on a scene, and `?dia=dia-02&toma=3-necesidad` a Día on a take; with neither, it opens what was open last. In the Claude app, launch.json calls it «taller». No packages to install; it needs Node, Chrome and, for video, ffmpeg. `CHROME=` and `FFMPEG=` say where they are if it doesn't find them; `PORT=` changes the port, for the tests too, and `SERIE=` says which folder has the Día scripts.
 
 ## What it does
 
-- **Films stay untouched.** The server reads a film, changes its line-start `const` to `let` in memory so any number can move live, adds `adaptadores.js` and `puente.js`, and serves the copy. It writes only in `ajustes/`, `fotos/` and `salidas/`.
+- **Films stay untouched.** The server reads a film, changes its line-start `const` to `let` in memory so any number can move live, adds `adaptadores.js` and `puente.js`, and serves the copy. It writes only in `ajustes/`, `fotos/` and `salidas/`, and in the `fotos/` folder beside each Día's takes, outside the repo, where `armar.py` also keeps its `.cache/`.
 - **Escena:** the controls of the scene in view. **Elemento:** the piece picked on the canvas or in the list (drag moves it, the corner scales it, double click takes the inner piece). **Todos los valores:** the numbers and colours the film declares at the start of a line, minus size and layout constants, big data tables and what an adapter leaves out (`sin`). On each slider the small mark is the original value and yellow is what changed.
 - **Timeline:** drag a drop to change when something enters; ←/→ move the one you picked by a frame (shift: 0.1 s).
 - **N cambios** (by the title) lists what changed and puts back one or all. **Comparar** shows the original beside it. Edits stay in the browser (`localStorage`), so each browser has its own, and two tabs on the same film share them: what changes in one shows in the other, as a step it can undo. **Ajustes** saves a named set in `ajustes/<film>/<name>.json`, which any browser can open; a name that exists, in any capitals, asks «¿Reemplazar?» first.
@@ -21,11 +21,25 @@ node experiments/animacion/taller/servidor.mjs   # then open http://localhost:71
 
 `catalogo.mjs` lists seventeen entries: style A of the Día series (`estilo-dia/film.html`, four moments of Día 1 with the grain of `filtro-grano/` on its photos; the photos are gitignored), Wrapped 2026, the panel in both styles, the six Zapopan altitude tests, the 29 Maya backgrounds, the ten Maya tests, Nestlé, Tlajomulco and the three videos of `reflejos-agua`. For each it says which file holds what (`fuente`) and how to rebuild the film (`rehacer`). An entry whose file is missing shows closed, with the reason.
 
-**In a fresh clone** (21 Dec 2026) three are closed: both panel films and Tlajomulco are not in git yet. Git also lacks `panel-aguagdl/herramientas/wrapped.*`, has older copies of `panel-aguagdl/build.py` and of the template Wrapped, the panel and Zapopan share, and ignores Wrapped's photos. There `prueba.mjs` fails and names each missing source, and `prueba-ventana.mjs` runs only its `arranque` and `servidor` parts.
+**In a fresh clone** (21 Dec 2026) three are closed: both panel films and Tlajomulco are not in git yet. Git also lacks `panel-aguagdl/herramientas/wrapped.*`, has older copies of `panel-aguagdl/build.py` and of the template Wrapped, the panel and Zapopan share, and ignores Wrapped's photos. There `prueba.mjs` fails and names each missing source, and `prueba-ventana.mjs` runs only its `dias`, `diasFuera`, `diasCruces`, `arranque` and `servidor` parts, one per `--solo`.
 
 **`reflejos-agua` needs its plates.** It is one page with three videos (`?v=1`, `2`, `3`), and it redraws someone else's artwork: @putrikarunian's «Daylight» footers, with the author's contact details on them. It is for studying the water, not for publishing. The plates it reads are cut from those videos, so they stay out of the repo, in `~/Movies/agua-gdl/reflejos-agua/placas` (`PLACAS` overrides it); without them its three entries show closed. `placas-reflejos.sh` rebuilds them (33 PNG, 60 MB) in about five minutes from the left half of `comparacion-v1..v3.mp4`, which is the original video at 1080 wide. The first plates came from the 2160-wide files, no longer on this Mac, so these are a little softer.
 
 Its **Movimiento nuevo** box switches between the current water (on, `uRank` 1, round 15: it changes drawing by zones) and the one before (off, `uRank` 0, rounds 5 to 14: it bends the drawing, the «jello» Ricardo rejected). Nine numbers belong to that older movement, and «Todos los valores» shows them only then. Four are never read by the shader and never shown: `uRaySpd`, `uRayThr`, `uRayDens`, `uCauSpd`. `uGlowFar` and `uGlowNear` show when `uCol` is under 1.
+
+## The photo of each take of a «Día N» video
+
+Ricardo picks these photos himself («the photos i will choose myself and use Taller to upload the photos i want», 22 Dec 2026). The list opens with one entry per `episodio.json` in `research/serie-dia-…/graficos/`, with how many photos it still needs. A Día shows a card per take: what he says in it, read from its script, and the frame as the video will draw it, with its texts, the grain, and a silhouette where he goes. A worktree has no `research/`, so there it reads the one in `~/agua-gdl`.
+
+- **Putting a photo:** drop it on a card, on the take's row in the list, or on the open take; or «Elegir foto», or paste it. «Ya subidas» has the ones already added to that Día, those of the other Días, and those of «Fotos con grano» (without the filter chosen there); a click puts one on the take. The takes where only he appears, and the ones over the painted map, take none, and say so.
+- **Framing it:** open the take and drag, scroll, pinch or use the bars. The slider under the picture shows any second of the take. ⌘Z undoes.
+- **Its label:** one small line above the photo, for where and when it was taken. The stand-in's label leaves with the stand-in.
+- **Keeping the stand-in** has to be his decision: «Dejar la de muestra». Until each take has one or the other, the finished video stops and names the takes. «Quitar» brings the stand-in back and never deletes a file.
+- **It saves by itself** in `fotos/` beside that Día's takes (`~/Movies/agua-gdl/serie-dia/<id>/fotos/`): the picture, redrawn as a JPEG of at most 4096 px so the place and time a phone hides in it don't go along, and `fotos.json`, what he chose per block. `armar.py` reads it from there; its README has the format. Never copy it into `episodio.json`.
+- Every save rereads `fotos.json`, so a change made by hand or in another window stays. If it was to the same take, the window says so and shows it instead of writing over it; if you had moved on, it names the Día and the take. The window rereads the script every 15 s and when you come back to it.
+- A photo whose file is gone counts as missing, and the take says it can't find it. A choice left on a take that no longer carries a photo is listed in the panel, where «Quitar este aviso» clears it. While `episodio.json` or `fotos.json` can't be read, nothing is written.
+
+The window draws with the video tool's own `foto.html` and `grano.html`, and `prueba-dias.mjs` compares the two. On 22 Dec 2026 all 85 moments of the six episodes matched: averaged in squares of 24 px, never more than 5 levels of 255 apart.
 
 ## Photos with grain
 
@@ -33,7 +47,7 @@ Its **Movimiento nuevo** box switches between the current water (on, `uRank` 1, 
 
 - The browser scales the photo to 2048 px, the size the grain was measured for, and the server keeps that copy in `fotos/` (gitignored; `FOTOS=` moves it). HEIC goes through `sips`. «Quitar esta foto» deletes the copy, never your file.
 - A photo added while you look at another one opens with that one's edits. Saved sets are shared by all photos (`ajustes/grano/`).
-- Ricardo uploads the photos for the Día videos here (22 Dec 2026). The video tool (`.claude/skills/guiones/video/`) reads the PNG from `fotos/` and puts its own grain on it, always with the numbers of the saved set «Talavera suave»: open that set in **Ajustes** to see a photo with the video's grain. Other changes made here don't reach the video.
+- A photo for a Día video goes on its take instead (above). The video always has the grain of the saved set «Talavera suave»; what is changed here doesn't reach it.
 - `filtro-grano/film.html` is the page, and `paletas.js` the palettes, which `filtro.py` reads too. The starting numbers (`GRANO`, `LUZ`) are also in `filtro.py`: change both.
 
 ## Applying the copied changes
@@ -76,28 +90,31 @@ The panel film with waves and the six Zapopan tests cap «aparece» at 0.3333 s 
 
 | File | What it is |
 |---|---|
-| `servidor.mjs` | The server, on 127.0.0.1 only. Restart it after changing it or `catalogo.mjs` |
+| `servidor.mjs` | The server, on 127.0.0.1 only. Restart it after changing it, `dias.mjs` or `catalogo.mjs` |
+| `dias.mjs`, `tomas.js`, `tomas.css` | The Días: the server's part (episodes, words, photos, `fotos.json`), and the window's. What each take shows comes from `armar.py --ficha` |
 | `adaptadores.js` | One adapter per kind of film: its scenes, its controls and their names, and the wrappers that make its functions read the edits |
 | `puente.js` | Runs inside the film: reads and writes routes, draws a moment, picks and edits pieces |
 | `index.html`, `taller.css`, `taller.js` | The window |
 | `catalogo.mjs` | The films, and `consulta`, what follows the file name in a film's address |
 | `exporta.mjs`, `chrome.mjs`, `png.mjs` | Export; a headless Chrome of its own with a deadline on every call; PNG comparison. `chrome.mjs` talks to Chrome through a pipe: Node's WebSocket drops messages over 4 MB, and a 2× frame can weigh more |
 | `placas-reflejos.sh` | Rebuilds the plates of `reflejos-agua` |
-| `prueba.mjs`, `prueba-ventana.mjs` | The two tests below |
+| `prueba.mjs`, `prueba-ventana.mjs`, `prueba-dias.mjs` | The three tests below |
 
 **Adding a film:** it must draw as a pure function of time through `renderAt(t)` and stop its own loop with `?f=0`. Add it to `catalogo.mjs` with `fuente` (each file and what lives in it), `rehacer` (the whole sentence, command included) and, if a text has to change somewhere else too, `texto`. Then write an adapter with `escenas` and `controles`; `todos()` finds the rest. `capas` names the background layers that take the filters, and `previa` the one that shows the leaving scene in a crossfade. A control inactive at the current values takes `dormido: true` and a note that says why. A film that keeps all its scenes in one DOM takes `junta: true`. `sinRitmo` and `sinImagen`, in what `controles` returns, leave out the speed and the whole-picture filters. `sin(route, T)` keeps out of «Todos los valores» what does nothing, and `notas` adds a line to the copied text when a change matches; measure before you hide a number (one hidden by reading the code turned out to be the switch between two ways of moving the water). A film that loads its own pictures sets `window.ready` to a promise, and Taller waits for it. Run `prueba.mjs <id>`.
 
 ## Tests
 
-Both need the server running. They exit 1 on a failure, and 2 if they don't know a film or an option.
+The first two need the server running; the third starts its own. They exit 1 on a failure, and 2 if they don't know a film, a Día or an option.
 
 ```sh
 node experiments/animacion/taller/prueba.mjs [film …] --hilos=4   # every control, in at least one scene where it works
 node experiments/animacion/taller/prueba-ventana.mjs              # the window and the server, with real clicks, drags and keys
+node experiments/animacion/taller/prueba-dias.mjs [dia-02 …]      # is what the window shows what the video will have?
 ```
 
 - `prueba.mjs` checks that the unedited film looks like its original at three moments per scene, that every control changes the picture, that the picture comes back after each scene's edits are removed, and that the canvas pieces respond. From inside the page it also checks that an edit can always be removed, that no value has two routes or is rewritten by the film, and that everything offered is declared in a file `catalogo.mjs` names. Run it after changing `adaptadores.js`, `puente.js`, `catalogo.mjs` or a film. To go faster, give it film names, `--solo=original|controles|piezas|dentro` or `--escena=b06,b07`. `--comunes` tries a shared control in every scene that offers it (minutes) and `--avisos` says where one did nothing. A film you name that can't be tested counts as a failure.
-- `prueba-ventana.mjs` checks gestures, undo, compare, saved sets, the change list, the copied text, zoom and pan, the keys, the timeline's drops, speed and repeat, the question after a rebuild, that a slider, a number or a text in use survives a change in the panel, two tabs, a browser with no room left, the server switched off and on, opening every film and its full list of values, photos (add a JPG and a HEIC, palette, intensity, compare, shared sets, export, remove), exports (an image and a video, both also at 2×, one image over 4 MB, a loop with grain, cancel), and the server by itself (who may write, empty and repeated names, no Chrome or ffmpeg, two jobs at once, nothing left running). Under a minute; `--solo=gestos|detalles|teclas|mano|tropiezos|peliculas|fotos|arranque|servidor|exportar` runs one part. Run it after changing the window or the server. It deletes what it saves and exports.
+- `prueba-ventana.mjs` checks gestures, undo, compare, saved sets, the change list, the copied text, zoom and pan, the keys, the timeline's drops, speed and repeat, the question after a rebuild, that a slider, a number or a text in use survives a change in the panel, two tabs, a browser with no room left, the server switched off and on, opening every film and its full list of values, photos (add a JPG and a HEIC, palette, intensity, compare, shared sets, export, remove), a made-up Día in a temporary folder (drop, frame, label, undo, keep the stand-in, the same choice read by `armar.py`, changes from outside, two changes to the same take, the script reread while you move the photo or go to another take, an iPhone's HEIC, dragging a thumbnail, leaving while a photo uploads, a photo whose file is gone, Taller switched off, what the server refuses), exports (an image and a video, both also at 2×, one image over 4 MB, a loop with grain, cancel), and the server by itself (who may write, empty and repeated names, no Chrome or ffmpeg, two jobs at once, nothing left running). Under a minute on a free Mac; on a busy one, run it by parts or Chrome times out. `--solo=gestos|detalles|teclas|mano|tropiezos|peliculas|fotos|dias|diasFuera|diasCruces|arranque|servidor|exportar` runs one part. Run it after changing the window or the server. It deletes what it saves and exports.
+- `prueba-dias.mjs` puts a made-up photo on the first take that carries one, in a temporary copy of the episodes, and compares every take with the stills of `armar.py --vistas`. Then it moves that photo 2 % and takes its label off: if it can't tell, it fails. About a minute per Día; without a name, all of them. Run it after changing `tomas.js`, `dias.mjs`, `armar.py` or its templates.
 - Chrome alternates between two nearly equal rasters of the same frame, so each reference is captured twice and «changed» means more than 12 channels away from both.
 
 ## Limits

@@ -4,10 +4,12 @@
 Uso:
   python3 armar.py EPISODIO.json [--plan] [--solo ID] [--kit] [--rapido]
   python3 armar.py EPISODIO.json --vistas CARPETA            (un cuadro quieto de cada bloque, sin necesitar las tomas)
+  python3 armar.py EPISODIO.json --ficha                     (cada bloque en JSON, para el taller; no dibuja nada)
   python3 armar.py --ubicar DOCUMENTO.pdf PAGINA "frase"     (o PAGINA.png "frase")
 """
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -21,6 +23,7 @@ import threading
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ESTE = Path(__file__).resolve()
@@ -287,16 +290,79 @@ def revisa_grafico(g, bid):
         raise Fallo(f'Bloque «{bid}»: el ciclo necesita al menos dos pasos.')
 
 
-def revisa_foto(f, bid):
+def revisa_foto(f, bid, de=None):
+    """de: el archivo donde está el encuadre, si no es el episodio."""
     f = {'archivo': f} if isinstance(f, str) else f
     f = {'zoom': 1, 'x': 0.5, 'y': 0.5, **f} if isinstance(f, dict) else {}
     num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
     if not (isinstance(f.get('archivo'), str) and f['archivo'] and num(f['zoom']) and f['zoom'] >= 1
             and all(num(f[k]) and 0 <= f[k] <= 1 for k in 'xy')):
-        raise Fallo(f'Bloque «{bid}»: «foto» es una ruta, o {{"archivo": "…", "zoom": 1, "x": 0.5, "y": 0.5}} con zoom de 1 en adelante y x, y de 0 a 1.')
+        raise Fallo(f'Bloque «{bid}»: ' + (f'en {de}, «zoom» va de 1 en adelante y «x», «y» de 0 a 1.' if de else
+                    '«foto» es una ruta, o {"archivo": "…", "zoom": 1, "x": 0.5, "y": 0.5} con zoom de 1 en adelante y x, y de 0 a 1.'))
     if {MAPAS.name, 'terreno-pintado'} & set(Path(f['archivo']).parts):
         raise Fallo(f'Bloque «{bid}»: el mapa pintado no lleva el filtro ni el grano de las fotos. Ponlo así: "mapa": "{Path(f["archivo"]).stem}".')
     return f
+
+
+def lee_elegidas(carpeta):
+    """fotos.json: la foto que Ricardo puso en cada bloque desde el taller, {"3-bloque": {"archivo": "foto.jpg", "zoom": 1, "x": 0.5, "y": 0.5, "letrero": "…"}}.
+    Devuelve también la huella del archivo."""
+    f = carpeta / 'fotos.json'
+    try:
+        crudo = f.read_bytes()
+        d = json.loads(crudo.decode('utf-8'))
+    except FileNotFoundError:
+        return {}, ''
+    except (OSError, ValueError) as e:
+        raise Fallo(f'No pude leer {f}, donde está la foto de cada bloque: {e}')
+    if not isinstance(d, dict) or not all(isinstance(e, dict) for e in d.values()):
+        raise Fallo(f'{f} es un objeto JSON con un objeto por bloque: {{"3-bloque": {{"archivo": "foto.jpg"}}}}.')
+    return d, hashlib.sha256(crudo).hexdigest()
+
+
+TITULO = re.compile(r'd[ií]a\s+(\d+|_+|n)(\s+de\s+hablar\b.*)?', re.I | re.S)
+
+
+def es_letrero(g):
+    """El letrero de una foto es un «dia» que no dice el título de la serie («Día 2 de hablar sobre…»). «Día 12 de noviembre» sí es letrero."""
+    return g['tipo'] == 'dia' and bool(g.get('texto')) and not TITULO.fullmatch(str(g['texto']).strip())
+
+
+def pone_foto(b, e, carpeta, falta=False):
+    """La foto del bloque: la que eligió Ricardo en el taller o, si no ha elegido, la de muestra que trae el episodio.
+    El letrero de la de muestra se va con ella: decía dónde o cuándo se tomó esa, no la de él."""
+    bid, muestra, graficos = b['id'], b.get('foto'), b.get('graficos') or []
+    letreros = [g for g in graficos if es_letrero(g)]
+    if len(letreros) > 1:
+        raise Fallo(f'Bloque «{bid}»: una foto lleva un solo letrero (un gráfico «dia» que no sea el título de la serie), y aquí hay {len(letreros)}.')
+    b['_letrero'] = letreros[0] if letreros else None
+    b['_entra'] = letreros[0].get('entra', 0) if letreros else -0.5   # cuándo entra el letrero, también el que escriba Ricardo
+    dice = str(b['_letrero']['texto']) if letreros else ''
+    b['_muestra'] = muestra and {**muestra, 'letrero': dice}
+    b['_de'], b['_foto'] = 'muestra', muestra
+    if e is not None:
+        a, m = e.get('archivo'), e.get('muestra')
+        bien = isinstance(m, str) if a is None else m is None and isinstance(a, str) and Path(a).name == a and not a.startswith('.')
+        if not bien or not isinstance(e.get('letrero', ''), str) or set(e) - {'archivo', 'muestra', 'zoom', 'x', 'y', 'letrero'}:
+            raise Fallo(f'Bloque «{bid}»: en {carpeta / "fotos.json"} va el nombre de una foto de esa carpeta ("archivo") o el de la foto de muestra ("muestra"), '
+                        'con «zoom», «x», «y» y «letrero» si hacen falta.')
+        if m is not None and (not muestra or m != muestra['archivo']):   # eligió una de muestra que ya no es la que trae el episodio
+            print(f'  aviso: Ricardo se quedó con la foto de muestra {m} para «{bid}», y el episodio ya no trae esa.')
+            e = None
+    if e is not None:
+        b['_de'] = 'suya' if m is None else 'elegida'
+        encuadre = {k: e[k] for k in ('zoom', 'x', 'y') if k in e}
+        b['_foto'] = revisa_foto({'archivo': str(carpeta / a), **encuadre} if m is None else {**muestra, **encuadre}, bid, carpeta / 'fotos.json')
+        nuevo = e.get('letrero', '' if m is None else dice).strip()
+        if nuevo != dice:
+            b['_letrero'] = {'tipo': 'dia', 'texto': nuevo, 'entra': b['_entra']} if nuevo else None
+            b['graficos'] = [g for g in graficos if not es_letrero(g)] + ([b['_letrero']] if nuevo else [])
+    if b['_letrero'] and sum(g['tipo'] == 'dia' for g in b['graficos']) > 1:
+        print(f'  aviso: «{bid}» lleva el título de la serie y el letrero de la foto, y los dos van en el mismo lugar: quita uno.')
+    if falta and not b['_foto']:
+        b['_de'] = 'falta'
+    elif not b['_foto']:
+        raise Fallo(f'Bloque «{bid}»: con fondo de foto, los bloques {b["modo"]} necesitan «foto» o «mapa».')
 
 
 def revisa_mapa(m, base, bid, modo):
@@ -358,10 +424,12 @@ def revisa_mapa(m, base, bid, modo):
     return {'archivo': str(pintura), 'zoom': z, 'x': x, 'y': y, 'mapa': True, 'medida': [round(w), round(h)], 'credito': d.get('credito')}, nombres
 
 
-def carga(archivo):
+def carga(archivo, falta=False):
+    """falta: deja pasar un bloque sin foto, para que el taller lo enseñe."""
     archivo = Path(os.path.expanduser(archivo))
     try:
-        ep = json.loads(archivo.read_text(encoding='utf-8'))
+        crudo = archivo.read_bytes()
+        ep = json.loads(crudo.decode('utf-8'))
     except FileNotFoundError:
         raise Fallo(f'No existe {archivo}')
     except json.JSONDecodeError as e:
@@ -375,7 +443,10 @@ def carga(archivo):
         raise Fallo(f'«dia» es el número del Día, por ejemplo 7, no «{ep["dia"]}».')
     if ep.get('fondo') not in (None,) + FONDOS:
         raise Fallo(f'«fondo» del episodio es "foto", "agua" o "liso", no «{ep["fondo"]}».')
-    vistos = set()
+    vistos, base = set(), archivo.parent.resolve()
+    ep['_fotos'] = ruta(ep.get('tomas') or 'tomas', base).parent / 'fotos'   # las que Ricardo sube en el taller, junto a sus tomas
+    elegidas, puestas = lee_elegidas(ep['_fotos'])
+    ep['_huellas'] = {'episodio': hashlib.sha256(crudo).hexdigest(), 'fotos': puestas}
     for i, b in enumerate(bloques, 1):
         if not isinstance(b, dict):
             raise Fallo(f'El bloque {i} no es un objeto JSON, entre llaves.')
@@ -407,9 +478,7 @@ def carga(archivo):
         if b.get('mapa') is not None:
             if fondo != 'foto' or b['modo'] == 'yo' or b['_foto']:
                 raise Fallo(f'Bloque «{b["id"]}»: «mapa» va en lugar de «foto», con "fondo": "foto" y en modo recorte o completo.')
-            b['_foto'], b['_nombres'] = revisa_mapa(b['mapa'], archivo.parent.resolve(), b['id'], b['modo'])
-        if fondo == 'foto' and b['modo'] != 'yo' and not b['_foto']:
-            raise Fallo(f'Bloque «{b["id"]}»: con fondo de foto, los bloques {b["modo"]} necesitan «foto» o «mapa».')
+            b['_foto'], b['_nombres'] = revisa_mapa(b['mapa'], base, b['id'], b['modo'])
         b['_persona'] = float(b.get('persona') or (PERSONA_FOTO if fondo == 'foto' else PERSONA))
         for v in b['vista'] if isinstance(b.get('vista'), list) else [b.get('vista')]:
             if v is not None and not tiempo_valido(v):
@@ -423,8 +492,13 @@ def carga(archivo):
             raise Fallo(f'Bloque «{b["id"]}»: «graficos» es una lista de objetos, entre corchetes.')
         for g in graficos:
             revisa_grafico(g, b['id'])
-    ep['_archivo'] = archivo.resolve()
-    return ep, archivo.parent.resolve()
+        b['_de'] = b['_muestra'] = b['_letrero'] = None
+        if fondo == 'foto' and b['modo'] != 'yo' and b.get('mapa') is None:
+            pone_foto(b, elegidas.pop(b['id'], None), ep['_fotos'], falta)
+    for bid in elegidas:
+        print(f'  aviso: la foto que Ricardo puso para «{bid}» no se usa: ' + ('ese bloque ya no lleva foto.' if bid in vistos else 'ese bloque ya no existe.'))
+    ep['_sobran'] = list(elegidas)
+    return ep, base
 
 
 def revisa_archivos(ep, base):
@@ -551,7 +625,9 @@ def imprime_plan(ep):
             origen = 'sin toma'
         extra = f' · {b["_nota"]}' if b['_nota'] else ''
         trans = ' · fundido' if b.get('transicion') == 'fundido' else ''
-        print(f'  {i}. {b["id"]} · {b["modo"]} · {origen} · {n / FPS:.3f} s ({n} cuadros){trans} · {tipos}{extra}')
+        foto = {'suya': f' · foto de Ricardo: {Path(b["_foto"]["archivo"]).name}', 'elegida': ' · foto de muestra, elegida por Ricardo',
+                'muestra': ' · foto de muestra: falta la de Ricardo'}[b['_de']] if b['_de'] else ''
+        print(f'  {i}. {b["id"]} · {b["modo"]} · {origen} · {n / FPS:.3f} s ({n} cuadros){trans} · {tipos}{foto}{extra}')
     print(f'total: {total / FPS:.3f} s ({total} cuadros)')
     return total
 
@@ -588,7 +664,7 @@ def pagina_pdf(g, base, cache, bid):
     destino = cache / 'paginas' / f'{huella(firma(pdf), p, 200)}.png'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
-        raiz = destino.with_name(destino.stem + '.tmp')
+        raiz = destino.with_name(f'{destino.stem}.{os.getpid()}.tmp')
         corre([programa('pdftoppm'), '-r', '200', '-f', p, '-l', p, '-singlefile', '-png', pdf, raiz],
               cache / 'logs' / f'pdf-{bid}-p{p}.log', f'Pasar a imagen la página {p} de {pdf.name}')
         hecho = raiz.with_name(raiz.name + '.png')
@@ -604,7 +680,7 @@ def imagen_lista(f, cache, bid):
     destino = cache / 'imagenes' / f'{huella(firma(f))}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
-        tmp = destino.with_name(destino.stem + '.tmp.jpg')
+        tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.tmp.jpg')
         corre(['/usr/bin/sips', '-s', 'format', 'jpeg', f, '--out', tmp], cache / 'logs' / f'imagen-{bid}.log',
               f'Convertir {f.name} a JPEG')
         os.replace(tmp, destino)
@@ -672,7 +748,7 @@ def foto(b, base, cache):
     destino = cache / 'fotos' / f'{huella(contenido(f), marco, *[contenido(p) for p in (GRANO, GRANO_HTML, GRANO_JS, CHROME)])}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
-        tmp = destino.with_name(destino.stem + '.tmp.jpg')
+        tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.tmp.jpg')
         print(f'    poniendo el grano a {f.name}')
         corre([programa('node'), GRANO, f, tmp, *marco], cache / 'logs' / f'foto-{b["id"]}.log', f'Poner el grano a la foto del bloque «{b["id"]}»')
         os.replace(tmp, destino)
@@ -688,7 +764,7 @@ def mapa(b, f, cache):
     destino = cache / 'fotos' / f'{huella(contenido(f), corta)}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
-        tmp = destino.with_name(destino.stem + '.tmp.jpg')
+        tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.tmp.jpg')
         corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-i', f, '-vf', corta, '-frames:v', '1', '-q:v', '1', tmp],
               cache / 'logs' / f'mapa-{b["id"]}.log', f'Encuadrar el mapa del bloque «{b["id"]}»')
         os.replace(tmp, destino)
@@ -868,7 +944,7 @@ def fotograma(f, t, cache, bid):
     destino = cache / 'fotos' / f'{huella(firma(f), round(t * FPS))}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
-        t, tmp = max(0.0, min(t, pantalla(f)[2] - 1.5 / FPS)), destino.with_name(destino.stem + '.tmp.jpg')
+        t, tmp = max(0.0, min(t, pantalla(f)[2] - 1.5 / FPS)), destino.with_name(f'{destino.stem}.{os.getpid()}.tmp.jpg')
         corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-ss', f'{t:.3f}', '-i', f, '-vf',   # un jpg va en bt601; sin decirlo, los colores se corren
                f'scale={W}:{H}:in_color_matrix=bt709:in_range=tv:out_color_matrix=bt601:out_range=pc,format=yuvj444p', '-frames:v', '1', '-q:v', '1', tmp],
               cache / 'logs' / f'vuelo-{bid}.log', f'Sacar un cuadro de {f.name}')
@@ -876,19 +952,24 @@ def fotograma(f, t, cache, bid):
     return destino
 
 
+def momentos(b, si_no=None):
+    """Los segundos que calcula el guion para el bloque, y en cuáles se saca su cuadro quieto."""
+    T = b.get('estimado') or b.get('duracion') or si_no
+    if not T:
+        raise Fallo(f'Bloque «{b["id"]}»: para las vistas hace falta «estimado», los segundos que calcula el guion.')
+    pedidas = b.get('vista') if isinstance(b.get('vista'), list) else [b.get('vista')]
+    return T, [min(T - 1 / FPS, segundos(v, T) if v is not None else T - 0.4) for v in pedidas]
+
+
 def vistas(ep, base, cache, carpeta):
     """Un cuadro quieto de cada bloque (o varios, si «vista» es una lista), con una silueta donde va Ricardo. No necesita las tomas."""
     carpeta.mkdir(parents=True, exist_ok=True)
     antes, piden = 0, []
     for i, b in enumerate(ep['bloques'], 1):
-        T = b.get('estimado') or b.get('duracion')
-        if not T:
-            raise Fallo(f'Bloque «{b["id"]}»: para las vistas hace falta «estimado», los segundos que calcula el guion.')
+        T, pedidas = momentos(b)
         b['_n'], b['_c0'] = max(1, round(T * FPS)), antes
         antes += b['_n']
-        pedidas = b.get('vista') if isinstance(b.get('vista'), list) else [b.get('vista')]
-        for j, v in enumerate(pedidas):
-            t = min(T - 1 / FPS, segundos(v, T) if v is not None else T - 0.4)
+        for j, t in enumerate(pedidas):
             cfg = config(b, ep, base, cache)
             cfg['vista'] = {'t': round(max(0.0, t), 3), 'persona': b['_persona']}
             if b['_foto']:
@@ -910,11 +991,46 @@ def vistas(ep, base, cache, carpeta):
         corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-i', d / 'vista.jpg', '-vf', 'scale=540:960:flags=area',
                '-frames:v', '1', '-q:v', '4', carpeta / f'{nombre}.jpg'], cache / 'logs' / f'vista-{nombre}-chica.log', f'Achicar la vista {nombre}')
         print(f'  {nombre}.jpg' + ''.join(f'\n    aviso: {a}' for a in lee_info(d / 'info.json').get('avisos') or []))
-    # La página de lectura compara esta huella con la del episodio: si no son iguales, las vistas son de una versión anterior.
-    lista = {'episodio': hashlib.sha256(ep['_archivo'].read_bytes()).hexdigest(),
-             'vistas': [{'archivo': f'{nombre}.jpg', 'bloque': bid, 't': t} for bid, t, nombre, _, _ in piden]}
+    # La página de lectura compara estas huellas con las del episodio y las fotos: si no son iguales, las vistas son de una versión anterior.
+    lista = {**ep['_huellas'], 'vistas': [{'archivo': f'{nombre}.jpg', 'bloque': bid, 't': t} for bid, t, nombre, _, _ in piden]}
     (carpeta / 'vistas.json').write_text(json.dumps(lista, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     return piden
+
+
+def ficha(ep, base, cache):
+    """Lo que el taller necesita para enseñar cada bloque: sus textos sin el letrero de la foto, su foto, de quién es y en qué momentos se ve."""
+    def suelta(f):   # una foto que Chrome pueda abrir; None si no está el archivo
+        p = ruta(f['archivo'], base)
+        return {**{k: f[k] for k in ('zoom', 'x', 'y')}, 'nombre': p.name, 'archivo': str(imagen_lista(p, cache, 'ficha').resolve()) if p.is_file() else None}
+    salida = []
+    for b in ep['bloques']:
+        T, pedidas = momentos(b, 5)
+        b['_n'], letrero = max(1, round(T * FPS)), b['_letrero']
+        d = {'id': b['id'], 'modo': b['modo'], 'segundos': T, 'momentos': [round(max(0.0, t), 3) for t in pedidas], 'persona': b['_persona'],
+             'fondo': 'mapa' if b.get('mapa') else b['_tono'], 'de': b['_de'], 'letrero': letrero['texto'] if letrero else '',
+             'entra': segundos(b.get('_entra', -0.5), T), 'config': config({**b, 'graficos': [g for g in b.get('graficos') or [] if g is not letrero]}, ep, base, cache)}
+        if b['_de']:
+            d['foto'], d['muestra'] = b['_foto'] and suelta(b['_foto']), b['_muestra'] and {**suelta(b['_muestra']), 'letrero': b['_muestra']['letrero'], 'clave': b['_muestra']['archivo']}
+        if b.get('mapa'):
+            d['mapas'] = [str(fotograma(foto(b, base, cache), t, cache, b['id']).resolve()) for t in pedidas]
+        for g in d['config']['graficos']:
+            g.pop('_firma', None)
+        salida.append(d)
+    return {'dia': ep.get('dia'), 'titulo': ep.get('titulo') or '', 'fotos': str(ep['_fotos']), 'sobran': ep['_sobran'], 'bloques': salida}
+
+
+def falta_su_foto(bloques, rapido):
+    """El video terminado no sale con una foto de muestra que Ricardo no eligió (22 dic 2026: las fotos las escoge él y las sube en el taller).
+    True si falta alguna y aun así se sigue."""
+    faltan = [b['id'] for b in bloques if b['_de'] == 'muestra']
+    if not faltan:
+        return False
+    dice = (f'falta la foto de Ricardo en {", ".join(faltan)}: la de ahora es de muestra. Él la pone en el taller, soltándola sobre la toma, '
+            'o ahí mismo se queda con la de muestra.')
+    if not rapido:
+        raise Fallo(f'{dice[0].upper()}{dice[1:]} Para una prueba, --rapido.')
+    print(f'pendiente: {dice}')
+    return True
 
 
 def filtro_disponible(nombre):
@@ -940,7 +1056,7 @@ def une(piezas, salida, cache):
         raise Fallo(f'loudnorm no dio sus medidas. Registro: {cache / "logs" / "volumen-1.log"}')
     med = json.loads(m[-1])
     if med['input_i'] in ('-inf', 'inf'):
-        norma = f'{pre},loudnorm={objetivo}'
+        norma = pre   # puro silencio (un bloque solo y sin toma): no hay volumen que emparejar, y loudnorm daría NaN
     else:
         norma = (f'{pre},loudnorm={objetivo}:measured_I={med["input_i"]}:measured_TP={med["input_tp"]}'
                  f':measured_LRA={med["input_lra"]}:measured_thresh={med["input_thresh"]}'
@@ -1044,7 +1160,8 @@ def main():
     ap.add_argument('--solo', metavar='ID', help='arma un solo bloque')
     ap.add_argument('--kit', action='store_true', help='además escribe capas ProRes 4444 por bloque para CapCut')
     ap.add_argument('--vistas', metavar='CARPETA', help='deja un cuadro quieto de cada bloque, sin necesitar las tomas')
-    ap.add_argument('--rapido', action='store_true', help='máscara balanced y x264 veryfast')
+    ap.add_argument('--rapido', action='store_true', help='máscara balanced y x264 veryfast; deja pasar las fotos de muestra')
+    ap.add_argument('--ficha', action='store_true', help='escribe cada bloque en JSON, para el taller; no dibuja nada')
     ap.add_argument('--ubicar', nargs='+', metavar='ARG', help='busca una frase en una página: PDF PAGINA FRASE o PNG FRASE')
     ap.add_argument('--herramienta', metavar='NOMBRE', help=argparse.SUPPRESS)
     a = ap.parse_args()
@@ -1056,12 +1173,19 @@ def main():
     if not a.episodio:
         ap.error('falta EPISODIO.json')
     ajustes = {'calidad': 'balanced' if a.rapido else 'accurate', 'preset': 'veryfast' if a.rapido else 'medium'}
+    if a.ficha:
+        with redirect_stdout(io.StringIO()):   # por la salida va solo el JSON
+            ep, base = carga(a.episodio, falta=True)
+            d = ficha(ep, base, ep['_fotos'].parent / '.cache')
+        print(json.dumps(d))
+        return 0
     ep, base = carga(a.episodio)
     revisa_archivos(ep, base)
     if a.vistas:
         cache = ruta(ep.get('tomas') or 'tomas', base).parent / '.cache'
         hechas = vistas(ep, base, cache, Path(os.path.expanduser(a.vistas)))
         print(f'listo: {len(hechas)} vistas en {a.vistas}')
+        falta_su_foto(ep['bloques'], True)
         creditos(ep['bloques'])
         return 0
     carpeta = asigna_tomas(ep, base)
@@ -1077,6 +1201,8 @@ def main():
     if a.plan:
         imprime_plan({'bloques': bloques})
         return 0
+    if falta_su_foto(bloques, a.rapido):
+        salida = salida.with_name(f'{salida.stem}.prueba{salida.suffix}')   # así nunca se confunde con el video terminado
     adelanta(bloques, ep, base, cache)
     piezas = []
     for i, b in enumerate(ep['bloques'], 1):

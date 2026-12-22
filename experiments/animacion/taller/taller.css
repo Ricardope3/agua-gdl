@@ -2,7 +2,7 @@
 :root { --crema: #fbfaf6; --papel: #f1f0ea; --mesa: #dfe3ee; --tinta: #14213d; --gris: #5a6580; --raya: #d8dbe6; --cobalto: #1d3f9e; --hondo: #16307a; --amarillo: #f2c84b; --rojo: #a5281f; color-scheme: light }
 * { box-sizing: border-box }
 html, body { margin: 0; height: 100%; overflow: hidden }
-body { display: grid; grid-template: 52px minmax(0, 1fr) auto / 256px minmax(0, 1fr) 324px; grid-template-areas: "b b b" "l m p" "t t t"; background: var(--crema); color: var(--tinta); font: 13px/1.4 system-ui, -apple-system, sans-serif }
+body { position: relative; display: grid; grid-template: 52px minmax(0, 1fr) auto / 256px minmax(0, 1fr) 324px; grid-template-areas: "b b b" "l m p" "t t t"; background: var(--crema); color: var(--tinta); font: 13px/1.4 system-ui, -apple-system, sans-serif }
 button, input, select { font: inherit; color: inherit }
 button { background: transparent; border: 1px solid var(--raya); border-radius: 6px; padding: 5px 10px; cursor: pointer }
 button:hover { border-color: var(--cobalto) }
@@ -63,7 +63,7 @@ iframe { display: block; border: 0; background: #1a1a1a }
 #roce, #marco { position: absolute; pointer-events: none; display: none; border: calc(1.5px * var(--inv, 1)) solid #5d86f5 }
 #marco { border: calc(2px * var(--inv, 1)) solid var(--amarillo) }
 #esquina { position: absolute; right: calc(-7px * var(--inv, 1)); bottom: calc(-7px * var(--inv, 1)); width: calc(14px * var(--inv, 1)); height: calc(14px * var(--inv, 1)); background: var(--amarillo); border: calc(1.5px * var(--inv, 1)) solid var(--tinta); border-radius: 50%; pointer-events: auto; cursor: nwse-resize }
-#aviso { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; max-width: 80%; background: var(--tinta); color: #fff; border-radius: 8px; padding: 8px 14px; opacity: 0; pointer-events: none; transition: opacity .15s }
+#aviso { grid-area: m; z-index: 5; position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; max-width: 80%; background: var(--tinta); color: #fff; border-radius: 8px; padding: 8px 14px; opacity: 0; pointer-events: none; transition: opacity .15s }
 #aviso.ve { opacity: 1 }
 #aviso.mal { background: var(--rojo) }
 #lupa { position: absolute; right: 12px; bottom: 12px; display: flex; background: var(--crema); border-radius: 8px; border: 1px solid var(--raya) }

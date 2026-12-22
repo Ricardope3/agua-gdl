@@ -8,6 +8,8 @@ export const PLACAS = process.env.PLACAS || join(homedir(), "Movies/agua-gdl/ref
 export const consulta = (p, placas = "/placas", ancho = 0) => "?f=0" + (p.foto ? `&foto=${placas === "/placas" ? "/fotos/" : "file://" + FOTOS + "/"}${p.foto}${ancho ? `&w=${ancho}` : ""}` : p.v ? `&v=${p.v}&tex=${encodeURIComponent(placas)}${ancho ? `&w=${ancho}` : ""}` : "");
 /* Las fotos que agregas desde la ventana: PNG de 2048 px de lado largo, en fotos/ (fuera del repo). Cada una es una entrada, con el grano de filtro-grano/. */
 export const FOTOS = process.env.FOTOS || join(dirname(fileURLToPath(import.meta.url)), "fotos");
+/* El nombre con que se guarda: sin acentos ni espacios. */
+export const apodo = nombre => nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-$/, "") || "foto";
 const mide = f => { const b = Buffer.alloc(24), d = openSync(f, "r"); try { readSync(d, b, 0, 24, 0); } finally { closeSync(d); } return b.toString("latin1", 12, 16) === "IHDR" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
 export function fotos() { let l = []; try { l = readdirSync(FOTOS).filter(x => /^[a-z0-9-]+\.png$/.test(x)).sort(); } catch {}
   return l.flatMap(x => { const t = mide(join(FOTOS, x)), n = x.slice(0, -4).replaceAll("-", " "); return t ? [{ id: "foto-" + x.slice(0, -4), serie: "Fotos con grano", nombre: n[0].toUpperCase() + n.slice(1), foto: x, ajustes: "grano", archivo: "filtro-grano/film.html", w: t[0], h: t[1], ad: "grano", rehacer: DIRECTA,

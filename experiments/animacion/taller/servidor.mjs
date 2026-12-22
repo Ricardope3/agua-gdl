@@ -1,9 +1,9 @@
 /* Taller: el editor local de las animaciones de Agua GDL.   node experiments/animacion/taller/servidor.mjs   →  http://localhost:7140
    Solo escucha en esta máquina. Nunca escribe en una película: la lee, le cambia en memoria los «const» del principio de renglón por «let»
-   (así cualquier número se puede mover en vivo), le agrega adaptadores.js y puente.js, y la sirve en /peli/. Escribe nada más en ajustes/, fotos/ y salidas/. */
+   (así cualquier número se puede mover en vivo), le agrega adaptadores.js y puente.js, y la sirve en /peli/. Escribe nada más en ajustes/, fotos/ y salidas/, y las fotos de cada Día, junto a sus tomas (dias.mjs; ahí armar.py deja también su .cache). */
 import { createServer } from "node:http"; import { readFile, writeFile, readdir, mkdir, unlink, rename, realpath, stat } from "node:fs/promises"; import { createReadStream, readFileSync, existsSync } from "node:fs";
 import { join, resolve, extname, dirname, sep } from "node:path"; import { fileURLToPath } from "node:url"; import { spawn } from "node:child_process"; import { createHash, randomUUID } from "node:crypto"; import { tmpdir } from "node:os";
-import { FOTOS, PLACAS, consulta, todas } from "./catalogo.mjs";
+import { FOTOS, PLACAS, apodo, consulta, todas } from "./catalogo.mjs"; import { dias } from "./dias.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), ANIM = resolve(AQUI, ".."), REPO = resolve(ANIM, "../.."), PUERTO = +(process.env.PORT || 7140);
 const TIPO = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
@@ -41,6 +41,7 @@ async function busca(url, q) {
   if (m = /^\/taller\/([\w.-]+\.(?:js|mjs|css|svg))$/.exec(url)) return { f: await dentro(AQUI, m[1]) };
   if (m = /^\/placas\/(params\.json|[a-z0-9]+\.png)$/.exec(url)) return { f: await dentro(PLACAS, m[1]) };
   if (m = /^\/fotos\/([a-z0-9-]+\.png)$/.exec(url)) return { f: await dentro(FOTOS, m[1]) };
+  if (m = /^\/dias\/([\w.\/-]+)$/.exec(url)) return D.archivo(m[1]);
   if (m = /^\/salidas\/([\w.-]+\.(?:mp4|png))$/.exec(url)) return { f: await dentro(join(AQUI, "salidas"), m[1]) };
   if (m = /^\/peli\/(.+)$/.exec(url)) { const rel = limpio(m[1]); if (!rel || rel.split("/").some(x => x.startsWith("."))) return {}; const f = await dentro(ANIM, rel); return { f, peli: todas().find(p => p.archivo === rel && (!p.v || String(p.v) === (q.get("v") || "1")) && (!p.foto || q.get("foto") === "/fotos/" + p.foto)), js: extname(rel) === ".js" }; }
   if (m = /^\/repo\/(.+)$/.exec(url)) { const rel = limpio(m[1]); if (!rel) return {}; const ok = /^(web|experiments)\//.test(rel) || /^\.claude\/worktrees\/[\w-]+\/experiments\//.test(rel); if (!ok || !IMAGEN.has(extname(rel).toLowerCase())) return {}; return { f: await dentro(REPO, rel) }; }
@@ -53,7 +54,7 @@ async function ajustes(id) { try { const d = join(AQUI, "ajustes", id), l = (awa
 /* ---------- fotos: la ventana las manda ya en PNG y a su tamaño; la que Chrome no sabe abrir (HEIC) pasa antes por sips ---------- */
 const FIRMA = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 async function bytes(req, tope) { const l = []; let n = 0; for await (const c of req) { n += c.length; if (n > tope) throw new Error("La foto pesa demasiado."); l.push(c); } return Buffer.concat(l); }
-async function guardaFoto(nombre, b) { if (!b.subarray(0, 8).equals(FIRMA)) return null; const base = nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-$/, "") || "foto"; await mkdir(FOTOS, { recursive: true });
+async function guardaFoto(nombre, b) { if (!b.subarray(0, 8).equals(FIRMA)) return null; const base = apodo(nombre); await mkdir(FOTOS, { recursive: true });
   for (let i = 1; ; i++) { const x = base + (i > 1 ? "-" + i : ""); try { await writeFile(join(FOTOS, x + ".png"), b, { flag: "wx" }); return "foto-" + x; } catch (e) { if (e.code !== "EEXIST") throw e; } } }
 async function convierte(b) { const t = join(tmpdir(), "taller-" + randomUUID()), e = t + ".img", s = t + ".jpg"; try { await writeFile(e, b); const c = await new Promise(si => { const h = spawn("/usr/bin/sips", ["-s", "format", "jpeg", "-s", "formatOptions", "best", e, "--out", s], { stdio: "ignore", timeout: 30000 }); h.on("close", si); h.on("error", () => si(1)); }); return c === 0 && existsSync(s) ? await readFile(s) : null; } finally { for (const f of [e, s]) await unlink(f).catch(() => {}); } }
 
@@ -74,11 +75,14 @@ const vista = t => t && { id: t.id, estado: t.estado, hecho: t.hecho, total: t.t
 
 /* ---------- el servidor ---------- */
 const json = (res, c, o) => { res.writeHead(c, { "content-type": TIPO[".json"], "cache-control": "no-store" }); res.end(JSON.stringify(o)); };
+const D = dias({ REPO, json, bytes, cuerpo: r => cuerpo(r) });
 async function cuerpo(req) { req.setEncoding("utf8"); let s = ""; for await (const c of req) { s += c; if (s.length > 4e6) throw new Error("demasiado grande"); } return JSON.parse(s || "{}"); }
 async function api(req, res, url) {
+  if (req.headers["sec-fetch-site"] === "cross-site") return json(res, 403, { error: "solo desde el taller" });   // otra página no puede ni ponerlo a trabajar
   if (req.method !== "GET") {   // solo la propia página puede escribir
-    const o = req.headers.origin; if (!o || !HUESPED.has(o.replace(/^http:\/\//, "")) || !(url.startsWith("/api/fotos") ? /^application\/octet-stream/ : /^application\/json/).test(req.headers["content-type"] || "")) return json(res, 403, { error: "solo desde el taller" }); }
+    const o = req.headers.origin; if (!o || !HUESPED.has(o.replace(/^http:\/\//, "")) || !(/^\/api\/(dias\/[a-z0-9-]+\/)?fotos\//.test(url) ? /^application\/octet-stream/ : /^application\/json/).test(req.headers["content-type"] || "")) return json(res, 403, { error: "solo desde el taller" }); }
   if (url === "/api/peliculas") return json(res, 200, await Promise.all(todas().map(async p => ({ ...p, url: "/peli/" + p.archivo + consulta(p), limpia: p.foto && "/peli/" + p.archivo + consulta(p) + "&sin=1", falta: p.falta || (existsSync(join(ANIM, p.archivo)) ? null : "No está su archivo: " + p.archivo) }))));
+  if (/^\/api\/dias(\/|$)/.test(url)) return D.api(req, res, url);
   let m;
   if (url === "/api/fotos/convierte" && req.method === "POST") { const b = await convierte(await bytes(req, 8e7)); if (!b) return json(res, 415, { error: "No pude abrir esa foto." }); res.writeHead(200, { "content-type": "image/jpeg", "cache-control": "no-store" }); return res.end(b); }
   if (m = /^\/api\/fotos\/([^/]+)$/.exec(url)) { let nom; try { nom = decodeURIComponent(m[1]); } catch { nom = ""; }
@@ -103,9 +107,9 @@ createServer(async (req, res) => {
   try {
     if (!HUESPED.has(req.headers.host)) { res.writeHead(403); return res.end("solo en esta máquina"); }
     if (url.startsWith("/api/")) return await api(req, res, url);
-    const { f, peli, js } = await busca(url, new URLSearchParams(q)); if (!f || !existsSync(f)) { res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }); return res.end("no existe"); }
+    const { f, peli, js, fijo } = await busca(url, new URLSearchParams(q)); if (!f || !existsSync(f)) { res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }); return res.end("no existe"); }
     const st = await stat(f); if (!st.isFile()) { res.writeHead(404); return res.end(); }
-    const cab = { "content-type": TIPO[extname(f).toLowerCase()] || "application/octet-stream", "cache-control": "no-store", "x-content-type-options": "nosniff" };
+    const cab = { "content-type": TIPO[extname(f).toLowerCase()] || "application/octet-stream", "cache-control": fijo ? "private, max-age=86400, immutable" : "no-store", "x-content-type-options": "nosniff" };
     if (peli) { res.writeHead(200, cab); return res.end(await pelicula(f, peli)); }
     if (js) { res.writeHead(200, cab); return res.end(suelta(await readFile(f, "utf8"))); }
     const r = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ""); if (r && +r[1] < st.size) { const a = +r[1], b = Math.min(r[2] ? +r[2] : st.size - 1, st.size - 1); res.writeHead(206, { ...cab, "content-range": `bytes ${a}-${b}/${st.size}`, "accept-ranges": "bytes", "content-length": b - a + 1 }); return createReadStream(f, { start: a, end: b }).pipe(res); }

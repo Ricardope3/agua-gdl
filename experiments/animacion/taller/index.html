@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex">
 <title>Taller · animaciones de Agua GDL</title>
 <link rel="stylesheet" href="/taller/taller.css">
+<link rel="stylesheet" href="/taller/tomas.css">
 <header id="barra">
   <h1>Taller</h1>
   <p id="titulo"></p>
@@ -28,9 +29,14 @@
     <figure id="f-original" hidden><figcaption>Original</figcaption><div class="cuadro"><iframe title="Original"></iframe></div></figure>
     <figure id="f-mio"><figcaption>Con tus cambios</figcaption><div class="cuadro"><iframe title="Con tus cambios"></iframe><div id="toca"><i id="roce"></i><i id="marco"><b id="esquina" title="Arrastra para cambiar el tamaño"></b></i></div></div></figure>
   </div>
-  <p id="aviso" role="status"></p>
   <div id="lupa"><button data-z="-" aria-label="Alejar">−</button><button data-z="0" id="porciento" title="Ajustar a la ventana (0)">100 %</button><button data-z="+" aria-label="Acercar">+</button></div>
 </main>
+<section id="dias" aria-label="Las tomas del Día">
+  <div id="rejilla"></div>
+  <div id="toma" hidden><header><button id="todas">‹ Todas las tomas</button><h2></h2><button id="otra-antes" title="Toma anterior (←)" aria-label="Toma anterior">‹</button><button id="otra-luego" title="Toma siguiente (→)" aria-label="Toma siguiente">›</button></header><div class="escena"></div><div class="segundos"></div></div>
+  <input type="file" id="archivo-toma" accept="image/*,.heic,.heif" hidden>
+</section>
+<p id="aviso" role="status"></p>
 <aside id="panel" aria-label="Controles">
   <div id="pestanas" role="tablist"><button role="tab" data-p="escena" aria-selected="true">Escena</button><button role="tab" data-p="elemento" aria-selected="false">Elemento</button><button role="tab" data-p="todo" aria-selected="false">Todos los valores</button></div>
   <div id="buscador"><input type="search" id="busca" placeholder="Buscar" aria-label="Buscar un control"><label><input type="checkbox" id="solo"> Solo cambiados</label></div>

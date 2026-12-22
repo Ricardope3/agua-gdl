@@ -1,4 +1,5 @@
-/* taller.js: la ventana del taller. Todo lo que cambia una película pasa por __taller (puente.js), dentro de su iframe. */
+/* taller.js: la ventana del taller. Todo lo que cambia una película pasa por __taller (puente.js), dentro de su iframe. Las tomas de cada Día van en tomas.js. */
+import { tomas } from "./tomas.js";
 const $ = s => document.querySelector(s), el = (tag, at = {}, ...hijos) => { const n = document.createElement(tag); for (const k in at) { if (k === "class") n.className = at[k]; else if (k.startsWith("on")) n.addEventListener(k.slice(2), at[k]); else if (at[k] === true) n.setAttribute(k, k.startsWith("aria-") ? "true" : ""); else if (at[k] != null && at[k] !== false) n.setAttribute(k, at[k]); } n.append(...hijos.filter(h => h != null)); return n; };
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), clon = o => JSON.parse(JSON.stringify(o)), seg = s => s.toFixed(2) + " s";
 const E = { pelis: [], peli: null, T: null, O: null, info: null, escena: null, t: 0, juega: false, sel: null, pestana: "escena", z: 1, px: 0, py: 0, atras: [], adelante: [], grupos: [], abiertos: {} };
@@ -6,7 +7,7 @@ const mio = $("#f-mio iframe"), orig = $("#f-original iframe"), hojas = $("#hoja
 
 /* ---------- avisos ---------- */
 let reloj0 = 0; function avisa(t, mal) { const a = $("#aviso"); a.textContent = t; a.classList.toggle("mal", !!mal); a.classList.add("ve"); clearTimeout(reloj0); reloj0 = setTimeout(() => a.classList.remove("ve"), mal ? 7000 : 2600); }
-const pide = async (u, m = "GET", b) => { let r; try { r = await fetch(u, { method: m, headers: m === "GET" ? {} : { "content-type": "application/json" }, body: m === "GET" ? undefined : JSON.stringify(b || {}) }); } catch { throw new Error("El taller está apagado. Préndelo y vuelve a intentar."); } const j = await r.json(); if (!r.ok) throw new Error(j.error || "No se pudo."); return j; };
+const pide = async (u, m = "GET", b) => { let r; try { r = await fetch(u, { method: m, headers: m === "GET" ? {} : { "content-type": "application/json" }, body: m === "GET" ? undefined : JSON.stringify(b || {}) }); } catch { throw new Error("El taller está apagado. Préndelo y vuelve a intentar."); } const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || "No se pudo."), { c: r.status }); return j; };
 
 /* ---------- abrir una película ---------- */
 /* f.deja: suelta la apertura que iba a medias en ese marco; su promesa se cumple con null. */
@@ -24,7 +25,7 @@ addEventListener("storage", e => { const id = E.peli?.id; if (!E.T || e.key !== 
   ajena = setTimeout(() => { const v = lee(LLAVE(id), {}); if (!E.T || E.peli.id !== id || enOrden(v) === enOrden(E.T.est)) return; E.atras.push(clon(E.T.est)); E.adelante = []; callado = true; try { aplica(v); } finally { callado = false; } }, 250); });
 let turno = 0;
 async function elige(id, escena) {
-  const p = E.pelis.find(x => x.id === id && !x.falta) || E.pelis.find(x => !x.falta), n = ++turno; para(); E.peli = p; E.T = E.O = null; E.sel = null; E.atras = []; E.adelante = []; E.info = null; E.escena = null; document.body.classList.toggle("foto", !!p.foto); if (p.foto && E.pestana === "elemento") E.pestana = "escena"; pinceles(); $("#titulo").replaceChildren(el("b", {}, p.nombre)); lista();
+  const p = E.pelis.find(x => x.id === id && !x.falta) || E.pelis.find(x => !x.falta), n = ++turno; Dias.cierra(); para(); E.peli = p; E.T = E.O = null; E.sel = null; E.atras = []; E.adelante = []; E.info = null; E.escena = null; document.body.classList.toggle("foto", !!p.foto); if (p.foto && E.pestana === "elemento") E.pestana = "escena"; pinceles(); $("#titulo").replaceChildren(el("b", {}, p.nombre)); lista();
   $("#controles").replaceChildren(el("p", {}, "Abriendo la película…")); $("#capas ol").replaceChildren();
   try { const T = await abre(mio, p); if (n !== turno) return; E.T = T; const mal = T.carga(lee(LLAVE(p.id), {})); if (mal.length) avisa(`${mal.length} de tus cambios ya no existen en esta película y se quitaron.`, true); }
   catch (e) { if (n === turno) { E.T = false; $("#controles").replaceChildren(el("p", {}, "No abrió: " + e.message)); avisa(e.message, true); } return; }
@@ -52,15 +53,15 @@ function cambia(r, v, junta = true) { const ahora = performance.now(); if (!(jun
 function trasCambio(s, lt) { E.info = E.T.info(); const n = E.info.escenas.find(x => x.id === s?.id) || E.info.escenas[0]; E.t = lim(n.oa + Math.min(lt, n.b - n.a - .001) / n.vel, 0, E.info.dur); if (E.juega) { ancla = performance.now(); ancla0 = E.t; } anota(); pinceles(); tramos(); pines(); pronto(); }
 function aplica(estado) { const s = actual(), lt = E.lt; const mal = E.T.carga(estado); trasCambio(s, lt); panel(); capas(); return mal; }
 /* Un número a medias se anota antes: así Deshacer lo quita a él, y no al cambio anterior. */
-function mueve(de, a) { const f = document.activeElement; if (f?.matches?.("#controles input[type=number]")) f.blur(); if (!E.T || !E[de].length) return; E[a].push(clon(E.T.est)); aplica(E[de].pop()); ultimo = { r: "", t: 0 }; }
+function mueve(de, a) { if (Dias.D.abierto) return Dias.mueve(de, a); const f = document.activeElement; if (f?.matches?.("#controles input[type=number]")) f.blur(); if (!E.T || !E[de].length) return; E[a].push(clon(E.T.est)); aplica(E[de].pop()); ultimo = { r: "", t: 0 }; }
 function pinceles() { const n = E.T ? Object.keys(E.T.est).length : 0; $("#deshacer").disabled = !E.atras.length; $("#rehacer").disabled = !E.adelante.length; $("#copiar").disabled = !n; $("#exportar").disabled = !E.T; if (E.peli) $("#titulo").replaceChildren(el("b", {}, E.peli.nombre), n ? el("button", { id: "cambios", title: "Ver lo que cambiaste", onclick: cambios }, `${n} ${n === 1 ? "cambio" : "cambios"}`) : el("small", {}, "sin cambios")); }
 
 /* ---------- izquierda ---------- */
-function lista() { const c = $("#peliculas"), y = c.scrollTop, out = []; let serie = "";
+function lista() { const c = $("#peliculas"), y = c.scrollTop, out = Dias.lista(); let serie = "";
   for (const p of E.pelis) { if (p.serie !== serie) out.push(el("h2", {}, serie = p.serie)); const yo = p === E.peli;
     out.push(el("button", { class: "peli", "aria-current": yo, disabled: !!p.falta, title: p.falta || p.archivo, onclick: () => yo && E.T !== false || elige(p.id) }, p.nombre, p.falta ? el("small", {}, p.falta) : null));
     if (yo && p.foto) out.push(quitaFoto(p)); else if (yo && E.info) { const ul = el("ol", { class: "escenas" }); for (const s of E.info.escenas) ul.append(el("li", {}, el("button", { "aria-current": s.id === E.escena, title: s.id, onclick: () => { E.t = s.oa + 1e-4; if (E.juega) { ancla = performance.now(); ancla0 = E.t; } else if (s.id !== E.escena) E.t = asoma(s); pinta(); } }, el("span", { class: tocada(s.id) ? "tocado" : "" }, s.nombre), el("span", {}, (s.ob - s.oa).toFixed(1))))); out.push(ul); } }
-  c.replaceChildren(...out); c.scrollTop = y; const a = c.querySelector(".escenas [aria-current=true]"); if (a && E.info.escenas.length > 1) { const r = a.getBoundingClientRect(), q = c.getBoundingClientRect(); if (r.top < q.top || r.bottom > q.bottom) a.scrollIntoView({ block: "center" }); } }
+  c.replaceChildren(...out); c.scrollTop = y; const a = c.querySelector(".escenas [aria-current=true]"); if (a && (Dias.D.abierto || E.info.escenas.length > 1)) { const r = a.getBoundingClientRect(), q = c.getBoundingClientRect(); if (r.top < q.top || r.bottom > q.bottom) a.scrollIntoView({ block: "center" }); } }
 const quitaFoto = p => { const b = el("button", { class: "quita", onclick: async () => { if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = "¿Quitarla del taller?"; return; }
     try { await manda("/api/fotos/" + p.foto, "DELETE"); for (const k of [LLAVE(p.id), LLAVE(p.id) + ":v"]) localStorage.removeItem(k); E.pelis = await pide("/api/peliculas"); await elige((E.pelis.find(x => x.foto) || {}).id || "wrapped"); } catch (e) { avisa(e.message, true); } } }, "Quitar esta foto"); return b; };
 const tocada = id => Object.keys(E.T?.est || {}).some(r => tocaSolo(r, id));
@@ -197,7 +198,7 @@ let conRaton = false; addEventListener("pointerdown", () => { conRaton = true; }
 const sueltaBoton = () => { const a = document.activeElement; if (conRaton && a?.matches?.("button:not(.pin), summary, input[type=checkbox]") && !a.closest("dialog")) a.blur(); };
 addEventListener("click", sueltaBoton); for (const d of document.querySelectorAll("dialog")) d.addEventListener("close", sueltaBoton);   // al cerrarse, un cuadro regresa el teclado al botón que lo abrió
 addEventListener("keydown", e => { if (e.key === "Tab") mesa.classList.remove("raton"); if (document.querySelector("dialog[open]")) return; const en = e.target.closest?.("input:not([type=range]):not([type=checkbox]), textarea, select, dialog"); const m = e.metaKey || e.ctrlKey;
-  if (m && e.key.toLowerCase() === "z" && !e.target.closest?.("textarea, input[type=search], dialog")) { e.preventDefault(); e.shiftKey ? mueve("adelante", "atras") : mueve("atras", "adelante"); return; } if (en || m || !E.T) return;
+  if (m && e.key.toLowerCase() === "z" && !e.target.closest?.("textarea, input[type=search], #letrero, dialog")) { e.preventDefault(); e.shiftKey ? mueve("adelante", "atras") : mueve("atras", "adelante"); return; } if (Dias.D.abierto) return Dias.tecla(e); if (en || m || !E.T) return;
   if (e.key === " ") { if (e.target.matches?.("button:not(#juega, .pin), summary, input[type=checkbox]")) return; e.preventDefault(); if (!e.repeat) { espacio = true; espacio0 = performance.now(); mesa.classList.add("mano"); } return; }
   const f = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (f && e.target.type !== "range") { if (E.sel && document.activeElement === mesa) { e.preventDefault(); const k = f[0] ? "x" : "y", r = `el:${E.sel}|${k}`; cambia(r, +E.T.lee(r) + (f[0] || f[1]) * (e.shiftKey ? 10 : 1)); } else if (f[0]) { e.preventDefault(); para(); va((Math.round(E.t * E.info.fps) + f[0] * (e.shiftKey ? 10 : 1)) / E.info.fps + 1e-5); } return; }
@@ -207,18 +208,25 @@ let espacio0 = 0; addEventListener("keyup", e => { if (e.key !== " " || !espacio
 /* ---------- fotos: con el botón, soltándolas en la ventana o pegándolas ---------- */
 const manda = async (u, m, b) => { let r; try { r = await fetch(u, { method: m, headers: { "content-type": "application/octet-stream" }, body: b }); } catch { throw new Error("El taller está apagado. Préndelo y vuelve a intentar."); } if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "No se pudo."); return r; };
 const LADO = 2048;   // el grano está medido para ese lado largo
-async function agregaFoto(f) { let i; try { i = await createImageBitmap(f); } catch { i = await createImageBitmap(await (await manda("/api/fotos/convierte", "POST", f)).blob()); }
-  const k = LADO / Math.max(i.width, i.height), c = document.createElement("canvas"), x = c.getContext("2d"); c.width = Math.max(1, Math.round(i.width * k)); c.height = Math.max(1, Math.round(i.height * k)); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height); i.close();
+const esFoto = f => /^image\//.test(f.type) || /\.(hei[cf]|jpe?g|png|webp|avif|gif)$/i.test(f.name), abreFoto = async f => { try { return await createImageBitmap(f); } catch { return createImageBitmap(await (await manda("/api/fotos/convierte", "POST", f)).blob()); } };
+async function agregaFoto(f) { const i = await abreFoto(f),
+    k = LADO / Math.max(i.width, i.height), c = document.createElement("canvas"), x = c.getContext("2d"); c.width = Math.max(1, Math.round(i.width * k)); c.height = Math.max(1, Math.round(i.height * k)); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, c.width, c.height); i.close();
   const b = await new Promise(r => c.toBlob(r, "image/png")); return (await (await manda("/api/fotos/" + encodeURIComponent((f.name || "foto").replace(/\.[^.]*$/, "")), "PUT", b)).json()).id; }
 /* Si estás viendo una foto con cambios, la nueva abre con esos mismos. */
-async function agregaFotos(l) { l = [...l].filter(f => /^image\//.test(f.type) || /\.(hei[cf]|jpe?g|png|webp|avif|gif)$/i.test(f.name)); if (!l.length) return avisa("Ahí no viene ninguna foto.", true); const est = E.peli?.foto && E.T ? clon(E.T.est) : {}, v = E.T?.M?.version; let id, mal = "";
+async function agregaFotos(l) { l = [...l].filter(esFoto); if (!l.length) return avisa("Ahí no viene ninguna foto.", true); const est = E.peli?.foto && E.T ? clon(E.T.est) : {}, v = E.T?.M?.version; let id, mal = "";
   avisa(l.length > 1 ? `Abriendo ${l.length} fotos…` : "Abriendo la foto…"); for (const f of l) try { id = await agregaFoto(f); if (Object.keys(est).length) { pon(LLAVE(id), est); pon(LLAVE(id) + ":v", v); } } catch (e) { mal = `${f.name || "La foto"}: ${/decode/i.test(e.message) ? "no pude abrirla." : e.message}`; }
   if (id) { E.pelis = await pide("/api/peliculas"); await elige(id); } if (mal) avisa(mal, true); }
 $("#agrega").onclick = () => $("#archivo").click(); $("#archivo").onchange = async e => { const l = [...e.target.files]; e.target.value = ""; if (l.length) await agregaFotos(l); };
 const traeArchivo = e => [...e.dataTransfer?.types || []].includes("Files");
-addEventListener("dragover", e => { if (!traeArchivo(e)) return; e.preventDefault(); document.body.classList.add("suelta"); }); addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("suelta"); });
-addEventListener("drop", e => { if (!traeArchivo(e)) return; e.preventDefault(); document.body.classList.remove("suelta"); agregaFotos(e.dataTransfer.files); });
-addEventListener("paste", e => { if (e.clipboardData?.files.length && !document.querySelector("dialog[open]")) { e.preventDefault(); agregaFotos(e.clipboardData.files); } });
+addEventListener("dragover", e => { if (!traeArchivo(e)) return; e.preventDefault(); if (Dias.D.abierto) return Dias.sobre(e); document.body.classList.add("suelta"); }); addEventListener("dragleave", e => { if (!e.relatedTarget) { document.body.classList.remove("suelta"); Dias.fuera(); } });
+addEventListener("drop", e => { if (!traeArchivo(e)) return; e.preventDefault(); document.body.classList.remove("suelta"); if (Dias.D.abierto) return Dias.suelta(e); agregaFotos(e.dataTransfer.files); });
+addEventListener("paste", e => { if (e.clipboardData?.files.length && !document.querySelector("dialog[open]")) { e.preventDefault(); if (Dias.D.abierto) return Dias.pega(e.clipboardData.files); agregaFotos(e.clipboardData.files); } });
 
-window.taller = { E, elige, va, cambia, escoge, pinta };   // para la prueba y la consola
-E.pelis = await pide("/api/peliculas"); const q = new URLSearchParams(location.search); await elige(q.get("peli") || lee("taller", {}).peli || "wrapped", q.get("escena"));
+/* ---------- las tomas de cada Día ---------- */
+/* Al abrir un Día la película se cierra: sus cambios ya están guardados, y al volver a elegirla abre como la dejaste. */
+function sale() { turno++; para(); mio.deja?.(); orig.deja?.(); mio.src = orig.src = "about:blank"; $("#f-original").hidden = true; mesa.classList.remove("dos"); $("#comparar").setAttribute("aria-pressed", false); Object.assign(E, { peli: null, T: null, O: null, info: null, escena: null, sel: null, atras: [], adelante: [] }); document.body.classList.remove("foto"); }
+const Dias = tomas({ $, el, lim, avisa, pide, manda, pon, esFoto, abreFoto, pintaBarra, sale, lista });
+
+window.taller = { E, elige, va, cambia, escoge, pinta, Dias };   // para la prueba y la consola
+[E.pelis] = await Promise.all([pide("/api/peliculas"), Dias.trae()]); const q = new URLSearchParams(location.search), antes = lee("taller", {}), dia = q.get("dia") || !q.get("peli") && antes.dia;
+if (dia && Dias.D.dias.some(d => d.id === dia)) await Dias.abre(dia, q.get("dia") ? q.get("toma") : antes.toma); else await elige(q.get("peli") || antes.peli || "wrapped", q.get("escena"));

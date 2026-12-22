@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Pruebas de las herramientas de video: solo miden números. Cómo se ve el video lo revisa una persona.
-# Uso: zsh probar.sh
+# Uso: zsh probar.sh [parte …]   (sin partes corren todas; «zsh probar.sh foto mapa», solo las que lleven esa palabra)
 #   PRUEBAS_DIR=carpeta     dónde escribir (por omisión $TMPDIR/guiones-video-pruebas)
 #   CLIP_PERSONAS=video.mp4 un video con gente para medir la máscara; sin él, el recorte usa una toma sintética
 emulate -R zsh
