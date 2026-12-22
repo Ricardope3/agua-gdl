@@ -22,6 +22,10 @@ const rot = (n, nombre) => ({ id: `rotacion-${n}`, serie: "Altura en Zapopan", n
   fuente: [...(n === 2 ? [[P + "rotacion/ajustes-2.json", "todo lo que empieza con «P2.»"]] : []), [P + "rotacion/build.py", "los textos, D y cuándo se mueve cada cosa"], [P + "rotacion/escena.js", "el dibujo y qué fondo lleva"], [P + "herramientas/wrapped.js", "GOTA, FONDO y CRUCE"], molde("PAL, WAVE_RAMP, ARC_A y ARC_B")],
   rehacer: `${constructor(P + "rotacion/build.py")}. Si cambiaste wrapped.js o la plantilla compartida, antes: ${ONDAS.map(x => "python3 " + x).join(" && ")}; de ahí toma el aspecto.`, texto: "Los textos también van en panel-aguagdl/rotacion/guion.html: build.py se detiene si no están." });
 export const PELICULAS = [
+  { id: "dia-a", serie: "Serie Día", nombre: "Estilo A, pie de foto", archivo: "estilo-dia/film.html", w: 1080, h: 1920, ad: "dia", rehacer: DIRECTA,
+    fuente: [[A + "estilo-dia/film.html", "los textos, LETRA, LUGAR, SOMBRA, ENTRA, BARRA, FIGURA, FONDO y DURA"], [A + "estilo-dia/grano.js", "GRANO, LUZ y COLOR"], [A + "filtro-grano/paletas.js", "PALETAS, que comparten todas las fotos con grano"]],
+    texto: "Los textos salen del guion del Día 1: si cambia una frase o una cifra, revísala también ahí.",
+    get falta() { return ["calle", "cubeta", "lavadero", "pozo"].every(x => existsSync(join(dirname(fileURLToPath(import.meta.url)), "../estilo-dia/fotos", x + ".jpg"))) ? undefined : "Faltan sus fotos, que no van en el repo: estilo-dia/fotos/"; } },
   { id: "wrapped", serie: "Wrapped", nombre: "Guadalajara Wrapped 2026", archivo: "wrapped-2026/film.html", w: 1080, h: 1920, ad: "wrapped", rehacer: constructor(A + "wrapped-2026/build.py"),
     fuente: [[A + "wrapped-2026/build.py", "los textos y DATA: lo que dura cada escena y sus tiempos"], [A + "wrapped-2026/escenas-v417.js", "el dibujo y cuándo entra cada cosa; GOTA_T, RAMP_A, RAMP_B, C_HEAD, C_TAIL y TUN_CY"], molde("PAL, ARC_A, ARC_B, WAVE_RAMP y CRH_RAMP")],
     texto: "Los textos: build.py se detiene si a la película le falta una palabra de wrapped-2026/guion-v417/index.html. Cambia ahí la misma." },

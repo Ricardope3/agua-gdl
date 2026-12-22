@@ -19,7 +19,7 @@ node experiments/animacion/taller/servidor.mjs   # then open http://localhost:71
 
 ## Films
 
-`catalogo.mjs` lists sixteen entries: Wrapped 2026, the panel in both styles, the six Zapopan altitude tests, the 29 Maya backgrounds, the ten Maya tests, Nestlé, Tlajomulco and the three videos of `reflejos-agua`. For each it says which file holds what (`fuente`) and how to rebuild the film (`rehacer`). An entry whose file is missing shows closed, with the reason.
+`catalogo.mjs` lists seventeen entries: style A of the Día series (`estilo-dia/film.html`, four moments of Día 1 with the grain of `filtro-grano/` on its photos; the photos are gitignored), Wrapped 2026, the panel in both styles, the six Zapopan altitude tests, the 29 Maya backgrounds, the ten Maya tests, Nestlé, Tlajomulco and the three videos of `reflejos-agua`. For each it says which file holds what (`fuente`) and how to rebuild the film (`rehacer`). An entry whose file is missing shows closed, with the reason.
 
 **In a fresh clone** (21 Dec 2026) three are closed: both panel films and Tlajomulco are not in git yet. Git also lacks `panel-aguagdl/herramientas/wrapped.*`, has older copies of `panel-aguagdl/build.py` and of the template Wrapped, the panel and Zapopan share, and ignores Wrapped's photos. There `prueba.mjs` fails and names each missing source, and `prueba-ventana.mjs` runs only its `arranque` and `servidor` parts.
 
