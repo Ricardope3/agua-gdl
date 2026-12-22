@@ -33,6 +33,7 @@ Its **Movimiento nuevo** box switches between the current water (on, `uRank` 1, 
 
 - The browser scales the photo to 2048 px, the size the grain was measured for, and the server keeps that copy in `fotos/` (gitignored; `FOTOS=` moves it). HEIC goes through `sips`. «Quitar esta foto» deletes the copy, never your file.
 - A photo added while you look at another one opens with that one's edits. Saved sets are shared by all photos (`ajustes/grano/`).
+- Ricardo uploads the photos for the Día videos here (22 Dec 2026). The video tool (`.claude/skills/guiones/video/`) reads the PNG from `fotos/` and puts its own grain on it, always with the numbers of the saved set «Talavera suave»: open that set in **Ajustes** to see a photo with the video's grain. Other changes made here don't reach the video.
 - `filtro-grano/film.html` is the page, and `paletas.js` the palettes, which `filtro.py` reads too. The starting numbers (`GRANO`, `LUZ`) are also in `filtro.py`: change both.
 
 ## Applying the copied changes

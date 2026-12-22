@@ -140,10 +140,15 @@ it or propose it again for this series.
   cards, no water fill, no script face.
 - When his own background isn't on screen (`recorte`, `completo`), a photo with the «Talavera suave» grain fills the
   frame. In `yo`, his take is the background, with no filter.
-- One photo per block, given in `foto`, from `~/agua-gdl/research/fotos/` or his own. It shows what the block says,
-  with no faces or plates, and is calm where the words go. Never one person's home for another person's case. Most of
-  that archive is news outlets' and neighbours' work: list each photo's source for him, because the permission and
-  the credit are his to settle before posting.
+- **Ricardo chooses the photos and uploads them in Taller** (22 Dec 2026: «the photos i will choose myself and use
+  Taller to upload the photos i want»). One per `recorte` or `completo` block, given in `foto`. Tell him which takes
+  need one and what he says in each. «Agregar una foto» keeps a copy in `experiments/animacion/taller/fotos/NAME.png`
+  (gitignored): point `foto` there and frame it again (`zoom`, `x`, `y`). Don't use what Taller exports, which already
+  has the grain: `armar.py` adds its own. Ask him which take each photo is for, and where and when it was taken,
+  because what the screen says about a photo must be true of that one.
+- Until his arrive, the stills can use a stand-in from `~/agua-gdl/research/fotos/`: no faces or plates, calm where
+  the words go, and never one person's home for another person's case. Tell him it is a stand-in. Most of that archive
+  is news outlets' and neighbours' work, so none goes in a finished video unless he picks it.
 - **Rivers, streams, canals, dams, water and wastewater plants, trees:** the background is the painted 3D map of the
   whole city, not a photo or a flat map. Ricardo: «when making videos about rivers and plants and things like that
   remember to use this map», and «when using the map we don't want the filter or the grain, remember that». In
