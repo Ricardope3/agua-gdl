@@ -133,6 +133,9 @@ paint, delete `CARPETA/vuelo` first, or the old frames are reused. Its source li
   first pumps at Las Pintas, the canal's end, had been on again for a week and the second were starting; SIAPA's note of the
   18th counts three (Día 7's guion, source 5). What follows the clip must say so; the guion's next take does: «Pero dos
   semanas después ya traían agua por ahí otra vez».
+- **Time a flight's texts to the take's words before painting it** (about an hour): 2.7 words a second from the start of the
+  take, the pace of `research/tools/tiempos.py`. This one was painted first and closed the canal 8 s after the voice said it,
+  so the take's words were reordered to match (22 Dec 2026).
 - The kilometre counter runs to 55, the CEDHJ's 29 + 26; our trace is 54.7.
 - Checked by numbers, not by eye (Ricardo reviews renders): texts inside the frame and not overlapping, points not hidden by
   the relief, and flicker between neighbouring frames (about 1 level of 255 on average, 3.5 at most, in three samples).
