@@ -115,7 +115,13 @@ lists what he has already rejected.
    recording), a calendar computed by code (three a week), and the ranked bank. Set each pending answer's due
    date (`python3 ~/agua-gdl-notes/scripts/plazos.py`) against its Día's posting date, and say in the table
    whether the Día waits for it or goes out without it. Name the round in its tema file:
-   `python3 ~/agua-gdl/research/tools/mapa.py check` must pass.
+   `python3 ~/agua-gdl/research/tools/mapa.py check` must pass (it also fails when a guion cites, between backticks, a
+   file of ours that isn't on disk).
+   A guion is only as good as the last round of research: when one closes, read every guion not yet posted against
+   it, and again the day before each one goes out (the official's post still up, the answer that was due, a newer
+   figure). A figure an official gave twice that month in two versions is said with both. What changed goes in the
+   guion's Estado, Ojo and Fuentes, and in the README's table. Then rebuild his reading page (`pagina.py` in the round
+   folder) and publish it again at its address in `~/agua-gdl-notes/artifacts.md`: that page is what he reads.
 9. **Build the episode** when he sends his takes: they go in `~/Movies/agua-gdl/serie-dia/dia-NN/tomas/`, and
    the Día's `episodio.json` stays in the round folder and points to them. Run `armar.py --plan`, then the build, as
    `video/README.md` explains. Takes, caches and renders stay in `~/Movies`, never in a repo.
