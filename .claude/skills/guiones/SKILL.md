@@ -92,7 +92,8 @@ lists what he has already rejected.
    rule is in force (the series round's README states it, with its end date); never a private person's name, and
    cover names in any cutout.
    Companies only on screen, where the document names them. Never «mintieron», intent or crime words; show the two
-   statements side by side. No health advice and no water-quality verdict of our own; never present reports as
+   statements side by side. A figure about water says which water in its own sentence (the river, before the plant, the tap): one listener heard the
+   raw canal's bacteria as their tap's. No health advice and no water-quality verdict of our own; never present reports as
    representative or silence as water coming back.
 7. **Check.** `python3 ~/agua-gdl/research/tools/jerga.py <guion>` must report 0 problems (the research pre-commit
    runs it on staged `guion*.md`). `python3 ~/agua-gdl/research/tools/tiempos.py --escribir <guion>` writes each
@@ -106,7 +107,7 @@ lists what he has already rejected.
    the quote.
    Then let someone hear it who knows nothing. One read-only agent gets the voice alone (no Ojo, no screen, no
    context), as a neighbour scrolling at night, and says for each guion: what it is about in one sentence, where they
-   got lost, the first line that made them react, whether they'd send it and to whom. A list of facts passes every
+   got lost, the first line that made them react, what they understood that the voice didn't say, whether they'd send it and to whom. A list of facts passes every
    check above and fails here. Two rounds at most; then the evidence review of what changed.
    Then draw it: `graficos/dia-NN/episodio.json` in the round folder, one block per take (its `id` opens with the
    take's number), each graphic timed to the words that call it, in the series' style (`"fondo": "foto"`, below) and the
