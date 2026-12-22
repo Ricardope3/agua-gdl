@@ -35,7 +35,7 @@ CACHE = os.path.join(AQUI, "cache")
 IMG = os.path.join(AQUI, "img")
 STAC = "https://earth-search.aws.element84.com/v1/search"
 COLECCION = "sentinel-2-c1-l2a"
-DESDE, HASTA = "2025-10-01T00:00:00Z", "2026-12-08T23:59:59Z"
+DESDE, HASTA = "2025-10-01T00:00:00Z", "2026-12-21T23:59:59Z"
 # OSM way 29558457 «Presa de las Pintas», read 8 Dec 2026 (way version 4 of 22 May 2024), saved in presa.geojson.
 BUSQUEDA = [-103.3315, 20.5764, -103.3225, 20.5836]
 EPSG = 32613  # UTM 13N, tile 13QFC

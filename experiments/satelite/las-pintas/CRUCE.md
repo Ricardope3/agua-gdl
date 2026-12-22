@@ -26,8 +26,8 @@ its words. The neighbours' chronology published by Reverso stays theirs.
   - who did the work or who paid for it.
 - **Clouds.** June to September is the rainy season. Some windows have no clear view for weeks. Partly
   cloudy and hazy dates (`historia.py --parciales`) are read only where the dam itself is clear.
-- **Radar.** Sentinel-1 sees through clouds: every 2 to 12 days from 2019 to 2025, but only 14 passes in 2026,
-  up to 57 days apart and none from 1 Jan to 25 Feb (602 passes, the last read on 10 Oct 2026). It measures
+- **Radar.** Sentinel-1 sees through clouds: 672 passes read, the last on 21 Dec 2026. (Until that day `radar.py` dropped
+  70 passes of 2026, whose catalogue entries use another field name; the calibration below predates them.) It measures
   roughness, not colour. Radar dates here are Guadalajara's: orbit 12 passes early in the morning (about
   12:50 UTC), orbits 49 and 151 in the evening (about 01:00 UTC the next day). On 326 passes within two days of a clear optical date
   (`radar.py --calibrar`):
@@ -212,8 +212,8 @@ PLAZO Y MONTO» also appears in CSS-024/25's, whose finiquito says «Convenios: 
     19 Jun, and open water there in the optical images from 20 Jul. Something opened that corner inside the
     finiquito's 21 days; the images can't say what.
   - Compare 26 Feb 2026, three weeks into the 2026 contracts: 12% below −20 dB (32% in the west lobe), and
-    43% on 10 Mar. There is no pass from 1 Jan to 25 Feb 2026, so this is the first one after the clearing
-    began; it shows it plainly.
+    43% on 10 Mar. The passes of January and early February, recovered on 21 Dec, read 0–1.3% to 7 Feb, then
+    6.4% on 14 Feb and 17.4% on 19 Feb: the opening shows in the radar from mid-February.
   - What the radar settles in the gap, and what it doesn't. No pass had more than 4.5% of the zone below
     −20 dB, and VH stayed at plant-cover values. The share runs low on small openings (2.94 ha of water on
     4 Aug read 2.2% and 4.5%), and a drained bed read only 21–32% dark in 2020. So the radar rules out
@@ -254,6 +254,11 @@ TV Azteca Jalisco, 27 Nov 2026: 35% avance in the desilting of the dam and canal
   - Water 27.85 ha on 8 Oct, 25.03 on 23 Oct, 20.16 on 2 Nov, 18.04 on 7 Dec.
   - «Neither» 1.58 → 11.67 ha.
   - In the west lobe, water 8.47 → 1.61 and «neither» 9.04.
+  - Added 21 Dec: on 12 Dec, water 16.45 ha, «neither» 13.98, plants 4.34. 17 Dec was cloudy. On 14 Dec the state
+    called the first stage of its water plan «concluida», the desilting of the dam included ([La Razón](https://www.razon.com.mx/estados/2026/12/14/anuncia-pablo-lemus-restablecimiento-del-servicio-de-agua-y-fin-de-tandeos-en-el-amg/));
+    the images can't confirm or refute it.
+  - Radar after the announcement: 49.1% of the zone below −20 dB on 18 Dec and 45.6% on 21 Dec, against 73.1% on 19 Oct
+    and 70.9% on 10 Oct (same orbits, 151 and 12). The dam had not refilled.
 - **Verdict: «Coincide»**: the images show the dam partly drained from the west, which desilting needs; the
   desilting itself, and the volume, can't be seen.
 

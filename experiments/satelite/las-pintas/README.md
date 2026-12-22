@@ -7,6 +7,10 @@ government ties the cuts to cleaning it: ending the tandeos «dependerá de los 
 `web/noticias.html` l. 671 at `2494b02e`), and the CEA says what could end in the second half of December is the
 saneamiento of Las Pintas, not the tandeo (l. 759).
 
+Rerun on 21 Dec 2026: two more dates in `medidas.csv` (12 Dec measured, 17 Dec cloudy), 108 dates and 63 measured; `radar.py`
+fixed (it dropped 70 passes of 2026), 672 passes to 21 Dec. The
+text and counts below are those of 8 Dec.
+
 Nothing here is published, and nothing is a claim until `verificador` and Ricardo have seen it.
 
 ## Files
@@ -144,11 +148,10 @@ announced clean-ups (`CRUCE.md`), radar for the cloudy months (`radar.py`, `../M
 for June 2026 (none found). Still open:
 
 1. **June–October 2026.** What the pale patch in the west lobe from 15 Jun and the ring from 26 Aug are, and
-   when the change after 6 Oct began. The radar has eight passes from 14 Jun to 10 Oct 2026 (`radar.csv`, dates
-   in Guadalajara), two inside the six-week optical gap (6 and 25 Sep). Share of the west lobe below −20 dB: 59%
-   on 14 Jun, 71–84% from 6 Jul to 6 Sep, 58% on 25 Sep, 59% on 10 Oct (optical on 8 Oct: 8.5 of 14.1 ha open
-   water). 14 Jun and 25 Sep, both on orbit 151, read alike, so a drop of this size doesn't place the change. Sentinel-1's catalogue had no pass
-   after 10 Oct on 8 Dec.
+   when the change after 6 Oct began. With the passes recovered on 21 Dec, the radar has 31 from 14 Jun to 10 Oct 2026 (`radar.csv`, dates in
+   Guadalajara). The share of the west lobe below −20 dB changes with the orbit, so compare within one: orbit 12
+   read 52% on 17 Jun, 80% on 4 Sep, 71% on 16 Sep, 69% on 28 Sep, 59% on 10 Oct and 49% on 22 Oct (optical on
+   8 Oct: 8.5 of 14.1 ha open water). It falls gradually from September; no single date is placed yet.
 2. **The PNT answers.** Requests for the contracts' bitácoras, estimates and disposal records (drafted, not
    yet filed); set the answers against `CRUCE.md` when they arrive.
 3. **Before anything is published:** `verificador` on every sentence, and the images beside it. A first review
