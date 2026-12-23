@@ -130,8 +130,9 @@ lists what he has already rejected.
 9. **Build the episode** when he sends his takes: they go in `~/Movies/agua-gdl/serie-dia/dia-NN/tomas/`, and
    the Día's `episodio.json` stays in the round folder and points to them. Run `armar.py --plan`, then the build, as
    `video/README.md` explains. Takes, caches and renders stay in `~/Movies`, never in a repo.
-10. **Hand it over.** Ricardo reviews renders himself: don't open or view the rendered video or its frames. Confirm
-   from the command output that the file is complete (duration, size), and give him its path.
+10. **Hand it over.** Ricardo reviews renders himself: don't view the rendered video or its frames. Confirm from the
+   command output that the file is complete (duration, size), then open it for him, always and without asking
+   (22 Dec 2026): `open -a "QuickTime Player" FILE.mp4`. Give him its path too.
    For YouTube, write its upload sheet too (title, thumbnail, description, «AI use»): `.claude/rules/youtube.md`.
 11. **Commit** the research files by path in the research repo; skill and tool changes by path here, after
    `scripts/check.sh --quick`.

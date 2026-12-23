@@ -12,6 +12,8 @@ Ricardo asked for these rules on 22 Dec 2026, from Everygen's article [«How to 
 
 Claude drafts the upload sheet; Ricardo uploads, or says yes to that upload. Changing the channel's name, picture or settings, and hiding or deleting a video, each need his yes.
 
+When any film is finished, a test build included, open it for him in QuickTime, always and without asking (Ricardo, 22 Dec 2026): `open -a "QuickTime Player" FILE.mp4`. He does the reviewing.
+
 ## Every video
 
 1. **A new subject, never the same film twice.** Read the register first. A corrected render replaces the earlier one: tell Ricardo which upload to hide, and don't leave both public. A series can share its look and its opening; each episode needs its own story. YouTube won't pay a channel whose videos feel «interchangeable from video to video» ([policy](https://support.google.com/youtube/answer/1311392?hl=en)).
