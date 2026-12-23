@@ -228,7 +228,7 @@ main > .rec { width: var(--ancho, 100vw); margin: 0 0 0 calc(50% - var(--ancho, 
   .con-rec .site-nav a, .con-rec .site-nav summary { padding: 0 6px; }
   .con-rec header.top { column-gap: 8px; }
 }
-/* the narrowest phones keep the drop and leave out the name beside it */
+/* the narrowest phones keep the logo and leave out the name beside it */
 @media (max-width: 350px) { .con-rec .brand { font-size: 0; gap: 0; } }
 
 /* ---------- the landing is one screen, the video (Ricardo, 8 Dec 2026); index.html sets .pantalla, inicio.js drops it

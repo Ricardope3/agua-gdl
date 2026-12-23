@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>agua</title>
+<style>html,body{margin:0;background:#fdfdfb;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="agua.js"></script>
+<script>
+'use strict';
+// El fondo de agua. ?w=2160 dibuja al doble y lo baja a 1080, para que los contornos queden lisos; ?ver lo deja corriendo.
+const Q = new URLSearchParams(location.search);
+const n = (k, d) => +(Q.get(k) || d);
+window.agua = { duracion: n('dur', 10), linea: n('linea', 1010), horizonte: n('horizonte', 1400) };
+const motor = creaAgua(agua.duracion);
+const vista = document.getElementById('c');
+const cx = vista.getContext('2d', { alpha: false });
+cx.imageSmoothingEnabled = true;
+cx.imageSmoothingQuality = 'high';
+window.dibujar = t => cx.drawImage(motor.escena(t, n('w', 2160), agua.linea, agua.horizonte), 0, 0, 1080, 1920);
+window.cuadro = t => { dibujar(t); return vista.toDataURL('image/jpeg', 0.95).slice(23); };
+dibujar(0);
+if (Q.has('ver')) { const t0 = performance.now(); (function vuelta() { dibujar((performance.now() - t0) / 1000); requestAnimationFrame(vuelta); })(); }
+</script>
+</body>
+</html>

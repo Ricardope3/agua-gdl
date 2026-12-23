@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/logo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/vendor/leaflet-1.9.4/leaflet.css">
@@ -101,7 +101,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
+    <a class="brand" href="/"><img src="/logo.svg?v=2" alt="" width="28" height="28">Agua GDL</a>
     <nav class="site-nav" aria-label="Secciones">
       <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
       <a href="/siapabot-reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg>Reportes<span class="nav-largo"> oficiales</span></a>
@@ -130,7 +130,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     </div>
     <ul class="legend" aria-label="Leyenda">
       <li><svg viewBox="0 0 22 28" width="14" height="18" aria-hidden="true"><path d="M11 2C11 2 3 11.5 3 17a8 8 0 0 0 16 0C19 11.5 11 2 11 2z" fill="#0284c7"/></svg> Punto exacto publicado por un gobierno</li>
-      <li><svg viewBox="0 0 22 28" width="14" height="18" aria-hidden="true"><path d="M11 2C11 2 3 11.5 3 17a8 8 0 0 0 16 0C19 11.5 11 2 11 2z" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="3 2"/></svg> La fuente nombra solo la colonia: centro aproximado</li>
+      <li><svg viewBox="0 0 22 28" width="14" height="18" aria-hidden="true"><path d="M11 2C11 2 3 11.5 3 17a8 8 0 0 0 16 0C19 11.5 11 2 11 2z" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="3 2"/></svg> Ubicación aproximada: la fuente no da el punto exacto</li>
     </ul>
     <p class="note" id="estado" aria-live="polite">Cargando las cisternas…</p>
 
@@ -141,7 +141,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
       <ul class="plain" id="fuente-lista"></ul>
       <ul class="plain">
         <li><strong>La lista de Zapopan —49 cisternas con domicilio y coordenadas— la entregó la Coordinación General de Cercanía Ciudadana</strong> en respuesta a una solicitud de transparencia. El oficio dice que cada una tiene una capacidad de 10 mil litros; la lista no trae fechas de instalación. Las bitácoras de las pipas que las llenaron «no se localizaron» en los archivos de esa Coordinación, según la misma respuesta.</li>
-        <li><strong>Las de Tlaquepaque</strong> vienen del mapa público del Ayuntamiento, en sus capas «MUNICIPAL 1» y «SIAPA». Ese mapa nombra 14 lugares sin coordenadas, que aparecen al final de la lista por municipio.</li>
+        <li><strong>Las de Tlaquepaque</strong> vienen del mapa público del Ayuntamiento, en sus capas «MUNICIPAL 1» y «SIAPA». Lo volvimos a leer el 21 de diciembre: tiene 66 entradas y quedan 64 sin dos repetidas. En 18, que no traen punto ni código de ubicación, usamos la dirección o el enlace que da el Ayuntamiento: su ubicación es aproximada. No hemos comprobado que cada una siga en su lugar o tenga agua.</li>
         <li><strong>Las de Guadalajara y Tonalá</strong> las anunciaron notas periodísticas que nombran la colonia: por eso se dibujan al centro de la colonia, como aproximación.</li>
         <li>Esto es lo que cada gobierno ha publicado: <strong>pueden faltar cisternas o haber cambios</strong>. Si una fuente actualiza su lista, actualizamos el mapa.</li>
       </ul>
@@ -197,7 +197,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
       [zap, "en Zapopan, con coordenadas oficiales"],
       [tlq, "en Tlaquepaque, del mapa del Ayuntamiento"],
       [nColonias, "en Guadalajara y Tonalá, por colonia"],
-      [d.sin_coordenadas.length, "nombres sin coordenadas publicadas"],
+      [d.puntos.filter((x) => x.aprox).length, "de las de Tlaquepaque, con ubicación aproximada"],
     ];
     $("contadores").replaceChildren(...contadores.map(([n, t]) => {
       const li = document.createElement("li");
@@ -205,7 +205,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
       return li;
     }));
     $("contadores").hidden = false;
-    say(`Última revisión de las fuentes: ${d.revisado}. Toca una gota del mapa para ver la fuente de cada punto.`);
+    say(`Última revisión de las fuentes: ${d.revisado} (Tlaquepaque: 2026-12-21). Toca una gota del mapa para ver la fuente de cada punto.`);
 
     // Sources, in the JSON's order.
     $("fuente-lista").replaceChildren(...Object.entries(d.fuentes).map(([k, f]) => {
@@ -217,7 +217,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     // The full list, grouped by municipio: exact points with their address, then the named-only ones.
     const grupos = new Map();
     const add = (muni, html) => { if (!grupos.has(muni)) grupos.set(muni, []); grupos.get(muni).push(html); };
-    for (const x of d.puntos) add(muniES(x.municipio), `<li>${esc(x.lugar || "Sin dirección publicada")}</li>`);
+    for (const x of d.puntos) add(muniES(x.municipio), `<li>${esc(x.lugar || "Sin dirección publicada")}${x.aprox ? ' <span class="sub">· ubicación aproximada</span>' : ""}</li>`);
     for (const x of d.colonias) add(muniES(x.municipio), `<li>Cisterna comunitaria en ${esc(x.nombre)}${x.lugar ? ` <span class="sub">· ${esc(x.lugar)}</span>` : ""} <span class="sub">· ubicación aproximada</span></li>`);
     for (const x of d.sin_coordenadas) add(muniES(x.municipio), `<li>${esc(x.lugar)} <span class="sub">· el mapa oficial lo nombra sin coordenadas</span></li>`);
     for (const x of d.sin_ubicar) add(muniES(x.municipio), `<li>${esc(x.lugar)} <span class="sub">· sin ubicación publicada</span></li>`);

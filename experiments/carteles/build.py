@@ -108,7 +108,7 @@ def main():
         print(k, json.dumps({a: b for a, b in v.items() if a not in ("pts", "polvo")}, ensure_ascii=False))
     print("mapa: puntos", len(D["mapa"]["pts"]), "polvo", len(D["mapa"]["polvo"]))
     src = (SKILL / "plantilla.src.html").read_text()
-    svg = re.sub(r'\s*fill="#[0-9a-fA-F]+"', "", (REPO / "web" / "logo.svg").read_text()).replace("\n", "")
+    svg = re.sub(r'\s*fill="#[0-9a-fA-F]+"', "", (REPO / "aguagdl-una-tinta.svg").read_text()).replace("\n", "")
     corte = "window.renderAt ="
     assert src.count(corte) == 1 and "/*LOGO*/" in src
     js = "const D = " + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";\n" + (AQUI / "piezas.js").read_text() + "\n"

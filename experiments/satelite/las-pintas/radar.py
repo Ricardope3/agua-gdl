@@ -34,7 +34,7 @@ m.ENV["CPL_VSIL_CURL_ALLOWED_EXTENSIONS"] = ".tif,.tiff"  # the radar files end 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 TOKEN = "https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-1-rtc"
 COLECCION = "sentinel-1-rtc"
-DESDE, HASTA = "2019-01-01T00:00:00Z", "2026-12-08T23:59:59Z"
+DESDE, HASTA = "2019-01-01T00:00:00Z", "2026-12-21T23:59:59Z"
 CACHE = os.path.join(m.CACHE, "radar")
 SALIDA = os.path.join(m.AQUI, "radar.csv")
 HOJA = os.path.join(m.AQUI, "radar-hoja.html")
@@ -59,7 +59,8 @@ def buscar(desde=DESDE, hasta=HASTA):
         d = pedir(url, cuerpo)
         for it in d["features"]:
             p = it["properties"]
-            if p.get("proj:epsg") != m.EPSG:
+            # Most 2026 items give «proj:code» ("EPSG:32613") instead of «proj:epsg»; until 21 Dec 2026 they were dropped.
+            if str(p.get("proj:code") or p.get("proj:epsg")).split(":")[-1] != str(m.EPSG):
                 continue  # another UTM zone's copy of the same pass
             escenas.append({"id": it["id"], "fecha": p["datetime"], "plataforma": p.get("platform", "").lower(),
                             "orbita": p.get("sat:relative_orbit"),

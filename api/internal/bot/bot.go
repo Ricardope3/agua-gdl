@@ -393,7 +393,7 @@ func (b *Bot) upcomingDays(zone int) []time.Weekday {
 	return b.Schedule.WeekdaysOn(zone, b.Schedule.Day(b.Now()).AddDate(0, 0, 1))
 }
 
-// scheduled keeps the zones the rotation has days for: the map's and the list's data
+// scheduled keeps the zones the rotation has, with or without cut days today: the map's and the list's data
 // could name another one, and its subscribers would never get a reminder.
 func (b *Bot) scheduled(zones []int) []int {
 	return slices.DeleteFunc(slices.Clone(zones), func(z int) bool { return !b.Schedule.HasZone(z) })
@@ -431,7 +431,7 @@ func (b *Bot) subscribe(ctx context.Context, r User, zone int) error {
 	}
 	if b.Schedule.Over(b.Now()) {
 		// No reminder is left to send, so there's nothing to keep a chat ID or a number for.
-		return b.text(ctx, r, msgRotationOver(b.BaseURL))
+		return b.text(ctx, r, msgRotationOver(b.BaseURL, b.Schedule.CheckedES()))
 	}
 	if !b.Schedule.HasZone(zone) {
 		return b.text(ctx, r, msgHelp(b.BaseURL, r.Channel))
@@ -501,7 +501,7 @@ func (b *Bot) nightFull(ctx context.Context, r User, zone int) (bool, error) {
 
 func (b *Bot) welcome(ctx context.Context, r User) error {
 	if b.Schedule.Over(b.Now()) {
-		return b.text(ctx, r, msgRotationOver(b.BaseURL)) // nothing left to subscribe to
+		return b.text(ctx, r, msgRotationOver(b.BaseURL, b.Schedule.CheckedES())) // nothing left to subscribe to
 	}
 	return b.reply(ctx, r, Reply{Text: msgWelcome(b.BaseURL, r.Channel), AskLocation: true})
 }
@@ -636,11 +636,17 @@ func (b *Bot) reportLastCut(ctx context.Context, r User) error {
 		cut  time.Time
 	}
 	var candidates []candidate
-	beforeJoin := false
-	tomorrow := b.Schedule.Day(b.Now()).AddDate(0, 0, 1)
+	beforeJoin, old := false, false
+	today := b.Schedule.Day(b.Now())
+	tomorrow := today.AddDate(0, 0, 1)
 	for _, zone := range s.Memberships() {
 		prev, found := b.Schedule.PrevCut(zone, tomorrow)
 		if !found {
+			old = old || len(b.upcomingDays(zone)) == 0 // a zone left without days isn't waiting for its first cut
+			continue
+		}
+		if prev.Before(today.AddDate(0, 0, -reportDays)) {
+			old = true // saveReport would refuse the answer
 			continue
 		}
 		if !s.CreatedAt.Before(prev) {
@@ -652,6 +658,9 @@ func (b *Bot) reportLastCut(ctx context.Context, r User) error {
 	if len(candidates) == 0 {
 		if beforeJoin {
 			return b.text(ctx, r, msgReportBeforeJoin)
+		}
+		if old {
+			return b.text(ctx, r, msgNoRecentCut(b.BaseURL))
 		}
 		return b.text(ctx, r, msgNoReportYet)
 	}
@@ -687,6 +696,9 @@ func (b *Bot) askReport(ctx context.Context, r User, zone int, date string) erro
 	return b.reply(ctx, r, Reply{Text: msgAskReport(rotation.DateES(d)), Button: labelPickAnswer, Choices: choices})
 }
 
+// reportDays is how long after a cut it can still be reported.
+const reportDays = 14
+
 func (b *Bot) saveReport(ctx context.Context, r User, zone int, date, answer, sig string) error {
 	if !slices.ContainsFunc(reportAnswers, func(a struct{ key, title string }) bool { return a.key == answer }) {
 		return b.text(ctx, r, msgHelp(b.BaseURL, r.Channel))
@@ -708,7 +720,7 @@ func (b *Bot) saveReport(ctx context.Context, r User, zone int, date, answer, si
 	}
 	d, err := b.Schedule.ParseDate(date)
 	today := b.Schedule.Day(b.Now())
-	if err != nil || !b.Schedule.IsCut(zone, d) || d.After(today) || d.Before(today.AddDate(0, 0, -14)) {
+	if err != nil || !b.Schedule.IsCut(zone, d) || d.After(today) || d.Before(today.AddDate(0, 0, -reportDays)) {
 		return b.text(ctx, r, msgReportClosed)
 	}
 	// BAJA and subscribing again makes a new subscription; only one that already existed

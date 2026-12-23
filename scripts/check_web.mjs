@@ -201,6 +201,15 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
 for (const f of files.filter((f) => f.endsWith(".js"))) { scripts++; try { new vm.Script(read(f), { filename: f }); checkJs(f, read(f), 1); } catch (e) { fail(f, e.message); } }
 for (const f of files.filter((f) => /\.(json|webmanifest)$/.test(f))) { jsons++; try { JSON.parse(read(f)); } catch (e) { fail(f, e.message); } }
 
+// OCSAJ's pages moved to ocsaj.org: any labcsa.org address opens its home page, not the story (21 Dec 2026).
+let texts = 0;
+for (const f of files.filter((f) => !/\.(jpe?g|png|webp|ico|pdf|bin)$/i.test(f))) {
+  texts++;
+  const text = read(f);
+  for (const m of text.matchAll(/labcsa\.org[^\s"'<>\\]*/gi)) fail(f, `line ${lineAt(text, m.index)}: ${m[0]} opens ocsaj.org's home page; link the outlet's own page or its copy on ocsaj.org`);
+}
+if (!texts) fail("web", "no text files read");
+
 for (const p of problems) console.log(p);
-console.log(`check_web: ${pages} pages, ${scripts} scripts, ${jsons} JSON files, ${links} internal links, ${external} external loads, ${redirectRules} redirect rules (${redirectSkipped} not paths, unchecked), ${problems.length} problems`);
+console.log(`check_web: ${pages} pages, ${scripts} scripts, ${jsons} JSON files, ${links} internal links, ${external} external loads, ${texts} text files, ${redirectRules} redirect rules (${redirectSkipped} not paths, unchecked), ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);

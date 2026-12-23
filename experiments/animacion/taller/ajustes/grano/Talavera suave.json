@@ -1,0 +1,20 @@
+{
+ "pelicula": "grano",
+ "version": "c580df68a03c",
+ "cambios": {
+  "COLOR.paleta": "talavera",
+  "GRANO.orilla": 1.18,
+  "LUZ.desenfoque": 1.5,
+  "COLOR.cubre": 0.47,
+  "LUZ.tope": 3.45,
+  "LUZ.recorte": 1.2,
+  "LUZ.contraste": 1.37,
+  "LUZ.brillo": -0.9,
+  "GRANO.punto": 6,
+  "GRANO.luces": 1.75,
+  "GRANO.sombras": 0.38,
+  "GRANO.motas": 0.078,
+  "GRANO.semilla": 23,
+  "GRANO.fuerza": 0.71
+ }
+}

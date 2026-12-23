@@ -117,6 +117,7 @@ func weekdays(zones map[string][]string) (map[int][]time.Weekday, error) {
 		if err != nil {
 			return nil, fmt.Errorf("rotation zone %q: %w", k, err)
 		}
+		out[zone] = []time.Weekday{} // a zone without cuts (zone 7 since 15 Dec 2026) is still a zone
 		for _, n := range names {
 			wd, ok := weekdayKeys[n]
 			if !ok {
@@ -137,6 +138,15 @@ func (s *Schedule) Location() *time.Location { return s.loc }
 
 // Provenance is when the maintainer last checked SIAPA's calendar and where it came from.
 func (s *Schedule) Provenance() (checked, source string) { return s.checked, s.source }
+
+// CheckedES is the day SIAPA's calendar was last checked, as "18 de diciembre de 2026", or "".
+func (s *Schedule) CheckedES() string {
+	d, err := s.ParseDate(s.checked)
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprintf("%d de %s de %d", d.Day(), monthNames[d.Month()], d.Year())
+}
 
 // Span returns the rotation's first and last day; end is zero when the rotation has no end date.
 func (s *Schedule) Span() (start, end time.Time) { return s.start, s.end }

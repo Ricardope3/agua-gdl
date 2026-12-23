@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/logo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/menu.css">
@@ -124,7 +124,7 @@ body.solo .escenario .mando { display: none }
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
+    <a class="brand" href="/"><img src="/logo.svg?v=2" alt="" width="28" height="28">Agua GDL</a>
     <nav class="site-nav" aria-label="Secciones">
       <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
       <a href="/siapabot-reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg>Reportes<span class="nav-largo"> oficiales</span></a>
@@ -275,11 +275,11 @@ body.solo .escenario .mando { display: none }
     const muni = [...new Set(d.cis.puntos.map((p) => p.municipio).concat(d.cis.colonias.map((c) => c.municipio)))];
     tarjetas.push({ t: "Cisternas comunitarias", s: "Según la prensa y Zapopan", ac: "#38bdf8", donde: [p0.lon, p0.lat],
       aqui: `${p0.lugar}, ${p0.municipio}`, dato: `${d.cis.puntos.length} puntos y ${d.cis.colonias.length} colonias`, liga: ["/cisternas", "Cisternas"],
-      nota: `${muni.join(", ").replace(/, ([^,]*)$/, " y $1")}. Las gotas huecas son colonias sin dirección exacta.`,
+      nota: `${muni.join(", ").replace(/, ([^,]*)$/, " y $1")}. Las gotas huecas son ubicaciones aproximadas.`,
       viz(x, w, h) { const m = mini(w, h); fondo(x, m);
         x.strokeStyle = "#38bdf8"; x.lineWidth = 1.2;
         for (const c of d.cis.colonias) { const [u, v] = m(c.centro[1], c.centro[0]); x.beginPath(); x.arc(u, v, 4, 0, 7); x.stroke(); }
-        x.fillStyle = "#38bdf8"; for (const p of d.cis.puntos) { const [u, v] = m(p.lon, p.lat); x.beginPath(); x.arc(u, v, 2.4, 0, 7); x.fill(); } } });
+        x.fillStyle = "#38bdf8"; for (const p of d.cis.puntos) { const [u, v] = m(p.lon, p.lat); x.beginPath(); x.arc(u, v, 2.4, 0, 7); p.aprox ? x.stroke() : x.fill(); } } });
   }
   { // 6 rivers
     let largo = 0, mejor = null; const L = {};

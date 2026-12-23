@@ -310,3 +310,44 @@ func TestTooManyRequestsIsWaitedOutBetweenReservations(t *testing.T) {
 		t.Fatalf("the runner waits out the three retry_after seconds itself: %s", now.Sub(start))
 	}
 }
+
+// With the days SIAPA cut on 15 Dec 2026, Saturday 19's run has one block to remind (zone 1's
+// Sunday) and one to announce (zone 5's Monday and Tuesday). The 3 Nov days sent false alarms.
+func TestDecemberDaysSendNoFalseAlarms(t *testing.T) {
+	ctx := context.Background()
+	for _, c := range []struct {
+		now  string
+		want map[int64]string // zone's chat: what its message names
+	}{
+		{"2026-12-18 20:00", map[int64]string{1: "domingo 20 de diciembre", 4: "mañana sábado 19 de diciembre</b>, y también el domingo 20 de diciembre"}},
+		{"2026-12-19 20:00", map[int64]string{1: "mañana domingo 20 de diciembre", 5: "lunes 21 y martes 22 de diciembre"}},
+		{"2026-12-20 20:00", map[int64]string{5: "mañana lunes 21 de diciembre</b>, y también el martes 22 de diciembre"}},
+		{"2026-12-21 20:00", map[int64]string{3: "miércoles 23 de diciembre"}},
+		{"2026-12-22 20:00", map[int64]string{2: "jueves 24 de diciembre", 3: "mañana miércoles 23 de diciembre"}},
+		{"2026-12-23 20:00", map[int64]string{2: "mañana jueves 24 de diciembre", 6: "viernes 25 y sábado 26 de diciembre"}},
+		{"2026-12-24 20:00", map[int64]string{4: "sábado 26 y domingo 27 de diciembre", 6: "mañana viernes 25 de diciembre</b>, y también el sábado 26 de diciembre"}},
+	} {
+		st, tel := fake.NewStore(), &fake.Telegram{}
+		for z := 1; z <= 7; z++ {
+			st.Subscribe(ctx, store.Telegram, fmt.Sprint(z), "", z)
+		}
+		if err := tgRunner(t, c.now, st, tel).SendTonight(ctx); err != nil {
+			t.Fatalf("%s: %v", c.now, err)
+		}
+		got := map[int64]string{}
+		for _, m := range tel.Sent {
+			if got[m.ChatID] != "" {
+				t.Errorf("%s: zone %d got two messages", c.now, m.ChatID)
+			}
+			got[m.ChatID] = m.Text
+		}
+		if len(got) != len(c.want) {
+			t.Errorf("%s: sent to %d zones, want %d: %v", c.now, len(got), len(c.want), got)
+		}
+		for z, want := range c.want {
+			if !strings.Contains(got[z], want) {
+				t.Errorf("%s: zone %d's message lacks %q:\n%s", c.now, z, want, got[z])
+			}
+		}
+	}
+}

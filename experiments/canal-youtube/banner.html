@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Banner del canal</title>
+<!-- 2560 × 1440. Lo que se ve en todos los aparatos: el centro, 1544 × 423 (YouTube Help, 10456525). El azulejo mide 211.5, así que la franja lleva dos hileras exactas. -->
+<style>
+html,body{margin:0;width:2560px;height:1440px;overflow:hidden;background:#1d3f9e}
+svg{position:absolute;inset:0}
+.centro{position:absolute;left:645.5px;top:508.5px;width:1269px;height:423px;background:#1d3f9e;color:#fbfaf6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{margin:0;font:700 150px/1 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.015em}
+p{margin:26px 0 0;font:400 62px/1.2 "Iowan Old Style",Palatino,Georgia,serif}
+</style>
+<svg width="2560" height="1440" viewBox="0 0 2560 1440"><defs>
+<!-- cuatro gotas enteras, con la punta al centro; en las esquinas, la estrella de la tira de azulejo del sitio, que se completa con los vecinos -->
+<path id="g" d="M0 -14C6 -35 32 -52 32 -80A32 32 0 0 0 -32 -80C-32 -52 -6 -35 0 -14Z"/>
+<path id="e" d="M0 -40L9 -9L40 0L9 9L0 40L-9 9L-40 0L-9 -9Z"/>
+<pattern id="az" width="211.5" height="211.5" patternUnits="userSpaceOnUse" x="11" y="85.5">
+<rect width="211.5" height="211.5" fill="#fbfaf6"/>
+<g fill="#1d3f9e"><g transform="translate(105.75 105.75) rotate(45) scale(.86)"><use href="#g"/><use href="#g" transform="rotate(90)"/><use href="#g" transform="rotate(180)"/><use href="#g" transform="rotate(270)"/></g>
+<use href="#e"/><use href="#e" x="211.5"/><use href="#e" y="211.5"/><use href="#e" x="211.5" y="211.5"/></g>
+<circle cx="105.75" cy="105.75" r="10" fill="#f2c84b"/>
+<path d="M0 0H211.5V211.5H0Z" fill="none" stroke="#c4cfe9" stroke-width="2"/>
+</pattern></defs><rect width="2560" height="1440" fill="url(#az)"/></svg>
+<div class="centro"><h1>Agua GDL</h1><p>Aquí leemos los papeles del agua</p></div>

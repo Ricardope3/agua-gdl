@@ -82,7 +82,10 @@ floating plants scatters the signal back and reads bright, most of all in VH.
   12 minutes left, and an expired token fails mid-read («Cannot read offset/size for strile»). `radar.py`
   asks again five minutes before the stated expiry. The data is on UTM 13N at 10 m like Sentinel-2; some
   passes sit 5 m off its grid and are resampled.
-  - Over the dam it has 602 passes from 1 Jan 2019 to 10 Oct 2026, on three relative orbits: 12 (187 passes,
+  - **Corrected 21 Dec 2026.** Most 2026 items give `proj:code` («EPSG:32613») instead of `proj:epsg`, and `radar.py`
+    dropped them in silence. Fixed: 672 passes to 21 Dec 2026, 84 of them in 2026. The per-orbit and per-year counts
+    below are the old ones, and the 2026 gap they describe was ours, not the satellite's.
+  - Over the dam it had 602 passes from 1 Jan 2019 to 10 Oct 2026, on three relative orbits: 12 (187 passes,
     descending, about 12:50 UTC), 49 (206, ascending, about 01:05 UTC) and 151 (209, ascending, about
     00:57 UTC).
   - Platforms listed: Sentinel-1A to 14 Jun 2026, Sentinel-1D from 6 Jul 2026 (Guadalajara dates).

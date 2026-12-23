@@ -140,7 +140,7 @@
         x.strokeStyle = "#0284c7"; x.setLineDash([4 * k, 3 * k]); x.lineWidth = 1.2 * k; x.stroke(); x.setLineDash([]);
       }
       for (const p of d.cis.colonias) gota(px(p.centro[1]) * W, py(p.centro[0]) * H, 13 * k, false);
-      for (const p of d.cis.puntos) gota(px(p.lon) * W, py(p.lat) * H, 11 * k, true);
+      for (const p of d.cis.puntos) gota(px(p.lon) * W, py(p.lat) * H, 11 * k, !p.aprox);
       return c;
     },
   };

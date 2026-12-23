@@ -201,7 +201,7 @@ def main():
     P = pub["publicaciones"]
     desde = igual("publications start", pub["desde"], "2026-10-12")
     hasta = igual("publications end", max(q["fecha"] for q in P), "2026-11-28")
-    n_pub = igual("publications", len(P), 2562)
+    n_pub = igual("publications", len(P), 2561)
     n_col = igual("colonias with publications", len({c for q in P for c in q["colonias"]}), 420)
     n_14 = igual("publications of two weeks or more", sum(1 for q in P if (q.get("dias") or 0) >= 14), 787)
     n_c7 = igual("colonias with a week or more", len({c for q in P if (q.get("dias") or 0) >= 7 for c in q["colonias"]}), 252)

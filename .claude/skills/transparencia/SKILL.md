@@ -74,7 +74,7 @@ When you make a new kind of mistake, see «Keeping this page short» below.
 
 ## Answers
 
-Follow DRAFTING-GUIDE «After an answer arrives» for each folio, and read all of §7. Read answers that cover the same records together (§7.1); quote both the label an answer denies and the activity it describes (§7.2). Read every page of every file, images included, and set the resolution against itself and against the request (§7.5, §7.6). Open every link it cites (§7.3). Ask Ricardo before any download, once per batch, with files and sizes (§7.4). Score every item asked before any appeal decision, an inexistence with no Comité ruling as `none` and each lawful move as «X answered with Y» (§7.9–7.11). Open the deadline entries the same day (§7.12, §7.13). Before you write a register entry, run the lookup and read the gap notes (§7.14). When an answer changes a conclusion, update the narrative files and «Decisión por folio» (§7.16). Carry what the batch teaches into the guide and the unfiled drafts that day (§7.17).
+Follow DRAFTING-GUIDE «After an answer arrives» for each folio, and read all of §7. Read answers that cover the same records together (§7.1); quote both the label an answer denies and the activity it describes (§7.2). Read every page of every file, images included, and set the resolution against itself and against the request (§7.5, §7.6). Open every link it cites (§7.3). Download what the work needs without asking, and list it in the report (§7.4). Score every item asked before any appeal decision, an inexistence with no Comité ruling as `none` and each lawful move as «X answered with Y» (§7.9–7.11). Open the deadline entries the same day (§7.12, §7.13). Before you write a register entry, run the lookup and read the gap notes (§7.14). When an answer changes a conclusion, update the narrative files and «Decisión por folio» (§7.16). Carry what the batch teaches into the guide and the unfiled drafts that day (§7.17).
 
 ## Subagents
 
@@ -82,14 +82,14 @@ Every agent writes its claims to a ledger CSV and runs `check_claims.py` before 
 
 ## Commits
 
-- `~/agua-gdl/research` (private): by path, once `check.sh` passes; push when Ricardo says so. §9.1.
+- `~/agua-gdl/research` (private): by path, once `check.sh` passes; then push, without asking. §9.1.
 - `~/agua-gdl-notes`: commit and push after editing. §9.2.
 - `~/agua-gdl` (public): only when Ricardo says so, by path, never `git add .`. §9.3.
 
 ## Never
 
 - File, submit or fill a PNT form, or open a composer. Ricardo files.
-- Download without the per-batch OK above.
+- Download past a site's block, a captcha or a payment, or let a subagent download (§7.4).
 - Raise a source's `read` status without doing the reading.
 - Adopt an official's framing or an accusing tone. Write «X said», not «X did», until a record backs it.
 - Call a text ready that `check.sh` lists as not reviewed on its current text.

@@ -1,0 +1,45 @@
+/* Las películas que abre el taller. archivo: desde experiments/animacion/. ad: su adaptador (adaptadores.js).
+   fuente: [archivo, qué vive ahí], desde la raíz del repo; film.html casi siempre sale de un build.py y lo que se escriba en ella se pierde. rehacer: cómo se reconstruye.
+   texto: qué más cambiar cuando cambia un texto. «Copiar cambios» copia todo esto, y prueba.mjs revisa que cada valor que ofrece el taller esté en uno de esos archivos. */
+import { existsSync, readdirSync, openSync, readSync, closeSync } from "node:fs"; import { homedir } from "node:os"; import { dirname, join } from "node:path"; import { fileURLToPath } from "node:url";
+/* reflejos-agua es un archivo con tres videos (?v=1, 2 o 3) y lee sus láminas de ?tex=. Salen de los videos de otra persona, así que no van en el repo: placas-reflejos.sh las deja aquí. */
+export const PLACAS = process.env.PLACAS || join(homedir(), "Movies/agua-gdl/reflejos-agua/placas");
+/* Lo que sigue del nombre del archivo al abrirlo. placas: de dónde lee sus láminas. ancho: a cuántos pixeles dibuja su lienzo, si no es a su tamaño. */
+export const consulta = (p, placas = "/placas", ancho = 0) => "?f=0" + (p.foto ? `&foto=${placas === "/placas" ? "/fotos/" : "file://" + FOTOS + "/"}${p.foto}${ancho ? `&w=${ancho}` : ""}` : p.v ? `&v=${p.v}&tex=${encodeURIComponent(placas)}${ancho ? `&w=${ancho}` : ""}` : "");
+/* Las fotos que agregas desde la ventana: PNG de 2048 px de lado largo, en fotos/ (fuera del repo). Cada una es una entrada, con el grano de filtro-grano/. */
+export const FOTOS = process.env.FOTOS || join(dirname(fileURLToPath(import.meta.url)), "fotos");
+/* El nombre con que se guarda: sin acentos ni espacios. */
+export const apodo = nombre => nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-$/, "") || "foto";
+const mide = f => { const b = Buffer.alloc(24), d = openSync(f, "r"); try { readSync(d, b, 0, 24, 0); } finally { closeSync(d); } return b.toString("latin1", 12, 16) === "IHDR" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+export function fotos() { let l = []; try { l = readdirSync(FOTOS).filter(x => /^[a-z0-9-]+\.png$/.test(x)).sort(); } catch {}
+  return l.flatMap(x => { const t = mide(join(FOTOS, x)), n = x.slice(0, -4).replaceAll("-", " "); return t ? [{ id: "foto-" + x.slice(0, -4), serie: "Fotos con grano", nombre: n[0].toUpperCase() + n.slice(1), foto: x, ajustes: "grano", archivo: "filtro-grano/film.html", w: t[0], h: t[1], ad: "grano", rehacer: DIRECTA,
+    fuente: [[A + "filtro-grano/film.html", "GRANO, LUZ y COLOR. filtro.py tiene los mismos números y se cambian también ahí"], [A + "filtro-grano/paletas.js", "PALETAS"]] }] : []; }); }
+export const todas = () => [...fotos(), ...PELICULAS];
+const A = "experiments/animacion/", P = A + "panel-aguagdl/", constructor = (...g) => `Después, desde la raíz del repo: ${g.map(x => "python3 " + x).join(" && ")}`, DIRECTA = "No hay que reconstruir nada: la página lee esos archivos.";
+const molde = que => [".claude/skills/wrapped-animation/plantilla.html", `${que}. La comparten Wrapped, el panel con ondas y Zapopan: lo que cambies ahí cambia en los tres cuando se reconstruyan`];
+const ONDAS = [P + "build.py", P + "herramientas/wrapped.py film-wrapped-v5.html"], GUION = "Los textos: build.py los compara con el guion aprobado (panel-aguagdl/guion-v3.html) y se detiene si no son iguales. El que cambies se declara en RETOQUES.";
+const agua = (v, nombre) => ({ id: `reflejos-${v}`, serie: "Reflejos de agua", nombre: `${v}. ${nombre}`, archivo: "reflejos-agua/film.html", v, w: 1080, h: 1528, fps: 60, ad: "reflejos", fuente: [[A + "reflejos-agua/film.html", `la tabla PARAMS, renglón ${v}`]], rehacer: "Esa página es su propia fuente: no hay que reconstruir nada.",
+  get falta() { return existsSync(join(PLACAS, "params.json")) ? undefined : "Faltan sus láminas: se rehacen con taller/placas-reflejos.sh"; } });
+const rot = (n, nombre) => ({ id: `rotacion-${n}`, serie: "Altura en Zapopan", nombre, archivo: `panel-aguagdl/rotacion/film-${n}.html`, w: 1920, h: 1080, ad: "panel",
+  fuente: [...(n === 2 ? [[P + "rotacion/ajustes-2.json", "todo lo que empieza con «P2.»"]] : []), [P + "rotacion/build.py", "los textos, D y cuándo se mueve cada cosa"], [P + "rotacion/escena.js", "el dibujo y qué fondo lleva"], [P + "herramientas/wrapped.js", "GOTA, FONDO y CRUCE"], molde("PAL, WAVE_RAMP, ARC_A y ARC_B")],
+  rehacer: `${constructor(P + "rotacion/build.py")}. Si cambiaste wrapped.js o la plantilla compartida, antes: ${ONDAS.map(x => "python3 " + x).join(" && ")}; de ahí toma el aspecto.`, texto: "Los textos también van en panel-aguagdl/rotacion/guion.html: build.py se detiene si no están." });
+export const PELICULAS = [
+  { id: "dia-a", serie: "Serie Día", nombre: "Estilo A, pie de foto", archivo: "estilo-dia/film.html", w: 1080, h: 1920, ad: "dia", rehacer: DIRECTA,
+    fuente: [[A + "estilo-dia/film.html", "los textos, LETRA, LUGAR, SOMBRA, ENTRA, BARRA, FIGURA, FONDO y DURA"], [A + "estilo-dia/grano.js", "GRANO, LUZ y COLOR"], [A + "filtro-grano/paletas.js", "PALETAS, que comparten todas las fotos con grano"]],
+    texto: "Los textos salen del guion del Día 1: si cambia una frase o una cifra, revísala también ahí.",
+    get falta() { return ["calle", "cubeta", "lavadero", "pozo"].every(x => existsSync(join(dirname(fileURLToPath(import.meta.url)), "../estilo-dia/fotos", x + ".jpg"))) ? undefined : "Faltan sus fotos, que no van en el repo: estilo-dia/fotos/"; } },
+  { id: "wrapped", serie: "Wrapped", nombre: "Guadalajara Wrapped 2026", archivo: "wrapped-2026/film.html", w: 1080, h: 1920, ad: "wrapped", rehacer: constructor(A + "wrapped-2026/build.py"),
+    fuente: [[A + "wrapped-2026/build.py", "los textos y DATA: lo que dura cada escena y sus tiempos"], [A + "wrapped-2026/escenas-v417.js", "el dibujo y cuándo entra cada cosa; GOTA_T, RAMP_A, RAMP_B, C_HEAD, C_TAIL y TUN_CY"], molde("PAL, ARC_A, ARC_B, WAVE_RAMP y CRH_RAMP")],
+    texto: "Los textos: build.py se detiene si a la película le falta una palabra de wrapped-2026/guion-v417/index.html. Cambia ahí la misma." },
+  { id: "panel", serie: "Panel Agua GDL", nombre: "Panel con ondas (v5)", archivo: "panel-aguagdl/film-wrapped-v5.html", w: 1920, h: 1080, ad: "panel", rehacer: constructor(...ONDAS), texto: GUION,
+    fuente: [[P + "build.py", "los textos y cuándo se mueve cada cosa"], [P + "plantilla.html", "el acomodo de las escenas"], [P + "herramientas/wrapped.js", "GOTA, CFG (qué fondo lleva cada escena), FONDO y CRUCE"], [P + "herramientas/wrapped.css", "las letras de esta versión"], molde("PAL, WAVE_RAMP, ARC_A y ARC_B")] },
+  { id: "panel-crema", serie: "Panel Agua GDL", nombre: "Panel, primer estilo", archivo: "panel-aguagdl/film.html", w: 1920, h: 1080, ad: "panelCrema", rehacer: `${constructor(P + "build.py")}. El panel con ondas sale de esta: reconstrúyelo también.`, texto: GUION,
+    fuente: [[P + "build.py", "los textos y cuándo se mueve cada cosa"], [P + "plantilla.html", "los colores (--tinta, --cobalto…) y el acomodo de las escenas"]] },
+  rot(1, "1. La escalera"), rot(2, "2. El mapa que se inclina"), rot(3, "3. Cien cuadros"), rot(4, "4. El altímetro"), rot(5, "5. Dos Zapopan"), rot(6, "6. La nube que sube"),
+  { id: "fondos", serie: "Glifos mayas", nombre: "Los 29 fondos", archivo: "glifos-mayas/gradientes.html", w: 1080, h: 1920, ad: "fondos", rehacer: DIRECTA, fuente: [[A + "glifos-mayas/gradientes.js", "G (un renglón por fondo), RAMPA, LOOP, FONDO, HONDO, LATR, MUSGO y GRANO"], [A + "glifos-mayas/materiales.js", "el yeso, la piedra y el barro"]] },
+  { id: "glifos", serie: "Glifos mayas", nombre: "Diez pruebas de movimiento", archivo: "glifos-mayas/film.html", w: 1080, h: 1920, ad: "glifos", rehacer: DIRECTA, fuente: [[A + "glifos-mayas/escenas.js", "cada prueba, lo que dura y su acento"], [A + "glifos-mayas/kit.js", "PAL, WHITE, GROUND y las entradas"]] },
+  { id: "nestle", serie: "Otras", nombre: "Nestlé y el agua", archivo: "nestle-agua/film.html", w: 1080, h: 1920, ad: "nestle", rehacer: constructor(A + "nestle-agua/build.py"), fuente: [[A + "nestle-agua/plantilla.html", "los textos, los colores y G, los tiempos"], [A + "nestle-agua/build.py", "D, los datos de las barras"]],
+    texto: "Los textos: build.py busca en plantilla.html las frases del carrusel 24 que van en pantalla, palabra por palabra, y se detiene si falta una o si hay una cifra que no está en ellas. La frase que cambies se declara en RETOQUES." },
+  { id: "tlajomulco", serie: "Otras", nombre: "Amoniaco en Tlajomulco", archivo: "tlajomulco-amoniaco/film.html", w: 1080, h: 1920, ad: "tlajomulco", rehacer: constructor(A + "tlajomulco-amoniaco/build.py"), fuente: [[A + "tlajomulco-amoniaco/plantilla.html", "los textos, los colores y G, los tiempos"], [A + "tlajomulco-amoniaco/build.py", "los datos de la gráfica y del mapa"]] },
+  agua(1, "Con rayos de sol"), agua(2, "Rocas blancas"), agua(3, "Letras pálidas"),
+];

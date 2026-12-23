@@ -146,3 +146,27 @@ func icsDuration(t *testing.T, v string) time.Duration {
 	}
 	return d
 }
+
+func TestZoneWithoutCutsKeepsItsPastEvents(t *testing.T) {
+	ics := string(Zone(schedule(t), 7))
+	if !strings.HasPrefix(ics, "BEGIN:VCALENDAR\r\n") || !strings.HasSuffix(ics, "END:VCALENDAR\r\n") {
+		t.Fatal("zone 7's calendar must stay a valid feed: people are subscribed to it")
+	}
+	last := ""
+	for _, l := range strings.Split(ics, "\r\n") {
+		if v, ok := strings.CutPrefix(l, "DTSTART;VALUE=DATE:"); ok {
+			last = v
+		}
+	}
+	if last != "20261213" {
+		t.Errorf("zone 7's last event is %s, want Sunday 13 Dec 2026", last)
+	}
+}
+
+func TestDescriptionGivesTheCheckedDate(t *testing.T) {
+	s := schedule(t)
+	ics := strings.ReplaceAll(string(Zone(s, 1)), "\r\n ", "")
+	if want := "El patrón se verificó el " + s.CheckedES() + " y se proyecta"; !strings.Contains(ics, want) {
+		t.Errorf("missing %q", want)
+	}
+}

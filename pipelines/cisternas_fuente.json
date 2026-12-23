@@ -1,5 +1,5 @@
 {
- "_nota": "Fuente curada a mano el 3 nov 2026; las 49 cisternas de Zapopan (fuente zap) se añadieron el 19 nov 2026 de la respuesta de transparencia del 17 nov 2026, última revisión de fuentes. Tlaquepaque: capas MUNICIPAL 1 y SIAPA del mapa público del Ayuntamiento (Google My Maps mid=1RDUyGrhgZPHMVaRZDfdnN0RZvI8HL6U, exportado como KML); solo dirección y coordenadas, sin los campos de personas; sin la capa PROPUESTAS. Guadalajara y Tonalá: solo la colonia que nombra la fuente.",
+ "_nota": "Fuente curada a mano el 3 nov 2026; las 49 cisternas de Zapopan (fuente zap) se añadieron el 19 nov 2026 de la respuesta de transparencia del 17 nov 2026, última revisión de fuentes. Tlaquepaque: capas MUNICIPAL 1 y SIAPA del mapa público del Ayuntamiento (Google My Maps mid=1RDUyGrhgZPHMVaRZDfdnN0RZvI8HL6U, exportado como KML); solo dirección y coordenadas, sin los campos de personas; sin la capa PROPUESTAS. Guadalajara y Tonalá: solo la colonia que nombra la fuente. El 21 dic 2026 se releyó el mapa de Tlaquepaque: 66 entradas, 64 sin las dos repetidas (1 y 2, mismo punto; 19 y 30, misma dirección). De las 29 añadidas, 4 traen punto, 7 un código plus y 18 llevan aprox: su punto sale de la dirección o del enlace del Ayuntamiento, no de un pin (la 12, por la dirección: su enlace abre otra calle, en Tonalá).",
  "revisado": "2026-11-19",
  "fuentes": {
   "tlq": {
@@ -300,6 +300,256 @@
    "lat": 20.606193,
    "lon": -103.308594,
    "capa": "SIAPA"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "C. Río Tepalcatepec 1345-1337, El Vergel",
+   "lat": 20.598442,
+   "lon": -103.335747,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Calle Vicente Guerrero 490, El Campesino",
+   "lat": 20.603486,
+   "lon": -103.330856,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Fovisste Miravalle",
+   "lat": 20.608432,
+   "lon": -103.351509,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Miroslava 3, Jardines del Tapatío",
+   "lat": 20.606457,
+   "lon": -103.313564,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "C. Herrera y Cairo 432, Hacienda de Tlaquepaque",
+   "lat": 20.628932,
+   "lon": -103.311107,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Calle Emilio Carranza 1253, Colonial Tlaquepaque",
+   "lat": 20.631172,
+   "lon": -103.309445,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "C. Rep. de Argentina 315",
+   "lat": 20.630621,
+   "lon": -103.305429,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "C. Francisco de Miranda & C. Alfareros, Hacienda de Tlaquepaque",
+   "lat": 20.630547,
+   "lon": -103.314773,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Calz. Córdoba 50, El Alamo",
+   "lat": 20.628491,
+   "lon": -103.319112,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "C. Glendale 253, Centro",
+   "lat": 20.633845,
+   "lon": -103.307251,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "C. Mariano Moreno 33, Buenos Aires",
+   "lat": 20.606613,
+   "lon": -103.371783,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Calle San José Pte. 123, Nueva Santa María",
+   "lat": 20.605138,
+   "lon": -103.382658,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Villa Fontana Nte. 235",
+   "lat": 20.558333,
+   "lon": -103.362193,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Arboledas 11, El Zalate",
+   "lat": 20.571382,
+   "lon": -103.278418,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "San Ramón 193, Nueva Santa María",
+   "lat": 20.609154,
+   "lon": -103.384015,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Sin dirección; código de ubicación JJ5C+4XW, por Nueva Santa María",
+   "lat": 20.607862,
+   "lon": -103.377547,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Sta. Catalina 747",
+   "lat": 20.59762,
+   "lon": -103.327454,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Calle Emiliano Zapata 30, Las Juntitas",
+   "lat": 20.607744,
+   "lon": -103.329803,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Sin dirección; código de ubicación JM79+2C8, por Lázaro Cárdenas",
+   "lat": 20.612537,
+   "lon": -103.331422,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Sin dirección; código de ubicación HPHH+262, por Las Flores",
+   "lat": 20.577512,
+   "lon": -103.271984,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "C. Miguel Hidalgo, Infonavit Revolución",
+   "lat": 20.639387,
+   "lon": -103.303355,
+   "capa": "Ayuntamiento",
+   "aprox": true
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Sin dirección; código de ubicación JP64+W7C, por Canal 58",
+   "lat": 20.612313,
+   "lon": -103.294359,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Sin dirección; código de ubicación JM5V+RG7, por Lomas del Tapatío",
+   "lat": 20.609537,
+   "lon": -103.306203,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Sin dirección; código de ubicación HMV9+RRP, por La Guadalupana",
+   "lat": 20.594587,
+   "lon": -103.330422,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Sin dirección; código de ubicación JP67+F58, por San Pedrito",
+   "lat": 20.611162,
+   "lon": -103.287047,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Antonio Álvarez Esparza & Calle 9",
+   "lat": 20.60076,
+   "lon": -103.262956,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "José Banales & Calle Mezquite",
+   "lat": 20.588952,
+   "lon": -103.346394,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "San Odilon 20",
+   "lat": 20.601844,
+   "lon": -103.37737,
+   "capa": "Ayuntamiento"
+  },
+  {
+   "municipio": "Tlaquepaque",
+   "fuente": "tlq",
+   "lugar": "Calle Lomas Verdes & Dalias",
+   "lat": 20.603948,
+   "lon": -103.316449,
+   "capa": "Ayuntamiento"
   },
   {
    "municipio": "Zapopan",
@@ -694,78 +944,7 @@
    "capa": "Cercanía Ciudadana"
   }
  ],
- "sin_coordenadas": [
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "C. Río Tepalcatepec 1345-1337, El Vergel"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "Calle Vicente Guerrero 490, El Campesino"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "Fovisste Miravalle"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "Miroslava 3, Jardines del Tapatío"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "C. Herrera y Cairo 432, Hacienda de Tlaquepaque"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "Calle Emilio Carranza 1253, Colonial Tlaquepaque"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "C. Rep. de Argentina 315"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "C. Francisco de Miranda & C. Alfareros, Hacienda de Tlaquepaque"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "Calz. Córdoba 50, El Alamo"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "C. Glendale 253, Centro"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "C. Mariano Moreno 33, Buenos Aires"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "Calle San José Pte. 123, Nueva Santa María"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "Villa Fontana Nte. 235"
-  },
-  {
-   "municipio": "Tlaquepaque",
-   "fuente": "tlq",
-   "lugar": "Arboledas 11, El Zalate"
-  }
- ],
+ "sin_coordenadas": [],
  "colonias": [
   {
    "municipio": "Guadalajara",

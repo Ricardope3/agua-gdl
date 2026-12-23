@@ -10,13 +10,13 @@
   "url": "https://rotaciondeserviciosiapa.jalisco.gob.mx/pdf/colonias_siapa.pdf",
   "sha256": "f88d572de9eaae372230fb911c3c5b84b1d13c6592a3e00f8623c65d5e1c15a9",
   "bytes": 628377,
-  "last_modified": "Thu, 05 Nov 2026 19:34:37 GMT",
-  "comment": "Served since 5 Nov 2026 (23 pages, each for one zone and municipio, with the zone's days). Checked 8 Nov: complete, same 621 colonias, zones and * marks as api/data/colonias.json, which pipelines/siapa_colonias.py rebuilds from it byte for byte; its days match api/data/rotation.json."
+  "last_modified": "Thu, 05 Nov 2026 13:27:12 GMT",
+  "comment": "Served since 5 Nov 2026 (23 pages, each for one zone and municipio, with the zone's days). Checked 8 Nov: complete, same 621 colonias, zones and * marks as api/data/colonias.json, which pipelines/siapa_colonias.py rebuilds from it byte for byte; its days are the 3 Nov ones: SIAPA cut them in ajustes.php on 15 Dec and had not changed this list by 18 Dec."
  },
  "ajustes.php": {
   "url": "https://rotaciondeserviciosiapa.jalisco.gob.mx/api/ajustes.php",
-  "sha256": "ce51a0aec81b1e5e592070650894a57e8ca858c21f3429dfb500cf9b16d0fec9",
-  "bytes": 1331,
+  "sha256": "6a471b288629ae8950582a9f7731757e945e5325b07a0acbb109dd677988ea36",
+  "bytes": 937,
   "last_modified": null
  },
  "rotacion-siapa.topo.json": {

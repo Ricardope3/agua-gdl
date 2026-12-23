@@ -1,0 +1,6 @@
+/* Lee un PNG de 8 bits de Chrome (RGB o RGBA) y mide cuánto cambia de uno a otro. */
+import { inflateSync } from "node:zlib";
+export function lee(b) { let w, h, c, z = []; for (let i = 8; i < b.length;) { const n = b.readUInt32BE(i), t = b.toString("latin1", i + 4, i + 8), d = b.subarray(i + 8, i + 8 + n); if (t === "IHDR") { w = d.readUInt32BE(0); h = d.readUInt32BE(4); c = d[9] === 6 ? 4 : 3; } else if (t === "IDAT") z.push(d); i += 12 + n; }
+  const s = inflateSync(Buffer.concat(z)), L = w * c, o = new Uint8Array(L * h); for (let y = 0; y < h; y++) { const f = s[y * (L + 1)], q = y * (L + 1) + 1, p = y * L; for (let x = 0; x < L; x++) { const a = x >= c ? o[p + x - c] : 0, u = y ? o[p + x - L] : 0, v = x >= c && y ? o[p + x - L - c] : 0; let e = 0; if (f === 1) e = a; else if (f === 2) e = u; else if (f === 3) e = (a + u) >> 1; else if (f === 4) { const k = a + u - v, i = Math.abs(k - a), j = Math.abs(k - u), l = Math.abs(k - v); e = i <= j && i <= l ? a : j <= l ? u : v; } o[p + x] = s[q + x] + e; } } return { w, h, c, o }; }
+/* max: el canal que más cambió. n: cuántos canales cambiaron más de 3 de 255. */
+export function mide(a, b) { let max = 0, n = 0; if (a.o.length !== b.o.length) return { max: 255, n: 1e9 }; for (let i = 0; i < a.o.length; i++) { const d = Math.abs(a.o[i] - b.o[i]); if (d > max) max = d; if (d > 3) n++; } return { max, n }; }
