@@ -546,7 +546,7 @@
   // nombre, a cuántos metros al oriente y al norte de su origen se pone, y a cuántos se quita (los estadios lo taparían con su techo)
   const NOMBRE_HITO = { catedral: ["Catedral", 6, 0], expiatorio: ["Templo Expiatorio", -5, 22], basilica: ["Basílica de Zapopan", 0, 0], puente: ["Puente Matute Remus", 0, 0], cabanas: ["Hospicio Cabañas", 60, 2], degollado: ["Teatro Degollado", 20, 0], arcos: ["Arcos Vallarta", 0, 0], minerva: ["La Minerva", 0, 0], akron: ["Estadio Akron", 0, 0, 110], jalisco: ["Estadio Jalisco", 0, 0, 90] };
   const CIUDADES = ["Guadalajara", "Zapopan", "Tlaquepaque", "Tonalá"];
-  let ocupados = [], etiquetas = [], conNombres = true, fijas = [], piso = 0; // donde no van nombres: el título, los botones y de piso para abajo
+  let letreros = null, ocupados = [], etiquetas = [], conNombres = true, fijas = [], piso = 0; // donde no van nombres: el título, los botones y de piso para abajo
   const rotula = (t, c, x, y, z, lejos) => { const el = document.createElement("span"); el.className = "rot " + c; el.textContent = t; rotulos.append(el); return { el, x, y, z, lejos, c, w: el.offsetWidth, d: 0, orden: 2, ciudad: CIUDADES.includes(t) }; };
   // un cerro o la orilla de la barranca lo tapa
   const tapado = (e) => { for (let i = 1; i < 24; i++) { const k = i / 24; if (altura(mez(ojo[0], e.x, k), mez(ojo[1], e.y, k)) > mez(ojo[2], e.z, k) + 12) return true; } return false; };
@@ -560,7 +560,7 @@
     for (const e of etiquetas) { const p = conNombres && e.d < Math.min(e.lejos, hasta) && !(cerca && e.ciudad) && !(e.cerca && e.hito.dist < e.cerca) && pantalla(e.x, e.y, e.z); let ok = !!p, x, y;
       if (ok) { x = e.c === "agua" || e.c === "planta" || e.c === "sucia" ? p[0] : p[0] - e.w / 2; y = e.hito ? p[1] - e.h : p[1]; const c = e.hito ? [x - 5, y - 3, x + e.w + 5, p[1]] : [x - 12, y - 15, x + e.w + 6, y + 13];
         ok = c[0] > 4 && c[1] > 4 && c[2] < ancho - 4 && c[3] < piso && !puestos.some((q) => c[0] < q[2] && c[2] > q[0] && c[1] < q[3] && c[3] > q[1]) && !tapado(e) && !trasHito(e); if (ok) puestos.push(c); }
-      if (ok) e.el.style.transform = `translate(${Math.round(x * fino) / fino}px,${Math.round(y * fino) / fino}px)`; if (ok !== e.ok) { e.el.classList.toggle("ve", ok); e.ok = ok; } } ocupados = puestos; };
+      if (ok) e.el.style.transform = `translate(${Math.round(x * fino) / fino}px,${Math.round(y * fino) / fino}px)`; if (ok !== e.ok) { e.el.classList.toggle("ve", ok); e.ok = ok; } } if (letreros) letreros(conNombres, puestos, { ancho, alto, piso }); ocupados = puestos; };
 
   // ---- vuelos ----
   // lugar o [x, y], distancia, rumbo y altura en grados, metros sobre el suelo, y cuánto más lejos en una pantalla vertical
@@ -636,12 +636,13 @@
   // el destino queda a un lado de la leyenda (en el teléfono, arriba), no detrás
   const alLado = (v) => { const b = destino(v), p = $(".leyenda:not([hidden]):not(.doblada)"); if (!p) return v; const m = pixel * lienzo.width / ancho * b.d / 2, s = Math.sin(b.r), c = Math.cos(b.r), lado = p.offsetWidth < ancho * .6, dx = lado ? -(p.offsetLeft + p.offsetWidth) * m : 0, dy = lado ? 0 : -(alto - p.offsetTop) * m / Math.max(.35, Math.sin(b.a));
     return [[b.x + c * dx + s * dy, b.y - s * dx + c * dy], b.d, b.r / gr, b.a / gr, b.h, 1]; };
-  const ctx = { gl, cam, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; } };
-  const APARTE = { transporte: ["/guadalajara-3d-transporte.js", "__transporte"], rios: ["/guadalajara-3d-rios.js", "__rios"] }, puestas = {}, bCapa = (k) => $("#b-" + k); let encendida = "", antesNoche = 0;
+  const ctx = { gl, cam, rotulos, pantalla, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; } };
+  const APARTE = { transporte: ["/guadalajara-3d-transporte.js", "__transporte"], rios: ["/guadalajara-3d-rios.js", "__rios"], avenidas: ["/guadalajara-3d-avenidas.js", "__avenidas"] }, puestas = {}, bCapa = (k) => $("#b-" + k); let encendida = "", antesNoche = 0;
   const guion = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
+  const trae = (src) => traidos[src] ||= guion(src).catch((e) => { delete traidos[src]; throw e; }), traidos = {};
   const enciende = async (k) => { const era = encendida; if (era === "transporte" && k !== era) ponNoche(antesNoche); if (k === "transporte" && era !== k) antesNoche = nocheA; encendida = k;
     for (const q in APARTE) { const si = q === k; bCapa(q).setAttribute("aria-pressed", si); if (puestas[q]) { puestas[q].panel.hidden = !si; if ((q === era) !== si) puestas[q].prende(si); } } topes(); if (!k || puestas[k] || bCapa(k).hasAttribute("aria-busy")) return;
-    const b = bCapa(k); b.setAttribute("aria-busy", "true"); try { const [src, f] = APARTE[k]; if (!window[f]) await guion(src); const q = puestas[k] || await window[f](ctx); if (!puestas[k]) { puestas[k] = q; capas.push(q); } if (encendida !== k) { q.panel.hidden = true; q.prende(false); } else { q.prende(true); pliega(); if (document.activeElement === b) q.panel.querySelector(".cuerpo").focus({ preventScroll: true }); } topes(); }
+    const b = bCapa(k); b.setAttribute("aria-busy", "true"); try { const [src, f] = APARTE[k]; if (!window[f]) await trae(src); const q = puestas[k] || await window[f](ctx); if (!puestas[k]) { puestas[k] = q; capas.push(q); } if (encendida !== k) { q.panel.hidden = true; q.prende(false); } else { q.prende(true); pliega(); if (document.activeElement === b) q.panel.querySelector(".cuerpo").focus({ preventScroll: true }); } topes(); }
     catch (e) { console.warn(e.message); $("#leyenda-" + k)?.remove(); if (encendida === k) { encendida = ""; b.setAttribute("aria-pressed", "false"); if (k === "transporte") ponNoche(antesNoche); topes(); } b.textContent = "No cargó. Reintentar"; b.dataset.mal = "1"; return; } finally { b.removeAttribute("aria-busy"); }
     if (b.dataset.mal) { b.textContent = b.dataset.t; delete b.dataset.mal; } };
   for (const k in APARTE) { const b = bCapa(k); b.dataset.t = b.textContent; b.addEventListener("click", () => { const no = encendida === k; enciende(no ? "" : k); if (!no) history.replaceState(null, "", "#" + k); else if (location.hash === "#" + k) history.replaceState(null, "", location.pathname); }); }
@@ -664,7 +665,7 @@
       leeLejos(lj); for (const [k, H] of Object.entries(h.hitos)) { const [t, x, y, cerca = 0] = NOMBRE_HITO[k], e = rotula(t, "hito", H.x + x, H.y + y, H.z + H.alto + 2, 7000); etiquetas.push(Object.assign(e, { hito: H, cerca, h: e.el.offsetHeight + 11 })); } sucio = true; }).catch((e) => console.warn(e.message));
     etiquetas = NOMBRES.map(([k, t, c, lejos]) => { const [x, y] = idx.lugares[k]; return rotula(chico ? t.replace("Potabilizadora", "Planta") : t, c, x, y, altura(x, y) + (c === "sitio" ? 60 : 8), lejos); });
     gl.enable(gl.DEPTH_TEST); const h = enHash(); Object.assign(cam, destino(h || "inicio")); marca(h);
-    mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); }
+    mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro); insiste(() => trae("/guadalajara-3d-avenidas.js").then(() => window.__letreros(ctx))).then((f) => { letreros = f; sucio = true; }); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); }
     // para revisar la página: scripts y capturas
     window.__ciudad = { cam, puestas, enciende, hitos, parches, altura, vuela, ponNoche, pinta: () => { sucio = true; }, dibuja: (t) => pinta(t), estado: () => ({ faltan, vivos, losas: losas.filter((L) => L.g).length, suelos: losas.filter((L) => L.t).length, trazos: losas.filter((L) => L.c).length, crece, lento, DPR, error: gl.getError(), cam: { ...cam } }) };
   })().catch((e) => { console.error(e); falla("No se pudo cargar la ciudad. Revisa tu conexión y recarga la página."); });
