@@ -36,7 +36,7 @@ Offer Ricardo three subjects; he picks. Write what won, with the date read, in t
 
 ## Shorts and long films
 
-- A Día (vertical, 60–90 s) goes up as a Short. Views in the Shorts feed don't count toward the watch hours ([eligibility](https://support.google.com/youtube/answer/72851?hl=en)): only videos that aren't Shorts build those. We make ours horizontal and narrated.
+- A Día (vertical, 60–90 s) goes up as a Short. **Every Short runs at least one minute** (Ricardo, 22 Dec 2026: TikTok pays only for videos of a minute or longer), with more to tell and never padding. Views in the Shorts feed don't count toward the watch hours ([eligibility](https://support.google.com/youtube/answer/72851?hl=en)): only videos that aren't Shorts build those. We make ours horizontal and narrated.
 - Several Días on one subject can become a long film with new narration that joins them. Días pasted one after another are not a new video.
 - Never two uploads on the same day, Shorts included. The Días keep Ricardo's three a week; long films, two a week at most in the first month. After the fourth long one, compare them before making the next.
 
