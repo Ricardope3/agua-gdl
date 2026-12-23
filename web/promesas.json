@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-11-26",
+  "actualizado": "2026-12-23",
   "replica": {"enviada": "2026-10-17", "cierra": "2026-10-26T23:59"},
   "promesas": [
     {
@@ -105,21 +105,29 @@
         }
       ],
       "documento": {
-        "titulo": "Todavía no hay documento",
-        "citas": [],
-        "texto": "El SIAPA no ha publicado su resolución de tarifas para 2027. Según el secretario, los pagos saldrían del presupuesto del estado, es decir, de los impuestos y no del recibo del agua.",
-        "fuentes": []
+        "titulo": "Leyes de ingresos 2027 de siete municipios",
+        "citas": [{"ref": "Guadalajara, noveno transitorio", "texto": "Las tarifas aplicables a los servicios del Sistema Intermunicipal de los Servicios de Agua Potable y Alcantarillado por sus siglas SIAPA serán las correspondientes al ejercicio fiscal 2025, establecidas en el Decreto 29848/LXIV/2025."}],
+        "texto": "Las de Zapopan, Tlaquepaque, Tonalá, Tlajomulco, El Salto y Juanacatlán dicen lo mismo. El Congreso aprobó las siete el 30 de noviembre de 2026. Con ellas, la tarifa del SIAPA no sube en 2027. Según el secretario, los pagos de las obras saldrían del presupuesto del estado, es decir, de los impuestos y no del recibo del agua.",
+        "fuentes": [
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf#page=354", "archive": "https://web.archive.org/web/20261223212856/https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf", "medio": "Guadalajara, página 354", "fecha": "2026-11-30", "tipo": "primaria"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168883.pdf#page=249", "archive": "https://web.archive.org/web/20261223212925/https://infolej.congresojal.gob.mx/documentos/estados/168883.pdf", "medio": "Zapopan, página 249", "fecha": "2026-11-30", "tipo": "primaria"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168844.pdf#page=266", "archive": "https://web.archive.org/web/20261223212905/https://infolej.congresojal.gob.mx/documentos/estados/168844.pdf", "medio": "Tlaquepaque, página 266", "fecha": "2026-11-30", "tipo": "primaria"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168866.pdf#page=277", "archive": "https://web.archive.org/web/20261223213119/https://infolej.congresojal.gob.mx/documentos/estados/168866.pdf", "medio": "Tonalá, página 277", "fecha": "2026-11-30", "tipo": "primaria"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168863.pdf#page=294", "archive": "https://web.archive.org/web/20261223213123/https://infolej.congresojal.gob.mx/documentos/estados/168863.pdf", "medio": "Tlajomulco, página 294", "fecha": "2026-11-30", "tipo": "primaria"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168799.pdf#page=195", "archive": "https://web.archive.org/web/20261223213348/https://infolej.congresojal.gob.mx/documentos/estados/168799.pdf", "medio": "El Salto, página 195", "fecha": "2026-11-30", "tipo": "primaria"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168815.pdf#page=95", "archive": "https://web.archive.org/web/20261223213353/https://infolej.congresojal.gob.mx/documentos/estados/168815.pdf", "medio": "Juanacatlán, página 95", "fecha": "2026-11-30", "tipo": "primaria"}
+        ]
       },
-      "plazo": {"fecha": null, "tipo": "lectura", "texto": "Primera revisión: la resolución de tarifas 2027 del SIAPA (sin fecha confirmada). Revisión final: la cláusula de pagos del contrato."},
+      "plazo": {"fecha": null, "tipo": "lectura", "texto": "Primera revisión, el 23 de diciembre de 2026: las leyes de ingresos mantienen para 2027 las tarifas de 2025. Revisión final: la cláusula de pagos del contrato."},
       "pasos": [
         {"texto": "La iniciativa nombra al presupuesto del estado, a través de la Comisión Estatal del Agua, como fuente de pago.", "estado": "pendiente"},
         {"texto": "El decreto no liga los pagos ni las garantías a las tarifas del SIAPA.", "estado": "pendiente"},
-        {"texto": "La resolución de tarifas 2027 del SIAPA no sube las tarifas por estas obras.", "estado": "pendiente", "core": true},
+        {"texto": "Las tarifas del SIAPA para 2027 no suben por estas obras.", "estado": "cumplido", "core": true, "evidencia": [{"url": "https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf#page=354", "archive": "https://web.archive.org/web/20261223212856/https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf", "medio": "Ley de Ingresos 2027 de Guadalajara, página 354", "fecha": "2026-11-30", "tipo": "primaria"}, {"url": "https://www.cronica.com.mx/jalisco/guadalajara/2026/11/30/el-congreso-aprobo-las-125-leyes-de-ingresos-para-2027-guadalajara-y-zapopan-aumentaran-4-el-predial/", "archive": "https://web.archive.org/web/20261223213406/https://www.cronica.com.mx/jalisco/guadalajara/2026/11/30/el-congreso-aprobo-las-125-leyes-de-ingresos-para-2027-guadalajara-y-zapopan-aumentaran-4-el-predial/", "medio": "La Crónica de Hoy", "fecha": "2026-11-30", "tipo": "prensa"}]},
         {"texto": "El contrato no usa los ingresos por tarifas del SIAPA.", "estado": "pendiente"}
       ],
       "veredicto": "sin_pruebas",
       "veredicto_fecha": "2026-10-16",
-      "nota": "Antes de la resolución de tarifas 2027, publicaremos cómo contamos un ajuste que solo siga a la inflación. El 28 de octubre de 2026, el plan cambió a inversión federal y estatal, según el anuncio de la Presidencia; esta calificación se refiere al esquema de APP presentado el 8 de octubre.",
+      "nota": "Es la calificación del 16 de octubre, anterior a estas leyes, y la estamos revisando. Las leyes solo valen para 2027 y todavía no conocemos el contrato. El 28 de octubre de 2026, el plan cambió a inversión federal y estatal, según el anuncio de la Presidencia; esta calificación se refiere al esquema de APP presentado el 8 de octubre.",
       "respuesta": null,
       "historial": []
     },
@@ -688,6 +696,12 @@
     {"a": "Secretaría de Gestión Integral del Agua, por la Coordinación General Estratégica de Gestión del Territorio", "folio": "142042126005500", "fecha": "2026-10-18", "tema": "la APP del acueducto (la opinión de la CONAGUA, las propuestas de empresas, los estudios de factibilidad y capacidad de pago, y si el contrato se registrará como obligación)", "estado": "respondida el 29 de octubre (oficio CGEGT/UT/1762/2026) como negativa por inexistente: orienta a la CONAGUA y no entrega los documentos solicitados", "url": "https://servicios.plataformadetransparencia.org.mx/inai3/rest/organoGarante/administracionControlDescarga/descargarAdjuntosPorSolicitud/9A267087ADCFE6321F398FB619E385AA"}
   ],
   "correcciones": [
+    {
+     "fecha": "2026-12-23",
+     "codigo": "A3",
+     "texto": "La tarjeta decía que el SIAPA no había publicado su tarifa para 2027. Las leyes de ingresos de siete municipios, que el Congreso aprobó el 30 de noviembre, mantienen la de 2025: con ellas, la tarifa no sube en 2027. El paso clave hablaba de una resolución del SIAPA; ahora habla de las tarifas que esas leyes mantienen, y pasa de «Pendiente» a «Cumplido». La calificación es anterior a las leyes y la estamos revisando. Como no hubo aumento, no hizo falta la regla sobre la inflación que ofrecimos.",
+     "url": "https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf#page=354"
+    },
     {
      "fecha": "2026-12-22",
      "codigo": "Lo que costaría",

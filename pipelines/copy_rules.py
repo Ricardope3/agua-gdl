@@ -259,6 +259,12 @@ KNOWN_ERRORS = [
          ok=r"cuota mensual|monthly fee|not a price per|no (?:es )?el precio",
          msg="83.67 pesos is SIAPA's fixed monthly fee for a home, first 5 m³ included; each further m³ costs 19.91 to 40.62 (Guadalajara's Ley de Ingresos 2026, SIAPA tariff, PDF p. 14). N+ prints it per m³ in its own words",
          found="22 Dec 2026 (three private notes; never on the site)"),
+    dict(id="siapa-tarifa-2027-sin-publicar",
+         bad='El SIAPA no ha publicado su resolución de tarifas para 2027.', good='Las leyes de ingresos de siete municipios mantienen para 2027 la tarifa de 2025 del SIAPA.',
+         wrong=r"no (?:ha publicado|publica|se conocen?)(?: todavia| aun)? (?:su |sus |la |las |una )?(?:resolucion de )?tarifas?\b", near=r"\b2027\b",
+         ok=r"con que lo comparamos",
+         msg="seven municipios' 2027 revenue laws, approved 30 Nov 2026, keep SIAPA's 2025 tariff (Decreto 29848/LXIV/2025): Guadalajara's PDF p. 354. The requests filed in October quote the old card and stay as sent",
+         found="23 Dec 2026 (/promesas, A3)"),
 ]
 
 
