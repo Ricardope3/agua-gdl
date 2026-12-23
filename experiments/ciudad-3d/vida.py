@@ -217,7 +217,25 @@ if __name__ == '__main__':
         mods.append([n, len(vs), len(tri)]); b += np.array([k[:3] for k in vs], '<i2').tobytes() + np.array([k[3:6] + (k[6] * 255,) for k in vs], 'u1').tobytes() + np.array(tri, '<u2').tobytes()
         if len(tri) % 2: b += b'\0\0'
     (SAL / 'modelos.gz').write_bytes(gzip.compress(bytes(b), 9, mtime=0))
-    J = dict(avenidas=ley, nombres=nombres, comida=comida, simis=simis, modelos=mods); J['version'] = hashlib.sha1((SAL / 'calles.gz').read_bytes() + (SAL / 'modelos.gz').read_bytes() + json.dumps(J).encode()).hexdigest()[:10]
+    # cada Simi, en la banqueta de la calle más cercana a su farmacia, viendo a la calle; sin calle a menos de 60 m, no sale
+    A, B, W = [], [], []
+    for c, gg in duckdb.connect().execute(f"select class, g from '{MAPA}/calles.parquet'").fetchall():
+        k = CLASE.get(c, 0)
+        if not 5 < k < 11: continue
+        t, ps = partes(bytes(gg))
+        for l in ps:
+            if t != 2: continue
+            l = pts(l[:, 0], l[:, 1]); A.append(l[:-1]); B.append(l[1:]); W.append(np.full(len(l) - 1, [4.4, 3.6, 5.25, 5.4, 5.55][k - 6]))
+    A, B, W = np.concatenate(A), np.concatenate(B), np.concatenate(W); D = B - A; L2 = np.maximum((D ** 2).sum(1), 1e-6); pone = []
+    for p in simis:
+        u = np.clip(((p - A) * D).sum(1) / L2, 0, 1); q = A + D * u[:, None]; e = np.hypot(*(p - q).T); i = int((e - W).argmin())
+        if e[i] > 60 or e[i] < .1: continue
+        n = (p - q[i]) / e[i]; x = q[i] + n * (W[i] + 1.25); pone.append([*np.round(x, 1).tolist(), round(math.degrees(math.atan2(-n[1], -n[0])))])
+    simis = pone
+    # la orilla del techo del Akron, por juntas: x, y y hacia dónde queda la cancha, para sentar a la afición
+    import akron as K
+    orilla = [K._r(K.P(j, 0)) for j in range(64)]; dentro_ = [K._r(K.P(j, 10)) for j in range(64)]; akron = [[round(p[0] + K.CENTRO[0], 1), round(p[1] + K.CENTRO[1], 1), round((q[0] - p[0]) / 10, 3), round((q[1] - p[1]) / 10, 3)] for p, q in zip(orilla, dentro_)]
+    J = dict(avenidas=ley, nombres=nombres, comida=comida, simis=simis, akron=akron, modelos=mods); J['version'] = hashlib.sha1((SAL / 'calles.gz').read_bytes() + (SAL / 'modelos.gz').read_bytes() + json.dumps(J).encode()).hexdigest()[:10]
     (SAL / 'vida.json').write_text(json.dumps(J, ensure_ascii=False, separators=(',', ':')))
     print('recorridos', len(rec), 'km', round(sum(largo(r[5]) for r in rec) / 1000), 'con altura', sum(r[6] is not None for r in rec), 'cruces', sum(map(len, cruces)))
     print('franjas', {TIPOS[t]: (n, round(sum(largo(f[:, :2]) for a, f in franjas if a == t) / 1000, 1)) for t, n in sorted(collections.Counter(t for t, _ in franjas).items())})

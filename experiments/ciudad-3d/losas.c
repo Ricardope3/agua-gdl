@@ -43,9 +43,15 @@ static int simplifica(double *p, int n, double tol) { // Douglas-Peucker sobre e
   int j = 0; for (int i = 0; i < n; i++) if (q[i]) { p[2*j] = p[2*i]; p[2*j+1] = p[2*i+1]; j++; } free(q); return j; }
 #define COL(tipo, expr) for (int i = 0; i < nc; i++) { E *e = t->e+i; tipo z = expr; fwrite(&z, sizeof z, 1, f); }
 #define PCOL(tipo, expr) for (int i = nc; i < t->n; i++) { E *e = t->e+i; tipo z = expr; fwrite(&z, sizeof z, 1, f); }
-int main(int c, char **a) { if (c < 4) return 1; size_t N = (size_t)W*H; { char q[999]; snprintf(q, 999, "%s/quita.txt", a[2]); quita(q); } long monumentos = 0; goo = mapa(a[1], "alt25.u16", N*2); uint8_t *chm = mapa(a[1], "chm25.u8", N); sue = mapa(a[1], "suelo.u8", N);
+// vias.txt (vias.py): dónde hay asfalto de avenida, para no plantar ahí; los camellones se lo quitan. encima.txt: las casas que tapan una avenida
+static uint8_t *via; static uint32_t enc[256]; static double ex[256], ey[256]; static int nenc;
+static void vias(const char *d) { char r[999]; int t; double x, y, u, v, w; via = calloc((size_t)W*H, 1); snprintf(r, 999, "%s/vias.txt", d); FILE *f = fopen(r, "r"); if (!f) { perror(r); exit(1); }
+  while (fscanf(f, "%d %lf %lf %lf %lf %lf", &t, &x, &y, &u, &v, &w) == 6) for (int j = fmax(0, (Y1-fmax(y, v)-w)/C); j <= fmin(H-1, (Y1-fmin(y, v)+w)/C); j++) for (int i = fmax(0, (fmin(x, u)-w-X0)/C); i <= fmin(W-1, (fmax(x, u)+w-X0)/C); i++) { double a = u-x, b = v-y, L = a*a+b*b, p = X0+(i+.5)*C-x, q = Y1-(j+.5)*C-y, k = L > 0 ? fmin(1, fmax(0, (p*a+q*b)/L)) : 0; if (hypot(p-k*a, q-k*b) <= w) via[(size_t)j*W+i] = t; } fclose(f);
+  snprintf(r, 999, "%s/encima.txt", d); if (!(f = fopen(r, "r"))) { perror(r); exit(1); } while (nenc < 256 && fscanf(f, "%u %lf %lf", enc+nenc, ex+nenc, ey+nenc) == 3) nenc++; fclose(f); }
+static int tapa(uint32_t s, double x, double y) { for (int i = 0; i < nenc; i++) if (enc[i] == s && hypot(ex[i]-x, ey[i]-y) < 1) return 1; return 0; }
+int main(int c, char **a) { if (c < 4) return 1; size_t N = (size_t)W*H; { char q[999]; snprintf(q, 999, "%s/quita.txt", a[2]); quita(q); vias(a[2]); } long monumentos = 0, tapan = 0, movidos = 0, sinsitio = 0; goo = mapa(a[1], "alt25.u16", N*2); uint8_t *chm = mapa(a[1], "chm25.u8", N); sue = mapa(a[1], "suelo.u8", N);
   char r[999]; snprintf(r, 999, "%s/edificios.bin", a[2]); FILE *f = fopen(r, "rb"); if (!f) { perror(r); return 1; } struct { float m; uint32_t s, n; } h; long ne = 0, fuera = 0, cu[3] = {0}, nca = 0, npo = 0, nve = 0, nar = 0, alt100 = 0; double at = 0, ad = 0;
-  while (fread(&h, 12, 1, f) == 1) { double *p = malloc(16L*h.n); if (fread(p, 16, h.n, f) != h.n) return fprintf(stderr, "cortado\n"), 1; double A = 0, sx = 0, sy = 0; int n = h.n;
+  while (fread(&h, 12, 1, f) == 1) { double *p = malloc(16L*h.n); if (fread(p, 16, h.n, f) != h.n) return fprintf(stderr, "cortado\n"), 1; if (tapa(h.s, p[0], p[1])) { tapan++; free(p); continue; } double A = 0, sx = 0, sy = 0; int n = h.n;
     for (int i = 0; i+1 < n; i++) { double x = p[2*i]-p[0], y = p[2*i+1]-p[1], u = p[2*i+2]-p[0], v = p[2*i+3]-p[1], k = x*v-u*y; A += k; sx += (x+u)*k; sy += (y+v)*k; } if (fabs(A) < 1) { fuera++; free(p); continue; }
     double cx = p[0]+sx/(3*A), cy = p[1]+sy/(3*A); A = fabs(A)/2; int i = floor((cx-X0)/LS), j = floor((Y1-cy)/LS); if (cx < X0 || cx >= X0+W*C || cy > Y1 || cy <= Y1-H*C || i >= NX || j >= NY) { fuera++; free(p); continue; } if (bajo(cx, cy, 0)) { monumentos++; free(p); continue; }
     int cual; float m = altura(p, n, h.m, &cual); cu[cual]++; if (m > 250) m = 250; if (m >= 100) alt100++; n = simplifica(p, n, .4);
@@ -59,7 +65,9 @@ int main(int c, char **a) { if (c < 4) return 1; size_t N = (size_t)W*H; { char 
     // un árbol por cada cuadro de 10 m con copa de 4 m o más: el punto más alto
     // donde no hay casas cerca (bosque), uno por cada 20 m: el suelo ya va pintado de árboles
     static uint8_t casa[24][24]; memset(casa, 0, sizeof casa); for (int k = 0; k < t->n; k++) { int u = t->e[k].cx/100+2, w = t->e[k].cy/100+2; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) if (u+x >= 0 && w+y >= 0 && u+x < 24 && w+y < 24) casa[w+y][u+x] = 1; }
-    static uint8_t ar[3*40000]; int na = 0, c0 = i*800, r0 = j*800; for (int y = 0; y < 200; y++) for (int x = 0; x < 200; x++) { if (!casa[y/10+2][x/10+2] && ((x|y)&1)) continue; int mx = 3, mk = -1; for (int v = 0; v < 4; v++) for (int u = 0; u < 4; u++) { int cc = c0+x*4+u, rr = r0+y*4+v; if (cc >= W || rr >= H) continue; size_t k = (size_t)rr*W+cc; if (sue[k] == 4 && chm[k] > mx) { mx = chm[k]; mk = v*4+u; } } if (mk >= 0 && !bajo(X0+i*LS+x*10+5, Y1-j*LS-y*10-5, 4)) { ar[3*na] = x; ar[3*na+1] = y; ar[3*na+2] = (mx > 34 ? 30 : mx-4)/2*16+mk; na++; } }
+    static uint8_t ar[3*40000]; int na = 0, c0 = i*800, r0 = j*800; for (int y = 0; y < 200; y++) for (int x = 0; x < 200; x++) { if (!casa[y/10+2][x/10+2] && ((x|y)&1)) continue; int mx = 3, mk = -1; for (int v = 0; v < 4; v++) for (int u = 0; u < 4; u++) { int cc = c0+x*4+u, rr = r0+y*4+v; if (cc >= W || rr >= H) continue; size_t k = (size_t)rr*W+cc; if (sue[k] == 4 && chm[k] > mx) { mx = chm[k]; mk = v*4+u; } } 
+      if (mk >= 0 && via[(size_t)(r0+y*4+mk/4)*W+c0+x*4+mk%4]) { int m0 = mk, mejor = 99, alto = 0; mk = -1; for (int v = 0; v < 4; v++) for (int u = 0; u < 4; u++) { size_t k = (size_t)(r0+y*4+v)*W+c0+x*4+u; int d = abs(v-m0/4)+abs(u-m0%4); if (r0+y*4+v >= H || c0+x*4+u >= W || via[k] || sue[k] >= 16) continue; if (d < mejor || (d == mejor && chm[k] > alto)) { mejor = d; alto = chm[k]; mk = v*4+u; } } if (mk < 0) sinsitio++; else movidos++; }
+      if (mk >= 0 && !bajo(X0+i*LS+x*10+5, Y1-j*LS-y*10-5, 4)) { ar[3*na] = x; ar[3*na+1] = y; ar[3*na+2] = (mx > 34 ? 30 : mx-4)/2*16+mk; na++; } }
     cab[3] = t->n >= 200 ? na : 0; if (!t->n) continue; nar += cab[3];
     snprintf(r, 999, "%s/%d-%d.bin", a[3], i, j); f = fopen(r, "wb"); if (!f) { perror(r); return 1; } fwrite(cab, 4, 4, f);
     // posiciones en 1/32 m; medidas en decímetros
@@ -73,4 +81,4 @@ int main(int c, char **a) { if (c < 4) return 1; size_t N = (size_t)W*H; { char 
       for (int q = 0; q < e->n; q++) { double *p = e->p+2*q, *w = e->p+2*((q+1)%e->n), dx = w[0]-p[0], dy = w[1]-p[1], L = hypot(dx, dy)+1e-9, g = A > 0 ? 1 : -1; int fr = frente((p[0]+w[0])/2, (p[1]+w[1])/2, dx/L, dy/L, L, g*dy/L, -g*dx/L);
         for (int s = 0; s < 2; s++) { double v = s ? Y1-j*LS-p[1] : p[0]-(X0+i*LS); int16_t z = lround(fmax(-32000, fmin(32000, (v-1000)*16))); if (!s) z = (z&~1)|fr; fwrite(&z, 2, 1, f); } } }
     fwrite(ar, 3, cab[3], f); fclose(f); fprintf(li, "%d %d %d %u\n", i, j, t->n, cab[3]); }
-  fclose(li); printf("árboles %ld; cajas con alguna pared a la calle %ld\n", nar, caras); return 0; }
+  fclose(li); printf("%ld edificios que tapaban una avenida; %ld árboles movidos del asfalto a la orilla y %ld sin sitio\n", tapan, movidos, sinsitio); printf("árboles %ld; cajas con alguna pared a la calle %ld\n", nar, caras); return 0; }

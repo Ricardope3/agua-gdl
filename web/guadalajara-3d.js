@@ -387,7 +387,7 @@
   const sueltaHito = (H) => { gl.deleteVertexArray(H.g.vao); H.g.bs.forEach((b) => gl.deleteBuffer(b)); for (const q of ["g", "d", "n"]) { if (q !== "g" && H[q]) gl.deleteTexture(H[q]); H[q] = null; } };
 
   // ---- cámara: mira un punto del suelo desde una distancia, un rumbo y una altura ----
-  const cam = { x: 0, y: 0, d: 3200, r: 0, a: .6, h: 0 }, CERCA = 38, LEJOS = 140000; let ancho = 1, alto = 1, vp = new Float32Array(16), ojo = [0, 0, 0], ejes = null, sucio = true, noche = 0, nocheA = 0, pixel = .001;
+  const cam = { x: 0, y: 0, d: 3200, r: 0, a: .6, h: 0 }, CERCA = 11, LEJOS = 140000; let ancho = 1, alto = 1, vp = new Float32Array(16), ojo = [0, 0, 0], ejes = null, sucio = true, noche = 0, nocheA = 0, pixel = .001;
   const FOV = 45 * Math.PI / 180;
   const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
   const coloca = () => {
@@ -546,7 +546,7 @@
   // nombre, a cuántos metros al oriente y al norte de su origen se pone, y a cuántos se quita (los estadios lo taparían con su techo)
   const NOMBRE_HITO = { catedral: ["Catedral", 6, 0], expiatorio: ["Templo Expiatorio", -5, 22], basilica: ["Basílica de Zapopan", 0, 0], puente: ["Puente Matute Remus", 0, 0], cabanas: ["Hospicio Cabañas", 60, 2], degollado: ["Teatro Degollado", 20, 0], arcos: ["Arcos Vallarta", 0, 0], minerva: ["La Minerva", 0, 0], akron: ["Estadio Akron", 0, 0, 110], jalisco: ["Estadio Jalisco", 0, 0, 90] };
   const CIUDADES = ["Guadalajara", "Zapopan", "Tlaquepaque", "Tonalá"];
-  let letreros = null, ocupados = [], etiquetas = [], conNombres = true, fijas = [], piso = 0; // donde no van nombres: el título, los botones y de piso para abajo
+  let vida = null, letreros = null, ocupados = [], etiquetas = [], conNombres = true, fijas = [], piso = 0; // donde no van nombres: el título, los botones y de piso para abajo
   const rotula = (t, c, x, y, z, lejos) => { const el = document.createElement("span"); el.className = "rot " + c; el.textContent = t; rotulos.append(el); return { el, x, y, z, lejos, c, w: el.offsetWidth, d: 0, orden: 2, ciudad: CIUDADES.includes(t) }; };
   // un cerro o la orilla de la barranca lo tapa
   const tapado = (e) => { for (let i = 1; i < 24; i++) { const k = i / 24; if (altura(mez(ojo[0], e.x, k), mez(ojo[1], e.y, k)) > mez(ojo[2], e.z, k) + 12) return true; } return false; };
@@ -565,10 +565,12 @@
   // ---- vuelos ----
   // lugar o [x, y], distancia, rumbo y altura en grados, metros sobre el suelo, y cuánto más lejos en una pantalla vertical
   const VISTAS = { inicio: [[330, 775], 520, 72, 17, 10, 1], ciudad: [[-1000, -6500], 33000, 180, 33], centro: ["Guadalajara", 1500, 25, 26], catedral: [[163, 789], 175, 68, 13, 24], degollado: [[398, 782], 130, 83, 9, 9], cabanas: [[1120, 770], 260, 49, 24, 8], expiatorio: [[-1048, 385], 145, 27, 11, 21],
-    basilica: [[-4560, 5629], 135, -78, 13, 13, 1.35], puente: [[-4677, -618], 170, 12, 12, 14, 1.4], arcos: [[-3759, 454], 70, 90, 8, 8], minerva: [[-4022, 452], 75, 63, 18, 5], akron: [[-11876, 1188], 420, 117, 15, 18], jalisco: [[2113, 3899], 400, 115, 24, 10], andares: ["Andares", 1500, 60, 22], colomos: ["Los Colomos", 1700, -70, 26], barranca: ["Barranca de Huentitán", 4700, -140, 24],
+    basilica: [[-4560, 5629], 135, -78, 13, 13, 1.35], puente: [[-4677, -618], 170, 12, 12, 14, 1.4], arcos: [[-3759, 454], 70, 90, 8, 8], minerva: [[-4022, 452], 75, 63, 18, 5], chivas: [[-11864, 1182], 150, 117, 38, 2, 1.25], simi: [[-2583.4, 459.6], 12, 150, 7, 1.5, 1], marcha: [[-3540, 1596], 50, -24, 17, 2], akron: [[-11876, 1188], 420, 117, 15, 18], jalisco: [[2113, 3899], 400, 115, 24, 10], andares: ["Andares", 1500, 60, 22], colomos: ["Los Colomos", 1700, -70, 26], barranca: ["Barranca de Huentitán", 4700, -140, 24],
     ahogado: ["Presa El Ahogado", 4200, 165, 22], pintas: ["Presa de las Pintas", 2300, -20, 26], pp1: ["Potabilizadora 1, Miravalle", 1100, -30, 32], pp2: ["Potabilizadora 2, Las Huertas", 1100, 20, 32], pp3: ["Potabilizadora 3, San Gaspar", 1300, 60, 28], pp4: ["Potabilizadora 4, Toluquilla", 1100, 160, 32] };
   const RUTA = ["catedral", "degollado", "cabanas", "jalisco", "barranca", "basilica", "andares", "akron", "puente", "minerva", "arcos", "expiatorio", "pintas", "ahogado", "ciudad"];
   const capas = []; // lo que se enciende aparte: transporte y ríos
+  // la marcha se explica al ir a verla; se quita al ir a otro lugar o al prender una capa
+  let relato = null; const cuenta = (si) => { if (si && encendida) enciende(""); if (si && !relato) { relato = panel("marcha", "Marcha por el agua, 11 de octubre"); relato.querySelector(".cuerpo").innerHTML = $("#relato").innerHTML; Object.assign(relato.dataset, { abre: "Qué pasó", cierra: "Ocultar" }); relato.setAttribute("aria-label", "Marcha del 11 de octubre"); despliega(relato, ancho > 620); } if (relato) { relato.hidden = !si; topes(); } };
   let vuelo = null, paseo = -1; const gr = Math.PI / 180;
   const destino = (v) => { const [l, d, r, a, h = 0, k = 1.15] = Array.isArray(v) ? v : VISTAS[v], p = typeof l === "string" ? IDX.lugares[l] : l; return { x: p[0], y: p[1], d: d * (alto > ancho ? k : 1), r: r * gr, a: a * gr, h }; };
   const vuela = (v, s) => { const b = destino(v), a = { ...cam }; b.r = a.r + Math.atan2(Math.sin(b.r - a.r), Math.cos(b.r - a.r)); if (quieto.matches) { Object.assign(cam, b); vuelo = null; pausa = performance.now() + 6500; sucio = true; return; }
@@ -615,12 +617,15 @@
   addEventListener("keyup", (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; for (const q of k === "+" || k === "=" ? ["+", "="] : [k]) teclas.delete(q); }); addEventListener("blur", () => teclas.clear());
   const bNoche = $("#noche"); const HORAS = ["De día", "Por la tarde", "Atardecer", "Anochecer", "De noche"], ponNoche = (n) => { nocheA = lim(+n, 0, 1); bNoche.value = nocheA; bNoche.setAttribute("aria-valuetext", HORAS[Math.round(nocheA * 4)]); escena.classList.toggle("de-noche", nocheA > .6); sucio = true; };
   bNoche.addEventListener("input", () => ponNoche(bNoche.value));
+  { const bG = $("#gente"), bM = $("#mueve"), bS = $("#sonido"), pon = (b, si) => b.setAttribute("aria-pressed", si), puesto = (b) => b.getAttribute("aria-pressed") === "true"; pon(bM, !quieto.matches);
+    bG.addEventListener("click", () => { const si = !puesto(bG); pon(bG, si); vida?.prende(si); }); bM.addEventListener("click", () => { const si = !puesto(bM); pon(bM, si); vida?.mueve(si); });
+    bS.addEventListener("click", async () => { if (!vida) return; const si = !puesto(bS); pon(bS, si); try { await vida.suena(si); } catch (e) { console.warn(e.message); pon(bS, false); } }); }
   $("#nombres").addEventListener("click", (e) => { conNombres = !conNombres; e.currentTarget.setAttribute("aria-pressed", conNombres); sucio = true; });
   $("#mas").addEventListener("click", () => { detiene(); acerca(.6); }); $("#menos").addEventListener("click", () => { detiene(); acerca(1.6); });
   $("#norte").addEventListener("click", () => { detiene(); cam.r = 0; sucio = true; });
   bPaseo.addEventListener("click", () => { if (paseo >= 0) { detiene(); return; } paseo = 0; bPaseo.setAttribute("aria-pressed", "true"); sigue(); });
   // la vista elegida queda en la dirección, para poder compartirla
-  for (const b of botones) b.addEventListener("click", () => { const v = b.dataset.vista, m = menus.find((q) => q.contains(b)); detiene(); if (m) m.firstElementChild.focus({ preventScroll: true }); cierra(); marca(v); vuela(v); history.replaceState(null, "", "#" + v); });
+  for (const b of botones) b.addEventListener("click", () => { const v = b.dataset.vista, m = menus.find((q) => q.contains(b)); detiene(); if (m) m.firstElementChild.focus({ preventScroll: true }); cierra(); marca(v); cuenta(v === "marcha"); vuela(v === "marcha" ? alLado(v) : v); history.replaceState(null, "", "#" + v); });
   for (const m of menus) m.addEventListener("toggle", () => { if (m.open) cierra(m); });
   addEventListener("pointerdown", (e) => cierra(menus.find((m) => m.contains(e.target))), true);
   addEventListener("keydown", (e) => { const m = e.key === "Escape" && menus.find((q) => q.open); if (m) { m.open = false; m.firstElementChild.focus(); } });
@@ -632,15 +637,15 @@
   // ---- transporte y ríos: cada uno trae su leyenda y se descarga la primera vez que se pide; se ve uno a la vez ----
   const panel = (id, titulo) => { const p = document.createElement("aside"); p.className = "leyenda"; p.id = "leyenda-" + id; p.setAttribute("aria-label", "Leyenda: " + titulo); p.innerHTML = `<header><h2>${titulo}</h2><button type="button" class="dobla" aria-expanded="true">Ocultar leyenda</button></header><div class="cuerpo" tabindex="0"></div>`;
     p.querySelector(".dobla").addEventListener("click", () => despliega(p, p.classList.contains("doblada"))); $(".barra").before(p); return p; };
-  const despliega = (p, si = true) => { p.classList.toggle("doblada", !si); const b = p.querySelector(".dobla"); b.setAttribute("aria-expanded", si); b.textContent = si ? "Ocultar leyenda" : "Ver leyenda"; topes(); };
+  const despliega = (p, si = true) => { p.classList.toggle("doblada", !si); const b = p.querySelector(".dobla"); b.setAttribute("aria-expanded", si); b.textContent = si ? p.dataset.cierra || "Ocultar leyenda" : p.dataset.abre || "Ver leyenda"; topes(); };
   // el destino queda a un lado de la leyenda (en el teléfono, arriba), no detrás
   const alLado = (v) => { const b = destino(v), p = $(".leyenda:not([hidden]):not(.doblada)"); if (!p) return v; const m = pixel * lienzo.width / ancho * b.d / 2, s = Math.sin(b.r), c = Math.cos(b.r), lado = p.offsetWidth < ancho * .6, dx = lado ? -(p.offsetLeft + p.offsetWidth) * m : 0, dy = lado ? 0 : -(alto - p.offsetTop) * m / Math.max(.35, Math.sin(b.a));
     return [[b.x + c * dx + s * dy, b.y - s * dx + c * dy], b.d, b.r / gr, b.a / gr, b.h, 1]; };
-  const ctx = { gl, cam, rotulos, pantalla, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; } };
+  const ctx = { gl, cam, hitos, rotulos, pantalla, compila, LUZ, SOMBRA, FAROL, usa: (q) => usa(q), seVe: (...a) => seVe(...a), encendida: (q) => encendida === q, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; } };
   const APARTE = { transporte: ["/guadalajara-3d-transporte.js", "__transporte"], rios: ["/guadalajara-3d-rios.js", "__rios"], avenidas: ["/guadalajara-3d-avenidas.js", "__avenidas"] }, puestas = {}, bCapa = (k) => $("#b-" + k); let encendida = "", antesNoche = 0;
   const guion = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   const trae = (src) => traidos[src] ||= guion(src).catch((e) => { delete traidos[src]; throw e; }), traidos = {};
-  const enciende = async (k) => { const era = encendida; if (era === "transporte" && k !== era) ponNoche(antesNoche); if (k === "transporte" && era !== k) antesNoche = nocheA; encendida = k;
+  const enciende = async (k) => { const era = encendida; if (era === "transporte" && k !== era) ponNoche(antesNoche); if (k === "transporte" && era !== k) antesNoche = nocheA; encendida = k; if (k) cuenta(false);
     for (const q in APARTE) { const si = q === k; bCapa(q).setAttribute("aria-pressed", si); if (puestas[q]) { puestas[q].panel.hidden = !si; if ((q === era) !== si) puestas[q].prende(si); } } topes(); if (!k || puestas[k] || bCapa(k).hasAttribute("aria-busy")) return;
     const b = bCapa(k); b.setAttribute("aria-busy", "true"); try { const [src, f] = APARTE[k]; if (!window[f]) await trae(src); const q = puestas[k] || await window[f](ctx); if (!puestas[k]) { puestas[k] = q; capas.push(q); } if (encendida !== k) { q.panel.hidden = true; q.prende(false); } else { q.prende(true); pliega(); if (document.activeElement === b) q.panel.querySelector(".cuerpo").focus({ preventScroll: true }); } topes(); }
     catch (e) { console.warn(e.message); $("#leyenda-" + k)?.remove(); if (encendida === k) { encendida = ""; b.setAttribute("aria-pressed", "false"); if (k === "transporte") ponNoche(antesNoche); topes(); } b.textContent = "No cargó. Reintentar"; b.dataset.mal = "1"; return; } finally { b.removeAttribute("aria-busy"); }
@@ -664,9 +669,9 @@
       for (const [k, S] of Object.entries(h.parches)) parches.push(Object.assign(S, { z: altura(S.x, S.y), r: Math.hypot(S.l, S.w) / 2, dist: 1e9, baja: (c) => textura(`/hitos/${k}-${c[1] === "d" ? "s" : "z"}${s}.webp${VH}`).then((t) => { S[c[1]] = t; S.nace = S.nace || performance.now(); }) }, parche(S)));
       leeLejos(lj); for (const [k, H] of Object.entries(h.hitos)) { const [t, x, y, cerca = 0] = NOMBRE_HITO[k], e = rotula(t, "hito", H.x + x, H.y + y, H.z + H.alto + 2, 7000); etiquetas.push(Object.assign(e, { hito: H, cerca, h: e.el.offsetHeight + 11 })); } sucio = true; }).catch((e) => console.warn(e.message));
     etiquetas = NOMBRES.map(([k, t, c, lejos]) => { const [x, y] = idx.lugares[k]; return rotula(chico ? t.replace("Potabilizadora", "Planta") : t, c, x, y, altura(x, y) + (c === "sitio" ? 60 : 8), lejos); });
-    gl.enable(gl.DEPTH_TEST); const h = enHash(); Object.assign(cam, destino(h || "inicio")); marca(h);
-    mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro); insiste(() => trae("/guadalajara-3d-avenidas.js").then(() => window.__letreros(ctx))).then((f) => { letreros = f; sucio = true; }); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); }
+    gl.enable(gl.DEPTH_TEST); const h = enHash(); marca(h); cuenta(h === "marcha"); Object.assign(cam, destino(h === "marcha" ? alLado(h) : h || "inicio"));
+    mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro); insiste(() => trae("/guadalajara-3d-avenidas.js").then(() => window.__letreros(ctx))).then((f) => { letreros = f; sucio = true; return insiste(() => trae("/guadalajara-3d-vida.js").then(() => window.__vida(ctx))); }).then((q) => { vida = q; q.prende($("#gente").getAttribute("aria-pressed") === "true"); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); sucio = true; }); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); }
     // para revisar la página: scripts y capturas
-    window.__ciudad = { cam, puestas, enciende, hitos, parches, altura, vuela, ponNoche, pinta: () => { sucio = true; }, dibuja: (t) => pinta(t), estado: () => ({ faltan, vivos, losas: losas.filter((L) => L.g).length, suelos: losas.filter((L) => L.t).length, trazos: losas.filter((L) => L.c).length, crece, lento, DPR, error: gl.getError(), cam: { ...cam } }) };
+    window.__ciudad = { cam, puestas, enciende, hitos, parches, altura, vuela, ponNoche, pinta: () => { sucio = true; }, dibuja: (t) => pinta(t), estado: () => ({ vida: vida && vida.datos(), faltan, vivos, losas: losas.filter((L) => L.g).length, suelos: losas.filter((L) => L.t).length, trazos: losas.filter((L) => L.c).length, crece, lento, DPR, error: gl.getError(), cam: { ...cam } }) };
   })().catch((e) => { console.error(e); falla("No se pudo cargar la ciudad. Revisa tu conexión y recarga la página."); });
 })();

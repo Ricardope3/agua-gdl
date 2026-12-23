@@ -17,6 +17,7 @@ for d in ('bin', 'suelo'): shutil.rmtree(T / d, ignore_errors=True); (T / d).mkd
 corre('cc', '-O3', '-w', '-o', T / 'losas', K / 'losas.c', '-lm'); corre('cc', '-O3', '-w', '-ffast-math', '-DCIUDAD', '-o', T / 'suelo.x', K / 'suelo.c', '-lpthread')
 eb = T / 'edificios.bin'
 if not eb.exists() or eb.stat().st_mtime < max(f.stat().st_mtime for f in (M / 'ciudad/edif.parquet', K / 'formas.py')): corre(sys.executable, K / 'formas.py', M / 'ciudad', T)
+corre(sys.executable, '-W', 'ignore', K / 'vias.py', T)
 corre(T / 'losas', M / 'ciudad', T, T / 'bin')
 shutil.rmtree(W, ignore_errors=True); W.mkdir()
 losas = [tuple(map(int, l.split())) for l in open(T / 'lista.txt')]
