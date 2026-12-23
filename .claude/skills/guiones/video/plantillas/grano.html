@@ -8,26 +8,40 @@
 <script>
 // La foto llena el cuadro. x, y: qué parte se ve cuando sobra (0 a 1). zoom: de 1 en adelante.
 // El taller la llama una vez tras otra mientras Ricardo acomoda su foto: la abierta se queda abierta.
-let lista = false, abierta = {};
-window.pinta = async ({ src, zoom, x, y }) => {
-  if (abierta.src !== src) {
-    const i = new Image();
-    i.src = src;
-    await i.decode();
-    abierta = { src, i, n: (abierta.n || 0) + 1 };
-  }
-  const { i, n } = abierta;
+// De un video pinta el segundo t, con la luz que tiene en «desde». Los cuadros sueltos de un video traen la misma «luz».
+let lista = false, abierta = {}, puesta = '';
+const abre = src => new Promise((si, no) => {
+  if (!/\.(mp4|mov|m4v)$/i.test(src)) { const i = new Image(); i.src = src; i.decode().then(() => si({ i, ancho: i.naturalWidth, alto: i.naturalHeight }), no); return; }
+  const i = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', src });
+  i.onloadeddata = () => si({ i, video: true, ancho: i.videoWidth, alto: i.videoHeight, segundos: i.duration });
+  i.onerror = () => no(new Error('no pude abrir el video ' + src));
+});
+const ve = (i, t) => new Promise((si, no) => {   // el cuadro del segundo t; pasado el final, el último
+  t = Math.max(0, Math.min(t + .001, i.duration - .04));
+  if (Math.abs(i.currentTime - t) < .001 && !i.seeking) return si();
+  i.onseeked = () => si();
+  i.onerror = () => no(new Error('no pude abrir el video ' + i.src));
+  i.currentTime = t;
+});
+window.pinta = async ({ src, t = 0, desde = 0, luz, zoom, x, y }) => {
+  if (abierta.src !== src) abierta = { src, n: (abierta.n || 0) + 1, ...await abre(src) };
+  const { i, n, video, ancho, alto, segundos } = abierta;
   if (!lista) { prepara(); lista = true; }
-  const k = Math.max(W / i.naturalWidth, H / i.naturalHeight) * zoom, w = i.naturalWidth * k, h = i.naturalHeight * k;
-  pintaGrano(() => {
+  const k = Math.max(W / ancho, H / alto) * zoom, w = ancho * k, h = alto * k;
+  luz = JSON.stringify(luz ?? [n, desde, zoom, x, y]);
+  const pon = t => pintaGrano(() => {
     const c = document.createElement('canvas'), cx = c.getContext('2d');
     c.width = W; c.height = H;
     cx.imageSmoothingQuality = 'high';
     cx.drawImage(i, (W - w) * x, (H - h) * y, w, h);
     return c;
-  }, [n, zoom, x, y]);
+  }, [n, t, zoom, x, y], luz);
+  if (video && puesta !== luz) { await ve(i, desde); pon(desde); }
+  if (video) await ve(i, t);
+  pon(t);
+  puesta = luz;
   gl.finish();
-  return { ancho: i.naturalWidth, alto: i.naturalHeight };
+  return { ancho, alto, segundos };
 };
 </script>
 </html>

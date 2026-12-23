@@ -18,6 +18,7 @@ body { position: relative; color: var(--tinta); font-family: var(--letra); font-
 .pie { line-height: 1.35; font-weight: 400; }
 .cifra { font-variant-numeric: lining-nums tabular-nums; }
 .una { white-space: nowrap; }
+.dia > div { white-space: pre; }   /* el letrero de una foto puede llevar dos renglones: el lugar y la fecha */
 
 .fila { display: flex; align-items: center; }
 .fila i { display: block; flex: none; background: var(--tinta); }
@@ -338,13 +339,15 @@ function enFigura(c, k) {   // si una caja toca la silueta, puesta a k partes de
   for (let i = 0; i <= 12; i++) for (const y of [c[1], (c[1] + c[3]) / 2, c[3]]) if (pluma.isPointInPath(figura2D, (c[0] + (c[2] - c[0]) * i / 12 - 540) / k + 540, (y - 1920) / k + 1920)) return true;
   return false;
 }
-async function pintaVista(v, modo) {
+async function pintaVista(v, modo) {   // devuelve lo que una foto tapa cuando sales tú solo
   const d = document.getElementById('vista');
-  d.innerHTML = modo === 'yo' ? '<div class="capa" style="background:linear-gradient(100deg,#d8d3ca,#c2bcb1)"></div>' : '<img class="capa">';
-  if (modo !== 'yo') { const i = d.firstChild; i.src = v.foto; await i.decode().catch(() => { throw new Error(`no pude cargar el fondo ${v.foto}`); }); }
+  d.innerHTML = '';
+  if (modo !== 'yo' || v.foto) { const i = nodo('img', 'capa', d); i.src = v.foto; await i.decode().catch(() => { throw new Error(`no pude cargar el fondo ${v.foto}`); }); }
   if (modo === 'completo') return;
-  const k = modo === 'yo' ? 1 : v.persona;
-  d.insertAdjacentHTML('beforeend', `<svg class="capa" viewBox="0 0 1080 1920"><g transform="translate(${540 - 540 * k} ${1920 - 1920 * k}) scale(${k})"><path d="${SILUETA}" fill="#8d98ab"/><text x="540" y="664" font-family="Baskerville, serif" font-style="italic" font-weight="400" text-anchor="middle" font-size="64" fill="#fff">tú</text></g></svg>`);
+  const k = modo === 'yo' ? 1 : v.persona, tu = nodo('div', 'capa', d);
+  if (modo === 'yo') tu.style.background = 'linear-gradient(100deg,#d8d3ca,#c2bcb1)';
+  tu.innerHTML = `<svg class="capa" viewBox="0 0 1080 1920"><g transform="translate(${540 - 540 * k} ${1920 - 1920 * k}) scale(${k})"><path d="${SILUETA}" fill="#8d98ab"/><text x="540" y="664" font-family="Baskerville, serif" font-style="italic" font-weight="400" text-anchor="middle" font-size="64" fill="#fff">tú</text></g></svg>`;
+  return modo === 'yo' ? tu : undefined;
 }
 
 window.preparar = async function (cfg) {
@@ -355,8 +358,10 @@ window.preparar = async function (cfg) {
   for (const k in v) s.setProperty('--' + k, v[k]);
   escena.innerHTML = ''; avisos.length = 0;
   document.body.classList.toggle('mapa', !!cfg.mapa);
-  if (cfg.vista) await pintaVista(cfg.vista, modo);
-  const gs = (cfg.graficos || []).map((g, i) => {
+  const tu = cfg.vista && await pintaVista(cfg.vista, modo);
+  // Varias fotos en una toma: cada letrero entra y sale con su foto, de golpe, y mientras tanto se quita el «dia» del bloque, que va en el mismo lugar.
+  const cortes = cfg.cortes || [], letreros = cortes.filter(c => c.letrero).map(c => ({ tipo: 'dia', corte: true, texto: c.letrero, entra: c.entra, sale: c.sale }));
+  const gs = [...(cfg.graficos || []), ...letreros].map((g, i) => {
     const entra = Number.isFinite(g.entra) ? g.entra : 0, saleDada = Number.isFinite(g.sale);
     return { ...g, i, entra, saleDada, sale: saleDada ? Math.min(g.sale, dur) : dur, textos: [], partes: [] };
   });
@@ -370,34 +375,38 @@ window.preparar = async function (cfg) {
   await Promise.all(gs.filter(g => g.img).map(g => g.img.decode().catch(() => { throw new Error(`no pude cargar la imagen ${g.src}`); })));
   for (const g of gs) if (g.tipo === 'dia') {
     g.textos[0].el.style.fontSize = LETRA.dia + 'px';
-    if (g.raiz.scrollWidth > LUGAR.ancho + 1) aviso('no cabe el gráfico dia en un renglón');
+    if (g.raiz.scrollWidth > LUGAR.ancho + 1) aviso(g.corte ? `no cabe en un renglón el letrero «${g.texto.replace('\n', ' / ')}»` : 'no cabe el gráfico dia en un renglón');
   }
   const arriba = Math.min(H, ...agrupa(gs.filter(g => g.tipo !== 'dia')).map(x => acomoda(x, TOPE[modo])));
   // Cuando el texto sube más de lo normal, la sombra de abajo sube con él para que se siga leyendo.
   const desde = Math.min(SOMBRA.desde, (arriba - 420) / H * 100), llena = desde + SOMBRA.llena - SOMBRA.desde, c = SOMBRA.color;
   const alfa = a => Math.round(255 * a).toString(16).padStart(2, '0');
-  document.getElementById('sombra').style.background = cfg.mapa ? 'none' : `linear-gradient(${c}${alfa(SOMBRA.arriba)}, ${c}00 ${SOMBRA.baja}%), linear-gradient(${c}00 ${desde}%, ${c}${alfa(SOMBRA.abajo)} ${llena}%)`;
-  const velos = cfg.mapa ? ponVelos(gs.filter(g => g.tipo !== 'dia')) : [], dias = gs.filter(g => g.tipo === 'dia').map(g => { const b = cajaDe(g.textos[0].el); return [b.left, b.top, b.right, b.bottom]; });
-  E = { graficos: gs, dur, velos, nombres: ponNombres(cfg.mapa || [], [...velos.map(v => v.caja), ...dias], cfg.persona) };
+  document.getElementById('sombra').style.background = `linear-gradient(${c}${alfa(SOMBRA.arriba)}, ${c}00 ${SOMBRA.baja}%), linear-gradient(${c}00 ${desde}%, ${c}${alfa(SOMBRA.abajo)} ${llena}%)`;
+  const velos = cfg.mapa ? ponVelos(gs.filter(g => g.tipo !== 'dia')) : [], dias = gs.filter(g => g.tipo === 'dia' && !g.corte).map(g => { const b = cajaDe(g.textos[0].el); return [b.left, b.top, b.right, b.bottom]; });
+  E = { graficos: gs, dur, velos, cortes, tu, mapa: !!cfg.mapa, nombres: ponNombres(cfg.mapa || [], [...velos.map(v => v.caja), ...dias], cfg.persona) };
   return { duracion: dur, transparente: !cfg.vista, avisos: [...avisos] };
 };
 
 window.dibujar = function (t) {
   cambio = false;
-  for (const n of E.nombres) pon(n.el, 'opacity', f3(Number.isFinite(n.t) ? sale3((t - n.t) / ENTRA.dur) : 1));
+  const puesta = c => t >= c.entra && t < c.sale, corte = E.cortes.find(puesta), tapado = E.mapa && corte;   // la foto que se ve en t, si la toma lleva varias
+  if (E.tu) pon(E.tu, 'visibility', corte ? 'hidden' : 'visible');
+  pon(document.getElementById('sombra'), 'opacity', E.mapa && !corte ? '0' : '1');   // el mapa va sin sombra; la foto que lo tapa, con ella
+  for (const n of E.nombres) pon(n.el, 'opacity', f3(tapado ? 0 : Number.isFinite(n.t) ? sale3((t - n.t) / ENTRA.dur) : 1));
   for (const g of E.graficos) {
-    const o = t < g.entra ? 0 : g.saleDada ? clamp((g.sale - t) / SALE) : 1;
+    const quita = g.tipo === 'dia' && corte && (corte.letrero || g.defondo);   // defondo: habla de lo que la foto está tapando
+    const o = g.corte ? +puesta(g) : quita || t < g.entra ? 0 : g.saleDada ? clamp((g.sale - t) / SALE) : 1;
     pon(g.raiz, 'opacity', f3(o));
     pon(g.raiz, 'visibility', o > 0 ? 'visible' : 'hidden');
     if (!o) continue;
     g.partes.forEach((el, i) => {
-      const p = g.entra <= -.5 ? 1 : sale3((t - g.entra - i * ENTRA.paso) / ENTRA.dur);
+      const p = g.corte || g.entra <= -.5 ? 1 : sale3((t - g.entra - i * ENTRA.paso) / ENTRA.dur);
       pon(el, 'opacity', f3(p * (el.__tope || 1)));
       pon(el, 'transform', `translateY(${((1 - p) * ENTRA.sube).toFixed(1)}px)`);
     });
     if (g.anima) g.anima(t);
   }
-  for (const v of E.velos) pon(v.el, 'opacity', f3(seVe(v.de, v.raiz)));
+  for (const v of E.velos) pon(v.el, 'opacity', f3(tapado ? 0 : seVe(v.de, v.raiz)));
   return { cambio };
 };
 
