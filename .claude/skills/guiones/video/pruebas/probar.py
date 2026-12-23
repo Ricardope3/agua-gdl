@@ -775,10 +775,10 @@ def prueba_foto():
         [{'tipo': 'cierre', 'texto': '¿Una pregunta de ejemplo?'}]]
     armado = {'dia': 95, 'fondo': 'foto', 'tomas': str(tomas), 'salida': str(d / 'dia-95.mp4'), 'bloques': [
         {'id': 'yo', 'modo': 'yo', 'desde': 1, 'hasta': 2, 'graficos': [dia, {**todos[0][1], 'entra': -0.5}]},
-        {'id': 'recorte', 'modo': 'recorte', 'foto': foto, 'desde': 1, 'hasta': 2, 'graficos': [{**todos[0][1], 'entra': -0.5}]},
-        {'id': 'completo', 'modo': 'completo', 'foto': foto, 'duracion': 1.5, 'graficos': [{**todos[1][0], 'entra': '50%'}]}]}
+        {'id': 'recorte', 'modo': 'recorte', 'foto': foto, 'zoom': [1, 1], 'desde': 1, 'hasta': 2, 'graficos': [{**todos[0][1], 'entra': -0.5}]},
+        {'id': 'completo', 'modo': 'completo', 'foto': foto, 'zoom': [1, 1], 'duracion': 1.5, 'graficos': [{**todos[1][0], 'entra': '50%'}]}]}
     quietos = {'dia': 95, 'fondo': 'foto', 'bloques': [
-        {'id': f'v{k}', 'modo': 'completo' if k in (2, 3) else 'recorte', 'foto': foto, 'estimado': 5, 'graficos': [dia] + g} for k, g in enumerate(todos)]}
+        {'id': f'v{k}', 'modo': 'completo' if k in (2, 3) else 'recorte', 'foto': foto, 'zoom': [1, 1], 'estimado': 5, 'graficos': [dia] + g} for k, g in enumerate(todos)]}
     f, g = d / 'dia-95' / 'episodio.json', d / 'dia-95' / 'quietos.json'
     f.write_text(json.dumps(armado, ensure_ascii=False), encoding='utf-8')
     g.write_text(json.dumps(quietos, ensure_ascii=False), encoding='utf-8')
@@ -813,6 +813,57 @@ def prueba_foto():
     fila('los bloques salen con los mismos parámetros de video', f'{len(tipos)}: ' + ' / '.join(sorted(tipos)), len(tipos) == 1)
     avisos = [l for l in tv.splitlines() + texto.splitlines() if 'aviso:' in l]
     fila('fondo de foto: los diez tipos de gráfico caben, sin avisos', f'código {cv}, {len(avisos)} avisos', cv == 0 and not avisos)
+
+
+def prueba_foto_acerca():
+    """La foto de fondo se acerca despacio desde el encuadre que Ricardo le dio, con el grano quieto; con [1, 1] no se mueve, y el mapa nunca."""
+    d = D / 'foto-acerca'
+    if d.exists():
+        shutil.rmtree(d)
+    tomas, suyas = d / 'dia-91' / 'tomas', d / 'dia-91' / 'fotos'
+    tomas.mkdir(parents=True)
+    suyas.mkdir()
+    (tomas / '1.mov').symlink_to(TOMAS / '02-tono.mov')
+    # oscura a la izquierda y clara desde x = 600; la otra, de un solo gris, solo deja ver el grano
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'color=c=0x303030:s=1080x1920,format=rgb24,drawbox=x=600:y=0:w=480:h=1920:c=0xd0d0d0:t=fill', '-frames:v', '1', '-q:v', '1', suyas / 'orilla.jpg'], 'acerca-orilla.log')
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'color=c=0x808080:s=1080x1920,format=rgb24', '-frames:v', '1', '-q:v', '1', suyas / 'lisa.jpg'], 'acerca-lisa.log')
+    vista = pinta_mapa(d, [])
+    bloques = [{'id': 'recorte', 'modo': 'recorte', 'desde': 1, 'hasta': 2}, {'id': 'completo', 'modo': 'completo', 'duracion': 1}, {'id': 'mas', 'modo': 'completo', 'duracion': 1, 'zoom': [1.1, 1.2]},
+               {'id': 'quieta', 'modo': 'completo', 'duracion': 1, 'zoom': [1, 1]}, {'id': 'lisa', 'modo': 'completo', 'duracion': 1}, {'id': 'mapa', 'modo': 'completo', 'duracion': 1, 'zoom': [1, 1.2], 'mapa': vista}]
+    encuadre = {'archivo': 'orilla.jpg', 'zoom': 2, 'x': 0.25, 'y': 0.5}   # la orilla empieza en x = 600 * 2 - 1080 * 0.25 = 930
+    (suyas / 'fotos.json').write_text(json.dumps({**{b['id']: encuadre for b in bloques[:4]}, 'lisa': {'archivo': 'lisa.jpg'}}), encoding='utf-8')
+    f = d / 'dia-91' / 'episodio.json'
+    f.write_text(json.dumps({'dia': 91, 'fondo': 'foto', 'tomas': str(tomas), 'salida': str(d / 'dia-91.mp4'), 'bloques': bloques}), encoding='utf-8')
+    c, _, texto, t = corre([PY, ARMAR, f, '--rapido', '--kit'], 'acerca.log')
+    final = d / 'dia-91.mp4'
+    v, _, _ = sonda(final) if final.exists() else ({}, {}, 0)
+    if not fila('foto que se acerca: el episodio termina con sus 180 cuadros', f'código {c}, {cuadros(v)} cuadros, {t:.0f} s', c == 0 and cuadros(v) == 180):
+        return
+
+    def orilla(n):   # la primera columna que pasa de la mitad entre lo oscuro y lo claro
+        x = gris(final, f'select=eq(n\\,{n}),crop=1080:300:0:540,scale=1080:1:flags=area,format=gray')
+        medio = (sum(x[700:800]) + sum(x[1000:1080]) * 100 / 80) / 200 if len(x) == 1080 else 999
+        return next((k for k in range(700, 1080) if x[k] > medio), -1)
+    lugares, esperados = [orilla(n) for n in (0, 29, 30, 59, 60, 89, 90, 119)], [930, 953, 930, 953, 969, 1008, 930, 930]
+    fila('foto que se acerca: empieza en el encuadre de Ricardo y termina a 1.06, en recorte y completo; con «zoom» va de uno a otro', f'{lugares[:6]}, se espera {esperados[:6]}',
+         all(abs(a - b) <= 3 for a, b in zip(lugares[:6], esperados)))
+    fila('foto que se acerca: con [1, 1] se queda quieta', str(lugares[6:]), all(abs(a - 930) <= 3 for a in lugares[6:]))
+    paso = cambios(['-i', final], "select='between(n\\,30\\,59)',setpts=N/30/TB,crop=1080:1200:0:0,scale=270:300:flags=area", 29)[1:]
+    fila('foto que se acerca: avanza parejo, sin brincos', f'de {min(paso):.2f} a {max(paso):.2f}' if paso else 'sin medida', len(paso) == 28 and min(paso) > 0 and max(paso) < 3 * min(paso))
+
+    def grano(n, filtro=''):
+        return gris(final, f'select=eq(n\\,{n}),{filtro}crop=600:600:200:300,format=gray')
+    uno, otro, crece = grano(120), grano(149), grano(120, 'scale=1146:2036:flags=bicubic,crop=1080:1920,')
+    dif = [distinto(uno, x) / len(uno[::7]) if uno and len(uno) == len(x) else 999 for x in (otro, crece)]
+    fila('foto que se acerca: el grano no crece ni se mueve con ella', f'cambia {dif[0]:.1f} niveles; si creciera, {dif[1]:.1f}', dif[0] * 3 < dif[1] < 999)
+    x = distinto(*(gris(final, f'select=eq(n\\,{n}),scale=270:480:flags=area,format=gray') for n in (151, 179))) / (270 * 480 / 7)
+    fila('foto que se acerca: el mapa pintado no se mueve, y avisa que su «zoom» no se usa', f'cambia {x:.2f}', x < .5 and texto.count('su «zoom» de acercamiento no se usa') == 1)
+    hechas = sorted(x.suffix for x in (d / 'dia-91' / '.cache' / 'fotos').iterdir())
+    fila('foto que se acerca: el mismo acercamiento se dibuja una vez, y no quedan cuadros sueltos', ' '.join(hechas), hechas == ['.jpg', '.jpg', '.mp4', '.mp4', '.mp4'])
+    capas = sorted(x.name for x in (d / 'dia-91-kit').glob('*') if x.stem.endswith(('-foto', '-mapa')))
+    k, _, _ = sonda(d / 'dia-91-kit' / '02-completo-foto.mp4')
+    fila('foto que se acerca: el kit trae el acercamiento en video, y quieta la que no se mueve', ' '.join(capas), es_709(k) and cuadros(k) == 30
+         and capas == ['01-recorte-foto.mp4', '02-completo-foto.mp4', '03-mas-foto.mp4', '04-quieta-foto.jpg', '05-lisa-foto.mp4', '06-mapa-mapa.jpg'])
 
 
 def prueba_elegidas():
@@ -986,7 +1037,7 @@ def prueba_varias():
                {'id': '2-tubo', 'modo': 'recorte', 'foto': muestra, 'estimado': 2, 'desde': 1, 'hasta': 3, 'graficos': [frase]},
                {'id': '3-recibo', 'modo': 'completo', 'foto': muestra, 'duracion': 2, 'graficos': [frase]},
                {'id': '4-mapa', 'modo': 'completo', 'mapa': vista, 'duracion': 2, 'graficos': [frase]},
-               {'id': '5-sola', 'modo': 'completo', 'foto': muestra, 'duracion': 1, 'graficos': [frase, {'tipo': 'dia', 'texto': 'Foto de archivo', 'entra': -0.5, 'sale': '40%'}]}]
+               {'id': '5-sola', 'modo': 'completo', 'foto': muestra, 'duracion': 1, 'zoom': [1, 1], 'graficos': [frase, {'tipo': 'dia', 'texto': 'Foto de archivo', 'entra': -0.5, 'sale': '40%'}]}]
     f.write_text(json.dumps({'dia': 93, 'fondo': 'foto', 'tomas': str(tomas), 'salida': str(d / 'dia-93.mp4'), 'bloques': bloques}, ensure_ascii=False), encoding='utf-8')
     puestas = {'1-gancho': [{'archivo': 'izq.jpg', 'entra': .25, 'sale': .5, 'letrero': 'Echeverría, Guadalajara\nAgosto de 2026', 'de': 'x1'}, {'archivo': 'barra.mp4', 'entra': .6, 'sale': .9, 'desde': 1}],
                '2-tubo': [{'archivo': 'izq.jpg'}, {'archivo': 'barra.mp4'}, {'archivo': 'der.jpg'}],
@@ -1010,10 +1061,11 @@ def prueba_varias():
     v, _, _ = sonda(final) if final.exists() else ({}, {}, 0)
     if not fila('varias fotos: el episodio termina con sus 270 cuadros', f'código {c}, {cuadros(v)} cuadros, {t:.0f} s', c == 0 and cuadros(v) == 270):
         return
-    espera = {15: 300, 29: 300, 36: 360, 53: 530, 60: 300, 79: 300, 80: 60, 99: 250, 100: 800, 119: 800, 120: 800, 134: 800, 135: 60, 164: 350, 179: 350, 198: 800, 224: 800, 240: 300, 269: 300}
+    izq, der = 540 - 240 * 1.06, 540 + 260 * 1.06   # donde queda la orilla de cada foto cuando se quita, ya acercada; en «5-sola» no se mueve
+    espera = {15: 300, 29: izq, 36: 360, 53: 530, 60: 300, 79: izq, 80: 60, 99: 250, 100: 800, 119: der, 120: 800, 134: der, 135: 60, 164: 350, 179: 350, 198: 800, 224: der, 240: 300, 269: 300}
     hay = {n: orilla(final, n) for n in espera}
-    mal = [f'{n}: {hay[n]} y no {x}' for n, x in espera.items() if hay[n] is None or abs(hay[n] - x) > 4]
-    fila('varias fotos: cada una entra y sale en su cuadro, y el video corre desde el segundo que se le pidió', '; '.join(mal) or f'{len(espera)} cuadros', not mal)
+    mal = [f'{n}: {hay[n]} y no {x:.0f}' for n, x in espera.items() if hay[n] is None or abs(hay[n] - x) > 4]
+    fila('varias fotos: cada una entra y sale en su cuadro, se acerca en su rato, y el video corre desde el segundo que se le pidió', '; '.join(mal) or f'{len(espera)} cuadros', not mal)
     nivel = lambda n: distinto(*(gris(x, f'select=eq(n\\,{k}),scale=270:480:flags=area,format=gray') for x, k in ((final, n), (sin, n if n < 60 else n - 120)))) / (270 * 480 / 7)
     solo_el, tapado = [nivel(n) for n in (0, 14, 30, 35, 54, 59, 180, 197, 225, 239)], [nivel(n) for n in (15, 29, 36, 53, 198, 224)]
     fila('varias fotos: antes, entre una y otra y después se ve él, o el mapa', f'cambia a lo más {max(solo_el):.2f} niveles; con foto, de {min(tapado):.0f} en adelante', max(solo_el) < 1 and min(tapado) > 10)
@@ -1027,8 +1079,8 @@ def prueba_varias():
     fila('varias fotos: avisa del video que se acaba antes, de las que cambiaron de toma y de la que ya no tiene', '', 'el video corta.mp4 se acaba 0.5 s antes' in texto
          and 'puso esas fotos en «7-sola», y el guion cambió: ahora van en «5-sola»' in texto and '«9-nada» no se usa: ese bloque ya no existe' in texto and texto.count('aviso:') == 3)
     capas = sorted(x.name for x in (d / 'dia-93-kit').glob('*') if '-foto' in x.name or '-mapa.' in x.name)
-    fila('varias fotos: el kit las trae numeradas', ' '.join(capas), capas == ['01-1-gancho-foto-1.jpg', '01-1-gancho-foto-2.mp4', '02-2-tubo-foto-1.jpg', '02-2-tubo-foto-2.mp4', '02-2-tubo-foto-3.jpg',
-                                                                           '03-3-recibo-foto-1.jpg', '03-3-recibo-foto-2.mp4', '04-4-mapa-foto.jpg', '04-4-mapa-mapa.jpg', '05-5-sola-foto.jpg'])
+    fila('varias fotos: el kit las trae numeradas', ' '.join(capas), capas == ['01-1-gancho-foto-1.mp4', '01-1-gancho-foto-2.mp4', '02-2-tubo-foto-1.mp4', '02-2-tubo-foto-2.mp4', '02-2-tubo-foto-3.mp4',
+                                                                           '03-3-recibo-foto-1.mp4', '03-3-recibo-foto-2.mp4', '04-4-mapa-foto.mp4', '04-4-mapa-mapa.jpg', '05-5-sola-foto.jpg'])
     _, out, _, _ = corre([FP, '-v', 'error', '-select_streams', 'v', '-show_entries', 'frame=pix_fmt,sample_aspect_ratio,color_range,color_space,chroma_location', '-of', 'csv=p=0', final], log=False)
     tipos = {l.strip() for l in out.decode().splitlines() if l.strip()}
     fila('varias fotos: los bloques salen con los mismos parámetros de video', f'{len(tipos)}: ' + ' / '.join(sorted(tipos)), len(tipos) == 1)
@@ -1062,7 +1114,7 @@ def prueba_varias():
     c, _, texto, _ = pide('--solo', '3-recibo', '--rapido')
     corte = [orilla(d / 'dia-93.3-recibo.mp4', n) or -1 for n in (17, 18)] if c == 0 else [-1, -1]
     fila('video con grano: mover un corte no lo vuelve a hacer', f'{len(clips)} videos, {corte}', len(clips) == 3 and all(x.stat().st_mtime_ns == t for x, t in clips.items()) and 'poniendo el grano' not in texto
-         and abs(corte[0] - 800) <= 4 and abs(corte[1] - 60) <= 4)
+         and abs(corte[0] - der) <= 4 and abs(corte[1] - 60) <= 4)
 
     for nombre, malo, dice in (('una con «entra» y otra sin él', {'2-tubo': [{'archivo': 'izq.jpg'}, {'archivo': 'der.jpg', 'entra': .5}, {'archivo': 'der.jpg'}]}, '«entra» va en todas las fotos de la toma o en ninguna'),
                                ('una que entra antes de que se quite la otra', {'1-gancho': [{'archivo': 'izq.jpg', 'entra': .2, 'sale': .6}, {'archivo': 'der.jpg', 'entra': .5}]}, 'las fotos van en el orden en que salen'),
@@ -1204,7 +1256,7 @@ def prueba_mapa():
     fila('mapa pintado: un vuelo corre cuadro por cuadro y al final se queda en el último', ' '.join(f'{x:.2f}' for x in dif), max(dif) < 1.5)
     capas = sorted(x.name for x in (d / 'dia-94.prueba-kit').glob('*'))
     fila('mapa pintado: el kit trae el mapa y no lo llama foto', ' '.join(x for x in capas if 'mapa' in x or 'foto' in x),
-         {'01-limpio-mapa.jpg', '02-recorte-mapa.jpg', '03-foto-foto.jpg', '04-vuelo-mapa.mp4'} <= set(capas))
+         {'01-limpio-mapa.jpg', '02-recorte-mapa.jpg', '03-foto-foto.mp4', '04-vuelo-mapa.mp4'} <= set(capas))
     fila('mapa pintado: al final da el crédito, y avisa que el vuelo no lo trae', '', texto.count('crédito del mapa, para la publicación: Crédito de ejemplo') == 1
          and texto.count('vuelo.mp4 no trae su crédito') == 1 and texto.count('no trae su crédito') == 1)
     _, puestos = armar.revisa_mapa({'vista': vista, 'zoom': 2, 'x': 0, 'y': 1}, d, 'x', 'completo')
@@ -1350,11 +1402,11 @@ def corre_grupo(g):
 
 def main():
     t0, piden = time.time(), sys.argv[1:]
-    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, prueba_elegidas, prueba_varias, prueba_mapa, prueba_mapa_vistas, grupo_episodio)
+    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, prueba_foto_acerca, prueba_elegidas, prueba_varias, prueba_mapa, prueba_mapa_vistas, grupo_episodio)
     if piden:
         grupos = [g for g in grupos if any(p in g.__name__ for p in piden)]
         if not grupos:
-            sys.exit('No hay una parte con ese nombre. Hay: piezas, cortes, vigilante, agua, foto, elegidas, varias, mapa, mapa_vistas, episodio')
+            sys.exit('No hay una parte con ese nombre. Hay: piezas, cortes, vigilante, agua, foto, foto_acerca, elegidas, varias, mapa, mapa_vistas, episodio')
     D.mkdir(parents=True, exist_ok=True)
     genera()
     for n in ('preparar', 'ubicar'):   # una sola vez y antes que nada: los grupos los usan al mismo tiempo

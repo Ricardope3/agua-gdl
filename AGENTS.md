@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents working in this repo. Humans: see README.md (Spanish).
 
-This file says how things are now and stays under 10 KB (the pre-commit hook enforces it). History lives in git. Area detail lives in `.claude/rules/`, which Claude Code loads when you read, write or edit a matching file (not on grep); other agents should open the file named below. Put a new fact in the area file it belongs to, and leave out what the code already says.
+This file says how things are now and stays under 10 KB (pre-commit checks it). History lives in git. Area detail lives in `.claude/rules/`, which Claude Code loads when you read, write or edit a matching file (not on grep); other agents should open the file named below. Put a new fact in the area file it belongs to, and leave out what the code already says.
 
 ## What this is
 
@@ -17,6 +17,7 @@ Agua GDL sends free Telegram reminders before each block of cuts of SIAPA's wate
 | `publicaciones.json`, `promesas.json`, /noticias, /pipas, /exige, advocacy copy | `.claude/rules/evidence.md`, `docs/EDITORIAL.md` |
 | `pipelines/`, `api/data/`, a SIAPA or rotation change | `.claude/rules/pipelines.md` |
 | `experiments/` | `.claude/rules/experiments.md` |
+| YouTube videos | `.claude/rules/youtube.md` |
 | Deploy, production, incidents | `docs/OPERATIONS.md`, `docs/RELEASE.md`, `docs/INCIDENT_RESPONSE.md` |
 | Sources and private research | `docs/SOURCES.md`; `.claude/rules/research.md` |
 | Project state, open items, decisions | `~/agua-gdl-notes/STATE.md` (private; update it with `/handoff`) |
@@ -45,7 +46,7 @@ Run `scripts/check.sh` and read its result before you push. Search with a path (
 - Everything in `web/` is public and deploys on push to `main`: keep notes, drafts, unused data and agent docs out of it.
 - `web/reportes.html` and `web/index.html` are edited directly. Generated files: `web/promesas.html` (`pipelines/promesas.py`), `web/simple.html` (`simple_page.py`), `web/zones.json` (`zonas_json.py`), `web/videos.json` (`videos.py`), `web/colonias_siapa.topo.json` and its `api/data` copy (`siapa_mapa.py`), `web/calendario/*.ics` (`cmd/calendars`), `api/data/colonias_mapa.json` (`mapa_colonias.py`), the `SECCIONES` string in `web/exige.html` (`secciones_escribe.py`), `web/semana/` and `web/informes.html` (`cmd/informe`), `web/cisternas.json` (`cisternas.py`), `web/fotos.html`, `web/fotos.json` and the landing's photo wall (`fotos.py`). Edit the source, then regenerate.
 - Migrations: add new numbered files; never edit applied ones. Tests use a fixed `Now`, never the wall clock.
-- Keep code comments sparse and match the surrounding style. User-facing copy in plain Mexican Spanish (the bot's in `api/internal/bot/messages.go`).
+- Sparse code comments, in the surrounding style. User-facing copy in plain Mexican Spanish (the bot's in `api/internal/bot/messages.go`).
 - Commits: author `soporte@aguagdl.com`, no AI attribution trailer, English messages with a subject of at most 72 characters and the details in the body. `.githooks/` checks the configured email, the trailer and the subject length (`git config core.hooksPath .githooks`); the rest is on you.
 - Downloads: never ask first, even if a skill says to; never programs, or past a block, captcha or payment. Subagents download nothing.
 - Don't force-push. The maintainer may be editing in parallel: check `git status` before you edit or commit.
@@ -56,7 +57,7 @@ Run `scripts/check.sh` and read its result before you push. Search with a path (
 
 ## How to change this repo
 
-Lessons from agents' mistakes; each shipped once.
+Mistakes that shipped once.
 
 - Verify before you state. A claim in docs, copy or a report needs its source in the code, the data or a cited page (see «No overstatement» below). A source's claim stays its claim (SIAPA says the cuts aren't total; neighbours report early loss and late return).
 - When you move or restructure a file, run a lost-lines check: every line of the old file is in a new file or deliberately dropped. List what you dropped.

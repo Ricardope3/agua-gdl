@@ -31,7 +31,7 @@ Read these before touching a recipe; a piece that breaks one stops looking like 
 
 ## The template
 
-`plantilla.html` is generated: edit `plantilla.src.html`, then run `python3 -I herramientas/armar.py` (it inlines the drop from `web/logo.svg`). Open it with `?c=<receta>&formato=<cartel|post|historia>`; optional `grano=<sd>` and `t=<seconds>`. Sizes: cartel 1080×1528, post 1080×1350, historia 1080×1920. Backgrounds are painted per pixel on a canvas from measured ramps; type is DOM on top, sized in `u(n)` = n % of the sheet's height, capped at the cartel's (W·√2), so it keeps its size on a taller sheet; a thin grain layer goes over the type so it sits in the print.
+`plantilla.html` is generated: edit `plantilla.src.html`, then run `python3 -I herramientas/armar.py` (it inlines our logo in one ink, `aguagdl-una-tinta.svg`). Open it with `?c=<receta>&formato=<cartel|post|historia>`; optional `grano=<sd>` and `t=<seconds>`. Sizes: cartel 1080×1528, post 1080×1350, historia 1080×1920. Backgrounds are painted per pixel on a canvas from measured ramps; type is DOM on top, sized in `u(n)` = n % of the sheet's height, capped at the cartel's (W·√2), so it keeps its size on a taller sheet; a thin grain layer goes over the type so it sits in the print.
 
 | Receta | Construction | From | Family |
 |---|---|---|---|

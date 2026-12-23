@@ -49,7 +49,8 @@ SPF = SR // FPS
 PERSONA = 0.62
 PERSONA_FOTO = 0.9   # con fondo de foto los textos van sobre el pecho, y la figura es más grande
 TAPA = (0.3, 0.75)   # entre qué partes de la toma lo tapan las fotos, si no dicen cuándo: abre y cierra con su cara
-QUIETA = 10   # segundos que una imagen puede llenar la pantalla sin que nada se mueva (.claude/rules/youtube.md)
+QUIETA = 10   # segundos que una imagen puede llenar la pantalla sin que entre nada (.claude/rules/youtube.md)
+ACERCA_FOTO = (1, 1.06)   # cada foto se acerca despacio en su rato, desde el encuadre que tiene; con "zoom": [1, 1] en el bloque se queda quieta
 ETIQUETAS = 'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv'
 VERSION = '1'
 VIDEOS = {'.mov', '.mp4', '.m4v'}
@@ -64,7 +65,7 @@ REQUERIDOS = {
 }
 CALIDADES = {'balanced': 1, 'accurate': 2}
 ATORADO = 90
-A_LA_VEZ = max(1, int(os.environ.get('GUIONES_A_LA_VEZ') or 3))   # bloques que se dibujan al mismo tiempo; cada uno abre su Chrome
+A_LA_VEZ = max(1, int(os.environ.get('GUIONES_A_LA_VEZ') or 3))   # gráficos y fotos que se dibujan al mismo tiempo; cada uno abre su Chrome
 PARA = threading.Event()
 
 
@@ -562,6 +563,9 @@ def carga(archivo, falta=False):
         for g in graficos:
             revisa_grafico(g, b['id'])
         b['_de'] = b['_muestra'] = b['_letrero'] = None
+        b['_acerca'] = tuple(z or ACERCA_FOTO) if b['modo'] != 'yo' and b.get('mapa') is None else ACERCA_FOTO   # en «yo», el zoom del bloque es el de su toma
+        if b.get('mapa') is not None and z is not None:
+            print(f'  aviso: «{b["id"]}» lleva el mapa pintado, que se queda como se pintó: su «zoom» de acercamiento no se usa.')
     van = reparte(elegidas, [b['id'] for b in bloques])
     for b in bloques:
         b['_viene'] = van.get(b['id'])
@@ -782,8 +786,8 @@ def saca_cuadros(archivo, desde, k, carpeta, prefijo, cache, bid):
     return len(list(carpeta.glob(f'{prefijo}*.jpg')))
 
 
-def grano_a(origen, destino, f, cache, bid):
-    corre([programa('node'), GRANO, origen, destino, *[f[q] for q in ('zoom', 'x', 'y')]], cache / 'logs' / f'foto-{bid}-{Path(f["archivo"]).stem}-{f["desde"]:g}.log',
+def grano_a(origen, destino, f, cache, bid, *acerca):   # acerca: cuántos cuadros, y de cuánto a cuánto se acerca la foto
+    corre([programa('node'), GRANO, origen, destino, *[f[q] for q in ('zoom', 'x', 'y')], *acerca], cache / 'logs' / f'foto-{bid}-{Path(f["archivo"]).stem}-{f["desde"]:g}.log',
           f'Poner el grano a {Path(f["archivo"]).name}')
 
 
@@ -884,24 +888,57 @@ def agua(modo, cache):
     return d, int(datos['cuadros'])
 
 
-def foto(b, f, base, cache, k=1):
-    """Una imagen de fondo del bloque: una foto, encuadrada a 1080×1920 y con el grano «Talavera suave»; un video, sus k cuadros con ese grano;
-    el mapa pintado, sin él. f: una de las de cortes(b), o el mapa."""
+def foto(b, f, base, cache, acerca=1):
+    """Una imagen de fondo del bloque, quieta: la foto, encuadrada a 1080×1920, acercada esas veces y con el grano «Talavera suave»; o el mapa pintado, sin él."""
     archivo = ruta(f['archivo'], base)
     if not archivo.is_file():
-        raise Fallo(f'No encuentro {"el mapa" if f.get("mapa") else "el video" if f.get("video") else "la foto"} del bloque «{b["id"]}»: {archivo}')
+        raise Fallo(f'No encuentro {"el mapa" if f.get("mapa") else "la foto"} del bloque «{b["id"]}»: {archivo}')
     if f.get('mapa'):
         return mapa(b, f, archivo, cache)
-    if f['video']:
-        return clip(b, f, archivo, k, cache)
     archivo = imagen_lista(archivo, cache, b['id'])
-    destino = cache / 'fotos' / f'{huella(contenido(archivo), [f[q] for q in ("zoom", "x", "y")], *filtro())}.jpg'
+    destino = cache / 'fotos' / f'{huella(contenido(archivo), [f[q] for q in ("zoom", "x", "y")], round(float(acerca), 4), *filtro())}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
         tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.{threading.get_ident()}.tmp.jpg')
         print(f'    poniendo el grano a {archivo.name}')
-        grano_a(archivo, tmp, f, cache, b['id'])
+        grano_a(archivo, tmp, f, cache, b['id'], 1, acerca, acerca)
         os.replace(tmp, destino)
+    return destino
+
+
+def acercada(b, i, k):
+    """Cuántas veces se ha acercado una foto en el cuadro i de los k que está en pantalla."""
+    de, a = b['_acerca']
+    return de + (a - de) * min(i, k - 1) / max(1, k - 1)
+
+
+def va_detras(b, f, base, cache, k):
+    """Lo que va detrás durante k cuadros: el video; la foto acercándose despacio desde su encuadre, con el grano quieto encima; si no se mueve, foto()."""
+    if f.get('mapa'):
+        return foto(b, f, base, cache)
+    archivo = ruta(f['archivo'], base)
+    if f['video']:
+        return clip(b, f, archivo, k, cache)
+    z = b['_acerca']
+    if z[0] == z[1] or k == 1:
+        return foto(b, f, base, cache, z[0])
+    archivo = imagen_lista(archivo, cache, b['id'])
+    destino = cache / 'fotos' / f'{huella(contenido(archivo), [f[q] for q in ("zoom", "x", "y")], z, k, *filtro())}.mp4'
+    if destino.exists():
+        return destino
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    print(f'    acercando {archivo.name}: {k} cuadros con grano')
+    d = Path(tempfile.mkdtemp(prefix=f'{destino.stem}.', dir=destino.parent))
+    try:
+        grano_a(archivo, d, f, cache, b['id'], k, *z)
+        corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-framerate', FPS, '-i', d / 'g%06d.jpg', '-vf',
+               f'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p,{ETIQUETAS}',
+               '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-g', FPS, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+               '-color_range', 'tv', '-frames:v', k, '-movflags', '+faststart', d / 'foto.mp4'],
+              cache / 'logs' / f'foto-{b["id"]}-{archivo.stem}-video.log', f'Guardar el acercamiento de {archivo.name}')
+        os.replace(d / 'foto.mp4', destino)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
     return destino
 
 
@@ -966,17 +1003,16 @@ def captura(b, ep, base, cache, avisa=True):
 
 
 def adelanta(bloques, ep, base, cache):
-    """Dibuja a la vez los gráficos de varios bloques; compone() ya los encuentra hechos."""
-    unicos = {}
+    """Dibuja a la vez los gráficos y las fotos de varios bloques; compone() ya los encuentra hechos."""
+    unicos, fotos = {}, {}
     for b in bloques:   # uno por uno, porque aquí se pasan a imagen las páginas de los PDF
         unicos.setdefault(json.dumps(config(b, ep, base, cache), sort_keys=True), b)
-    a_la_vez([lambda b=b: captura(b, ep, base, cache, avisa=False) for b in unicos.values()])
-    fondos = {}   # la misma foto o el mismo video, una sola vez y con el tramo más largo
+    fondos = {}   # lo mismo, una sola vez: un video, con el tramo más largo; una foto, una por duración, porque se acerca a otro paso
     for b in bloques:
         for f, a, z in cortes(b):
-            llave = tuple(str(f[q]) for q in ('archivo', 'zoom', 'x', 'y', 'desde'))
+            llave = (*[str(f[q]) for q in ('archivo', 'zoom', 'x', 'y', 'desde')], None if f['video'] else (b['_acerca'], z - a))
             fondos[llave] = max(fondos.get(llave, (0,)), (z - a, b['id'], b, f), key=lambda v: v[0])
-    a_la_vez([lambda b=b, f=f, k=k: foto(b, f, base, cache, k) for k, _, b, f in fondos.values()])
+    a_la_vez([lambda b=b: captura(b, ep, base, cache, avisa=False) for b in unicos.values()] + [lambda b=b, f=f, k=k: va_detras(b, f, base, cache, k) for k, _, b, f in fondos.values()])
 
 
 def lee_info(info):
@@ -1012,7 +1048,7 @@ def compone(b, ep, base, cache, ajustes):
     z = b.get('zoom') or [1.0, 1.0]
     da, vuelta = agua(modo, cache) if b['_fondo'] else (None, 1)
     dm = foto(b, b['_foto'], base, cache) if b.get('mapa') else None
-    fondos = [(foto(b, f, base, cache, z - a), a, z) for f, a, z in cortes(b)]
+    fondos = [(va_detras(b, f, base, cache, z - a), a, z) for f, a, z in cortes(b)]
     con_foto = b['_tono'] == 'foto'
     fase = b['_c0'] % vuelta
     clave = huella(VERSION, da.name if da else '', firma(dm) if dm else '', [(firma(d), a, z) for d, a, z in fondos], fase, contenido(ESTE), b['id'], modo, n, d0, dg.name, ajustes['preset'], b.get('transicion'), z, b['_persona'],
@@ -1118,7 +1154,7 @@ def detras(b, t, base, cache):
     """La imagen que se ve detrás de los textos en el segundo t: la foto o el cuadro del video que toca, o el mapa. None donde sale Ricardo sin nada."""
     for f, a, z in cortes(b):
         if a / FPS <= t < z / FPS:
-            return cuadro_de(b, f, ruta(f['archivo'], base), t - a / FPS, cache) if f['video'] else foto(b, f, base, cache)
+            return cuadro_de(b, f, ruta(f['archivo'], base), t - a / FPS, cache) if f['video'] else foto(b, f, base, cache, acercada(b, round(t * FPS) - a, z - a))
     return fotograma(foto(b, b['_foto'], base, cache), t, cache, b['id']) if b['_foto'] else None
 
 
@@ -1200,7 +1236,7 @@ def ficha(ep, base, cache):
         d = {'id': b['id'], 'modo': b['modo'], 'segundos': T, 'momentos': [round(max(0.0, t), 3) for t in pedidas], 'persona': b['_persona'],
              'fondo': 'mapa' if b.get('mapa') else b['_tono'], 'de': b['_de'], 'letrero': letrero['texto'] if letrero else '',
              'lleva': b['_tono'] == 'foto', 'tapa': b['_tapa'], 'viene': b['_viene'], 'fotos': [suelta(f) for f in b['_fotos']],
-             'entra': segundos(b.get('_entra', -0.5), T), 'sale': segundos(b['_letrero']['sale'], T) if letrero and letrero.get('sale') is not None else None,
+             'acerca': b['_acerca'], 'entra': segundos(b.get('_entra', -0.5), T), 'sale': segundos(b['_letrero']['sale'], T) if letrero and letrero.get('sale') is not None else None,
              'config': config({**b, '_fotos': [], 'graficos': [g for g in b.get('graficos') or [] if g is not letrero]}, ep, base, cache)}
         if b['_de']:
             d['foto'], d['muestra'] = b['_foto'] and suelta(b['_foto']), b['_muestra'] and {**suelta(b['_muestra']), 'letrero': b['_muestra']['letrero'], 'clave': b['_muestra']['archivo']}
@@ -1227,7 +1263,7 @@ def falta_su_foto(bloques, rapido):
 
 
 def avisa_fotos(bloques, base):
-    """Lo que se nota al ver el video: una imagen que se queda quieta demasiado y un video que se acaba antes de su corte."""
+    """Lo que se nota al ver el video: una imagen que se queda sola demasiado y un video que se acaba antes de su corte."""
     def tiempos(x, T):
         if isinstance(x, dict):
             return [segundos(v, T) for k, v in x.items() if k in ('entra', 'sale', 'cierra', 't') and v is not None] + [t for v in x.values() for t in tiempos(v, T)]
@@ -1248,7 +1284,7 @@ def avisa_fotos(bloques, base):
         marcas = sorted({0, T, *tiempos(b.get('graficos') or [], T), *tiempos(b.get('_nombres') or [], T), *(q / FPS for _, a, z in puestas for q in (a, z))})
         for x, y in zip(marcas, marcas[1:]):
             if y - x > QUIETA and any(a <= x and y <= z for a, z in fijas) and not any(a <= x and y <= z for a, z in videos):
-                print(f'  aviso: en «{b["id"]}», del segundo {x:.1f} al {y:.1f} nada se mueve en la pantalla: cambia de imagen, pon un video o que entre un texto.')
+                print(f'  aviso: en «{b["id"]}», del segundo {x:.1f} al {y:.1f} no entra nada en la pantalla: cambia de imagen, pon un video o que entre un texto.')
 
 
 def filtro_disponible(nombre):
@@ -1316,7 +1352,7 @@ def kit(b, i, ep, base, cache, ajustes, carpeta):
         shutil.copyfile(df, carpeta / f'{nombre}-mapa{df.suffix.lower()}')
     puestas = cortes(b)
     for j, (f, a, z) in enumerate(puestas, 1):
-        df = foto(b, f, base, cache, z - a)
+        df = va_detras(b, f, base, cache, z - a)
         shutil.copyfile(df, carpeta / f'{nombre}-foto{f"-{j}" if len(puestas) > 1 else ""}{df.suffix.lower()}')
     if b['_toma'] is None:
         return

@@ -75,7 +75,7 @@ function cortes() { const m = 131072, r = azar(11), g = new Float32Array(m), u =
 function rampa(p) { const d = new Float32Array(256 * 4); for (let i = 0, j = 0; i < 256; i++) { while (j < p.luz.length - 2 && i > p.luz[j + 1]) j++; const t = Math.max(0, Math.min(1, (i - p.luz[j]) / (p.luz[j + 1] - p.luz[j]))); for (let c = 0; c < 3; c++) d[4 * i + c] = (p.color[j][c] + (p.color[j + 1][c] - p.color[j][c]) * t) / 255; } llena(T.rampa, 256, 1, d); }
 
 /* Pinta en #cv una foto (un lienzo de W × H). llave: cambia cuando cambia la foto o su encuadre.
-   luz: los cuadros de un video llevan la misma, y se quedan con la del primero que se pintó: medida en cada uno, parpadearía. */
+   luz: los cuadros de un video, y los de una foto que se acerca, llevan la misma, y se quedan con la del primero que se pintó: medida en cada uno, parpadearía. */
 function pintaGrano(foto, llave, luz = llave) { const G = GRANO, p = PALETAS[COLOR.paleta] || PALETAS.natural, hay = p.luz.length > 1;
   si("foto", llave, () => { gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.bindTexture(gl.TEXTURE_2D, T.foto); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, foto()); });
   si("desenfoque", [llave, LUZ.desenfoque], () => desenfoca(LUZ.desenfoque)); si("limites", [luz, LUZ.desenfoque, LUZ.recorte], () => { mideLuz(); limites = [percentil(LUZ.recorte), percentil(100 - LUZ.recorte)]; });

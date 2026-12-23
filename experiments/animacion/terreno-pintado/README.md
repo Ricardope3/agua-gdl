@@ -13,7 +13,7 @@ In the Día's `episodio.json` (`.claude/skills/guiones/video/README.md`), the bl
 ```json
 "mapa": "ciudad"
 "mapa": {"vista": "ciudad", "zoom": 1.8, "x": 0.4, "y": 0.6, "nombres": ["Río Atemajac"]}
-"mapa": "~/Movies/agua-gdl/serie-dia/dia-07/canal-vuelo-sin-texto.mp4"
+"mapa": "~/Movies/agua-gdl/serie-dia/dia-11/canal-vuelo-sin-texto.mp4"
 ```
 
 **No filter and no grain.** Ricardo, 21 Dec 2026: «when using the map we don't want the filter or the grain, remember that».
@@ -30,11 +30,11 @@ tool refuses the map as a `foto`, which would get both.
 | View | Shows |
 |---|---|
 | `ciudad` | the whole city from the north, over the barranca, with Chapala behind. Rivers and dams named |
-| `plantas` | the same painting (it has no PNG of its own) with SIAPA's four drinking-water plants (blue) and two wastewater plants (red). Fits Día 4 |
+| `plantas` | the same painting (it has no PNG of its own) with SIAPA's four drinking-water plants (blue) and two wastewater plants (red). Fits Día 12, Toluquilla |
 | `barranca` | San Juan de Dios and the Atemajac joining and dropping into the barranca |
 | `colomos` | the Atemajac beside Los Colomos, with Andares |
-| `sur` | Presa El Ahogado, its wastewater plant, Presa de las Pintas and plants 1 and 2 (fits Día 11) |
-| `canal` | canal de Atequiza and canal Las Pintas, presa Corona to presa Las Pintas (Día 7, take 2) |
+| `sur` | Presa El Ahogado, its wastewater plant, Presa de las Pintas and plants 1 and 2 (fits Día 14, Las Pintas) |
+| `canal` | canal de Atequiza and canal Las Pintas, presa Corona to presa Las Pintas (Día 11, take 2) |
 | `acueducto` | the planned Chapala aqueduct, pumped and gravity stretches |
 
 - **`python3 cuadros.py NAME`** writes `salida/NAME.png` (1080 × 1920, with title and sources). In
@@ -106,20 +106,21 @@ out identical, byte for byte, and so did the painting; OpenStreetMap's part is d
 - Canal: CEDHJ, Recomendación 10/2026, pp. 50–51: canal Atequiza 29 km to presa La Calera, canal Las Pintas 26 km to its
   dam, open to the air. Our trace, the shortest path over OSM canals that mostly have no name: 54.7 km, passing La Calera at
   about km 29. The exact line is OSM's, not an official one. It starts beside CONAGUA's test site OCLSP3840M1.
-- «20 de 20»: Día 7's guion, source 1. It is river water before treatment; its «Ojo» applies here too: no source says
+- «20 de 20»: Día 11's guion, source 1. It is river water before treatment; its «Ojo» applies here too: no source says
   that today's water enters at presa Corona.
 - Aqueduct: 90 points with heights in the MIA (SEMARNAT 14JA2026HD236), tables 2 and 3, kept in `acueducto.csv`: 25.92 km
   pumped, 16.46 by gravity. Our line: 42.37 km. The study's heights are 6.7 m above INEGI's (median), 23.1 at most. The two
   lengths were read on the page image (p. 14 of 71); the points, in the PDF's text. Its first point is the pumping station,
   978 m from the lake's open water, so the still puts no dot «Lago de Chapala» there.
 
-## The canal flight (Día 7, take 2)
+## The canal flight (Día 11, take 2)
 
-Ricardo picked the canal to animate (21 Dec). `vuelo.py` paints 510 frames (17 s, 30 fps), `textos.mjs` draws the texts and
-ffmpeg joins them; if it stops, running it again resumes.
+Ricardo picked the canal to animate (21 Dec 2026) and approved the clip the next day («It works»). Its script was Día 7 until
+the Días were renumbered on 22 Dec. `vuelo.py` paints 510 frames (17 s, 30 fps), `textos.mjs` draws the texts and ffmpeg joins
+them; if it stops, running it again resumes.
 
 ```sh
-python3 vuelo.py CARPETA ~/Movies/agua-gdl/serie-dia/dia-07          # --plan prints the camera's positions and stops
+python3 vuelo.py CARPETA ~/Movies/agua-gdl/serie-dia/dia-11          # --plan prints the camera's positions and stops
 ```
 
 It leaves `canal-vuelo.mp4` and `canal-vuelo-sin-texto.mp4`; renders stay out of the repo. After a change to the camera or the
@@ -131,7 +132,7 @@ paint, delete `CARPETA/vuelo` first, or the old frames are reused. Its source li
   the Presidency's transcript.
 - **The clip ends with the canal closed, and it didn't stay closed.** La Crónica, 17 Nov 2026, quotes the governor: the
   first pumps at Las Pintas, the canal's end, had been on again for a week and the second were starting; SIAPA's note of the
-  18th counts three (Día 7's guion, source 5). What follows the clip must say so; the guion's next take does: «Pero dos
+  18th counts three (Día 11's guion, source 5). What follows the clip must say so; the guion's next take does: «Pero dos
   semanas después ya traían agua por ahí otra vez».
 - **Time a flight's texts to the take's words before painting it** (about an hour): 2.7 words a second from the start of the
   take, the pace of `research/tools/tiempos.py`. This one was painted first and closed the canal 8 s after the voice said it,

@@ -4,7 +4,7 @@
 <title>cartel-japon · plantilla</title>
 <!-- plantilla.html?c=<receta>&formato=<cartel|post|historia>[&t=<s>][&grano=<sd>]
      Recetas: halo, horizonte, haces, arco, espectro, ondas, papel, moteado.
-     Generated from plantilla.src.html by herramientas/armar.py (it inlines web/logo.svg). Edit the .src file.
+     Generated from plantilla.src.html by herramientas/armar.py (it inlines aguagdl-una-tinta.svg). Edit the .src file.
      The copy in T is sample text taken from README.md and web/index.html, not a script: a real piece
      goes through Ricardo's review first (SKILL.md). -->
 <style>
@@ -117,7 +117,7 @@ function mota(x0, y0, x1, y1, sem) {
   ctx.fillStyle = "#0c0b0b";
   for (let y = y0 | 0; y < y1; y++) for (let x = x0 | 0; x < x1; x++) { const r = rnd(x, y, sem); if (r < .05 + .16 * rnd(x >> 3, y >> 3, sem + 5) * rnd(x >> 5, y >> 5, sem + 6)) ctx.fillRect(x, y, 1, 1); else if (r > .99965) { ctx.beginPath(); ctx.arc(x, y, 1.2 + 2.2 * rnd(x, y, 3), 0, 7); ctx.fill(); } }
 }
-// gota(r): Agua GDL's drop as a path about its centre, point up
+// gota(r): a drop as a path about its centre, point up
 function gota(r) { const g = new Path2D(); g.moveTo(0, -1.95 * r); g.bezierCurveTo(.5 * r, -1.1 * r, r, -.45 * r, r, .2 * r); g.arc(0, .2 * r, r, 0, Math.PI); g.bezierCurveTo(-r, -.45 * r, -.5 * r, -1.1 * r, 0, -1.95 * r); g.closePath(); return g; }
 // nucleo(cx, cy, r, giro): the eclipse's core: the drop, razor-sharp on its lower right, dissolving into indigo on its upper left
 function nucleo(cx, cy, r, giro = -.42) {

@@ -132,6 +132,7 @@ lists what he has already rejected.
    `video/README.md` explains. Takes, caches and renders stay in `~/Movies`, never in a repo.
 10. **Hand it over.** Ricardo reviews renders himself: don't open or view the rendered video or its frames. Confirm
    from the command output that the file is complete (duration, size), and give him its path.
+   For YouTube, write its upload sheet too (title, thumbnail, description, «AI use»): `.claude/rules/youtube.md`.
 11. **Commit** the research files by path in the research repo; skill and tool changes by path here, after
    `scripts/check.sh --quick`.
 
