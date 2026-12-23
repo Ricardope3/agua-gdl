@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Folleto · Agua GDL</title>
+<style>
+/* Tríptico carta (11 × 8.5 in, horizontal), dos caras. Doblez en C: la cara 2 lleva
+   el panel que dobla hacia dentro a la derecha (3.625 in); en la cara 1 su reverso
+   queda a la izquierda. Pensado para fotocopia en blanco y negro: el color nunca
+   carga solo un significado. */
+@page { size: 11in 8.5in; margin: 0 }
+:root {
+  --paper: #ffffff; --ink: #14213d; --muted: #4f5b7a; --line: #c4cfe9; --subtle: #eef2fb;
+  --brand: #1d3f9e; --brand-deep: #142d75; --alto: #dc2626;
+  /* Talavera: the fruit tiles' colours (frutas/azulejos.py). Nestlé naranja, Coca-Cola rojo,
+     alternatives verde, water and public money cobalt; the words always say it too */
+  --naranja: #e0782a; --naranja-deep: #b4531c; --naranja-tint: #fdf0e5;
+  --rojo-deep: #b91c1c; --rojo-tint: #fdeeee;
+  --verde: #3a9a52; --verde-deep: #1f6b3a; --verde-tint: #eaf5ec;
+  --amarillo: #f2b630;
+  --tono: var(--brand-deep); --tono-num: var(--brand); --tono-linea: var(--brand); --tinte: var(--subtle);
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+.naranja { --tono: var(--naranja-deep); --tono-num: var(--naranja-deep); --tono-linea: var(--naranja); --tinte: var(--naranja-tint) }
+.rojo { --tono: var(--rojo-deep); --tono-num: var(--rojo-deep); --tono-linea: var(--alto); --tinte: var(--rojo-tint) }
+.verde { --tono: var(--verde-deep); --tono-num: var(--verde-deep); --tono-linea: var(--verde); --tinte: var(--verde-tint) }
+/* cenefa: drawn as vectors by frutas/azulejos.py (a tiled CSS background prints as blurry pixels) */
+.cenefa { display: block; width: 100%; height: auto }
+* { box-sizing: border-box }
+html, body { margin: 0; background: #d9dde8 }
+body { color: var(--ink); font: 8.6pt/1.36 var(--font); -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: tabular-nums lining-nums }
+.sheet { width: 11in; height: 8.5in; margin: 0 auto 24px; background: var(--paper); display: grid; grid-template-rows: 100%; overflow: hidden; break-after: page; position: relative }
+.sheet.fuera { grid-template-columns: 3.625in 3.6875in 3.6875in }
+.sheet.dentro { grid-template-columns: 3.6875in 3.6875in 3.625in }
+@media print { html, body { background: none } .sheet { margin: 0 } }
+.panel { padding: .34in .3in .3in; display: flex; flex-direction: column; min-width: 0; position: relative }
+.panel + .panel { border-left: 1px dashed transparent }
+@media screen { .panel + .panel { border-left-color: #c9cede } }
+
+p { margin: 0 0 6pt }
+h1, h2, h3 { font-weight: 400; font-style: italic; margin: 0; text-wrap: balance }
+h2 { font-size: 15.5pt; line-height: 1.12; color: var(--tono); margin: 0 0 7pt }
+h3 { font-size: 10.5pt; line-height: 1.2; margin: 0 0 3pt; color: var(--tono) }
+.kicker { font-style: normal; font-size: 7.6pt; font-weight: 600; letter-spacing: .02em; color: var(--tono); margin: 0 0 4pt }
+b, strong { font-weight: 600 }
+q { quotes: "«" "»" }
+
+/* Marca de fuente: a superscript number that points to its source on aguagdl.com/folleto.
+   Raised with top, line-height 0, so it never opens up the line (the boxed chips did) */
+.f { position: relative; top: -.48em; white-space: nowrap; margin-left: .06em; font-family: var(--font); font-size: max(5pt, .72em); font-weight: 700; font-style: normal; line-height: 0; color: var(--brand); font-variant-numeric: lining-nums proportional-nums }
+.nw { white-space: nowrap }
+
+/* Portada */
+/* La Tandariola y Agua GDL, su logo primero. El de La Tandariola es el de su tarjeta sin el fondo de papel, en su color (logos/) */
+.marca { display: flex; align-items: center; gap: 7pt; margin: 12pt 0 0; font-size: 12pt }
+.marca img { width: 15pt; height: auto }
+.marca .sep { align-self: stretch; border-left: 1px solid var(--line); margin: 0 3pt }
+.marca img.tandariola { width: auto; height: 22pt }
+.colab { display: flex; gap: 6pt; margin: 5pt 0 0; font-size: 7.6pt; color: var(--muted) }
+.colab span { margin-left: auto }
+.portada h1 { font-size: 30pt; line-height: 1.02; letter-spacing: -.01em; margin: 24pt 0 12pt; color: var(--ink) }
+.portada h1 span { display: block }
+.portada h1 span + span { margin-top: 6pt }
+.portada h1 em { font-style: italic; color: var(--naranja-deep) }
+.portada .sub { font-size: 10pt; line-height: 1.35; margin: 0 0 14pt }
+.cifra-portada { border: 3px double var(--tono-linea); background: var(--tinte); border-radius: 4px; padding: 9pt 10pt 8pt; margin: 0 0 8pt }
+.cifra-portada b { display: block; font-size: 25pt; line-height: 1; font-weight: 400; color: var(--tono-num); letter-spacing: -.01em }
+.cifra-portada .u { font-size: 9pt; color: var(--ink) }
+.cifra-portada p { margin: 4pt 0 0; font-size: 8.4pt }
+
+/* Cifras: el café de Nestlé y los acueductos */
+.lista-cifras { list-style: none; padding: 0; margin: 0 0 8pt }
+.lista-cifras li { display: grid; grid-template-columns: .42in 1fr; gap: 6pt; padding: 6pt 0; border-bottom: 1px solid var(--line); align-items: baseline }
+.lista-cifras.precios li { grid-template-columns: .64in 1fr }
+.panel.cafe .lista-cifras.precios li { grid-template-columns: .72in 1fr; padding: 5pt 0 }
+.panel.cafe .lista-cifras.precios b { font-size: 22pt }
+.panel.cafe .lista-cifras.precios li > span { font-size: 9.2pt; line-height: 1.26 }
+.panel.cafe .fondo h2 { font-size: 19pt }
+.panel.cafe h3 { margin-top: auto; border-top: 3px double var(--tono-linea); padding-top: 7pt }
+.grafica.metales { padding: 6pt 8pt 3pt; margin: 4pt 0 0 }
+.barra.metal { margin: 0 0 4.5pt }
+.barra.metal .lab { font-size: 7.6pt }
+.barra.metal .lab i { font-style: normal; color: var(--muted) }
+.barra.metal .bar { height: 8pt; background: var(--brand) }
+.barra.metal.nestle .bar { background: var(--naranja) }
+.lista-cifras li:first-child { border-top: 1px solid var(--line) }
+.lista-cifras.naranja li { border-color: #f1cdb2 }
+.lista-cifras b { font-size: 19pt; line-height: 1; font-weight: 400; color: var(--tono-num); letter-spacing: -.01em; white-space: nowrap }
+.lista-cifras b small { font-size: 8pt; color: var(--ink) }
+.lista-cifras li > span { font-size: 8.4pt; line-height: 1.3 }
+
+/* Gráfica de Ocotlán: el momento del folleto */
+.grafica { border: 3px double var(--tono-linea); background: var(--tinte); border-radius: 4px; padding: 7pt 9pt 6pt; margin: 0 0 6pt }
+.grafica .tit { font-size: 8pt; color: var(--muted); margin: 0 0 6pt }
+.barra { margin: 0 0 6pt }
+.barra .lab { display: flex; justify-content: space-between; gap: 6pt; font-size: 8pt; margin: 0 0 2pt }
+.barra .lab b { font-weight: 600; white-space: nowrap }
+.barra .bar { height: 12pt; border: 1.2pt solid var(--brand); border-radius: 2px }
+.barra.nestle .bar { width: 100%; background: var(--naranja); border-color: var(--naranja-deep) }
+.barra.muni .bar { width: 41.36%; background: var(--paper) }
+.grafica .veces { display: flex; align-items: baseline; gap: 6pt; margin: 4pt 0 0 }
+.grafica .veces b { font-size: 24pt; line-height: 1; font-weight: 400; color: var(--naranja-deep); white-space: nowrap }
+.grafica .veces span { font-size: 8pt; line-height: 1.28 }
+.hechos { list-style: none; padding: 0; margin: 0 }
+.hechos li { padding: 0 0 4pt 9pt; position: relative; font-size: 7.9pt; line-height: 1.28 }
+.hechos li::before { content: ""; position: absolute; left: 0; top: .5em; width: 4pt; height: 4pt; background: var(--tono-linea); transform: rotate(45deg) }
+.coca { border-top: 3px double var(--tono-linea); padding-top: 7pt; margin-top: 3pt }
+.coca .num { font-size: 19pt; line-height: 1; color: var(--tono-num); margin: 2pt 0 3pt }
+.coca p:last-child { font-size: 7.9pt; line-height: 1.28; margin: 0 }
+.coca .num small { font-size: 8.5pt; color: var(--ink) }
+.limite { margin-top: auto; padding-top: 6pt; font-size: 7.6pt; color: var(--muted); border-top: 1px solid var(--line) }
+
+/* Fondos: fotos de cafetales detrás de las dos secciones del café. La sección llega a los bordes del
+   panel y la foto se desvanece en sus orillas; el texto va sobre franjas blancas,
+   una por renglón, que lo separan de la foto, también en fotocopia */
+.fondo { position: relative; isolation: isolate }
+.fondo .blanco { background: #fff; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .06em 3pt; margin: 0 -3pt }
+.fondo .blanco > span { position: relative }
+.reverso .fondo h3 .blanco { margin: 0; padding-left: 0 }
+/* render.sh hornea cada fondo (foto, opacidad y desvanecido) en un JPG plano a 300 ppp: la máscara y la opacidad
+   salían en el PDF como dos copias de la foto que algunos visores e impresoras dibujan con costuras */
+.fondo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--horneado) 0 0/100% 100% no-repeat }
+html.hornear .fondo::before { background: var(--foto) var(--pos, center)/cover no-repeat; opacity: var(--fuerza, .75); -webkit-mask-image: var(--desvanece); mask-image: var(--desvanece) }
+.panel.cafe .fondo { --foto: url(fondos/argovia-arbol.jpg); --horneado: url(fondos/horneado-cafe.jpg); --pos: center 40%; --desvanece: linear-gradient(#000 calc(100% - 30pt), transparent); flex: 1 0 auto; margin: -.34in -.3in 0; padding: .34in .3in 14pt }
+.reverso .fondo { --foto: url(fondos/argovia-cafetal.jpg); --horneado: url(fondos/horneado-reverso.jpg); --fuerza: .6; --desvanece: linear-gradient(transparent, #000 18pt, #000 calc(100% - 18pt), transparent); margin: auto -.3in 0; padding: 10pt .3in 8pt }
+.fondo .grafica { background: color-mix(in srgb, var(--tinte) 88%, transparent) }
+
+/* Marcas: logo tachado (la X va encima; el archivo del logo queda como lo sirve su sitio)
+   y una foto de producto por marca, para reconocerla en el anaquel */
+.marcas { margin: 0 0 6pt }
+.marcas .cab { display: flex; align-items: center; gap: 9pt; margin: 0 0 6pt }
+.marcas .cab h3 { font-size: 10.5pt; margin: 0 }
+.tache { position: relative; flex: none; display: block; padding: 4pt 5pt }
+.tache img { display: block; height: 100%; width: auto }
+.tache.t-nestle { height: 36pt }
+.tache.t-coca { height: 30pt; padding: 8pt 5pt }
+.tache svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.tache line { stroke: var(--alto); stroke-width: 3pt; stroke-linecap: round; vector-effect: non-scaling-stroke }
+.tache line.h { stroke: var(--paper); stroke-width: 5.6pt } /* borde blanco: la X se separa del logo también en fotocopia */
+.prod { --foto: 38pt; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6pt 0 }
+.prod li { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 6.6pt; line-height: 1.12 }
+.prod img { display: block; width: 100%; height: var(--foto); object-fit: contain; margin: 0 0 2.5pt }
+/* Anaquel: each row of photos stands on a shelf in its brand's colour, the names on its edge like price tags */
+.anaquel li { position: relative; isolation: isolate; padding: 0 2pt 2pt; color: var(--tono) }
+.anaquel li::before { content: ""; position: absolute; z-index: -1; top: var(--foto); bottom: 0; left: 0; right: -.6pt; background: var(--tinte); border-top: 1.4pt solid var(--tono-linea) } /* solid boxes, not a gradient: Chrome prints gradients as pixels */
+.anaquel li:last-child::before { right: 0 }
+.anaquel img { margin-bottom: 4pt }
+.bebe { font-size: 7.4pt; line-height: 1.3; color: var(--muted); margin: 6pt 0 0 }
+.creditos { margin-top: auto; padding-top: 5pt; font-size: 6.8pt; line-height: 1.3; color: var(--muted); border-top: 1px solid var(--line) }
+
+/* Solapa: aguas frescas arriba (azulejos y vitroleros dibujados con frutas/azulejos.py;
+   la fila de siete mide lo que el script supone) y, abajo, las marcas en vez de Nestlé y Coca-Cola, con su foto
+   (recortada a su contenido para que llene la caja) */
+.solapa .mitad { display: flex; flex-direction: column }
+.solapa .cambiate { flex: 1 1 auto; border-top: 3px double var(--tono-linea); padding-top: 8pt; margin-top: 8pt }
+.solapa .intro { font-size: 9.4pt; line-height: 1.36; margin: 0 0 6pt }
+.frutas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 3pt }
+.frutas li { display: flex; flex-direction: column; align-items: center; font-size: 6.9pt; line-height: 1.1; font-style: italic; color: var(--brand-deep) }
+.frutas img { display: block; width: 100%; height: auto; margin: 0 0 2pt }
+.vitroleros { display: block; width: 100%; height: auto; margin: 6pt 0 0 }
+.cada { margin: 8pt 0 0; font-size: 12pt; line-height: 1.2; font-style: italic; color: var(--brand-deep) }
+.alterna { list-style: none; padding: 0; margin: 0 0 7pt; display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 6pt }
+.alterna li { display: grid; grid-template-columns: 38pt 1fr; gap: 0 5pt; align-items: start }
+.alterna img, .cafes img { display: block; object-fit: contain }
+.alterna img { width: 38pt; height: 54pt }
+.alterna p { margin: 0; font-size: 8pt; line-height: 1.14 }
+.alterna b { display: block; font-size: 8.8pt; color: var(--tono) }
+.alterna .de { display: block; font-size: 7.2pt; color: var(--muted) }
+.cafes { --foto: 90pt; list-style: none; padding: 0; margin: 0 0 4pt; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 }
+.cafes li { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 7.6pt; line-height: 1.1 }
+.cafes img { width: 100%; height: var(--foto); margin: 0 0 2pt }
+.cafes img.menos { box-sizing: border-box; padding: calc(var(--foto) * .1) 0 }
+
+/* Reverso: quiénes, el café de Nestlé en dos gráficas (la caja y las barras de la de pozos) y el QR a las fuentes */
+.quienes { font-size: 8.6pt; line-height: 1.36; margin: 0 0 8pt }
+.reverso h3 { border-top: 3px double var(--tono-linea); padding-top: 6pt; margin: auto 0 5pt }
+.reverso .cafe-arriba h3 { border-top: 0; padding-top: 0; margin: 0 0 5pt }
+.reverso .abajo { margin-top: auto; padding-top: 8pt }
+.reverso .abajo .quienes { margin: 0 }
+.reverso .abajo { display: grid; grid-template-columns: 1fr 58pt; gap: 0 9pt; align-items: end }
+.reverso .abajo > .kicker, .reverso .abajo > h2 { grid-column: 1 / -1 }
+.reverso .abajo .fb { grid-column: 2; grid-row: 3; margin: 0; text-align: center; font-size: 6.8pt; line-height: 1.2; font-style: italic; color: var(--brand-deep) }
+.reverso .abajo .fb img { display: block; width: 58pt; height: 58pt; margin: 0 0 2pt }
+.barra.costo .bar { background: var(--paper) }
+.barra.pide .bar, .barra.frasco .bar { width: 100% }
+.barra.pide .bar { background: var(--paper) }
+.rayas { display: block; width: 100%; height: 100% }
+.barra.frasco .bar { background: var(--subtle) }
+.grafica .nota { font-size: 7pt; line-height: 1.25; color: var(--muted); margin: 0 }
+.web { display: grid; grid-template-columns: 1fr 76pt; gap: 9pt; align-items: center; margin: auto 0 0; padding: 8pt 8pt 8pt 10pt; border-radius: 4px; background: var(--brand); color: #fff }
+.web p { margin: 0; font-size: 8.6pt; line-height: 1.32 }
+.web p b { display: block; font-size: 9.6pt; color: var(--amarillo) }
+.web img { display: block; width: 76pt; height: 76pt; padding: 2pt; background: #fff; border-radius: 3px }
+.fecha { font-size: 7pt; color: var(--muted); margin: 5pt 0 0 }
+</style>
+</head>
+<body>
+
+<!-- CARA 1 (exterior): solapa | contraportada | portada -->
+<section class="sheet fuera" data-cara="exterior" aria-label="Cara exterior">
+
+  <div class="panel solapa">
+    <div class="mitad">
+      <p class="kicker">En vez de refresco</p>
+      <h2>Agua fresca hecha en casa</h2>
+      <p class="intro">Flor, fruta, agua y el azúcar que tú decidas.</p>
+      <ul class="frutas">
+        <li><img src="frutas/tamarindo.svg" alt="">Tamarindo</li>
+        <li><img src="frutas/limon.svg" alt="">Limón</li>
+        <li><img src="frutas/jamaica.svg" alt="">Jamaica</li>
+        <li><img src="frutas/pina.svg" alt="">Piña</li>
+        <li><img src="frutas/pepino.svg" alt="">Pepino</li>
+        <li><img src="frutas/melon.svg" alt="">Melón</li>
+        <li><img src="frutas/sandia.svg" alt="">Sandía</li>
+      </ul>
+      <img class="vitroleros" src="frutas/vitroleros.svg" alt="Siete vitroleros de agua fresca, uno por fruta">
+      <p class="cada">Cada refresco que no compras es dinero que no se lleva una refresquera.</p>
+    </div>
+    <div class="mitad cambiate verde">
+      <h2>En vez de Nestlé y Coca-Cola</h2>
+      <ul class="alterna">
+        <li><img src="productos/ibarra.jpg" alt=""><p><b>Chocolate Ibarra</b> en vez de Abuelita<span class="de">Empresa mexicana&#8288;<span class="f">13</span></span></p></li>
+        <li><img src="productos/choco-choco.jpg" alt=""><p><b>Choco Choco</b> en vez de Nesquik<span class="de">De Chocolate Ibarra&#8288;<span class="f">13</span></span></p></li>
+        <li><img src="productos/leche-sello-rojo.png" alt=""><p><b>Leche Sello Rojo</b> en vez de Santa Clara<span class="de">De Guadalajara desde 1961&#8288;<span class="f">13</span></span></p></li>
+        <li><img src="productos/sello-rojo.png" alt=""><p><b>Sello Rojo</b> en vez de Carnation Clavel y Media Crema<span class="de">Evaporada y media crema&#8288;<span class="f">13</span></span></p></li>
+        <li><img src="productos/electrolit.jpg" alt=""><p><b>Electrolit</b> en vez de Powerade y Flashlyte<span class="de">De PiSA, empresa mexicana&#8288;<span class="f">13</span></span></p></li>
+        <li><img src="productos/jumex.jpg" alt=""><p><b>Jumex</b> en vez de Del Valle<span class="de">Mexicana y familiar, desde 1961&#8288;<span class="f">17</span></span></p></li>
+        <li><img src="productos/boing.jpg" alt=""><p><b>Boing!</b> en vez de Del Valle Frut&#8288;<span class="f">11</span><span class="de">De Pascual, cooperativa de sus trabajadores&#8288;<span class="f">14</span></span></p></li>
+        <li><img src="productos/de-la-rosa.jpg" alt=""><p><b>Mazapán De la Rosa</b> en vez de KitKat y Crunch<span class="de">Nació en Jalisco en 1942&#8288;<span class="f">14</span></span></p></li>
+        <li><img src="productos/lala.jpg" alt=""><p><b>Leche Lala</b> en vez de Santa Clara<span class="de">De Durango, de la familia Tricio&#8288;<span class="f">18</span></span></p></li>
+        <li><img src="productos/alpura.jpg" alt=""><p><b>Media crema Alpura</b> en vez de Media Crema Nestlé<span class="de">Mexicana, de ganaderos, desde 1970&#8288;<span class="f">18</span></span></p></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel reverso">
+    <div class="cafe-arriba verde">
+        <h3>Café que no sea de Nescafé&#8288;<span class="f">15,16</span></h3>
+        <ul class="cafes anaquel">
+          <li><img src="productos/cafe-legal.jpg" alt="">Legal</li>
+          <li><img src="productos/cafe-oro.jpg" alt="">Oro</li>
+          <li><img src="productos/garat.jpg" alt="">Garat</li>
+          <li><img class="menos" src="productos/internacional.jpg" alt="">Internacional</li>
+          <li><img src="productos/blason.jpg" alt="">Blasón</li>
+          <li><img src="productos/cafiver.jpg" alt="">Negro Café</li>
+        </ul>
+    </div>
+    <div class="fondo">
+    <h3 class="naranja"><span class="blanco"><span>Nestlé paga injustamente el café a los caficultores de Chiapas</span></span></h3>
+    <div class="grafica naranja" role="img" aria-label="Según SinEmbargo, Nestlé paga 43 pesos por kilo de café, dos menos de lo que cuesta producirlo (43 + 2 = 45); productores le exigieron 60 en Tapachula">
+      <p class="tit">Pesos por kilo de café&#8288;<span class="f">3</span></p>
+      <div class="barra costo"><div class="lab"><span>Lo que cuesta producirlo (43 + 2)</span><b>$45</b></div><div class="bar" style="width: 75%"></div></div>
+      <div class="barra nestle"><div class="lab"><span>Lo que le paga Nestlé a los caficultores</span><b>$43</b></div><div class="bar" style="width: 71.67%"></div></div>
+      <div class="barra pide"><div class="lab"><span>Lo que le exigieron productores en Tapachula</span><b>$60</b></div><div class="bar"><svg class="rayas" aria-hidden="true"><path d="M-20 20L0 0M-13.96 20L6.04 0M-7.92 20L12.08 0M-1.88 20L18.12 0M4.16 20L24.16 0M10.2 20L30.2 0M16.24 20L36.24 0M22.28 20L42.28 0M28.32 20L48.32 0M34.36 20L54.36 0M40.4 20L60.4 0M46.44 20L66.44 0M52.48 20L72.48 0M58.52 20L78.52 0M64.56 20L84.56 0M70.6 20L90.6 0M76.64 20L96.64 0M82.68 20L102.68 0M88.72 20L108.72 0M94.76 20L114.76 0M100.8 20L120.8 0M106.84 20L126.84 0M112.88 20L132.88 0M118.92 20L138.92 0M124.96 20L144.96 0M131 20L151 0M137.04 20L157.04 0M143.08 20L163.08 0M149.12 20L169.12 0M155.16 20L175.16 0M161.2 20L181.2 0M167.24 20L187.24 0M173.28 20L193.28 0M179.32 20L199.32 0M185.36 20L205.36 0M191.4 20L211.4 0M197.44 20L217.44 0M203.48 20L223.48 0M209.52 20L229.52 0M215.56 20L235.56 0M221.6 20L241.6 0M227.64 20L247.64 0M233.68 20L253.68 0M239.72 20L259.72 0M245.76 20L265.76 0M251.8 20L271.8 0M257.84 20L277.84 0M263.88 20L283.88 0M269.92 20L289.92 0M275.96 20L295.96 0M282 20L302 0M288.04 20L308.04 0M294.08 20L314.08 0M300.12 20L320.12 0M306.16 20L326.16 0M312.2 20L332.2 0M318.24 20L338.24 0M324.28 20L344.28 0M330.32 20L350.32 0M336.36 20L356.36 0M342.4 20L362.4 0M348.44 20L368.44 0M354.48 20L374.48 0M360.52 20L380.52 0M366.56 20L386.56 0M372.6 20L392.6 0M378.64 20L398.64 0M384.68 20L404.68 0M390.72 20L410.72 0M396.76 20L416.76 0M402.8 20L422.8 0M408.84 20L428.84 0M414.88 20L434.88 0M420.92 20L440.92 0M426.96 20L446.96 0M433 20L453 0M439.04 20L459.04 0M445.08 20L465.08 0M451.12 20L471.12 0M457.16 20L477.16 0M463.2 20L483.2 0M469.24 20L489.24 0M475.28 20L495.28 0M481.32 20L501.32 0M487.36 20L507.36 0M493.4 20L513.4 0M499.44 20L519.44 0M505.48 20L525.48 0M511.52 20L531.52 0M517.56 20L537.56 0M523.6 20L543.6 0M529.64 20L549.64 0M535.68 20L555.68 0M541.72 20L561.72 0M547.76 20L567.76 0M553.8 20L573.8 0M559.84 20L579.84 0M565.88 20L585.88 0M571.92 20L591.92 0M577.96 20L597.96 0M584 20L604 0M590.04 20L610.04 0M596.08 20L616.08 0M602.12 20L622.12 0M608.16 20L628.16 0M614.2 20L634.2 0M620.24 20L640.24 0M626.28 20L646.28 0M632.32 20L652.32 0M638.36 20L658.36 0M644.4 20L664.4 0M650.44 20L670.44 0M656.48 20L676.48 0M662.52 20L682.52 0M668.56 20L688.56 0M674.6 20L694.6 0M680.64 20L700.64 0M686.68 20L706.68 0M692.72 20L712.72 0M698.76 20L718.76 0M704.8 20L724.8 0M710.84 20L730.84 0M716.88 20L736.88 0M722.92 20L742.92 0M728.96 20L748.96 0M735 20L755 0M741.04 20L761.04 0M747.08 20L767.08 0M753.12 20L773.12 0M759.16 20L779.16 0M765.2 20L785.2 0M771.24 20L791.24 0M777.28 20L797.28 0M783.32 20L803.32 0M789.36 20L809.36 0M795.4 20L815.4 0M801.44 20L821.44 0M807.48 20L827.48 0M813.52 20L833.52 0M819.56 20L839.56 0M825.6 20L845.6 0M831.64 20L851.64 0M837.68 20L857.68 0M843.72 20L863.72 0M849.76 20L869.76 0M855.8 20L875.8 0M861.84 20L881.84 0M867.88 20L887.88 0M873.92 20L893.92 0M879.96 20L899.96 0M886 20L906 0M892.04 20L912.04 0M898.08 20L918.08 0M904.12 20L924.12 0M910.16 20L930.16 0M916.2 20L936.2 0M922.24 20L942.24 0M928.28 20L948.28 0M934.32 20L954.32 0M940.36 20L960.36 0M946.4 20L966.4 0M952.44 20L972.44 0M958.48 20L978.48 0M964.52 20L984.52 0M970.56 20L990.56 0M976.6 20L996.6 0M982.64 20L1002.64 0M988.68 20L1008.68 0M994.72 20L1014.72 0" stroke="#1d3f9e" stroke-width="1.33"/></svg></div></div>
+      <div class="veces"><b>−$2</b><span>Nestlé paga por cada kilo dos pesos menos de lo que cuesta producirlo.</span></div>
+    </div>
+    <div class="grafica naranja" role="img" aria-label="Nestlé les paga a los caficultores 43 pesos por un kilo de café; un frasco de Nescafé procesado de poco más de un kilo vale 882 pesos">
+      <p class="tit">Del cafetal al frasco · pesos&#8288;<span class="f">3</span></p>
+      <div class="barra nestle"><div class="lab"><span>Un kilo de café, lo que le paga Nestlé a los caficultores</span><b>$43</b></div></div>
+      <div class="barra frasco"><div class="lab"><span>Lo que vale un frasco de Nescafé procesado de poco más de un kilo</span><b>$882</b></div></div>
+    </div>
+    </div>
+    <div class="abajo">
+      <p class="kicker">Quiénes lo hicimos</p>
+      <h2>Agua GDL y La Tandariola</h2>
+      <p class="quienes">Agua GDL es una iniciativa ciudadana: no es oficial y no tiene partido. Hicimos este folleto con La Tandariola, una feria comunitaria que recorrerá barrios y colonias del área metropolitana en defensa del agua, el territorio y la vida.</p>
+      <figure class="fb"><img src="qr-tandariola.svg" alt="Código QR a la página de La Tandariola en Facebook"><figcaption>La Tandariola en Facebook</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="panel portada">
+    <img class="cenefa" src="frutas/cenefa.svg" alt="">
+    <div class="marca"><img class="tandariola" src="logos/tandariola.png" alt="La Tandariola"><i class="sep" aria-hidden="true"></i><img src="../../web/logo.svg" alt="">Agua GDL</div>
+    <p class="colab">Un folleto de La Tandariola y Agua GDL <span>aguagdl.com</span></p>
+    <h1><span>La lucha del agua</span> <span>se vota con nuestras <em>carteras</em></span></h1>
+    <p class="sub">La crisis del agua en Guadalajara, con sus fuentes: quién tiene permiso para sacar agua, cuánto paga Nestlé por el café y qué puedes hacer tú.</p>
+    <div class="cifra-portada naranja">
+      <b>2,330,753 <span class="u">m³ al año</span></b>
+      <p>de agua de pozo puede sacar Nestlé en Ocotlán con sus 5 permisos de la Conagua: 2.4 veces los 15 permisos de uso público urbano del Municipio de Ocotlán&#8288;<span class="f">1</span>.</p>
+    </div>
+    <div class="cifra-portada">
+      <b>94 <span class="u">colonias</span></b>
+      <p>sin agua o con un caudal mínimo, el 15 % de las 627 de la rotación, reconoció la CEA el 19 de octubre, cuatro días después del inicio, según Siker&#8288;<span class="f">2</span>.</p>
+    </div>
+    <div class="web">
+      <p><b>Fuentes y más detalle: aguagdl.com/folleto</b>Cada número de este folleto remite a su fuente. Ahí están todas, con sus ligas.</p>
+      <img src="qr-folleto.svg" alt="Código QR a aguagdl.com/folleto">
+    </div>
+    <p class="fecha">Revisado el 28 de noviembre de 2026 · aguagdl.com</p>
+  </div>
+
+</section>
+
+<!-- CARA 2 (interior): el café de Nestlé y los acueductos | permisos | marcas -->
+<section class="sheet dentro" data-cara="interior" aria-label="Cara interior">
+
+  <div class="panel cafe">
+    <div class="fondo">
+    <p class="kicker naranja"><span class="blanco"><span>El café de Nestlé, según SinEmbargo</span></span></p>
+    <h2 class="naranja"><span class="blanco"><span>Nestlé paga el café por debajo de lo que cuesta producirlo</span></span></h2>
+    <ul class="lista-cifras precios naranja">
+      <li><b><span class="blanco"><span>$43</span></span></b><span><span class="blanco"><span>por kilo de café pagaba Nestlé en noviembre de 2026, dos pesos menos de lo que costaba producirlo&#8288;<span class="f">3</span></span></span></span></li>
+      <li><b><span class="blanco"><span>$60</span></span></b><span><span class="blanco"><span>por kilo le exigieron a Nestlé productores del sur de Chiapas que marcharon en Tapachula, una de las sedes del Plan Nescafé&#8288;<span class="f">3</span></span></span></span></li>
+      <li><b><span class="blanco"><span>$882</span></span></b><span><span class="blanco"><span>se vende un frasco de Nescafé de poco más de un kilo&#8288;<span class="f">3</span></span></span></span></li>
+      <li><b><span class="blanco"><span>2010</span></span></b><span><span class="blanco"><span>con su Plan Nescafé, Nestlé da desde ese año a caficultores plantas de robusta, para café soluble, y ellos tuvieron que dejar la arábica&#8288;<span class="f">3</span></span></span></span></li>
+    </ul>
+    </div>
+    <h3>Las empresas que más contaminan con metales y cianuro, junto al río Santiago</h3>
+    <div class="grafica metales" role="img" aria-label="Kilos de metales y cianuro que cada empresa reportó al agua, 2004 a 2024: Nestlé, Ocotlán: 18,839 kg; Zoltek de México, El Salto: 16,537 kg; Casa Cuervo (José Cuervo), Zapotlanejo: 10,433 kg; Grupo Celanese, Poncitlán: 3,496 kg; Empaques Modernos de Guadalajara, El Salto: 1,380 kg; Hilasal Mexicana, El Salto: 1,352 kg">
+      <p class="tit">kg de metales y cianuro que ellas mismas reportaron al agua, 2004–2024&#8288;<span class="f">8</span></p>
+      <div class="barra metal nestle"><div class="lab"><span>Nestlé <i>· Ocotlán</i></span><b>18,839</b></div><div class="bar" style="width: 100.00%"></div></div>
+      <div class="barra metal"><div class="lab"><span>Zoltek de México <i>· El Salto</i></span><b>16,537</b></div><div class="bar" style="width: 87.78%"></div></div>
+      <div class="barra metal"><div class="lab"><span>Casa Cuervo (José Cuervo) <i>· Zapotlanejo</i></span><b>10,433</b></div><div class="bar" style="width: 55.38%"></div></div>
+      <div class="barra metal"><div class="lab"><span>Grupo Celanese <i>· Poncitlán</i></span><b>3,496</b></div><div class="bar" style="width: 18.56%"></div></div>
+      <div class="barra metal"><div class="lab"><span>Empaques Modernos de Guadalajara <i>· El Salto</i></span><b>1,380</b></div><div class="bar" style="width: 7.33%"></div></div>
+      <div class="barra metal"><div class="lab"><span>Hilasal Mexicana <i>· El Salto</i></span><b>1,352</b></div><div class="bar" style="width: 7.18%"></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="kicker">Lo que dice el registro de la Conagua</p>
+    <h2>Cuánta agua de pozo pueden sacar</h2>
+    <div class="grafica" role="img" aria-label="Ocotlán: Nestlé tiene permiso para 2,330,753 metros cúbicos al año; el Municipio, para 964,091">
+      <p class="tit">Ocotlán · m³ al año de agua de pozo con permiso&#8288;<span class="f">1</span></p>
+      <div class="barra nestle"><div class="lab"><span>Nestlé · 5 permisos, uso industrial</span><b>2,330,753</b></div><div class="bar"></div></div>
+      <div class="barra muni"><div class="lab"><span>Municipio · 15 permisos, uso público urbano</span><b>964,091</b></div><div class="bar"><svg class="rayas" aria-hidden="true"><path d="M-20 20L0 0M-13.96 20L6.04 0M-7.92 20L12.08 0M-1.88 20L18.12 0M4.16 20L24.16 0M10.2 20L30.2 0M16.24 20L36.24 0M22.28 20L42.28 0M28.32 20L48.32 0M34.36 20L54.36 0M40.4 20L60.4 0M46.44 20L66.44 0M52.48 20L72.48 0M58.52 20L78.52 0M64.56 20L84.56 0M70.6 20L90.6 0M76.64 20L96.64 0M82.68 20L102.68 0M88.72 20L108.72 0M94.76 20L114.76 0M100.8 20L120.8 0M106.84 20L126.84 0M112.88 20L132.88 0M118.92 20L138.92 0M124.96 20L144.96 0M131 20L151 0M137.04 20L157.04 0M143.08 20L163.08 0M149.12 20L169.12 0M155.16 20L175.16 0M161.2 20L181.2 0M167.24 20L187.24 0M173.28 20L193.28 0M179.32 20L199.32 0M185.36 20L205.36 0M191.4 20L211.4 0M197.44 20L217.44 0M203.48 20L223.48 0M209.52 20L229.52 0M215.56 20L235.56 0M221.6 20L241.6 0M227.64 20L247.64 0M233.68 20L253.68 0M239.72 20L259.72 0M245.76 20L265.76 0M251.8 20L271.8 0M257.84 20L277.84 0M263.88 20L283.88 0M269.92 20L289.92 0M275.96 20L295.96 0M282 20L302 0M288.04 20L308.04 0M294.08 20L314.08 0M300.12 20L320.12 0M306.16 20L326.16 0M312.2 20L332.2 0M318.24 20L338.24 0M324.28 20L344.28 0M330.32 20L350.32 0M336.36 20L356.36 0M342.4 20L362.4 0M348.44 20L368.44 0M354.48 20L374.48 0M360.52 20L380.52 0M366.56 20L386.56 0M372.6 20L392.6 0M378.64 20L398.64 0M384.68 20L404.68 0M390.72 20L410.72 0M396.76 20L416.76 0M402.8 20L422.8 0M408.84 20L428.84 0M414.88 20L434.88 0M420.92 20L440.92 0M426.96 20L446.96 0M433 20L453 0M439.04 20L459.04 0M445.08 20L465.08 0M451.12 20L471.12 0M457.16 20L477.16 0M463.2 20L483.2 0M469.24 20L489.24 0M475.28 20L495.28 0M481.32 20L501.32 0M487.36 20L507.36 0M493.4 20L513.4 0M499.44 20L519.44 0M505.48 20L525.48 0M511.52 20L531.52 0M517.56 20L537.56 0M523.6 20L543.6 0M529.64 20L549.64 0M535.68 20L555.68 0M541.72 20L561.72 0M547.76 20L567.76 0M553.8 20L573.8 0M559.84 20L579.84 0M565.88 20L585.88 0M571.92 20L591.92 0M577.96 20L597.96 0M584 20L604 0M590.04 20L610.04 0M596.08 20L616.08 0M602.12 20L622.12 0M608.16 20L628.16 0M614.2 20L634.2 0M620.24 20L640.24 0M626.28 20L646.28 0M632.32 20L652.32 0M638.36 20L658.36 0M644.4 20L664.4 0M650.44 20L670.44 0M656.48 20L676.48 0M662.52 20L682.52 0M668.56 20L688.56 0M674.6 20L694.6 0M680.64 20L700.64 0M686.68 20L706.68 0M692.72 20L712.72 0M698.76 20L718.76 0M704.8 20L724.8 0M710.84 20L730.84 0M716.88 20L736.88 0M722.92 20L742.92 0M728.96 20L748.96 0M735 20L755 0M741.04 20L761.04 0M747.08 20L767.08 0M753.12 20L773.12 0M759.16 20L779.16 0M765.2 20L785.2 0M771.24 20L791.24 0M777.28 20L797.28 0M783.32 20L803.32 0M789.36 20L809.36 0M795.4 20L815.4 0M801.44 20L821.44 0M807.48 20L827.48 0M813.52 20L833.52 0M819.56 20L839.56 0M825.6 20L845.6 0M831.64 20L851.64 0M837.68 20L857.68 0M843.72 20L863.72 0M849.76 20L869.76 0M855.8 20L875.8 0M861.84 20L881.84 0M867.88 20L887.88 0M873.92 20L893.92 0M879.96 20L899.96 0M886 20L906 0M892.04 20L912.04 0M898.08 20L918.08 0M904.12 20L924.12 0M910.16 20L930.16 0M916.2 20L936.2 0M922.24 20L942.24 0M928.28 20L948.28 0M934.32 20L954.32 0M940.36 20L960.36 0M946.4 20L966.4 0M952.44 20L972.44 0M958.48 20L978.48 0M964.52 20L984.52 0M970.56 20L990.56 0M976.6 20L996.6 0M982.64 20L1002.64 0M988.68 20L1008.68 0M994.72 20L1014.72 0" stroke="#1d3f9e" stroke-width="1.33"/></svg></div></div>
+      <div class="veces"><b>2.4×</b><span>Lo que Nestlé puede sacar equivale a unas 640 cisternas de 10 mil litros al día. Sus 5 permisos son los únicos de pozo de uso industrial en Ocotlán.</span></div>
+    </div>
+
+    <h3 class="naranja">Nestlé</h3>
+    <ul class="hechos naranja">
+      <li>Cuando Nestlé abrió su planta nueva de Ocotlán, en 2016, Expansión publicó que, según la empresa, el <q>100% del agua utilizada será reciclada</q>&#8288;<span class="f">6</span>. Ese mismo año la Conagua le registró un permiso para echar a un río hasta 912,500 m³ de agua al año (así leemos el registro). El registro no dice qué lleva esa agua, y echar agua tratada sí está permitido&#8288;<span class="f">1</span>.</li>
+      <li>En 2014 Nestlé abrió en Lagos de Moreno una planta «cero agua», según El Siglo de Torreón. The Food Tech, citando a Nestlé, dice que <q>operará sin extraer el líquido del subsuelo</q>&#8288;<span class="f">7</span>. Pero en el registro de la Conagua Nestlé sigue teniendo permiso para sacar 599,600 m³ al año de 3 pozos en Lagos de Moreno; en 2025 le cedió por un tiempo 250,000 de esos m³ al año a la Conagua. El registro no dice qué planta usa esos pozos&#8288;<span class="f">1</span>, y Nestlé tiene ahí más de un establecimiento en el RETC&#8288;<span class="f">8</span>.</li>
+      <li>Sus plantas en Jalisco reportaron haber echado al agua 853.98 kg de metales y 289.44 kg de cianuro de 2004 a 2024, sin contar cifras que seguimos revisando. Lo reportó la propia empresa; no son análisis de laboratorio&#8288;<span class="f">8</span>.</li>
+    </ul>
+
+    <div class="coca rojo">
+      <h3>Una empresa de Arca Continental y Coca-Cola, en Zapopan</h3>
+      <p class="num">1,131,593 <small>m³ al año</small></p>
+      <p>de agua de pozo puede sacar en Zapopan Bebidas Mundiales, S. de R.L. de C.V., con sus 3 permisos&#8288;<span class="f">1</span>. Son como 310 cisternas de 10 mil litros cada día. El permiso más grande, de 911,593 m³ al año, está en el acuífero de Atemajac. ¿De quién es Bebidas Mundiales? De AC Bebidas: el 80&nbsp;% es de Arca Continental, <q>uno de los embotelladores de Coca-Cola más importantes del mundo</q>, y el 20&nbsp;%, de una empresa de The Coca-Cola Company&#8288;<span class="f">9</span>.</p>
+    </div>
+    <p class="limite">Un permiso es un límite: el registro no dice cuánta agua sacan de verdad. Detalle en aguagdl.com/folleto.</p>
+  </div>
+
+  <div class="panel">
+    <p class="kicker rojo">Para dejar de darles tu dinero</p>
+    <h2 class="rojo">Sus marcas, para dejarlas en el anaquel</h2>
+    <div class="marcas naranja">
+      <div class="cab">
+        <span class="tache t-nestle"><img src="logos/nestle-marca.svg" alt="Logo de Nestlé, tachado"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="h" x1="2" y1="2" x2="98" y2="98"/><line class="h" x1="98" y1="2" x2="2" y2="98"/><line x1="2" y1="2" x2="98" y2="98"/><line x1="98" y1="2" x2="2" y2="98"/></svg></span>
+        <h3>Nestlé en México&#8288;<span class="f">10</span></h3>
+      </div>
+      <ul class="prod anaquel">
+        <li><img src="productos/nescafe.png" alt="">Nescafé</li>
+        <li><img src="productos/coffee-mate.jpg" alt="">Coffee mate</li>
+        <li><img src="productos/abuelita.jpg" alt="">Abuelita</li>
+        <li><img src="productos/carlos-v.jpg" alt="">Carlos V</li>
+        <li><img src="productos/kitkat.jpg" alt="">KitKat</li>
+        <li><img src="productos/crunch.jpg" alt="">Crunch</li>
+        <li><img src="productos/nesquik.jpg" alt="">Nesquik</li>
+        <li><img src="productos/la-lechera.jpg" alt="">La Lechera</li>
+        <li><img src="productos/carnation-clavel.jpg" alt="">Carnation Clavel</li>
+        <li><img src="productos/media-crema.jpg" alt="">Media Crema</li>
+        <li><img src="productos/maggi.jpg" alt="">Maggi</li>
+        <li><img src="productos/santa-maria.jpg" alt="">Sta. María</li>
+        <li><img src="productos/purina.jpg" alt="">Purina Dog Chow</li>
+        <li><img src="productos/nespresso.png" alt="">Nespresso</li>
+      </ul>
+      <p class="bebe">Si tu bebé o tu hijo pequeño toma un producto de nutrición infantil de Nestlé (NAN, Nidal, Nido, Gerber), investiga bien las alternativas y llévaselas a su pediatra para que te ayude a escoger la mejor.</p>
+    </div>
+    <div class="marcas rojo">
+      <div class="cab">
+        <span class="tache t-coca"><img src="logos/coca-cola.svg" alt="Logo de The Coca-Cola Company, tachado"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="h" x1="2" y1="2" x2="98" y2="98"/><line class="h" x1="98" y1="2" x2="2" y2="98"/><line x1="2" y1="2" x2="98" y2="98"/><line x1="98" y1="2" x2="2" y2="98"/></svg></span>
+        <h3>Coca-Cola en México&#8288;<span class="f">11</span></h3>
+      </div>
+      <ul class="prod anaquel">
+        <li><img src="productos/coca-cola.png" alt="">Coca-Cola</li>
+        <li><img src="productos/sprite.png" alt="">Sprite</li>
+        <li><img src="productos/fanta.png" alt="">Fanta</li>
+        <li><img src="productos/fresca.png" alt="">Fresca</li>
+        <li><img src="productos/mundet.png" alt="">Mundet</li>
+        <li><img src="productos/ciel.jpg" alt="">Ciel</li>
+        <li><img src="productos/topo-chico.jpg" alt="">Topo Chico</li>
+        <li><img src="productos/del-valle.jpg" alt="">Del Valle</li>
+        <li><img src="productos/powerade.jpg" alt="">Powerade</li>
+        <li><img src="productos/flashlyte.png" alt="">Flashlyte</li>
+        <li><img src="productos/santa-clara.jpg" alt="">Santa Clara</li>
+        <li><img src="productos/ades.jpg" alt="">AdeS</li>
+        <li><img src="productos/fuze-tea.jpg" alt="">Fuze Tea</li>
+        <li><img src="productos/vitaminwater.jpg" alt="">vitaminwater</li>
+        <li><img src="productos/costa.png" alt="">Costa Coffee</li>
+      </ul>
+    </div>
+    <p class="creditos">Fotos de los sitios de las marcas y de Chedraui; las del cafetal, de la finca Argovia (Tapachula), de RodriguezAguilarVM, CC BY-SA 4.0&#8288;<span class="f">12</span>. Los logos van tachados por nosotros; sus archivos son los que publican las empresas, y al de Nestlé le quitamos el lema.</p>
+  </div>
+
+</section>
+<script>/* render.sh: #exterior o #interior muestra una sola cara para la captura; #medir anota el tamaño de cada
+   fondo; #hornear-cafe-ANCHOxALTO o #hornear-reverso-ANCHOxALTO deja solo ese fondo, al doble, para capturarlo
+   (el tamaño va en el hash: Chrome sin ventana captura más alto que su innerHeight) */
+(function () {
+  var h = location.hash, fondos = { cafe: ".panel.cafe .fondo", reverso: ".reverso .fondo" }
+  if (h === "#medir") {
+    document.body.dataset.medidas = Object.keys(fondos).map(function (k) {
+      var r = document.querySelector(fondos[k]).getBoundingClientRect(); return k + " " + r.width + " " + r.height }).join(";")
+  } else if (h.indexOf("#hornear-") === 0) {
+    var m = h.match(/^#hornear-(\w+)-(\d+)x(\d+)$/), k = m[1], cual = document.querySelector(fondos[k]).closest(".panel").className
+    document.documentElement.className = "hornear"
+    document.body.innerHTML = '<div class="' + cual + '" style="padding:0;zoom:2"><div class="fondo" style="margin:0;padding:0;width:' +
+      m[2] / 2 + 'px;height:' + m[3] / 2 + 'px"></div></div>'
+    document.documentElement.style.background = "#fff"; document.body.style.cssText = "margin:0;background:#fff"
+  } else if (h) document.querySelectorAll(".sheet").forEach(function (el) { if ("#" + el.dataset.cara !== h) el.style.display = "none" })
+})()</script>
+</body>
+</html>

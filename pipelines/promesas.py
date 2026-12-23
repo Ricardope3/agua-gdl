@@ -284,7 +284,7 @@ def reply(p, data):
         return ""
     closes = long_date(asked["cierra"][:10])
     if asked["cierra"][:10] < data["actualizado"]:
-        return f'<p class="reply"><strong>Respuesta de la autoridad:</strong> le pedimos su versión el {long_date(asked["enviada"])}. Sin respuesta al {closes}.</p>'
+        return f'<p class="reply"><strong>Respuesta de la autoridad:</strong> le pedimos su versión el {long_date(asked["enviada"])} y, al {closes}, no había respondido.</p>'
     return f'<p class="reply"><strong>Respuesta de la autoridad:</strong> le pedimos su versión el {long_date(asked["enviada"])}; puede responder hasta el {closes}.</p>'
 
 

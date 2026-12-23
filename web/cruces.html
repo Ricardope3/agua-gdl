@@ -6,7 +6,7 @@
 <meta name="facebook-domain-verification" content="li0vsm7edv0afccxodm5t0jvyiw0za">
 <title>Cruces de datos · Agua GDL</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Los reportes oficiales de falta de agua de Guadalajara y Zapopan cruzados con la altura de cada colonia, su población, las cisternas y el calendario del SIAPA.">
+<meta name="description" content="Agua GDL cruzó los reportes oficiales de falta de agua de Guadalajara y Zapopan con la altura de cada colonia, su población, las cisternas y el calendario del SIAPA.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aguagdl.com/cruces">
 <meta property="og:title" content="Cruces de datos: reportes de falta de agua, altura y población">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/logo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/menu.css">
@@ -179,28 +179,29 @@ table.lista tbody tr:hover { background: var(--subtle) }
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
+    <a class="brand" href="/"><img src="/logo.svg?v=2" alt="" width="28" height="28">Agua GDL</a>
     <nav class="site-nav" aria-label="Secciones">
       <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
       <a href="/siapabot-reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg>Reportes<span class="nav-largo"> oficiales</span></a>
       <a href="/nocuadra"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#question-marks"/></svg>No cuadra</a>
-      <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
       <a href="/cisternas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Cisternas</a>
       <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#newspaper"/></svg>Noticias</a>
       <details class="nav-more"><summary>Más</summary>
         <div class="mas-panel">
+          <a href="/descuento"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#check"/></svg>Condonación</a>
           <a href="/exige"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#megaphone"/></svg>Exige</a>
           <a href="/fotos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#video"/></svg>Fotos</a>
           <a href="/promesas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#bar-chart"/></svg>Cuentas</a>
           <a href="/contamina"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Contaminación</a>
           <a href="/antisionismo"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#heart"/></svg>Antisionismo</a>
+          <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
         </div></details>
     </nav>
   </header>
 
   <main>
     <h1>Cruces de datos</h1>
-    <p class="lede">Los reportes oficiales de falta de agua de Guadalajara y Zapopan, colonia por colonia, cruzados con la altura del terreno, la población del censo, las cisternas y las zonas y el calendario de la rotación del SIAPA. Inclina el mapa: el piso sube con la altura y las columnas con los reportes.</p>
+    <p class="lede"><strong>En Agua GDL cruzamos, colonia por colonia, los reportes oficiales de falta de agua de Guadalajara y Zapopan</strong> con la altura del terreno, la población del censo, las cisternas y las zonas y el calendario del tandeo del SIAPA. Inclina el mapa: el piso sube con la altura, y las columnas, con los reportes.</p>
 
     <div class="controles" id="controles">
       <div class="grupo" role="group" aria-label="Vista"><span>Vista</span>
@@ -251,7 +252,7 @@ table.lista tbody tr:hover { background: var(--subtle) }
 
     <section aria-labelledby="h-escalera">
       <h2 id="h-escalera" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg></span>La escalera: reportes según la altura</h2>
-      <p>Las colonias agrupadas por altura del terreno, de <span data-k="banda"></span> en <span data-k="banda"></span> metros, y en cada franja, las de dentro y las de fuera de las zonas de la rotación. Cada barra son los reportes del grupo por cada 1,000 de sus habitantes.</p>
+      <p>Las colonias se agrupan por altura del terreno, de <span data-k="banda"></span> en <span data-k="banda"></span> metros, y en cada franja se separan las de dentro y las de fuera de las zonas del tandeo del SIAPA. <strong>Cada barra mide los reportes del grupo por cada mil de sus habitantes.</strong></p>
       <p class="leyenda" id="escLey"></p>
       <div class="par"><div><h3>Guadalajara</h3><div class="fig" id="escG"></div></div><div><h3>Zapopan</h3><div class="fig" id="escZ"></div></div></div>
       <p class="note">Solo franjas con 5 colonias o más, y dentro de ellas, grupos de 3 colonias o más; una franja sin barra de un lado no tiene colonias suficientes de ese lado. Las alturas son del centro de cada colonia.</p>
@@ -283,7 +284,7 @@ table.lista tbody tr:hover { background: var(--subtle) }
 
     <section aria-labelledby="h-ciclo">
       <h2 id="h-ciclo" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg></span>¿Se reporta más después del corte?</h2>
-      <p>Cada reporte, según cuántos días habían pasado desde el último día de corte de la zona de su colonia en el calendario del SIAPA (0 es el día de corte). Si los reportes no tuvieran que ver con el calendario, todas las barras medirían 1.</p>
+      <p>Aquí cada reporte se ubica según cuántos días habían pasado desde el último día de corte de la zona de su colonia en el calendario del SIAPA (0 es el día de corte). <strong>Si los reportes no tuvieran que ver con el calendario, todas las barras medirían 1.</strong></p>
       <div class="par"><div><h3>Guadalajara</h3><div class="fig" id="cicG"></div></div><div><h3>Zapopan</h3><div class="fig" id="cicZ"></div></div></div>
       <p class="note">Solo colonias en una sola zona. Se compara la parte de los reportes que cae en cada día con la parte de los días-habitante que cae ahí. Solo se dibujan los días con 50 reportes o más. Cada zona corta en días fijos de la semana, así que estas barras también mezclan el día de la semana.</p>
     </section>

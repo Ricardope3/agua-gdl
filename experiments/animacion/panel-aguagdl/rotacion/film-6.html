@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Agua GDL · panel · altura en Zapopan · 6. La nube que sube</title>
+<!-- Escrito por rotacion/build.py: no editar a mano. Dibujo: escena.js. -->
+<style>
+  /* Look de la skill wrapped-animation en 16:9 (1920×1080). Fuera de marca para el sitio: solo video. */
+  :root { --suelo: #1a1a1a; --ink: #a0a0f4; --blanco: #f4f4f4; --naranja: var(--blanco); --amarillo: #f2c84b;
+    --ink2: color-mix(in srgb, var(--ink) 72%, var(--suelo)); --ink3: color-mix(in srgb, var(--ink) 30%, var(--suelo)); --card: color-mix(in srgb, var(--ink) 11%, var(--suelo));
+    --tinta: var(--ink); --cobalto: var(--ink); --gris: var(--ink2); --palido: var(--ink3); --crema: var(--suelo);
+    --s1: #f8b4a8; --s2: #f47a66; --s3: #d8402a; --s4: #9a2412;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --serif: var(--sans) }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden }
+  #lienzo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; color: var(--ink); font-family: var(--sans); transform-origin: 0 0; overflow: hidden; background: var(--suelo) }
+  #lienzo * { box-sizing: border-box; margin: 0 }
+  .layer, #grain { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden }
+  .layer canvas { position: absolute; left: -20px; top: -20px; width: 1960px; height: 1120px; filter: blur(4px) }
+  #grain { opacity: .10; mix-blend-mode: overlay; image-rendering: pixelated; pointer-events: none }  /* a tamaño completo; a 4K la captura de rodar-h se cuelga con este grano: tomar con shoot.sh */
+  #sube { position: absolute; left: 0; top: -40px; width: 1920px; height: 1080px }
+  #foot { position: absolute; left: 60px; right: 60px; bottom: 20px; display: flex; justify-content: space-between; align-items: center; font: 800 30px/1 var(--sans); color: var(--ink) }
+  #foot i { width: 46px; height: 46px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center }
+  #foot i svg { width: 19px; height: 28px }
+  /* los logos son objetos: van en su placa blanca, como vienen */
+  #b02 img.obj, #b26f img.obj[src*="pnt"], #b26f img.obj[src*="zapopan"], #b26f img.obj[src*="guadalajara"] { background: #fff; padding: 14px 20px; box-sizing: border-box; object-fit: contain }  /* contain: la placa no estira el logo (Microsoft salía ancho) */
+  #foot .wide, .wide { display: inline-block; font-weight: 800; letter-spacing: -.01em; transform: scaleX(1.28); transform-origin: 100% 50% }
+  .escena { position: absolute; left: 80px; right: 80px; top: 150px; height: 780px; visibility: hidden; color: var(--ink) }
+  .escena.alta { height: 890px }
+  .fondo { display: none }
+  .txt { position: absolute; left: 0; top: 0; bottom: 0; width: 800px; display: flex; flex-direction: column; justify-content: center; gap: 24px }
+  .txt.centro { width: 100%; align-items: center; text-align: center }
+  .txt.ancho { width: 100%; bottom: auto; justify-content: flex-start }
+  .txt.abajo { width: 100%; top: auto; justify-content: flex-end }
+  .l { font: 400 42px/1.3 var(--sans); text-wrap: balance }
+  /* el titular ancho se finge con una negrita estirada 1.28 (como la plantilla): se compone a 78 % del ancho y se estira */
+  .l.tit { font: 800 60px/1.1 var(--sans); letter-spacing: -.01em; width: 78.125%; transform: scaleX(1.28); transform-origin: 0 50% }
+  .txt.centro .l.tit { transform-origin: 50% 50% }
+  .l b { font-weight: 800 }
+  .l.cap, .l .que { font: 400 30px/1.3 var(--sans); color: var(--ink2) }
+  .l .que { margin-left: 10px }
+  .l s { text-decoration: none; position: relative; color: var(--ink2) }
+  .l s:after { content: ""; position: absolute; left: -4px; right: -4px; top: 52%; height: 6px; background: var(--blanco); transform-origin: 0 50%; transform: scaleX(var(--k, 0)) }
+  .grande .l { font-size: 50px } .grande .l.tit { font-size: 92px } .grande .l.cap { font-size: 34px }
+  .vis { position: absolute; right: 0; top: 0; bottom: 0; width: 880px }
+  .vis.ancho { left: 0; width: auto }
+  .credito { font: 400 28px/1.2 var(--sans); color: var(--ink2) }
+  .ficha { position: absolute; background: transparent; border-top: 2px solid var(--ink); border-radius: 0 }
+  .hueco { display: none }
+  .halo { paint-order: stroke; stroke: var(--suelo); stroke-width: 7px; stroke-linejoin: round }
+  .num5 { position: absolute; left: 14px; top: 12px; width: 50px; height: 50px; border-radius: 50%; background: var(--blanco); color: #111; font: 800 28px/50px var(--sans); text-align: center }
+  .foto { position: absolute; overflow: hidden; border-radius: 0; background: var(--card) }
+  .foto img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 50% }
+  .rot { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 8px; font: 400 26px/1.15 var(--sans); color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.82)) }
+  .rot b { display: block; font-weight: 800 } .rot small { display: block; font-size: 26px; opacity: .9 }
+  .marca { color: var(--ink) }
+  svg text { font-family: var(--sans) }
+  #regla { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none }
+  #regla .t { font: 400 26px var(--sans); fill: var(--ink2) }
+  #regla .h { font: 800 28px var(--sans); fill: var(--ink) }
+  .pieza { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; visibility: hidden; pointer-events: none }
+  .apagado { fill: none !important; stroke: var(--ink2) !important; stroke-dasharray: 5 4 }
+  .tel { position: absolute; border-radius: 44px; background: #0c0c0c; padding: 18px; box-shadow: 0 0 0 3px var(--ink) }
+  .tel .pantalla { position: relative; width: 100%; height: 100%; border-radius: 30px; background: var(--suelo); overflow: hidden }
+  .barra { height: 16px; border-radius: 8px; background: var(--ink3) }
+  .doc { position: absolute; background: #fff; border-radius: 0; box-shadow: 0 10px 40px rgba(0,0,0,.5) }
+  .doc img { display: block }
+  .resalta { position: absolute; background: rgba(242,200,75,.55); transform-origin: 0 50%; transform: scaleX(0); mix-blend-mode: multiply }
+  .sello { position: absolute; font: 800 36px/1 var(--sans); color: #111; border: 0; border-radius: 40px; padding: 12px 24px; transform: rotate(-6deg); background: var(--ink) }
+  .leyenda { font: 400 26px/1.2 var(--sans); color: var(--ink2) }
+  .digit { display: inline-block; height: 1.1em; overflow: hidden; vertical-align: top }
+  .digit span { display: block; height: 1.1em; line-height: 1.1em }
+  .grad { background: linear-gradient(100deg, #f8c058, #5b7c25 22%, #a9d6c9 40%, #87b9ea 55%, #7388d8 75%, #4838a0); -webkit-background-clip: text; background-clip: text; color: transparent }
+
+  #b26 .leyenda { white-space: nowrap }
+
+
+  /* rotacion: el texto de la escena en tres acomodos; lo demás es wrapped.css tal cual */
+  .txt.der { left: auto; right: 0; width: 760px }
+  .pic { position: absolute; left: -80px; top: -110px; width: 1920px; height: 1080px; pointer-events: none }
+  .pic canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px }
+  .pic .et { position: absolute; white-space: nowrap }
+  .pic .nombre { font: 400 30px/1.15 var(--serif); paint-order: stroke fill; -webkit-text-stroke: 7px var(--suelo) }
+  .txt .w { display: inline-block }
+
+</style>
+<div id="lienzo">
+  <div class="layer" id="lb"><canvas id="bg2" width="192" height="108"></canvas></div>
+  <div class="layer" id="la"><canvas id="bg" width="192" height="108"></canvas></div>
+  <div id="sube">
+<section class="escena" id="b26z" data-a="0" data-b="9"></section>
+  </div>
+  <canvas id="grain" width="270" height="480"></canvas>
+  <div id="foot"><i><svg width="32" height="46" xmlns="http://www.w3.org/2000/svg" viewBox="297 183 500 726">
+<path d="M688.17 426.07C688.6 433.38 690.5 440.42 691.72 447.6C693.19 456.25 694.46 464.98 695.61 473.68C699.52 503.33 699.93 533.74 695.65 563.38C680.6 667.47 616.85 761.94 525.17 813.65C503.7 825.76 480.93 836.42 457.36 843.77C441.99 848.56 426.28 851.85 410.89 856.43C394.88 847.06 376.29 825.38 364.92 810.61C319.21 751.21 300.67 672.99 316.09 599.53C331.71 525.08 383.31 459.75 425.72 398.25C472.1 330.99 511.38 259.41 548.5 186.76C553.83 193.08 559.13 208.19 563.27 216.24C574.45 237.94 586.13 259.36 597.6 280.9C616.04 315.55 637.1 349.06 658.63 381.84C668.09 396.24 679.72 411.34 688.17 426.07ZM490.74 435.5C485.48 435.85 479.27 441.45 474.88 444.4C460.29 454.21 447.33 466.02 435.16 478.66C387.13 528.56 344.82 603.48 348.99 674.5C350.51 700.36 358.92 727.36 373.93 748.62C379.13 755.98 386.45 765.41 395.69 767.69C411.16 771.5 412.61 754.41 413.34 743.5C414.2 730.61 412.84 717.42 412.63 704.5C412.34 686.92 413.06 669.01 415.33 651.58C422.8 594.18 440.86 539.85 464.73 487.26C472.72 469.63 481.99 452.73 490.74 435.5Z" fill="#017cdc" fill-rule="evenodd"/>
+<path d="M688.17 426.07C692.79 431.21 696.2 437.64 700.18 443.31C707.62 453.9 714.97 464.54 722.07 475.37C744.26 509.24 764.53 544.64 775.54 583.91C792.48 644.35 786.93 705.45 760.81 762.33C721.97 846.92 637.75 905.08 543.5 902.76C523.13 902.26 502.85 899.1 483.34 893.25C466.15 888.09 450.03 880.87 434.4 872.09C426.46 867.62 417.52 862.71 410.89 856.43C426.28 851.85 441.99 848.56 457.36 843.77C480.93 836.42 503.7 825.76 525.17 813.65C616.85 761.94 680.6 667.47 695.65 563.38C699.93 533.74 699.52 503.33 695.61 473.68C694.46 464.98 693.19 456.25 691.72 447.6C690.5 440.42 688.6 433.38 688.17 426.07ZM693.5 711.12C691.4 714.91 689.3 718.71 687.2 722.5C696.97 729.1 707.11 735.26 717.24 741.28C722.03 744.13 727.11 748.33 732.5 749.59C739.17 739.23 745.83 728.86 752.5 718.5C749.17 716.41 745.83 714.32 742.5 712.23C737.83 719.16 733.17 726.1 728.5 733.03C716.83 725.72 705.17 718.42 693.5 711.12ZM692.5 803.63C696.13 801.78 698.39 797.64 700.97 794.47C708.59 785.12 716.4 775.41 714.1 762.5C710.85 744.21 690.85 733.47 674.18 742.65C669.29 745.35 665.87 749.63 662.39 753.85C658.72 758.29 653.62 763.17 651.45 768.5C665.14 780.21 678.82 791.92 692.5 803.63ZM692.5 786.56C684.35 779.54 676.2 772.52 668.05 765.5C671.8 761.09 675.06 755.41 680.69 753.24C691.18 749.2 702.52 758.6 701.88 769.5C701.49 776.17 696.52 781.64 692.5 786.56ZM645.2 784.5C628.85 781.3 612.94 796.98 611.45 812.74C610.26 825.26 617.87 837.2 629.13 842.39C643.62 849.07 660.31 841.84 668.43 828.93C670.83 825.12 673.63 819.17 672.98 814.53C672.65 812.23 670.46 810.15 669.1 808.36C665.83 804.09 662.88 798.4 658.5 795.27C652.13 801.02 645.77 806.76 639.4 812.5C641.77 814.94 644.13 817.37 646.5 819.81C649.83 817.16 653.17 814.51 656.5 811.86C657.82 813.74 659.15 815.62 660.47 817.5C655.85 833.74 636.9 837.88 627.1 823.36C621.07 814.44 624.97 802.57 634.46 797.92C637.88 796.25 641.49 796.01 645.2 795.5C645.2 791.83 645.2 788.17 645.2 784.5Z" fill="#015198" fill-rule="evenodd"/>
+<path d="M490.74 435.5C481.99 452.73 472.72 469.63 464.73 487.26C440.86 539.85 422.8 594.18 415.33 651.58C413.06 669.01 412.34 686.92 412.63 704.5C412.84 717.42 414.2 730.61 413.34 743.5C412.61 754.41 411.16 771.5 395.69 767.69C386.45 765.41 379.13 755.98 373.93 748.62C358.92 727.36 350.51 700.36 348.99 674.5C344.82 603.48 387.13 528.56 435.16 478.66C447.33 466.02 460.29 454.21 474.88 444.4C479.27 441.45 485.48 435.85 490.74 435.5ZM693.5 711.12C705.17 718.42 716.83 725.72 728.5 733.03C733.17 726.1 737.83 719.16 742.5 712.23C745.83 714.32 749.17 716.41 752.5 718.5C745.83 728.86 739.17 739.23 732.5 749.59C727.11 748.33 722.03 744.13 717.24 741.28C707.11 735.26 696.97 729.1 687.2 722.5C689.3 718.71 691.4 714.91 693.5 711.12ZM692.5 803.63C678.82 791.92 665.14 780.21 651.45 768.5C653.62 763.17 658.72 758.29 662.39 753.85C665.87 749.63 669.29 745.35 674.18 742.65C690.85 733.47 710.85 744.21 714.1 762.5C716.4 775.41 708.59 785.12 700.97 794.47C698.39 797.64 696.13 801.78 692.5 803.63ZM692.5 786.56C696.52 781.64 701.49 776.17 701.88 769.5C702.52 758.6 691.18 749.2 680.69 753.24C675.06 755.41 671.8 761.09 668.05 765.5C676.2 772.52 684.35 779.54 692.5 786.56ZM645.2 784.5C645.2 788.17 645.2 791.83 645.2 795.5C641.49 796.01 637.88 796.25 634.46 797.92C624.97 802.57 621.07 814.44 627.1 823.36C636.9 837.88 655.85 833.74 660.47 817.5C659.15 815.62 657.82 813.74 656.5 811.86C653.17 814.51 649.83 817.16 646.5 819.81C644.13 817.37 641.77 814.94 639.4 812.5C645.77 806.76 652.13 801.02 658.5 795.27C662.88 798.4 665.83 804.09 669.1 808.36C670.46 810.15 672.65 812.23 672.98 814.53C673.63 819.17 670.83 825.12 668.43 828.93C660.31 841.84 643.62 849.07 629.13 842.39C617.87 837.2 610.26 825.26 611.45 812.74C612.94 796.98 628.85 781.3 645.2 784.5Z" fill="#ffffff" fill-rule="evenodd"/>
+</svg></i><span class="wide">AGUAGDL.COM</span></div>
+</div>
+<script>
+const FPS = 30;
+const PAL = {
+  lavender: { ink: "#a0a0f4", ramp: ["#4838a0", "#7388d8", "#87b9ea", "#a9d6c9", "#5b7c25", "#f8c058"] },
+  coral:    { ink: "#f49088", ramp: ["#8a2f2c", "#f49088", "#3fae5a", "#58c8e0", "#7388d8", "#c8d8ff"] },
+  lime:     { ink: "#c8e870", ramp: ["#33451a", "#5b7c25", "#c8e870", "#f49088", "#7388d8", "#a0a0f4"] }
+};
+const BG = [26, 26, 26];
+
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, t0, d) => clamp((t - t0) / d);
+const outC = p => 1 - Math.pow(1 - p, 3);       // entrances
+const inC = p => p * p * p;                      // exits
+const outQ = p => 1 - (1 - p) * (1 - p), inQ = p => p * p, ioC = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const table = (tab, x) => { const f = clamp(x, 0, tab.length - 1), i = Math.min(tab.length - 2, Math.floor(f)); return lerp(tab[i], tab[i + 1], f - i); };
+const lerp = (a, b, p) => a + (b - a) * p;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function rnd(seed) { let s = seed >>> 0; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) + 0x9e3779b9 | 0) >>> 0) / 4294967296; }
+const la = document.getElementById("la"), lb = document.getElementById("lb");
+const bxA = document.getElementById("bg").getContext("2d"), bxB = document.getElementById("bg2").getContext("2d"); let bx = bxA;
+const smooth = (a, b, x) => { const p = clamp((x - a) / (b - a)); return p * p * (3 - 2 * p); };
+const WAVE_RAMP = [[0.000,"#1c1c1c"],[0.017,"#211f2b"],[0.033,"#262139"],[0.066,"#2d2557"],[0.095,"#352a70"],[0.145,"#40329d"],[0.187,"#4b3ac3"],[0.213,"#524ad3"],[0.232,"#595ad8"],[0.247,"#5f67db"],[0.281,"#6585e3"],[0.308,"#6d9de6"],[0.342,"#75bce6"],[0.358,"#75bed7"],[0.379,"#70b6c6"],[0.392,"#6eafbc"],[0.420,"#6ba3a5"],[0.474,"#649076"],[0.528,"#5b8845"],[0.590,"#517310"],[0.603,"#577919"],[0.612,"#5a7e20"],[0.638,"#608835"],[0.665,"#6d9547"],[0.758,"#8bb990"],[0.855,"#abe0dc"],[0.873,"#b5e8e7"],[0.882,"#bae8e0"],[0.929,"#ccdbb9"],[0.973,"#dacf94"],[1.000,"#e2c97d"]].map(([x, c]) => [x, hex(c)]);
+function pw2(tab, x) { if (x <= tab[0][0]) return tab[0][1]; for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const a = tab[i - 1], b = tab[i]; return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return tab[tab.length - 1][1]; }
+function rampRGB(tab, x) { if (x <= 0) return tab[0][1]; for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const a = tab[i - 1], b = tab[i], p = (x - a[0]) / (b[0] - a[0]); return [lerp(a[1][0], b[1][0], p), lerp(a[1][1], b[1][1], p), lerp(a[1][2], b[1][2], p)]; } return tab[tab.length - 1][1]; }
+</script>
+<script>
+const D = {"dur": 9};
+const DATA = {"variante":6,"nombre":"La nube que sube","acomodo":"arriba","dur":9,"texto":{"rotulo":"Zapopan · reportes de falta de agua","pregunta":"¿Dónde están?","linea":"La mayoría de los reportes vienen de colonias con gran altitud","marca":"mayoría","unidad":"reportes por cada 1,000 habitantes","cuadro_r":"Cada cuadro, 1 % de los reportes","cuadro_p":"Cada cuadro, 1 % de los habitantes","clave":"en colonias con gran altitud","arriba":"Arriba","abajo":"Abajo","arriba_d":"colonias a 1,627 m o más · 479 mil habitantes","abajo_d":"colonias debajo de 1,627 m · 964 mil habitantes","reportes":"reportes","calor":"densidad suavizada · reportes por km²"},"corte":1627,"esc":[{"desde":1480,"tasa":0.11},{"desde":1500,"tasa":0.04},{"desde":1520,"tasa":0.05},{"desde":1540,"tasa":0.04},{"desde":1560,"tasa":0.0},{"desde":1580,"tasa":0.19},{"desde":1600,"tasa":0.98},{"desde":1620,"tasa":4.33},{"desde":1640,"tasa":10.74},{"desde":1660,"tasa":13.36},{"desde":1680,"tasa":7.8},{"desde":1700,"tasa":13.72},{"desde":1720,"tasa":16.64}],"luz_desde":1620,"regla":[1380,1800],"vmax":57.42,"eje_y":225,"min_pob":500,"pct_r":89,"pct_p":33,"cuenta":{"arriba":5009,"abajo":599},"col":[{"e":1679,"pob":1891,"r":0},{"e":1527,"pob":1996,"r":0},{"e":1709,"pob":834,"r":0},{"e":1628,"pob":604,"r":0},{"e":1621,"pob":3565,"r":0},{"e":1605,"pob":2462,"r":7},{"e":1612,"pob":1334,"r":0},{"e":1612,"pob":394,"r":1},{"e":1541,"pob":8802,"r":0},{"e":1540,"pob":504,"r":0},{"e":1613,"pob":54,"r":0},{"e":1658,"pob":0,"r":0},{"e":1624,"pob":110,"r":0},{"e":1614,"pob":147,"r":0},{"e":1620,"pob":86,"r":0},{"e":1601,"pob":0,"r":0},{"e":1600,"pob":0,"r":0},{"e":1599,"pob":0,"r":0},{"e":1582,"pob":5824,"r":0},{"e":1600,"pob":0,"r":0},{"e":1593,"pob":2118,"r":0},{"e":1618,"pob":0,"r":0},{"e":1600,"pob":872,"r":0},{"e":1598,"pob":577,"r":0},{"e":1598,"pob":433,"r":0},{"e":1596,"pob":1249,"r":0},{"e":1562,"pob":0,"r":0},{"e":1600,"pob":4414,"r":0},{"e":1610,"pob":138,"r":0},{"e":1640,"pob":0,"r":0},{"e":1647,"pob":417,"r":0},{"e":1600,"pob":2564,"r":0},{"e":1600,"pob":611,"r":0},{"e":1603,"pob":0,"r":0},{"e":1651,"pob":3767,"r":86},{"e":1614,"pob":14592,"r":0},{"e":1671,"pob":21245,"r":21},{"e":1582,"pob":125,"r":0},{"e":1628,"pob":188,"r":0},{"e":1708,"pob":937,"r":47},{"e":1490,"pob":6790,"r":0},{"e":1464,"pob":2571,"r":0},{"e":1511,"pob":9616,"r":0},{"e":1646,"pob":541,"r":0},{"e":1564,"pob":954,"r":0},{"e":1518,"pob":3292,"r":0},{"e":1731,"pob":7,"r":0},{"e":1680,"pob":0,"r":0},{"e":1637,"pob":531,"r":0},{"e":1491,"pob":8433,"r":3},{"e":1690,"pob":4407,"r":2},{"e":1630,"pob":1934,"r":0},{"e":1583,"pob":864,"r":0},{"e":1659,"pob":501,"r":63},{"e":1607,"pob":346,"r":0},{"e":1503,"pob":7307,"r":0},{"e":1440,"pob":2355,"r":0},{"e":1581,"pob":0,"r":0},{"e":1621,"pob":113,"r":1},{"e":1604,"pob":148,"r":0},{"e":1631,"pob":193,"r":0},{"e":1604,"pob":328,"r":0},{"e":1575,"pob":1288,"r":0},{"e":1524,"pob":1009,"r":0},{"e":1700,"pob":0,"r":0},{"e":1617,"pob":659,"r":0},{"e":1589,"pob":709,"r":0},{"e":1405,"pob":3121,"r":0},{"e":1558,"pob":3113,"r":0},{"e":1591,"pob":709,"r":0},{"e":1671,"pob":1276,"r":0},{"e":1752,"pob":1007,"r":12},{"e":1661,"pob":173,"r":0},{"e":1567,"pob":2384,"r":0},{"e":1599,"pob":127,"r":0},{"e":1603,"pob":600,"r":0},{"e":1645,"pob":662,"r":2},{"e":1649,"pob":599,"r":21},{"e":1635,"pob":3468,"r":101},{"e":1606,"pob":6936,"r":0},{"e":1526,"pob":1224,"r":0},{"e":1583,"pob":1040,"r":0},{"e":1499,"pob":1473,"r":0},{"e":1675,"pob":4673,"r":4},{"e":1597,"pob":0,"r":0},{"e":1790,"pob":0,"r":0},{"e":1587,"pob":680,"r":0},{"e":1607,"pob":2952,"r":1},{"e":1565,"pob":0,"r":0},{"e":1690,"pob":343,"r":0},{"e":1569,"pob":132,"r":0},{"e":1580,"pob":5987,"r":0},{"e":1639,"pob":82,"r":0},{"e":1640,"pob":867,"r":25},{"e":1664,"pob":1496,"r":253,"top":5},{"e":1641,"pob":1119,"r":0},{"e":1613,"pob":1120,"r":0},{"e":1611,"pob":1940,"r":0},{"e":1639,"pob":0,"r":0},{"e":1670,"pob":657,"r":0},{"e":1674,"pob":1228,"r":0},{"e":1735,"pob":14056,"r":0},{"e":1622,"pob":2087,"r":10},{"e":1610,"pob":4151,"r":1},{"e":1668,"pob":12785,"r":449,"top":2},{"e":1639,"pob":154,"r":0},{"e":1624,"pob":1627,"r":1},{"e":1544,"pob":643,"r":0},{"e":1529,"pob":2956,"r":0},{"e":1627,"pob":441,"r":0},{"e":1618,"pob":27,"r":0},{"e":1685,"pob":4805,"r":37},{"e":1650,"pob":2353,"r":0},{"e":1640,"pob":2468,"r":0},{"e":1599,"pob":1034,"r":0},{"e":1580,"pob":285,"r":0},{"e":1518,"pob":1162,"r":1},{"e":1580,"pob":15,"r":0},{"e":1613,"pob":2020,"r":0},{"e":1610,"pob":1081,"r":0},{"e":1600,"pob":221,"r":0},{"e":1648,"pob":84,"r":0},{"e":1665,"pob":4,"r":0},{"e":1630,"pob":5345,"r":0},{"e":1637,"pob":1577,"r":0},{"e":1652,"pob":1249,"r":2},{"e":1624,"pob":810,"r":0},{"e":1648,"pob":0,"r":0},{"e":1540,"pob":1356,"r":0},{"e":1543,"pob":24918,"r":2},{"e":1549,"pob":1721,"r":0},{"e":1583,"pob":0,"r":0},{"e":1590,"pob":0,"r":0},{"e":1635,"pob":2510,"r":0},{"e":1585,"pob":0,"r":0},{"e":1583,"pob":355,"r":0},{"e":1581,"pob":655,"r":0},{"e":1601,"pob":0,"r":0},{"e":1600,"pob":0,"r":0},{"e":1600,"pob":0,"r":0},{"e":1600,"pob":0,"r":0},{"e":1737,"pob":548,"r":0},{"e":1720,"pob":386,"r":0},{"e":1601,"pob":1083,"r":0},{"e":1603,"pob":156,"r":0},{"e":1582,"pob":0,"r":0},{"e":1664,"pob":335,"r":3},{"e":1625,"pob":224,"r":0},{"e":1577,"pob":0,"r":0},{"e":1573,"pob":0,"r":0},{"e":1729,"pob":543,"r":0},{"e":1580,"pob":0,"r":0},{"e":1620,"pob":492,"r":0},{"e":1725,"pob":232,"r":0},{"e":1600,"pob":496,"r":0},{"e":1641,"pob":0,"r":0},{"e":1599,"pob":0,"r":0},{"e":1631,"pob":27,"r":0},{"e":1618,"pob":0,"r":0},{"e":1622,"pob":260,"r":0},{"e":1564,"pob":0,"r":0},{"e":1667,"pob":91,"r":0},{"e":1606,"pob":2579,"r":0},{"e":1526,"pob":5300,"r":0},{"e":1601,"pob":0,"r":0},{"e":1563,"pob":1977,"r":0},{"e":1621,"pob":1686,"r":0},{"e":1646,"pob":637,"r":0},{"e":1622,"pob":175,"r":0},{"e":1559,"pob":836,"r":0},{"e":1713,"pob":0,"r":0},{"e":1665,"pob":150,"r":0},{"e":1609,"pob":0,"r":0},{"e":1619,"pob":2207,"r":0},{"e":1661,"pob":188,"r":0},{"e":1634,"pob":526,"r":0},{"e":1664,"pob":1572,"r":0},{"e":1597,"pob":181,"r":0},{"e":1626,"pob":2152,"r":0},{"e":1523,"pob":1423,"r":0},{"e":1619,"pob":0,"r":0},{"e":1616,"pob":280,"r":3},{"e":1550,"pob":847,"r":0},{"e":1601,"pob":1010,"r":0},{"e":1667,"pob":0,"r":0},{"e":1669,"pob":33,"r":0},{"e":1668,"pob":6,"r":0},{"e":1502,"pob":4549,"r":0},{"e":1562,"pob":1704,"r":0},{"e":1630,"pob":8338,"r":0},{"e":1598,"pob":0,"r":0},{"e":1606,"pob":4553,"r":48},{"e":1650,"pob":4173,"r":0},{"e":1560,"pob":845,"r":0},{"e":1654,"pob":545,"r":1},{"e":1578,"pob":990,"r":0},{"e":1634,"pob":11912,"r":4},{"e":1617,"pob":0,"r":0},{"e":1691,"pob":2106,"r":61},{"e":1682,"pob":732,"r":0},{"e":1589,"pob":7,"r":0},{"e":1599,"pob":1339,"r":0},{"e":1611,"pob":4551,"r":67},{"e":1620,"pob":589,"r":0},{"e":1555,"pob":771,"r":1},{"e":1600,"pob":0,"r":0},{"e":1594,"pob":0,"r":0},{"e":1636,"pob":837,"r":0},{"e":1681,"pob":1612,"r":30},{"e":1627,"pob":0,"r":0},{"e":1629,"pob":957,"r":0},{"e":1705,"pob":2001,"r":68},{"e":1621,"pob":189,"r":0},{"e":1574,"pob":5393,"r":0},{"e":1626,"pob":1804,"r":0},{"e":1587,"pob":565,"r":0},{"e":1601,"pob":335,"r":0},{"e":1662,"pob":509,"r":0},{"e":1548,"pob":3428,"r":0},{"e":1653,"pob":62,"r":0},{"e":1658,"pob":0,"r":0},{"e":1702,"pob":0,"r":0},{"e":1597,"pob":1834,"r":0},{"e":1645,"pob":1041,"r":11},{"e":1626,"pob":717,"r":0},{"e":1663,"pob":141,"r":0},{"e":1705,"pob":1712,"r":0},{"e":1596,"pob":1771,"r":0},{"e":1624,"pob":3435,"r":0},{"e":1599,"pob":56,"r":0},{"e":1651,"pob":0,"r":0},{"e":1618,"pob":1044,"r":0},{"e":1619,"pob":2785,"r":0},{"e":1512,"pob":66,"r":0},{"e":1549,"pob":343,"r":0},{"e":1627,"pob":0,"r":0},{"e":1669,"pob":1792,"r":362,"top":4},{"e":1647,"pob":1646,"r":200},{"e":1649,"pob":677,"r":2},{"e":1532,"pob":516,"r":0},{"e":1623,"pob":4229,"r":2},{"e":1594,"pob":0,"r":0},{"e":1624,"pob":234,"r":0},{"e":1587,"pob":0,"r":0},{"e":1592,"pob":808,"r":0},{"e":1651,"pob":4052,"r":135},{"e":1588,"pob":5631,"r":21},{"e":1598,"pob":1406,"r":0},{"e":1643,"pob":864,"r":0},{"e":1620,"pob":1670,"r":0},{"e":1597,"pob":1058,"r":0},{"e":1652,"pob":620,"r":0},{"e":1620,"pob":1011,"r":0},{"e":1602,"pob":4096,"r":0},{"e":1506,"pob":1965,"r":0},{"e":1217,"pob":0,"r":0},{"e":1433,"pob":6688,"r":1},{"e":1555,"pob":0,"r":0},{"e":1572,"pob":410,"r":0},{"e":1634,"pob":811,"r":0},{"e":1083,"pob":0,"r":0},{"e":1530,"pob":639,"r":0},{"e":1632,"pob":10330,"r":0},{"e":1657,"pob":676,"r":6},{"e":1636,"pob":3351,"r":117},{"e":1525,"pob":1296,"r":0},{"e":1599,"pob":1436,"r":0},{"e":1631,"pob":1652,"r":17},{"e":1543,"pob":440,"r":0},{"e":1606,"pob":780,"r":0},{"e":1488,"pob":4042,"r":0},{"e":1621,"pob":179,"r":0},{"e":1619,"pob":14765,"r":3},{"e":1596,"pob":55,"r":0},{"e":1615,"pob":2598,"r":25},{"e":1690,"pob":898,"r":47},{"e":1544,"pob":741,"r":0},{"e":1602,"pob":0,"r":0},{"e":1514,"pob":4090,"r":0},{"e":1588,"pob":349,"r":0},{"e":1636,"pob":1690,"r":0},{"e":1512,"pob":982,"r":0},{"e":1615,"pob":3688,"r":2},{"e":1619,"pob":18936,"r":0},{"e":1571,"pob":9934,"r":0},{"e":1571,"pob":897,"r":0},{"e":1615,"pob":1528,"r":0},{"e":1540,"pob":994,"r":0},{"e":1687,"pob":2338,"r":12},{"e":1630,"pob":593,"r":1},{"e":1632,"pob":2815,"r":36},{"e":1644,"pob":2643,"r":15},{"e":1656,"pob":4774,"r":32},{"e":1601,"pob":1296,"r":0},{"e":1626,"pob":2467,"r":1},{"e":1595,"pob":1125,"r":0},{"e":1544,"pob":1055,"r":0},{"e":1613,"pob":11914,"r":29},{"e":1597,"pob":505,"r":0},{"e":1618,"pob":1882,"r":0},{"e":1658,"pob":477,"r":8},{"e":1622,"pob":780,"r":0},{"e":1609,"pob":122,"r":0},{"e":1627,"pob":5039,"r":0},{"e":1500,"pob":5636,"r":0},{"e":1618,"pob":1270,"r":0},{"e":1686,"pob":32,"r":0},{"e":1645,"pob":7541,"r":115},{"e":1691,"pob":2435,"r":11},{"e":1684,"pob":305,"r":0},{"e":1628,"pob":2716,"r":5},{"e":1608,"pob":2154,"r":0},{"e":1722,"pob":205,"r":31},{"e":1690,"pob":1006,"r":3},{"e":1716,"pob":1641,"r":10},{"e":1653,"pob":1850,"r":0},{"e":1418,"pob":6347,"r":0},{"e":1535,"pob":489,"r":0},{"e":1626,"pob":458,"r":0},{"e":1609,"pob":306,"r":0},{"e":1563,"pob":928,"r":0},{"e":1588,"pob":612,"r":0},{"e":1720,"pob":548,"r":0},{"e":1590,"pob":3938,"r":0},{"e":1539,"pob":3771,"r":0},{"e":1582,"pob":15456,"r":0},{"e":1609,"pob":0,"r":0},{"e":1655,"pob":0,"r":0},{"e":1652,"pob":0,"r":0},{"e":1624,"pob":2032,"r":0},{"e":1600,"pob":0,"r":0},{"e":1660,"pob":1554,"r":1},{"e":1515,"pob":3112,"r":1},{"e":1620,"pob":846,"r":3},{"e":1610,"pob":2682,"r":0},{"e":1676,"pob":0,"r":1},{"e":1593,"pob":0,"r":2},{"e":1573,"pob":54,"r":0},{"e":1602,"pob":195,"r":0},{"e":1590,"pob":50,"r":0},{"e":1660,"pob":1240,"r":0},{"e":1617,"pob":580,"r":0},{"e":1634,"pob":532,"r":0},{"e":1608,"pob":15126,"r":0},{"e":1612,"pob":1046,"r":0},{"e":1632,"pob":5477,"r":0},{"e":1598,"pob":64,"r":0},{"e":1619,"pob":0,"r":0},{"e":1598,"pob":403,"r":0},{"e":1529,"pob":3092,"r":1},{"e":1623,"pob":9499,"r":163},{"e":1598,"pob":3597,"r":0},{"e":1638,"pob":1897,"r":0},{"e":1626,"pob":7519,"r":1},{"e":1620,"pob":3699,"r":0},{"e":1652,"pob":635,"r":2},{"e":1629,"pob":599,"r":8},{"e":1622,"pob":3137,"r":0},{"e":1635,"pob":203,"r":0},{"e":1578,"pob":3967,"r":0},{"e":1608,"pob":293,"r":0},{"e":1568,"pob":2655,"r":0},{"e":1670,"pob":871,"r":0},{"e":1774,"pob":6,"r":0},{"e":1590,"pob":1073,"r":1},{"e":1552,"pob":91,"r":0},{"e":1605,"pob":5372,"r":3},{"e":1610,"pob":9905,"r":96},{"e":1603,"pob":1593,"r":2},{"e":1615,"pob":2178,"r":0},{"e":1640,"pob":468,"r":0},{"e":1496,"pob":399,"r":0},{"e":1581,"pob":64,"r":0},{"e":1603,"pob":1779,"r":0},{"e":1611,"pob":2332,"r":1},{"e":1517,"pob":3889,"r":1},{"e":1631,"pob":961,"r":28},{"e":1739,"pob":15137,"r":513,"top":1},{"e":1595,"pob":43,"r":0},{"e":1599,"pob":2023,"r":0},{"e":1555,"pob":12376,"r":0},{"e":1639,"pob":0,"r":0},{"e":1597,"pob":14173,"r":0},{"e":1510,"pob":4723,"r":0},{"e":1563,"pob":132,"r":0},{"e":1622,"pob":8032,"r":1},{"e":1680,"pob":506,"r":16},{"e":1681,"pob":120,"r":0},{"e":1390,"pob":3999,"r":0},{"e":1636,"pob":609,"r":46},{"e":1590,"pob":1847,"r":2},{"e":1539,"pob":3732,"r":0},{"e":1649,"pob":2272,"r":4},{"e":1605,"pob":94,"r":0},{"e":1614,"pob":559,"r":0},{"e":1596,"pob":918,"r":0},{"e":1599,"pob":2875,"r":0},{"e":1600,"pob":3587,"r":6},{"e":1659,"pob":654,"r":0},{"e":1686,"pob":294,"r":7},{"e":1601,"pob":312,"r":0},{"e":1631,"pob":3244,"r":0},{"e":1580,"pob":177,"r":0},{"e":1552,"pob":1551,"r":0},{"e":1621,"pob":0,"r":0},{"e":1600,"pob":665,"r":0},{"e":1618,"pob":9128,"r":0},{"e":1548,"pob":304,"r":0},{"e":1607,"pob":0,"r":0},{"e":1634,"pob":214,"r":2},{"e":1618,"pob":205,"r":0},{"e":1614,"pob":1998,"r":4},{"e":1645,"pob":715,"r":0},{"e":1640,"pob":0,"r":0},{"e":1599,"pob":124,"r":0},{"e":1600,"pob":4794,"r":0},{"e":1600,"pob":61,"r":0},{"e":1619,"pob":116,"r":0},{"e":1701,"pob":1174,"r":0},{"e":1586,"pob":479,"r":0},{"e":1581,"pob":566,"r":0},{"e":1591,"pob":0,"r":0},{"e":1604,"pob":1547,"r":1},{"e":1643,"pob":8938,"r":10},{"e":1601,"pob":632,"r":0},{"e":1525,"pob":5958,"r":0},{"e":1568,"pob":10565,"r":0},{"e":1596,"pob":264,"r":0},{"e":1618,"pob":751,"r":1},{"e":1620,"pob":1624,"r":0},{"e":1468,"pob":6000,"r":0},{"e":1595,"pob":1313,"r":0},{"e":1621,"pob":3451,"r":0},{"e":1627,"pob":2549,"r":10},{"e":1475,"pob":3639,"r":0},{"e":1580,"pob":1466,"r":0},{"e":1658,"pob":29281,"r":230},{"e":1595,"pob":764,"r":0},{"e":1597,"pob":5254,"r":0},{"e":1622,"pob":834,"r":0},{"e":1620,"pob":79,"r":0},{"e":1677,"pob":1593,"r":0},{"e":1611,"pob":0,"r":0},{"e":1677,"pob":383,"r":41},{"e":1646,"pob":372,"r":0},{"e":1641,"pob":4839,"r":0},{"e":1640,"pob":2662,"r":0},{"e":1482,"pob":0,"r":0},{"e":1619,"pob":0,"r":0},{"e":1619,"pob":341,"r":0},{"e":1700,"pob":153,"r":0},{"e":1701,"pob":225,"r":0},{"e":1710,"pob":810,"r":0},{"e":1581,"pob":0,"r":0},{"e":1660,"pob":148,"r":0},{"e":1625,"pob":0,"r":0},{"e":1716,"pob":352,"r":0},{"e":1657,"pob":2765,"r":0},{"e":1634,"pob":0,"r":0},{"e":1636,"pob":69,"r":0},{"e":1432,"pob":3071,"r":0},{"e":1655,"pob":135,"r":41},{"e":1656,"pob":380,"r":0},{"e":1612,"pob":2230,"r":0},{"e":1618,"pob":3924,"r":3},{"e":1572,"pob":4536,"r":0},{"e":1644,"pob":1309,"r":0},{"e":1706,"pob":99,"r":3},{"e":1702,"pob":49,"r":0},{"e":1695,"pob":787,"r":0},{"e":1629,"pob":121,"r":0},{"e":1615,"pob":2900,"r":0},{"e":1655,"pob":206,"r":0},{"e":1604,"pob":6963,"r":0},{"e":1638,"pob":306,"r":0},{"e":1668,"pob":16496,"r":100},{"e":1684,"pob":1024,"r":0},{"e":1651,"pob":1764,"r":8},{"e":1599,"pob":1151,"r":0},{"e":1646,"pob":529,"r":0},{"e":1660,"pob":1145,"r":14},{"e":1622,"pob":5957,"r":0},{"e":1650,"pob":1051,"r":7},{"e":1657,"pob":356,"r":0},{"e":1642,"pob":921,"r":99},{"e":1595,"pob":8973,"r":0},{"e":1594,"pob":3596,"r":0},{"e":1619,"pob":4937,"r":0},{"e":1580,"pob":1659,"r":0},{"e":1651,"pob":826,"r":4},{"e":1630,"pob":2937,"r":0},{"e":1600,"pob":571,"r":0},{"e":1669,"pob":1472,"r":36},{"e":1635,"pob":14405,"r":16},{"e":1652,"pob":2190,"r":5},{"e":1520,"pob":1691,"r":0},{"e":1635,"pob":5902,"r":47},{"e":1759,"pob":0,"r":0},{"e":1569,"pob":179,"r":0},{"e":1629,"pob":663,"r":0},{"e":1633,"pob":378,"r":0},{"e":1651,"pob":8125,"r":174},{"e":1629,"pob":2415,"r":0},{"e":1588,"pob":272,"r":0},{"e":1649,"pob":1596,"r":0},{"e":1639,"pob":59,"r":0},{"e":1378,"pob":0,"r":0},{"e":1620,"pob":1863,"r":0},{"e":1616,"pob":299,"r":0},{"e":1596,"pob":505,"r":0},{"e":1604,"pob":0,"r":0},{"e":1600,"pob":560,"r":0},{"e":1602,"pob":405,"r":0},{"e":1600,"pob":5284,"r":0},{"e":1639,"pob":1270,"r":46},{"e":1619,"pob":2458,"r":35},{"e":1633,"pob":2728,"r":157},{"e":1639,"pob":439,"r":0},{"e":1661,"pob":0,"r":0},{"e":1619,"pob":0,"r":0},{"e":1599,"pob":214,"r":0},{"e":1588,"pob":5690,"r":2},{"e":1588,"pob":717,"r":2},{"e":1656,"pob":2582,"r":6},{"e":1600,"pob":0,"r":0},{"e":1637,"pob":536,"r":2},{"e":1654,"pob":258,"r":9},{"e":1663,"pob":1239,"r":7},{"e":1599,"pob":473,"r":0},{"e":1653,"pob":352,"r":0},{"e":1620,"pob":832,"r":0},{"e":1638,"pob":1305,"r":0},{"e":1588,"pob":1166,"r":0},{"e":1597,"pob":19,"r":0},{"e":1683,"pob":802,"r":1},{"e":1616,"pob":313,"r":0},{"e":1613,"pob":0,"r":0},{"e":1616,"pob":1488,"r":0},{"e":1577,"pob":1198,"r":0},{"e":1510,"pob":2370,"r":0},{"e":1620,"pob":1063,"r":0},{"e":1680,"pob":0,"r":0},{"e":1599,"pob":11,"r":0},{"e":1497,"pob":2224,"r":0},{"e":1603,"pob":2389,"r":0},{"e":1615,"pob":45,"r":0},{"e":1600,"pob":360,"r":0},{"e":1599,"pob":4363,"r":0},{"e":1577,"pob":3456,"r":0},{"e":1599,"pob":250,"r":0},{"e":1626,"pob":77,"r":0},{"e":1628,"pob":0,"r":0},{"e":1577,"pob":227,"r":0},{"e":1642,"pob":2340,"r":98},{"e":1709,"pob":244,"r":0},{"e":1590,"pob":2644,"r":0},{"e":1612,"pob":310,"r":0},{"e":1646,"pob":359,"r":0},{"e":1609,"pob":957,"r":3},{"e":1623,"pob":0,"r":0},{"e":1616,"pob":1565,"r":0},{"e":1616,"pob":0,"r":0},{"e":1602,"pob":544,"r":0},{"e":1620,"pob":364,"r":0},{"e":1624,"pob":671,"r":0},{"e":1666,"pob":946,"r":18},{"e":1544,"pob":1067,"r":0},{"e":1494,"pob":525,"r":0},{"e":1604,"pob":1821,"r":0},{"e":1603,"pob":882,"r":0},{"e":1577,"pob":284,"r":0},{"e":1463,"pob":1721,"r":0},{"e":1584,"pob":2706,"r":0},{"e":1634,"pob":0,"r":0},{"e":1373,"pob":0,"r":0},{"e":1586,"pob":7532,"r":0},{"e":1573,"pob":1450,"r":0},{"e":1576,"pob":4592,"r":0},{"e":1599,"pob":2950,"r":1},{"e":1666,"pob":20094,"r":6},{"e":1568,"pob":425,"r":0},{"e":1554,"pob":269,"r":0},{"e":1694,"pob":114,"r":0},{"e":1618,"pob":0,"r":0},{"e":1613,"pob":1604,"r":0},{"e":1673,"pob":20336,"r":374,"top":3},{"e":1642,"pob":1332,"r":0},{"e":1583,"pob":2602,"r":2},{"e":1576,"pob":1184,"r":0},{"e":1600,"pob":7209,"r":0},{"e":1612,"pob":18278,"r":0},{"e":1617,"pob":7957,"r":0},{"e":1654,"pob":2214,"r":24},{"e":1600,"pob":2411,"r":0},{"e":1533,"pob":1648,"r":0},{"e":1613,"pob":744,"r":0},{"e":1666,"pob":1569,"r":0},{"e":1539,"pob":1722,"r":0},{"e":1652,"pob":0,"r":0},{"e":1585,"pob":993,"r":0},{"e":1581,"pob":98,"r":0},{"e":1597,"pob":0,"r":0},{"e":1619,"pob":910,"r":0},{"e":1638,"pob":933,"r":0},{"e":1636,"pob":1033,"r":0},{"e":1656,"pob":1075,"r":0},{"e":1656,"pob":163,"r":0},{"e":1658,"pob":3762,"r":0},{"e":1664,"pob":475,"r":0},{"e":1662,"pob":706,"r":0},{"e":1660,"pob":998,"r":0},{"e":1647,"pob":139,"r":0},{"e":1598,"pob":807,"r":0},{"e":1665,"pob":352,"r":0},{"e":1600,"pob":518,"r":0},{"e":1536,"pob":14482,"r":1},{"e":1418,"pob":64,"r":0},{"e":1566,"pob":2570,"r":0},{"e":1625,"pob":897,"r":17},{"e":1644,"pob":155,"r":0},{"e":1605,"pob":240,"r":0},{"e":1602,"pob":0,"r":0},{"e":1604,"pob":5293,"r":0},{"e":1599,"pob":2214,"r":0},{"e":1629,"pob":0,"r":0},{"e":1690,"pob":633,"r":1},{"e":1582,"pob":2212,"r":0},{"e":1622,"pob":308,"r":0},{"e":1509,"pob":1742,"r":0},{"e":1599,"pob":774,"r":0},{"e":1664,"pob":707,"r":0},{"e":1670,"pob":529,"r":0},{"e":1609,"pob":0,"r":0},{"e":1638,"pob":663,"r":45},{"e":1644,"pob":1341,"r":77},{"e":1519,"pob":139,"r":0},{"e":1685,"pob":2844,"r":0},{"e":1618,"pob":2064,"r":0},{"e":1612,"pob":32640,"r":0},{"e":1556,"pob":1377,"r":0},{"e":1565,"pob":5713,"r":0},{"e":1661,"pob":1574,"r":0},{"e":1680,"pob":923,"r":0},{"e":1682,"pob":362,"r":6},{"e":1599,"pob":6412,"r":0},{"e":1638,"pob":556,"r":4},{"e":1587,"pob":3155,"r":0},{"e":1600,"pob":68,"r":0},{"e":1649,"pob":8651,"r":0},{"e":1610,"pob":1160,"r":6},{"e":1524,"pob":3459,"r":1},{"e":1602,"pob":4551,"r":0},{"e":1497,"pob":3292,"r":0},{"e":1600,"pob":3558,"r":0},{"e":1633,"pob":115,"r":0},{"e":1642,"pob":483,"r":1},{"e":1561,"pob":540,"r":0},{"e":1506,"pob":19111,"r":0},{"e":1608,"pob":10157,"r":0},{"e":1642,"pob":475,"r":1},{"e":1552,"pob":250,"r":0},{"e":1634,"pob":476,"r":4},{"e":1639,"pob":72,"r":0},{"e":1626,"pob":2801,"r":3},{"e":1661,"pob":1114,"r":2},{"e":1491,"pob":237,"r":0},{"e":1557,"pob":2436,"r":0},{"e":1660,"pob":304,"r":17},{"e":1606,"pob":2204,"r":0},{"e":1689,"pob":441,"r":1},{"e":1608,"pob":354,"r":0},{"e":1674,"pob":347,"r":0},{"e":1614,"pob":1840,"r":0},{"e":1600,"pob":653,"r":0},{"e":1601,"pob":1748,"r":0},{"e":1635,"pob":1455,"r":2},{"e":1509,"pob":795,"r":0},{"e":1618,"pob":154,"r":0},{"e":1636,"pob":1554,"r":0},{"e":1607,"pob":0,"r":0},{"e":1660,"pob":263,"r":0},{"e":1589,"pob":0,"r":0},{"e":1586,"pob":944,"r":0},{"e":1672,"pob":86,"r":1},{"e":1637,"pob":992,"r":3},{"e":1602,"pob":898,"r":0},{"e":1589,"pob":6544,"r":0},{"e":1650,"pob":206,"r":0},{"e":1657,"pob":3037,"r":0},{"e":1659,"pob":2443,"r":101},{"e":1500,"pob":5145,"r":0},{"e":1602,"pob":32,"r":0},{"e":1592,"pob":74,"r":0},{"e":1600,"pob":0,"r":1},{"e":1788,"pob":0,"r":0},{"e":1618,"pob":4534,"r":0},{"e":1786,"pob":171,"r":0},{"e":1660,"pob":177,"r":0},{"e":1649,"pob":165,"r":0},{"e":1769,"pob":0,"r":0},{"e":1620,"pob":1231,"r":0},{"e":1740,"pob":885,"r":52},{"e":1591,"pob":72,"r":1},{"e":1569,"pob":689,"r":0},{"e":1697,"pob":746,"r":2},{"e":1534,"pob":2479,"r":0},{"e":1580,"pob":189,"r":0}]};
+/* Motor del look wrapped en 16:9. Cada estilo es función de t; sin relojes ni azar sin semilla.
+   Tiempos de la tabla de la skill: entrada de texto 0.23 s subiendo 36 px, salida de escena 0.10 s en su lugar,
+   empuje 0.2333 s, número que rueda 0.8 s. Lo demás (crecer barras, mapas) conserva los tiempos del guion aprobado. */
+const DUR = D.dur, W = 1920, H = 1080, SUBE = 0;
+const $ = id => document.getElementById(id);
+const suave = x => 1 - Math.pow(1 - clamp(x), 3);
+const vaiven = x => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const miles = n => Math.round(n).toLocaleString("en-US");
+const vaYviene = (t, T) => { const p = ((t % (2 * T)) + 2 * T) % (2 * T); return p < T ? p : 2 * T - p; };
+
+/* ---------- fondos en horizontal ----------
+   Los fondos de la plantilla son verticales (402 × 874 de la grabación). Aquí cada uno se estira al cuadro 16:9: u y v siguen siendo 0–1 del escenario.
+   El lienzo mide 20 px más que el escenario por lado, para que el desenfoque no tenga orilla. */
+function res(w, h) { const c = bx.canvas; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } }
+/* MASCARA [te, bs]: las bandas solo se ven arriba (hasta te del alto) y, más tenues, abajo (desde bs); el centro queda oscuro para el contenido.
+   Lo que la grabación tiene en su 26 % de arriba y su 25 % de abajo se acomoda en esas dos franjas. */
+let MASCARA = null;
+let ONDEO = null;
+function drawRGB(Wp, Hp, fn0) { const w = Hp, h = Wp; res(w, h); const img = bx.createImageData(w, h), d = img.data, M = MASCARA, G = [26, 26, 26];
+  const fn = !M ? fn0 : (u, v) => { let vv, k; if (v < .5) { vv = v * .26 / M[0]; k = 1 - smooth(M[0] - .08, M[0], v); } else { vv = 1 - (1 - v) * .25 / (1 - M[1]); k = .6 * smooth(M[1], M[1] + .07, v); }
+    if (k <= 0) return G; const c = fn0(u, vv); return [lerp(26, c[0], k), lerp(26, c[1], k), lerp(26, c[2], k)]; };
+  const O = ONDEO, fw = !O ? fn : (u, v) => { const k = 2 * Math.PI, c = v < .5 ? -1 : 1;
+    /* ondeo: dos ondas que corren de lado a lado a distinto paso, y las bandas respiran hacia el centro (Ricardo, 2 dic 2026: «more wave like and expressive») */
+    const dv = .045 * Math.sin(k * (1.2 * u - .22 * O)) + .02 * Math.sin(k * (2.7 * u + .37 * O) + 1.3) + c * .03 * Math.sin(1.4 * O);
+    return fn(u + .015 * Math.sin(k * (.8 * v + .15 * O)), v + dv); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = fw(((x + .5) / w * (W + 40) - 20) / W, ((y + .5) / h * (H + 40) - 20) / H), i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+  bx.putImageData(img, 0, 0); }
+/* bgArcs con la paleta fija (e = 0 verde-lima, 1 roja) y el remolino de arriba yendo y viniendo por sus rejillas trazadas, para que no se detenga en escenas largas. */
+function arcos(t, e) { const rec = t + 4.085, ramp = ARC_K.map((k, i) => [k, [0, 1, 2].map(j => lerp(ARC_A[i][j], ARC_B[i][j], e))]);
+  const rt = e ? 7.15 + vaYviene(t, 1.95) : 4.1 + vaYviene(t, 2.35), peak = 685 + 12.5 * (rec - 3.5);
+  let k0 = 0; while (k0 < ARC_TT.length - 2 && rt >= ARC_TT[k0 + 1]) k0++; const k1 = k0 + 1, kf = clamp((rt - ARC_TT[k0]) / (ARC_TT[k1] - ARC_TT[k0]));
+  drawRGB(270, 480, (u, v) => { const X = u * 402, Y = v * 874; let h = 0;
+    if (Y > 560) { const rho = Math.hypot(X - 420, Y - 1458), p = (peak - rho) / 65, rip = pw2(ARC_P, p - Math.floor(p)); h = lerp(.83, rip, smooth(630, 665, rho)) * smooth(748, 700, rho); }
+    else if (Y < 250) { const gx = clamp(X / 4, 0, ARC_GW - 1.001), gy = clamp(Y / 4, 0, ARC_GH - 1.001), xi = Math.floor(gx), yi = Math.floor(gy), xf = gx - xi, yf = gy - yi, o = yi * ARC_GW + xi;
+      const at = T => lerp(lerp(T[o], T[o + 1], xf), lerp(T[o + ARC_GW], T[o + ARC_GW + 1], xf), yf); h = lerp(at(ARC_T[k0]), at(ARC_T[k1]), kf) / 255; }
+    return rampRGB(ramp, h); }); }
+function liso() { res(48, 27); bx.fillStyle = "#1a1a1a"; bx.fillRect(0, 0, 48, 27); }
+function ondea(t, f) { ONDEO = t; f(); ONDEO = null; }
+/* Ondas de gota (Ricardo, 2 dic 2026, noche: «more like the source… how a droplet makes waves when hitting a body of water»). Sustituyen a bgRipple + ondeo en los tres fondos de ondas.
+   Anillos que salen del centro del cuadro, vistos como elipses anchas; solo se ven los sectores de arriba y de abajo, como los arcos apilados de la grabación (01-marca-intro).
+   La altura pasa por WAVE_RAMP, la rampa trazada. Los valores de GOTA son los que Ricardo fijó con los controles de ondas-prueba.html; ti = segundos desde el impacto. */
+const GOTA = { anillos: 2.75, vel: .07, gamma: 1.14, filo: .6, ancho: 2.53, sector: .63, borde: 6.9, hueco: .49, fundido: .2, brillo: .87, frente: 3.25, golpe: .1, latido: .025, blur: 6 };
+function gota(ti) { const g = GOTA, PI2 = 2 * Math.PI, rMax = Math.pow(1.15, g.gamma), G0 = WAVE_RAMP[0][1];
+  const fr = ti <= 0 ? -1 : 1.6 * (1 - Math.exp(-ti * g.frente / 1.6)), beat = 1 + g.latido * Math.pow(.5 + .5 * Math.cos(PI2 * ti / .75), 3);
+  drawRGB(270, 480, (u, v) => { const X = (u - .5) * W / 540 / g.ancho, Y = (v - .5) * H / 540, r = Math.hypot(X, Y);
+    if (fr <= 0 || r >= fr + .3) return G0;
+    const ph = g.anillos * Math.pow(r, g.gamma) / rMax - g.vel * ti, cresta = Math.pow(.5 + .5 * Math.cos(PI2 * ph), g.filo);
+    const sec = Math.exp(-Math.pow(Math.atan2(Math.abs(X), Math.abs(Y)) / g.sector, g.borde)), q = (r - fr + .12) / .2, golpe = 1 + g.golpe * Math.exp(-q * q) * (1 - smooth(1.2, 1.6, fr));
+    return rampRGB(WAVE_RAMP, clamp(cresta * smooth(g.hueco, g.hueco + g.fundido, r) * g.brillo * sec * smooth(fr + .05, fr - .25, r) * golpe * beat)); }); }
+const FONDO = {
+  ondas: t => gota(t),              // con la entrada: el primer frente sale del centro
+  ondas2: t => gota(20 + t),        // ya abiertas, sin la entrada
+  ondasC: t => gota(20 + t),        // en lugar de los fondos quietos (brillo, cartas): Ricardo, 2 dic 2026
+  arcosA: t => arcos(t, 0), arcosB: t => arcos(t, 1),
+  anillos: t => bgRings(null, t), petalos: t => bgPetals(null, t),
+  remolino: t => bgWhirl(null, .3 + vaYviene(t, 4.6)), caja: t => bgCrate(null, 1.6 + vaYviene(t, 4.9)),
+  cartas: () => bgCards(), brillo: () => bgGridGlow(), liso
+};
+const LADO = { b16: 1 };
+const QUIETO = { cartas: 1, brillo: 1, liso: 1 };
+const SIN_MASCARA = { ondas: 1, ondas2: 1, cartas: 1, brillo: 1, liso: 1 };
+const ARRIBA = new Set("b02 b04 b16 b21 b25 b26f b26r m02 m03 m04 m05 m06 m07 b27 b31".split(" "));   // escenas con texto desde arriba: la franja de arriba es más angosta
+function fondo(nombre, t, id) { const c = bx.canvas;
+  /* los fondos trazados quietos respiran: deriva lenta y escala (Ricardo, 2 dic 2026: «no tiene animación») */
+  c.style.transform = QUIETO[nombre] && nombre !== "liso" ? `translate(${(40 * Math.sin(t * 0.35)).toFixed(1)}px, ${(18 * Math.sin(t * 0.5 + 1)).toFixed(1)}px) scale(${(1.06 + 0.05 * Math.sin(t * 0.6)).toFixed(4)})` : "";
+  /* LADO: las ondas giradas a los costados y solo a la izquierda, donde el texto queda solo (Ricardo, 2 dic 2026: b16) */
+  if (LADO[id]) { c.style.transform = "rotate(90deg) scale(0.57, 1.75)"; /* la máscara gira con el lienzo: «to top» aquí es la derecha en pantalla */ c.style.maskImage = c.style.webkitMaskImage = "linear-gradient(to top, #000 30%, transparent 60%)"; }
+  else c.style.maskImage = c.style.webkitMaskImage = "";
+  c.style.filter = /^ondas/.test(nombre) ? `blur(${GOTA.blur}px)` : "";   // las ondas de gota llevan su propio desenfoque; los demás, el de wrapped.css
+  if (QUIETO[nombre] && c._k === nombre) return; c._k = nombre;
+  /* las ondas de gota son más anchas que las de antes: a cuadro completo solo donde el centro va solo (b01 y el cierre b30); en las demás, en franjas, para no tapar texto */
+  MASCARA = SIN_MASCARA[nombre] && !(nombre === "ondas2" && id !== "b30") ? null : [ARRIBA.has(id) ? .12 : .2, .86]; FONDO[nombre](t); MASCARA = null; }
+(function grano() { const c = $("grain"); c.width = 1920; c.height = 1080; const x = c.getContext("2d"), im = x.createImageData(1920, 1080), r = rnd(42);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 255 * r(); im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); })();
+
+/* ---------- escenas: acento, fondo y si llega por empuje ---------- */
+const L = "lavender", C = "coral", V = "lime";
+const CFG = {
+  b01: [L, "ondas"], b02: [L, "ondas2"],
+  b04: [C, "ondasC"], b05: [C, "arcosB"], b06: [C, "ondasC"], b09: [L, "anillos"],
+  b07: [V, "petalos", 1], b08: [V, "petalos"], b11: [V, "arcosA"],
+  b13: [C, "arcosB", 1], b16: [C, "ondasC"], b17: [C, "arcosB"], b18: [L, "remolino"], b20: [C, "ondasC"], b21: [V, "caja"],
+  b22: [L, "ondas2", 1], b24: [L, "ondas2"], b25: [L, "anillos"], b26f: [V, "arcosA"], b26: [L, "liso"], b26m: [C, "arcosB"], b26r: [V, "petalos"],
+  m01: [C, "arcosB", 1], m02: [C, "ondasC"], m03: [C, "ondasC"], m04: [V, "arcosA"], m05: [L, "anillos"], m06: [L, "ondas2"], m07: [C, "arcosB"],
+  b27: [V, "petalos"], b28: [L, "remolino"], b29: [L, "ondas2"], b30: [L, "ondas2", 1], b31: [V, "arcosA"]
+};
+
+const anims = root => [...root.querySelectorAll("[data-e]")].map(n => {
+  const [s, d, tipo] = n.dataset.e.split(",");
+  return { n, s: +s, d: +d, tipo, v: n.dataset.v ? n.dataset.v.split(",").map(Number) : null, k: +(n.dataset.k || 1), txt: n.dataset.txt ? n.dataset.txt.split("|") : null, tit: n.classList.contains("tit") };
+});
+// fill y stroke con el acento: los atributos no aceptan var(), así que pasan a style
+for (const n of document.querySelectorAll("[data-cf]")) n.style.fill = n.dataset.cf;
+for (const n of document.querySelectorAll("[data-cs]")) n.style.stroke = n.dataset.cs;
+for (const p of document.querySelectorAll("#foot svg path")) p.setAttribute("fill", p.getAttribute("fill") === "#ffffff" ? "#a0a0f4" : "#1a1a1a");
+for (const n of document.querySelectorAll("#b01 .tit b, #b30 .tit b")) n.classList.add("grad");   // la marca de entrada va rellena con la rampa
+const ESC = [...document.querySelectorAll(".escena")].map(el => ({ el, id: el.id, a: +el.dataset.a, b: +el.dataset.b, an: anims(el), cfg: CFG[el.id] || [L, "liso"] })).sort((p, q) => p.a - q.a);
+const REGLA = $("regla"), RAN = REGLA ? anims(REGLA) : [];
+const PIEZAS = [...document.querySelectorAll(".pieza")].map(el => ({ el, w: el.dataset.w.split(",").map(Number), an: anims(el) }));
+
+/* Número que rueda (plantilla: odometer): los dígitos suben como contador y frenan en el valor final; las comas van donde las lleva el valor final. */
+/* cuentakilómetros: un dígito sube solo cuando los de abajo pasan de 9 a 0; con «(pos - a) * 4 - 3» 29,316 se quedaba con el 2 a medio subir (2 dic) */
+function rueda(node, target, e) {
+  const n = String(target).length; let h = "";
+  for (let i = n - 1; i >= 0; i--) { const pos = target / Math.pow(10, i) * e, a = Math.floor(pos), p10 = Math.pow(10, i), f = i === 0 ? pos - a : clamp(target * e % p10 - (p10 - 1)), show = i === 0 || pos >= 1;
+    h += `<span class="digit" style="opacity:${show ? 1 : 0}"><span style="transform:translateY(${(-f * 100).toFixed(1)}%)">${a % 10}</span><span style="transform:translateY(${(-f * 100).toFixed(1)}%)">${(a + 1) % 10}</span></span>`;
+    if (i && i % 3 === 0) h += `<span style="opacity:${pos >= 1 ? 1 : 0}">,</span>`; }
+  node.innerHTML = h; }
+const mezcla = u => `color-mix(in srgb, var(--blanco) ${(100 * u).toFixed(1)}%, var(--ink))`;
+function aplica(x, t) {
+  const u = x.d > 0 ? (t - x.s) / x.d : (t >= x.s ? 1 : 0), n = x.n;
+  switch (x.tipo) {
+    case "sube": { const e = outC(prog(t, x.s, 0.2333)); n.style.opacity = e.toFixed(3); n.style.transform = `translateY(${((1 - e) * 36).toFixed(2)}px)` + (x.tit ? " scaleX(1.28)" : ""); break; }
+    case "aparece": n.style.opacity = outC(prog(t, x.s, Math.min(x.d, 0.3333))).toFixed(3); break;
+    case "crece": n.style.transform = `scaleX(${vaiven(u).toFixed(4)})`; break;
+    case "creceY": n.style.transform = `scaleY(${vaiven(u).toFixed(4)})`; break;
+    case "lineal": n.style.transform = `scaleX(${clamp(u).toFixed(4)})`; break;
+    case "marca": n.style.color = mezcla(vaiven(u)); break;   // el énfasis es blanco y peso, no resaltador
+    case "tacha": n.style.setProperty("--k", vaiven(u).toFixed(4)); break;
+    case "zoom": n.style.transform = `scale(${(1 + 0.06 * clamp(u)).toFixed(4)})`; break;
+    case "cuenta": rueda(n, x.k, outC(prog(t, x.s, Math.max(0.8, x.d)))); break;
+    case "serie": case "serieN": {
+      const p = clamp(u) * (x.v.length - 1), i = Math.min(Math.floor(p), x.v.length - 2), v = x.v[i] + (x.v[i + 1] - x.v[i]) * (p - i);
+      if (x.tipo === "serieN") n.textContent = miles(v);
+      else { n.setAttribute("r", (x.k * Math.sqrt(v)).toFixed(2)); n.style.opacity = v > 0 ? 1 : 0; }
+      break;
+    }
+    case "dia": n.textContent = x.txt[Math.min(Math.floor(clamp(u) * x.txt.length), x.txt.length - 1)]; break;
+    case "naranja": n.style.fill = t >= x.s ? "var(--naranja)" : ""; n.style.color = t >= x.s ? "var(--naranja)" : ""; break;
+    case "gris": n.classList.toggle("apagado", t >= x.s); break;
+    case "atenua": n.style.opacity = (1 - (1 - x.k) * suave(u)).toFixed(3); break;
+    case "ancho": n.setAttribute("width", (x.k * clamp(u)).toFixed(1)); break;
+    case "mueve": { const e = vaiven(u), [x0, y0, x1, y1] = x.v; n.style.transform = `translate(${(x0 + (x1 - x0) * e).toFixed(1)}px,${(y0 + (y1 - y0) * e).toFixed(1)}px)`; break; }
+    case "calor": calor(x, t); break;
+    case "cuadro": n.style.opacity = u >= 0 && u < 1 ? 1 : 0; break;
+  }
+}
+function ventana([a, b], t, entra = 0.2, sale = 0.1) {
+  if (t < a || t >= b) return 0;
+  return Math.min(a > 0 ? outC((t - a) / entra) : 1, b >= DUR - 1e-6 ? 1 : clamp((b - t) / sale));
+}
+const PUSH = 0.2333, CRUCE = 0.2;
+const lienzo = $("lienzo");
+window.renderAt = t => {
+  t = clamp(t, 0, DUR - 1 / FPS);
+  let cur = ESC.findIndex(E => t >= E.a && t < E.b); if (cur < 0) cur = ESC.length - 1;
+  const E = ESC[cur], P = ESC[cur - 1], N = ESC[cur + 1], lt = t - E.a;
+  const empuja = false, sigEmpuja = false;   /* sin empuje: Ricardo, 2 dic 2026. Todas las escenas cambian por fundido en su sitio */
+  const cruza = !empuja && P && lt < CRUCE;
+  for (const X of ESC) if (X !== E && !(empuja && X === P)) { X.el.style.visibility = "hidden"; X.el.style.opacity = 0; }
+  let y = 0;
+  if (empuja) { const p = ioC(lt / PUSH); y = (1 - p) * H;
+    bx = bxB; fondo(P.cfg[1], P.b - P.a - 1 / FPS, P.id);
+    P.el.style.setProperty("--ink", PAL[P.cfg[0]].ink); P.el.style.visibility = "visible"; P.el.style.opacity = 1;
+    P.el.style.transform = lb.style.transform = `translateY(${(-p * H).toFixed(1)}px)`;
+    for (const x of P.an) aplica(x, P.b - P.a - 1 / FPS);
+  } else if (cruza) { bx = bxB; fondo(P.cfg[1], t - P.a, P.id); lb.style.transform = ""; }
+  lb.style.display = empuja || cruza ? "" : "none";
+  bx = bxA; fondo(E.cfg[1], lt, E.id);
+  la.style.opacity = cruza ? (lt / CRUCE).toFixed(3) : 1;
+  la.style.transform = `translateY(${y.toFixed(1)}px)`;
+  const ink = PAL[E.cfg[0]].ink;
+  lienzo.style.setProperty("--ink", ink); E.el.style.setProperty("--ink", ink);
+  const ult = cur === ESC.length - 1;
+  const o = Math.min(empuja || cur === 0 ? 1 : outC(prog(lt, 0.0667, 0.2)), ult || sigEmpuja ? 1 : 1 - prog(t, E.b - 0.10, 0.10));
+  E.el.style.opacity = o.toFixed(3); E.el.style.visibility = o > 0 ? "visible" : "hidden";
+  E.el.style.transform = y ? `translateY(${y.toFixed(1)}px)` : "";
+  if (o > 0) for (const x of E.an) aplica(x, lt);
+  for (const Q of PIEZAS) { const q = ventana(Q.w, t); Q.el.style.opacity = q.toFixed(3); Q.el.style.visibility = q > 0 ? "visible" : "hidden"; if (q > 0) for (const x of Q.an) aplica(x, t); }
+  if (REGLA) { const q = ventana(D.regla, t); REGLA.style.opacity = q.toFixed(3); REGLA.style.visibility = q > 0 ? "visible" : "hidden"; if (q > 0) for (const x of RAN) aplica(x, t); }
+};
+const q = new URLSearchParams(location.search);
+function ajusta() { const s = q.has("f") || q.has("t") ? 1 : Math.min(innerWidth / W, innerHeight / H); lienzo.style.transform = `scale(${s})`; }
+ajusta(); addEventListener("resize", ajusta);
+if (q.has("f")) renderAt(+q.get("f") / FPS);
+else if (q.has("t")) renderAt(+q.get("t"));
+else { const t0 = performance.now() - 1000 * (+q.get("desde") || 0); (function paso(ms) { renderAt(((ms - t0) / 1000) % DUR); requestAnimationFrame(paso); })(performance.now()); }
+
+</script>
+<script src="escena.js"></script>

@@ -14,6 +14,8 @@
                                                   "captura", and keep its og:title as "titular"; then validate
                                                   and write. Check the pictures: a cookie banner or an ad can
                                                   cover the headline (set "captura": null to leave it out).
+                                                  A page with no text, or that BLOQUEO knows for a block or
+                                                  error page, isn't saved.
     python3 pipelines/publicaciones.py --videos   set "video": true on the X posts whose public embed serves a
                                                   video, so a future run can download the evidence; then
                                                   validate and write. Facebook needs a browser session, so its
@@ -63,6 +65,12 @@ WEB = root / "web"
 IMAGEN = re.compile(r"^fuentes/[0-9a-f]{12}\.jpg$")
 CAPTURA = re.compile(r"^fuentes/[0-9a-f]{12}-t\.jpg$")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+# What a blocked visit shows in place of the article. Some of these pages print the visitor's internet address.
+BLOQUEO = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b|\b(?:[0-9a-f]{1,4}:){4,7}[0-9a-f]{1,4}\b"
+                     r"|(?<![\w:])(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4}(?![\w:])"
+                     r"|\b(?:Ray|Request) ID\b|ID de referencia|have been blocked|Request blocked|Access Denied|Acceso denegado"
+                     r"|Just a moment|Attention Required|you are human|que eres humano|you a robot|eres un robot"
+                     r"|403 Forbidden|404 Not Found|429 Too Many|50[234] (?:Bad|Service|Gateway)", re.I)
 TODAY = datetime.datetime.now(zoneinfo.ZoneInfo("America/Mexico_City")).date()
 FUENTES = {"medio", "vecinos"}
 REDES = {"facebook", "x", "web"}
@@ -503,6 +511,10 @@ def headline(url):
     return None
 
 
+def visible(dom):
+    return html.unescape(re.sub(r"(?is)<(script|style|noscript|template)\b.*?</\1\s*>|<!--.*?-->|<[^>]+>", " ", dom))
+
+
 def fetch_captures(doc):
     if not pathlib.Path(CHROME).exists() or not shutil.which("sips"):
         sys.exit("publicaciones: --capturas needs Google Chrome and macOS sips")
@@ -517,16 +529,19 @@ def fetch_captures(doc):
             name = f"fuentes/{hashlib.sha1(url.encode()).hexdigest()[:12]}-t.jpg"
             if not (WEB / name).is_file():
                 # Chrome may still be writing its profile when killed, so the folder goes without complaint.
-                tmp = tempfile.mkdtemp()
+                tmp, why = tempfile.mkdtemp(), "no screenshot"
                 try:
                     shot = pathlib.Path(tmp) / "shot.png"
                     try:
-                        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
-                                        "--window-size=1280,900", "--virtual-time-budget=9000", f"--user-data-dir={tmp}/u",
-                                        f"--screenshot={shot}", url], capture_output=True, timeout=60)
-                    except subprocess.TimeoutExpired:
-                        pass
-                    if shot.is_file():
+                        dom = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
+                                              "--window-size=1280,900", "--virtual-time-budget=9000", f"--user-data-dir={tmp}/u",
+                                              "--dump-dom", f"--screenshot={shot}", url], capture_output=True, timeout=60).stdout
+                    except subprocess.TimeoutExpired as e:
+                        dom = e.stdout or b""
+                    text = visible(dom.decode("utf-8", "replace"))
+                    if not text.strip() or BLOQUEO.search(text):
+                        why = "a block or error page, or no text to tell"
+                    elif shot.is_file():
                         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "72", "-Z", "720", str(shot), "--out", str(WEB / name)], capture_output=True)
                 finally:
                     shutil.rmtree(tmp, ignore_errors=True)
@@ -534,7 +549,7 @@ def fetch_captures(doc):
                 got += 1
                 done[url] = (name, headline(url))
             else:
-                print(f"  {url}: no screenshot", file=sys.stderr)
+                print(f"  {url}: {why}", file=sys.stderr)
                 done[url] = (None, headline(url))
         name, title = done[url]
         if name:

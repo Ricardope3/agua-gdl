@@ -18,7 +18,13 @@ KNOWN_ERRORS = [
     dict(id="rotation-end",
          bad='Vigencia: 15 de octubre de 2026 a 31 de marzo de 2027.', good='Vigencia: desde el 15 de octubre de 2026, hasta marzo de 2027.',
          wrong=r"31 de marzo,? del? 2027|31 mar\w*\.? 2027|mar\w* 31,? 2027|31/0?3/2027",
-         ok=r"supuest|assum|asumid|hasta marzo|tomamos|seguimos|our reading|nuestra lectura|success|`end`",
+         ok=r"supuest|assum|asumid|hasta marzo|tomamos|seguimos|our reading|nuestra lectura|success|`end`|\bcontratos?\b|\bcontracts?\b"
+            # works ending on the date itself («las obras terminan el 31 de marzo», "works end on 30 and 31 March"),
+            # on a line that says nothing of SIAPA, the rotation, cuts, rationing, the service, water or a program
+            r"|^(?!.*\b(?:siapa|rotaci|rotation|cort(?:e|ar)|cuts?\b|racion|ration|tandeo|suspen|desabasto|interrupci|outage"
+            r"|restricci|servicio|service|normal|agua|water|calendario|schedule|horario|program|plan(?:es|s)?\b|esquema))"
+            r".*(?:\bobras? (?:termin|conclu|finaliz|acab)\w*(?: el)?|\bworks (?:end|finish|conclud|complet)\w*(?: on| by)?)"
+            r"(?: \d{1,2},?(?: and| y| o| or)?)* 31(?:/0?3/| de marzo| mar)",
          msg="SIAPA says «hasta marzo de 2027»; 31 March is our assumption, not a stated date",
          found="3 Nov 2026"),
     dict(id="corte-promise",
@@ -53,21 +59,45 @@ KNOWN_ERRORS = [
          msg="the rotation page that promises «por máximo un día» and «no serán cortes totales» speaks as the Gobierno de Jalisco, not SIAPA",
          found="3 Nov 2026 (fact-check #5); still on 2,238 pages, the bot and the calendars on 4 Nov; in the weekly email (api/cmd/informe, outside the scan until 7 Nov)"),
     dict(id="dos-a-tres-presente",
-         bad='Según el SIAPA, cada zona tiene de 2 a 3 racionamientos por semana.', good='El Gobierno de Jalisco prometió de 2 a 3 racionamientos por semana; desde el 3 de noviembre su calendario marca cuatro días a las zonas 1, 2, 4 y 5.',
+         bad='Según el SIAPA, cada zona tiene de 2 a 3 racionamientos por semana.', good='El Gobierno de Jalisco prometió de 2 a 3 racionamientos por semana; en noviembre su página pasó a «de 3 a 4», y desde el 15 de diciembre su calendario marca uno o dos días por zona, y ninguno en la zona 7.',
          wrong=r"cada zona tiene (de )?(2|dos) (a|y) (3|tres)|tiene entre (2|dos) y (3|tres) racionamientos|each zone has 2 to 3",
-         msg="«de 2 a 3 racionamientos» is the promise; since 4 Nov zones 1, 2, 4 and 5 have four cut days",
+         msg="«de 2 a 3 racionamientos» was the rotation page's promise (now «de 3 a 4»); its calendar gave zones 1, 2, 4 and 5 four days from 4 Nov to 14 Dec and gives one or two since, none to zone 7",
          found="4 Nov 2026 (error hunt)"),
+    dict(id="dos-a-tres-sin-el-cambio",
+         bad='La página de la rotación promete de 2 a 3 racionamientos por semana «por máximo un día».', good='El Gobierno de Jalisco prometió de 2 a 3 racionamientos por semana «por máximo un día», y ahora su página dice «de 3 a 4».',
+         wrong=r"\b(?:2|dos)\s*(?:a|o|-|–)\s*(?:3|tres)\s+(?:racionamientos|cortes)\b|\bentre\s+(?:2|dos)\s+y\s+(?:3|tres)\s+(?:racionamientos|cortes)\b",
+         near=r"prometi|promete|promesa|tendra|gobierno|pagina|sitio|rotacion|\bdice\b|segun",
+         ok=r"\b(?:3|tres)\s*(?:a|-|–)\s*(?:4|cuatro)(?:\s+racionamientos\b|»)|\bdecia\s+«?(?:de\s+)?(?:2|dos)\s*(?:a|-|–)\s*(?:3|tres)\b|\((?:\d{1,2} (?:de )?oct\w*|[1-3] (?:de )?nov\w*)(?:,? (?:de )?2026)?\)|captura del (?:\d{1,2} (?:de )?oct\w*|[1-3] (?:de )?nov\w*)",
+         msg="the rotation page said «de 2 a 3 racionamientos» in October and in our 3 Nov capture; our 26 Nov copy and the live page on 7 Dec say «de 3 a 4»: put «de 3 a 4 racionamientos» beside it, write «decía» before it or date it in parentheses (17 oct, 2 nov)",
+         found="7 Dec 2026 (/, /mapa, /avisos and /reportes still gave «de 2 a 3» as the promise)"),
+    dict(id="cuatro-dias-sin-el-cambio",
+         bad='Desde el 3 de noviembre, su calendario marca cuatro días a las zonas 1, 2, 4 y 5.', good='El 3 de noviembre su calendario subió a cuatro días en las zonas 1, 2, 4 y 5, y desde el 15 de diciembre marca uno o dos días por zona, y ninguno en la zona 7.',
+         wrong=r"\b(?:4|cuatro) dias(?: (?:por|a la) semana)?(?: de (?:corte|racionamiento)s?)? (?:a|en|para) las zonas 1, 2, 4 y 5\b|\blas zonas 1, 2, 4 y 5 (?:tienen|suman|pierden|marcan|llevan) (?:4|cuatro) dias\b",
+         ok=r"\b15 (?:de )?dic(?:iembre)?\b",
+         msg="SIAPA cut the days on 15 Dec 2026 to one or two per zone and none for zone 7: say so beside the November count, and never that the water is back",
+         found="18 Dec 2026 (/, /mapa, /avisos and /reportes still gave the November count as today's)"),
     dict(id="exhorto-seis",
          bad='MC votó en contra del exhorto para indemnizar a las seis personas detenidas.', good='MC votó en contra del exhorto para indemnizar a las personas detenidas y golpeadas el 11 de octubre.',
          wrong=r"exhorto[^.;]{0,40}indemniz\w*[^.;]{0,20}\b(seis|6)\b",
          msg="per Nación321 the approved exhorto covers the people «detenidas y golpeadas»; the six are the separate request to the Fiscalía",
          found="3 Nov 2026 (fact-check #8)"),
+    dict(id="mc-diez-de-once",
+         bad='El Congreso aprobó el exhorto, pero los 10 diputados de MC votaron en contra.', good='El exhorto se aprobó 21 a 10: votaron en contra 10 de los 11 diputados de MC (el otro no votó).',
+         wrong=r"\b(?:los|sus) (?:10|diez) (?:diputad|legislador|integrant)\w*(?: emecistas| de (?:mc|movimiento ciudadano)\b| de la bancada naranja)|\b(?:toda la|la) bancada(?: completa)? de (?:mc|movimiento ciudadano)\b[^.;]{0,50}\bvot\w* (?:en contra|por no)|(?:pri|pvem)\b[^.;]{0,40}(?:tampoco respaldaron|descartaron)[^.;]{0,40}fiscalia|(?:\bmc\b|movimiento ciudadano|emecistas)[^.;]{0,30}\bvot\w* en contra de[^.;]{0,40}(?:retirar|desist|los cargos)",
+         ok=r"rechazaron la solicitud|los 10 integrantes de la bancada naranja votaron en contra(?: de la propuesta|»)|diputados de mc votan en contra de retirar cargos a los 6 detenidos|emecistas e algunos|«la bancada completa de movimiento ciudadano|confirmed for|los seis detenidos de la marcha|desista de la accion penal\.»",
+         msg="the signed vote records (INFOLEJ R_167864 and R_167859, 29 Oct 2026): 10 of MC's 11 deputies voted against the compensation exhorto and the 11th cast no vote; the request to the Fiscalía failed 12 for, 0 against, 20 abstentions: MC's 11 and every PAN, PRI and PVEM deputy who voted",
+         found="8 Dec 2026 (MC stories round, W63); /noticias said «los 10 diputados de MC» and «la bancada completa» since 30 Oct"),
     dict(id="rotation-site-siapa",
          bad='los archivos que su sitio de rotación publica', good='los archivos con su nombre que publica el sitio de rotación al que remite',
          wrong=r"su (sitio|portal|pagina) (oficial )?de rotacion|(sitio|portal|pagina)( web| oficial)? de rotacion (de|del) siapa|siapa publica y actualiza|siapa (publica|habilito)[^.;]{0,30}(sitio|lista|mapa)",
          ok=r"refuted|gobierno de jalisco[^.;]{0,40}habilito|credits the site to the state",
          msg="SIAPA's 15 Oct bulletin says the Gobierno de Jalisco «habilitó un sitio de consulta»; SIAPA only links to it",
          found="4 Nov 2026 (transparency dodge review: R4 plan row and note)"),
+    dict(id="rios-casi-todos-intermitentes",
+         bad='Los ríos y arroyos son los que dibujó el INEGI, casi todos intermitentes', good='Los ríos y arroyos son los que dibujó el INEGI, la mayoría intermitentes (el 86 % de lo largo trazado, sin contar canales)',
+         wrong=r"casi todos intermitentes|los entubo o los cubrio",
+         msg="web/capas/rios.json: 86 % of the natural streams' traced length is intermittent (75 % of all lines, canals and virtual lines included), not «casi todos»; no source says which the city piped or covered",
+         found="8 Dec 2026 (auditor on /terreno; /capas had it since 28 Oct)"),
     dict(id="vi-l-sin-caudal",
          bad='remite a la fracción VI inciso L, cuyo rubro es «Los informes trimestrales y anuales de actividades del sujeto obligado», sin registros diarios de caudal', good='remite a la fracción VI inciso L, cuyo rubro empieza «Los informes trimestrales y anuales de actividades del sujeto obligado», sin precisar en qué informe ni en qué parte constan',
          wrong=r"sin registros diarios de caudal", near=r"inciso l|informes trimestrales",
@@ -229,6 +259,52 @@ KNOWN_ERRORS = [
          ok=r"0[.,]84|0[.,]878|supersed|sustitu|reversed|cambio el sentido",
          msg="ASEJ's 2023 performance audit of SIAPA reversed its «sobreexplotación» finding (3.29/3.31/3.44 times the authorised volume): with the CEA's volume SIAPA extracted 0.840, 0.843 and 0.878 of what was authorised, 2021–2023",
          found="4 Dec 2026 (experiments/siapa-gasto)"),
+
+    dict(id="30216-vigente-al-15-dic",
+         bad='Decreto 30216/LXIV/26, artículo Cuarto (obligatorio hasta el 15 de diciembre de 2026)', good='Decreto 30216/LXIV/26, artículo Cuarto (abrogado el 4 de diciembre de 2026 por el decreto 30501/LXIV/26)',
+         wrong=r"(?:obligatori\w*|vigente|valido|rige|vence|vencio|termina)(?: hasta)? el (?:dia )?15 de (?:diciembre|dic)\b",
+         near=r"30216|obligacion del decreto|el descuento", ok=r"30501|abrog|\biba a (?:finalizar|vencer)",
+         msg="Decreto 30501/LXIV/26 (POE 4 Dec 2026, art. tercero, p. 37; in force on publication, transitorio primero, p. 38) abrogated 30216 on 4 Dec; it no longer runs to 15 Dec",
+         found="5 Dec 2026 (30501 sweep of /promesas and /noticias)"),
+    dict(id="cincuenta-anos-sin-la-razon",
+         bad='Nos dijeron que había agua para 50 años. De qué color, no dijeron.', good='Nos dijeron, según La Razón, que había agua para 50 años. De qué color, no dijeron.',
+         # water *for* the next 50 years, not pipes 50 years old; the near words name who said it, not a quote's «garantizar»
+         wrong=r"\b(?:agua|abasto|water|supply)\b[^.;|]{0,60}?\b(?:para|por|for)(?: los| the)?(?: proximos| siguientes| next)? (?:50|cincuenta|fifty) (?:anos|years)\b"
+               r"|\b(?:50|cincuenta|fifty) (?:anos|years) (?:de agua|of water)\b|\bagua\b[^.;|]{0,40}\bmedio siglo\b|\bmedio siglo\b[^.;|]{0,30}\bagua\b",
+         near=r"nos dijeron|\bdij\w*|\bdicen?\b|promet\w*|promesa|asegur(?:o|a|aron)\b|garantiz(?:o|a|aron)\b|anunci\w*|declar\w*"
+              r"|alfaro|lemus|gobierno|gobernador|\bsaid\b|\btold\b|promis\w*|claim\w*",
+         ok=r"la razon|razon\.com|milenio|paraphras|parafras",
+         msg="«para los próximos 50 años» is La Razón's paraphrase of Alfaro (23 Feb 2024), not his quoted words: name La Razón on the line («según La Razón»)",
+         found="14 Dec 2026 (integral review: the landing's «Después» hook)"),
+    dict(id="295-millones-sin-gastar",
+         bad='¿A dónde se fueron los $295 millones que no gastó?', good='(dropped: the gap between recaudado and devengado is not missing money)',
+         wrong=r"a donde se fueron los \$?295 millones|\$?295 millones (?:que )?no (?:gasto|uso)|295 millones sin gastar",
+         msg="2024's recaudado minus devengado ($295.6 M, ASEJ p. 67) is not unaccounted money: payables fell 268.2 M that year, which absorbs most of it",
+         found="15 Dec 2026 (integral review: the landing's 2024 scene)"),
+    dict(id="zapopan-lecturas-grafica",
+         bad='La gráfica marca entre 25 y 34 pipas por día y entre 600 mil y 1.01 millones de litros diarios.', good='La gráfica marca entre 26 y 34 pipas por día y entre 680 mil y 1.08 millones de litros diarios.',
+         wrong=r"entre 25 y 34 pipas|entre 600 mil y 1[.,]01 millones|840(?: mil|,000) litros: 25 pipas|2026-10-25,25,840000",
+         ok=r"misread|had been misread|leimos mal",
+         msg="misread chart labels: 25 Oct is 26 pipas, and 25 Oct-3 Nov runs from 680,000 to 1,080,000 litres (UT-132/2026, oficio 011304/2026/0484, PDF pp. 8-9)",
+         found="18 Dec 2026 (/zapopan, /pipas, the CSV)"),
+    dict(id="zapopan-minuta-no-entregada",
+         bad='<strong>La minuta no la entregaron.</strong>', good='Primero no entregaron la minuta; llegó el 7 de diciembre.',
+         wrong=r"la minuta no la entregaron|la minuta de la mesa del 13 de octubre\b.{0,220}no entregada",
+         msg="Zapopan delivered the 13 Oct minuta on 7 Dec 2026 (folio 140292426005299, oficio 02050000/2026/8492)",
+         found="19 Dec 2026 (/zapopan)"),
+    dict(id="acueducto-587-al-ano",
+         bad='Serían alrededor de 587 millones de pesos del presupuesto estatal cada año.', good='La iniciativa permite pagar hasta 2 mil 538 millones de pesos en un solo año, sin IVA.',
+         wrong=r"(?<![\d.,])587 ?(?:millones|mdp|million)", near=r"acueducto|aqueduct|presupuesto|cada ano|al ano|a year|iniciativa|\bapp\b",
+         ok=r"quitamos la cifra|no (?:aparece|sale|viene) en la iniciativa|n.t in the bill|not in the bill",
+         msg="UDG TV's 587 million a year isn't in the aqueduct bill (INFOLEJ 3772/LXIV), which lets one year reach 2,538 million before IVA (p. 18) or 2,321 (p. 24)",
+         found="22 Dec 2026 (/promesas, twice)"),
+    dict(id="siapa-cuota-por-m3",
+         bad='La tarifa del SIAPA sigue en 83.67 pesos por metro cúbico.', good='La cuota mensual del SIAPA es de 83.67 pesos, con los primeros 5 m³ incluidos.',
+         wrong=r"83[.,]67\s*(?:pesos|mxn)?\s*(?:mensuales|al mes|a month)?\s*(?:/|\b(?:por|per|cada|el|a)\b)\s*(?:cada |el |un )?(?:m ?(?:<sup>)?3\b|metros? cubicos?|cubic met)"
+               r"|(?:\bm ?(?:<sup>)?3(?:</sup>)?|\bmetros? cubicos?|\bcubic met(?:er|re)s?)(?: (?:extra|adicional|de agua|of water))? (?:cuesta|vale|sale|se cobra|se paga|esta|costs?|is|at|a|en)(?: (?:a|en|de|unos))? \$?83[.,]67\b",
+         ok=r"cuota mensual|monthly fee|not a price per|no (?:es )?el precio",
+         msg="83.67 pesos is SIAPA's fixed monthly fee for a home, first 5 m³ included; each further m³ costs 19.91 to 40.62 (Guadalajara's Ley de Ingresos 2026, SIAPA tariff, PDF p. 14). N+ prints it per m³ in its own words",
+         found="22 Dec 2026 (three private notes; never on the site)"),
 ]
 
 
@@ -241,12 +317,31 @@ def fold(s):
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).casefold()
 
 
+def source_span(s, start, end):
+    """The span of s that fold(s)[start:end] comes from. fold() works one character at a time, but a
+    character can fold to more (ß, ﬁ, …) or to nothing (a decomposed accent), so positions shift."""
+    if s.isascii():
+        return start, end
+    k, a = 0, None
+    for i, c in enumerate(s):
+        k += len(fold(c))
+        if a is None and k > start:
+            a = i
+        if a is not None and k >= end:
+            b = i + 1
+            while b < len(s) and not fold(s[b]):  # an accent that folds away goes with its letter
+                b += 1
+            return a, b
+    return (len(s) if a is None else a), len(s)
+
+
 _KNOWN = [(e, re.compile(e["wrong"]), re.compile(e.get("near") or ""), re.compile(e.get("ok") or r"(?!)"))
           for e in KNOWN_ERRORS]
 
 
 def known_errors(line):
-    """(entry, match) for each KNOWN_ERRORS entry the line repeats."""
+    """(entry, match) for each KNOWN_ERRORS entry the line repeats. The match is in fold(line):
+    source_span() gives the part of line it comes from."""
     p = fold(line)
     return [(e, m) for e, wrong, near, ok in _KNOWN
             if (m := wrong.search(p)) and near.search(p) and not ok.search(p)]

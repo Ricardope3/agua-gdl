@@ -46,7 +46,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const header = document.querySelector("header.top");
-    if (!header) return;
+    if (!header || header.hasAttribute("data-sin-tema")) return;
     const style = document.createElement("style");
     style.textContent = ".theme-btn{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:4px;background:none;color:var(--muted);cursor:pointer;transition:color .15s ease-out}.theme-btn:hover{color:var(--fg)}.theme-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring)}";
     document.head.append(style);

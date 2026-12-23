@@ -244,7 +244,7 @@ window.aguaMapa = (() => {
   // card builds the colonia card the pages float over the map (an <aside class="card">).
   // o: title, subtitle, sentence (a warning above the zones, or null), main (zones the
   // colonia is in), side (zones it only borders), extra (zones the other source gives) with
-  // extraNote, days(z) → text or null, next(z) → ISO date or null, dateES(iso), color(z),
+  // extraNote, days(z) → text or null, next(z) → ISO date or null, noCuts(z) → its calendar has no days, dateES(iso), color(z),
   // links(z) → nodes for the buttons, note (text or node), onClose().
   function card(o) {
     const c = node("aside", "card");
@@ -264,7 +264,7 @@ window.aguaMapa = (() => {
         const line = node("p", "next");
         line.append(icon("calendar"), " Próximo racionamiento: ", node("strong", "", o.dateES(next)));
         box.append(line);
-      }
+      } else if (o.noCuts && o.noCuts(z)) box.append(node("p", "next", "Es lo que dice el calendario del SIAPA; no confirma que haya agua todos los días."));
       return box;
     };
     const main = o.main || [], side = o.side || [], extra = o.extra || [];
@@ -378,7 +378,7 @@ window.aguaMapa = (() => {
 
   // cisternas puts the community water points from /cisternas.json on map, in a pane above the colonias,
   // with a «Cisternas» switch at position: a drop where an official map gives the spot, and at the
-  // colonia's centre where a source names only the colonia (a hollow drop).
+  // colonia's centre where a source names only the colonia (a hollow drop, also for an «aprox» address).
   // opts.control false (the /cisternas page) skips the switch: the drops are the page's content.
   function cisternas(L, map, position = "topright", opts = {}) {
     map.createPane("cisternas").style.zIndex = 590;
@@ -418,13 +418,14 @@ window.aguaMapa = (() => {
         m.on("tooltipopen", () => { if (m.isPopupOpen()) m.closeTooltip(); });
         return m;
       };
+      const APROX = "Ubicación aproximada: la fuente no da el punto exacto.";
       const srcText = (k) => esc(d.fuentes[k].titulo);
       wasSmall = small();
       for (const x of d.puntos) {
-        tip(L.marker([x.lat, x.lon], { pane: "cisternas", icon: drop(true, small()), solid: true, keyboard: false }),
+        tip(L.marker([x.lat, x.lon], { pane: "cisternas", icon: drop(!x.aprox, small()), solid: !x.aprox, keyboard: false }),
           x.capa === "SIAPA" ? "Punto de agua (capa «SIAPA» del mapa)" : "Cisterna comunitaria",
-          [`${esc(x.lugar || "Sin dirección publicada")}, ${esc(x.municipio)}`, `Fuente: ${srcText(x.fuente)}`])
-          .bindPopup(`<b>${x.capa === "SIAPA" ? "Punto de agua (capa «SIAPA» del mapa)" : "Cisterna comunitaria"}</b><br>${esc(x.lugar || "Sin dirección publicada")}, ${esc(x.municipio)}<br>Fuente: ${src(x.fuente)}${foot}`)
+          [`${esc(x.lugar || "Sin dirección publicada")}, ${esc(x.municipio)}`, ...(x.aprox ? [APROX] : []), `Fuente: ${srcText(x.fuente)}`])
+          .bindPopup(`<b>${x.capa === "SIAPA" ? "Punto de agua (capa «SIAPA» del mapa)" : "Cisterna comunitaria"}</b><br>${esc(x.lugar || "Sin dirección publicada")}, ${esc(x.municipio)}${x.aprox ? `<br>${APROX}` : ""}<br>Fuente: ${src(x.fuente)}${foot}`)
           .addTo(layer);
       }
       for (const x of d.colonias) {

@@ -1,0 +1,180 @@
+---
+name: guiones
+description: Write the script (guion) of a short vertical video for Agua GDL's series «Día N de hablar sobre el agua en Guadalajara», which Ricardo records on his phone, and build the episode from his takes with the tools in video/. Use when Ricardo asks for a guion, a TikTok or Reel script, «el siguiente día», a video idea from the research, or to put his takes together with graphs and document cutouts.
+---
+
+Arguments: the story or the Día number, or «ideas» to rank the next ones, or «armar» with the folder of his takes.
+
+The series: Ricardo talks to camera for 60–90 s; graphs, numbers and cutouts from the documents come on screen,
+sometimes with his own figure cut out over them (never a split screen). He posts three a week, and «Día N» counts
+posting days. The facts are ours to check; the finished video is his to review (below).
+
+## What makes a Día
+
+His criteria, in his words: «bad management, money going to waste, politicians lying or politicians really not
+taking the blame». And every Día has to get a reaction: amazement, indignation, anger or frustration. The reaction
+comes from the facts, found in the data and said in an easy way, never from inflating them. First whoever governs and
+runs the water; the federal agency and any other government count too. Nobody can promise that a video goes viral:
+after posting, compare who stays past 3 s, the average watched, and shares and saves per 1,000 views, and rank the
+next ones by that. People share what makes them angry or what they can use, so rank stories by: it touches the
+viewer's tap, bill or health; it fits one sentence; it is absurd or makes you angry; their own words against their
+own documents; someone would forward it; and a two-second hook. The most interesting go first. Every few Días, a
+useful one (who to call, how to leave a record) gives a breather.
+
+«If it makes enough sense, that's good for us»: a Día can set out a pattern without proof that one thing caused the
+other. Each fact under it is sourced; the link is said as ours («yo creo…»); the obvious other cause is named.
+`.claude/rules/evidence.md` («Patterns, not proof», «Everyday words») governs this, and `.claude/rules/vetos.md`
+lists what he has already rejected.
+
+## Steps
+
+1. **Find what exists.** `python3 ~/agua-gdl/research/tools/buscar.py WORDS`, the dossier in
+   `~/agua-gdl/research/temas/` (videos: `videos-difusion.md`), and the series round's README, whose ranked bank lists
+   the next Días with their sources. Rank by data already held before anything that needs a new request.
+2. **Read every source yourself, this session.** A scan on its page image (render with `pdftoppm`, crop at 200 dpi
+   for small print), a born-digital PDF in its text layer, a news page in its saved text. Quotes as written, accents
+   and capitals from the image, never from OCR. Counts, sums and percentages by code, and the output read whole.
+   Before a ratio carries a step, search the pages already saved for an official saying the same thing in everyday
+   words: «no tenemos cemento» does what no percentage does.
+   Before saying «they did X and then Y fell or rose», cut the year at X's date and compare the same months of the two
+   years. A budget line isn't the thing in the quote: add up the payments labelled with that very word, and if they
+   disagree with the official, the phrase stays his, between quotation marks, and never becomes ours. Before setting
+   two percentages against each other, check that both count the same thing. Copy each link from the saved page.
+   Never look under a redaction box. A lane report, an older script or a summary is a lead until you read the page.
+3. **Write the guion** in the round folder of the private research repo, `guion-dia-NN-<slug>.md`, in this shape:
+   - Header: `# Día N · <title>`, then **Estado** (ready or what's missing, and what was read on which day),
+     **Duración**, **Título**, **Texto para la publicación** (with hashtags), and one line on how to read it.
+   - Blocks: `` ## n · <name> (0–0 s) · modo `yo|recorte|completo` ``, with the seconds left for `tiempos.py` to
+     fill (step 7). «Di:» gives the key points he says in his own words; lines starting with «>» are one way to say
+     them; **Cita tal cual** is said word for word, with its source; **En pantalla (cita)** is a quote shown and not
+     said; **En pantalla** says what the graphic shows, not its look, with its phrases in sentence case. Optional lines
+     are marked *(opcional)*.
+   - Block 1 is the hook, said first, with his face on screen (mode `yo`) from the first frame and the contradiction
+     in a few big words; the document that proves it comes on within the first seconds. The label «Día N de hablar
+     sobre el agua en Guadalajara» is only on screen. Later blocks show graphics.
+   - The last block gives our reading and the other cause, then a closing line and a question that asks viewers for
+     their colonia or their experience.
+   - `## Ojo`: every caveat, what a number is (ours or theirs), the other cause, and what not to say.
+   - `## Fuentes`: numbered, each with path or URL and page or line, and «no se releyó hoy» where so.
+4. **The subject he chose is the spine.** When Ricardo names what a Día is about, it runs from the first line to the
+   last and it is in the title. A stronger case or hook goes inside it, as one of its steps. If a rewrite would move or
+   shrink it, tell him right then, before going on.
+   **One story, not a list of facts.** Ricardo: «it feels like you're stating fact after fact after fact […] people
+   understand fact, then this, but [the governor] said this, things like that, contrast, continuation». Each sentence
+   hangs from the one before, and each block opens by hooking onto the last one. The spine: the contradiction → *pero*
+   what should have happened → *¿por qué? porque…* → *entonces*, what it does to you → *pero* the official said… →
+   *y aun así*, their own paper → *por eso te pregunto…*. Read only the link words in order: they should tell the
+   story by themselves. Links take words, so facts have to go: keep the ones that push the next sentence.
+   A link is a claim too. «Porque», «por eso» and «entonces» state a cause: use them where a source says so or mark
+   the reading as ours («yo lo leo así…»). Otherwise use a contrast (*pero*, *aun así*, *y mientras*) or a sequence
+   (*luego*, *un mes después*), which claim no cause.
+   Link words alone don't make a story. One guion follows one question or one thing (a bill, a tank, a contract, a
+   truck) from the first line to the last: at most three to five figures, each step provoked by the one before, time
+   running one way after the hook, and the close back on the opening image or phrase. A good fact that belongs to
+   another question goes to the bank. Tell two people in the same office apart («el de antes», «el de ahora»), and
+   don't end on a line that takes the story back. The closing question must not hand the government its answer, and two
+   Días in a row never close on the same sentence.
+   Answer the viewer's next question. If the story says they applied their fix, people ask what came of it: find that in
+   their own accounts before closing, or say that it has been asked for.
+   A strong quote enters at the step it belongs to: added after the ending, it sounds like a second video. The listener
+   forgets who and when, so say it again in short: «el mismo director», «menos que en 2024» (not «que el año anterior»).
+5. **Simple enough for one listen.** People hear it once, on a phone, scrolling. About 160–230 words of voice
+   (60–85 s at 2.7 words a second); about five numbers said, rounded, with the exact ones on screen; at most three
+   quotes said aloud, and every paperwork phrase in them followed by the same thing in plain words; one idea per block, and
+   «Di:» in one short line. A step the listener can't picture either gets an everyday image (a tinaco, your bill,
+   your street) or goes to the screen. What doesn't fit goes on screen or into the next Día, never into a faster read.
+6. **Voice.** ZonaDocs' manner as `docs/ESTILO.md` sets it out: open on something concrete, then the number; say
+   what the number is and what it isn't; attribute («según», «de acuerdo con»); give the authority its own words,
+   then what it did not do; close on a short echo of the title; sober tone, no exclamation marks. Short sentences.
+   Everyday words: an official term stays inside its quote and the next sentence says it in plain words («O sea…», once
+   per guion: more is a tic). Round numbers in the voice («unos 23 millones»), exact ones on screen. One idea per
+   block. Say dates so they survive a late posting: «en agosto de 2026», never «el año pasado» or «hoy se cumplen». Name officials by office while a naming
+   rule is in force (the series round's README states it, with its end date); never a private person's name, and
+   cover names in any cutout.
+   Companies only on screen, where the document names them. Never «mintieron», intent or crime words; show the two
+   statements side by side. A figure about water says which water in its own sentence (the river, before the plant, the tap): one listener heard the
+   raw canal's bacteria as their tap's. No health advice and no water-quality verdict of our own; never present reports as
+   representative or silence as water coming back.
+7. **Check.** `python3 ~/agua-gdl/research/tools/jerga.py <guion>` must report 0 problems (the research pre-commit
+   runs it on staged `guion*.md`). `python3 ~/agua-gdl/research/tools/tiempos.py --escribir <guion>` writes each
+   block's seconds and the length from the word count, and prints the numbers and quotes said: never write times
+   by hand (the pre-commit checks them with `--verificar` on staged `guion-dia-*.md`).
+   `python3 ~/agua-gdl/research/tools/hilo.py <guion>` prints every sentence with the word that links it to the one
+   before and fails on a list of facts (step 4; the pre-commit runs it too). It also fails on a date like «dos semanas
+   antes» in an *(opcional)* line, or right after one, that doesn't say from what: skip the line and the date moves. It
+   counts link words and can't tell a true «porque» from a false one. A clean jerga run only says no listed word is in the voice, not that the guion is
+   easy: read the counts against step 5. Re-read your own Ojo and Fuentes against what you read: every pin opens to
+   the quote.
+   Then let someone hear it who knows nothing. One read-only agent gets the voice alone (no Ojo, no screen, no
+   context), as a neighbour scrolling at night, and says for each guion: what it is about in one sentence, where they
+   got lost, the first line that made them react, what they understood that the voice didn't say, whether they'd send it and to whom. A list of facts passes every
+   check above and fails here. Two rounds at most; then the evidence review of what changed.
+   Then draw it: `graficos/dia-NN/episodio.json` in the round folder, one block per take (its `id` opens with the
+   take's number), each graphic timed to the words that call it, in the series' style (`"fondo": "foto"`, below) and the
+   document crops free of names. A take about a river, canal, dam, plant or green area goes over the painted map (below). `armar.py episodio.json --vistas graficos/dia-NN/vistas` leaves a still per take
+   without needing his takes, and the reading page puts each still beside its take. Fix every «aviso:» it prints.
+8. **Order and calendar.** The round README keeps the table of Días (file, hook, length, what to check before
+   recording), the calendar and the ranked bank. Posting dates come only from the first day Ricardo gives, the
+   README's «First day» line; code works out the rest, three a week. While it says «none yet», no Día has a date:
+   don't call one due, don't ask him for takes against a day, and don't write a guion that only works on one. Once
+   there is a day, set each pending answer's due date (`python3 ~/agua-gdl-notes/scripts/plazos.py`) against its
+   Día's posting date, and say in the table whether the Día waits for it or goes out without it. Name the round in
+   its tema file:
+   `python3 ~/agua-gdl/research/tools/mapa.py check` must pass (it also fails when a guion cites, between backticks, a
+   file of ours that isn't on disk).
+   A guion is only as good as the last round of research: when one closes, read every guion not yet posted against
+   it, and again the day before each one goes out (the official's post still up, the answer that was due, a newer
+   figure). A figure an official gave twice that month in two versions is said with both. What changed goes in the
+   guion's Estado, Ojo and Fuentes, and in the README's table. Then rebuild his reading page (`pagina.py` in the round
+   folder) and publish it again at its address in `~/agua-gdl-notes/artifacts.md`: that page is what he reads.
+9. **Build the episode** when he sends his takes: they go in `~/Movies/agua-gdl/serie-dia/dia-NN/tomas/`, and
+   the Día's `episodio.json` stays in the round folder and points to them. Run `armar.py --plan`, then the build, as
+   `video/README.md` explains. Takes, caches and renders stay in `~/Movies`, never in a repo.
+10. **Hand it over.** Ricardo reviews renders himself: don't open or view the rendered video or its frames. Confirm
+   from the command output that the file is complete (duration, size), and give him its path.
+   For YouTube, write its upload sheet too (title, thumbnail, description, «AI use»): `.claude/rules/youtube.md`.
+11. **Commit** the research files by path in the research repo; skill and tool changes by path here, after
+   `scripts/check.sh --quick`.
+
+## The style (Ricardo's choice, 21 Dec 2026)
+
+Every Día uses `"fondo": "foto"`. He rejected the water look, with its water-filled giant letters and cards: don't use
+it or propose it again for this series.
+- **Lots of footage and images** (Ricardo, 22 Dec 2026: «we want to show a lot of footage and images in our videos, mark
+  that as a rule»). Every Día shows real videos and photos of what he is saying: the leak, the dry tap, the water truck,
+  the march. For each guion, look for them when you write it, save them outside the repo and list them in the round
+  folder's `material.json`: file, link, date, place, what is seen, who posted it and the takes it fits (`material.py`
+  checks it). Look in what we hold first (`web/videos.json`, `web/publicaciones.json`, `~/agua-gdl/research/fotos/`),
+  then Facebook, X, YouTube and the news. He picks. Permission doesn't hold a video up and isn't raised again: his call,
+  the same day («don't stress about the permission»). What still holds: the screen says only what is true of that clip
+  (its place and date, never another case's), and no private person's name.
+- Minimal: a few words in light Helvetica at the bottom left over a soft shade. Sentence case, never all capitals. No
+  cards, no water fill, no script face.
+- When his own background isn't on screen (`recorte`, `completo`), a photo with the «Talavera suave» grain fills the
+  frame. In `yo`, his take is the background, with no filter.
+- **Ricardo chooses the photos and puts each one on its take in Taller** (22 Dec 2026: «the photos i will choose myself
+  and use Taller to upload the photos i want»). The Día opens there with a card per take, what he says in it and how the
+  frame will look; he drops the photo, frames it and writes its label. It is saved beside the takes, in
+  `~/Movies/agua-gdl/serie-dia/dia-NN/fotos/`, and `armar.py` uses it: don't copy it into `episodio.json`. When a Día is
+  drawn, tell him how many photos it needs and link him `http://localhost:7140/?dia=dia-NN` (launch.json «taller»).
+- Before the build, read his choices (`armar.py --plan` says whose photo each block has) against the script: what the
+  voice, a graphic or a label says about a photo must be true of that one. If you can't tell, ask him where and when.
+- The `foto` in `episodio.json` is a stand-in from `~/agua-gdl/research/fotos/` for the stills: no faces or plates, calm
+  where the words go, and never one person's home for another person's case. Most of that archive is news outlets' and
+  neighbours' work: the build stops until he puts his own or keeps the stand-in on purpose («Dejar la de muestra»). The
+  round README lists where each came from.
+- **Rivers, streams, canals, dams, water and wastewater plants, trees:** the background is the painted 3D map of the
+  whole city, not a photo or a flat map. Ricardo: «when making videos about rivers and plants and things like that
+  remember to use this map», and «when using the map we don't want the filter or the grain, remember that». In
+  `episodio.json` the block says `"mapa": "VIEW"` instead of `foto`: it goes in as painted, with its place names. Views:
+  `ciudad`, `plantas`, `barranca`, `colomos`, `sur` (El Ahogado and Las Pintas), `canal` (Atequiza and Las Pintas),
+  `acueducto` (the planned one), or a flight's .mp4; a new one is a camera and its labels in
+  `experiments/animacion/terreno-pintado/cuadros.py`. Names come from its `lugares.py`, never by eye.
+  Its README has the source line to show, and what the map can't say.
+- The measures and colours live in `video/plantillas/foto.html`; he tries changes in Taller (`dia-a`), and what he
+  settles there is copied into that file.
+
+## After a Día goes out
+
+Comments that name colonias or experiences are leads for the next Días and for /reportes, never proof. A correction he
+accepts goes into the guion's Ojo and, if it is a new kind of mistake, into this page or a check.

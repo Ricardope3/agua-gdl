@@ -6,7 +6,7 @@
 <meta name="facebook-domain-verification" content="li0vsm7edv0afccxodm5t0jvyiw0za">
 <title>Relieve y ríos · Agua GDL</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="El relieve, las curvas de nivel y los ríos y arroyos del área metropolitana de Guadalajara, con datos del INEGI, sobre las colonias del SIAPA.">
+<meta name="description" content="Un mapa con datos del INEGI muestra el relieve, las curvas de nivel y los ríos y arroyos del área metropolitana de Guadalajara sobre las colonias del SIAPA.">
 <link rel="canonical" href="https://aguagdl.com/capas">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aguagdl.com/capas">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/logo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/vendor/leaflet-1.9.4/leaflet.css">
@@ -145,28 +145,29 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="44">Agua GDL</a>
+    <a class="brand" href="/"><img src="/logo.svg?v=2" alt="" width="28" height="28">Agua GDL</a>
     <nav class="site-nav" aria-label="Secciones">
       <a href="/reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#users"/></svg>¿Hay agua?</a>
       <a href="/siapabot-reportes"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#landmark"/></svg>Reportes<span class="nav-largo"> oficiales</span></a>
       <a href="/nocuadra"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#question-marks"/></svg>No cuadra</a>
-      <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
       <a href="/cisternas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Cisternas</a>
       <a href="/noticias"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#newspaper"/></svg>Noticias</a>
       <details class="nav-more"><summary>Más</summary>
         <div class="mas-panel">
+          <a href="/descuento"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#check"/></svg>Condonación</a>
           <a href="/exige"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#megaphone"/></svg>Exige</a>
           <a href="/fotos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#video"/></svg>Fotos</a>
           <a href="/promesas"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#bar-chart"/></svg>Cuentas</a>
           <a href="/contamina"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#droplet"/></svg>Contaminación</a>
           <a href="/antisionismo"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#heart"/></svg>Antisionismo</a>
+          <a href="/avisos"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#map-pin"/></svg>Avisos</a>
         </div></details>
     </nav>
   </header>
 
   <main>
     <h1>Relieve y ríos</h1>
-    <p class="lede">Por dónde baja el agua en el área metropolitana: el relieve, las curvas de nivel y los ríos y arroyos que dibuja el INEGI, sobre las colonias del SIAPA. Prende y apaga cada capa.</p>
+    <p class="lede"><strong>Este mapa muestra por dónde baja el agua en el área metropolitana</strong>: el relieve, las curvas de nivel y los ríos y arroyos que dibuja el Instituto Nacional de Estadística y Geografía (INEGI), sobre las colonias del SIAPA. Prende y apaga cada capa.</p>
 
     <ul class="capas" id="capas" aria-label="Capas del mapa">
       <li><button type="button" data-capa="relieve" aria-pressed="true"><span class="sw area" style="--sw: linear-gradient(135deg,#eee,#777)"></span>Relieve</button></li>
@@ -186,9 +187,9 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     <section aria-labelledby="ojo">
       <h2 id="ojo" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#info"/></svg></span>Ten en cuenta</h2>
       <ul class="plain">
-        <li><strong>Los ríos y arroyos son los que dibujó el INEGI</strong>, casi todos intermitentes: llevan agua solo en lluvias. Muchos ya no se ven en la calle porque la ciudad los entubó o los cubrió; el mapa marca por dónde corría el agua, no si hoy corre.</li>
+        <li><strong>Los ríos y arroyos son los que dibujó el INEGI</strong>, la mayoría intermitentes (el 86 % de lo largo trazado, sin contar canales): llevan agua solo en lluvias. El mapa marca por dónde corre o corría el agua según el INEGI; no dice si hoy corre ni si está entubada.</li>
         <li><strong>Que un arroyo pase cerca no quiere decir que tu calle se inunde</strong>, ni que esa agua sirva para tomar. El relieve viene de un modelo de 30 m, que es menos preciso en lo plano, justo donde más se encharca.</li>
-        <li>El trazo azul más grueso son las corrientes perennes y los canales; el delgado, las intermitentes.</li>
+        <li><strong>El trazo azul más grueso</strong> son las corrientes perennes y los canales; el delgado, las intermitentes.</li>
       </ul>
     </section>
   </main>

@@ -1,0 +1,179 @@
+<title>Guion rotación Zapopan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<style>
+/* Script sheet in the No cuadra look: one column of beats, a note box under each. */
+:root { --bg: #fbfaf6; --card: #ffffff; --ink: #0c1328; --brand: #1d3f9e; --deep: #142d75; --muted: #4f5b7a; --line: #c4cfe9; --alto: #d95926; --mark: rgb(242 200 75 / .45);
+  --serif: Baskerville, "Libre Baskerville", Georgia, serif; --sans: -apple-system, "Helvetica Neue", Arial, sans-serif }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #10162a; --card: #182040; --ink: #eef0f7; --brand: #8fa8ff; --deep: #b9c8ff; --muted: #a6b0cc; --line: #34406a; --alto: #ff8a5c; --mark: rgb(242 200 75 / .25); color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #10162a; --card: #182040; --ink: #eef0f7; --brand: #8fa8ff; --deep: #b9c8ff; --muted: #a6b0cc; --line: #34406a; --alto: #ff8a5c; --mark: rgb(242 200 75 / .25); color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 17px/1.5 var(--sans) }
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px }
+.doble { height: 6px; border-top: 3px solid var(--deep); border-bottom: 1px solid var(--deep) }
+.ante { font: 600 14px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--brand) }
+h1 { margin: 0; font: italic 40px/1.1 var(--serif); color: var(--deep); text-wrap: balance }
+h2 { margin: 24px 0 0; font: italic 28px/1.15 var(--serif); color: var(--deep) }
+.intro { color: var(--muted); margin: 0 }
+.beat { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 18px 20px; display: grid; gap: 10px; min-width: 0 }
+.cab { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap }
+.t { font: 600 14px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--alto) }
+.que { font: 13px/1.3 var(--sans); color: var(--muted) }
+.texto { font: 21px/1.4 var(--serif) }
+.texto b { color: var(--deep) }
+.fuente { font-size: 14px; color: var(--muted) }
+.fuente .nc { color: var(--alto); font-weight: 600 }
+label { font: 600 13px/1 var(--sans); color: var(--brand) }
+textarea { width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 12px; font: 16px/1.4 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; resize: vertical }
+textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px }
+.sug .texto { font: 18px/1.45 var(--sans) }
+.opc { display: flex; gap: 16px; flex-wrap: wrap; font-size: 15px }
+.opc label { font: 15px/1.3 var(--sans); color: var(--ink); display: flex; gap: 6px; align-items: center }
+.envio { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding-block: 14px calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 12px; align-items: center; flex-wrap: wrap }
+button { font: 600 16px/1 var(--sans); padding: 12px 18px; border-radius: 4px; border: 1px solid var(--brand); background: var(--brand); color: var(--bg); cursor: pointer }
+button.sec { background: transparent; color: var(--brand) }
+button:focus-visible { outline: 2px solid var(--alto); outline-offset: 2px }
+#estado { font-size: 14px; color: var(--muted); flex: 1 1 200px }
+#copia { width: 100%; min-height: 160px; font: 13px/1.4 ui-monospace, Menlo, monospace }
+.ver { font-size: 13px; color: var(--muted) }
+</style>
+
+<main>
+  <div class="doble"></div>
+  <div class="ante">Guion · escena nueva de la película del panel · para revisión</div>
+  <h1>Zapopan: los reportes y la altura</h1>
+  <p class="intro">Unos 9 s, 16:9, solo texto, en el look wrapped de la película del panel. Esta versión ya lleva tus notas de la v1: quité el 97 %, el tercio de la población, el 11.3 contra 0.13 y el pie, y tu línea de la altura quedó como segunda línea (r2). Seis variantes con las mismas líneas: cambia el dibujo. Escribe bajo cada línea lo que quieras cambiar y deja vacío lo que está bien. «Enviar a Claude» me manda tus notas.</p>
+  <p class="ver" id="ver"></p>
+
+  <h2>El guion</h2>
+  <div id="beats"></div>
+
+  <h2>Aprobación, variantes y preguntas</h2><p class="intro">Hecho: la cifra detrás de tu línea, recalculada desde la lista cruda de Zapopan, el censo por manzana y el modelo de elevación del INEGI (pipelines/cruces.py). Tres tarjetas (a1–a3) dicen lo que se pierde con el recorte; las digo una vez y tú decides. Falta: que un verificador lea el texto final contra las fuentes, y la prueba de ver la escena una vez sin sonido.</p>
+  <div id="sugs"></div>
+
+  <h2>Otra cosa</h2>
+  <div class="beat"><label for="n-general">Notas generales</label><textarea id="n-general" placeholder="Ritmo, tono, duración, lo que sea"></textarea></div>
+
+  <div class="envio">
+    <button id="enviar">Enviar a Claude</button>
+    <button class="sec" id="copiar">Copiar notas</button>
+    <span id="estado" role="status"></span>
+  </div>
+  <textarea id="copia" hidden readonly aria-label="Notas para pegar en el chat"></textarea>
+</main>
+
+<script>
+const VERSION = "v2 · 3 dic 2026";
+const BEATS = [
+{
+"id": "r1",
+"t": "0–2.5 s",
+"texto": "<span class='que'>Rótulo:</span> Zapopan · reportes de falta de agua<br><b>¿Dónde están?</b>",
+"fuente": "—",
+"que": "Entra como en el resto de la película del panel (look wrapped, un acento)"
+},
+{
+"id": "r2",
+"t": "2.5–9 s",
+"texto": "La mayoría de los reportes vienen de colonias <b>con gran altitud</b>",
+"fuente": "Lista del Gobierno de Zapopan (solicitud 140292426004981), 15 oct – 4 nov 2026, unida al mapa de colonias del SIAPA por nombre: aguagdl.com/datos/cruces.json (pipelines/cruces.py). «Gran altitud», medida así: las colonias donde vive el tercio de la población que está más arriba, a 1,627 m o más (262 colonias, 479,254 de 1,443,084 habitantes, 33.2 %), dan 5,009 de los 5,608 reportes que caen en una colonia del mapa (89.3 %). Por franjas de 20 m, debajo de 1,600 m ninguna pasa de 0.2 reportes por cada 1,000 habitantes. Altura: INEGI, Continuo de Elevaciones Mexicano 3.0. Población: censo 2020 por manzana. Lo comprueba build.py",
+"que": "Tu línea, con acento en «mayoría». La cifra no sale escrita: la dibuja cada variante"
+}
+];
+const SUGS = [
+{
+"id": "ok",
+"texto": "<b>¿Apruebas este guion?</b> Son las mismas dos líneas para las seis variantes; cambia solo el dibujo. Si dices sí, otra sesión las construye y las renderiza las seis en 4K (3840×2160, 30 fps, look wrapped de la película del panel) en ~/Movies/agua-gdl/panel-aguagdl/rotacion/, y tú escoges una para pegarla."
+},
+{
+"id": "a1",
+"texto": "<b>«Gran altitud» o «las colonias más altas».</b> Toda la zona metropolitana está a más de 1,500 m, así que «gran altitud» no dice contra qué. Lo que muestran los datos es que los reportes salen de lo más alto de Zapopan. Propongo: «La mayoría de los reportes vienen de las colonias más altas de Zapopan». ¿La cambio?"
+},
+{
+"id": "a2",
+"texto": "<b>Sin la rotación, la altura parece la causa.</b> Tu línea es cierta y no dice «por la altura», pero quien la vea va a entender que es la altura. Los datos dicen otra cosa: a la misma altura (1,600 m o más), las colonias dentro de las zonas de la rotación del SIAPA tienen 11.5 reportes por cada 1,000 habitantes y las de fuera 0.19; de los 5,009 reportes de las colonias más altas, 4,930 son de colonias de la rotación. Si quieres dejar la pista, cabe un renglón chico: «Y 97 % salen de colonias de la rotación del SIAPA». Si no, la dejo como está."
+},
+{
+"id": "a3",
+"texto": "<b>Un renglón de fuente.</b> Sin el pie, la escena no dice de dónde salen los datos. b26m lo dice en un renglón bajo su título («Las listas de Zapopan, Guadalajara y el SIAPA 15 oct – 19 nov · … · un reporte no es una casa»). Propongo uno igual de chico: «Lista del Gobierno de Zapopan, 15 oct – 4 nov · altura: INEGI · un reporte no es una casa». ¿Va?"
+},
+{
+"id": "v1",
+"texto": "<b>Variante 1 · La escalera.</b> Barras por franja de altura (de 20 en 20 m), reportes por cada 1,000 habitantes: casi en cero hasta 1,600 m; de ahí para arriba se levantan, y las de arriba se encienden al final."
+},
+{
+"id": "v2",
+"texto": "<b>Variante 2 · El mapa que se inclina.</b> Las colonias de Zapopan desde arriba, con su calor de reportes; el mapa se inclina, el piso sube con la altura y cada colonia levanta una columna: las columnas quedan sobre la parte alta."
+},
+{
+"id": "v3",
+"texto": "<b>Variante 3 · Cien cuadros.</b> El barrido de cuadrícula del look wrapped: 100 cuadros son los reportes y se encienden 89, los de las colonias más altas; la misma cuadrícula pasa a ser la población y se encienden 33. El dibujo da la proporción sin escribir la cifra."
+},
+{
+"id": "v4",
+"texto": "<b>Variante 4 · El altímetro.</b> Una regla de altura a la izquierda; cada colonia cae como un punto a su altura, del tamaño de su población; los reportes llueven y se amontonan en los puntos de arriba."
+},
+{
+"id": "v5",
+"texto": "<b>Variante 5 · Dos Zapopan.</b> Pantalla partida: «arriba» (el tercio de la población que vive más alto, 479 mil habitantes) y «abajo» (964 mil); dos contadores ruedan a la vez: 5,009 y 599 reportes. Esta sí escribe cifras: si la escoges, entran."
+},
+{
+"id": "v6",
+"texto": "<b>Variante 6 · La nube que sube.</b> Cada colonia es un punto: altura contra reportes por habitante; los puntos de abajo se quedan en el piso y la nube sube a la derecha."
+},
+{
+"id": "p1",
+"texto": "<b>Dónde va.</b> Propongo después de «Días seguidos con reportes» (b26r, ~191 s); la escena dura unos 9 s. ¿Ahí?"
+},
+{
+"id": "p2",
+"texto": "<b>Guadalajara fuera.</b> En Guadalajara la altura no va con los reportes (correlación 0.01 entre sus colonias), así que la línea no sería cierta ahí. Por eso el rótulo dice Zapopan. ¿De acuerdo?"
+},
+{
+"id": "p3",
+"texto": "<b>Lo que no entra.</b> La edad de la red también va con los reportes (0.28 en Guadalajara, 0.29 en Zapopan), pero viene de capas del IMEPLAN que no publicamos hasta tener su licencia: no hago animaciones de eso. Las cisternas no son un hallazgo aparte: van con la altura (0.36 en Zapopan)."
+},
+{
+"id": "p4",
+"texto": "<b>Cifras distintas a b26.</b> El mapa de b26 dice 13,900 reportes en colonias del mapa (con la carga del 1 nov); esta escena usa los 5,608 de Zapopan que caen en una colonia, sin esa carga, como b26m. Sin pie, solo la variante 5 escribe cuentas (5,009 + 599 = 5,608). ¿Basta con el renglón de fuente (a3)?"
+}
+];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+$("ver").textContent = "Versión " + VERSION;
+$("beats").innerHTML = BEATS.map(b => `<div class="beat" id="row-${b.id}"><div class="cab"><span class="t">${b.t}</span><span class="que">${b.que}</span></div><div class="texto">${b.texto}</div><div class="fuente">${b.fuente}</div><label for="n-${b.id}">Tu nota</label><textarea id="n-${b.id}"></textarea></div>`).join("");
+$("sugs").innerHTML = SUGS.map(s => `<div class="beat sug"><div class="texto">${s.texto}</div><div class="opc" role="radiogroup"><label><input type="radio" name="d-${s.id}" value="sí"> Sí</label><label><input type="radio" name="d-${s.id}" value="no"> No</label><label><input type="radio" name="d-${s.id}" value="cambiar"> Sí, con cambios</label></div><label for="n-${s.id}">Tu nota</label><textarea id="n-${s.id}"></textarea></div>`).join("");
+$("beats").style.cssText = $("sugs").style.cssText = "display:grid;gap:14px";
+
+const KEY = "guion-rotacion-" + VERSION;
+const campos = () => [...document.querySelectorAll("textarea[id^='n-'], input[type=radio]")];
+function guarda() { const o = {}; for (const el of campos()) o[el.id || el.name + el.value] = el.type === "radio" ? el.checked : el.value; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch {} }
+try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const el of campos()) { const k = el.id || el.name + el.value; if (k in o) el.type === "radio" ? (el.checked = o[k]) : (el.value = o[k]); } } catch {}
+document.addEventListener("input", guarda);
+
+function notas() {
+  const l = [`Notas de Ricardo sobre el guion (${VERSION}):`];
+  for (const b of BEATS) { const v = $("n-" + b.id).value.trim(); if (v) l.push(`- ${b.id} (${b.t}): ${v}`); }
+  for (const s of SUGS) { const d = document.querySelector(`input[name='d-${s.id}']:checked`)?.value, v = $("n-" + s.id).value.trim(); if (d || v) l.push(`- ${s.id}: ${d || "sin decidir"}${v ? " — " + v : ""}`); }
+  const g = $("n-general").value.trim(); if (g) l.push(`- General: ${g}`);
+  return l.length > 1 ? l.join("\n") : "";
+}
+function copia(texto) {
+  $("copia").hidden = false; $("copia").value = texto; $("copia").select();
+  navigator.clipboard?.writeText(texto).then(() => $("estado").textContent = "Copiado. Pégalo en el chat con Claude.", () => $("estado").textContent = "Selecciona el texto de abajo y cópialo al chat.");
+}
+$("copiar").onclick = () => { const t = notas(); if (!t) return $("estado").textContent = "No hay notas todavía."; copia(t); };
+
+let com = null;
+$("enviar").hidden = true;
+(async () => {
+  try { com = await window.claude?.use?.("comments"); } catch {}
+  if (!com) return;
+  try { if ((await com.canSendToClaude()) === "available") $("enviar").hidden = false; } catch {}
+})();
+$("enviar").onclick = async () => {
+  const t = notas(); if (!t) return $("estado").textContent = "No hay notas todavía.";
+  $("estado").textContent = "Enviando…";
+  try { const anchor = await com.anchorFor($("enviar")); await com.sendToClaude({ anchor, text: t }); $("estado").textContent = "Enviado. Claude aplica los cambios y actualiza esta página."; }
+  catch (e) { $("estado").textContent = "No se pudo enviar (" + esc(String(e?.code || e)) + "). Usa «Copiar notas»."; copia(t); }
+};
+</script>

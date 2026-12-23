@@ -627,3 +627,13 @@ func TestVersionEndpointAndMeta(t *testing.T) {
 		t.Fatalf("meta version %q", m.Version)
 	}
 }
+
+func TestZoneWithoutCutsIsListed(t *testing.T) {
+	sched := testSchedule(t)
+	a := &api{sched: sched, now: func() time.Time { return time.Date(2026, 12, 19, 10, 0, 0, 0, sched.Location()) }}
+	rec := httptest.NewRecorder()
+	a.routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/zones", nil))
+	if want := `{"zone":7,"days":[],"weekdays":[],"next":[],"next_cuts":[]}`; !strings.Contains(rec.Body.String(), want) {
+		t.Errorf("zone 7 must be listed with empty lists, want %s in:\n%s", want, rec.Body.String())
+	}
+}

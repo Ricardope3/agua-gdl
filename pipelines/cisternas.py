@@ -2,7 +2,7 @@
 
 --check fails when web/cisternas.json is out of date.
 
-Exact points only where an official map gives coordinates; where a source names only a colonia,
+Points only where an official map gives coordinates, a plus code or an address («aprox»: placed from the address); where a source names only a colonia,
 the colonia's outline from web/colonias_siapa.topo.json.
 """
 import json
@@ -54,7 +54,7 @@ def centre(ring):
 
 FIELDS = {
     "fuentes": {"mapa", "titulo", "url"},
-    "puntos": {"capa", "fuente", "lat", "lon", "lugar", "municipio"},
+    "puntos": {"aprox", "capa", "fuente", "lat", "lon", "lugar", "municipio"},
     "colonias": {"colonia", "fuente", "lugar", "municipio", "nombre"},
     "sin_coordenadas": {"fuente", "lugar", "municipio"},
     "sin_ubicar": {"fuente", "lugar", "municipio"},
