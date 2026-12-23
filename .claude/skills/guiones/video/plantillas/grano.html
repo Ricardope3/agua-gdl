@@ -19,7 +19,7 @@ const abre = src => new Promise((si, no) => {
   i.onerror = () => no(new Error('no pude abrir el video ' + src));
 });
 const ve = (i, t) => new Promise((si, no) => {   // el cuadro del segundo t; pasado el final, el último
-  t = Math.max(0, Math.min(t + .001, i.duration - .04));
+  t = Math.max(0, Math.min(t + .001, i.duration - .5 / 30));
   if (Math.abs(i.currentTime - t) < .001 && !i.seeking) return si();
   i.onseeked = () => si();
   i.onerror = () => no(new Error('no pude abrir el video ' + i.src));

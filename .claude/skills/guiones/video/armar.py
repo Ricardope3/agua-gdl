@@ -762,7 +762,7 @@ def imagen_lista(f, cache, bid):
     destino = cache / 'imagenes' / f'{huella(firma(f))}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
-        tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.tmp.jpg')
+        tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.{threading.get_ident()}.tmp.jpg')
         corre(['/usr/bin/sips', '-s', 'format', 'jpeg', f, '--out', tmp], cache / 'logs' / f'imagen-{bid}.log',
               f'Convertir {f.name} a JPEG')
         os.replace(tmp, destino)
@@ -770,18 +770,21 @@ def imagen_lista(f, cache, bid):
 
 
 def matriz(f):
-    """Con qué fórmula se leen los colores de un video que no lo dice: la que usa Chrome, para que en el taller se vea igual."""
-    r = subprocess.run([programa('ffprobe'), '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_space,height', '-of', 'json', str(f)],
+    """Con qué fórmula se leen los colores de un video que no lo dice: la que usa Chrome (medida en la versión 159), para que en el taller se vea igual."""
+    r = subprocess.run([programa('ffprobe'), '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,color_space,width,height', '-of', 'json', str(f)],
                        stdin=subprocess.DEVNULL, capture_output=True, text=True)
     s = (json.loads(r.stdout or '{}').get('streams') or [{}])[0]
-    return '' if s.get('color_space') not in (None, 'unknown') else f'in_color_matrix={"bt709" if (s.get("height") or 0) >= 720 else "bt601"}:'
+    chico = s.get('codec_name') == 'h264' and (s.get('width') or 0) <= 704 and (s.get('height') or 0) <= 576
+    return '' if s.get('color_space') not in (None, 'unknown') else f'in_color_matrix={"bt601" if chico else "bt709"}:'
 
 
 def saca_cuadros(archivo, desde, k, carpeta, prefijo, cache, bid):
-    """k cuadros de un video, a su tamaño, a partir del segundo «desde». Devuelve cuántos salieron: el video puede acabarse antes."""
+    """k cuadros de un video, a su tamaño, a partir del segundo «desde». Devuelve cuántos salieron: el video puede acabarse antes.
+    Cada uno es el que está en pantalla en su instante, igual que en Chrome: por eso empieza a leer un segundo antes y, si el instante cae entre dos cuadros, toma el primero."""
     carpeta.mkdir(parents=True, exist_ok=True)
-    corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-ss', f'{desde:.3f}', '-i', archivo, '-map', '0:v:0', '-vf',
-           f'fps={FPS},scale={matriz(archivo)}out_color_matrix=bt601:out_range=pc,format=yuvj444p', '-frames:v', k, '-q:v', '1', carpeta / f'{prefijo}%06d.jpg'],
+    antes = max(0.0, desde - 1)
+    corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-ss', f'{antes:.3f}', '-i', archivo, '-map', '0:v:0', '-vf',
+           f'settb=AVTB,setpts=PTS-{desde - antes + .001:.3f}/TB,fps={FPS}:start_time=0:round=up,scale={matriz(archivo)}out_color_matrix=bt601:out_range=pc,format=yuvj444p', '-frames:v', k, '-q:v', '1', carpeta / f'{prefijo}%06d.jpg'],
           cache / 'logs' / f'clip-{bid}-{archivo.stem}-{desde:g}.log', f'Sacar los cuadros de {archivo.name}')
     return len(list(carpeta.glob(f'{prefijo}*.jpg')))
 
@@ -827,7 +830,7 @@ def clip(b, f, archivo, k, cache):
 
 def cuadro_de(b, f, archivo, t, cache):
     """Un solo cuadro de un video, t segundos después de que entra, con la luz de su primer cuadro. Pasado su final, el último."""
-    t = max(0.0, min(f['desde'] + t, pantalla(archivo)[2] - 1.5 / FPS))
+    t = max(0.0, min(f['desde'] + t, pantalla(archivo)[2] - .5 / FPS))
     destino = cache / 'clips' / f'{huella(contenido(archivo), f["desde"], round(t, 3), [f[q] for q in ("zoom", "x", "y")], *filtro())}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
@@ -951,7 +954,7 @@ def mapa(b, f, archivo, cache):
     destino = cache / 'fotos' / f'{huella(contenido(archivo), corta)}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
-        tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.tmp.jpg')
+        tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.{threading.get_ident()}.tmp.jpg')
         corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-i', archivo, '-vf', corta, '-frames:v', '1', '-q:v', '1', tmp],
               cache / 'logs' / f'mapa-{b["id"]}.log', f'Encuadrar el mapa del bloque «{b["id"]}»')
         os.replace(tmp, destino)
@@ -1165,7 +1168,7 @@ def fotograma(f, t, cache, bid):
     destino = cache / 'fotos' / f'{huella(firma(f), round(t * FPS))}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
-        t, tmp = max(0.0, min(t, pantalla(f)[2] - 1.5 / FPS)), destino.with_name(f'{destino.stem}.{os.getpid()}.tmp.jpg')
+        t, tmp = max(0.0, min(t, pantalla(f)[2] - 1.5 / FPS)), destino.with_name(f'{destino.stem}.{os.getpid()}.{threading.get_ident()}.tmp.jpg')
         corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-ss', f'{t:.3f}', '-i', f, '-vf',   # un jpg va en bt601; sin decirlo, los colores se corren
                f'scale={W}:{H}:in_color_matrix=bt709:in_range=tv:out_color_matrix=bt601:out_range=pc,format=yuvj444p', '-frames:v', '1', '-q:v', '1', tmp],
               cache / 'logs' / f'vuelo-{bid}.log', f'Sacar un cuadro de {f.name}')
@@ -1179,15 +1182,16 @@ def momentos(b, si_no=None):
     if not T:
         raise Fallo(f'Bloque «{b["id"]}»: para las vistas hace falta «estimado», los segundos que calcula el guion.')
     pedidas = b.get('vista') if isinstance(b.get('vista'), list) else [b.get('vista')]
-    pedidas = [min(T - 1 / FPS, segundos(v, T) if v is not None else T - 0.4) for v in pedidas]
     b['_n'] = max(1, round(T * FPS))
-    solas = [(a + z) / 2 / FPS for _, a, z in cortes(b) if not any(a / FPS <= t < z / FPS for t in pedidas)]   # cada foto sale en alguna vista
+    pedidas = [max(0, min(b['_n'] - 1, round((segundos(v, T) if v is not None else T - 0.4) * FPS))) / FPS for v in pedidas]   # en un cuadro del video, no entre dos
+    solas = [(a + z) // 2 / FPS for _, a, z in cortes(b) if not any(a / FPS <= t < z / FPS for t in pedidas)]   # cada foto sale en alguna vista
     return T, sorted(pedidas + solas) if solas else pedidas
 
 
 def vistas(ep, base, cache, carpeta):
     """Un cuadro quieto de cada bloque (o varios, si «vista» es una lista), con una silueta donde va Ricardo. No necesita las tomas."""
     carpeta.mkdir(parents=True, exist_ok=True)
+    a_la_vez([lambda b=b, t=t: detras(b, round(max(0.0, t), 3), base, cache) for b in ep['bloques'] for t in momentos(b)[1]])   # cada fondo abre su Chrome; abajo ya están hechos
     antes, piden = 0, []
     for i, b in enumerate(ep['bloques'], 1):
         T, pedidas = momentos(b)
@@ -1204,7 +1208,7 @@ def vistas(ep, base, cache, carpeta):
                 cfg['vista']['agua'] = (da / f'a{(b["_c0"] + round(t * FPS)) % vuelta:04d}.jpg').as_uri()
             texto = json.dumps(cfg, sort_keys=True, ensure_ascii=False)
             nombre = f'{i:02d}-{b["id"]}' + (f'-{j + 1}' if len(pedidas) > 1 else '')
-            piden.append((b['id'], round(t, 2), nombre, texto, cache / 'vistas' / dibujo(texto)))
+            piden.append((b['id'], cfg['vista']['t'], nombre, texto, cache / 'vistas' / dibujo(texto)))
 
     def dibuja(nombre, texto, d):
         d.mkdir(parents=True, exist_ok=True)

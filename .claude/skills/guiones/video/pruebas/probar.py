@@ -1074,6 +1074,11 @@ def prueba_varias():
     fila('varias fotos: el letrero de dos renglones sale con la suya, y el título de la serie con la que no trae', f'{arriba} {abajo}', min(arriba) > 150 and min(abajo[:2]) > 150 and abajo[2] < 20)
     entra = [claros(n, 262) for n in (240, 251, 252, 269)]
     fila('letrero de la foto: el que él escribe se quita cuando se quitaba el de muestra', str(entra), min(entra[:1]) > 60 and entra[3] < 20)
+    corre([FF, '-nostdin', '-y', '-i', suyas / 'barra.mp4', '-vf', "select='not(between(n,20,27))'", '-fps_mode', 'passthrough', '-c:v', 'libx264', '-crf', '10', d / 'hueco.mp4'], 'varias-hueco.log')
+    sale = [armar.saca_cuadros(d / 'hueco.mp4', desde, 6, d / 'sueltos', f'{desde}-', d / 'sueltos', 'hueco') for desde in (.81, 3.9)]
+    ve = [orilla(x, 0) or -1 for x in sorted((d / 'sueltos').glob('0.81-*.jpg'))]
+    fila('video: cada cuadro es el que está en pantalla en su segundo, aunque al video le falten, y llega al último', f'{ve}, {sale[1]} al final',
+         len(ve) == 6 and all(abs(a - b) <= 4 for a, b in zip(ve, (250, 250, 250, 250, 340, 350))) and sale[1] == 3)
     parche = [sum(gris(final, f'select=eq(n\\,{n}),crop=50:300:4:540,format=gray')) / 15000 for n in range(36, 54, 4)]
     fila('video con grano: la luz no parpadea', f'lo oscuro va de {min(parche):.1f} a {max(parche):.1f}', max(parche) - min(parche) < 1.5)
     fila('varias fotos: avisa del video que se acaba antes, de las que cambiaron de toma y de la que ya no tiene', '', 'el video corta.mp4 se acaba 0.5 s antes' in texto
