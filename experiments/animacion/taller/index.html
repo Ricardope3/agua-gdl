@@ -33,8 +33,11 @@
 </main>
 <section id="dias" aria-label="Las tomas del Día">
   <div id="rejilla"></div>
-  <div id="toma" hidden><header><button id="todas">‹ Todas las tomas</button><h2></h2><button id="otra-antes" title="Toma anterior (←)" aria-label="Toma anterior">‹</button><button id="otra-luego" title="Toma siguiente (→)" aria-label="Toma siguiente">›</button></header><div class="escena"></div><div class="segundos"></div></div>
-  <input type="file" id="archivo-toma" accept="image/*,.heic,.heif" hidden>
+  <div id="toma" hidden><header><button id="todas">‹ Todas las tomas</button><h2></h2><button id="otra-antes" title="Toma anterior (←)" aria-label="Toma anterior">‹</button><button id="otra-luego" title="Toma siguiente (→)" aria-label="Toma siguiente">›</button></header>
+    <div class="lado1"><div class="escena"></div><div class="tira" role="group" aria-label="Qué sale y cuándo"></div><div class="segundos"></div></div>
+    <div class="lado2"><div id="dicho"></div><div id="galeria"></div></div>
+  </div>
+  <input type="file" id="archivo-toma" accept="image/*,.heic,.heif" multiple hidden>
 </section>
 <p id="aviso" role="status"></p>
 <aside id="panel" aria-label="Controles">

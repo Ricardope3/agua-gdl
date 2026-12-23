@@ -53,7 +53,7 @@ export function dias({ REPO, json, cuerpo, bytes }) {
   /* ---------- lo que se juntó para la serie: material.json, con las tomas donde queda cada foto y cada video ----------
      imagen: el mismo video, más nítido y sin sonido. «copia»: cómo se llama su archivo cuando se pone en una toma. */
   let leido = { de: null, version: "", piezas: [], mal: "" };
-  async function junte(R) { R ??= await ronda(); const f = R && join(R.s, "material.json"), st = f && await stat(f).catch(() => null), version = st ? huella(f, st.mtimeMs, st.size).slice(0, 12) : ""; if (leido.de === f && leido.version === version) return leido; const x = { de: f, version, piezas: [], mal: "" };
+  async function junte(R) { R ??= await ronda(); const f = R && join(R.s, "material.json"), st = f && await stat(f).catch(() => null), version = huella(sal, f || "", st?.mtimeMs ?? "", st?.size ?? "").slice(0, 12); if (leido.de === f && leido.version === version) return leido; const x = { de: f, version, piezas: [], mal: "" };
     if (st) try { const j = JSON.parse(await readFile(f, "utf8")), casa = resolve(R.s, conCasa(j.carpeta || ".")), en = r => r ? resolve(r.startsWith("../") ? R.s : casa, r) : null;
       x.piezas = await Promise.all(j.piezas.map(async ({ archivo, imagen, portada, ...p }) => { const bueno = en(imagen || archivo), ver = await da(bueno), copia = bueno && apodo(p.id) + ext(bueno); if (ver) prestables.set(bueno, copia); return { ...p, copia, ver, mini: await da(en(portada)) || (p.tipo === "foto" ? ver : null), ...(imagen ? { suena: await da(en(archivo)) } : {}) }; })); } catch { x.mal = `No se puede leer ${f}, donde está lo que se juntó.`; }
     return leido = x; }

@@ -7,19 +7,24 @@ body:not(.dia) #dias, body.dia :is(#mesa, #tiempo, #capas, #fotos, #pestanas, #b
 .peli .uno { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .peli .faltan { color: var(--rojo) }
 
-#rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 14px; padding: 16px }
-#rejilla[hidden], #toma[hidden] { display: none }
-.toma { display: flex; gap: 14px; min-width: 0; padding: 12px; background: var(--crema); border: 1px solid var(--raya); border-radius: 10px }
-.toma .vista { width: 150px; flex: none; align-self: start; cursor: pointer }
-.toma.encima, #toma.encima .vista { outline: 3px dashed var(--cobalto); outline-offset: 3px }
+/* La hoja del Día: cada toma con su vista, lo que dices y, debajo, lo que hay para ella. */
+#rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 14px; padding: 16px }
+#rejilla[hidden], #toma[hidden], #galeria[hidden], .tira[hidden], .fila[hidden] { display: none }
+.toma { display: grid; grid-template: auto auto 1fr / 150px minmax(0, 1fr); gap: 10px 14px; min-width: 0; padding: 12px; background: var(--crema); border: 1px solid var(--raya); border-radius: 10px }
+.toma .vista { align-self: start; cursor: pointer }
+.toma > :is(.fila, .botones) { grid-column: 1 / -1 }
+.toma > .botones { align-self: end }
+.toma.encima, #toma.encima .escena .vista { outline: 3px dashed var(--cobalto); outline-offset: 3px }
 #peliculas .encima { outline: 2px dashed var(--cobalto); outline-offset: -2px }
-.toma.no, #toma.no .vista { outline: 3px dashed var(--rojo); outline-offset: 3px }
-.dice { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: start; gap: 8px }
+.toma.no, #toma.no .escena .vista { outline: 3px dashed var(--rojo); outline-offset: 3px }
+.dice { min-width: 0; display: flex; flex-direction: column; align-items: start; gap: 8px }
 .dice h3 { margin: 0; font-size: 13px; line-height: 1.3 }
 .dice p { margin: 0; line-height: 1.45 }
-.dice .pone { margin-top: auto }
-/* En la ventana angosta (la del panel de Claude) lo que dices rodea a la foto. */
-@container (max-width: 460px) { .toma { display: flow-root } .toma .vista { float: left; width: 104px; margin: 0 12px 6px 0 } .dice { display: block } .dice > * { margin-bottom: 8px } .dice h3 { display: flow-root } .dice .pone { margin-bottom: 0 } }
+.fila { display: flex; gap: 8px; min-width: 0; overflow-x: auto; padding: 2px 2px 6px }
+.fila .pieza { width: 96px; flex: none }
+.fila .ve1 { display: none }
+/* En la ventana angosta (la del panel de Claude) lo que dices rodea a la vista. */
+@container (max-width: 460px) { .toma { display: flow-root } .toma .vista { float: left; width: 104px; margin: 0 12px 6px 0 } .dice { display: block } .dice > * { margin-bottom: 8px } .dice h3 { display: flow-root } .toma > :is(.fila, .botones) { clear: both; margin-top: 8px } }
 .nombre { border: 0; padding: 0; text-align: left; font-weight: 650 }
 .nombre:hover { color: var(--cobalto); text-decoration: underline }
 .nombre b, #toma h2 b { color: var(--cobalto); margin-right: 3px }
@@ -28,45 +33,114 @@ body:not(.dia) #dias, body.dia :is(#mesa, #tiempo, #capas, #fotos, #pestanas, #b
 .estado::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--raya); border: 1px solid #aab1c4 }
 :is([data-de=falta], [data-de=muestra]) .estado { color: var(--rojo); font-weight: 600 }
 :is([data-de=falta], [data-de=muestra]) .estado::before { background: transparent; border: 1.5px solid var(--rojo) }
-:is([data-de=suya], [data-de=elegida]) .estado { color: var(--tinta) }
-:is([data-de=suya], [data-de=elegida]) .estado::before { background: var(--amarillo); border-color: #b98f12 }
+[data-de=suya] .estado { color: var(--tinta) }
+[data-de=suya] .estado::before { background: var(--amarillo); border-color: #b98f12 }
 
 .vista { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 8px; background: #b9c1d3 }
 .vista canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 .vista iframe { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; background: transparent; pointer-events: none }
 .vista::after { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 10px; color: #fff; font-weight: 600; background: #14213dbf }
 .vista.sube::after { content: "Subiendo…" }
-.vista.mal:not(.sube)::after { content: "No pude abrir esta foto" }
+.vista.mal:not(.sube)::after { content: "No pude abrir esta" }
 
-#toma { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px }
-#toma header, .segundos { display: flex; align-items: center; gap: 8px; flex: none }
+/* Una foto o un video de los que se pueden escoger. El número dice en qué lugar sale. */
+.pieza { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; text-align: left; text-decoration: none; color: inherit; background: var(--crema); border: 2px solid var(--raya); border-radius: 8px }
+.pieza[hidden] { display: none }
+.pieza:hover:not(:disabled) { border-color: var(--cobalto) }
+.pieza[aria-pressed=true] { border-color: var(--cobalto); background: #e9eefa }
+.pieza.copia { opacity: .55; cursor: progress }
+.cara { position: relative; display: block; aspect-ratio: 4 / 5; background: #b9c1d3; overflow: hidden }
+.cara :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block }
+.cual, .trozo b, .w[data-entra]::before { min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--cobalto); color: #fff; font: 650 12px/20px system-ui, -apple-system, sans-serif; text-align: center; font-variant-numeric: tabular-nums }
+.cual { position: absolute; left: 6px; top: 6px; z-index: 1; box-shadow: 0 0 0 1.5px #fff }
+.cual:empty, .ya:empty { display: none }
+.dura { position: absolute; right: 5px; bottom: 5px; z-index: 1; padding: 0 5px; border-radius: 4px; background: #14213dcc; color: #fff; font-size: 11px; line-height: 17px }
+.pie1 { display: flex; flex-direction: column; gap: 1px; padding: 5px 7px 7px; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; hyphens: auto }
+.pie1 b { font-weight: 600 }
+.pie1 small { font-size: 11px; color: var(--gris) }
+.pie1 .ojo2 { color: var(--rojo) }
+.pie1 .ya { color: var(--cobalto) }
+.fila .pie1 b, .fila .ojo2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+a.pieza .cara { filter: grayscale(.7) }
+
+/* Una toma abierta: a la izquierda, cómo va a salir; a la derecha, lo que dices y lo que puedes escoger. */
+#toma { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr); gap: 10px 16px; padding: 12px 16px 14px }
+#toma header { grid-column: 1 / -1 }
+#toma header, .segundos { display: flex; align-items: center; gap: 8px; min-width: 0 }
 #toma h2 { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.lado1, .lado2 { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0 }
 .escena { flex: 1; min-height: 0; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; container-type: size }
 .escena .vista { width: min(100cqw, 100cqh * 9 / 16) }
 .escena.agarra .vista { cursor: grab }
 .escena.mueve .vista { cursor: grabbing }
-.pista1 { position: absolute; left: 50%; top: 3%; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; background: var(--crema); color: var(--rojo); font-weight: 600; white-space: nowrap; pointer-events: none }
+.pista1 { position: absolute; left: 50%; top: 3%; width: max-content; max-width: 92%; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 8px; background: var(--crema); color: var(--rojo); font-weight: 600; text-align: center; pointer-events: none }
 .pista1[hidden] { display: none }
-.segundos { justify-content: center; min-height: 28px; color: var(--gris); font-variant-numeric: tabular-nums }
-.segundos input { width: min(340px, 60%); accent-color: var(--cobalto) }
-.segundos output { min-width: 140px }
-.segundos button[aria-pressed=true] { background: var(--cobalto); border-color: var(--cobalto); color: #fff }
+.segundos { color: var(--gris); font-variant-numeric: tabular-nums }
+.segundos input { flex: 1; min-width: 60px; accent-color: var(--cobalto) }
+.segundos output { min-width: 128px; text-align: right }
+.corre { min-width: 92px }
 
+/* La tira: un trozo por cada una de las que salen, del ancho de lo que dura. */
+.tira { position: relative; flex: none; height: 58px; border-radius: 6px; background: var(--papel); box-shadow: inset 0 0 0 1px var(--raya); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none }
+.trozo { position: absolute; top: 3px; bottom: 3px; overflow: hidden; border-radius: 5px; background: #c9d2ea center / cover; box-shadow: inset 0 0 0 1px #0003 }
+.trozo.vivo { box-shadow: 0 0 0 2px var(--cobalto) }
+.trozo b { position: absolute; left: 4px; top: 4px; pointer-events: none }
+.trozo small { position: absolute; left: 6px; bottom: 4px; padding: 0 5px; border-radius: 4px; background: var(--crema); color: var(--rojo); font-size: 11px; line-height: 17px; pointer-events: none }
+.tira.libre .trozo { cursor: grab }
+.solo { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--gris); font-size: 12px; pointer-events: none }
+.orilla { position: absolute; top: 0; bottom: 0; width: 13px; cursor: ew-resize }
+.orilla.entra { left: 0 }
+.orilla.sale { right: 0 }
+.orilla::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; background: #fff; box-shadow: 0 0 0 1px #14213d66 }
+.orilla.entra::after { left: 0 }
+.orilla.sale::after { right: 0 }
+.orilla:hover::after { background: var(--amarillo) }
+.trozo b { left: 10px }
+
+/* Lo que dices: lo pintado es lo que se tapa con cada una, y su número va en la palabra donde entra. */
+#dicho { flex: none; max-height: 40%; overflow-y: auto; padding: 10px 12px 4px; border-radius: 8px; background: var(--crema); border: 1px solid var(--raya) }
+.voz { margin: 0 0 8px; line-height: 1.5; user-select: text; -webkit-user-select: text }
+#dicho .voz { font-size: 14px; line-height: 1.65 }
+.w { cursor: pointer; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 1px 0 }
+.w.par { background: #e2e9fa }
+.w.non { background: #b8cbf4 }
+.w:hover { background: #fdf3cf }
+.w.aqui { box-shadow: inset 0 -2px var(--rojo) }
+.w[data-entra]::before { content: attr(data-entra); display: inline-block; box-sizing: border-box; min-width: 17px; margin-right: 4px; padding: 0 4px; font-size: 11px; line-height: 17px }
+#galeria { flex: 1; min-height: 0; overflow-y: auto }
+#galeria details { border: 0 }
+#galeria summary { padding: 8px 0 8px 18px }
+#galeria summary::before { left: 2px }
+.busca1 { position: sticky; top: 0; z-index: 2; padding: 0 0 6px; background: var(--mesa) }
+.busca1 input { width: 100%; border: 1px solid var(--raya); border-radius: 6px; padding: 7px 9px; background: #fff }
+.cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); align-items: start; gap: 10px; padding: 0 0 12px }
+
+/* En una ventana angosta va todo hacia abajo. */
+@container (max-width: 620px) { #toma { height: auto; grid-template: auto auto auto / minmax(0, 1fr) } .escena { height: min(62vh, 150cqw); flex: none } .lado2 { min-height: 0 } #dicho { max-height: none } #galeria { overflow: visible } }
+
+/* El panel */
 .dia1 { padding: 14px 14px 12px; border-bottom: 1px solid var(--raya) }
 .dia1 h2 { font-size: 15px; margin-bottom: 8px }
 .nota { color: var(--gris); margin: 0 0 8px; display: block }
+.nota[hidden] { display: none }
+.nota a { color: var(--cobalto) }
 .nota code { font: 11px ui-monospace, Menlo, monospace; overflow-wrap: anywhere }
-#rejilla > .nota { grid-column: 1 / -1; padding: 20px; text-align: center }
+#rejilla > .nota { grid-column: 1 / -1; padding: 6px 4px; margin: 0; text-align: center }
 .dia1 .estado { margin-bottom: 8px }
 .botones { display: flex; flex-wrap: wrap; gap: 6px }
 .ojo1 { margin: 6px 0; padding: 6px 8px; border: 1px solid #e0b4b0; border-radius: 6px; color: var(--rojo) }
 .ojo1[hidden] { display: none }
-.voz { margin: 0 0 8px; line-height: 1.5; user-select: text; -webkit-user-select: text }
-#letrero { width: 100%; border: 1px solid var(--raya); border-radius: 6px; padding: 6px 8px; background: #fff; margin-bottom: 8px }
+.orden { list-style: none; margin: 0 0 8px; padding: 0 }
+.orden li { display: flex; align-items: center; border-radius: 6px }
+.orden li[aria-current=true] { background: #e3e9f8 }
+.orden button { border: 0; padding: 6px; color: var(--gris); flex: none }
+.orden button:hover:not(:disabled) { color: var(--cobalto) }
+.orden .va1 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px; color: inherit; text-align: left }
+.va1 :is(img, i) { width: 30px; height: 40px; flex: none; object-fit: cover; border-radius: 4px; background: #b9c1d3 }
+.va1 span { min-width: 0 }
+.va1 b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; line-height: 1.25 }
+.va1 small { color: var(--gris); font-variant-numeric: tabular-nums }
+#letrero { display: block; width: 100%; font: inherit; color: inherit; resize: vertical; border: 1px solid var(--raya); border-radius: 6px; padding: 6px 8px; background: #fff; margin-bottom: 8px }
 .c output { font-variant-numeric: tabular-nums; color: var(--gris) }
 .c input[type=range]:disabled { opacity: .4; cursor: default }
-.subidas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
-.subidas button { padding: 0; aspect-ratio: 9 / 16; overflow: hidden; border-width: 2px }
-.subidas button[aria-pressed=true] { border-color: var(--amarillo) }
-.subidas img { width: 100%; height: 100%; object-fit: cover; display: block }
 @media (prefers-reduced-motion: no-preference) { .toma, .vista { transition: outline-color .12s } }

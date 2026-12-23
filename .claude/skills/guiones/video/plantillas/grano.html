@@ -25,7 +25,15 @@ const ve = (i, t) => new Promise((si, no) => {   // el cuadro del segundo t; pas
   i.onerror = () => no(new Error('no pude abrir el video ' + i.src));
   i.currentTime = t;
 });
-window.pinta = async ({ src = abierta.src, t = 0, desde = 0, luz, zoom, x, y, acerca = 1 }) => {
+// Mientras el taller la hace correr, el video avanza solo: ir a buscar cada cuadro tarda más de lo que dura.
+const sigue = async (i, t) => {
+  if (!i.paused && Math.abs(i.currentTime - t) < .2) return;
+  i.pause();
+  await ve(i, t);
+  if (t < i.duration - .1) await i.play().catch(() => {});
+};
+window.pinta = async ({ src = abierta.src, t = 0, desde = 0, luz, zoom, x, y, acerca = 1, corre = false }) => {
+  if (abierta.src !== src) abierta.i?.pause?.();
   if (abierta.src !== src) abierta = { src, n: (abierta.n || 0) + 1, ...await abre(src) };
   const { i, n, video, ancho, alto, segundos } = abierta;
   if (!lista) { prepara(); lista = true; }
@@ -38,8 +46,9 @@ window.pinta = async ({ src = abierta.src, t = 0, desde = 0, luz, zoom, x, y, ac
     cx.drawImage(i, W / 2 + ((W - w) * x - W / 2) * acerca, H / 2 + ((H - h) * y - H / 2) * acerca, w * acerca, h * acerca);
     return c;
   }, [n, t, zoom, x, y, acerca], luz);
+  if (video && !(corre && puesta === luz)) i.pause();
   if (puesta !== luz && (video || acerca !== 1)) { if (video) await ve(i, desde); pon(desde, 1); }
-  if (video) await ve(i, t);
+  if (video) await (corre ? sigue(i, t) : ve(i, t));
   pon(video ? t : desde, acerca);
   puesta = luz;
   gl.finish();
