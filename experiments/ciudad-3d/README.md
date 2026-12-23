@@ -1,0 +1,90 @@
+# Guadalajara en 3D (22–23 Dec 2026)
+
+Bakes `web/ciudad/` (46 MB), what https://aguagdl.com/guadalajara-3d streams: the buildings, relief, streets, water and trees
+of the metro area, in the browser with plain WebGL2 (`web/guadalajara-3d.js`, no libraries). It uses the layers of the painted
+map (`../animacion/terreno-pintado/README.md`, which has the sources, licences and how to rebuild them). The monuments are
+modelled one by one in `hitos/` (below) and go to `web/hitos/`.
+
+```sh
+python3 experiments/ciudad-3d/hornea.py   # about 2 minutes, downloads nothing; replaces web/ciudad/ once everything is ready
+```
+
+It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
+
+| File | Does |
+|---|---|
+| `formas.py` | Overture's outlines to UTM 13N, outer ring only |
+| `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street |
+| `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
+| `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
+| `hornea.py` | runs all of them, packs them and writes `indice.json`, with the places' points. Its last lines give the building counts the page quotes |
+
+- **Scale is real**, 1:1, unlike the painted stills (buildings ×2 to ×6 there).
+- **What is real and what isn't:** outlines, heights, streets, trees and water come from the layers. The colours of walls and
+  roofs, windows, doors, tanks, shadows of clouds, lamps and flowering trees are made up by the viewer; street widths
+  come from each street's class, not from a measurement.
+- **One light for everything:** the monuments have it baked in (`hitos/estudio.py`: sun at 228°, 40° high, and `tinta`), and
+  `LUZ` in the viewer repeats it. Don't change either alone; a colour change for the whole picture goes in the viewer's `grado()`.
+- **Points:** `lugares.py`, except the city names, Andares and the barranca, which `hornea.py` puts on the real spot
+  (`SITIOS`, from OpenStreetMap): in `lugares.py` Zapopan and Andares sit 5.4 km and 2.1 km away.
+- **`hitos/sitios.py`** says where each monument stands (`HITOS`), which ground is flattened and painted by hand round it
+  (`PARCHES`) and which generic buildings go (`QUITA`). Bake the city again after changing the last two.
+- **Every push that changes `web/ciudad/` adds its size to the repo for good.** Change the look in the viewer, not the bake,
+  when either would do.
+- **Test it** in a visible window or headless Chrome with `--use-angle=metal --enable-gpu`: the page doesn't draw while hidden.
+  `window.__ciudad` has `cam`, `vuela(view, ms)`, `ponNoche`, `pinta()`, `dibuja()` and `estado()`. `/guadalajara-3d#andares`
+  opens on a view.
+- **Tested** on 23 Dec 2026 in Chrome (desktop and phone sizes, upright and sideways) and in Safari on the iOS 26.3 simulator.
+  Not on a real phone, nor in Firefox.
+- **What Safari taught:** with `sampler2DShadow` the whole city came out in shade on the iOS simulator, so the viewer compares the depths
+  itself (`prueba`); and the names need a layer of their own (`will-change: transform`), or they leave streaks as they move.
+- **Graphics memory** after visiting everything by day and by night: about 380 MB on a phone layout and 1 GB on a 2× desktop. `Q`, at the
+  top of the viewer, holds the limits.
+
+## The ten monuments (`hitos/`)
+
+Catedral, Templo Expiatorio, Basílica de Zapopan, Puente Matute Remus, Hospicio Cabañas, Teatro Degollado, Arcos Vallarta, La Minerva, Estadio
+Akron and Estadio Jalisco. Each is a Python module that models it in code inside Blender 5.3 (run headless), out of measured plans and photos looked at
+side by side; no photo is pasted on anything. `comparaciones.md` keeps the written rounds: what was wrong beside which photo, and what changed.
+
+```sh
+b() { blender -b --factory-startup -P experiments/ciudad-3d/hitos/$1.py -- "${@:2}"; }
+b hornear catedral --vista X                    # draws a view of its VISTAS, to put beside a photo (options at the top of the file)
+b hornear catedral --res 2048 --muestras 96     # bakes light and colour: about a minute on this Mac
+b parche centro --res 4096 --muestras 40        # the painted ground round it
+b publica catedral centro                       # writes web/hitos/ (24 MB in all) and hitos.json; without names, everything
+```
+
+Drafts, reference photos and uncompressed textures stay in `~/Movies/agua-gdl/ciudad-3d/`, never in the repo.
+
+| File | Does |
+|---|---|
+| `sitios.py` | where each monument stands, the painted patches of ground, the generic buildings that go and how much the terrain sinks or rises (`DESNIVELES`: a sunk pitch, a sunk plaza) |
+| `kit.py` | the pieces: walls with openings, mouldings, lathes, columns, balustrades, trees, lamps; it also packs the faces in an atlas |
+| `materiales.py` | the materials, drawn with nodes |
+| `estudio.py` | the scene and the light, shared by the next two |
+| `hornear.py`, `parche.py`, `publica.py` | bake a monument, bake a patch of ground, and turn both into what the page loads |
+| `calados.py` | gothic tracery, painted |
+| `relieve.py`, `fronton_d.py`, `friso_d.py` | low reliefs modelled by hand as height fields: the Degollado's pediment and the bronze frieze behind it |
+| `escultura.py`, `minerva_figura.py` | the Minerva's figure, sculpted with signed distances and turned into a mesh by OpenVDB |
+| `teselas.py` | reads the baked city near a patch, for its shadows. So a patch is baked after the city |
+| `osm-suelo.json`, `plantas.json` | streets, gardens and plazas from OpenStreetMap; the monuments' outlines from Overture (both ODbL) |
+
+**What a module may define:** `materiales(m)`, `modela(h)`, `suelo(s)` and `vecinos(v)` (what surrounds it while baking), `LUCES` (night lamps:
+place, target, colour, power, cone), `RELLENO` (soft daylight where the bake is too dark), `VISTAS` (cameras; the ones solved from photos carry the photo's name),
+`lejos(h)` (a simpler shape for the far version), `ESCALA` (centimetres per unit; 2 when the model is longer than 320 m), `CUADRO` (metres per square of the
+far version), `suelo_NAME(e)` (what OpenStreetMap lacks in the patch NAME) and `desnivel(dx, dy)`. Each module turns itself, so its axes are the map's and the sun hits where it should.
+
+**What bites:**
+- Stone courses, bricks and tiles aren't in the atlas: the viewer draws them live, from at most 12 patterns per monument. `hornear.py` prints them at the end.
+- Every contour goes counterclockwise seen from outside. A reversed face looks fine in Blender's renders and bakes black.
+- Copies made by `repite` share the light baked on the piece in the middle of the list: that one must be clean and exposed.
+- Two pieces in the same plane stain each other: put one 3 cm in front. A gap at the back or under a slab shows the terrain through it.
+- Material names are shared by all modules when a patch is baked, and the first one defined wins: each module ends its own in a suffix (`_e` the Expiatorio, `_b` the Basílica…).
+- Cycles' light tree leaves white specks with lamps that don't fade with distance (`cuenco`), so `hornear.py` turns it off for those.
+- In the mesh, the pattern column also carries special numbers: 200 to 203 cables, 240 leaves, 241 and 242 the fountain's mist.
+- After changing `PARCHES`, `DESNIVELES` or `QUITA`, bake the city, then that patch.
+- Judge it in the page, not only in Blender: near, from inside, by night and at phone size.
+
+**Limits:** heights come from photos with solved cameras and from published figures, so they can be a few metres off; sculptures, signs and ornaments are simplified;
+the statues' faces aren't portraits. The plazas' kiosks, lamps and benches are only the ones the photos showed.

@@ -1,0 +1,411 @@
+# Comparar los monumentos con sus fotos
+
+Cada monumento se dibuja desde el mismo lugar y con el mismo lente de cada foto (`hornear.py --vista`), se pone junto a ella y se anota qué no se parece. Se corrige y se vuelve a comparar, al menos dos veces. Las fotos son de Wikimedia Commons: se miran y se miden, no se copian; ninguna está en el modelo. Las medidas sacadas de fotos son aproximadas.
+
+## Templo Expiatorio
+
+Fotos: la serie aérea «Templo Expiatorio» de Commons (de frente, torre, noroeste, sureste y suroeste) y una desde la calle, por el nororiente. Las seis cámaras se resolvieron juntas, con unos 10 px de error a 960 de ancho en el peor punto.
+
+### Ronda 1 (22 dic 2026)
+
+Se parece: los estribos exentos del ábside (las puntas caen a unos 4 px), las ventanas del ábside, las capillas, los arbotantes, la azotea de la nave, la terraza, la casa del poniente, el tamaño del rosetón y el reloj.
+
+No se parece:
+
+1. **Linterna.** El anillo de adentro tapa la red de las ventanas; los barrotes salen muy blancos. El triángulo calado de cada gablete es más chico y con menos cuadrifolios, más grandes.
+2. **Aguja calada.** Le falta gris: los huecos son gris medio, no negros, y la piedra es más fría. Los marcos y los cordones pesan más. El florón es una flor oscura de cuatro brazos; la cruz es más chica.
+3. **Torre del reloj.** La aguja no es un octágono: es una pirámide cuadrada con las esquinas cortadas, más delgada arriba, con ganchos que se enroscan. El gablete del reloj es más bajo y chato, con hojas grandes; la carátula va hundida en un marco de escalones. El campanario se ve de lado a lado; su arco lleva una banda ancha de hojas. Falta la banda de rombos bajo el reloj.
+4. **Remate de los pilares.** Los ocho picos en corona están mal: hay un gablete ancho en cada cara principal, uno angosto en cada diagonal con un pináculo delgado detrás, un tambor y la aguja. En la esquina suroriente son dos pilares con dos agujas.
+5. **Estribos del oriente.** Los de los extremos llevan un bloque con rombos y un pináculo; los de en medio, una cabeza con gabletes de medallón, cuatro pináculos chicos y una aguja.
+6. **Crucero oriente.** La pared es lisa, sin ventana alta; caños largos y oscuros bajo el pretil.
+7. **Ganchos y florones.** Salen como rombos puntiagudos y «cebollas en un plato»; son hojas redondeadas y flores de cuatro brazos.
+8. **Rosetón.** Tiene dieciséis pétalos, no doce, cada uno con un ojo redondo en la punta, y un anillo de treinta y dos puntos.
+9. **Portadas.** El tímpano llena el arco y casi no se hunde; abajo lleva un dintel de dovelas moradas. La piedra es morada, bloque por bloque.
+10. **Hastiales.** El mosaico del cordero es más chico y va más arriba; la cruz es de piedra rosa, no de fierro.
+11. **Balcón de la torre.** Una losa rojiza delgada con dos lámparas blancas sobre cuatro arcos ciegos, no tres.
+12. **Sacristía.** El zócalo oscuro sube demasiado y las pilastras salen muy rojas.
+13. **Color.** La piedra sale amarilla: en la torre, #ae997a contra #a19486 en la foto. Parte viene del suelo de prueba, que es arena; la plaza de verdad es gris oscura.
+
+### Ronda 2 (22 dic 2026)
+
+Modelo nuevo, dibujado desde las cámaras de las fotos 0, 3, 4, 5 y 6 y puesto al lado de cada una. Ya se reconoce el edificio a primera vista y casi todo cae en su sitio. Lo que todavía lo delata:
+
+1. **La luz.** Con el sol tan dorado y la curva de la ciudad, la cantera se veía café y casi negra junto a las casas. Con un cielo gris como el de las fotos (`--nublado`) los tonos de piedra ya coinciden: el problema era la luz, no el color. Sol menos amarillo y más exposición para todos los monumentos.
+2. **La piedra rosa y las portadas siguen oscuras.** Medido contra el mármol del rosetón, al frente rosa le falta una quinta parte de claridad y a las portadas una cuarta parte.
+3. **Cordones y basamentos.** Los cordones de la torre y de los pilares son de la misma piedra que el muro, no rosas. El basamento es de sillares oscuros con junta clara y dos molduras; el nuestro es un bloque liso.
+4. **Sillares sueltos.** En la foto hay piedras café salteadas entre las claras; la nuestra es una mezcla pareja.
+5. **Torre del reloj.** Los ganchos de la aguja son chicos, oscuros y apretados; los nuestros parecen macarrones. Las hojas del gablete son muchas y chicas; pusimos cuatro enormes. Los florones tienen forma de estrella de brújula y deben ser un racimo grueso.
+6. **Arquerías del frente.** El arco de en medio salió casi el doble de ancho que los demás.
+7. **Dinteles de las portadas.** Son una faja recta de dovelas angostas del mismo tono; la nuestra parece una canasta a rayas.
+8. **Linterna.** Medida con dos cámaras (error de 2 cm): las esquinas van a 5.97 m del eje, no a 5.6, y las ventanas son 15% más anchas. Sobran los faldones claros en las esquinas del dado. Los pináculos llevan ganchos y son oscuros.
+9. **Aguja calada.** El calado real llena cada tablero; al nuestro le faltan huecos y es demasiado claro.
+10. **Contrafuertes al aire.** Son delgados y por debajo se ve la azotea: el muro que pusimos debajo no existe.
+11. **Azoteas laterales.** Alrededor de cada respiradero hay una estrella baja de cuatro puntas, no una pirámide.
+12. **Ventanas de la nave.** Una sola flor grande con malla clara y tres molduras pálidas; la nuestra es una rejilla oscura.
+13. **El fondo está 1 m corrido.** Las dos cámaras ponen los contrafuertes a 14.6, 21.7 y 28.8 m del frente; estaban a 14.9, 22.35 y 29.8.
+14. **Explanada.** Frente a las puertas el piso es de piedra gris oscura con junta clara, no de tablones claros.
+15. **Sala del poniente.** El pretil es de piedra, con la pura albardilla roja; el nuestro es todo rojo.
+
+### Ronda 3 (22 dic 2026)
+
+Se corrigieron los quince puntos de la ronda 2 y se hizo de nuevo toda la parte de atrás. Junto a las fotos 0, 3, 4, 5 y 6, las siluetas ya coinciden: tramos, contrafuertes, linterna, estribos exentos, ábside, capillas y sala. Lo que se encontró al comparar esta vez, ya corregido:
+
+1. **Tamaño de los sillares.** Las hiladas salían del doble y a cuadros. Ahora son de 32 a 36 cm y las piedras sueltas contrastan menos.
+2. **Aguja de la torre.** Era unos 40 cm más ancha de cada lado al pie y sus nervios parecían tubos claros. Medida en la foto 3: nervios de tres varas, con hojas en trece alturas.
+3. **Azoteas.** Tiraban a naranja. Son carmesí: en la foto, #845254 la de las capillas y #402a2c la lateral; las nuestras daban #67362d y #301b17.
+4. **Contrafuertes al aire.** Son derechos y bajan 69 cm por metro, con una fila de huecos y un segundo tirante debajo.
+5. **Basamento de atrás.** Es gris, no rojizo, y el muro de la terraza va aplanado.
+6. **Mosaicos y piedra.** El oro era muy amarillo (#d1a65a contra #bb9e6e) y la torre, oscura (#7c6e5d contra #958978).
+7. **Reloj y florones.** Aro negro y números romanos de verdad; los florones llevan más hojas.
+8. **Hollín.** Las cornisas y lo que mira al cielo se manchan por partes, como en las fotos.
+9. **Noche.** Las puntas de las dos agujas quedaban a oscuras: cuatro luces más.
+10. **Caras al revés.** Todos los tubos de `kit.py` estaban volteados, en todos los monumentos, y con ellos las nervaduras del techo. Se corrigió ahí y se cerraron remates abiertos. Lo que todavía se ve por la espalda, contado cara por cara: 0.3 %, en piezas chicas.
+
+Lo que se deja así: las manchas verticales del pretil; el anillo liso entre la ventana del campanario y su guardapolvo, un poco ancho; los florones, más lisos que los reales; y lo que no se modeló: gente, sombrillas, los árboles grandes del oriente y del norte y el jardincito del ábside.
+
+En la página (22 de diciembre): de día a 95, 150 y 420 metros y de noche a 150, y en tamaño de teléfono a 190 de día y de noche, sin errores ni losas que falten. Junto a él no salía su letrero sino el de la Catedral: se arregló al juntar los diez.
+
+## Catedral
+
+Fotos de Wikimedia Commons, solo para mirar y medir: cinco aéreas del conjunto (01, 02, 03, 06 y 11). Sus cámaras se resolvieron juntas: ningún punto queda a más de 5 px en una foto de 960.
+
+### Ronda 1 (22 dic 2026)
+
+Lo que estaba mal frente a las fotos:
+
+1. **Alturas.** Casi todo quedaba entre .5 y 2 m bajo o alto: la fachada .9 m baja, las torres hasta 1.6 m, la nave 1.8 m alta. Se volvió a repartir la altura de cada parte con lo medido.
+2. **Oriente.** La cúpula amarilla, el remate de la nave y las terrazas estaban 2 m más lejos de la fachada de lo que se ve.
+3. **Piedra.** Las hiladas eran de 44 cm; en la foto miden 30. Y el muro era de un solo tono.
+4. **Agujas.** Las cintas de las aristas eran delgadas y azul rey: son casi moradas, entre dos bandas blancas, y miden 1.6 m al pie. Los azulejos del norte van casi limpios; los del sur, muy picados.
+5. **Campanario.** Faltaba todo lo que lo hace reconocible: marcos de cantera rosada, muro de piedra bola, arquivoltas gruesas, dentículos y un pretil oscuro arriba.
+6. **Óvalos.** Llevan tres anillos y una concha entre los dos.
+7. **Reloj.** Es una torrecita gótica parda, con un cuerpo al centro y dos alas caladas, no una caja clara.
+8. **Relieve de la Asunción.** Eran bultos. Son conchas y nubes de gajos, de casi 10 m de ancho, con el sepulcro al centro y una figura de cada lado.
+9. **Arco.** La banda es de piedra parda con un filo claro, y sus pináculos van unidos por curvas.
+10. **Puertas.** Casi negras; el modelo las tenía cafés.
+
+### Ronda 2 (22 dic 2026)
+
+Con lo anterior puesto, otra vez lado a lado:
+
+1. **Contraste de la piedra.** Se había ido al otro extremo: parecía ladrillo de dos colores. Se acercaron los dos tonos y se bajó la parte de piedras sueltas.
+2. **Conchas del relieve.** El cuerpo de atrás tapaba los gajos y salían dos medias lunas lisas. Ahora los gajos van por delante, son más y más angostos.
+3. **Greca de la cúpula.** Medida en la foto 06: 2.3 m de alto, cuatro franjas arriba y una corona de triángulos. Era más baja y con líneas de más.
+4. **Mugre.** Las cornisas y el octágono estaban limpios. En las fotos llevan escurrimientos oscuros.
+5. **Campanario.** El rosa va también en pilastras y arquivoltas, y la piedra bola es más grande.
+6. **Linterna del oriente.** Sus vanos están tapiados y su cupulín es gris.
+7. **Caras al revés.** El techo del pórtico del Sagrario miraba hacia abajo: en la página habría sido un hueco. Quedó en 0.4 % lo que se ve por la espalda.
+
+Lo que se deja así: el tablado, los andamios y el árbol de Navidad de las fotos, que no son del monumento; las sombras casi negras del norte, que son del revelado de la foto; y las figuras del relieve, simplificadas.
+
+En la página (22 de diciembre): de día a 95, 150, 175, 420 y 900 metros, y de noche a 150, sin errores ni losas que falten. La luz de noche marca bien la portada, los vitrales y las torres. De lejos la piedra se ve más oscura que la ciudad, que es clara: se decide con los diez juntos.
+
+## Basílica de Zapopan
+
+Fotos de Wikimedia Commons, solo para mirar y medir: la fachada de frente (05), la plaza y el exterior, la vista desde una azotea del norte (2), el ala norte desde el atrio (2, de «Basilica of Our Lady of Zapopan»), la portada del atrio y la plaza con el quiosco. Las cámaras de las cinco primeras están resueltas. No se encontró una altura publicada: las del modelo salen de las fotos y son aproximadas.
+
+### Ronda 1 (22 dic 2026)
+
+Lo que estaba mal frente a las fotos:
+
+1. **Portada muy honda.** Las columnas salían enteras y las cornisas volaban .8 m. En la foto las columnas están medio metidas en el muro y los resaltes son cortos.
+2. **Extremos.** Eran columnas sueltas frente a un muro. Son un cuerpo macizo de medio octágono.
+3. **Roleos de los extremos.** Eran discos delgados. Son ménsulas anchas en diagonal, con el canto acanalado y dos cuerpos.
+4. **Remate del centro.** Parecía un huevo liso. Se volvió a trazar con 14 medidas: arco rebajado sobre pilastras, reloj entre roleos, cinta en «A» y la mascarita arriba.
+5. **La Virgen** era una figura de túnica. Lleva vestido de campana con pliegues, manos juntas y corona alta.
+6. **Jarrones** en forma de cebolla. Llevan pie angosto, gajos y ramillete.
+7. **Follaje** pintado: se leía como letras C y S. Ahora es más fino, con menos contraste, y en las torres son hojas de bulto.
+8. **Piedra** muy pareja y anaranjada. Entre los dos pisos va una franja de mampostería con juntas blancas.
+9. **Vitral** corrido de lugar: salía un pedazo.
+10. **Alas.** Las ventanas llevan postigos y no barrotes; las piedras rojas son bloques completos.
+11. **Sombra.** La fachada ve al oriente y con el sol del mapa, que es de la tarde, queda en sombra. Se le dio una luz suave de frente, del color del cielo.
+
+### Ronda 2 (22 dic 2026)
+
+Lado a lado con cinco fotos, y con el sol puesto a la hora de cada una (opción nueva, `--sol`):
+
+1. **Cornisas de las torres.** Eran una losa lisa. Llevan molduras finas y un resalte en cada esquina.
+2. **Escudos de los chaflanes.** Parecían un animal. Son una cartela con cruz entre hojas.
+3. **Balcones.** El cuerpo de abajo era del ancho del balcón. Es una losa delgada sobre una ménsula angosta, con un roleo de cada lado y barandal con rizos.
+4. **Cúpula grande** amarilla y tambor gris de mugre. Son crema muy claro y casi blanco.
+5. **Puntas de las alas.** Arriba no es otro cuerpo de piedra: es un tablero blanco más, y el cuarto de abajo tiene arcos tapados con abanicos de vidrio verde azul.
+6. **Faltaba** la estatua de Juan Pablo II con el niño del sombrero charro. Se puso donde la mide la foto, a 30 m del eje.
+7. **Quiosco** en otro lugar y muy grande. OpenStreetMap lo pone a 18.6 m del eje; la foto da 8.6 m de ancho y unos 8 de alto.
+8. **Pisos.** La plaza es gris pardo y el atrio, de losa rosada; eran del mismo crema.
+9. **Color.** Medido contra el blanco de los tableros, la piedra salía un poco verde. Se corrigió un 3 %.
+10. **Rendija** negra entre la punta del ala y el convento: dos muros casi encimados. Quedó uno.
+
+Lo que se deja así: los patios de atrás, que solo se ven en planta; los puestos, tinacos y antenas; y las torres, un poco más anchas de hojas que las reales.
+En la página (22 de diciembre): de día a 80 y 150 metros y de noche a 130, y en tamaño de teléfono a 150, sin errores ni losas que falten. Se leen la portada, las torres, los patios, la reja y la estrella de la plaza, y sale su letrero. Quedan para el final las cajas genéricas que hay en la plaza y la luz de noche en lo alto de las torres, que es poca.
+
+## Puente Matute Remus
+
+### Ronda 1 (22 dic 2026)
+
+Lado a lado con ocho fotos: cinco de día desde los lados y desde el eje, dos de abajo del tablero y una de noche. Las medidas salen de sus cámaras y de las cifras publicadas (pilones de 40 m, claro de 165):
+
+1. **Acero** gris. Es casi blanco, un poco azulado.
+2. **Anclas del centro** a la misma distancia. Dos fotos las muestran en pares disparejos.
+3. **Barandal** con la mitad de los postes que tiene.
+4. **Orilla del tablero** como viga delgada. Es un cajón ancho, y las costillas de abajo llegan menos lejos.
+5. **Pilas** de caja recta. Son patas inclinadas de sección en rombo, con cabeza blanca y cuatro brazos.
+6. **Bajo cada pilón** faltaba la columna que recibe el tubo del centro.
+7. **Remates**: faltaban la viga de concreto y la losa que cierran el tubo en los extremos.
+
+### Ronda 2 (22 dic 2026)
+
+1. **Luz de noche** de un solo azul y con los pies oscuros. Va de lila en los pies a cian en la punta, con luces blancas en las orillas.
+2. **Rendijas negras** bajo los bloques de las anclas.
+3. **Acero al sol** quemado, sin detalle. Un tono más oscuro.
+4. **Tirantes** más delgados que un pixel de lejos: parpadeaban o se perdían. El visor los dibuja como cintas que voltean hacia la cámara y nunca bajan de un pixel.
+5. **Suelo** plano, cuando la calle sube hacia el poniente. El monumento y su suelo siguen ahora la pendiente.
+6. **Debajo** había puro asfalto. Van el parque lineal con su pista, las franjas de pasto, las flores moradas y los cruces.
+
+Lo que se deja así: la subida del tramo poniente es supuesta, para que la avenida Guadalupe pase con unos 6 m libres; no está la escultura «Reminiscencia», y el hotel de junto es la caja genérica del mapa.
+En la página (22 de diciembre): de día a 75, 170 y 420 metros, de noche a 190 y en tamaño de teléfono a 230, sin errores ni losas que falten. Se leen los tirantes uno por uno, las anclas, las pilas y los cruces de abajo, y sale su letrero.
+
+## Hospicio Cabañas
+
+### Ronda 1 (22 dic 2026)
+
+Lado a lado con cinco fotos de cámara resuelta (tres desde la plaza, una de la cúpula y una de dron) y recortes de cada parte:
+
+1. **Pórtico y arquería** con pedazos de muro que faltaban y arcos tapados.
+2. **Domo y plataforma del tambor** ausentes, por un error al colocarlos.
+3. **Piedra** como ladrillo chico, con bloques oscuros sueltos. Es sillar grande y más frío: la fachada de la foto mide #b1a595 y el modelo daba #a08d6d.
+4. **Azotea** roja y clara. Es café rojiza y oscura (#926656 contra #b97f66).
+5. **Capilla** más café que la de la foto, que es gris.
+6. **Árboles** como pelotas verde claro. Los laureles son oscuros, de copa dispareja.
+7. **Muros bajos** grises: son encalados, blancos con manchas. Faltaban los del brazo sur.
+8. **Remates** del tambor gordos, linterna corta y sin su aguja de piedra, campanas verde claro.
+9. **Balaustres** delgados y farolas del pórtico blancas.
+
+### Ronda 2 (22 dic 2026)
+
+1. **Mampostería** de la capilla como piel de jirafa, por las juntas claras y rectas. Las juntas van torcidas y casi del tono de la piedra.
+2. **Columnas** lisas: son tambores de piedra con su junta, en el pórtico, la portada y la cúpula.
+3. **Gajos del domo** muy marcados.
+4. **Cornisa del tambor** y remate de la linterna muy oscuros; las ménsulas, grandes y pocas. Son 96 y chicas.
+5. **Cristales del tambor** claros: son azul casi negro, con barras delgadas.
+6. **Plaza** vacía. Van las losas con su línea oscura, los dos redondeles con esculturas de bronce, los postes negros, las bajadas al estacionamiento, los bolardos y el parque del sur con sus caminos.
+
+Lo que se deja así: las gradas tienen la esquina en chaflán y no redonda; no están los pendones, la bandera, la rampa ni la carpa blanca de algunas fotos, que se quitan y se ponen.
+En la página (22 de diciembre): de día a 48, 90, 130 y 260 metros, de noche a 90 y 230 y en tamaño de teléfono a 140, sin errores ni losas que falten. Se leen los patios uno por uno, la capilla con su cúpula y el pórtico, y sale su letrero.
+
+## Teatro Degollado
+
+### Ronda 1 (23 dic 2026)
+
+Lado a lado con cinco fotos de cámara resuelta (la fachada de frente, las dos esquinas, el costado norte y la espalda) y una de dron:
+
+1. **Piedra** amarilla y con juntas blancas. Es cantera gris rosada, con la junta del mismo tono.
+2. **Dovelas del friso** como cebra y fuera de lugar. Van en abanico, una clave oscura por entre-eje y una cuña sobre cada columna, con piedras ocres entre las grises.
+3. **Letras** apenas visibles. Son doradas y gruesas.
+4. **Frontón** con un halo oscuro alrededor de cada figura, cabello de puntas y rayas horizontales en los paños. El fondo es casi del mismo blanco que las figuras.
+5. **Dentículos** grandes y separados.
+6. **Cornisa de arriba** tres veces más salida que la real: dejaba en sombra todo el segundo cuerpo.
+7. **Balaustrada** tapada por el muro de atrás. En la foto se ve el cielo entre los balaustres.
+8. **Capiteles** como platos apilados. Son corintios, de hojas.
+9. **Friso de los Fundadores** con una orilla clara y agua turquesa en la fuente. El agua es verde olivo.
+
+### Ronda 2 (23 dic 2026)
+
+1. **Ventanas de arco del pórtico** escondidas detrás del arquitrabe de adentro.
+2. **Capiteles** de las columnas toscos: ya tienen campana, dos coronas de hojas, volutas y ábaco.
+3. **Interior del pórtico** muy claro; ahora es de piedra oscura, con sus barandales rojos.
+4. **Segundo cuerpo** a la mitad de la luz de la foto (81 contra 145). La piedra de arriba es más clara y menos sucia.
+5. **Relieves** más oscuros que en la foto (173 contra 202), y el bronce con la orilla de escalera. La silueta se recorta a la curva de nivel.
+6. **Chorros** de la fuente como picos. Son hilos de agua, de alto disparejo.
+7. **Azotea:** el escenario es blanco y no gris, el domo de cristal es más bajo y casi negro, y los dos lados están llenos de aparatos de aire.
+8. **Espalda** en sombra a la hora del mapa: lleva un poco de luz de cielo por el oriente.
+
+Lo que se deja así: no están los pendones de la fachada, que se quitan y se ponen, ni las puertas rojas de algunos claros del norte. La plaza de atrás queda dos metros más abajo que la del frente, como en las fotos; el terreno de los datos sólo bajaba uno.
+
+En la página (23 de diciembre): de día de frente a 42 y 150 metros, por atrás a 62 y 150 y desde arriba a 230, de noche a 150 y en tamaño de teléfono, sin errores ni losas que falten. Salieron dos manchas negras que no están en las fotos, junto al frontón y al pie de las pilastras de atrás: las piezas repetidas comparten la luz de una sola, y esa quedaba escondida. Ahora la presta una que está al sol.
+
+## Arcos Vallarta
+
+### Ronda 1 (23 dic 2026)
+
+Lado a lado con tres fotos del poniente de cámara resuelta. La geometría cayó en su lugar a la primera, hasta las rayas de sol que pasan entre las repisas. Lo demás no:
+
+1. **Blanco** sucio y gris: la pilastra al sol daba 149 y la foto 213.
+2. **Azulejo amarillo** muy naranja, y el nicho casi rojo.
+3. **Tablero azul** pálido y con cuadros grandes. Es una trama fina de talavera con su orilla azul oscuro.
+4. **Cantera** de zócalos y marcos rojiza. Es gris rosada.
+5. **Tableros de las pilastras** invisibles. Los dibuja una ranura con las esquinas mordidas.
+6. **Columnas salomónicas** gruesas (.56 m contra .48) y con el capitel café.
+7. **Nicho:** la concha lisa y la taza honda. La concha lleva costillas y alas, y la taza es un plato con su ménsula.
+8. **Farol** chico y sin vidrios; rejas gruesas como persiana; letras pesadas.
+9. **Escudo** como cera derretida. Se rehízo con piezas: el árbol, los dos leones, las siete cruces, el yelmo y el follaje.
+
+### Ronda 2 (23 dic 2026)
+
+1. **Raya oscura** a lo largo del muro, detrás de los colgantes: dos paredes en el mismo plano.
+2. **Raya vertical** a la mitad del machón, por un canto que sobraba.
+3. **Colgantes** de las ventanas como triángulos. Son tres lóbulos, el de en medio más hondo, bajo una repisa curva.
+4. **Moldura de ondas** quebrada en segmentos.
+5. **Tablero azul** como mosaico de colores sueltos: ya es un solo azulejo que se repite.
+6. **Farol** grande de más, y el yelmo del escudo con dos huecos negros que parecían ojos.
+7. **Blanco** un poco cálido; el de la foto tira a azul.
+8. **De noche** la luz se cortaba arriba de los nichos. Baja hasta el pie.
+
+Lo que se deja así: el azulejo amarillo sin la orilla azul que tenía antes (la foto de 2020 ya no la trae), sin toldos ni cajas en la azotea, y las bóvedas de noche moradas, una de las luces que se les ven en las fotos.
+
+En la página (23 de diciembre): de día por el poniente a 70 y 85 metros y por el oriente a 75, de noche a 75 y en tamaño de teléfono, sin errores ni losas que falten.
+
+## La Minerva
+
+### Ronda 1 (23 dic 2026)
+
+La figura se esculpió con volúmenes, midiéndola en cinco fotos de cámara resuelta; el muro, el pedestal y la pila, en siete más. Lado a lado con esas fotos:
+
+1. **Nariz** separada de la cara, vista de perfil.
+2. **Capa** sin su orilla de enfrente, que va de botón a botón.
+3. **Pecho y brazo izquierdo** hasta 12 cm fuera de su lugar; una costura en el cuello.
+4. **Casco** con las orillas gruesas y la cresta facetada y sin girar.
+5. **Pelo** con rendijas negras en la nuca.
+6. **Cinturón y moño** como rayones; la falda, rota al frente, y sin el paño que le cuelga por detrás.
+7. **Cabeza de la víbora** 20 % grande, y un hueco en forma de corazón arriba de la Medusa.
+8. **Bronce** oscuro y muy verde. Medido contra dos fotos, es gris azulado.
+9. **Piedra bajo el escudo** sin su color claro ni la firma del escultor, «arias».
+10. **Pedestal y muro** cafés; la piedra es gris, con escurridos más tenues.
+11. **Agua** turquesa como de alberca, y los chorros como palitos.
+12. **Flores** en manchas parejas y muy rojas. Son matas sueltas sobre verde.
+
+### Ronda 2 (23 dic 2026)
+
+1. **Cinturón** con un rollo como llanta: ya es un doblez bajo.
+2. **Moño** con las puntas delgadas. Son dos cintas planas.
+3. **Víbora** larga y con anillos de oruga. La cabeza quedó más chica y las placas más finas.
+4. **Medalla** hundida en la blusa.
+5. **Bronce** todavía un quinto más oscuro que la foto y pasado de verde.
+6. **Piedra del pedestal** más clara, con la orilla de abajo del muro mojada y oscura.
+7. **Agua** oscura, como se ve en las fotos de dron, y **chorros** hechos de brisa: el medio círculo de atrás, los dos grandes de las puntas, las dos estrellas de enfrente y la cortina de los vanos.
+8. **Glorieta:** el arroyo se pintaba café y con remiendos donde llega cada calle.
+
+Lo que se deja así: atrás, el muro y el pedestal llevan inscripciones que en las fotos no se alcanzan a leer enteras, así que no se ponen. El paño que cuelga por detrás es un poco más chico que el de verdad. No están las letras ni los adornos que se quitan y se ponen en la glorieta.
+
+En la página (23 de diciembre): de día de frente a 42 metros, de lado a 75, por atrás a 60 y desde arriba a 170, de noche a 48 y en tamaño de teléfono, sin errores ni losas que falten. La brisa de los chorros sólo se puede juzgar ahí, porque la dibuja el visor.
+
+## Estadio Akron
+
+### Ronda 1 (23 dic 2026)
+
+El contorno se ajustó a la planta con un óvalo de tres arcos; las cámaras de cinco fotos se resolvieron con las columnas, el techo y las líneas de la cancha. El contorno cayó a unos píxeles en todas. Lo que estaba mal, lado a lado:
+
+1. **Gradas** demasiado empinadas: la cámara de la foto de adentro estaba mal resuelta.
+2. **Bandas blancas** entre las gradas fuera de lugar; faltaban el palco del poniente, las losas claras del oriente y la cabecera sur.
+3. **Techo** con el lomo demasiado alto.
+4. **Orilla del techo** como almohadas hondas. Son cojines tensos con un doblez marcado.
+5. **Pantalla del sur** sin su espalda de tablero.
+6. **Túneles de servicio** parados como puertas. Van recostados en el talud.
+7. **Pasto** demasiado verde, **reflectores** como peines y **barandal** muy grueso.
+
+### Ronda 2 (23 dic 2026)
+
+1. **Colores** medidos contra tres fotos: el pasto y la cancha, muy vivos; la panza del techo, verdosa, y las losas del oriente, a la mitad de su luz.
+2. **Pasto** con costuras cada cuatro columnas.
+3. **Túneles** que de lejos parecían porterías: ahora llevan marco grueso, cortina y sombra.
+4. **Marquesina de la entrada** como cojín. Es un plafón inclinado con un doblez vivo y una cara blanca, y a los lados baja hasta el piso en un muro inclinado.
+5. **Letrero** dos metros atrás de su lugar y con las letras muy angostas.
+6. **Cojines** lisos de lejos, sin sus gajos, y la **panza** rosada.
+7. **Explanada** amarilla: es de concreto claro.
+
+Lo que se deja así: las alturas son aproximadas, medidas en fotos; no se encontró una publicada. Las casetas de la explanada quedan hasta cinco metros corridas en una de las fotos. Son suposiciones, porque ninguna foto las enseña, la orilla poniente de la sala del norte, el pie del talud por el sur y el poniente, y casi todas las bocas de servicio, que salen de los caminos de OpenStreetMap. No están los anuncios, los puestos ni las rejas.
+
+En la página (23 de diciembre), lo que las comparaciones no habían enseñado:
+
+1. **Todo el estadio hundido** siete metros y medio: el visor para cada monumento sobre el terreno, y aquí el terreno se bajó para dar lugar a la cancha. Ahora `sitios.hundido` dice cuánto subirlo.
+2. **Letras de «AKRON» manchadas de negro:** los contornos dibujados al revés salen sin luz en el horneado, aunque en las comparaciones se vean bien.
+3. **Una rendija negra** al pie de la entrada: el piso de la sala no llegaba a la explanada.
+4. **El terreno se asomaba** detrás del palco, y una franja oscura lo cruzaba.
+
+Corregido, se vio otra vez: de día desde cinco lados y desde adentro, de noche desde tres y en tamaño de teléfono, sin errores ni losas que falten.
+
+## Estadio Jalisco
+
+### Ronda 1 (23 dic 2026)
+
+Cuatro fotos de adentro se resolvieron con las líneas de la cancha, y dos de la avenida, con las columnas; el anillo son 48 marcos y calza con el contorno de OpenStreetMap a dos metros y medio cuando mucho. Lo que estaba mal, lado a lado:
+
+1. **Boca del techo** con otra forma: en las fotos las esquinas son más llenas y la orilla es una cara gris de un metro y medio, con los reflectores parados encima y otras filas colgadas debajo.
+2. **Fachada** demasiado oscura, con las piedras del basamento muy grandes; el piso de en medio no tenía cristales ni tramos abiertos, y al ladrillo le sobraba rojo.
+3. **Entre la última fila y el techo** no se veía el cielo: van tubos delgados y un poste en cada marco.
+4. **Escaleras** sin descansos y sin la torre abierta del elevador.
+5. **La calle:** faltaban las rejas azules, los portones, la taquilla, la orilla de la banqueta y las casetas.
+6. **Gradas** sin portales amarillos, bocas, pasillos ocres, el tramo naranja ni el de los palcos tapados.
+
+Con el sol a la hora de la foto (6 de febrero de 2022, 16:33), la sombra del techo cae en el mismo lugar sobre la cancha, y también la media luna de luz que entra entre la última fila y el techo.
+
+### Ronda 2 (23 dic 2026)
+
+1. **Sombra bajo el techo** varias veces más oscura que en las fotos. Se le puso una luz pareja desde la cancha y se midió otra vez en diez lugares.
+2. **Portales amarillos** como cascos: son un frente macizo, ancho y bajo, con el paso por los lados, y entre uno y otro hay cajas grises.
+3. **Foso** de casi el doble de ancho y con la malla baja. Tres fotos juntas dan 1.85 m de foso y 2.5 m de malla, con láminas abajo y un tubo verde.
+4. **Marcador** colgado tres metros más arriba de su lugar.
+5. **Asientos** muy oscuros, tableros con colores de juguete y barandales amarillos en la grada baja, donde no los hay.
+6. **Cancha** pareja: le faltaba la tierra pelada detrás de la portería sur y junto a la banda.
+7. **De noche** la cancha apenas se veía.
+
+Lo que se deja así: las alturas son aproximadas, medidas en fotos. Los tramos exactos de las escaleras solo se ven en el norte, el nororiente y el sur; los demás se suponen iguales por simetría, y lo mismo los portales y las bocas de la mitad sur. No están los anuncios, los murales de la fachada, los nombres formados con asientos ni los puestos de la banqueta.
+
+En la página (23 de diciembre), lo que las comparaciones no habían enseñado:
+
+1. **Motas blancas** en toda la sombra de las gradas: al hornear, el programa casi nunca elegía la luz pareja, y cuando la elegía contaba de más. Se hornea sin ese atajo.
+2. **Escaleras de la fachada** con el piso ocre de los pasillos de adentro. Es del mismo concreto.
+
+Corregido, se vio otra vez: de día desde adentro y desde la calle, de noche desde tres lados y en tamaño de teléfono, sin errores ni losas que falten. El terreno que dibuja el visor queda a menos de 40 centímetros del que supone el modelo, menos al pie del lado sur, donde queda 85 centímetros más abajo.
+
+## La ciudad
+
+Lo que no es monumento: calles, casas, árboles, agua, cerros y luz. No hay una foto que comparar cuadra por cuadra (los colores, las ventanas y las azoteas son inventados), así que se juzgó contra las fotos aéreas de la Catedral, que enseñan el Centro, y contra los monumentos ya terminados, que traen la luz horneada.
+
+### Ronda 1 (22 dic 2026)
+
+Antes: cajas color crema sin detalle, árboles como piedras talladas y calles moradas y borrosas de cerca. El visor nuevo dibuja las calles desde sus trazos, fachadas con ventanas, azoteas con tinacos, sombras cerca de la cámara, árboles con hojas y agua con olas. Al ver las primeras tomas:
+
+- Escurrimientos demasiado marcados en los muros: más suaves.
+- Techos grandes con manchas como nubes: más parejos.
+- Rendijas de ventana arriba del último piso: fuera.
+- Torres como de concreto pelón: más vidrio.
+- Todo algo gris, y las calles lejanas oscuras: un ajuste de color al final, igual para la ciudad y los monumentos.
+- De noche, sin ventanas prendidas a lo lejos y con la luz de los faroles en manchas sueltas: charcos de luz más anchos y suaves, y puntos de farol hasta 5 km.
+
+### Ronda 2 (22 dic 2026)
+
+- La ciudad lejana, pareja y rosada, con rojos muy saturados y blancos muy crema: cielo más azul, menos calor y terracotas más apagadas.
+- Torres sin ventanas a más de 500 m: ahora se ven hasta que un píxel mide 1.5 m.
+- Ventanas de noche como bolas blancas a lo lejos: más chicas y cálidas.
+- El color medio de la franja cercana y el de la lejana quedaron iguales en la vista de inicio (180, 160, 142).
+
+### Ronda 3 (23 dic 2026)
+
+Con las ocho vistas de la página:
+
+- La bruma borraba la vista de toda la ciudad: ahora depende de la altura de la cámara.
+- Las torres parecían mosaicos de píxeles: franjas por piso.
+- El agua lejana con ruido y los campos color mostaza: corregidos.
+- Los monumentos lejanos, muy oscuros y con caras negras: su versión de lejos tomaba el color de caras tapadas. `publica.py` cambia ese color por el de las caras claras vecinas.
+- Once cajas genéricas paradas en las plazas (una donde está el kiosco de la Plaza de Armas): a `QUITA`.
+- La fuente de Plaza Guadalajara tapada por el suelo pintado: el suelo pintado ya solo cae sobre el terreno.
+
+**En la página:** sin errores ni losas faltantes en las ocho vistas de día, y en varias de noche y a tamaño de teléfono. En esta Mac, entre 5 y 12 milisegundos por cuadro a pantalla completa. Sin probar en un teléfono de verdad.
+
+## Los diez juntos, en la página
+
+### Ronda 1 (23 dic 2026)
+
+Los diez y la vista de inicio, de día y de noche, en computadora y en teléfono. Al verlos seguidos:
+
+- De noche, las torres de la Basílica, la cúpula y los patios del Cabañas, y los frentes de la Catedral, el Expiatorio y el Degollado casi no se veían: luces entre 1.5 y 2.6 veces más fuertes, y se hornearon otra vez.
+- Los Arcos pasaban demasiado pronto a su versión de lejos: la detallada aguanta ahora por lo menos hasta 585 m (360 m en el teléfono).
+- Los nombres sin fondo no se leían sobre los techos, y uno lejano le ganaba al del monumento de enfrente: placas oscuras, y de cerca gana el monumento más próximo.
+- En el teléfono, la Basílica y el puente no cabían a lo ancho: sus vistas se alejan más en pantallas de pie.
+- De cerca, el nombre de cada estadio caía dentro de su techo: se quita a 110 m del Akron y a 90 m del Jalisco.
+
+### Ronda 2 (23 dic 2026)
+
+- Al terminar un vuelo, a veces la ciudad se quedaba borrosa: el último cuadro no pedía las losas de la vista final. Corregido.
+- En Safari de iPhone (simulador), toda la ciudad salía a la sombra y los nombres dejaban rayas al moverse. Corregidas las dos cosas: el Degollado de día, puesto junto al de Chrome, tiene la misma luz.
+- En teléfonos chicos, el letrero de arriba tapaba el nombre de la Catedral, del Expiatorio y de los Arcos: al empezar a moverse se queda en el puro título.
