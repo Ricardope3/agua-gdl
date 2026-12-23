@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="facebook-domain-verification" content="li0vsm7edv0afccxodm5t0jvyiw0za">
 <title>Guadalajara en 3D · Agua GDL</title>
-<meta name="description" content="Recorre Guadalajara en 3D en tu navegador: 1.5 millones de edificios, diez monumentos modelados uno por uno, el relieve, los ríos, las presas y las potabilizadoras, con datos abiertos.">
+<meta name="description" content="Recorre Guadalajara en 3D en tu navegador: 1.5 millones de edificios, diez monumentos modelados uno por uno, los ríos, las presas y los camiones y trenes a su hora programada, con datos abiertos.">
 <link rel="canonical" href="https://aguagdl.com/guadalajara-3d">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aguagdl.com/guadalajara-3d">
 <meta property="og:title" content="Guadalajara en 3D">
-<meta property="og:description" content="Recórrela en tu navegador: 1.5 millones de edificios, diez monumentos modelados uno por uno, el relieve, los ríos, las presas y las potabilizadoras, con datos abiertos.">
+<meta property="og:description" content="Recórrela en tu navegador: 1.5 millones de edificios, diez monumentos modelados uno por uno, los ríos, las presas y los camiones y trenes a su hora programada, con datos abiertos.">
 <meta property="og:image:alt" content="La Catedral y el centro de Guadalajara en 3D">
 <meta property="og:image" content="https://aguagdl.com/img/og-guadalajara-3d.jpg">
 <meta property="og:image:width" content="1200">
@@ -119,6 +119,48 @@ header.top { margin-bottom: 6px }
 .barra [open] > summary::after { transform: translateY(-2px) rotate(225deg) }
 .barra .lista { position: absolute; left: 0; bottom: calc(100% + 6px); display: grid; grid-template-columns: repeat(2, max-content); gap: 2px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-top: 3px double var(--brand); border-radius: 4px }
 .barra .lista button { border-color: transparent; text-align: left; padding: 0 12px }
+/* leyendas de transporte y de ríos */
+.leyenda { position: absolute; left: 14px; top: calc(var(--tit, 110px) + 8px); width: 330px; max-height: calc(100% - var(--tit, 110px) - var(--bar, 80px) - 20px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-top: 3px double var(--brand); border-radius: 4px; z-index: 4; font-size: .86rem; line-height: 1.4 }
+.leyenda header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 14px }
+.leyenda h2 { margin: 0; font-size: 1.08rem; line-height: 1.2 }
+.leyenda.doblada .cuerpo { display: none }
+.leyenda .cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 12px; min-height: 0 }
+.leyenda .cuerpo:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px }
+.leyenda p { margin: 0 0 8px; max-width: none }
+.leyenda h3 { margin: 12px 0 4px; font-size: .8rem; font-weight: 600; color: var(--muted) }
+.leyenda button { font: inherit; font-weight: 500; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; min-height: 32px; cursor: pointer }
+.leyenda button:hover { border-color: var(--brand) }
+.leyenda button[aria-pressed="true"]:not(.ver) { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff }
+.leyenda .dobla { border-color: transparent; color: var(--link); font-size: .82rem }
+.leyenda .hora b { font-size: 1.5rem; font-weight: 600; line-height: 1.1; margin-right: 4px }
+.leyenda .hora, .leyenda em { font-variant-numeric: tabular-nums }
+.leyenda .dice:empty { display: none }
+.leyenda .hora { display: flex; align-items: center; justify-content: space-between } .leyenda .viajes { color: var(--muted) }
+.leyenda .mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.leyenda select, .leyenda .busca { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; min-height: 32px; padding: 3px 6px; max-width: 100% }
+.leyenda .reloj { display: block; width: 100%; margin: 10px 0 8px; accent-color: var(--brand) }
+.leyenda .busca { width: 100%; margin-top: 10px; box-sizing: border-box; padding: 5px 9px; font-size: max(.86rem, 16px) }
+.leyenda .ficha { margin-top: 10px; padding: 9px 10px 2px; background: #e4eaf8; border-radius: 4px }
+.leyenda .sis { border-top: 1px solid var(--line) }
+.leyenda h3 + .sis, .leyenda p + .sis { border-top: 0 }
+.leyenda .ver { display: flex; align-items: center; gap: 9px; width: 100%; border-color: transparent; padding: 5px 0; text-align: left }
+.leyenda .ver span { flex: 1 }
+.leyenda .ver small { display: block; font-weight: 400; color: var(--muted) }
+.leyenda .ver em { font-style: normal; font-weight: 400; color: var(--muted) }
+.leyenda .ver i, .claves i { flex: none; width: 18px; height: 12px; border-radius: 3px }
+.leyenda .ver .linea { width: 26px; height: var(--g); border-radius: 2px; background: var(--c) }
+.leyenda .ver .rota { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px) }
+.leyenda .ver[aria-pressed="false"] { opacity: .45; text-decoration: line-through }
+.leyenda summary { cursor: pointer; padding: 0 0 7px 27px; color: var(--link) }
+.leyenda .rutas { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 0 9px }
+.leyenda .rutas button { padding: 3px 8px; text-align: left }
+.leyenda .rutas .sin { opacity: .5 }
+.leyenda .rutas span { margin-left: 5px }
+.placa { display: inline-block; padding: 1px 7px; border-radius: 4px; color: #fff; font-weight: 600; line-height: 1.45; white-space: nowrap }
+.placa.clara { color: #0c1e2c }
+.claves { list-style: none; margin: 0; padding: 0 } .claves li { display: flex; align-items: center; gap: 9px; margin: 0 0 6px } .claves .punto { width: 12px; border-radius: 50%; background: #fff; border: 3px solid; box-sizing: border-box; margin: 0 3px }
+.leyenda .nota { margin: 12px 0 0; color: var(--muted); font-size: .8rem }
+.barra [aria-busy="true"] { opacity: .6; cursor: progress }
 .credito { position: absolute; right: 0; bottom: 0; margin: 0; padding: 2px 8px; font-size: .72rem; line-height: 1.5; background: rgb(255 255 255 / .86); color: #33485a; z-index: 3; max-width: 100% }
 .credito a { color: inherit }
 #estado { position: absolute; left: 14px; bottom: 80px; margin: 0; padding: 3px 9px; font-size: .78rem; background: rgb(255 255 255 / .9); border-radius: 4px; z-index: 3 }
@@ -132,9 +174,9 @@ header.top { margin-bottom: 6px }
 .rot.sitio::before { display: none }
 .rot.hito { top: 0; padding: 1px 8px 2px; font-size: .92rem; background: rgb(12 30 44 / .72) }
 .rot.hito::before { left: 50%; top: 100%; width: 2px; height: 11px; margin-left: -1px; border: 0; border-radius: 0; background: rgb(12 30 44 / .72); box-shadow: none }
-@media (max-width: 760px) { .titulo { left: 10px; top: 10px; padding: 8px 12px } .titulo h1 { font-size: 1.02rem } .titulo p { font-size: .8rem; max-height: 5em; max-width: 330px; overflow: hidden; transition: max-height .25s, max-width .25s, margin .25s } .movida .titulo p { max-height: 0; max-width: 0; margin: 0; visibility: hidden } .lado { right: 10px; top: 10px } .barra { left: 10px; bottom: 42px; max-width: calc(100% - 20px) } .barra button, .barra summary { padding: 0 11px } .barra details { position: static } .barra .lista { right: 0; grid-template-columns: 1fr 1fr } .credito { font-size: .68rem; left: 0 } #estado { left: 10px; bottom: 138px } .rot { font-size: .8rem } .rot.sitio, .rot.hito { font-size: .84rem } }
+@media (max-width: 760px) { .leyenda { left: 10px; right: 10px; width: auto; top: auto; bottom: calc(var(--bar, 130px) + 6px); max-height: 44% } .leyenda button, .leyenda select { min-height: 38px } .titulo { left: 10px; top: 10px; padding: 8px 12px } .titulo h1 { font-size: 1.02rem } .titulo p { font-size: .8rem; max-height: 5em; max-width: 330px; overflow: hidden; transition: max-height .25s, max-width .25s, margin .25s } .movida .titulo p { max-height: 0; max-width: 0; margin: 0; visibility: hidden } .lado { right: 10px; top: 10px } .barra { left: 10px; bottom: 42px; max-width: calc(100% - 20px) } .barra button, .barra summary { padding: 0 9px; font-size: .8rem } .barra summary { gap: 6px } .barra .aparte { margin-right: 0 } .barra details { position: static } .barra .lista { right: 0; grid-template-columns: 1fr 1fr } .credito { font-size: .68rem; left: 0 } #estado { left: 10px; bottom: 138px } .rot { font-size: .8rem } .rot.sitio, .rot.hito { font-size: .84rem } }
 /* poca altura (un teléfono acostado): el mapa llena la pantalla al bajar y los botones se compactan */
-@media (max-height: 500px) { #escena { height: calc(100svh - 44px); min-height: 250px } .titulo { top: 8px; padding: 3px 12px 5px } .titulo h1 { font-size: 1rem } .titulo p { display: none } .lado { top: 8px; grid-auto-flow: column } .palanca { width: 36px; height: 34px } .barra { bottom: 27px } .barra button, .barra summary { height: 34px; padding: 0 10px; font-size: .84rem } .barra .lista { grid-template-columns: repeat(3, auto) } #estado { bottom: 68px } }
+@media (max-height: 500px) { .leyenda { top: 46px; bottom: auto; right: auto; width: 300px; max-height: calc(100% - var(--bar, 64px) - 50px) } #escena { height: calc(100svh - 44px); min-height: 250px } .titulo { top: 8px; padding: 3px 12px 5px } .titulo h1 { font-size: 1rem } .titulo p { display: none } .lado { top: 8px; grid-auto-flow: column } .palanca { width: 36px; height: 34px } .barra { bottom: 27px } .barra button, .barra summary { height: 34px; padding: 0 10px; font-size: .84rem } .barra .lista { grid-template-columns: repeat(3, auto) } #estado { bottom: 68px } }
 @media (prefers-reduced-motion: reduce) { .rot, .titulo p { transition: none } }
 </style>
 <noscript><style>#escena { height: auto; min-height: 0; padding: 14px } #escena > :not(.titulo) { display: none !important } .titulo { position: static !important }</style></noscript>
@@ -167,7 +209,7 @@ header.top { margin-bottom: 6px }
   <div id="escena">
     <canvas id="lienzo" tabindex="0" role="application" aria-label="Mapa en 3D de la zona metropolitana de Guadalajara. Flechas para moverte, más y menos para acercarte, Q y E para girar, R y F para inclinar."></canvas>
     <div id="rotulos" aria-hidden="true"></div>
-    <div class="titulo"><h1>Guadalajara en 3D</h1><p>1.5 millones de edificios, diez monumentos y el agua que los rodea. <a href="#datos">De dónde salen</a></p></div>
+    <div class="titulo"><h1>Guadalajara en 3D</h1><p>1.5 millones de edificios, diez monumentos, sus ríos y sus camiones. <a href="#datos">De dónde salen</a></p></div>
     <div class="lado">
       <button class="palanca" id="mas" type="button" aria-label="Acercar">+</button>
       <button class="palanca" id="menos" type="button" aria-label="Alejar">−</button>
@@ -190,9 +232,10 @@ header.top { margin-bottom: 6px }
         <button type="button" data-vista="ahogado" aria-pressed="false">Presa El Ahogado</button><button type="button" data-vista="pintas" aria-pressed="false">Presa Las Pintas</button>
       </div></details>
       <button type="button" data-vista="ciudad" class="aparte" aria-pressed="false">Toda la ciudad</button>
+      <button type="button" id="b-transporte" aria-pressed="false">Transporte</button><button type="button" id="b-rios" class="aparte" aria-pressed="false">Ríos</button>
       <button type="button" id="paseo" aria-pressed="false">Pasear</button><button type="button" id="noche" aria-pressed="false">Noche</button><button type="button" id="nombres" aria-pressed="true">Nombres</button>
     </div>
-    <p class="credito">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>, Google, Microsoft, INEGI, Meta y WRI</p>
+    <p class="credito">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>, Google, Microsoft, INEGI, Setran, Meta y WRI</p>
     <p id="aviso" role="status">Cargando la ciudad…</p>
   </div>
   <div class="wrap">
@@ -206,6 +249,8 @@ header.top { margin-bottom: 6px }
         <li><b>Alturas:</b> casi todas son un cálculo por satélite de <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D</a>, de junio de 2023. Los edificios de mediana altura suelen salir más bajos de lo que son, y lo construido después puede faltar o verse plano. De 44,621 edificios no hay dato y se dibujan de 3 metros.</li>
         <li><b>Monumentos:</b> la Catedral, el Teatro Degollado, el Hospicio Cabañas, el Templo Expiatorio, La Minerva, los Arcos Vallarta, el Puente Matute Remus, la Basílica de Zapopan y los estadios Akron y Jalisco están modelados uno por uno. Sus plantas salen de OpenStreetMap; sus formas, de comparar cada modelo con fotos, sobre todo de <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>. Ninguna foto está pegada en ellos. Son aproximaciones: las alturas pueden variar algunos metros, y las esculturas, los letreros y los adornos están simplificados.</li>
         <li><b>Relieve y ríos:</b> INEGI, Continuo de Elevaciones Mexicano 3.0 y Red Hidrográfica 1:50&nbsp;000; los cauces que ahí faltan son de OpenStreetMap. Los arroyos se ven más tenues que los ríos, que se dibujan más anchos de lo que son.</li>
+        <li><b>Leyenda de ríos:</b> cuáles llevan agua todo el año, cuáles son de temporada y cuáles son canales lo dice INEGI; donde sólo está OpenStreetMap, lo dice su etiqueta, y si no dice nada, un «río» se cuenta como de todo el año y un «arroyo» como de temporada. Entubados son sólo los tramos que alguien marcó así en OpenStreetMap: faltan otros.</li>
+        <li><b>Camiones y trenes:</b> son los horarios programados de la Secretaría de Transporte de Jalisco (<a href="https://mobilitydatabase.org/feeds/gtfs/mdb-3632">archivo del 14 de diciembre de 2026, en Mobility Database</a>), no su posición por GPS: un camión real puede ir antes, después o no pasar. De cerca se ven los letreros de las rutas, y al tocar un camión, a dónde va. La T16B-C07 a Ceibas y la T16B-C08 a Mesitas no están, porque sus horarios no cuadran con la distancia. Los trenes se dibujan a nivel de calle, aunque la Línea 2 y partes de la 1 y la 3 van bajo tierra o en viaducto. Los colores parten de los oficiales, con cambios para distinguirlos; el tamaño de los camiones y de los trenes es aproximado.</li>
         <li><b>Calles:</b> Overture Maps. <b>Lagos, presas, plazas y plantas:</b> © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. La planta 4, Toluquilla, está puesta por la dirección que da el directorio de INEGI, con unos 100 metros de margen.</li>
         <li><b>Árboles:</b> altura de copas de Meta y WRI. Se dibuja a lo más uno cada 10 metros entre las casas y uno cada 20 en el bosque, y ninguno donde casi no hay edificios: no es un conteo de árboles.</li>
         <li><b>Inventado para que se vea bien:</b> los colores de casas y techos, las ventanas, las puertas y los tinacos; el ancho de las calles, según su tipo; los postes y las luces de noche; las nubes, los árboles en flor y las parcelas del campo.</li>

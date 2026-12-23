@@ -17,6 +17,7 @@ It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
 | `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street |
 | `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
 | `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
+| `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
 | `hornea.py` | runs all of them, packs them and writes `indice.json`, with the places' points. Its last lines give the building counts the page quotes |
 
 - **Scale is real**, 1:1, unlike the painted stills (buildings ×2 to ×6 there).
@@ -40,6 +41,26 @@ It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
   itself (`prueba`); and the names need a layer of their own (`will-change: transform`), or they leave streaks as they move.
 - **Graphics memory** after visiting everything by day and by night: about 380 MB on a phone layout and 1 GB on a 2× desktop. `Q`, at the
   top of the viewer, holds the limits.
+
+## Transport and rivers (`web/capas-3d/`)
+
+Two layers that open with their buttons (or `#transporte` and `#rios`), one at a time, each with its legend. The page downloads nothing of theirs until then.
+
+```sh
+python3 -I experiments/ciudad-3d/transporte.py GTFS_FOLDER web/capas-3d   # 20 seconds; the feed, unpacked
+python3 experiments/ciudad-3d/aguas.py                                     # rios.gz and rios.json, from the painted map's layers
+```
+
+- **Buses and trains** (`web/guadalajara-3d-transporte.js`): the timetable of the Secretaría de Transporte (https://files.mobilitydatabase.org/mdb-3632/latest.zip,
+  file of 14 Dec 2026, calendar to 31 Dec 2027). It's the scheduled position, never GPS, so the page says «viajes en curso», not buses on the street.
+  A day is a normal Wednesday, Saturday or Sunday, from 4:00 to 4:00. Checked by reading the baked files back against `stop_times.txt`: 81,013 stops
+  of 325 routes, 11 m from the stop at its hour in the middle case, 26 m at the 99th percentile.
+- **What the feed gets wrong:** some T16B-C03 stops come out of order, so `salteadas` skips them; T16B-C07 to Ceibas and T16B-C08 to Mesitas are left out (their hours give 2 to 3 km/h);
+  MP-T04 and the airport's T01-A don't run in the current calendar. The feed states no licence.
+- **Trains** are drawn on the street, also where they run underground or on a viaduct. Vehicle sizes are approximate.
+- **Rivers** (`web/guadalajara-3d-rios.js`): the type is INEGI's (Red Hidrográfica: perennial, intermittent, canal) and OpenStreetMap's where only it has the line.
+  Piped stretches are only the ones tagged as a tunnel in OpenStreetMap; others are missing.
+- `window.__ciudad.puestas.transporte.datos()` has `ponHora(seconds)`, `elige`, `sel` and the lists, for tests.
 
 ## The ten monuments (`hitos/`)
 
