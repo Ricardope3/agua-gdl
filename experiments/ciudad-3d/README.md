@@ -18,12 +18,18 @@ It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
 | `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
 | `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
 | `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
+| `vida.py`, `vida_baja.sh` | `web/capas-3d/` too: avenues, street and restaurant names, medians, cars and the Simi spots (below) |
+| `vias.py` | which trees stand on an avenue and which buildings cover one, for `losas.c`; `hornea.py` runs it |
 | `hornea.py` | runs all of them, packs them and writes `indice.json`, with the places' points. Its last lines give the building counts the page quotes |
 
 - **Scale is real**, 1:1, unlike the painted stills (buildings ×2 to ×6 there).
 - **What is real and what isn't:** outlines, heights, streets, trees and water come from the layers. The colours of walls and
   roofs, windows, doors, tanks, shadows of clouds, lamps and flowering trees are made up by the viewer; street widths
   come from each street's class, not from a measurement.
+- **The look is cut paper**, inspired by Paper, by Alex Michael (https://paper.alexmichael.net): flat two-tone faces, terrain in stacked layers with a
+  cut edge, banded water, ball trees. It lives in the viewer's shaders; the bake knows nothing of it. The strip «Hora» sets the hour.
+- **Heights were checked** against the 9,657 OpenStreetMap buildings that carry theirs in metres: half are within 1.2 m, nine of ten within 3.2 m, and the tall ones
+  come out low. No correction we tried did better on buildings left out of the fit, so they stay as Google gives them.
 - **One light for everything:** the monuments have it baked in (`hitos/estudio.py`: sun at 228°, 40° high, and `tinta`), and
   `LUZ` in the viewer repeats it. Don't change either alone; a colour change for the whole picture goes in the viewer's `grado()`.
 - **Points:** `lugares.py`, except the city names, Andares and the barranca, which `hornea.py` puts on the real spot
@@ -61,6 +67,26 @@ python3 experiments/ciudad-3d/aguas.py                                     # rio
 - **Rivers** (`web/guadalajara-3d-rios.js`): the type is INEGI's (Red Hidrográfica: perennial, intermittent, canal) and OpenStreetMap's where only it has the line.
   Piped stretches are only the ones tagged as a tunnel in OpenStreetMap; others are missing.
 - `window.__ciudad.puestas.transporte.datos()` has `ponHora(seconds)`, `elige`, `sel` and the lists, for tests.
+
+## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-avenidas.js`)
+
+```sh
+zsh experiments/ciudad-3d/vida_baja.sh         # OpenStreetMap (Overpass) and KayKit's models, to ~/Movies/agua-gdl/ciudad-3d/osm-vida
+python3 experiments/ciudad-3d/vida.py          # half a minute; writes calles.gz, vida.json and modelos.gz. It also needs scipy
+```
+
+Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep trees off the asphalt and to drop the buildings that cover 40 m or more of an avenue
+(26, nearly all light-rail stations that OpenStreetMap draws as buildings).
+
+- **Real:** the avenues, their direction and lanes, the street and restaurant names, the footbridges, and the 131 Farmacias Similares, all from OpenStreetMap.
+  The medians of Chapultepec, Chapalita and López Mateos were drawn looking at photos.
+- **Invented, and the page says so:** how many cars and people there are, the traffic lights, who dances, the crowds at the Akron and at Casa Jalisco, and the sound,
+  which the page synthesizes (no recordings) and keeps off until asked.
+- **The 11 October march** has a panel with sourced text (`<template id="relato">` in the page). The drawing shows a peaceful crowd, not the police or the violence,
+  and no real person. Change a sentence only with its source open.
+- **Figures** are built in code (`FIG`); the cars, bench and bush are KayKit City Builder Bits, by Kay Lousberg (CC0). `hace` picks what each one does: walk, cheer, dance, march.
+- **`Q`** holds how many of each a phone and a desktop draw. With reduced motion everything starts still; «Movimiento» in the «Vida» menu starts it.
+- `window.__ciudad.vuela('chivas' | 'simi' | 'marcha')`, or `#marcha` in the address, opens each scene.
 
 ## The ten monuments (`hitos/`)
 
