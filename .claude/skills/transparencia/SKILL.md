@@ -82,7 +82,7 @@ Every agent writes its claims to a ledger CSV and runs `check_claims.py` before 
 
 ## Commits
 
-- `~/agua-gdl/research` (private): by path, once `check.sh` passes; push when Ricardo says so. §9.1.
+- `~/agua-gdl/research` (private): by path, once `check.sh` passes; then push, without asking. §9.1.
 - `~/agua-gdl-notes`: commit and push after editing. §9.2.
 - `~/agua-gdl` (public): only when Ricardo says so, by path, never `git add .`. §9.3.
 
