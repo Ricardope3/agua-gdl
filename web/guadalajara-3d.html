@@ -109,6 +109,10 @@ header.top { margin-bottom: 6px }
 .palanca svg { width: 18px; height: 18px }
 .barra { position: absolute; left: 14px; bottom: 30px; max-width: calc(100% - 28px); display: flex; flex-wrap: wrap; gap: 6px; z-index: 5 }
 .barra button, .barra summary { height: 40px; padding: 0 13px; box-sizing: border-box }
+.hora { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; font-size: .88rem; font-weight: 500 }
+.hora input { appearance: none; -webkit-appearance: none; width: 118px; height: 22px; margin: 0; border-radius: 4px; cursor: pointer; background: linear-gradient(90deg, #cfe3df 0 20%, #f3dc9c 20% 40%, #e58a57 40% 60%, #74456f 60% 80%, #1c2450 80%) }
+.hora input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 28px; border-radius: 4px; background: #fff; border: 2px solid var(--brand-deep) } .hora input::-moz-range-thumb { width: 8px; height: 24px; border-radius: 4px; background: #fff; border: 2px solid var(--brand-deep) }
+.hora:hover { border-color: var(--brand) }
 .barra button:hover, .barra summary:hover, .palanca:hover { border-color: var(--brand) }
 .barra button[aria-pressed="true"], .barra .activo > summary { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff }
 .barra .aparte { margin-right: 8px }
@@ -233,7 +237,7 @@ header.top { margin-bottom: 6px }
       </div></details>
       <button type="button" data-vista="ciudad" class="aparte" aria-pressed="false">Toda la ciudad</button>
       <button type="button" id="b-transporte" aria-pressed="false">Transporte</button><button type="button" id="b-rios" class="aparte" aria-pressed="false">Ríos</button>
-      <button type="button" id="paseo" aria-pressed="false">Pasear</button><button type="button" id="noche" aria-pressed="false">Noche</button><button type="button" id="nombres" aria-pressed="true">Nombres</button>
+      <button type="button" id="paseo" aria-pressed="false">Pasear</button><label class="hora"><span>Hora</span><input type="range" id="noche" min="0" max="1" step=".25" value="0" aria-valuetext="De día"></label><button type="button" id="nombres" aria-pressed="true">Nombres</button>
     </div>
     <p class="credito">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>, Google, Microsoft, INEGI, Setran, Meta y WRI</p>
     <p id="aviso" role="status">Cargando la ciudad…</p>
@@ -253,7 +257,8 @@ header.top { margin-bottom: 6px }
         <li><b>Camiones y trenes:</b> son los horarios programados de la Secretaría de Transporte de Jalisco (<a href="https://mobilitydatabase.org/feeds/gtfs/mdb-3632">archivo del 14 de diciembre de 2026, en Mobility Database</a>), no su posición por GPS: un camión real puede ir antes, después o no pasar. De cerca se ven los letreros de las rutas, y al tocar un camión, a dónde va. La T16B-C07 a Ceibas y la T16B-C08 a Mesitas no están, porque sus horarios no cuadran con la distancia. Los trenes se dibujan a nivel de calle, aunque la Línea 2 y partes de la 1 y la 3 van bajo tierra o en viaducto. Los colores parten de los oficiales, con cambios para distinguirlos; el tamaño de los camiones y de los trenes es aproximado.</li>
         <li><b>Calles:</b> Overture Maps. <b>Lagos, presas, plazas y plantas:</b> © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. La planta 4, Toluquilla, está puesta por la dirección que da el directorio de INEGI, con unos 100 metros de margen.</li>
         <li><b>Árboles:</b> altura de copas de Meta y WRI. Se dibuja a lo más uno cada 10 metros entre las casas y uno cada 20 en el bosque, y ninguno donde casi no hay edificios: no es un conteo de árboles.</li>
-        <li><b>Inventado para que se vea bien:</b> los colores de casas y techos, las ventanas, las puertas y los tinacos; el ancho de las calles, según su tipo; los postes y las luces de noche; las nubes, los árboles en flor y las parcelas del campo.</li>
+        <li><b>Inventado para que se vea bien:</b> los colores de casas y techos, las ventanas, las puertas y los tinacos; el ancho de las calles, según su tipo; los postes y las luces de noche; las nubes, los árboles en flor y las parcelas del campo. Los escalones del terreno son dibujo: siguen la altura medida, pero los cerros no son así.</li>
+        <li><b>Estilo:</b> papel recortado, inspirado en <a href="https://paper.alexmichael.net/">Paper, de Alex Michael</a>.</li>
         <li><b>Licencias:</b> los edificios, las calles, los lagos y las plazas tienen la <a href="https://opendatacommons.org/licenses/odbl/1-0/">licencia ODbL</a>; las alturas y los árboles, la <a href="https://creativecommons.org/licenses/by/4.0/deed.es">licencia CC BY 4.0</a>; el relieve y los ríos, los <a href="https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf">términos de libre uso del INEGI</a>. Aquí están modificados: recortados a la ciudad, simplificados y combinados. Los archivos de edificios y de calles que descarga esta página se ofrecen bajo la misma ODbL.</li>
       </ul>
     </section>

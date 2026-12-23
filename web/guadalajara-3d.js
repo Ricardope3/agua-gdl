@@ -22,14 +22,15 @@
     uniform float uN; uniform vec3 uCam;
     const vec3 SOL = vec3(-0.5693, -0.5126, 0.6428), KS = vec3(1.80, 1.62, 1.341), KC = vec3(.47, .46, .53);
     vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
-    vec3 tinta(vec3 x) { x *= .74; x = x * (1. + x * .1) / (1. + x * .42) * 1.13; x = pow(clamp(x, 0., 1.), vec3(1. / 2.2)); return mix(x, x * x * (3. - 2. * x), .28); }
+    // todo es papel recortado: caras planas, dos tonos (al sol y en la sombra) y la fibra apenas marcada. nl, luz del sol en la cara; w, 1 si le da; ao, cielo que ve
+    vec3 papel(vec3 a, float nl, float w, float ao) { float s = smoothstep(.02, .42, nl) * w; return a * mix(vec3(.72, .655, .685), vec3(1.03, 1.005, .965), s) * mix(.80, 1., ao); }
     float sube(float a, float b, float x) { x = clamp((x - a) / (b - a), 0., 1.); return x * x * (3. - 2. * x); }
-    vec3 cielo(vec3 d) { float z = max(d.z, -d.z * uN), s = max(dot(d, SOL), 0.); vec3 c = mix(vec3(.83, .875, .905), vec3(.31, .535, .80), 1. - exp(-z * 3.6)) + vec3(1., .82, .55) * (.10 * pow(s, 5.) + .2 * pow(s, 80.));
-      return mix(c, mix(mix(vec3(.255, .185, .185), vec3(.078, .092, .175), 1. - exp(-z * 15.)), vec3(.020, .032, .088), 1. - exp(-z * 2.8)), uN); }
-    // revelado parejo de todo lo que se ve: un poco más de color y de sol
-    vec3 grado(vec3 c) { c = mix(vec3(dot(c, vec3(.30, .59, .11))), c, 1.13); return clamp(c * mix(vec3(1.02, 1.005, .985), vec3(1.), uN), 0., 1.); }
-    vec3 bruma(vec3 s, vec3 p) { vec3 v = p - uCam; float d = length(v), f = 1. - exp(-pow(d / max(31000., uCam.z * 4.8), 1.25)); return grado(mix(s, cielo(vec3(v.xy / d, .015 + uN * .35 * max(0., -v.z / d))), f * .93)); }
-    vec3 noche(vec3 c) { return mix(c, c * vec3(.25, .30, .47), uN); }
+    vec3 cielo(vec3 d) { float z = max(d.z, -d.z * uN); vec3 a = mix(vec3(.957, .922, .838), vec3(.905, .905, .862), 1. - exp(-z * 2.2)), t = mix(vec3(.96, .80, .64), vec3(.70, .62, .70), 1. - exp(-z * 3.)), n = mix(vec3(.300, .235, .300), vec3(.085, .095, .195), 1. - exp(-z * 6.)); return uN < .5 ? mix(a, t, uN * 2.) : mix(t, n, uN * 2. - 1.); }
+    vec3 grado(vec3 c) { return clamp(c, 0., 1.); }
+    vec3 bruma(vec3 s, vec3 p) { vec3 v = p - uCam; float d = length(v), f = 1. - exp(-pow(d / max(26000., uCam.z * 4.2), 1.25)); return grado(mix(s, cielo(vec3(v.xy / d, .015 + uN * .35 * max(0., -v.z / d))), f * .93)); }
+    vec3 recorte(vec3 c) { float f = sube(-.01, .05, c.b - c.r), l; c = pow(max(c, 0.), vec3(.62)) * .97 + .02; l = dot(c, vec3(.30, .59, .11)); c = mix(vec3(l), c, 1.22) * vec3(1.05, 1., .92); return clamp(mix(c, mix(vec3(.13, .42, .47), vec3(.72, .88, .86), l), f * .75), 0., 1.); }
+    vec3 hora(vec3 dia, vec3 osc) { const vec3 T = vec3(1., .80, .70); return uN < .5 ? dia * mix(vec3(1.), T, uN * 2.) : mix(dia * T, osc, uN * 2. - 1.); }
+    vec3 noche(vec3 c) { return hora(c, c * vec3(.27, .29, .47)); }
     float azar(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float grano(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1., 0.)), f.x), mix(azar(i + vec2(0., 1.)), azar(i + 1.), f.x), f.y); }`;
   // sombras: dos mapas de profundidad vistos desde el sol, uno cerca de la cámara y otro alrededor
@@ -65,54 +66,36 @@
     ${LUZ} ${SOMBRA} ${FAROL}
     in vec3 vP; in vec3 vN; in vec2 vW, vQ; flat in vec4 vD; flat in vec2 vM; out vec4 sale; // vD: altura, largo (o área del techo), semilla, qué es (0 medianera, 1 a la calle, 2 techo)
     vec3 muro(float q, float m, float h) {
-      if (h > 26.) return q < .5 ? mix(vec3(.93, .925, .91), vec3(.80, .81, .82), m) : q < .8 ? mix(vec3(.87, .82, .73), vec3(.76, .72, .66), m) : mix(vec3(.62, .66, .70), vec3(.50, .55, .60), m);
-      if (q < .32) return mix(vec3(.95, .935, .90), vec3(.88, .865, .825), m); if (q < .49) return mix(vec3(.94, .885, .77), vec3(.88, .80, .655), m); if (q < .61) return mix(vec3(.80, .785, .755), vec3(.68, .67, .65), m);
-      if (q < .69) return mix(vec3(.73, .52, .42), vec3(.64, .43, .35), m); if (q < .77) return mix(vec3(.89, .75, .50), vec3(.83, .66, .42), m); if (q < .86) return mix(vec3(.88, .71, .62), vec3(.80, .60, .52), m);
-      if (q < .905) return mix(vec3(.70, .79, .82), vec3(.53, .65, .72), m); if (q < .94) return mix(vec3(.74, .78, .63), vec3(.61, .69, .54), m); if (q < .97) return mix(vec3(.62, .33, .28), vec3(.53, .27, .26), m); return mix(vec3(.36, .48, .60), vec3(.50, .42, .55), m); }
-    vec3 azotea(float q, float m, float nave) {
-      if (nave > .5) return q < .62 ? mix(vec3(.86, .87, .87), vec3(.74, .755, .76), m) : q < .8 ? mix(vec3(.62, .66, .67), vec3(.55, .62, .65), m) : mix(vec3(.61, .41, .34), vec3(.69, .52, .44), m);
-      return q < .32 ? mix(vec3(.60, .40, .32), vec3(.70, .52, .43), m) : q < .60 ? mix(vec3(.90, .88, .83), vec3(.80, .78, .74), m) : q < .90 ? mix(vec3(.70, .68, .64), vec3(.60, .59, .57), m) : vec3(.52); }
+      if (h > 26.) return q < .34 ? mix(vec3(.93, .89, .80), vec3(.84, .77, .66), m) : q < .56 ? mix(vec3(.60, .69, .69), vec3(.45, .58, .61), m) : q < .74 ? mix(vec3(.58, .57, .60), vec3(.46, .48, .54), m) : q < .90 ? mix(vec3(.76, .60, .48), vec3(.67, .48, .38), m) : vec3(.36, .42, .50);
+      if (q < .34) return mix(vec3(.965, .93, .85), vec3(.91, .86, .755), m); if (q < .50) return mix(vec3(.89, .80, .655), vec3(.82, .71, .555), m); if (q < .60) return mix(vec3(.76, .705, .645), vec3(.655, .605, .565), m);
+      if (q < .74) return mix(vec3(.83, .56, .43), vec3(.745, .455, .35), m); if (q < .81) return mix(vec3(.915, .755, .475), vec3(.865, .665, .385), m); if (q < .89) return mix(vec3(.89, .715, .615), vec3(.82, .615, .525), m);
+      if (q < .93) return mix(vec3(.56, .70, .69), vec3(.41, .585, .60), m); if (q < .96) return mix(vec3(.70, .735, .55), vec3(.595, .66, .46), m); return mix(vec3(.46, .50, .56), vec3(.62, .33, .28), step(.5, m)); }
     bool viejo(vec2 p) { return length(p - vec2(150., 780.)) < 1300.; } // en el centro histórico, un edificio ancho y bajo es de mampostería, no una nave
     float vano(vec2 p, vec2 c, vec2 m, vec2 e) { vec2 q = clamp((m - abs(p - c)) / e + .5, 0., 1.); return q.x * q.y; }
     void main() {
       vec3 v = uCam - vP; float d = length(v); v /= d; vec3 n = normalize(vN); bool techo = vD.w > 1.5; float H = vD.x, L = max(vD.y, .5), q = vD.z, m = fract(q * 17.3), dentro = techo ? 0. : step(dot(n, v), 0.); n *= 1. - 2. * dentro;
-      vec2 e = fwidth(techo ? vP.xy : vW) + 1e-4; float px = max(e.x, e.y), vid = 0., ao = 1., on = 0.; vec3 a, lz = vec3(1., .76, .42);
-      if (techo) {
-        float nave = viejo(vP.xy) ? 0. : step(650., L) * step(H, 15.); a = azotea(fract(q * 7.77), m, nave); vec2 w = vP.xy; float k = sube(1.6, .3, px);
-        a *= .95 + .10 * grano(w * .16 + q * 40.) + (.14 * (grano(w * 1.7) - .5) + .08 * (grano(w * 5.1) - .5)) * k; a = mix(a, a * vec3(.80, .77, .72), .5 * sube(.52, .95, grano(w * .23 + q * 9.) * .65 + grano(w * .9 + q) * .35));
-        if (vM.x > 0.) { vec2 b = vM - abs(vQ); ao = 1. - .30 * exp(-max(min(b.x, b.y), 0.) * 1.1);
-          if (nave > .5) { float u = vM.x > vM.y ? vQ.x : vQ.y; a *= 1. - .10 * sube(.30, .5, abs(fract(u / 1.1) - .5)) * sube(.5, .15, px); a = mix(a, vec3(.90, .93, .90), .55 * step(abs(fract(u / 7.7) - .5), .06) * step(fract(q * 5.3), .6)); } }
-      } else {
-        float z = vW.y, calle = vD.w, est = azar(vec2(q * 77., 9.)), r0 = azar(vec2(q * 311., 5.)); a = muro(q, m, H); ao = mix(.60, 1., sube(-1., min(H, 11.), z));
-        if (calle < .5 && H < 15.) a = r0 < .34 ? mix(vec3(.69, .675, .645), vec3(.61, .60, .58), m) : r0 < .56 ? mix(vec3(.69, .48, .38), vec3(.61, .42, .34), m) : mix(a, vec3(.80, .78, .74), .4);
-        if (dentro > .5) a = mix(a, vec3(.72, .70, .67), .5);
-        else {
-          float pisos = max(1., floor(H / 3. + .35)), fh = H / pisos, media = 0.; bool nave = L > 34. && H < 15. && !viejo(vP.xy), torre = H > 26., edif = H > 10.5; float k = torre ? sube(1.5, .55, px) : sube(.72, .26, px);
-          float nb = max(1., floor(L / (torre ? 3. : edif ? 3.3 : 3.7) + .2)), bw = L / nb; vec2 id = floor(vec2(vW.x / bw, z / fh)); float x = vW.x - (id.x + .5) * bw, y = z - id.y * fh, r1 = azar(id + q * 517.), r2 = azar(id + q * 911. + 33.); vec2 p = vec2(x, y), c = vec2(0.), h = vec2(0.); float tipo = 0.;
-          vec3 marco = est < .5 ? vec3(.93, .92, .90) : est < .8 ? vec3(.30, .29, .28) : vec3(.55, .42, .32);
-          if (nave) { a = mix(a, vec3(.86, .86, .84), .5); a *= 1. - .10 * sube(.6, 1., abs(fract(vW.x / .5) - .5) * 2.) * sube(.22, .08, e.x); if (est < .55) a = mix(a, muro(.62 + .38 * r0, m, 5.), sube(H - 1.35, H - 1.25, z));
-            if (calle > .5) { float g = vano(vec2(mod(vW.x, 14.) - 7., z), vec2(0., 2.1), vec2(2., 2.1), e) * step(azar(vec2(floor(vW.x / 14.), q * 61.)), .55); a = mix(a, vec3(.42, .45, .48), g * k); } }
-          else if (!edif) {
-            if (calle > .5 && id.y < .5) { if (r1 < .38 && bw > 2.8) { c.y = 1.18; h = vec2(min(bw * .42, 1.45), 1.18); tipo = 2.; } else if (r1 < .58) { c.y = 1.08; h = vec2(.5, 1.08); tipo = 2.; } else if (r1 < .76) { c.y = 1.22; h = vec2(min(bw * .43, 1.7), 1.18); tipo = 3.; } else { c.y = 1.55; h = vec2(.78, .68); tipo = 1.; } media = .16; }
-            else if (calle > .5) { if (r1 < .66) { c.y = 1.6; h = vec2(.5 + .5 * r2, .64); tipo = 1.; } else if (r1 < .92) { c.y = 1.15; h = vec2(.8, 1.12); tipo = 4.; } media = .17; }
-            else if (r1 > .86) { c.y = 1.9; h = vec2(.42, .36); tipo = 1.; media = .02; } }
-          else {
-            if (id.y < .5 && calle > .5) { c.y = 1.5; h = vec2(bw * .44, 1.32); tipo = 3.; media = .3; }
-            else if (calle > .5 || H > 17. || r0 > .5) { if (est < .30) { c.y = 1.65; h = vec2(bw * .31, .78); tipo = 1.; media = .26; } else if (est < .56) { c.y = 1.72; h = vec2(bw * .5 - .04, .84); tipo = 1.; media = .52; } else if (est < .74 || !torre) { c.y = 1.25; h = vec2(bw * .37, 1.15); tipo = 4.; media = .28; } else { c.y = fh * .5; h = vec2(bw * .5 - .06, fh * .5 - .1); tipo = 1.; media = .75; } }
-            a *= 1. - .13 * vano(vec2(0., y), vec2(0., .06), vec2(1., .12), e) * k; }
-          if (calle > .5 && !nave && !torre && r0 > .55) a = mix(a, r0 > .8 ? a * vec3(.62, .56, .54) : a * .72, sube(1.02, .94, z) * k);
-          if (id.y > pisos - .5) tipo = 0.;
-          if (tipo > 0.) { float f = vano(p, c, h + .1, e) * k, g = vano(p, c, h, e);
-            if (tipo == 2.) { vec3 mt = r2 < .4 ? vec3(.24, .23, .23) : r2 < .65 ? vec3(.42, .27, .19) : r2 < .85 ? vec3(.86, .85, .82) : vec3(.47, .49, .50); a = mix(a, a * .8, f); a = mix(a, mt * (.84 + .24 * sube(.2, .8, abs(fract(x * 6.) - .5) * 2.) * sube(.12, .04, e.x)), g * k); }
-            else { a = mix(a, marco, f); vid = g; if (tipo == 4.) { float b = vano(p, vec2(0., .5), vec2(min(h.x + .35, bw * .5), .5), e); a = mix(a, est > .7 ? muro(q, m, H) * 1.04 : marco * .8, b * k); vid *= 1. - b * (est > .7 ? 1. : .6); }
-              if (tipo == 3.) a = mix(a, muro(.62 + .38 * r2, fract(r2 * 9.), 5.), vano(p, vec2(0., 2.72), vec2(h.x + .15, .24), e) * k); } }
-          vid = mix(media * .9, vid, k); on = step(tipo == 3. ? .45 : .62, azar(id + q * 131. + 7.)); if (r2 > .8) lz = vec3(.92, .92, .86); else if (r2 > .74) lz = vec3(.55, .72, 1.);
-          if (uN > 0. && k < 1.) { float s = 3.2 * exp2(ceil(log2(max(px * .55, .25)))); vec2 ce = vec2(vW.x, z) / s; on = mix(sube(.76, .78, azar(floor(ce) + q * 57.)) * sube(.46, .14, length(fract(ce) - .5)) * 2.2 * step(.02, media) * step(z, H), on, k); if (r2 > .74 && k < .5) lz = vec3(1., .82, .55); }
-          a = mix(a, torre ? mix(vec3(.24, .31, .36), vec3(.36, .42, .45), m) : r2 > .7 ? vec3(.40, .40, .38) : vec3(.17, .20, .235), vid); a *= 1. - .11 * sube(.55, .95, grano(vec2(vW.x * 2.3 + q * 70., z * .2))) * sube(6., 0., H - z) * (1. - vid) * k; a *= .93 + .07 * sube(0., 1.1, z); a = mix(a, a * 1.1, sube(H + .02, H + .12, z)); if (torre) { float s = 4.8 * exp2(ceil(log2(max(px * .5, .25)))); a *= 1. + ((azar(floor(vec2(vW.x, z) / vec2(s, s * .75)) + q * 91.) - .5) * .10 + (azar(vec2(floor(z / s / .75), q * 77.)) - .5) * .16) * (1. - k); vid *= 1.6; } } }
-      a = mix(a, techo ? vec3(.735, .69, .64) : vec3(.80, .765, .715), .26 * sube(1500., 9000., d));
-      vec3 al = a; a = lin(a); float nl = max(dot(n, SOL), 0.); if (nl > 0.) nl *= solea(vP, n, 1.);
-      vec3 s = noche(tinta(a * (KS * nl + KC * vec3(1.03, 1., .94) * ao)));
-      if (vid > .01) { float fr = .15 + .5 * pow(1. - abs(dot(n, v)), 4.); s = mix(s, cielo(reflect(-v, n)) * mix(1., .8, uN), min(vid * fr, .8)); }
+      vec2 e = fwidth(techo ? vP.xy : vW) + 1e-4; float px = max(e.x, e.y), vid = 0., ao = 1., on = 0.; vec3 a = muro(q, m, H), lz = vec3(1., .70, .34);
+      bool nave = L > (techo ? 650. : 34.) && H < 15. && !viejo(vP.xy);
+      if (nave) a = mix(a, vec3(.90, .87, .80), .6);
+      if (techo) { // la tapa: el mismo papel, más claro, con la orilla del corte
+        a = mix(a, vec3(.985, .955, .885), .34); if (vM.x > 0.) { vec2 b = vM - abs(vQ); float o = max(min(b.x, b.y), 0.); a *= 1. - .10 * sube(.9 + px, .5, o) * sube(1.2, .3, px); if (nave) { float u = vM.x > vM.y ? vQ.x : vQ.y; a *= 1. - .07 * step(.5, fract(u / 9.)) * sube(5., 1.5, px); } } }
+      else if (dentro > .5) a = mix(a, vec3(.80, .74, .66), .5);
+      else {
+        float z = vW.y, calle = vD.w, est = azar(vec2(q * 77., 9.)), r0 = azar(vec2(q * 311., 5.)); ao = mix(.62, 1., sube(-.5, min(H, 7.), z)); a = calle < .5 && H < 15. ? mix(a, vec3(.86, .80, .71), .35) : a;
+        // ventanas cortadas en el papel: una por crujía y piso; la planta baja que da a la calle lleva puertas
+        bool torre = H > 26., edif = H > 10.5; float pisos = max(1., floor(H / 3. + .35)), fh = H / pisos, nb = max(1., floor(L / (torre ? 3. : edif ? 3.3 : 3.7) + .2)), bw = L / nb, k = torre ? sube(1.9, .7, px) : sube(.95, .35, px), media = .16;
+        vec2 id = floor(vec2(vW.x / bw, z / fh)), p = vec2(vW.x - (id.x + .5) * bw, z - id.y * fh), h = vec2(.62, .62), ce = vec2(0., fh * .52); float r1 = azar(id + q * 517.), r2 = azar(id + q * 911. + 33.); bool puerta = false, hay = calle > .5 || H > 15. || (r0 > .5 && r1 > .7);
+        if (nave) { hay = calle > .5 && id.y < .5 && r1 < .22; h = vec2(1.5, 1.5); ce.y = 1.5; puerta = true; }
+        else if (id.y < .5 && calle > .5) { puerta = r1 < .62; if (puerta) { h = vec2(r1 < .30 ? min(bw * .40, 1.35) : r1 < .44 ? .50 : min(bw * .42, 1.6), r1 < .44 ? 1.12 : 1.2); ce.y = h.y; } }
+        else if (edif) { if (est < .42) { h = vec2(bw * .27, fh * .25); media = .27; } else if (est < .66) { h = vec2(bw * .20, fh * .33); media = .26; } else if (est < .84) { h = vec2(bw * .39, fh * .24); media = .37; } else { h = vec2(bw * .5, fh * .22); media = .44; } }
+        if (id.y > pisos - .5 || z < 0.) hay = false; if (!hay) media = 0.;
+        if (hay) { float g = vano(p, ce, h, e); vec3 v = puerta ? (r2 < .35 ? vec3(.38, .27, .23) : r2 < .6 ? vec3(.63, .36, .27) : r2 < .8 ? vec3(.33, .47, .49) : vec3(.88, .82, .71)) : torre ? mix(a * .50, vec3(.22, .33, .38), .55) : mix(a * .42, vec3(.20, .25, .30), .6);
+          v *= 1. - .35 * sube(ce.y + h.y - .16 - e.y, ce.y + h.y - .16 + e.y, p.y); vid = g * (puerta && r1 < .44 ? 0. : 1.); a = mix(a, v, g * k); vid = mix(media, vid, k); a = mix(a, torre ? mix(a * .5, vec3(.22, .33, .38), .55) : a * .5, media * (1. - k)); }
+        if (torre) a *= 1. - .06 * step(.5, fract(id.y * .5)) * k;
+        on = step(.52, azar(id + q * 131. + 7.)); if (r2 > .86) lz = vec3(1., .88, .62);
+        if (uN > 0. && k < 1.) { float s = 3.2 * exp2(ceil(log2(max(px * .55, .25)))); vec2 c2 = vec2(vW.x, z) / s; on = mix(sube(.70, .72, azar(floor(c2) + q * 57.)) * sube(.46, .14, length(fract(c2) - .5)) * 2.4 * step(.02, media) * step(z, H), on, k); }
+        a = mix(a, a * 1.12 + .03, sube(H + .02, H + .12, z)); }
+      a *= .985 + .03 * grano(techo ? vP.xy * 3.1 : vW * 3.1 + q * 50.); vec3 al = a; float nl = max(dot(n, SOL), 0.), w = nl > 0. ? solea(vP, n, 1.) : 0.; vec3 s = noche(papel(a * (techo ? 1. : .965), nl, w, ao));
       if (uN > 0.) s += uN * (lz * min(vid, 1.) * on * .85 + KF * al * farol(vP.xy + n.xy * 2., .10) * (techo ? .10 : 1.) * exp(-max(vW.y, 0.) * (techo ? 0. : .2)) * .9);
       sale = vec4(bruma(s, vP), 1.); }`;
   const NADA = "void main() {}";
@@ -138,7 +121,7 @@
     layout(location=10) in float pz; uniform vec3 uCam; uniform float uMax; out vec3 vC;
     void main() { float h = h8 * h8 / 256.; vec2 m = vec2(l, w) / 10., p = vec2(cx, cy), c0 = uO + vec2(cx, -cy) / 32.; float A = m.x * m.y, r = azar(p + 11.), r2 = azar(p.yx + 5.), r3 = azar(p + pz * 17.), k = clamp((uMax - distance(vec3(c0, zb / 10. + h), uCam)) / (uMax * .15), 0., 1.) * step(.99, uS);
       vec2 sg = vec2(r < .5 ? -1. : 1., fract(r * 7.) < .5 ? -1. : 1.), c; vec3 t; float z0 = 0.; bool hay;
-      if (pz < .5) { hay = A > 34. && min(m.x, m.y) > 4.2 && h < 30. && r2 < .82; c = sg * (m * .5 - 1.3); t = vec3(.56, .56, 1.25); z0 = .1 + .9 * step(.45, r3); vC = r3 < .62 ? vec3(.15, .15, .16) : r3 < .84 ? vec3(.82, .77, .66) : r3 < .93 ? vec3(.24, .40, .60) : vec3(.88); }
+      if (pz < .5) { hay = A > 34. && min(m.x, m.y) > 4.2 && h < 30. && r2 < .82; c = sg * (m * .5 - 1.3); t = vec3(.56, .56, 1.25); z0 = .1 + .9 * step(.45, r3); vC = r3 < .62 ? vec3(.27, .28, .31) : r3 < .84 ? vec3(.82, .77, .66) : r3 < .93 ? vec3(.24, .40, .60) : vec3(.88); }
       else if (pz < 1.5) { hay = A > 60. && min(m.x, m.y) > 6. && h > 4.2 && h < 30. && r3 < .6; c = -sg * (m * .5 - vec2(1.45, 1.75)); t = vec3(2.5, 3.1, 2.35); vC = r2 < .5 ? vec3(.88, .86, .82) : r2 < .75 ? vec3(.68, .665, .64) : vec3(.70, .48, .38); }
       else { hay = A > 260. && r3 < .85; c = (vec2(azar(p + pz * 3.), azar(p + pz * 5.)) - .5) * (m - 5.); t = vec3(2.2, 1.5, 1.1) * (.8 + .6 * r3); z0 = .2; vC = vec3(.74, .75, .75) * (.8 + .25 * r2); }
       if (!hay || k <= 0.) { gl_Position = vec4(2., 2., 2., 1.); vP = vec3(0.); vN = vec3(0., 0., 1.); return; }
@@ -149,7 +132,7 @@
     float azar(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main() { float h = dat.w * uS, s = azar(dat.xy), t = azar(dat.yx + 7.), u = azar(dat.xy + 41.), r = clamp(h * .42, 1.5, 5.4) * (.80 + .42 * t), g = s * 6.2832, c = cos(g), d = sin(g); vec3 e = esq, p; vN = vec3(nor.x * c - nor.y * d, nor.x * d + nor.y * c, nor.z);
       if (e.z < -1.5) { p = vec3(e.xy * (.10 + h * .016), (e.z + 3.) * h * .5); vL = vec3(0., 0., -3.); } else { e = vec3(e.x * c - e.y * d, e.x * d + e.y * c, e.z); p = vec3(e.xy * r, h * (.62 + .05 * t) + e.z * h * (.33 + .07 * u)); vL = esq; vN = normalize(vN * vec3(1., 1., 1.25)); }
-      vC = u < .30 ? mix(vec3(.33, .41, .21), vec3(.41, .49, .25), t) : u < .58 ? mix(vec3(.26, .36, .20), vec3(.34, .43, .24), t) : u < .80 ? mix(vec3(.44, .50, .26), vec3(.53, .56, .30), t) : u < .968 ? mix(vec3(.24, .32, .22), vec3(.30, .37, .25), t) : u < .978 ? vec3(.58, .49, .72) : u < .986 ? vec3(.83, .66, .22) : u < .994 ? vec3(.82, .55, .65) : vec3(.76, .36, .20);
+      vC = u < .34 ? mix(vec3(.42, .57, .27), vec3(.50, .65, .31), t) : u < .60 ? mix(vec3(.33, .49, .27), vec3(.40, .56, .30), t) : u < .84 ? mix(vec3(.58, .69, .34), vec3(.66, .75, .40), t) : u < .955 ? mix(vec3(.27, .42, .28), vec3(.33, .48, .31), t) : u < .972 ? vec3(.66, .54, .80) : u < .982 ? vec3(.93, .72, .28) : u < .991 ? vec3(.90, .60, .66) : vec3(.84, .42, .27);
       vP = vec3(uO + dat.xy + p.xy, dat.z + p.z); gl_Position = uVP * vec4(vP, 1.); }`;
   // tapete: el suelo de cerca se pinta desde arriba en tres imágenes, con las calles, parques y agua de los archivos c{i}-{j}
   const VFRANJA = `
@@ -166,31 +149,41 @@
       casa: compila(VCASA, PARED), contorno: compila(VCONTORNO, PARED), casaS: compila(VCASA, NADA), contornoS: compila(VCONTORNO, NADA), trastoS: compila(VTRASTO, NADA), arbolS: compila(VARBOL, NADA),
       trasto: compila(VTRASTO, `
         ${LUZ} ${SOMBRA} in vec3 vP; in vec3 vN; in vec3 vC; out vec4 sale;
-        void main() { vec3 n = normalize(vN); float nl = max(dot(n, SOL), 0.); if (nl > 0.) nl *= solea(vP, n, 1.); sale = vec4(bruma(noche(tinta(lin(vC) * (KS * nl + KC * (.75 + .25 * n.z)))), vP), 1.); }`),
+        void main() { vec3 n = normalize(vN); float nl = max(dot(n, SOL), 0.); float w = nl > 0. ? solea(vP, n, 1.) : 0.; sale = vec4(bruma(noche(papel(vC * vec3(1.02, .97, .90), nl, w, 1.)), vP), 1.); }`),
       arbol: compila(VARBOL, `
         ${LUZ} ${SOMBRA} ${FAROL} in vec3 vP; in vec3 vN; in vec3 vL; flat in vec3 vC; uniform float uB; out vec4 sale;
-        void main() { vec3 n = normalize(vN), v = uCam - vP; float d = length(v); v /= d; vec3 a; float ao, nl;
-          if (vL.z < -2.) { a = vec3(.36, .30, .24); ao = .6; nl = max(dot(n, SOL), 0.); }
-          else { float px = length(fwidth(vL)), k = sube(.30, .06, px), g = grano(vL.xy * 2.7 + vL.z * 2.1 + vC.xy * 90.), f = grano(vL.yz * 8.3 + vL.x * 6.1 + vC.xz * 70.), w = grano(vL.xz * 17. + vL.y * 13.);
-            if (uB > .5 && dot(n, v) < (.62 * f - .06) * k) discard; // la orilla de la copa, mordida como de hojas
-            a = vC * (.70 + .56 * g) * mix(1., .62 + .5 * f + .28 * w, k); n = normalize(n + (vec3(f, w, g) - .5) * .9 * k); ao = .42 + .58 * sube(-1., .75, vL.z); nl = clamp((dot(n, SOL) + .22) / 1.22, 0., 1.); }
-          if (nl > 0.) nl *= solea(vP, n * 2.2, 1.); vec3 s = noche(tinta(lin(a) * (KS * nl * 1.12 + KC * vec3(1., 1.04, .92) * ao))); if (uN > 0.) s += uN * KF * a * farol(vP.xy, .06) * .55; sale = vec4(bruma(s, vP), 1.); }`),
+        void main() { vec3 n = normalize(vN); float px = length(fwidth(vL)), ao = 1.; vec3 a = vC, g = cross(dFdx(vP), dFdy(vP)); if (dot(g, uCam - vP) < 0.) g = -g; n = normalize(mix(n, normalize(g + vec3(0., 0., 1e-9)), .8 * uB * sube(.5, .15, px)));
+          if (vL.z < -2.) { a = vec3(.52, .40, .31); n = normalize(vN); } else ao = .45 + .55 * sube(-.9, .5, vL.z);
+          float nl = clamp((dot(n, SOL) + .25) / 1.25, 0., 1.), w = nl > 0. ? solea(vP, n * 2.2, 1.) : 0.; vec3 s = noche(papel(a, nl * .62, w, ao)); if (uN > 0.) s += uN * KF * a * farol(vP.xy, .06) * .55; sale = vec4(bruma(s, vP), 1.); }`),
       // suelo: la rejilla lee su altura de una textura; uF = 1 en el relieve de lejos, que deja el hueco de la ciudad
       suelo: compila(VSUELO + ` void main() { vec2 p = uR.xy + vec2(ij.x, -ij.y) * uR.zw; float e = uM.z * .8; vN = vec3(z(p - vec2(e, 0.)) - z(p + vec2(e, 0.)), z(p - vec2(0., e)) - z(p + vec2(0., e)), 2. * e); vP = vec3(p, z(p) - ij.z * uPiso); gl_Position = uVP * vec4(vP, 1.); }`, `
         ${LUZ} ${SOMBRA} ${FAROL} in vec3 vP; in vec3 vN; uniform sampler2D uT, uK, uL, uG0, uG1, uG2; uniform vec4 uD, uH; uniform float uF; out vec4 sale;
+        // una hoja de I metros en una ladera pe: sombra de la de arriba, canto y tono
+        vec3 capa(float z, float pe, float I, float px) { float f = z / I, i = floor(f), g = max(pe, .004); f -= i; float ar = (1. - f) * I / g, ab = f * I / g; return vec3(sube(1., .0, ar / max(I * .45, px * 4.5)), sube(1., .4, ab / (px * 1.6)), mod(i, 2.) * 2. - 1.); }
         void main() { if (uF > .5 && vP.x > uH.x && vP.x < uH.z && vP.y > uH.y && vP.y < uH.w) discard;
           vec2 p = vP.xy, uv = vec2(p.x - uD.x, uD.y - p.y) / uD.zw, dx = dFdx(p), dy = dFdy(p); vec3 l = texture(uK, uv).rgb; vec4 b = vec4(texture(uT, uv).rgb, l.b); float px = max(length(dx), length(dy));
           if (uF < .5) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z, t = (p - uGc[2].xy) * uGc[2].z; float f = sube(.5, .47, max(abs(q.x), abs(q.y))), g = sube(.5, .47, max(abs(r.x), abs(r.y))), h = sube(.5, .44, max(abs(t.x), abs(t.y)));
             if (h > 0. && g < 1.) b = mix(b, textureGrad(uG2, t + .5, dx * uGc[2].z, dy * uGc[2].z), h); if (g > 0. && f < 1.) b = mix(b, textureGrad(uG1, r + .5, dx * uGc[1].z, dy * uGc[1].z), g); if (f > 0.) b = mix(b, textureGrad(uG0, q + .5, dx * uGc[0].z, dy * uGc[0].z), f); }
-          float ag = sube(.34, .14, b.a), via = sube(.62, .92, b.a), ve = sube(.015, .07, b.g - max(b.r, b.b)) * (1. - ag); vec3 a = b.rgb; a = mix(a, dot(a, vec3(.30, .59, .11)) * vec3(1.05, 1., .84), .42 * sube(.16, .32, min(a.r, a.g) - a.b) * (1. - ve));
-          a *= 1. + ((grano(p * .33) - .5) * mix(.16, .34, ve) * sube(5., 1., px) + (grano(p * 1.9) - .5) * mix(.12, .36, ve) * sube(.9, .2, px) + (grano(p * 7.) - .5) * mix(.10, .30, ve) * sube(.25, .06, px)) * (1. - ag);
-          vec3 n = normalize(vN); float nl = max(dot(n, SOL), 0.), w = clamp(l.r / max(nl, .08), 0., 1.); if (uF < .5) w = solea(vP, vec3(0., 0., 1.), w);
-          vec3 s = tinta(lin(a) * (KS * nl * w + KC * l.g));
-          if (ag > .01) { vec3 v = normalize(p.x - uCam.x == 0. ? vec3(0., 0., -1.) : vP - uCam); vec2 o = vec2(grano(p * .21 + 3.) - .5, grano(p * .21 + 47.) - .5) * sube(4., 1.2, px) + (vec2(grano(p * .012 + 7.), grano(p * .012 + 31.)) - .5) * .5 * sube(60., 16., px) + (vec2(grano(p * .9), grano(p * .9 + 19.)) - .5) * sube(2.5, .5, px); vec3 m = normalize(vec3(o * .16, 1.)), r = reflect(v, m); r.z = abs(r.z); float fr = .05 + .75 * pow(1. - max(-dot(v, m), 0.), 4.);
-            s = mix(s, mix(s, cielo(r), fr) + (1. - uN) * vec3(1., .9, .7) * pow(max(dot(r, SOL), 0.), 260.) * w * .8, ag); }
+          float ag = sube(.34, .14, b.a), via = sube(.62, .92, b.a), ve = sube(.012, .06, b.g - max(b.r, b.b)) * (1. - ag), lu = dot(b.rgb, vec3(.30, .59, .11));
+          vec3 a = mix(mix(vec3(.875, .775, .635), vec3(.965, .925, .83), sube(.30, .62, lu)), b.rgb * vec3(1.12, 1.02, .90) + .10, .14); a = mix(a, mix(vec3(.44, .60, .27), vec3(.69, .80, .42), sube(.20, .56, lu)), ve);
+          a = mix(a, mix(vec3(.655, .585, .525), vec3(.965, .93, .85), sube(.56, .80, lu)), via);
+          // el relieve, en capas: cada tantos metros de altura una hoja más, con su canto claro y la sombra que echa sobre la de abajo
+          vec3 n = normalize(vN); float pe = length(n.xy) / max(n.z, .05), ni = clamp(log2(max(px * max(.55, min(pe, 1.) * 1.7), .01)), 0., 5.), I = 5. * exp2(floor(ni)), k = sube(.010, .035, pe) * sube(.10, .8, px) * (1. - ag), so = .45 + .55 * sube(-.5, .6, dot(normalize(-n.xy + 1e-5), SOL.xy));
+          if (k > 0.) { vec3 c1 = capa(vP.z, pe, I, px), c2 = capa(vP.z, pe, I * 2., px), q = mix(c1, c2, fract(ni)); a *= 1. + k * (.05 * q.z - .30 * so * q.x * (1. - .5 * via)); a = mix(a, vec3(.985, .955, .885), k * .55 * q.y * (1. - via)); }
+          a *= .985 + .03 * grano(p * 1.7) * sube(1.2, .3, px);
+          float nl = max(dot(n, SOL), 0.), w = clamp(l.r / max(nl, .08), 0., 1.); w = mix(.35, 1., w); if (uF < .5) w = solea(vP, vec3(0., 0., 1.), w);
+          if (ag > .01) { // el agua, con dos franjas claras en la orilla
+            vec2 dx2 = dx * 9., dy2 = dy * 9.; float o = textureGrad(uK, uv, dx2 / uD.zw, dy2 / uD.zw).b; if (uF < .5) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z; float f = sube(.5, .47, max(abs(q.x), abs(q.y))), g = sube(.5, .47, max(abs(r.x), abs(r.y))); if (g > 0.) o = mix(o, textureGrad(uG1, r + .5, dx2 * uGc[1].z, dy2 * uGc[1].z).a, g); if (f > 0.) o = mix(o, textureGrad(uG0, q + .5, dx2 * uGc[0].z, dy2 * uGc[0].z).a, f); }
+            a = mix(a, mix(mix(vec3(.215, .515, .555), vec3(.33, .62, .64), sube(.05, .09, o)), vec3(.53, .76, .74), sube(.19, .23, o)), ag); }
+          vec3 s = papel(a, mix(.42, nl, .55), w, mix(l.g, 1., .35));
           s = noche(s);
           if (uN > 0.) { float den = uF > .5 ? 0. : texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r, s_ = 26. * exp2(ceil(log2(max(px / 7., 1.)))), lejos = den * (.14 + .85 * via + 1.7 * sube(.74, .80, azar(floor(p / s_))) * sube(.42, .12, length(fract(p / s_) - .5))) * mix(.6, 1., sube(3000., 14000., distance(vP, uCam))), fa = uF > .5 ? 0. : farol(p, lejos); s += uN * KF * (fa * (.25 + .9 * a.g)) * (1. - .8 * ag); }
           sale = vec4(bruma(s, vP), 1.); }`),
+      // el canto: la ciudad es una losa de papel, y en su orilla se ven las hojas apiladas
+      canto: compila(VSUELO + ` out float vF; void main() { int i = gl_VertexID / 2, k = i / 300; float t = float(i % 300) / 299.; vec2 q = k == 0 ? vec2(t, 0.) : k == 1 ? vec2(1., t) : k == 2 ? vec2(1. - t, 1.) : vec2(0., 1. - t); vec2 p = uR.xy + vec2(q.x, -q.y) * uR.zw; float a = z(p); vP = vec3(p, gl_VertexID % 2 == 0 ? a : -2400.); vN = k == 0 ? vec3(0., 1., 0.) : k == 1 ? vec3(1., 0., 0.) : k == 2 ? vec3(0., -1., 0.) : vec3(-1., 0., 0.); vF = a - vP.z; gl_Position = uVP * vec4(vP, 1.); }`, `
+        ${LUZ} in vec3 vP, vN; in float vF; out vec4 sale;
+        void main() { float px = fwidth(vF), f = vF / 260., i = floor(f), h = azar(vec2(i, 3.)); vec3 a = mix(vec3(.87, .74, .53), vec3(.72, .56, .38), h) * mix(1., .72, sube(0., 2600., vF)); a *= 1. - .3 * sube(.75, 1., fract(f)) * sube(130., 40., px); a = mix(a, vec3(.985, .955, .885), sube(120., 60., vF));
+          sale = vec4(mix(noche(papel(a, max(dot(vN, SOL), 0.), 1., 1.)), cielo(normalize(vP - uCam)), .12), 1.); }`),
       sueloS: compila(VSUELO + ` void main() { vec2 p = uR.xy + vec2(ij.x, -ij.y) * uR.zw; vP = vec3(p, z(p) - ij.z * uPiso - .6); vN = vP; gl_Position = uVP * vec4(vP, 1.); }`, NADA),
       fondo: compila(`uniform vec4 uD, uR; out vec2 vU; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); vU = (vec2(uR.x, uR.y) + vec2(q.x, -q.y) * uR.z - uD.xy) * vec2(1., -1.) / uD.zw; gl_Position = vec4((uR.xy + vec2(q.x, -q.y) * uR.z) * uR.w, 0., 1.); }`,
         `in vec2 vU; uniform sampler2D uT, uK; out vec4 sale; void main() { sale = vec4(texture(uT, vU).rgb, texture(uK, vU).b); }`),
@@ -235,11 +228,11 @@
             k *= 1. - .12 * smoothstep(.09 * a.y + .01, 0., min(d.x, d.y)) * step(px, a.y * .2);
           }
           return mix(vec3(1.), mix(k, kj, j), f); }
-        void main() { vec3 c = texture(uT, vU).rgb; vec3 n = uH > .5 ? texture(uE, vU).rgb : noche(c); c = mix(c, n, uN); if (vT > 0 && vT < 200) c *= trama(vM); c = pow(c, vec3(1. - (.12 * sube(50., 320., distance(vP, uCam)) + .20 * sube(320., 1500., distance(vP, uCam))) * (1. - uN)));
+        void main() { vec3 c = texture(uT, vU, 1.6).rgb; vec3 n = uH > .5 ? texture(uE, vU, 1.).rgb : noche(c); c = hora(recorte(c), n); if (vT > 0 && vT < 200) c *= mix(vec3(1.), trama(vM), .4); 
           float px = length(fwidth(vL)), g = clamp(1.3 - px * 9., 0., 1.); vec3 cn = cross(dFdx(vP), dFdy(vP));
           if (vT == 240) { // follaje: de cerca se rompe en hojas, sobre todo donde la copa se ve de canto
             float q = clamp(1.7 - px * 7., 0., 1.); if (q > 0.) { float e = abs(dot(normalize(cn), normalize(uCam - vP))), a = ruido(vL * 7.), b = ruido(vL * 19.); if (a * .55 + b * .45 > .34 + e * 1.3 + (1. - q)) discard; c *= 1. + ((b - .5) * 1.1 + (a - .5) * .7) * q; } }
-          else if (g > 0.) c *= 1. + ((ruido(vL * 7.) - .5) * .13 + (ruido(vL * 23.) - .5) * .12 * clamp(1.4 - px * 26., 0., 1.)) * g;
+          else if (g > 0.) c *= 1. + ((ruido(vL * 7.) - .5) * .05 + (ruido(vL * 23.) - .5) * .05 * clamp(1.4 - px * 26., 0., 1.)) * g;
           sale = vec4(bruma(c, vP), 1.); }`),
       hitoS: compila(`layout(location=0) in vec3 pos; layout(location=3) in float tr; uniform mat4 uVP; uniform vec3 uO; uniform float uEs; void main() { gl_Position = tr > 199. && tr != 240. ? vec4(2., 2., 2., 1.) : uVP * vec4(uO + pos * uEs, 1.); }`, NADA),
       // chorros y brisa de las fuentes: láminas que se deshacen en hilos. 241, cortina: metros a lo largo y parte de su altura; 242, penacho: metros desde su eje y parte de su largo
@@ -253,19 +246,19 @@
           else { float w = mix(.12, .60, sqrt(vM.y)); a = exp(-vM.x * vM.x / (w * w)) * smoothstep(1., .5, vM.y) * smoothstep(.05, .7, s) * .9; }
           sale = vec4(bruma(mix(vec3(.93, .96, 1.), vec3(.50, .38, .92), uN), vP), a); }`),
       lejos: compila(`
-        layout(location=0) in vec3 pos; layout(location=1) in vec3 dia; layout(location=2) in vec3 osc; uniform mat4 uVP; uniform vec3 uO; uniform float uEs; out vec3 vP; out vec3 vC; uniform float uN;
-        void main() { vP = uO + pos * uEs; vC = mix(dia, osc, uN); gl_Position = uVP * vec4(vP, 1.); }`, `${LUZ} in vec3 vP; in vec3 vC; out vec4 sale; void main() { sale = vec4(bruma(pow(vC, vec3(1. - .32 * (1. - uN))), vP), 1.); }`),
+        layout(location=0) in vec3 pos; layout(location=1) in vec3 dia; layout(location=2) in vec3 osc; uniform mat4 uVP; uniform vec3 uO; uniform float uEs; out vec3 vP; out vec3 vC, vO; uniform float uN;
+        void main() { vP = uO + pos * uEs; vC = pow(dia, vec3(.42)) * vec3(1., .95, .87); vO = osc; gl_Position = uVP * vec4(vP, 1.); }`, `${LUZ} in vec3 vP; in vec3 vC, vO; out vec4 sale; void main() { sale = vec4(bruma(hora(vC, vO), vP), 1.); }`),
       // el suelo pintado a detalle alrededor de cada monumento; se desvanece en la orilla
       parche: compila(`
         layout(location=0) in vec3 pos; uniform mat4 uVP; uniform vec4 uD; out vec3 vP; out vec2 vU; void main() { vP = pos; vec2 d = pos.xy - uD.xy; vU = vec2(d.x * uD.z + d.y * uD.w, d.y * uD.z - d.x * uD.w); gl_Position = uVP * vec4(pos, 1.); }`, `
         ${LUZ} in vec3 vP; in vec2 vU; uniform sampler2D uT, uE; uniform float uH, uA; uniform vec2 uL; out vec4 sale;
-        void main() { vec2 u = vU / uL + .5; vec3 c = texture(uT, vec2(u.x, 1. - u.y)).rgb, n = uH > .5 ? texture(uE, vec2(u.x, 1. - u.y)).rgb : noche(c); vec2 b = uL * .5 - abs(vU); sale = vec4(bruma(mix(c, n, uN), vP), uA * smoothstep(0., 16., min(b.x, b.y))); }`),
+        void main() { vec2 u = vU / uL + .5; vec3 c = texture(uT, vec2(u.x, 1. - u.y), .8).rgb, n = uH > .5 ? texture(uE, vec2(u.x, 1. - u.y)).rgb : noche(c); vec2 b = uL * .5 - abs(vU); sale = vec4(bruma(hora(recorte(c), n), vP), uA * smoothstep(0., 16., min(b.x, b.y))); }`),
       // cielo: nubes altas y delgadas de día; estrellas de noche
       cielo: compila(`out vec2 v; void main() { v = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1.; gl_Position = vec4(v, .99999, 1.); }`, `
         ${LUZ} in vec2 v; uniform mat3 uB; out vec4 sale;
         void main() { vec3 d = normalize(uB * vec3(v, 1.)), c = cielo(d);
-          if (d.z > .004) { vec2 p = d.xy / (d.z + .09) * mat2(.8, .6, -.6, .8) * vec2(1.1, 2.3); float f = grano(p) * .5 + grano(p * 2.3 + 7.) * .27 + grano(p * 5.1 + 3.) * .15 + grano(p * 11. + 9.) * .08, k = sube(.47, .80, f) * sube(.0, .16, d.z);
-            c = mix(c, mix(vec3(.90, .92, .94), vec3(1., .99, .97), sube(.5, .85, f)), k * .75 * (1. - uN)); c = mix(c, vec3(.09, .09, .125), k * .5 * uN);
+          if (d.z > .004) { vec2 p = d.xy / (d.z + .16) * mat2(.8, .6, -.6, .8) * vec2(1.3, 2.4); float f = grano(p) * .6 + grano(p * 2.1 + 7.) * .28 + grano(p * 4.3 + 3.) * .12, e = fwidth(f) * .8 + .001, k = 0.;
+            for (int i = 0; i < 3; i++) { float t = .60 + .065 * float(i), v = sube(t - e, t + e, f) * sube(.015, .09, d.z); c = mix(c, mix(vec3(.93, .895, .83), vec3(1., .985, .95), float(i) * .5) * mix(1., .22, uN) * mix(vec3(1.), vec3(.85, .85, 1.2), uN), v); k = max(k, v); }
             if (uN > 0.) { vec2 s = vec2(atan(d.y, d.x) * 95., d.z * 120.), i = floor(s), q = fract(s) - .5; float r = azar(i); vec2 o = (vec2(azar(i + 5.), azar(i + 9.)) - .5) * .7; c += uN * step(.93, r) * sube(.12, .0, length(q - o)) * (.25 + .75 * azar(i + 2.)) * vec3(.85, .9, 1.) * sube(.03, .25, d.z) * (1. - k); } }
           sale = vec4(grado(c), 1.); }`),
     };
@@ -394,15 +387,15 @@
   const sueltaHito = (H) => { gl.deleteVertexArray(H.g.vao); H.g.bs.forEach((b) => gl.deleteBuffer(b)); for (const q of ["g", "d", "n"]) { if (q !== "g" && H[q]) gl.deleteTexture(H[q]); H[q] = null; } };
 
   // ---- cámara: mira un punto del suelo desde una distancia, un rumbo y una altura ----
-  const cam = { x: 0, y: 0, d: 3200, r: 0, a: .6, h: 0 }, CERCA = 38; let ancho = 1, alto = 1, vp = new Float32Array(16), ojo = [0, 0, 0], ejes = null, sucio = true, noche = 0, nocheA = 0, pixel = .001;
+  const cam = { x: 0, y: 0, d: 3200, r: 0, a: .6, h: 0 }, CERCA = 38, LEJOS = 140000; let ancho = 1, alto = 1, vp = new Float32Array(16), ojo = [0, 0, 0], ejes = null, sucio = true, noche = 0, nocheA = 0, pixel = .001;
   const FOV = 45 * Math.PI / 180;
   const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
   const coloca = () => {
-    cam.x = lim(cam.x, -26000, 21000); cam.y = lim(cam.y, -45000, 16000); cam.d = lim(cam.d, CERCA, 60000); cam.a = lim(cam.a, cam.h ? -.12 : .09, 1.55);
+    cam.x = lim(cam.x, -26000, 21000); cam.y = lim(cam.y, -45000, 16000); cam.d = lim(cam.d, CERCA, LEJOS); cam.a = lim(cam.a, cam.h ? -.12 : .09, 1.55);
     const zt = altura(cam.x, cam.y) + cam.h, ca = Math.cos(cam.a), sa = Math.sin(cam.a), sr = Math.sin(cam.r), cr = Math.cos(cam.r);
     ojo = [cam.x - sr * ca * cam.d, cam.y - cr * ca * cam.d, zt + sa * cam.d]; ojo[2] = Math.max(ojo[2], altura(ojo[0], ojo[1]) + lim(cam.d * .06, 2.2, 18));
     let f = [cam.x - ojo[0], cam.y - ojo[1], zt - ojo[2]]; const m = Math.hypot(...f); f = f.map((v) => v / m); const R = [cr, -sr, 0], U = [R[1] * f[2] - 0, 0 - R[0] * f[2], R[0] * f[1] - R[1] * f[0]];
-    const t = Math.tan(FOV / 2) * (alto > ancho ? 1.25 : 1), as = ancho / alto; pixel = 2 * t / lienzo.height; const n = lim(Math.min(cam.d, (ojo[2] - altura(ojo[0], ojo[1])) * 1.4) * .08, .6, 400), F = 190000;
+    const t = Math.tan(FOV / 2) * (alto > ancho ? 1.25 : 1), as = ancho / alto; pixel = 2 * t / lienzo.height; const n = lim(Math.min(cam.d, (ojo[2] - altura(ojo[0], ojo[1])) * 1.4) * .08, .6, 400), F = Math.max(190000, cam.d * 2);
     const p = new Float32Array([1 / (t * as), 0, 0, 0, 0, 1 / t, 0, 0, 0, 0, -(F + n) / (F - n), -1, 0, 0, -2 * F * n / (F - n), 0]), e = (v) => -(v[0] * ojo[0] + v[1] * ojo[1] + v[2] * ojo[2]);
     vp = mul(p, new Float32Array([R[0], U[0], -f[0], 0, R[1], U[1], -f[1], 0, R[2], U[2], -f[2], 0, e(R), e(U), -e(f), 1])); ejes = { f, R, U, t, as }; };
   const rayo = (px, py) => { const { f, R, U, t, as } = ejes, u = (px / ancho * 2 - 1) * t * as, v = (1 - py / alto * 2) * t; const d = [0, 1, 2].map((i) => f[i] + R[i] * u + U[i] * v), m = Math.hypot(...d); return d.map((x) => x / m); };
@@ -531,6 +524,7 @@
       gl.uniform4f(u.uR, L.x, L.y, L.ancho / 64, LADO / 64); const [o, n] = RJ.n[L.dist < 5000 ? 0 : L.dist < 12000 ? 1 : L.dist < 26000 ? 2 : 3]; gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, o); }
     pon(1, Tzf); pon(3, Tfuera.l); pon(0, Tfuera.c); gl.uniform1f(u.uF, 1); gl.uniform4f(u.uM, f.x, f.y, f.c, 0); gl.uniform4f(u.uD, 636000 - IDX.origen[0], 2326000 - IDX.origen[1], 84000, 114000); gl.uniform4f(u.uR, 636000 - IDX.origen[0], 2326000 - IDX.origen[1], 240, 240); gl.uniform1f(u.uPiso, 0);
     gl.bindVertexArray(RF.vao); gl.drawElements(gl.TRIANGLES, RF.n[0][1], gl.UNSIGNED_INT, 0);
+    if (cam.d > 9000) { u = usa(P.canto); gl.uniform4f(u.uM, f.x, f.y, f.c, 0); gl.uniform4f(u.uR, 636000 - IDX.origen[0], 2326000 - IDX.origen[1], 84000, 114000); gl.bindVertexArray(hueco); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2400); }
     gl.stencilFunc(gl.EQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
     u = usa(P.parche); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -8); gl.depthMask(false);
     for (const S of parches) if (S.vista && S.d) { const k = quieto.matches ? 1 : lim((ahora - S.nace) / 500, 0, 1); if (k < 1) crece = true; gl.uniform1f(u.uA, k * lim(1.3 - S.dist / (S.r * Q.hito * .6), 0, 1)); gl.uniform4f(u.uD, S.x, S.y, S.giro[0], S.giro[1]); gl.uniform2f(u.uL, S.l, S.w); conDos(S.d, S.n); gl.bindVertexArray(S.vao); gl.drawElements(gl.TRIANGLES, S.nx, gl.UNSIGNED_SHORT, 0); }
@@ -595,7 +589,7 @@
     else if (paseo >= 0) { if (!quieto.matches) { cam.r += dt * .00005; mueve = true; } if (t > pausa) sigue(); }
     if (teclas.size) { const v = cam.d * dt * .0007, g = dt * .0012, s = Math.sin(cam.r), c = Math.cos(cam.r); const ir = (a, b) => { cam.x += (c * a + s * b) * v; cam.y += (-s * a + c * b) * v; };
       for (const q of teclas) { if (q === "ArrowUp") ir(0, 1); if (q === "ArrowDown") ir(0, -1); if (q === "ArrowLeft") ir(-1, 0); if (q === "ArrowRight") ir(1, 0); if (q === "q") cam.r -= g; if (q === "e") cam.r += g; if (q === "r") cam.a += g * .6; if (q === "f") cam.a -= g * .6; if (q === "+" || q === "=") cam.d *= 1 - g; if (q === "-") cam.d *= 1 + g; } mueve = true; }
-    if (noche !== nocheA) { noche = quieto.matches ? nocheA : lim(noche + Math.sign(nocheA - noche) * dt / 900, 0, 1); mueve = true; }
+    if (noche !== nocheA) { { const p = dt / 900; noche = quieto.matches || Math.abs(nocheA - noche) <= p ? nocheA : noche + Math.sign(nocheA - noche) * p; } mueve = true; }
     let anima = false; for (const q of capas) if (q.avanza(t, dt)) anima = true;
     if (!mueve && !sucio && !anima) return; sucio = false; coloca(); if (t - nReparte > 140 || (!mueve && !anima)) { reparte(); nReparte = t; } else { sucio = true; for (const L of losas) L.vista = seVe(L.x, L.y - LADO, L.x + LADO, L.y, L.z - 400, L.z + 700); }
     if (pinta(t)) sucio = true; nombra(); aguja.style.transform = `rotate(${-cam.r}rad)`; estado.hidden = !faltan; const dice = atoradas ? "Falta cargar una parte. Revisa tu conexión." : "Cargando edificios…"; if (estado.textContent !== dice) estado.textContent = dice;
@@ -605,7 +599,7 @@
   // ---- controles ----
   const aguja = $("#aguja"), estado = $("#estado"), teclas = new Set(), dedos = new Map(); let gira = false, junta = null, toma = null;
   const local = (e) => { const r = lienzo.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const acerca = (k, p) => { const a = p && enSuelo(...p); const d = cam.d; cam.d = lim(cam.d * k, CERCA, 60000); if (a) { const q = 1 - cam.d / d; cam.x += (a[0] - cam.x) * q; cam.y += (a[1] - cam.y) * q; } sucio = true; };
+  const acerca = (k, p) => { const a = p && enSuelo(...p); const d = cam.d; cam.d = lim(cam.d * k, CERCA, LEJOS); if (a) { const q = 1 - cam.d / d; cam.x += (a[0] - cam.x) * q; cam.y += (a[1] - cam.y) * q; } sucio = true; };
   lienzo.addEventListener("pointerdown", (e) => { detiene(); lienzo.setPointerCapture(e.pointerId); dedos.set(e.pointerId, local(e)); gira = e.button === 2 || e.ctrlKey || e.shiftKey; toma = null; junta = null; lienzo.focus({ preventScroll: true }); });
   lienzo.addEventListener("pointermove", (e) => { if (!dedos.has(e.pointerId)) return; const p = local(e), q = dedos.get(e.pointerId); dedos.set(e.pointerId, p);
     if (dedos.size === 1) { if (gira) { cam.r += (p[0] - q[0]) * .005; cam.a += (p[1] - q[1]) * .004; } else { toma = toma || enSuelo(...q); const b = toma && enSuelo(...p); if (b) { cam.x += lim(toma[0] - b[0], -cam.d, cam.d); cam.y += lim(toma[1] - b[1], -cam.d, cam.d); coloca(); } else { const s = cam.d * .0012, dx = (q[0] - p[0]) * s, dy = (p[1] - q[1]) * s; cam.x += Math.cos(cam.r) * dx + Math.sin(cam.r) * dy; cam.y += -Math.sin(cam.r) * dx + Math.cos(cam.r) * dy; } } }
@@ -619,8 +613,8 @@
   lienzo.addEventListener("dblclick", (e) => acerca(.5, local(e)));
   lienzo.addEventListener("keydown", (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (e.metaKey || e.ctrlKey || e.altKey || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "q", "e", "r", "f", "+", "=", "-"].includes(k)) return; e.preventDefault(); detiene(); teclas.add(k); });
   addEventListener("keyup", (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; for (const q of k === "+" || k === "=" ? ["+", "="] : [k]) teclas.delete(q); }); addEventListener("blur", () => teclas.clear());
-  const bNoche = $("#noche"); const ponNoche = (n) => { nocheA = n ? 1 : 0; bNoche.setAttribute("aria-pressed", !!n); escena.classList.toggle("de-noche", !!n); sucio = true; };
-  bNoche.addEventListener("click", () => ponNoche(!nocheA));
+  const bNoche = $("#noche"); const HORAS = ["De día", "Por la tarde", "Atardecer", "Anochecer", "De noche"], ponNoche = (n) => { nocheA = lim(+n, 0, 1); bNoche.value = nocheA; bNoche.setAttribute("aria-valuetext", HORAS[Math.round(nocheA * 4)]); escena.classList.toggle("de-noche", nocheA > .6); sucio = true; };
+  bNoche.addEventListener("input", () => ponNoche(bNoche.value));
   $("#nombres").addEventListener("click", (e) => { conNombres = !conNombres; e.currentTarget.setAttribute("aria-pressed", conNombres); sucio = true; });
   $("#mas").addEventListener("click", () => { detiene(); acerca(.6); }); $("#menos").addEventListener("click", () => { detiene(); acerca(1.6); });
   $("#norte").addEventListener("click", () => { detiene(); cam.r = 0; sucio = true; });
