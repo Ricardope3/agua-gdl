@@ -246,6 +246,19 @@ KNOWN_ERRORS = [
          wrong=r"la minuta no la entregaron|la minuta de la mesa del 13 de octubre\b.{0,220}no entregada",
          msg="Zapopan delivered the 13 Oct minuta on 7 Dec 2026 (folio 140292426005299, oficio 02050000/2026/8492)",
          found="19 Dec 2026 (/zapopan)"),
+    dict(id="acueducto-587-al-ano",
+         bad='Serían alrededor de 587 millones de pesos del presupuesto estatal cada año.', good='La iniciativa permite pagar hasta 2 mil 538 millones de pesos en un solo año, sin IVA.',
+         wrong=r"(?<![\d.,])587 ?(?:millones|mdp|million)", near=r"acueducto|aqueduct|presupuesto|cada ano|al ano|a year|iniciativa|\bapp\b",
+         ok=r"quitamos la cifra|no (?:aparece|sale|viene) en la iniciativa|n.t in the bill|not in the bill",
+         msg="UDG TV's 587 million a year isn't in the aqueduct bill (INFOLEJ 3772/LXIV), which lets one year reach 2,538 million before IVA (p. 18) or 2,321 (p. 24)",
+         found="22 Dec 2026 (/promesas, twice)"),
+    dict(id="siapa-cuota-por-m3",
+         bad='La tarifa del SIAPA sigue en 83.67 pesos por metro cúbico.', good='La cuota mensual del SIAPA es de 83.67 pesos, con los primeros 5 m³ incluidos.',
+         wrong=r"83[.,]67\s*(?:pesos|mxn)?\s*(?:mensuales|al mes|a month)?\s*(?:/|\b(?:por|per|cada|el|a)\b)\s*(?:cada |el |un )?(?:m ?(?:<sup>)?3\b|metros? cubicos?|cubic met)"
+               r"|(?:\bm ?(?:<sup>)?3(?:</sup>)?|\bmetros? cubicos?|\bcubic met(?:er|re)s?)(?: (?:extra|adicional|de agua|of water))? (?:cuesta|vale|sale|se cobra|se paga|esta|costs?|is|at|a|en)(?: (?:a|en|de|unos))? \$?83[.,]67\b",
+         ok=r"cuota mensual|monthly fee|not a price per|no (?:es )?el precio",
+         msg="83.67 pesos is SIAPA's fixed monthly fee for a home, first 5 m³ included; each further m³ costs 19.91 to 40.62 (Guadalajara's Ley de Ingresos 2026, SIAPA tariff, PDF p. 14). N+ prints it per m³ in its own words",
+         found="22 Dec 2026 (three private notes; never on the site)"),
 ]
 
 
