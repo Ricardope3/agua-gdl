@@ -828,7 +828,8 @@ def prueba_elegidas():
     bloques = [{'id': 'uno', 'modo': 'completo', 'foto': {'archivo': muestra, 'zoom': 1.5, 'x': 0.2}, 'duracion': 1, 'graficos': [{'tipo': 'dia', 'texto': titulo}, {'tipo': 'dia', 'texto': viejo, 'entra': 0.2}, texto]},
                {'id': 'dos', 'modo': 'completo', 'foto': muestra, 'duracion': 1, 'graficos': [{'tipo': 'dia', 'texto': viejo, 'entra': -0.5}, texto]},
                {'id': 'tres', 'modo': 'completo', 'duracion': 1, 'graficos': [texto]},
-               {'id': 'yo', 'modo': 'yo', 'estimado': 1, 'toma': str(TOMAS / '02-tono.mov'), 'desde': 1, 'hasta': 2, 'graficos': [{'tipo': 'dia', 'texto': titulo}]}]
+               {'id': 'yo', 'modo': 'yo', 'estimado': 1, 'toma': str(TOMAS / '02-tono.mov'), 'desde': 1, 'hasta': 2, 'graficos': [{'tipo': 'dia', 'texto': titulo}]},
+               {'id': 'liso', 'modo': 'completo', 'fondo': 'liso', 'duracion': 1, 'graficos': [texto]}]
     f = d / 'dia-92' / 'episodio.json'
     f.write_text(json.dumps({'dia': 92, 'fondo': 'foto', 'tomas': str(d / 'dia-92' / 'tomas'), 'salida': str(d / 'dia-92.mp4'), 'bloques': bloques}, ensure_ascii=False), encoding='utf-8')
     antes = f.read_bytes()
@@ -850,7 +851,7 @@ def prueba_elegidas():
     c, texto_plan = plan()
     fila('foto por elegir: un bloque sin foto de muestra y sin la suya no pasa', f'código {c}', c == 1 and '«tres»' in texto_plan and 'necesitan «foto»' in texto_plan)
     suya = {'archivo': 'la-mia.jpg', 'zoom': 1.4, 'x': 0.1, 'y': 0.8}
-    elige({'tres': {'archivo': 'la-mia.jpg'}, 'yo': suya, 'borrado': suya})
+    elige({'tres': {'archivo': 'la-mia.jpg'}, 'yo': suya, 'liso': suya, 'borrado': suya})
     b, mal, sobran = ficha()
     fila('foto por elegir: la ficha separa el letrero de la foto y deja el título de la serie',
          mal or ' '.join(f'{k}:{v["de"]}' for k, v in b.items()), bool(b) and [b[k]['de'] for k in ('uno', 'dos', 'tres', 'yo')] == ['muestra', 'muestra', 'suya', None]
@@ -858,9 +859,9 @@ def prueba_elegidas():
          and b['yo']['config']['graficos'][0]['texto'] == titulo and b['tres']['letrero'] == '' and b['tres']['muestra'] is None)
     c, texto_plan = plan()
     fila('foto por elegir: una puesta en un bloque sin foto, o que ya no existe, se avisa y no estorba', f'código {c}, sobran {" ".join(sobran)}',
-         c == 0 and sobran == ['yo', 'borrado'] and '«yo» no se usa: ese bloque ya no lleva foto' in texto_plan and '«borrado» no se usa: ese bloque ya no existe' in texto_plan)
+         c == 0 and sobran == ['liso', 'borrado'] and '«liso» no se usa: ese bloque ya no lleva foto' in texto_plan and '«borrado» no se usa: ese bloque ya no existe' in texto_plan)
     renglon = {k: next((l for l in texto_plan.splitlines() if f' {k} · ' in l), '') for k in ('uno', 'tres', 'yo')}
-    fila('foto por elegir: el plan dice de quién es cada foto', renglon['uno'].split(' · ')[-1], 'falta la de Ricardo' in renglon['uno'] and 'foto de Ricardo: la-mia.jpg' in renglon['tres'] and 'foto' not in renglon['yo'])
+    fila('foto por elegir: el plan dice de quién es cada foto', renglon['uno'].split(' · ')[-1], 'falta la de Ricardo' in renglon['uno'] and 'foto de Ricardo: la-mia.jpg' in renglon['tres'] and 'encima de Ricardo: la-mia.jpg de 0.3 a 0.8 s' in renglon['yo'])
     c, _, sale, _ = corre([PY, ARMAR, f], 'elegidas-tope.log')
     fila('foto por elegir: el video terminado se detiene y nombra los bloques', f'código {c}', c == 1 and 'Falta la foto de Ricardo en uno, dos:' in sale and not (d / 'dia-92.mp4').exists())
     c, _, sale, _ = corre([PY, ARMAR, f, '--solo', 'tres'], 'elegidas-solo.log')
@@ -947,6 +948,130 @@ def prueba_elegidas():
     elige({'b0': {'archivo': 'la-mia.jpg', 'letrero': 'Tala'}})
     c, _, sale, _ = corre([PY, ARMAR, otro, '--plan'], 'elegidas-encima.log')
     fila('letrero de la foto: si el bloque lleva también el título, avisa que van en el mismo lugar', f'código {c}', c == 0 and 'los dos van en el mismo lugar' in sale)
+
+
+def orilla(archivo, n):
+    """En qué columna empieza lo claro, en el cuadro n: así se sabe qué foto se ve, o qué cuadro de un video. Entre las dos sombras."""
+    x = gris(archivo, f'select=eq(n\\,{n}),crop=1080:300:0:540,scale=1080:1:flags=area,format=gray')
+    orden = sorted(x)
+    if len(x) != 1080 or orden[-60] - orden[60] < 40:
+        return None
+    medio = (orden[60] + orden[-60]) / 2
+    return next(k for k in range(1080) if x[k] > medio)
+
+
+def prueba_varias():
+    """Varias fotos y videos en una toma: cada uno en su rato, con su letrero, detrás de él o encima. Van por historia, aunque el Día cambie de número."""
+    d = D / 'varias'
+    if d.exists():
+        shutil.rmtree(d)
+    ronda, serie = d / 'ronda', d / 'serie'
+    f, tomas, suyas = ronda / 'graficos' / 'dia-93' / 'episodio.json', serie / 'dia-93' / 'tomas', serie / 'fotos' / 'la-prueba'
+    for x in (f.parent, tomas, suyas):
+        x.mkdir(parents=True)
+    (ronda / 'guion-dia-93-la-prueba.md').write_text('# Día 93\n', encoding='utf-8')
+    solas = d / 'solas' / 'tomas'   # él y el mapa sin nada encima, para comparar
+    solas.mkdir(parents=True)
+    for x in (tomas / '1.mov', tomas / '2.mov', solas / '1.mov'):
+        x.symlink_to(TOMAS / '02-tono.mov')
+    gris_de = lambda c: f'color=c={c}:s=1080x1920:r=30'
+    for nombre, x in (('izq', 300), ('der', 800)):   # oscura, y clara desde x
+        corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', gris_de('0x303030') + f',format=rgb24,drawbox=x={x}:y=0:w={1080 - x}:h=1920:c=0xd0d0d0:t=fill', '-frames:v', '1', '-q:v', '1', suyas / f'{nombre}.jpg'], f'varias-{nombre}.log')
+    for nombre, dura in (('barra', 4), ('corta', 1)):   # lo claro avanza 10 px por cuadro desde x = 60, y a los 3 segundos se va; overlay cuenta desde 1
+        corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', f'{gris_de("0x303030")}:d={dura}', '-f', 'lavfi', '-i', f'{gris_de("0xd0d0d0")}:d={dura}', '-filter_complex',
+               "[0][1]overlay=x='50+10*n':y=0:enable='lte(n,90)',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", '-c:v', 'libx264', '-crf', '10', '-colorspace', 'bt709', '-color_range', 'tv', suyas / f'{nombre}.mp4'], f'varias-{nombre}.log')
+    vista, muestra, titulo = pinta_mapa(d, []), str(D / 'foto.jpg'), {'tipo': 'dia', 'texto': 'Día 93 de hablar sobre el agua en Guadalajara', 'entra': -0.5}
+    frase = {'tipo': 'texto', 'texto': 'Una frase', 'entra': -0.5}
+    bloques = [{'id': '1-gancho', 'modo': 'yo', 'estimado': 2, 'desde': 1, 'hasta': 3, 'graficos': [titulo, frase]},
+               {'id': '2-tubo', 'modo': 'recorte', 'foto': muestra, 'estimado': 2, 'desde': 1, 'hasta': 3, 'graficos': [frase]},
+               {'id': '3-recibo', 'modo': 'completo', 'foto': muestra, 'duracion': 2, 'graficos': [frase]},
+               {'id': '4-mapa', 'modo': 'completo', 'mapa': vista, 'duracion': 2, 'graficos': [frase]},
+               {'id': '5-sola', 'modo': 'completo', 'foto': muestra, 'duracion': 1, 'graficos': [frase, {'tipo': 'dia', 'texto': 'Foto de archivo', 'entra': -0.5, 'sale': '40%'}]}]
+    f.write_text(json.dumps({'dia': 93, 'fondo': 'foto', 'tomas': str(tomas), 'salida': str(d / 'dia-93.mp4'), 'bloques': bloques}, ensure_ascii=False), encoding='utf-8')
+    puestas = {'1-gancho': [{'archivo': 'izq.jpg', 'entra': .25, 'sale': .5, 'letrero': 'Echeverría, Guadalajara\nAgosto de 2026', 'de': 'x1'}, {'archivo': 'barra.mp4', 'entra': .6, 'sale': .9, 'desde': 1}],
+               '2-tubo': [{'archivo': 'izq.jpg'}, {'archivo': 'barra.mp4'}, {'archivo': 'der.jpg'}],
+               '3-recibo': [{'archivo': 'der.jpg', 'entra': 0}, {'archivo': 'corta.mp4', 'entra': .25}],
+               '4-mapa': {'archivo': 'der.jpg'}, '7-sola': [{'archivo': 'izq.jpg', 'letrero': 'Tala'}], '9-nada': {'archivo': 'izq.jpg'}}
+
+    def elige(e):
+        (suyas / 'fotos.json').write_text(json.dumps(e, ensure_ascii=False), encoding='utf-8')
+
+    def pide(*mas):
+        c, out, texto, t = corre([PY, ARMAR, f, *mas], f'varias{"".join(str(x) for x in mas if str(x).startswith("--"))}.log')
+        return c, out, texto, t
+    elige(puestas)
+    sin, g = d / 'sin.mp4', d / 'sin.json'
+    g.write_text(json.dumps({'fondo': 'foto', 'tomas': str(solas), 'fotos': str(d / 'solas'), 'salida': str(sin), 'bloques': [bloques[0], bloques[3]]}, ensure_ascii=False), encoding='utf-8')
+    with ThreadPoolExecutor(2) as ex:
+        otro = ex.submit(corre, [PY, ARMAR, g, '--rapido'], 'varias-sin.log')
+        c, _, texto, t = pide('--rapido', '--kit')
+        otro.result()
+    final = d / 'dia-93.mp4'
+    v, _, _ = sonda(final) if final.exists() else ({}, {}, 0)
+    if not fila('varias fotos: el episodio termina con sus 270 cuadros', f'código {c}, {cuadros(v)} cuadros, {t:.0f} s', c == 0 and cuadros(v) == 270):
+        return
+    espera = {15: 300, 29: 300, 36: 360, 53: 530, 60: 300, 79: 300, 80: 60, 99: 250, 100: 800, 119: 800, 120: 800, 134: 800, 135: 60, 164: 350, 179: 350, 198: 800, 224: 800, 240: 300, 269: 300}
+    hay = {n: orilla(final, n) for n in espera}
+    mal = [f'{n}: {hay[n]} y no {x}' for n, x in espera.items() if hay[n] is None or abs(hay[n] - x) > 4]
+    fila('varias fotos: cada una entra y sale en su cuadro, y el video corre desde el segundo que se le pidió', '; '.join(mal) or f'{len(espera)} cuadros', not mal)
+    nivel = lambda n: distinto(*(gris(x, f'select=eq(n\\,{k}),scale=270:480:flags=area,format=gray') for x, k in ((final, n), (sin, n if n < 60 else n - 120)))) / (270 * 480 / 7)
+    solo_el, tapado = [nivel(n) for n in (0, 14, 30, 35, 54, 59, 180, 197, 225, 239)], [nivel(n) for n in (15, 29, 36, 53, 198, 224)]
+    fila('varias fotos: antes, entre una y otra y después se ve él, o el mapa', f'cambia a lo más {max(solo_el):.2f} niveles; con foto, de {min(tapado):.0f} en adelante', max(solo_el) < 1 and min(tapado) > 10)
+    claros = lambda n, y: sum(1 for p in gris(final, f'select=eq(n\\,{n}),crop=200:36:90:{y},format=gray') if p > 190)
+    arriba, abajo = [claros(n, 262) for n in (15, 29, 40)], [claros(n, 302) for n in (15, 29, 40)]
+    fila('varias fotos: el letrero de dos renglones sale con la suya, y el título de la serie con la que no trae', f'{arriba} {abajo}', min(arriba) > 150 and min(abajo[:2]) > 150 and abajo[2] < 20)
+    entra = [claros(n, 262) for n in (240, 251, 252, 269)]
+    fila('letrero de la foto: el que él escribe se quita cuando se quitaba el de muestra', str(entra), min(entra[:1]) > 60 and entra[3] < 20)
+    parche = [sum(gris(final, f'select=eq(n\\,{n}),crop=50:300:4:540,format=gray')) / 15000 for n in range(36, 54, 4)]
+    fila('video con grano: la luz no parpadea', f'lo oscuro va de {min(parche):.1f} a {max(parche):.1f}', max(parche) - min(parche) < 1.5)
+    fila('varias fotos: avisa del video que se acaba antes, de las que cambiaron de toma y de la que ya no tiene', '', 'el video corta.mp4 se acaba 0.5 s antes' in texto
+         and 'puso esas fotos en «7-sola», y el guion cambió: ahora van en «5-sola»' in texto and '«9-nada» no se usa: ese bloque ya no existe' in texto and texto.count('aviso:') == 3)
+    capas = sorted(x.name for x in (d / 'dia-93-kit').glob('*') if '-foto' in x.name or '-mapa.' in x.name)
+    fila('varias fotos: el kit las trae numeradas', ' '.join(capas), capas == ['01-1-gancho-foto-1.jpg', '01-1-gancho-foto-2.mp4', '02-2-tubo-foto-1.jpg', '02-2-tubo-foto-2.mp4', '02-2-tubo-foto-3.jpg',
+                                                                           '03-3-recibo-foto-1.jpg', '03-3-recibo-foto-2.mp4', '04-4-mapa-foto.jpg', '04-4-mapa-mapa.jpg', '05-5-sola-foto.jpg'])
+    _, out, _, _ = corre([FP, '-v', 'error', '-select_streams', 'v', '-show_entries', 'frame=pix_fmt,sample_aspect_ratio,color_range,color_space,chroma_location', '-of', 'csv=p=0', final], log=False)
+    tipos = {l.strip() for l in out.decode().splitlines() if l.strip()}
+    fila('varias fotos: los bloques salen con los mismos parámetros de video', f'{len(tipos)}: ' + ' / '.join(sorted(tipos)), len(tipos) == 1)
+
+    c, out, mal, _ = pide('--ficha')
+    j = json.loads(out) if c == 0 else {'bloques': [], 'fotos': '', 'sobran': []}
+    b = {x['id']: x for x in j['bloques']}
+    fila('varias fotos: van en la carpeta de su historia, y el taller sabe de qué toma vienen', mal or f'{Path(j["fotos"]).relative_to(d)} · {b["5-sola"]["viene"]}', c == 0 and Path(j['fotos']) == suyas and j['sobran'] == ['9-nada']
+         and b['5-sola']['viene'] == '7-sola' and b['1-gancho']['viene'] == '1-gancho')
+    fila('varias fotos: la ficha las trae en orden, con su rato, y dice qué tomas las llevan encima', ' '.join(f'{k}:{len(x["fotos"])}{"+" if x["tapa"] else ""}' for k, x in b.items()),
+         bool(b) and [(len(x['fotos']), x['tapa'], x['lleva']) for x in b.values()] == [(2, True, True), (3, False, True), (2, False, True), (1, True, True), (1, False, True)]
+         and [(x['nombre'], x['entra'], x['sale'], x['desde'], x['video'], x['letrero']) for x in b['1-gancho']['fotos']] == [('izq.jpg', .25, .5, 0, False, 'Echeverría, Guadalajara\nAgosto de 2026'), ('barra.mp4', .6, .9, 1, True, '')]
+         and b['5-sola']['sale'] == .4 and not any('cortes' in x['config'] for x in b.values()))
+    c, _, texto, _ = pide('--plan')
+    fila('varias fotos: el plan dice cuándo sale cada una', f'código {c}', c == 0 and '· encima de Ricardo: izq.jpg de 0.5 a 1.0 s, barra.mp4 de 1.2 a 1.8 s' in texto
+         and '· fotos de Ricardo: izq.jpg de 0.0 a 0.7 s, barra.mp4 de 0.7 a 1.3 s, der.jpg de 1.3 a 2.0 s' in texto and '· encima de Ricardo: der.jpg de 0.6 a 1.5 s' in texto and '· foto de Ricardo: izq.jpg' in texto)
+
+    c, _, texto, _ = pide('--vistas', d / 'vistas')
+    lista = json.loads((d / 'vistas' / 'vistas.json').read_text(encoding='utf-8')) if c == 0 else {'vistas': []}
+    van, antes = [], {b['id']: sum(x['duracion'] if 'duracion' in x else x['hasta'] - x['desde'] for x in bloques[:i]) for i, b in enumerate(bloques)}
+    for x in lista['vistas']:
+        if x['bloque'][0] != '2':   # sin él en medio, la vista es el mismo cuadro que el video; medido aquí, un video da hasta 3 niveles menos, y un cuadro corrido pasa de 3.8
+            n = round((antes[x['bloque']] + x['t']) * 30)
+            van.append(distinto(gris(d / 'vistas' / x['archivo'], 'scale=270:480:flags=area,format=gray'), gris(final, f'select=eq(n\\,{n}),scale=270:480:flags=area,format=gray')) / (270 * 480 / 7))
+    por = [sum(1 for x in lista['vistas'] if x['bloque'] == b['id']) for b in bloques]
+    fila('varias fotos, vistas: cada foto sale en una, igual que en el video', f'{por}, {max(van or [999]):.1f} niveles', c == 0 and por == [2, 3, 2, 2, 1] and len(van) == 7 and max(van) < 3.3)
+    fila('varias fotos, vistas: la lista dice en qué carpeta están las que se usaron', lista.get('carpeta', ''), Path(lista.get('carpeta', '')).expanduser() == suyas)
+
+    clips = {x: x.stat().st_mtime_ns for x in (f.parent / '.cache', serie / 'dia-93' / '.cache') for x in x.glob('clips/*/clip.mp4')}
+    elige({**puestas, '3-recibo': [{'archivo': 'der.jpg', 'entra': 0}, {'archivo': 'corta.mp4', 'entra': .3}]})
+    c, _, texto, _ = pide('--solo', '3-recibo', '--rapido')
+    corte = [orilla(d / 'dia-93.3-recibo.mp4', n) or -1 for n in (17, 18)] if c == 0 else [-1, -1]
+    fila('video con grano: mover un corte no lo vuelve a hacer', f'{len(clips)} videos, {corte}', len(clips) == 3 and all(x.stat().st_mtime_ns == t for x, t in clips.items()) and 'poniendo el grano' not in texto
+         and abs(corte[0] - 800) <= 4 and abs(corte[1] - 60) <= 4)
+
+    for nombre, malo, dice in (('una con «entra» y otra sin él', {'2-tubo': [{'archivo': 'izq.jpg'}, {'archivo': 'der.jpg', 'entra': .5}, {'archivo': 'der.jpg'}]}, '«entra» va en todas las fotos de la toma o en ninguna'),
+                               ('una que entra antes de que se quite la otra', {'1-gancho': [{'archivo': 'izq.jpg', 'entra': .2, 'sale': .6}, {'archivo': 'der.jpg', 'entra': .5}]}, 'las fotos van en el orden en que salen'),
+                               ('un «entra» en segundos', {'2-tubo': [{'archivo': 'izq.jpg', 'entra': 0}, {'archivo': 'der.jpg', 'entra': 3.5}]}, 'en qué parte de la toma, de 0 a 1'),
+                               ('un «desde» que no es número', {'2-tubo': [{'archivo': 'barra.mp4', 'desde': '1'}]}, 'en qué segundo empieza el video'),
+                               ('un video que no está', {'1-gancho': [{'archivo': 'otro.mp4'}]}, 'No encuentro el video del bloque «1-gancho»')):
+        elige(malo)
+        c, _, texto, _ = pide('--plan')
+        fila(f'error claro: fotos.json con {nombre}', f'código {c}', c == 1 and dice in texto and 'Traceback' not in texto)
 
 
 def movimientos(nombre, graficos, dur):
@@ -1225,11 +1350,11 @@ def corre_grupo(g):
 
 def main():
     t0, piden = time.time(), sys.argv[1:]
-    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, prueba_elegidas, prueba_mapa, prueba_mapa_vistas, grupo_episodio)
+    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, prueba_elegidas, prueba_varias, prueba_mapa, prueba_mapa_vistas, grupo_episodio)
     if piden:
         grupos = [g for g in grupos if any(p in g.__name__ for p in piden)]
         if not grupos:
-            sys.exit('No hay una parte con ese nombre. Hay: piezas, cortes, vigilante, agua, foto, elegidas, mapa, mapa_vistas, episodio')
+            sys.exit('No hay una parte con ese nombre. Hay: piezas, cortes, vigilante, agua, foto, elegidas, varias, mapa, mapa_vistas, episodio')
     D.mkdir(parents=True, exist_ok=True)
     genera()
     for n in ('preparar', 'ubicar'):   # una sola vez y antes que nada: los grupos los usan al mismo tiempo
