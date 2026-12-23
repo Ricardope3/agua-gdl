@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Llueve en Plaza del Sol · prueba</title><script>document.documentElement.classList.toggle("clip", new URLSearchParams(location.search).has("clip"))</script>
+<style>
+:root { --azul:#1d3f9e; --tinta:#14213d; --papel:#fbfaf6; --serif: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif; --texto: "Iowan Old Style", Palatino, Georgia, serif }
+* { box-sizing: border-box } html, body { margin: 0; height: 100%; background: #cfd8dc; color: var(--tinta); font: 16px/1.45 var(--texto) } [hidden] { display: none !important }
+#escena { position: fixed !important; inset: 0; height: 100% !important; min-height: 0 !important }
+#escena > :not(#lienzo):not(#aviso):not(#agua):not(#estado):not(.credito) { display: none !important }
+#agua { position: absolute; inset: 0; pointer-events: none; z-index: 5 }
+#gris { position: absolute; inset: 0; background: linear-gradient(#26323f, #3b4650 45%, #4a5358); mix-blend-mode: multiply; opacity: 0 }
+#gotas { position: absolute; inset: 0; width: 100%; height: 100% }
+.caja { position: absolute; left: 14px; top: 14px; width: min(400px, calc(100% - 28px)); padding: 12px 16px 14px; background: var(--papel); border: 3px double var(--azul); border-radius: 4px; pointer-events: auto }
+.caja h1 { font: italic 400 1.35rem/1.15 var(--serif); color: var(--azul); margin: 0 0 8px }
+.fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px } .fila b { font: 400 1.5rem/1 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap }
+input { width: 100%; accent-color: var(--azul); margin: 8px 0 10px; height: 24px }
+.horas { font: 400 3.1rem/1 var(--serif); color: var(--azul); margin: 10px 0 2px; font-variant-numeric: tabular-nums } .caja p { margin: 0 } .nota { font-size: .8rem; line-height: 1.4; color: #4f5b7a; margin-top: 10px !important; border-top: 1px solid #c4cfe9; padding-top: 8px }
+#guion, .clip .caja { display: none } .clip #guion { display: block } .clip .credito { display: none }
+#guion > i { position: absolute; inset: 0; background: linear-gradient(rgb(14 24 40 / .62), transparent 44%, transparent 72%, rgb(14 24 40 / .66)) }
+#guion > div { position: absolute; left: 34px; right: 34px; opacity: 0; color: #fff; text-shadow: 0 1px 14px rgb(0 0 0 / .55), 0 0 3px rgb(0 0 0 / .5) }
+#g-lugar { top: 96px } #g-lugar b { display: block; font: italic 400 42px/1.05 var(--serif) } #g-lugar span { font-size: 19px }
+#g-lluvia { top: 96px } #g-lluvia b, #g-horas b { display: block; font: 400 92px/1 var(--serif); font-variant-numeric: tabular-nums } #g-lluvia span { font-size: 23px; line-height: 1.25; display: block }
+#g-horas { top: 96px } #g-horas span { font: 400 30px/1.2 var(--serif); display: block }
+#g-fin { top: 366px } #g-fin b { font: italic 400 44px/1.1 var(--serif); display: block }
+#g-pie { bottom: 118px; font-size: 13.5px; line-height: 1.4 }
+</style></head><body><script>
+(async () => {
+  "use strict";
+  // el visor de b7d643f3 (visor.sh): se leen su página y su script y se cambia solo dónde busca los archivos y qué deja a la mano
+  const [ht, js] = await Promise.all(["datos/visor/guadalajara-3d.html", "datos/visor/guadalajara-3d.js"].map(async (u) => { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error("Falta el visor: corre sh visor.sh"); return r.text(); }));
+  const doc = new DOMParser().parseFromString(ht, "text/html"); for (const s of doc.querySelectorAll("style:not(noscript *)")) document.head.insertBefore(s, document.head.querySelector("style")); document.body.append(doc.querySelector("#escena"));
+  for (const id of js.matchAll(/\$\("#([\w-]+)"\)/g)) if (!document.getElementById(id[1])) { const x = doc.getElementById(id[1]); if (x) { x.hidden = true; document.body.append(x); } }
+  const cambia = (s, a, b) => { if (!s.includes(a)) throw new Error("El visor cambió: falta " + a); return s.replaceAll(a, b); };
+  for (const a of ["const capas = []", "const ctx = {"]) cambia(js, a, a); // el lugar para capas aparte
+  let v = cambia(cambia(js, '"/ciudad/', '"datos/visor/ciudad/'), "`/ciudad/", "`datos/visor/ciudad/"); v = cambia(cambia(v, '"/hitos/', '"datos/visor/hitos/'), "`/hitos/", "`datos/visor/hitos/"); v = cambia(v, "window.__ciudad = {", "window.__ciudad = { gl, ctx, capas, compila, LUZ, SOMBRA, usa, coloca, reparte, vuelve: () => { antes = performance.now(); },");
+  const s = document.createElement("script"); s.textContent = v; document.body.append(s); while (!window.__ciudad) await new Promise((r) => setTimeout(r, 60));
+  const V = window.__ciudad, $ = (q) => document.querySelector(q), clip = document.documentElement.classList.contains("clip"), escena = $("#escena");
+  escena.insertAdjacentHTML("beforeend", `<div id="agua"><div id="gris"></div><canvas id="gotas"></canvas>
+    <div class="caja"><h1>Llueve sobre Plaza del Sol</h1><div class="fila"><label for="mm">Lluvia en una hora</label><b id="t-mm">0 mm</b></div><input id="mm" type="range" min="0" max="100" step="1" value="0">
+      <div class="fila"><span>Lo más hondo alrededor de López Mateos y Popocatépetl</span><b id="t-m">0 cm</b></div><p class="horas" id="t-h">0 horas</p><p>de <b>toda</b> el agua que reparte el SIAPA: eso caería solo en los 9 km² que escurren hasta ese cruce.</p>
+      <p class="nota">Simulación nuestra, sin contar el drenaje. No es un pronóstico. El mapa marca lo más hondo que llega el agua en cada punto durante dos horas, no un mismo momento. La lluvia no es potable ni se podría juntar toda. El SIAPA suministraba 10.1 m³ por segundo, promedio de 2017 a 2022 (McCulligh, 2024). Relieve: INEGI.</p></div>
+    <div id="guion"><i></i><div id="g-lugar"><b>López Mateos y Popocatépetl</b><span>Plaza del Sol · Simulación</span></div><div id="g-lluvia"><b></b><span></span></div><div id="g-horas"><b></b><span>de <em>toda</em> el agua que reparte el SIAPA: eso caería en una hora así, en los 9 km² que escurren hasta aquí.</span></div><div id="g-fin"><b>¿Y en tu casa, hay agua?</b></div><div id="g-pie">Simulación de Agua GDL sin contar el drenaje: 60 mm en una hora sobre 9 km². La lluvia no es potable ni se podría juntar toda. SIAPA: 10.1 m³/s, 2017–2022 (McCulligh, 2024). Mapa: © OpenStreetMap, Overture Maps, Google, Microsoft, INEGI, Meta y WRI.</div></div></div>`);
+  const A = await window.__inundacion(V, "datos/"); V.capas.push(A); const HORAS = A.I.cuenca_km2 * 1000 / (10.1 * 3600), PX = 666692.6 - 672000, PY = 2284876 - 2286500; // horas de abasto por milímetro
+  const lz = $("#gotas"), g = lz.getContext("2d"), az = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  const gotas = (t, f) => { const r = lz.clientWidth, q = lz.clientHeight, e = devicePixelRatio; if (lz.width !== r * e || lz.height !== q * e) { lz.width = r * e; lz.height = q * e; } g.setTransform(e, 0, 0, e, 0, 0); g.clearRect(0, 0, r, q); $("#gris").style.opacity = Math.min(.42, f * .5); if (f <= 0) return; g.lineCap = "round";
+    for (let i = 0; i < 520 * Math.min(1, f) * (r * q / 520000); i++) { const z = az(i + .3), L = 14 + 30 * z, vel = 1000 + 1300 * z, y = (az(i * 1.7) * (q + 80) + t * vel) % (q + 80) - 40, x = (az(i * 2.9) * (r + 120) - t * 70 % (r + 120) + r + 120) % (r + 120) - 40; g.globalAlpha = .10 + .24 * z; g.strokeStyle = "#e8f0f6"; g.lineWidth = .6 + .9 * z; g.beginPath(); g.moveTo(x, y); g.lineTo(x - L * .07, y + L); g.stroke(); } };
+  const cam = (c) => Object.assign(V.cam, c), D = Math.PI / 180;
+  if (!clip) {
+    cam({ x: PX - 40, y: PY + 10, h: 0, d: 620, a: 34 * D, r: 20 * D }); V.pinta(); const m = $("#mm"); let f = 0;
+    const pon = () => { const mm = +m.value; A.lluvia(mm); $("#t-mm").textContent = mm + " mm"; const q = A.hondura(PX, PY); $("#t-m").textContent = q < 1 ? Math.round(q * 100) + " cm" : q.toFixed(1) + " m"; const h = mm * HORAS; $("#t-h").textContent = (h < 10 ? h.toFixed(1) : Math.round(h)) + (h.toFixed(1) === "1.0" ? " hora" : " horas"); };
+    m.addEventListener("input", pon); pon(); const cuadro = (t) => { f += (Math.min(1, m.value / 60) - f) * .08; if (f > .003 || f < 0) gotas(t / 1000, f < .004 ? 0 : f); else gotas(0, 0); requestAnimationFrame(cuadro); }; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(cuadro); window.__listo = true; window.__A = A; return;
+  }
+  // el clip: todo sale del segundo s, para grabarlo cuadro por cuadro
+  const su = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mz = (a, b, k) => a + (b - a) * k, ve = (id, s, a, b, c, d) => { $(id).style.opacity = su(a, b, s) * (1 - su(c, d, s)); };
+  const acum = (m) => { const x = Math.min(1, m / 60), k = .4; return 60 * (x < k ? x * x / k : k + 2 * ((x - k) - (x * x - k * k) / 2) / .6); }; // milímetros caídos al minuto m, con la misma tormenta de agua.c
+  V.ctx.sucia = () => {}; A.quieta = true; document.dispatchEvent(new Event("clip"));
+  window.__cuadro = (s) => { const e = su(0, 15.5, s), m = 62 * Math.min(1, Math.max(0, (s - 2.2) / 7.8)); cam({ x: mz(PX - 60, PX + 6, e), y: mz(PY + 70, PY + 6, e), h: 0, d: Math.exp(mz(Math.log(1500), Math.log(330), e)), a: mz(50, 27, e) * D, r: mz(-24, 34, e) * D });
+    A.fijo = s; if (m > 0) A.minuto(m); else A.lluvia(0); const mm = acum(m), h = mm * HORAS; $("#g-lluvia b").textContent = Math.round(mm) + " mm"; const mi = Math.min(60, Math.round(m)); $("#g-lluvia span").textContent = "de lluvia en " + (mi === 60 ? "una hora" : mi + (mi === 1 ? " minuto" : " minutos")); $("#g-horas b").textContent = Math.round(h) + " horas";
+    ve("#g-lugar", s, .2, .7, 2.3, 2.8); ve("#g-lluvia", s, 2.8, 3.3, 9.6, 10); ve("#g-horas", s, 10.1, 10.6, 30, 31); ve("#g-fin", s, 12.6, 13.2, 30, 31); ve("#g-pie", s, .2, .7, 30, 31); gotas(s, su(1.4, 3.4, s) * (1 - .55 * su(10, 13, s)));
+    V.coloca(); V.reparte(); const crece = V.dibuja(performance.now()); const q = V.estado(); return { faltan: q.faltan, crece, mm: +mm.toFixed(1), h: +h.toFixed(1), cruce: +A.hondura(PX, PY).toFixed(2), err: q.error }; };
+  window.__listo = true; window.__A = A;
+})().catch((e) => { console.error(e); document.body.insertAdjacentHTML("beforeend", `<p style="position:fixed;inset:auto 0 0;background:#fff;padding:12px;margin:0;z-index:99">${e.message}</p>`); });
+</script><script src="capa.js"></script></body></html>
