@@ -31,6 +31,8 @@ lists what he has already rejected.
 1. **Find what exists.** `python3 ~/agua-gdl/research/tools/buscar.py WORDS`, the dossier in
    `~/agua-gdl/research/temas/` (videos: `videos-difusion.md`), and the series round's README, whose ranked bank lists
    the next Días with their sources. Rank by data already held before anything that needs a new request.
+   Then read the voice of every Día already written: a new hook can sit on a chain already told, and openings and
+   closing questions repeat.
 2. **Read every source yourself, this session.** A scan on its page image (render with `pdftoppm`, crop at 200 dpi
    for small print), a born-digital PDF in its text layer, a news page in its saved text. Quotes as written, accents
    and capitals from the image, never from OCR. Counts, sums and percentages by code, and the output read whole.
@@ -41,6 +43,11 @@ lists what he has already rejected.
    disagree with the official, the phrase stays his, between quotation marks, and never becomes ours. Before setting
    two percentages against each other, check that both count the same thing. Copy each link from the saved page.
    Never look under a redaction box. A lane report, an older script or a summary is a lead until you read the page.
+   When a news note reports what an official said, go to that day itself: their own video or post, the session's minutes,
+   who was and wasn't in the room, what was voted just before and after. In May 2026 the press put a vote down to «falta
+   de pagos»; the minutes said the bills weren't due. Read a quoted line through to its end: the official's own limit is
+   often in the next sentence. Look in older minutes for the same office saying the opposite. Two machines agreeing on
+   what a video says isn't a person hearing it: say so in the Estado.
 3. **Write the guion** in the round folder of the private research repo, `guion-dia-NN-<slug>.md`, in this shape:
    - Header: `# Día N · <title>`, then **Estado** (ready or what's missing, and what was read on which day),
      **Duración**, **Título**, **Texto para la publicación** (with hashtags), and one line on how to read it.
@@ -83,6 +90,8 @@ lists what he has already rejected.
    quotes said aloud, and every paperwork phrase in them followed by the same thing in plain words; one idea per block, and
    «Di:» in one short line. A step the listener can't picture either gets an everyday image (a tinaco, your bill,
    your street) or goes to the screen. What doesn't fit goes on screen or into the next Día, never into a faster read.
+   Listeners lose the thread at a pronoun far from its name, a third date, two totals that don't match and several
+   officials in a row: name the thing again and leave the rest to the screen.
 6. **Voice.** ZonaDocs' manner as `docs/ESTILO.md` sets it out: open on something concrete, then the number; say
    what the number is and what it isn't; attribute («según», «de acuerdo con»); give the authority its own words,
    then what it did not do; close on a short echo of the title; sober tone, no exclamation marks. Short sentences.
@@ -109,6 +118,8 @@ lists what he has already rejected.
    context), as a neighbour scrolling at night, and says for each guion: what it is about in one sentence, where they
    got lost, the first line that made them react, what they understood that the voice didn't say, whether they'd send it and to whom. A list of facts passes every
    check above and fails here. Two rounds at most; then the evidence review of what changed.
+   Last, write in the Ojo what a viewer would answer back, with its source and what to reply («ya mejoró», «eso era con
+   el director de antes»), and read each voice line against our pending quejas: a script must not hand them an argument.
    Then draw it: `graficos/dia-NN/episodio.json` in the round folder, one block per take (its `id` opens with the
    take's number), each graphic timed to the words that call it, in the series' style (`"fondo": "foto"`, below) and the
    document crops free of names. A take about a river, canal, dam, plant or green area goes over the painted map (below). `armar.py episodio.json --vistas graficos/dia-NN/vistas` leaves a still per take
@@ -167,7 +178,8 @@ it or propose it again for this series.
   is ready for him, say how many takes still need a choice and link him `http://localhost:7140/?dia=dia-NN` (launch.json
   «taller»).
 - So each take needs something to choose from before he opens it: give every piece the takes it fits (`material.py SLUG`
-  lists them, take by take) and look again for the takes that have nothing. When a guion's takes change, change them
+  lists them, take by take) and look again for the takes that have nothing. Open every photo before you list it: one
+  captioned «recibo» showed an office and the people waiting in it. When a guion's takes change, change them
   there too. Official letters and reports carry photos inside: `pdfimages -list` says on which pages; take the page image
   out, crop each photo, keep it in the round's `fuentes/` and give its document and page in `papel` instead of a link.
 - Before the build, read his choices (`armar.py --plan` says what each take shows, and the seconds when there are several
