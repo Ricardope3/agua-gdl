@@ -1034,7 +1034,7 @@ def prueba_varias():
     vista, muestra, titulo = pinta_mapa(d, []), str(D / 'foto.jpg'), {'tipo': 'dia', 'texto': 'Día 93 de hablar sobre el agua en Guadalajara', 'entra': -0.5}
     frase = {'tipo': 'texto', 'texto': 'Una frase', 'entra': -0.5}
     bloques = [{'id': '1-gancho', 'modo': 'yo', 'estimado': 2, 'desde': 1, 'hasta': 3, 'graficos': [titulo, frase]},
-               {'id': '2-tubo', 'modo': 'recorte', 'foto': muestra, 'estimado': 2, 'desde': 1, 'hasta': 3, 'graficos': [frase]},
+               {'id': '2-tubo', 'modo': 'recorte', 'foto': muestra, 'estimado': 2, 'vista': [1.3333], 'desde': 1, 'hasta': 3, 'graficos': [frase]},
                {'id': '3-recibo', 'modo': 'completo', 'foto': muestra, 'duracion': 2, 'graficos': [frase]},
                {'id': '4-mapa', 'modo': 'completo', 'mapa': vista, 'duracion': 2, 'graficos': [frase]},
                {'id': '5-sola', 'modo': 'completo', 'foto': muestra, 'duracion': 1, 'zoom': [1, 1], 'graficos': [frase, {'tipo': 'dia', 'texto': 'Foto de archivo', 'entra': -0.5, 'sale': '40%'}]}]
@@ -1112,7 +1112,11 @@ def prueba_varias():
             van.append(distinto(gris(d / 'vistas' / x['archivo'], 'scale=270:480:flags=area,format=gray'), gris(final, f'select=eq(n\\,{n}),scale=270:480:flags=area,format=gray')) / (270 * 480 / 7))
     por = [sum(1 for x in lista['vistas'] if x['bloque'] == b['id']) for b in bloques]
     fila('varias fotos, vistas: cada foto sale en una, igual que en el video', f'{por}, {max(van or [999]):.1f} niveles', c == 0 and por == [2, 3, 2, 2, 1] and len(van) == 7 and max(van) < 3.3)
-    fila('varias fotos, vistas: la lista dice en qué carpeta están las que se usaron', lista.get('carpeta', ''), Path(lista.get('carpeta', '')).expanduser() == suyas)
+    justo = [[sum(gris(d / 'vistas' / x['archivo'], f'crop=30:150:{c}:270,format=gray')) / 4500 for c in (360, 410)] for x in lista['vistas'] if x['bloque'] == '2-tubo' and round(x['t'] * 30) == 40]
+    fila('varias fotos, vistas: la que cae en un corte trae la foto que entra, no la que se va', f'{justo}, a los lados de la columna 800', len(justo) == 1 and justo[0][1] - justo[0][0] > 60)
+    dicen = {b['id'][0]: [x.get('letrero', '?') for x in lista['vistas'] if x['bloque'] == b['id']] for b in bloques}
+    fila('varias fotos, vistas: la lista dice en qué carpeta están las que se usaron, y el letrero de la que se ve', f'{lista.get("carpeta", "")}, {dicen}', Path(lista.get('carpeta', '')).expanduser() == suyas
+         and dicen == {'1': ['Echeverría, Guadalajara\nAgosto de 2026', ''], '2': ['', '', ''], '3': ['', ''], '4': ['', None], '5': ['Tala']})
 
     clips = {x: x.stat().st_mtime_ns for x in (f.parent / '.cache', serie / 'dia-93' / '.cache') for x in x.glob('clips/*/clip.mp4')}
     elige({**puestas, '3-recibo': [{'archivo': 'der.jpg', 'entra': 0}, {'archivo': 'corta.mp4', 'entra': .3}]})

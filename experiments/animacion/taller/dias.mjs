@@ -42,7 +42,7 @@ export function dias({ REPO, json, cuerpo, bytes }) {
     x.van = reparte(x.puestas, x.bloques.map(b => b.id)); x.version = huella(crudo, suyo, x.guion).slice(0, 12); x.llevan = x.bloques.filter(b => fondo(b, ep)); const de = b => (x.puestas[x.van.get(b.id)] || []).filter(e => e.archivo != null || !tapa(b) && e.muestra != null && e.muestra === clave(b)); x.piden = x.llevan.filter(b => !tapa(b)).length;
     x.faltan = x.llevan.filter(b => { const l = de(b); return !tapa(b) && !l.length || !l.every(e => esta(e, x)); }).length; return x; }
   async function todos() { const R = await ronda(), J = await junte(R), D = R ? (await Promise.all([...R.D.keys()].map(id => estado(id, R)))).filter(x => x && (x.bloques.length || x.mal)).sort((a, b) => (a.dia ?? 1e9) - (b.dia ?? 1e9) || a.id.localeCompare(b.id)) : [];
-    return { dias: D.map(({ id, dia, titulo, mal, version, faltan, piden, claves }) => ({ id, dia, titulo, mal, version, faltan, piden, juntadas: J.piezas.filter(p => claves.some(k => p.tomas?.[k])).length })), junte: J.version, falta: D.length ? "" : R ? "Todavía no hay ningún guion en " + R.s : "No encuentro los guiones (research/serie-dia-…). Prende el taller diciéndole dónde están: SERIE=…" }; }
+    return { dias: D.map(({ id, dia, titulo, mal, version, faltan, piden, claves, carpeta }) => ({ id, dia, titulo, mal, version, faltan, piden, carpeta, juntadas: J.piezas.filter(p => claves.some(k => p.tomas?.[k])).length })), junte: J.version, falta: D.length ? "" : R ? "Todavía no hay ningún guion en " + R.s : "No encuentro los guiones (research/serie-dia-…). Prende el taller diciéndole dónde están: SERIE=…" }; }
 
   /* De fuera del taller solo se sirve lo que nombró una ficha, y con un nombre que cambia si cambia el archivo. */
   const dados = new Map(), sal = randomUUID(), prestables = new Map();
@@ -54,7 +54,7 @@ export function dias({ REPO, json, cuerpo, bytes }) {
      imagen: el mismo video, más nítido y sin sonido. «copia»: cómo se llama su archivo cuando se pone en una toma. */
   let leido = { de: null, version: "", piezas: [], mal: "" };
   async function junte(R) { R ??= await ronda(); const f = R && join(R.s, "material.json"), st = f && await stat(f).catch(() => null), version = huella(sal, f || "", st?.mtimeMs ?? "", st?.size ?? "").slice(0, 12); if (leido.de === f && leido.version === version) return leido; const x = { de: f, version, piezas: [], mal: "" };
-    if (st) try { const j = JSON.parse(await readFile(f, "utf8")), casa = resolve(R.s, conCasa(j.carpeta || ".")), en = r => r ? resolve(r.startsWith("../") ? R.s : casa, r) : null;
+    if (st) try { const j = JSON.parse(await readFile(f, "utf8")), casa = resolve(R.s, conCasa(j.carpeta || ".")), en = r => r ? resolve(/^\.\.?\//.test(r) ? R.s : casa, r) : null;
       x.piezas = await Promise.all(j.piezas.map(async ({ archivo, imagen, portada, ...p }) => { const bueno = en(imagen || archivo), ver = await da(bueno), copia = bueno && apodo(p.id) + ext(bueno); if (ver) prestables.set(bueno, copia); return { ...p, copia, ver, mini: await da(en(portada)) || (p.tipo === "foto" ? ver : null), ...(imagen ? { suena: await da(en(archivo)) } : {}) }; })); } catch { x.mal = `No se puede leer ${f}, donde está lo que se juntó.`; }
     return leido = x; }
 
@@ -86,7 +86,7 @@ export function dias({ REPO, json, cuerpo, bytes }) {
     return l.map(e => Object.fromEntries(Object.entries(e).filter(([, v]) => v != null))); }
   let fila = Promise.resolve();   // fotos.json se lee y se escribe un cambio a la vez, para que dos juntos no se borren
   const plana = l => JSON.stringify((l || []).map(e => Object.entries(e).filter(([, v]) => v != null).sort()));
-  const pone = (id, bid, l, antes) => fila = fila.catch(() => {}).then(async () => { const s = await estado(id); if (s.mal) throw no(500, s.mal); const b = s.llevan.find(b => b.id === bid), k = b && s.van.get(bid) || bid, hay = s.puestas[k] || null, toma = "la toma " + (/^(\d+[a-z]?)-/.exec(bid)?.[1] || bid); if (!b && (l || !hay)) throw no(409, `En el guion cambió ${toma}. Vuelve a abrir el Día.`);   // lo de una toma que ya no lleva fotos sí se puede quitar
+  const pone = (id, bid, l, antes, carpeta) => fila = fila.catch(() => {}).then(async () => { const s = await estado(id); if (s.mal) throw no(500, s.mal); if (carpeta && carpeta !== s.carpeta) throw no(409, "Ese número ya es de otro Día: vuelve a hacer tu cambio."); const b = s.llevan.find(b => b.id === bid), k = b && s.van.get(bid) || bid, hay = s.puestas[k] || null, toma = "la toma " + (/^(\d+[a-z]?)-/.exec(bid)?.[1] || bid); if (!b && (l || !hay)) throw no(409, `En el guion cambió ${toma}. Vuelve a abrir el Día.`);   // lo de una toma que ya no lleva fotos sí se puede quitar
     if (antes !== undefined && plana(hay) !== plana(antes) && plana(hay) !== plana(l)) throw no(409, `Lo que va en ${toma} cambió por fuera: vuelve a hacer tu cambio.`);
     const o = { ...s.puestas }; delete o[k]; if (l) o[bid] = limpia(l, b, s); const orden = s.bloques.map(b => b.id), j = Object.fromEntries(Object.entries(o).sort(([p], [q]) => (orden.indexOf(p) + 1 || 1e9) - (orden.indexOf(q) + 1 || 1e9)).map(([k, l]) => [k, l.length === 1 && l[0].entra == null && l[0].sale == null ? l[0] : l]));
     await mkdir(s.carpeta, { recursive: true }); const t = join(s.carpeta, `.${randomUUID()}.tmp`); try { await writeFile(t, JSON.stringify(j, null, 1) + "\n"); await rename(t, join(s.carpeta, "fotos.json")); } catch (x) { await unlink(t).catch(() => {}); throw x; }
@@ -98,7 +98,7 @@ export function dias({ REPO, json, cuerpo, bytes }) {
       if (!m[2] && M === "GET") return json(res, 200, await ficha(s)); if (s.mal) throw no(500, s.mal);   // sin su episodio no se sabe cuál es su carpeta
       if (m[2] === "fotos" && M === "PUT" && x) { const b = await bytes(req, 8e7); return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? json(res, 200, await guarda(s, x, ".jpg", b)) : json(res, 415, { error: "Eso no es una foto." }); }
       if (m[2] === "copia" && M === "POST") { const f = dados.get(basename(String((await cuerpo(req)).url))), n = prestables.get(f); if (!n || !existsSync(f)) throw no(409, "Esa foto ya no está. Vuelve a abrir el Día."); return json(res, 200, await guarda(s, basename(n, extname(n)), ext(f), f)); }
-      if (m[2] === "tomas" && x && (M === "PUT" || M === "DELETE")) { const { antes, fotos } = await cuerpo(req); return json(res, 200, await pone(s.id, x, M === "PUT" ? fotos ?? [] : null, antes)); }
+      if (m[2] === "tomas" && x && (M === "PUT" || M === "DELETE")) { const { antes, fotos, carpeta } = await cuerpo(req); return json(res, 200, await pone(s.id, x, M === "PUT" ? fotos ?? [] : null, antes, carpeta)); }
     } catch (e) { return json(res, e.c || 500, { error: String(e.message || e) }); }
     json(res, 404, { error: "no existe" }); }
   return { api, archivo }; }

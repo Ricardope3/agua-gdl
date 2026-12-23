@@ -1191,7 +1191,7 @@ def momentos(b, si_no=None):
 def vistas(ep, base, cache, carpeta):
     """Un cuadro quieto de cada bloque (o varios, si «vista» es una lista), con una silueta donde va Ricardo. No necesita las tomas."""
     carpeta.mkdir(parents=True, exist_ok=True)
-    a_la_vez([lambda b=b, t=t: detras(b, round(max(0.0, t), 3), base, cache) for b in ep['bloques'] for t in momentos(b)[1]])   # cada fondo abre su Chrome; abajo ya están hechos
+    a_la_vez([lambda b=b, t=t: detras(b, t, base, cache) for b in ep['bloques'] for t in momentos(b)[1]])   # cada fondo abre su Chrome; abajo ya están hechos
     antes, piden = 0, []
     for i, b in enumerate(ep['bloques'], 1):
         T, pedidas = momentos(b)
@@ -1199,8 +1199,8 @@ def vistas(ep, base, cache, carpeta):
         antes += b['_n']
         for j, t in enumerate(pedidas):
             cfg = config(b, ep, base, cache)
-            cfg['vista'] = {'t': round(max(0.0, t), 3), 'persona': b['_persona']}
-            atras = detras(b, cfg['vista']['t'], base, cache)
+            cfg['vista'] = {'t': t, 'persona': b['_persona']}   # sin redondear: en el cuadro justo de un corte, mostraría la foto que se va
+            atras = detras(b, t, base, cache)
             if atras:
                 cfg['vista']['foto'] = atras.resolve().as_uri()
             if b['_fondo']:
@@ -1208,21 +1208,22 @@ def vistas(ep, base, cache, carpeta):
                 cfg['vista']['agua'] = (da / f'a{(b["_c0"] + round(t * FPS)) % vuelta:04d}.jpg').as_uri()
             texto = json.dumps(cfg, sort_keys=True, ensure_ascii=False)
             nombre = f'{i:02d}-{b["id"]}' + (f'-{j + 1}' if len(pedidas) > 1 else '')
-            piden.append((b['id'], cfg['vista']['t'], nombre, texto, cache / 'vistas' / dibujo(texto)))
+            letrero = next((f['letrero'] for f, a, z in cortes(b) if a / FPS <= t < z / FPS), None)   # el de la foto que se ve; None si ahí no hay ninguna
+            piden.append((b['id'], t, nombre, texto, cache / 'vistas' / dibujo(texto), letrero))
 
     def dibuja(nombre, texto, d):
         d.mkdir(parents=True, exist_ok=True)
         (d / 'bloque.json').write_text(texto, encoding='utf-8')
         corre([programa('node'), CAPTURAR, d / 'bloque.json', d], cache / 'logs' / f'vista-{nombre}.log', f'Dibujar la vista {nombre}')
-    faltan = {d: (nombre, texto) for _, _, nombre, texto, d in piden if lee_info(d / 'info.json') is None}
+    faltan = {d: (nombre, texto) for _, _, nombre, texto, d, _ in piden if lee_info(d / 'info.json') is None}
     a_la_vez([lambda d=d, v=v: dibuja(*v, d) for d, v in faltan.items()])
-    for _, _, nombre, _, d in piden:
+    for _, _, nombre, _, d, _ in piden:
         corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-i', d / 'vista.jpg', '-vf', 'scale=540:960:flags=area',
                '-frames:v', '1', '-q:v', '4', carpeta / f'{nombre}.jpg'], cache / 'logs' / f'vista-{nombre}-chica.log', f'Achicar la vista {nombre}')
         print(f'  {nombre}.jpg' + ''.join(f'\n    aviso: {a}' for a in lee_info(d / 'info.json').get('avisos') or []))
-    # La página de lectura compara estas huellas con las del episodio y las fotos: si no son iguales, las vistas son de una versión anterior.
+    # La página de lectura compara estas huellas con las del episodio y las fotos: si no son iguales, las vistas son de una versión anterior. Los letreros son para describirlas.
     casa = str(ep['_fotos']).replace(str(Path.home()), '~', 1)
-    lista = {**ep['_huellas'], 'carpeta': casa, 'vistas': [{'archivo': f'{nombre}.jpg', 'bloque': bid, 't': t} for bid, t, nombre, _, _ in piden]}
+    lista = {**ep['_huellas'], 'carpeta': casa, 'vistas': [{'archivo': f'{nombre}.jpg', 'bloque': bid, 't': t, 'letrero': letrero} for bid, t, nombre, _, _, letrero in piden]}
     (carpeta / 'vistas.json').write_text(json.dumps(lista, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     return piden
 
@@ -1237,7 +1238,7 @@ def ficha(ep, base, cache):
     for b in ep['bloques']:
         T, pedidas = momentos(b, 5)
         letrero = b['_letrero']
-        d = {'id': b['id'], 'modo': b['modo'], 'segundos': T, 'momentos': [round(max(0.0, t), 3) for t in pedidas], 'persona': b['_persona'],
+        d = {'id': b['id'], 'modo': b['modo'], 'segundos': T, 'momentos': pedidas, 'persona': b['_persona'],
              'fondo': 'mapa' if b.get('mapa') else b['_tono'], 'de': b['_de'], 'letrero': letrero['texto'] if letrero else '',
              'lleva': b['_tono'] == 'foto', 'tapa': b['_tapa'], 'viene': b['_viene'], 'fotos': [suelta(f) for f in b['_fotos']],
              'acerca': b['_acerca'], 'entra': segundos(b.get('_entra', -0.5), T), 'sale': segundos(b['_letrero']['sale'], T) if letrero and letrero.get('sale') is not None else None,
@@ -1253,12 +1254,12 @@ def ficha(ep, base, cache):
 
 
 def falta_su_foto(bloques, rapido):
-    """El video terminado no sale con una foto de muestra que Ricardo no eligió (22 dic 2026: las fotos las escoge él y las sube en el taller).
+    """El video terminado no sale con una foto de muestra que Ricardo no eligió (22 dic 2026: las fotos las escoge él, en el taller).
     True si falta alguna y aun así se sigue."""
     faltan = [b['id'] for b in bloques if b['_de'] == 'muestra']
     if not faltan:
         return False
-    dice = (f'falta la foto de Ricardo en {", ".join(faltan)}: la de ahora es de muestra. Él la pone en el taller, soltándola sobre la toma, '
+    dice = (f'falta la foto de Ricardo en {", ".join(faltan)}: la de ahora es de muestra. Él escoge en el taller lo que va en cada toma, '
             'o ahí mismo se queda con la de muestra.')
     if not rapido:
         raise Fallo(f'{dice[0].upper()}{dice[1:]} Para una prueba, --rapido.')

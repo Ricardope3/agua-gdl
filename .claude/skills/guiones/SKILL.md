@@ -151,19 +151,27 @@ it or propose it again for this series.
   (its place and date, never another case's), and no private person's name.
 - Minimal: a few words in light Helvetica at the bottom left over a soft shade. Sentence case, never all capitals. No
   cards, no water fill, no script face.
-- When his own background isn't on screen (`recorte`, `completo`), a photo with the «Talavera suave» grain fills the
-  frame. In `yo`, his take is the background, with no filter.
-- **Ricardo chooses the photos and puts each one on its take in Taller** (22 Dec 2026: «the photos i will choose myself
-  and use Taller to upload the photos i want»). The Día opens there with a card per take, what he says in it and how the
-  frame will look; he drops the photo, frames it and writes its label. It is saved beside the takes, in
-  `~/Movies/agua-gdl/serie-dia/dia-NN/fotos/`, and `armar.py` uses it: don't copy it into `episodio.json`. When a Día is
-  drawn, tell him how many photos it needs and link him `http://localhost:7140/?dia=dia-NN` (launch.json «taller»).
-- Before the build, read his choices (`armar.py --plan` says whose photo each block has) against the script: what the
-  voice, a graphic or a label says about a photo must be true of that one. If you can't tell, ask him where and when.
+- When his own background isn't on screen (`recorte`, `completo`), the photos and clips he chose fill the frame one after
+  another, with the «Talavera suave» grain. In `yo`, his take is the background, with no filter, and a photo or a clip
+  can cover him for a while as he goes on talking.
+- **Ricardo chooses what is on screen in each take, in Taller** (22 Dec 2026: «i want to be able to see the photos you
+  have collected that for each topic we are talking about and i want to be able to select the ones that are going to
+  appear on screen while im talking»). Every script opens there, drawn or not, with a card per take: what he says in it,
+  how the frame will look and the pieces of `material.json` that name that take. He taps the ones he wants, sets when
+  each comes in, frames it and writes its label, and he can add his own. They are saved by story, in
+  `~/Movies/agua-gdl/serie-dia/fotos/<slug>/`, so a Día that changes number keeps them, and `armar.py` reads them there:
+  don't copy them into `episodio.json`. When a Día is ready for him, say how many takes still need a choice and link him
+  `http://localhost:7140/?dia=dia-NN` (launch.json «taller»).
+- So each take needs something to choose from before he opens it: give every piece the takes it fits (`material.py SLUG`
+  lists them, take by take) and look again for the takes that have nothing. When a guion's takes change, change them
+  there too. Official letters and reports carry photos inside: `pdfimages -list` says on which pages; take the page image
+  out, crop each photo, keep it in the round's `fuentes/` and give its document and page in `papel` instead of a link.
+- Before the build, read his choices (`armar.py --plan` says what each take shows, and from which second to which)
+  against the script: what the voice, a graphic or a label says about a photo must be true of that one. If you can't
+  tell, ask him where and when.
 - The `foto` in `episodio.json` is a stand-in from `~/agua-gdl/research/fotos/` for the stills: no faces or plates, calm
-  where the words go, and never one person's home for another person's case. Most of that archive is news outlets' and
-  neighbours' work: the build stops until he puts his own or keeps the stand-in on purpose («Dejar la de muestra»). The
-  round README lists where each came from.
+  where the words go, and never one person's home for another person's case. The build stops until he chooses, or keeps
+  the stand-in on purpose («Dejar la de muestra»). The round README lists where each came from.
 - **Rivers, streams, canals, dams, water and wastewater plants, trees:** the background is the painted 3D map of the
   whole city, not a photo or a flat map. Ricardo: «when making videos about rivers and plants and things like that
   remember to use this map», and «when using the map we don't want the filter or the grain, remember that». In
