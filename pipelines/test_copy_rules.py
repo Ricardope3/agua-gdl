@@ -22,6 +22,19 @@ class KnownErrors(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn(rule, [e for e, _ in known_errors(text)])
 
+    def test_the_monthly_fee_is_not_a_price_per_cubic_metre(self):
+        """The first pattern flagged two right sentences and missed four wrong ones (a reader, 22 Dec 2026)."""
+        rule, fee = next(e for e in KNOWN_ERRORS if e["id"] == "siapa-cuota-por-m3"), "83" + ".67"
+        for text in (f"La tarifa mensual del SIAPA es de {fee} pesos por metro cúbico.", f"La cuota es de ${fee} por m³.",
+                     f"Cada metro cúbico cuesta {fee} pesos.", f"{fee} pesos por m<sup>3</sup>", f"{fee} pesos per cubic meter"):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text)])
+        for text in (f"El recibo parte de {fee} pesos, y cada metro cúbico extra cuesta 19.91.",
+                     f"Un hogar paga {fee} pesos al mes, y por cada metro cúbico adicional 19.91.",
+                     f"{fee} pesos es la cuota mensual, no el precio del metro cúbico."):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+
     def test_rotation_end_passes_contract_dates_only(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "rotation-end")
         date = "31 de marzo de " + "2027"
