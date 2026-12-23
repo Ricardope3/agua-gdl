@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents working in this repo. Humans: see README.md (Spanish).
+For AI coding agents. Humans: README.md (Spanish).
 
 This file says how things are now and stays under 10 KB (pre-commit checks it). History lives in git. Area detail lives in `.claude/rules/`, which Claude Code loads when you read, write or edit a matching file (not on grep); other agents should open the file named below. Put a new fact in the area file it belongs to, and leave out what the code already says.
 
@@ -50,7 +50,8 @@ Run `scripts/check.sh` and read its result before you push. Search with a path (
 - Commits: author `soporte@aguagdl.com`, no AI attribution trailer, English messages with a subject of at most 72 characters and the details in the body. `.githooks/` checks the configured email, the trailer and the subject length (`git config core.hooksPath .githooks`); the rest is on you.
 - Downloads: never ask first, even if a skill says to; never programs, or past a block, captcha or payment. Subagents download nothing.
 - Don't force-push. The maintainer may be editing in parallel: check `git status` before you edit or commit.
-- Subagents: `recolector` (Haiku) gathers, `buscador` (Sonnet) finds sources, `navegador` (Opus) reads social media in Chrome, `verificador` (Opus) judges evidence, `auditor` (Sonnet) reviews changes. Don't spawn general-purpose agents for these jobs. Keep Bash output small by writing long results to a file and printing counts.
+- Subagents: `recolector` (Haiku) gathers, `buscador` (Sonnet) finds sources, `navegador` (Opus) reads social media in Chrome, `verificador` (Opus) judges evidence, `auditor` (Sonnet) reviews changes. Don't spawn general-purpose agents for these jobs. Keep Bash output small: long results go to a file, print counts.
+- Render (frames, stills, encodes) in a cloud session, not the laptop; exceptions: `.claude/rules/render.md`.
 - Skills: `/barrido-noticias`, `/mapas`, `/post-social`, `/oficio` and `/transparencia` (PNT), drafts only, `/guiones` (videos), `/sigue-el-dinero` (contracts), `/lesson` (corrections), `/handoff`. Read `.claude/rules/vetos.md` before proposing designs or copy.
 - For a long or multi-file task while other sessions may be editing, work in a worktree, not in `main`'s checkout. Commit work in progress instead of stashing.
 - `scripts/live.sh` says what is live: the API's commit from `/version` and whether the site matches `main`.
@@ -59,7 +60,7 @@ Run `scripts/check.sh` and read its result before you push. Search with a path (
 
 Mistakes that shipped once.
 
-- Verify before you state. A claim in docs, copy or a report needs its source in the code, the data or a cited page (see «No overstatement» below). A source's claim stays its claim (SIAPA says the cuts aren't total; neighbours report early loss and late return).
+- Verify before you state. A claim in docs, copy or a report needs its source in the code, the data or a cited page. A source's claim stays its claim (SIAPA says the cuts aren't total; neighbours report early loss and late return).
 - When you move or restructure a file, run a lost-lines check: every line of the old file is in a new file or deliberately dropped. List what you dropped.
 - When you delete or rename anything, grep for every name and check every generator that writes there, so nothing links to it or writes it back.
 - After a multi-file change, run an adversarial review before committing: one read-only reviewer per area, briefed to assume mistakes exist. Fix what it finds, then commit.
@@ -73,4 +74,4 @@ Mistakes that shipped once.
 - No overstatement. Every factual claim you write or tell Ricardo was checked against its source in this session, or says «not checked». A subagent's report, a summary or a status file is a lead, not a fact; when Ricardo asks «is that accurate?», re-check the source instead of defending the claim.
 - Legal work runs at high reasoning effort or above: transparency requests and appeals, amparos, legal options and anything citing a law. Pass that effort to every subagent doing it.
 - Don't trust git config: check the author of every commit you make (`git log -1 --format=%ae`).
-- End each task by stating what's committed, what's pushed, what's live (the API needs a Fly deploy; the site deploys on push) and what isn't verified.
+- End each task by stating what's committed, what's pushed, what's live (the API needs a Fly deploy) and what isn't verified.
