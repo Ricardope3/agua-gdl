@@ -7,9 +7,10 @@
 <script src="grano.js"></script>
 <script>
 // La foto llena el cuadro. x, y: qué parte se ve cuando sobra (0 a 1). zoom: de 1 en adelante.
+// acerca: cuánto se ha acercado desde ese encuadre, hacia el centro del cuadro; el grano se queda quieto y de su tamaño.
 // El taller la llama una vez tras otra mientras Ricardo acomoda su foto: la abierta se queda abierta.
 let lista = false, abierta = {};
-window.pinta = async ({ src, zoom, x, y }) => {
+window.pinta = async ({ src, zoom, x, y, acerca = 1, sigue = false }) => {
   if (abierta.src !== src) {
     const i = new Image();
     i.src = src;
@@ -23,11 +24,16 @@ window.pinta = async ({ src, zoom, x, y }) => {
     const c = document.createElement('canvas'), cx = c.getContext('2d');
     c.width = W; c.height = H;
     cx.imageSmoothingQuality = 'high';
-    cx.drawImage(i, (W - w) * x, (H - h) * y, w, h);
+    cx.drawImage(i, W / 2 + ((W - w) * x - W / 2) * acerca, H / 2 + ((H - h) * y - H / 2) * acerca, w * acerca, h * acerca);
     return c;
-  }, [n, zoom, x, y]);
+  }, [n, zoom, x, y, acerca], sigue);
   gl.finish();
   return { ancho: i.naturalWidth, alto: i.naturalHeight };
+};
+// Un cuadro del acercamiento, como JPG en base64. La foto se manda una sola vez, con pinta().
+window.cuadro = async (encuadre, acerca, sigue) => {
+  await pinta({ ...encuadre, src: abierta.src, acerca, sigue });
+  return $cv.toDataURL('image/jpeg', .95).split(',')[1];
 };
 </script>
 </html>

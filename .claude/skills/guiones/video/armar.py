@@ -48,6 +48,7 @@ SR = 48000
 SPF = SR // FPS
 PERSONA = 0.62
 PERSONA_FOTO = 0.9   # con fondo de foto los textos van sobre el pecho, y la figura es más grande
+ACERCA_FOTO = (1, 1.06)   # la foto de fondo se acerca despacio desde el encuadre que tiene; con "zoom": [1, 1] en el bloque se queda quieta
 ETIQUETAS = 'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv'
 VERSION = '1'
 VIDEOS = {'.mov', '.mp4', '.m4v'}
@@ -62,7 +63,7 @@ REQUERIDOS = {
 }
 CALIDADES = {'balanced': 1, 'accurate': 2}
 ATORADO = 90
-A_LA_VEZ = max(1, int(os.environ.get('GUIONES_A_LA_VEZ') or 3))   # bloques que se dibujan al mismo tiempo; cada uno abre su Chrome
+A_LA_VEZ = max(1, int(os.environ.get('GUIONES_A_LA_VEZ') or 3))   # gráficos y fotos que se dibujan al mismo tiempo; cada uno abre su Chrome
 PARA = threading.Event()
 
 
@@ -492,8 +493,11 @@ def carga(archivo, falta=False):
             raise Fallo(f'Bloque «{b["id"]}»: «graficos» es una lista de objetos, entre corchetes.')
         for g in graficos:
             revisa_grafico(g, b['id'])
-        b['_de'] = b['_muestra'] = b['_letrero'] = None
+        b['_de'] = b['_muestra'] = b['_letrero'] = b['_acerca'] = None
+        if b.get('mapa') is not None and z is not None:
+            print(f'  aviso: «{b["id"]}» lleva el mapa pintado, que se queda como se pintó: su «zoom» de acercamiento no se usa.')
         if fondo == 'foto' and b['modo'] != 'yo' and b.get('mapa') is None:
+            b['_acerca'] = tuple(z or ACERCA_FOTO)
             pone_foto(b, elegidas.pop(b['id'], None), ep['_fotos'], falta)
     for bid in elegidas:
         print(f'  aviso: la foto que Ricardo puso para «{bid}» no se usa: ' + ('ese bloque ya no lleva foto.' if bid in vistos else 'ese bloque ya no existe.'))
@@ -755,6 +759,32 @@ def foto(b, base, cache):
     return destino
 
 
+def fondo_foto(b, base, cache):
+    """Lo que va detrás en el video: la foto acercándose despacio desde su encuadre, con el grano quieto encima. Si no se mueve, o es el mapa, lo mismo que foto()."""
+    z = b['_acerca']
+    if not z or z == (1, 1) or not b['_foto']:
+        return foto(b, base, cache)
+    f = imagen_lista(ruta(b['_foto']['archivo'], base), cache, b['id'])
+    n, marco = b['_n'], [b['_foto'][k] for k in ('zoom', 'x', 'y')]
+    destino = cache / 'fotos' / f'{huella(contenido(f), marco, z, n, *[contenido(p) for p in (GRANO, GRANO_HTML, GRANO_JS, CHROME)])}.mp4'
+    if destino.exists():
+        return destino
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    print(f'    acercando {f.name}: {n} cuadros con grano')
+    d = Path(tempfile.mkdtemp(prefix=f'{destino.stem}.', dir=destino.parent))
+    try:
+        corre([programa('node'), GRANO, f, d, *marco, n, *z], cache / 'logs' / f'foto-{b["id"]}.log', f'Acercar la foto del bloque «{b["id"]}»')
+        corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-framerate', FPS, '-i', d / 'g%06d.jpg', '-vf',
+               f'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p,{ETIQUETAS}',
+               '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-g', FPS, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+               '-color_range', 'tv', '-frames:v', n, '-movflags', '+faststart', d / 'foto.mp4'],
+              cache / 'logs' / f'foto-{b["id"]}-video.log', f'Guardar el acercamiento de la foto del bloque «{b["id"]}»')
+        os.replace(d / 'foto.mp4', destino)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    return destino
+
+
 def mapa(b, f, cache):
     """El mapa pintado, solo encuadrado a 1080×1920: sus colores salen como se pintaron. Un vuelo se usa tal cual."""
     if f.suffix.lower() in VIDEOS:
@@ -814,11 +844,13 @@ def captura(b, ep, base, cache, avisa=True):
 
 
 def adelanta(bloques, ep, base, cache):
-    """Dibuja a la vez los gráficos de varios bloques; compone() ya los encuentra hechos."""
-    unicos = {}
+    """Dibuja a la vez los gráficos y las fotos de varios bloques; compone() ya los encuentra hechos."""
+    unicos, fotos = {}, {}
     for b in bloques:   # uno por uno, porque aquí se pasan a imagen las páginas de los PDF
         unicos.setdefault(json.dumps(config(b, ep, base, cache), sort_keys=True), b)
-    a_la_vez([lambda b=b: captura(b, ep, base, cache, avisa=False) for b in unicos.values()])
+        if b['_acerca']:
+            fotos.setdefault((b['_foto']['archivo'], *[b['_foto'][k] for k in ('zoom', 'x', 'y')], b['_acerca'], b['_n']), b)
+    a_la_vez([lambda b=b: captura(b, ep, base, cache, avisa=False) for b in unicos.values()] + [lambda b=b: fondo_foto(b, base, cache) for b in fotos.values()])
 
 
 def lee_info(info):
@@ -853,7 +885,7 @@ def compone(b, ep, base, cache, ajustes):
         norm, masc = prepara(b, cache, ajustes['calidad'], modo == 'recorte')
     z = b.get('zoom') or [1.0, 1.0]
     da, vuelta = agua(modo, cache) if b['_fondo'] else (None, 1)
-    df = foto(b, base, cache)
+    df = fondo_foto(b, base, cache)
     con_foto = b['_tono'] == 'foto'
     fase = b['_c0'] % vuelta
     clave = huella(VERSION, da.name if da else firma(df) if df and df.suffix.lower() in VIDEOS else df.name if df else '', fase, contenido(ESTE), b['id'], modo, n, d0, dg.name, ajustes['preset'], b.get('transicion'), z, b['_persona'],
@@ -1094,7 +1126,7 @@ def kit(b, i, ep, base, cache, ajustes, carpeta):
                     carpeta / f'{nombre}-agua.mp4'],
               cache / 'logs' / f'kit-agua-{b["id"]}.log', f'Kit: agua del bloque «{b["id"]}»')
     if b['_foto']:
-        df = foto(b, base, cache)
+        df = fondo_foto(b, base, cache)
         shutil.copyfile(df, carpeta / f'{nombre}-{"mapa" if b["_foto"].get("mapa") else "foto"}{df.suffix.lower()}')
     if b['_toma'] is None:
         return

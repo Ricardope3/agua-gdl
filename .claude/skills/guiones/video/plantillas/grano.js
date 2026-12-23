@@ -62,7 +62,7 @@ function prepara() {
   mosaico = new Float32Array(N * N * 4); const s = f => Math.exp(-2 * (Math.PI * .5 * f) ** 2), [r, g] = ruido2(3, s), [b] = ruido2(4, s); for (let i = 0; i < N * N; i++) { mosaico[4 * i] = r[i] * MOTA; mosaico[4 * i + 1] = g[i] * MOTA; mosaico[4 * i + 2] = b[i] * MOTA; } }
 function pasa(P, a, w, h) { gl.bindFramebuffer(gl.FRAMEBUFFER, a ? fb : null); if (a) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, a, 0); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
 /* La foto desenfocada queda en T.b, de cabeza como le gusta a WebGL, y su histograma en histo. */
-function desenfoca(s) { usa(blur, { foto: T.foto }); gl.uniform1f(blur.u("s"), s); gl.uniform2f(blur.u("paso"), 1, 0); gl.uniform1i(blur.u("voltea"), 1); pasa(blur, T.a, W, H); usa(blur, { foto: T.a }); gl.uniform2f(blur.u("paso"), 0, 1); gl.uniform1i(blur.u("voltea"), 0); pasa(blur, T.b, W, H);
+function desenfoca(s, cuenta = true) { usa(blur, { foto: T.foto }); gl.uniform1f(blur.u("s"), s); gl.uniform2f(blur.u("paso"), 1, 0); gl.uniform1i(blur.u("voltea"), 1); pasa(blur, T.a, W, H); usa(blur, { foto: T.a }); gl.uniform2f(blur.u("paso"), 0, 1); gl.uniform1i(blur.u("voltea"), 0); pasa(blur, T.b, W, H); if (!cuenta) return;
   const d = new Float32Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, d); histo = new Uint32Array(4096); for (let i = 0; i < d.length; i += 4) histo[Math.max(0, Math.min(4095, Math.round((.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) * 4095)))]++; }
 function percentil(p) { const m = W * H * p / 100; let s = 0; for (let i = 0; i < 4096; i++) if ((s += histo[i]) >= m) return i / 4095; return 1; }
 const F = () => 1 / Math.max(2, GRANO.punto);
@@ -72,10 +72,11 @@ function cortes() { const m = 131072, r = azar(11), g = new Float32Array(m), u =
   const d = new Float32Array(257 * 4); for (let i = 0; i < 257; i++) d[4 * i] = g[Math.round(i / 256 * (m - 1))]; llena(T.cortes, 257, 1, d); }
 function rampa(p) { const d = new Float32Array(256 * 4); for (let i = 0, j = 0; i < 256; i++) { while (j < p.luz.length - 2 && i > p.luz[j + 1]) j++; const t = Math.max(0, Math.min(1, (i - p.luz[j]) / (p.luz[j + 1] - p.luz[j]))); for (let c = 0; c < 3; c++) d[4 * i + c] = (p.color[j][c] + (p.color[j + 1][c] - p.color[j][c]) * t) / 255; } llena(T.rampa, 256, 1, d); }
 
-/* Pinta en #cv una foto (un lienzo de W × H). llave: cambia cuando cambia la foto o su encuadre. */
-function pintaGrano(foto, llave) { const G = GRANO, p = PALETAS[COLOR.paleta] || PALETAS.natural, hay = p.luz.length > 1;
+/* Pinta en #cv una foto (un lienzo de W × H). llave: cambia cuando cambia la foto o su encuadre.
+   sigue: es otro cuadro de la misma foto en movimiento; se queda con los límites de luz del primero, para que no parpadee. */
+function pintaGrano(foto, llave, sigue = false) { const G = GRANO, p = PALETAS[COLOR.paleta] || PALETAS.natural, hay = p.luz.length > 1;
   si("foto", llave, () => { gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.bindTexture(gl.TEXTURE_2D, T.foto); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, foto()); });
-  si("desenfoque", [llave, LUZ.desenfoque], () => desenfoca(LUZ.desenfoque)); si("limites", [llave, LUZ.desenfoque, LUZ.recorte], () => { limites = [percentil(LUZ.recorte), percentil(100 - LUZ.recorte)]; });
+  si("desenfoque", [llave, LUZ.desenfoque], () => desenfoca(LUZ.desenfoque, !sigue)); if (!sigue) si("limites", [llave, LUZ.desenfoque, LUZ.recorte], () => { limites = [percentil(LUZ.recorte), percentil(100 - LUZ.recorte)]; });
   si("ruidos", [G.punto, G.grumo, G.semilla], ruidos); si("cortes", [G.punto, G.grumo, G.semilla, G.angulo, G.ruido], cortes); if (hay) si("rampa", [p.luz, p.color], () => rampa(p));
   usa(final, { foto: T.b, ruidos: T.ruidos, cortes: T.cortes, rampa: T.rampa }); gl.uniform2f(final.u("tam"), W, H); gl.uniform1i(final.u("hay"), hay); gl.uniform1i(final.u("crudo"), 0);
   const v = { k: K, F: F(), ang: G.angulo * Math.PI / 180, N, lo: limites[0], hi: limites[1], fuerza: G.fuerza, ruido: G.ruido, orilla: Math.max(.02, G.orilla), luces: G.luces, sombras: G.sombras, motas: G.motas, contraste: LUZ.contraste, brillo: LUZ.brillo, tope: LUZ.tope,
