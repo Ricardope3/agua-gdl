@@ -246,6 +246,12 @@ KNOWN_ERRORS = [
          wrong=r"la minuta no la entregaron|la minuta de la mesa del 13 de octubre\b.{0,220}no entregada",
          msg="Zapopan delivered the 13 Oct minuta on 7 Dec 2026 (folio 140292426005299, oficio 02050000/2026/8492)",
          found="19 Dec 2026 (/zapopan)"),
+    dict(id="acueducto-587-al-ano",
+         bad='Serían alrededor de 587 millones de pesos del presupuesto estatal cada año.', good='La iniciativa permite pagar hasta 2 mil 538 millones de pesos en un solo año, sin IVA.',
+         wrong=r"(?<![\d.,])587 ?(?:millones|mdp|million)", near=r"acueducto|aqueduct|presupuesto|cada ano|al ano|a year|iniciativa|\bapp\b",
+         ok=r"quitamos la cifra|no (?:aparece|sale|viene) en la iniciativa|n.t in the bill|not in the bill",
+         msg="UDG TV's 587 million a year isn't in the aqueduct bill (INFOLEJ 3772/LXIV), which lets one year reach 2,538 million before IVA (p. 18) or 2,321 (p. 24)",
+         found="22 Dec 2026 (/promesas, twice)"),
 ]
 
 
