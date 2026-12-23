@@ -473,6 +473,7 @@
     if (h < 1500) { u = usa(P.arbolS, S.m); for (const L of en) if (L.g && L.g.arbol) bosque(u, L, S.m, i ? 2 : 1, ahora); }
     if (!i) { u = usa(P.trastoS, S.m); trastea(u, en); }
     u = usa(P.hitoS, S.m); for (const H of hitos) if (H.g && seVe(H.x - H.radio, H.y - H.radio, H.x + H.radio, H.y + H.radio, H.z - 5, H.z + H.alto, S.m)) { gl.uniform3f(u.uO, H.x, H.y, H.z); gl.uniform1f(u.uEs, .01 * (H.e || 1)); gl.bindVertexArray(H.g.vao); gl.drawElements(gl.TRIANGLES, H.g.n, gl.UNSIGNED_INT, 0); }
+    for (const f of ctx.sombrean) f(S.m, ojo);
     u = usa(P.sueloS, S.m); relieve(u); for (const L of en) { gl.uniform4f(u.uR, L.x, L.y, L.ancho / 64, LADO / 64); gl.drawElements(gl.TRIANGLES, RJ.n[0][1], gl.UNSIGNED_INT, RJ.n[0][0]); }
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
 
@@ -565,12 +566,12 @@
   // ---- vuelos ----
   // lugar o [x, y], distancia, rumbo y altura en grados, metros sobre el suelo, y cuánto más lejos en una pantalla vertical
   const VISTAS = { inicio: [[330, 775], 520, 72, 17, 10, 1], ciudad: [[-1000, -6500], 33000, 180, 33], centro: ["Guadalajara", 1500, 25, 26], catedral: [[163, 789], 175, 68, 13, 24], degollado: [[398, 782], 130, 83, 9, 9], cabanas: [[1120, 770], 260, 49, 24, 8], expiatorio: [[-1048, 385], 145, 27, 11, 21],
-    basilica: [[-4560, 5629], 135, -78, 13, 13, 1.35], puente: [[-4677, -618], 170, 12, 12, 14, 1.4], arcos: [[-3759, 454], 70, 90, 8, 8], minerva: [[-4022, 452], 75, 63, 18, 5], chivas: [[-11864, 1182], 150, 117, 38, 2, 1.25], simi: [[-2583.4, 459.6], 12, 150, 7, 1.5, 1], marcha: [[-3540, 1596], 50, -24, 17, 2], akron: [[-11876, 1188], 420, 117, 15, 18], jalisco: [[2113, 3899], 400, 115, 24, 10], andares: ["Andares", 1500, 60, 22], colomos: ["Los Colomos", 1700, -70, 26], barranca: ["Barranca de Huentitán", 4700, -140, 24],
+    basilica: [[-4560, 5629], 135, -78, 13, 13, 1.35], puente: [[-4677, -618], 170, 12, 12, 14, 1.4], arcos: [[-3759, 454], 70, 90, 8, 8], minerva: [[-4022, 452], 75, 63, 18, 5], chivas: [[-11864, 1182], 150, 117, 38, 2, 1.25], linea3: [[-649, 3232], 112, 60, 18, 8, 1.25], simi: [[-2583.4, 459.6], 12, 150, 7, 1.5, 1], marcha: [[-3540, 1596], 50, -24, 17, 2], akron: [[-11876, 1188], 420, 117, 15, 18], jalisco: [[2113, 3899], 400, 115, 24, 10], andares: ["Andares", 1500, 60, 22], colomos: ["Los Colomos", 1700, -70, 26], barranca: ["Barranca de Huentitán", 4700, -140, 24],
     ahogado: ["Presa El Ahogado", 4200, 165, 22], pintas: ["Presa de las Pintas", 2300, -20, 26], pp1: ["Potabilizadora 1, Miravalle", 1100, -30, 32], pp2: ["Potabilizadora 2, Las Huertas", 1100, 20, 32], pp3: ["Potabilizadora 3, San Gaspar", 1300, 60, 28], pp4: ["Potabilizadora 4, Toluquilla", 1100, 160, 32] };
   const RUTA = ["catedral", "degollado", "cabanas", "jalisco", "barranca", "basilica", "andares", "akron", "puente", "minerva", "arcos", "expiatorio", "pintas", "ahogado", "ciudad"];
   const capas = []; // lo que se enciende aparte: transporte y ríos
   // la marcha se explica al ir a verla; se quita al ir a otro lugar o al prender una capa
-  let relato = null; const cuenta = (si) => { if (si && encendida) enciende(""); if (si && !relato) { relato = panel("marcha", "Marcha por el agua, 11 de octubre"); relato.querySelector(".cuerpo").innerHTML = $("#relato").innerHTML; Object.assign(relato.dataset, { abre: "Qué pasó", cierra: "Ocultar" }); relato.setAttribute("aria-label", "Marcha del 11 de octubre"); despliega(relato, ancho > 620); } if (relato) { relato.hidden = !si; topes(); } };
+  let relato = null; const cuenta = (si) => { if (si && encendida) enciende(""); if (si && !relato) { relato = panel("marcha", "Marcha por el agua, 11 de octubre"); relato.querySelector(".cuerpo").innerHTML = $("#relato").innerHTML; Object.assign(relato.dataset, { abre: "Qué pasó", cierra: "Ocultar" }); relato.querySelector(".cuerpo").tabIndex = -1; relato.setAttribute("aria-label", "Marcha del 11 de octubre"); despliega(relato, ancho > 620); } if (relato) { relato.hidden = !si; topes(); } };
   let vuelo = null, paseo = -1; const gr = Math.PI / 180;
   const destino = (v) => { const [l, d, r, a, h = 0, k = 1.15] = Array.isArray(v) ? v : VISTAS[v], p = typeof l === "string" ? IDX.lugares[l] : l; return { x: p[0], y: p[1], d: d * (alto > ancho ? k : 1), r: r * gr, a: a * gr, h }; };
   const vuela = (v, s) => { const b = destino(v), a = { ...cam }; b.r = a.r + Math.atan2(Math.sin(b.r - a.r), Math.cos(b.r - a.r)); if (quieto.matches) { Object.assign(cam, b); vuelo = null; pausa = performance.now() + 6500; sucio = true; return; }
@@ -582,7 +583,7 @@
   // en el teléfono, al empezar a moverse, el letrero se queda en el puro título: abajo caben los nombres
   const pliega = () => { if (!escena.classList.contains("movida")) { escena.classList.add("movida"); setTimeout(topes, 300); } };
   const bPaseo = $("#paseo"), detiene = () => { pliega(); marca(""); if (paseo < 0 && !vuelo) return; vuelo = null; paseo = -1; bPaseo.setAttribute("aria-pressed", "false"); };
-  const sigue = () => { if (paseo < 0) return; pliega(); const v = RUTA[paseo % RUTA.length]; paseo++; marca(v); vuela(v, 6500); };
+  const sigue = () => { if (paseo < 0) return; pliega(); const v = RUTA[paseo % RUTA.length]; paseo++; marca(v); cuenta(false); vuela(v, 6500); };
 
   let antes = 0, nReparte = 0, nCuadros = 0, lento = 0, DPR = Math.min(devicePixelRatio || 1, Q.dpr), pausa = 0;
   const mide = () => { escena.style.setProperty("--cab", Math.round(escena.getBoundingClientRect().top + scrollY) + "px"); ancho = escena.clientWidth; alto = escena.clientHeight; topes(); lienzo.width = Math.round(ancho * DPR); lienzo.height = Math.round(alto * DPR); sucio = true; };
@@ -617,21 +618,21 @@
   addEventListener("keyup", (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; for (const q of k === "+" || k === "=" ? ["+", "="] : [k]) teclas.delete(q); }); addEventListener("blur", () => teclas.clear());
   const bNoche = $("#noche"); const HORAS = ["De día", "Por la tarde", "Atardecer", "Anochecer", "De noche"], ponNoche = (n) => { nocheA = lim(+n, 0, 1); bNoche.value = nocheA; bNoche.setAttribute("aria-valuetext", HORAS[Math.round(nocheA * 4)]); escena.classList.toggle("de-noche", nocheA > .6); sucio = true; };
   bNoche.addEventListener("input", () => ponNoche(bNoche.value));
-  { const bG = $("#gente"), bM = $("#mueve"), bS = $("#sonido"), pon = (b, si) => b.setAttribute("aria-pressed", si), puesto = (b) => b.getAttribute("aria-pressed") === "true"; pon(bM, !quieto.matches);
-    bG.addEventListener("click", () => { const si = !puesto(bG); pon(bG, si); vida?.prende(si); }); bM.addEventListener("click", () => { const si = !puesto(bM); pon(bM, si); vida?.mueve(si); });
+  { const bG = $("#gente"), bM = $("#mueve"), bS = $("#sonido"), pon = (b, si) => b.setAttribute("aria-pressed", si), puesto = (b) => b.getAttribute("aria-pressed") === "true"; pon(bM, !quieto.matches); bS.disabled = true;
+    bG.addEventListener("click", () => { const si = !puesto(bG); pon(bG, si); vida?.prende(si); }); bM.addEventListener("click", () => { const si = !puesto(bM); pon(bM, si); vida?.mueve(si); ctx.tren?.mueve(si); });
     bS.addEventListener("click", async () => { if (!vida) return; const si = !puesto(bS); pon(bS, si); try { await vida.suena(si); } catch (e) { console.warn(e.message); pon(bS, false); } }); }
   $("#nombres").addEventListener("click", (e) => { conNombres = !conNombres; e.currentTarget.setAttribute("aria-pressed", conNombres); sucio = true; });
   $("#mas").addEventListener("click", () => { detiene(); acerca(.6); }); $("#menos").addEventListener("click", () => { detiene(); acerca(1.6); });
   $("#norte").addEventListener("click", () => { detiene(); cam.r = 0; sucio = true; });
   bPaseo.addEventListener("click", () => { if (paseo >= 0) { detiene(); return; } paseo = 0; bPaseo.setAttribute("aria-pressed", "true"); sigue(); });
   // la vista elegida queda en la dirección, para poder compartirla
-  for (const b of botones) b.addEventListener("click", () => { const v = b.dataset.vista, m = menus.find((q) => q.contains(b)); detiene(); if (m) m.firstElementChild.focus({ preventScroll: true }); cierra(); marca(v); cuenta(v === "marcha"); vuela(v === "marcha" ? alLado(v) : v); history.replaceState(null, "", "#" + v); });
+  for (const b of botones) b.addEventListener("click", () => { const v = b.dataset.vista, m = menus.find((q) => q.contains(b)); detiene(); if (m) m.firstElementChild.focus({ preventScroll: true }); cierra(); marca(v); cuenta(v === "marcha"); if (v === "marcha") relato.querySelector(".cuerpo").focus({ preventScroll: true }); vuela(v === "marcha" ? alLado(v) : v); history.replaceState(null, "", "#" + v); });
   for (const m of menus) m.addEventListener("toggle", () => { if (m.open) cierra(m); });
   addEventListener("pointerdown", (e) => cierra(menus.find((m) => m.contains(e.target))), true);
   addEventListener("keydown", (e) => { const m = e.key === "Escape" && menus.find((q) => q.open); if (m) { m.open = false; m.firstElementChild.focus(); } });
   const enHash = () => { let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* mal escrita: se abre la vista de inicio */ } return Object.hasOwn(VISTAS, h) ? h : ""; };
-  addEventListener("hashchange", () => { const h = enHash(), c = location.hash.slice(1); if (IDX && Object.hasOwn(APARTE, c) && c !== encendida) enciende(c); if (IDX && h) { detiene(); marca(h); vuela(h); } });
-  lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); falla("El dibujo se detuvo. Recarga la página para volver a verlo."); });
+  addEventListener("hashchange", () => { const h = enHash(), c = location.hash.slice(1); if (IDX && Object.hasOwn(APARTE, c) && c !== encendida) enciende(c); if (IDX && h) { detiene(); marca(h); cuenta(h === "marcha"); vuela(h === "marcha" ? alLado(h) : h); } });
+  lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); vida?.suena(false); falla("El dibujo se detuvo. Recarga la página para volver a verlo."); });
   new ResizeObserver(mide).observe(escena); document.addEventListener("visibilitychange", () => { sucio = true; antes = performance.now(); });
 
   // ---- transporte y ríos: cada uno trae su leyenda y se descarga la primera vez que se pide; se ve uno a la vez ----
@@ -641,7 +642,7 @@
   // el destino queda a un lado de la leyenda (en el teléfono, arriba), no detrás
   const alLado = (v) => { const b = destino(v), p = $(".leyenda:not([hidden]):not(.doblada)"); if (!p) return v; const m = pixel * lienzo.width / ancho * b.d / 2, s = Math.sin(b.r), c = Math.cos(b.r), lado = p.offsetWidth < ancho * .6, dx = lado ? -(p.offsetLeft + p.offsetWidth) * m : 0, dy = lado ? 0 : -(alto - p.offsetTop) * m / Math.max(.35, Math.sin(b.a));
     return [[b.x + c * dx + s * dy, b.y - s * dx + c * dy], b.d, b.r / gr, b.a / gr, b.h, 1]; };
-  const ctx = { gl, cam, hitos, rotulos, pantalla, compila, LUZ, SOMBRA, FAROL, usa: (q) => usa(q), seVe: (...a) => seVe(...a), encendida: (q) => encendida === q, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; } };
+  const ctx = { gl, cam, hitos, rotulos, pantalla, compila, LUZ, SOMBRA, FAROL, sombrean: [], echa: () => { nSombra++; sucio = true; }, usa: (...a) => usa(...a), seVe: (...a) => seVe(...a), encendida: (q) => encendida === q, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; } };
   const APARTE = { transporte: ["/guadalajara-3d-transporte.js", "__transporte"], rios: ["/guadalajara-3d-rios.js", "__rios"], avenidas: ["/guadalajara-3d-avenidas.js", "__avenidas"] }, puestas = {}, bCapa = (k) => $("#b-" + k); let encendida = "", antesNoche = 0;
   const guion = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   const trae = (src) => traidos[src] ||= guion(src).catch((e) => { delete traidos[src]; throw e; }), traidos = {};
@@ -670,8 +671,10 @@
       leeLejos(lj); for (const [k, H] of Object.entries(h.hitos)) { const [t, x, y, cerca = 0] = NOMBRE_HITO[k], e = rotula(t, "hito", H.x + x, H.y + y, H.z + H.alto + 2, 7000); etiquetas.push(Object.assign(e, { hito: H, cerca, h: e.el.offsetHeight + 11 })); } sucio = true; }).catch((e) => console.warn(e.message));
     etiquetas = NOMBRES.map(([k, t, c, lejos]) => { const [x, y] = idx.lugares[k]; return rotula(chico ? t.replace("Potabilizadora", "Planta") : t, c, x, y, altura(x, y) + (c === "sitio" ? 60 : 8), lejos); });
     gl.enable(gl.DEPTH_TEST); const h = enHash(); marca(h); cuenta(h === "marcha"); Object.assign(cam, destino(h === "marcha" ? alLado(h) : h || "inicio"));
-    mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro); insiste(() => trae("/guadalajara-3d-avenidas.js").then(() => window.__letreros(ctx))).then((f) => { letreros = f; sucio = true; return insiste(() => trae("/guadalajara-3d-vida.js").then(() => window.__vida(ctx))); }).then((q) => { vida = q; q.prende($("#gente").getAttribute("aria-pressed") === "true"); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); sucio = true; }); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); }
+    mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro);
+    insiste(() => trae("/guadalajara-3d-tren.js").then(() => window.__tren(ctx))).then((q) => { ctx.tren = q; ctx.sombrean.push(q.sombra); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); ctx.echa(); });
+    insiste(() => trae("/guadalajara-3d-avenidas.js").then(() => window.__letreros(ctx))).then((f) => { letreros = f; sucio = true; return insiste(() => trae("/guadalajara-3d-vida.js").then(() => window.__vida(ctx))); }).then((q) => { vida = q; q.prende($("#gente").getAttribute("aria-pressed") === "true"); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); $("#sonido").disabled = false; sucio = true; }); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); }
     // para revisar la página: scripts y capturas
-    window.__ciudad = { cam, puestas, enciende, hitos, parches, altura, vuela, ponNoche, pinta: () => { sucio = true; }, dibuja: (t) => pinta(t), estado: () => ({ vida: vida && vida.datos(), faltan, vivos, losas: losas.filter((L) => L.g).length, suelos: losas.filter((L) => L.t).length, trazos: losas.filter((L) => L.c).length, crece, lento, DPR, error: gl.getError(), cam: { ...cam } }) };
+    window.__ciudad = { cam, puestas, enciende, hitos, parches, altura, vuela, ponNoche, pinta: () => { sucio = true; }, dibuja: (t) => pinta(t), estado: () => ({ vida: vida && vida.datos(), tren: ctx.tren && ctx.tren.datos(), faltan, vivos, losas: losas.filter((L) => L.g).length, suelos: losas.filter((L) => L.t).length, trazos: losas.filter((L) => L.c).length, crece, lento, DPR, error: gl.getError(), cam: { ...cam } }) };
   })().catch((e) => { console.error(e); falla("No se pudo cargar la ciudad. Revisa tu conexión y recarga la página."); });
 })();

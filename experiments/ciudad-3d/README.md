@@ -63,10 +63,21 @@ python3 experiments/ciudad-3d/aguas.py                                     # rio
   of 325 routes, 11 m from the stop at its hour in the middle case, 26 m at the 99th percentile.
 - **What the feed gets wrong:** some T16B-C03 stops come out of order, so `salteadas` skips them; T16B-C07 to Ceibas and T16B-C08 to Mesitas are left out (their hours give 2 to 3 km/h);
   MP-T04 and the airport's T01-A don't run in the current calendar. The feed states no licence.
-- **Trains** are drawn on the street, also where they run underground or on a viaduct. Vehicle sizes are approximate.
+- **Trains** of lines 1 to 3 aren't drawn where they run underground (only the label and a faint trail); Line 3 rides its viaduct. Vehicle sizes are approximate.
 - **Rivers** (`web/guadalajara-3d-rios.js`): the type is INEGI's (Red Hidrográfica: perennial, intermittent, canal) and OpenStreetMap's where only it has the line.
   Piped stretches are only the ones tagged as a tunnel in OpenStreetMap; others are missing.
 - `window.__ciudad.puestas.transporte.datos()` has `ponHora(seconds)`, `elige`, `sel` and the lists, for tests.
+
+## Line 3's viaduct (`web/guadalajara-3d-tren.js`)
+
+```sh
+python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes tren.json (axes, piers, stations, tunnels) and gente.gz (bus stops, plazas, parks)
+```
+
+- **Real:** the axis, where it goes underground and the 13 elevated stations, from OpenStreetMap (8.3 and 7.1 km of viaduct; AMF's 2019 slides give 8.65 and 7.45 with the ramps).
+- **Estimated:** every height and width. No engineering source was found, so the rail sits about 9.6 m above the street, judged from photos on Commons, and higher over road bridges.
+  Piers stand about every 32 m, shifted up to 9 m to clear the streets that cross. All the stations share one design, CUCEI's.
+- `C.tren.pega(x, y)` gives the axis point and rail height, `bajo(line, x, y)` says if that line is in a tunnel there. Its own trains run on an invented timetable and leave when «Transporte» is on.
 
 ## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-avenidas.js`)
 
