@@ -1,4 +1,4 @@
-"""El vuelo del canal (Día 7, toma 2): 17 s, 30 cuadros por segundo, 1080 × 1920.
+"""El vuelo del canal (Día 11, toma 2): 17 s, 30 cuadros por segundo, 1080 × 1920.
 Uso: python3 vuelo.py CARPETA SALIDA [--plan]   (CARPETA: la de preparar.sh; --plan solo calcula y revisa)
 Deja SALIDA/canal-vuelo.mp4 (con textos) y SALIDA/canal-vuelo-sin-texto.mp4. Si se corta, al repetirlo sigue donde iba."""
 import json, os, subprocess, sys
