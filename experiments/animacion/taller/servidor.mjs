@@ -1,13 +1,13 @@
 /* Taller: el editor local de las animaciones de Agua GDL.   node experiments/animacion/taller/servidor.mjs   →  http://localhost:7140
    Solo escucha en esta máquina. Nunca escribe en una película: la lee, le cambia en memoria los «const» del principio de renglón por «let»
-   (así cualquier número se puede mover en vivo), le agrega adaptadores.js y puente.js, y la sirve en /peli/. Escribe nada más en ajustes/, fotos/ y salidas/, y las fotos de cada Día, junto a sus tomas (dias.mjs; ahí armar.py deja también su .cache). */
+   (así cualquier número se puede mover en vivo), le agrega adaptadores.js y puente.js, y la sirve en /peli/. Escribe nada más en ajustes/, fotos/ y salidas/, y lo que escoges para cada Día, junto a sus tomas (dias.mjs; ahí armar.py deja también su .cache). */
 import { createServer } from "node:http"; import { readFile, writeFile, readdir, mkdir, unlink, rename, realpath, stat } from "node:fs/promises"; import { createReadStream, readFileSync, existsSync } from "node:fs";
 import { join, resolve, extname, dirname, sep } from "node:path"; import { fileURLToPath } from "node:url"; import { spawn } from "node:child_process"; import { createHash, randomUUID } from "node:crypto"; import { tmpdir } from "node:os";
 import { FOTOS, PLACAS, apodo, consulta, todas } from "./catalogo.mjs"; import { dias } from "./dias.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), ANIM = resolve(AQUI, ".."), REPO = resolve(ANIM, "../.."), PUERTO = +(process.env.PORT || 7140);
 const TIPO = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
-  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".mp4": "video/mp4", ".webm": "video/webm" };
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".mp4": "video/mp4", ".mov": "video/mp4", ".m4v": "video/mp4", ".webm": "video/webm" };
 const IMAGEN = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"]);
 const HUESPED = new Set([`localhost:${PUERTO}`, `127.0.0.1:${PUERTO}`]);
 
