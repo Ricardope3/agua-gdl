@@ -1,20 +1,21 @@
 {
   "source": "https://rotaciondeserviciosiapa.jalisco.gob.mx/ (calendario semanal)",
-  "checked": "2026-11-03",
-  "checked_by": "Claude, from SIAPA ajustes.php (updated 2026-11-03 21:26 UTC) and its weekly calendar",
+  "checked": "2026-12-18",
+  "checked_by": "Claude, from SIAPA ajustes.php (fetched 18 Dec 2026 22:55 Guadalajara; its «actualizado» still says 3 Nov). The watcher saw the old days on 15 Dec 06:37 and the new ones on 16 Dec 00:31; El Informador published the new days as in force on 15 Dec, so the old pattern ends on the 14th",
   "start": "2026-10-15",
   "end": "2027-03-31",
   "previous": [
-    {"until": "2026-11-03", "zones": {"1": ["fri", "sun"], "2": ["tue", "thu", "sun"], "3": ["wed", "sat"], "4": ["mon", "thu"], "5": ["tue", "wed", "sat"], "6": ["mon", "fri"], "7": ["sat", "sun"]}}
+    {"until": "2026-11-03", "zones": {"1": ["fri", "sun"], "2": ["tue", "thu", "sun"], "3": ["wed", "sat"], "4": ["mon", "thu"], "5": ["tue", "wed", "sat"], "6": ["mon", "fri"], "7": ["sat", "sun"]}},
+    {"until": "2026-12-14", "zones": {"1": ["mon", "thu", "fri", "sun"], "2": ["mon", "tue", "thu", "sun"], "3": ["wed", "thu", "fri"], "4": ["mon", "tue", "sat", "sun"], "5": ["mon", "tue", "wed", "thu"], "6": ["fri", "sat", "sun"], "7": ["sat", "sun"]}}
   ],
   "zones": {
-    "1": ["mon", "thu", "fri", "sun"],
-    "2": ["mon", "tue", "thu", "sun"],
-    "3": ["wed", "thu", "fri"],
-    "4": ["mon", "tue", "sat", "sun"],
-    "5": ["mon", "tue", "wed", "thu"],
-    "6": ["fri", "sat", "sun"],
-    "7": ["sat", "sun"]
+    "1": ["sun"],
+    "2": ["thu"],
+    "3": ["wed"],
+    "4": ["sat", "sun"],
+    "5": ["mon", "tue"],
+    "6": ["fri", "sat"],
+    "7": []
   },
   "skip": [],
   "extra": []

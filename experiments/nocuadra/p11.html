@@ -1,0 +1,174 @@
+<!-- titulo: Gobierno y SIAPA -->
+<style>
+/* Propuesta 11: a new chapter, the state government and the SIAPA on the Las Pintas canal and dam, as a scrolling
+   story (nocuadra-lab.css): what each authority told the CEDHJ (Recomendación 10/2026 summarizes each oficio), side
+   by side, with «Por qué no cuadra» where they clash. */
+.capa[data-c="tres"] .recorte { margin: 4px 12px; padding: 12px 20px }
+.capa[data-c="tres"] .recorte .q { font-size: clamp(1.1rem, 2vw, 1.4rem) }
+.capa[data-c="tres"] .recorte .de { margin-top: 8px }
+@media (max-width: 860px) {
+  .capa.varios .recorte { margin: 2px 4px; padding: 8px 12px }
+  .capa.varios .recorte .q { font-size: 1rem; line-height: 1.2 }
+  .capa.varios .recorte .lista { margin: 4px 0 0; font-size: .8rem }
+  .capa.varios .recorte .de { margin-top: 4px; font-size: .75rem; line-height: 1.3 }
+}
+.colonias { text-align: center }
+.colonias .n { display: block; font: 400 clamp(4rem, 12vw, 7.5rem)/1 var(--serif); letter-spacing: -.03em; color: var(--s1); font-variant-numeric: tabular-nums }
+.colonias .que { margin: 8px auto 0; max-width: 28ch; font: italic 400 1.3rem/1.25 var(--serif) }
+.colonias ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 20px 0 0; padding: 0; list-style: none }
+.colonias li { padding: 8px 4px; border-top: 3px double var(--brand); font-size: .85rem; color: var(--muted) }
+.colonias li b { display: block; font: 400 1.6rem/1.1 var(--serif); color: var(--fg); font-variant-numeric: tabular-nums }
+.recorte .lista { margin: 12px 0 0; font-size: .95rem }
+.tarjeta .choca { padding: 12px; border-top: 3px double var(--brand); font-size: .92rem }
+.tarjeta .choca b { display: block; font-size: .85rem }
+@media (max-width: 560px) { .colonias ul { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+</style>
+  <main>
+    <p class="kicker">No cuadra</p>
+    <h1>¿Quién responde por la presa Las Pintas? Ante la CEDHJ, la secretaría del agua y la CEA nombraron al SIAPA, el SIAPA nombró a la CONAGUA, y tres áreas de la CEA dieron tres respuestas sobre si muestrearon el agua</h1>
+    <p class="lede">Baja despacio: cada paso pone lo que una autoridad le informó a la Comisión Estatal de Derechos Humanos de Jalisco al lado de lo que informó otra, o de su propio documento. Lo que cada autoridad le dijo a la CEDHJ viene de la Recomendación 10/2026, del 30 de abril, que resume sus oficios y correos; los recuadros citan esos resúmenes tal como están escritos. La gráfica es nuestra lectura del oficio DG-135/2026 del SIAPA, y la promesa, del video del gobernador en X. El resaltado es nuestro.</p>
+
+    <div class="relato" id="relato">
+      <div class="escena" id="escena">
+        <div class="capa" data-c="sgia">
+          <div class="recorte"><p class="q">«el SIAPA, es quien tenía la concesión de la presa Las Pintas, por lo que la SEGIA <mark>no tenía competencia ni atribuciones</mark> que se pudieran ejercer sobre la referida presa y manifestó que <mark>se adhería al informe que rindiera el SIAPA</mark>»</p><p class="de">Recomendación 10/2026 de la CEDHJ, p. 43, resumiendo el oficio OFC.SGIA/0086/2026 de la Secretaría de Gestión Integral del Agua</p></div>
+        </div>
+        <div class="capa" data-c="cea">
+          <div class="recorte"><p class="q">«el SIAPA es quien tiene la concesión de la presa Las Pintas, y que <mark>el municipio también resulta corresponsable</mark> con el organismo operador»</p><p class="de">Recomendación 10/2026 de la CEDHJ, p. 41, resumiendo el oficio CEAJ/DG/233/2026 de la Comisión Estatal del Agua</p></div>
+        </div>
+        <div class="capa" data-c="conagua">
+          <div class="recorte"><p class="q">«el canal Las Pintas mantenía estatus de <mark>bien propiedad de la Nación bajo la administración de la CONAGUA</mark>, y el SIAPA actuaba <mark>únicamente como usuario receptor</mark> en sus obras de toma»</p><p class="de">Recomendación 10/2026 de la CEDHJ, p. 51, resumiendo el oficio DJ/0108/2026 del SIAPA</p></div>
+        </div>
+        <div class="capa varios" data-c="tres">
+          <div class="recorte"><p class="q">«tampoco habían realizado labores de muestreo <mark>ya que no contaban con un laboratorio certificado</mark>»</p><p class="de">Recomendación 10/2026, p. 42, resumiendo el correo del Director de Abastecimiento y Operación de Organismos de la CEA</p></div>
+          <div class="recorte"><p class="q">«no encontró muestreos ni análisis […], sin embargo, <mark>se programarían dichos muestreos al regreso del periodo vacacional</mark>»</p><p class="de">Recomendación 10/2026, p. 42, resumiendo el correo del Director de Saneamiento y Operación de Plantas de Tratamiento de la CEA</p></div>
+          <div class="recorte"><p class="q">«<mark>realizaron muestreos de calidad del agua en estos lugares</mark>, sin que constituyan actividades de monitoreo sistemático, vigilancia sanitaria o control operativo de la calidad del agua»</p><p class="de">Recomendación 10/2026, p. 43, resumiendo el oficio CEAJ/DPGR/301/2026 del Director de Proyectos y Gestión de Recursos de la CEA</p></div>
+        </div>
+        <div class="capa varios" data-c="acreditada">
+          <div class="recorte"><p class="q">«se tenía establecida una colaboración con la CEA, <mark>misma que si contaba con acreditaciones ante la EMA</mark>»</p><p class="lista">Acreditación Rama Agua: AG-0335-035/11 a partir del 9 de diciembre de 2011</p><p class="de">Recomendación 10/2026 de la CEDHJ, p. 50, resumiendo el oficio DJ/0108/2026 del SIAPA</p></div>
+          <div class="recorte"><p class="q">«Número de acreditación: AG-0335-035/11» […] «Estatus de la acreditación: <mark>Acreditado</mark>» […] «Rama: Alimentos» […] «Colonia: Las Pintas» […] «Municipio: El Salto»</p><p class="de">Registro de la Secretaría de Economía (PLATIICA), ficha de la Comisión Estatal del Agua de Jalisco, consultada el 4 de diciembre de 2026</p></div>
+        </div>
+        <div class="capa varios" data-c="lab">
+          <div class="recorte"><p class="q">«… en nuestros laboratorios, <mark>aún no se cuenta con una acreditación</mark> que reconozca nuestra competencia técnica»</p><p class="de">SIAPA, oficio DAO 238/20, recibido el 10 de septiembre de 2020, citado en la Recomendación 10/2022 de la CEDHJ, p. 21</p></div>
+          <div class="recorte"><p class="q">«actualmente el laboratorio del SIAPA <mark>no contaba con acreditación ante la Entidad Mexicana de Acreditación (EMA)</mark>, pero sí con la norma ISO/IEC/17025»</p><p class="de">Recomendación 10/2026 de la CEDHJ, p. 50, resumiendo el oficio DJ/0108/2026 del SIAPA</p></div>
+        </div>
+        <div class="capa colonias" data-c="colonias">
+          <b class="n" id="n-colonias">655</b>
+          <p class="que">colonias y fraccionamientos abastecía la planta de Miravalle, según el SIAPA</p>
+          <ul aria-label="Colonias y fraccionamientos por municipio">
+            <li><b>251</b>Tonalá</li>
+            <li><b>171</b>Tlaquepaque</li>
+            <li><b>168</b>Guadalajara</li>
+            <li><b>65</b>Zapopan</li>
+          </ul>
+        </div>
+        <div class="capa" data-c="amoniaco">
+          <h3>Nitrógeno amoniacal, promedio mensual, agua que entra a la Planta 1</h3>
+          <div class="serie" id="serie-amoniaco"></div>
+        </div>
+        <div class="capa" data-c="promesa">
+          <div class="recorte"><p class="q">«Si hacemos esto, podremos ver una <mark>mejora sustancial en la calidad del agua</mark> que recibe la ciudad <mark>en las próximas semanas</mark>»</p><p class="de">Pablo Lemus Navarro, gobernador de Jalisco, 6 de octubre de 2026</p></div>
+        </div>
+        <div class="capa varios" data-c="publicar">
+          <div class="recorte"><p class="q">«<mark>Los criterios para la selección de los puntos de monitoreo</mark> de calidad del agua suministrada, <mark>así como los resultados de éstos</mark>» […] «Punto séptimo inciso a): <mark>Cumplido</mark>»</p><p class="de">CEDHJ, Recomendación 10/2022, séptima recomendación, inciso a), p. 199, y su ficha de seguimiento, remitida el 22 de octubre de 2026</p></div>
+          <div class="recorte"><p class="q">«<mark>Los criterios para la selección de los puntos de monitoreo</mark> de calidad del agua suministrada, <mark>así como los resultados de éstos</mark>»</p><p class="de">CEDHJ, Recomendación 10/2026, cuarta recomendación al SIAPA, fracción III, p. 184</p></div>
+        </div>
+      </div>
+
+      <ol class="pasos" id="pasos">
+        <li class="paso" data-c="sgia"><div class="tarjeta">
+          <p class="mun">Gobierno de Jalisco y SIAPA · el canal y la presa de Las Pintas</p>
+          <p class="grande">La Secretaría de Gestión Integral del Agua: la presa es concesión del SIAPA y ella «no tenía competencia ni atribuciones»</p>
+          <p>En su oficio a la CEDHJ, recibido el 31 de marzo, la secretaría dijo que la presa Las Pintas es concesión del SIAPA y que se adhería al informe que rindiera el SIAPA. Añadió que, según la COPRISJAL, el agua que salía de las plantas de tratamiento cumplía con todas las condiciones de calidad, e instruyó al SIAPA para que cumpliera con lo que le pedía la comisión.</p>
+          <p class="choca"><b>Por qué no cuadra</b>La secretaría responde con el dicho de la COPRISJAL. El 6 de marzo, el propio SIAPA había escrito en el oficio DG-135/2026 que el deterioro del agua que llega a la planta de Miravalle «rebasa la capacidad operativa de la planta potabilizadora». Las dos cosas pueden ser ciertas: una habla del agua que entra a la planta y la otra, del agua que salía de «las plantas de tratamiento», sin decir cuáles ni cuándo. En el resumen, la secretaría no aporta análisis propios: se adhiere al informe del SIAPA.</p>
+          <p class="fuente">Oficio OFC.SGIA/0086/2026, como lo resume la Recomendación 10/2026 de la CEDHJ (<a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=43" rel="noopener">p. 43</a>).</p>
+        </div></li>
+        <li class="paso" data-c="cea"><div class="tarjeta">
+          <p class="grande">La Comisión Estatal del Agua: el SIAPA y el municipio</p>
+          <p>El director general de la CEA respondió que la presa es concesión del SIAPA, que el municipio también es corresponsable y que son esas dos autoridades las que tienen facultades para hacer lo que pedía la comisión.</p>
+          <p class="fuente">Oficio CEAJ/DG/233/2026, recibido el 30 de marzo, como lo resume la Recomendación 10/2026 (<a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=41" rel="noopener">p. 41</a>).</p>
+        </div></li>
+        <li class="paso" data-c="conagua"><div class="tarjeta">
+          <p class="grande">Y el SIAPA: el canal es de la Nación, bajo la CONAGUA</p>
+          <p>En su oficio a la CEDHJ, recibido el 7 de abril, el SIAPA dijo que el canal Las Pintas es bien propiedad de la Nación administrado por la CONAGUA, que él actuaba solo como «usuario receptor» en sus obras de toma, y que el daño a la calidad del agua tenía su origen en descargas de aguas residuales a cuerpos de propiedad nacional, que corresponden a la CONAGUA.</p>
+          <p class="choca"><b>Por qué no cuadra</b>La secretaría y la CEA hablan de la concesión de la presa; el SIAPA, del canal. Pero cada una señala a otra autoridad: la secretaría, al SIAPA; la CEA, al SIAPA y al municipio; el SIAPA, a la CONAGUA. La CEDHJ no escogió a una: le recomendó al SIAPA un «Plan de remediación y prevención» para la presa junto con la secretaría, la CEA, los municipios y dependencias federales como la CONAGUA, y escribió que esa medida «requiere de una atención concurrente por parte de todas las autoridades responsables involucradas».</p>
+          <p class="fuente">Oficio DJ/0108/2026, como lo resume la Recomendación 10/2026 (<a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=51" rel="noopener">p. 51</a>); la CEDHJ, en su primera recomendación al SIAPA (<a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=183" rel="noopener">p. 183</a>).</p>
+        </div></li>
+        <li class="paso" data-c="tres"><div class="tarjeta">
+          <p class="grande">Con ese oficio, la CEA anexó los informes de sus áreas. Sobre si se muestreó el agua, tres respuestas</p>
+          <p>Un director dijo que no tenían un diagnóstico del canal, de la presa ni de la planta de Miravalle, y que no habían muestreado porque no contaban con un laboratorio certificado. Otro, que no encontró muestreos ni análisis y que se programarían al regreso del periodo vacacional. Un tercero, que para el plan maestro de modernización de la planta de Miravalle, que incluía un pretratamiento en Las Pintas, realizaron muestreos en esos lugares, aunque sin ser monitoreo sistemático, y que los muestreos de calidad del agua no le competían.</p>
+          <p class="choca"><b>Por qué no cuadra</b>Tres áreas de la misma comisión, en el mismo envío: una no muestreó, otra no encontró muestreos y otra sí muestreó. Cada área habló de lo suyo, y en el resumen de la CEDHJ ninguna dice quién vigila de forma permanente la calidad del agua del canal. El SIAPA, por su parte, informó un programa de vigilancia del agua que llega a sus plantas.</p>
+          <p class="fuente">Informes anexos al oficio CEAJ/DG/233/2026, como los resume la Recomendación 10/2026 (<a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=41" rel="noopener">pp. 41</a> a <a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=43" rel="noopener">43</a>).</p>
+        </div></li>
+        <li class="paso" data-c="acreditada"><div class="tarjeta">
+          <p class="grande">El SIAPA: la CEA «si contaba con acreditaciones ante la EMA»</p>
+          <p>En su oficio a la CEDHJ, recibido el 7 de abril, el SIAPA dijo que colaboraba con la CEA y que la CEA tenía acreditaciones ante la Entidad Mexicana de Acreditación, la de la rama agua desde el 9 de diciembre de 2011.</p>
+          <p>No es solo el dicho del SIAPA. El registro de la Secretaría de Economía lista esa acreditación de la CEA como «Acreditado», con inicio de vigencia el 9 de diciembre de 2011, bajo «Tarifas», 37 normas mexicanas NMX-AA, y domicilio en la avenida Solidaridad Iberoamericana, kilómetro 11, colonia Las Pintas, El Salto. Y en 2020 el SIAPA le pidió a la CEA analizar muestras de agua de casas «en el laboratorio certificado con número de acreditación AG-0335-035/11».</p>
+          <p class="choca"><b>Por qué no cuadra</b>Un director de la CEA dijo que no habían realizado labores de muestreo «ya que no contaban con un laboratorio certificado». Según el registro de la Secretaría de Economía, la CEA tiene un laboratorio acreditado, y el SIAPA llamó a ese mismo laboratorio «laboratorio certificado». El resumen no dice si el director hablaba solo de su área ni qué análisis requería.</p>
+          <p class="fuente">Oficio DJ/0108/2026, como lo resume la Recomendación 10/2026 (<a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=50" rel="noopener">p. 50</a>); citamos «si» sin acento, como está escrito. <a href="https://platiica.economia.gob.mx/evaluacion-de-la-conformidad/comision-estatal-del-agua-de-jalisco-jalisco-ag-0335-035-11-lp/" rel="noopener">Registro PLATIICA de la Secretaría de Economía</a>, consultado el 4 de diciembre de 2026; anota «Rama: Alimentos», aunque el SIAPA citó el número como de la rama agua. Oficio DAO 238/20 del SIAPA, recibido el 10 de septiembre de 2020, como lo resume la Recomendación 10/2022 de la CEDHJ (<a href="https://historico.cedhj.org.mx/recomendaciones/emitidas/2022/Reco%2010-2022%20VP.pdf#page=21" rel="noopener">p. 21</a>).</p>
+        </div></li>
+        <li class="paso" data-c="lab"><div class="tarjeta">
+          <p class="grande">El laboratorio del SIAPA: sin acreditación en 2020, sin acreditación en 2026</p>
+          <p>En 2020, el SIAPA le escribió a la CEDHJ que «en nuestros laboratorios, aún no se cuenta con una acreditación que reconozca nuestra competencia técnica». En 2022, la CEDHJ escribió que «resulta indispensable que cuenten con tal acreditación, y no demuestran de ninguna manera el motivo de la dilación». En abril de 2026, el SIAPA informó que su laboratorio seguía sin acreditación ante la EMA, «pero sí con la norma ISO/IEC/17025», y la CEDHJ le recomendó obtenerla «para garantizar que los resultados de los análisis de agua tengan validez legal, técnica y científica ante cualquier autoridad».</p>
+          <p class="choca"><b>Por qué no cuadra</b>En septiembre de 2020 el SIAPA lo reconoció; en abril de 2026, según su propio oficio, «seguía sin contar con la acreditación», como lo resume la CEDHJ. El SIAPA aceptó la recomendación de obtenerla, y el 22 de octubre la CEDHJ la tenía «En vías de cumplimiento». Lo de la norma ISO/IEC/17025 es dicho del SIAPA: el resumen no cita un certificado y no lo comprobamos.</p>
+          <p class="fuente">Recomendación 10/2022 de la CEDHJ, del 14 de febrero de 2022 (<a href="https://historico.cedhj.org.mx/recomendaciones/emitidas/2022/Reco%2010-2022%20VP.pdf#page=21" rel="noopener">p. 21</a> y <a href="https://historico.cedhj.org.mx/recomendaciones/emitidas/2022/Reco%2010-2022%20VP.pdf#page=122" rel="noopener">p. 122</a>); Recomendación 10/2026, <a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=50" rel="noopener">p. 50</a> y <a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=139" rel="noopener">p. 139</a>, y su sexta recomendación al SIAPA, <a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=185" rel="noopener">p. 185</a>; ficha de seguimiento de la CEDHJ, p. 4 (p. 8 del PDF de la <a href="https://servicios.plataformadetransparencia.org.mx/inai3/rest/organoGarante/administracionControlDescarga/descargarAdjuntosPorSolicitud/0BD5450FF9F7C497FCBE1B85D4F9A692" rel="noopener">respuesta de transparencia</a>).</p>
+        </div></li>
+        <li class="paso" data-c="colonias"><div class="tarjeta">
+          <p class="grande">Según el SIAPA, la planta de Miravalle abastecía 655 colonias y fraccionamientos</p>
+          <p>Según el mismo oficio del SIAPA, la planta, construida en 1956 y ampliada en 1978, abastecía 65 colonias y fraccionamientos de Zapopan, 168 de Guadalajara, 171 de San Pedro Tlaquepaque y 251 de Tonalá.</p>
+          <p class="fuente">Recomendación 10/2026, <a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=50" rel="noopener">p. 50</a>.</p>
+        </div></li>
+
+        <li class="paso" data-c="amoniaco"><div class="tarjeta">
+          <p class="grande">El propio SIAPA: un deterioro «durante los últimos años» y una planta que «no fue diseñada» para esa agua</p>
+          <p>En el oficio DG-135/2026, el SIAPA escribió que «durante los últimos años se ha visto un deterioro en la calidad del agua superficial» y que eso ha afectado «considerablemente» sus procesos de potabilización, y que desde diciembre de 2025 el deterioro es «mucho mayor al registrado durante el propio temporal de lluvias»: «Esta condición rebasa la capacidad operativa de la planta potabilizadora, ya que no fue diseñada para tratar agua con estas características de calidad».</p>
+          <p>Hasta 2022 el promedio no pasó de 0.27 mg/L. Desde julio de 2023 rebasó el límite en al menos 22 de 32 meses, aun con nuestro margen de lectura, y en julio de 2024 llegó a 2.18.</p>
+          <p class="fuente">Oficio DG-135/2026, anexo (<a href="/datos/siapa-dg-135-2026.pdf#page=4">p. 4</a>); las cifras son nuestra lectura de su Gráfico 1 (<a href="/datos/siapa-dg-135-2026.pdf#page=5">p. 5 del PDF</a>, <a href="/datos/siapa-dg-135-2026-amoniacal.csv">CSV</a>). El límite, 0.5 mg/L, es el de la NOM-127-SSA1-2021, la norma del agua para uso y consumo humano, que cita el SIAPA; la gráfica mide el agua cruda que entra a la planta.</p>
+        </div></li>
+
+        <li class="paso" data-c="promesa"><div class="tarjeta">
+          <p class="grande">El 6 de octubre, el gobernador dijo que, «si hacemos esto», se vería una «mejora sustancial» en «las próximas semanas»</p>
+          <p>Lo dijo en un video en X. En el mismo mensaje, según la transcripción de Expansión, «esto» era «dejar de utilizar el agua de la presa Las Pintas y el sistema antiguo de Chapala para abastecer de agua a la ciudad». El 8 de octubre, según Uno TV, estimó que la mejora sería generalizada «entre dos y tres semanas». Tomamos «las próximas semanas» como ocho: hasta el 1 de diciembre.</p>
+          <p class="fuente"><a href="https://x.com/PabloLemusN/status/2107612364849782850" rel="noopener">Publicación en X, @PabloLemusN</a> · <a href="https://politica.expansion.mx/mexico/2026/10/08/crisis-agua-jalisco-lemus-acueducto-chapala-guadalajara" rel="noopener">Expansión</a> · <a href="https://www.unotv.com/estados/jalisco/cuando-mejorara-el-agua-en-guadalajara-dan-plazo-de-2-a-3-semanas/" rel="noopener">Uno TV, 8 de octubre</a> · <a href="/promesas#calidad-semanas">la seguimos en /promesas</a>.</p>
+        </div></li>
+        <li class="paso" data-c="promesa"><div class="tarjeta">
+          <p class="grande">El 1 de diciembre vencieron las ocho semanas que tomamos como plazo de la mejora prometida; él había estimado dos o tres. Nuestra calificación del 4 de diciembre sigue siendo «Sin pruebas»</p>
+          <p>El 10 de octubre, cuatro días después de la promesa, escribió en X: «Hemos estado atentos a los reportes ciudadanos y vemos que ha comenzado a notarse una mejor calidad del agua». Según Excélsior, dijo que esos reportes confirmaban agua sin color ni olor en diversas colonias; la nota no cita análisis de laboratorio. Al 4 de diciembre no encontramos, en búsquedas en internet, notas de prensa con resultados de laboratorio por punto de la red de la planta de Miravalle posteriores al 6 de octubre. En su portal de transparencia, el archivo más reciente de resultados del SIAPA en tomas domiciliarias es el de enero a septiembre de 2026, con fecha del servidor del 27 de octubre; su muestra más reciente es del 29 de septiembre, antes de la promesa. Cada muestra lleva una calle o un cruce y su fecha; el archivo no dice qué puntos reciben agua de la planta de Miravalle.</p>
+          <p>El 17 de noviembre, en la planta de Miravalle, dijo: «ya tenemos mayor suficiencia de agua y sobre todo una muy buena calidad del agua». En la misma visita contó: «Hace exactamente una semana encendimos ya el sistema de bombeo en su primera parte allá en la zona de Las Pintas para ir recuperando los niveles del sistema antiguo». Según una nota de Conciencia Pública del 18 de noviembre, en su comparecencia ante el Congreso el director general del SIAPA habló de «redes de distribución añejas, tanques de almacenamiento, en los cuales tenemos posiblemente muchas condiciones de que en el trayecto pueda no generar la calidad que nosotros estamos buscando desde la planta potabilizadora».</p>
+          <p class="fuente"><a href="https://www.unotv.com/estados/jalisco/comienza-a-llegar-agua-limpia-a-guadalajara-tras-cierre-de-presa-las-pintas-lemus/" rel="noopener">Uno TV, con su publicación en X del 10 de octubre</a> · <a href="https://www.excelsior.com.mx/politica/destaca-pablo-lemus-mejora-sustancial-calidad-agua-area-metropolitana-guadalajara" rel="noopener">Excélsior, 10 de octubre de 2026</a> · <a href="https://www.cronica.com.mx/jalisco/bienestar/2026/11/17/presenta-lemus-avances-de-obras-hidraulicas-a-vecinos-en-la-planta-de-miravalle/" rel="noopener">La Crónica de Hoy, 17 de noviembre</a> · <a href="https://concienciapublica.com.mx/2026/11/18/siapa-admite-fallas-en-el-60-de-sus-medidores-no-garantiza-calidad-en-el-agua/" rel="noopener">Conciencia Pública, 18 de noviembre</a> · <a href="https://www.siapa.gob.mx/transparencia/detalle-de-los-puntos-de-monitoreo-de-calidad-del-agua-suministrada-y-sus-resultados" rel="noopener">SIAPA, puntos de monitoreo</a> y su <a href="https://www.siapa.gob.mx/sites/default/files/muestreos_domiciliarios_-_ene-sep_2026.pdf" rel="noopener">archivo de enero a septiembre</a>, consultados el 4 de diciembre · <a href="/promesas#calidad-semanas">La promesa, en /promesas</a>.</p>
+        </div></li>
+        <li class="paso" data-c="publicar"><div class="tarjeta">
+          <p class="grande">En 2022, la CEDHJ dio por cumplido que el SIAPA publicara sus puntos de monitoreo y sus resultados. En 2026 se lo volvió a pedir, con las mismas palabras</p>
+          <p>La Recomendación 10/2022, del 14 de febrero de 2022, le pidió al SIAPA publicar «Los criterios para la selección de los puntos de monitoreo de calidad del agua suministrada, así como los resultados de éstos» (séptima, inciso a). Según la ficha de seguimiento de la CEDHJ, el SIAPA lo aceptó y el punto quedó «Cumplido». En la Recomendación 10/2026, la CEDHJ escribe que esos resultados eran «Visibles» en una página del SIAPA. Aun así, el 30 de abril de 2026, la CEDHJ le recomendó hacer públicos los resultados de los análisis que hicieron laboratorios externos certificados durante 2026 y «Los criterios para la selección de los puntos de monitoreo de calidad del agua suministrada, así como los resultados de éstos».</p>
+          <p>En la ficha de seguimiento que remitió el 22 de octubre, la CEDHJ deja los nueve puntos del SIAPA «En vías de cumplimiento». Para el cuarto, la ficha lista cuatro enlaces: «se describen los enlaces a las páginas oficiales del SIAPA, donde se hace pública dicha información». Son dos páginas de prensa, una de transparencia y un PDF que, por su nombre de archivo, trae muestreos domiciliarios de enero a junio de 2026.</p>
+          <p class="choca"><b>Por qué no cuadra</b>En abril de 2026, el SIAPA le dijo a la CEDHJ que tiene más de 927 puntos de muestreo y que sus resultados se consultan en su portal. La CEDHJ había dado el punto por «Cumplido» en 2022 y anotó que los resultados eran «Visibles», pero en 2026 lo volvió a pedir con las mismas palabras, sin decir qué faltaba. La ficha de 2026 tampoco dice si lo publicado basta. El 4 de diciembre abrimos dos de los cuatro enlaces. La página de transparencia trae los informes trimestrales y anuales de actividades del SIAPA y enlaza a su <a href="https://www.siapa.gob.mx/transparencia/detalle-de-los-puntos-de-monitoreo-de-calidad-del-agua-suministrada-y-sus-resultados" rel="noopener">página de puntos de monitoreo</a>, con un archivo por año; el de 2026 cubre de enero a septiembre, da cada muestra en tomas domiciliarias por calle o cruce y no dice cómo se eligieron los puntos. La dirección del PDF de enero a junio, tal como la escribe la ficha, da error 404; con un guion bajo más, el archivo sigue en el servidor, aunque esa página ya no lo enlaza. Las dos páginas de prensa no las revisamos.</p>
+          <p class="fuente">Ficha de seguimiento de la CEDHJ (remitida el 22 de octubre con el oficio AS/CNS/0196/2026, entregado en la respuesta DT/660/2026 a una <a href="https://servicios.plataformadetransparencia.org.mx/inai3/rest/organoGarante/administracionControlDescarga/descargarAdjuntosPorSolicitud/0BD5450FF9F7C497FCBE1B85D4F9A692" rel="noopener">solicitud de transparencia</a>), p. 4 de la ficha de 2026 y p. 1 de la de 2022 (pp. 8 y 11 del PDF); Recomendación 10/2022, séptima, inciso a) (<a href="https://historico.cedhj.org.mx/recomendaciones/emitidas/2022/Reco%2010-2022%20VP.pdf#page=199" rel="noopener">p. 199</a>); Recomendación 10/2026, «Visibles», <a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=139" rel="noopener">p. 139</a>, nota 27; cuarta al SIAPA, fracciones II y III (<a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=184" rel="noopener">p. 184</a>); lo que informó el SIAPA, <a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=49" rel="noopener">p. 49</a>.</p>
+        </div></li>
+        <li class="paso" data-c="publicar"><div class="tarjeta">
+          <p class="dif"><strong>La diferencia.</strong> Ante la CEDHJ, la Secretaría de Gestión Integral del Agua dijo que no tenía competencia sobre la presa y que se adhería a lo que informara el SIAPA; la CEA, que la presa es concesión del SIAPA y que el municipio es corresponsable; el SIAPA, que el canal es de la Nación y lo administra la CONAGUA. Tres áreas de la CEA dieron tres respuestas sobre si muestrearon el agua; una dijo que no tenía un laboratorio certificado, aunque el registro de la Secretaría de Economía lista como «Acreditado» un laboratorio de la CEA, con inicio de vigencia en 2011. El laboratorio del SIAPA no estaba acreditado en 2020 ni en abril de 2026, según el propio SIAPA. En 2022, la CEDHJ dio por cumplido que el SIAPA publicara sus puntos de monitoreo y sus resultados; en 2026 se lo volvió a pedir con las mismas palabras. Y vencidas las ocho semanas que tomamos como plazo de la mejora prometida, nuestra última calificación sigue siendo «Sin pruebas».</p>
+          <p class="ir"><a class="button" href="/tlajomulco">El canal de Las Pintas, en Tlajomulco →</a></p>
+        </div></li>
+      </ol>
+    </div>
+
+    <section aria-labelledby="como">
+      <h2 id="como" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#info"/></svg></span>Cómo lo hacemos</h2>
+      <ul class="plain">
+        <li>Lo que dijo cada autoridad viene de la Recomendación 10/2026 de la CEDHJ, que resume sus oficios y correos; no tenemos esos oficios completos. La gráfica es nuestra lectura del oficio DG-135/2026 del SIAPA, que publicamos completo.</li>
+        <li>Los recuadros citan los resúmenes tal como están escritos, acentos incluidos; el resaltado es nuestro.</li>
+        <li>Lo que afirma una autoridad lo presentamos como su dicho, no como un hecho.</li>
+      </ul>
+      <p class="note">¿Ves un error? Escríbenos a <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a>.</p>
+    </section>
+  </main>
+<script>
+(() => {
+  NC.serieAmoniaco(document.getElementById("serie-amoniaco"));
+  const n = document.getElementById("n-colonias");
+  NC.relato(document.getElementById("relato"), {
+    capas: {
+      colonias: () => NC.cuenta(n, 655, 0, 1100, true),
+    },
+  });
+})();
+</script>

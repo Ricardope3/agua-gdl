@@ -20,10 +20,9 @@ Arguments: the feature or the bug, with Ricardo's screenshot if he sent one.
 **Checking**
 8. `node scripts/dev-server.mjs --port 7140`; in the built-in browser open `/reportes?q=<COLONIA>&m=<Municipio>` at 1300×850 and at the mobile preset, light and dark. Cover a small colonia, a large one, zooming out with the wheel, and opening and closing. A scripted `.click()` is unreliable on Leaflet markers and controls: use real clicks and wheel, or dispatch the pointer and mouse events. Local data can be older than production: if his colonia has no marker locally, test one that does and say so.
 9. `node scripts/shot.mjs /reportes /avisos /mapa / --base http://localhost:7140 --strict` (the landing frames the map). Then stop the server and reset the browser's size.
-10. `python3 experiments/historias/build.py --force` rebuilds the `web/historias-*` copies of `reportes.html` and `index.html`; rerun it after every map or landing change, or `check_web.mjs` fails on them.
-11. In the same commit, update the sentence in `.claude/rules/web.md` that describes what you changed; a look he rejected gets a dated line in `vetos.md`.
+10. In the same commit, update the sentence in `.claude/rules/web.md` that describes what you changed; a look he rejected gets a dated line in `vetos.md`.
 
 **Shipping**
-12. `scripts/check.sh --quick` must pass (read its exit code, never `| tail`). Commit as soporte@aguagdl.com.
-13. Push only if Ricardo asked for it to go live in this conversation. Before pushing, `git fetch origin && git log --format='%h %s' origin/main..HEAD` and compare the hashes with the commits you made: every session commits as Agua GDL, so the author can't tell them apart. If one isn't yours, ask him first. Then `git push origin HEAD:main`.
-14. Wait for the deploy (`curl -s https://aguagdl.com/reportes | grep -c '<new code>'`). Report the commit, what you checked in the browser, and what you only confirmed on the server.
+11. `scripts/check.sh --quick` must pass (read its exit code, never `| tail`). Commit as soporte@aguagdl.com.
+12. Push only if Ricardo asked for it to go live in this conversation. Before pushing, `git fetch origin && git log --format='%h %s' origin/main..HEAD` and compare the hashes with the commits you made: every session commits as Agua GDL, so the author can't tell them apart. If one isn't yours, ask him first. Then `git push origin HEAD:main`.
+13. Wait for the deploy (`curl -s https://aguagdl.com/reportes | grep -c '<new code>'`). Report the commit, what you checked in the browser, and what you only confirmed on the server.

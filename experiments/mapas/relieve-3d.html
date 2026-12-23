@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Guadalajara en relieve</title>
+<style>
+:root { --bg:#fbfaf6; --surface:#fff; --subtle:#e4eaf8; --fg:#14213d; --muted:#4f5b7a; --line:#c4cfe9; --brand:#1d3f9e;
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --serif: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif; }
+* { box-sizing: border-box }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow: hidden }
+canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; outline: none }
+canvas#gl:active { cursor: grabbing }
+@media (min-width: 701px) { body:not(.vertical) canvas#gl { left: 370px; width: calc(100% - 370px) } }
+.panel { position: fixed; top: 20px; left: 24px; width: min(330px, calc(100% - 48px)); background: rgb(255 255 255 / .94); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; z-index: 2 }
+.panel h1 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.55rem; line-height: 1.1 }
+.panel p { margin: 0 0 10px; color: var(--muted); font-size: .92rem }
+.capas { display: grid; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none }
+.capas label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: .95rem }
+.capas input { accent-color: var(--brand); width: 16px; height: 16px }
+.ley { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 2px 0 2px 24px }
+.ley span { flex: 1 }
+.ley-t { display: flex; justify-content: space-between; margin: 0 0 4px 24px; font-size: .72rem; color: var(--muted) }
+.fila { display: flex; align-items: center; gap: 8px; font-size: .9rem; margin: 6px 0 }
+.fila input[type=range] { flex: 1; accent-color: var(--brand) }
+.fila output { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums }
+.fuentes { margin: 8px 0 0; font-size: .72rem; line-height: 1.35; color: var(--muted) }
+.marca { position: fixed; top: 20px; right: 24px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; z-index: 2 }
+.marca img { width: 30px; height: 30px }
+.ayuda { position: fixed; right: 24px; bottom: 18px; font-size: .8rem; color: var(--muted); z-index: 2 }
+.alto { position: fixed; z-index: 2; pointer-events: none; transform: translate(-50%, -100%); font-size: .78rem; font-weight: 600; color: var(--fg); background: rgb(255 255 255 / .9); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap }
+@media (max-width: 700px) { .panel { top: auto; bottom: 12px; left: 12px; width: calc(100% - 24px); padding: 12px 14px } .panel p.lede, .fuentes { display: none } .ayuda { display: none } }
+body.vertical .panel, body.vertical .ayuda { display: none }
+body.vertical .marca { top: auto; bottom: 70px; left: 60px; right: auto; font-size: 2rem } body.vertical .marca img { width: 54px; height: 54px }
+.titulo-v, .fuentes-v { display: none }
+body.vertical .fuentes-v { display: block; position: fixed; right: 60px; bottom: 70px; max-width: 40ch; margin: 0; font-size: 1.05rem; line-height: 1.35; color: var(--muted); text-align: right; z-index: 2 }
+body.vertical .titulo-v { display: block; position: fixed; top: 70px; left: 60px; right: 60px; z-index: 2 }
+.titulo-v h1 { margin: 0; font-family: var(--serif); font-size: 4.2rem; line-height: 1.05; max-width: 14ch }
+.titulo-v p { margin: 12px 0 0; font-size: 1.7rem; color: var(--muted); max-width: 30ch }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" role="img" aria-label="Relieve de la zona metropolitana de Guadalajara en tres dimensiones, con las capas elegidas encima."></canvas>
+<div class="titulo-v"><h1>La ciudad sobre el terreno</h1><p>Guadalajara y sus alrededores, con el relieve exagerado.</p></div>
+<section class="panel" aria-label="Capas">
+  <h1>Guadalajara en relieve</h1>
+  <p class="lede">El terreno de la zona metropolitana con el relieve exagerado. Arrastra para girar; rueda o pellizca para acercar.</p>
+  <ul class="capas">
+    <li><label><input type="checkbox" data-capa="zonas" checked> Zonas del tandeo (SIAPA)</label></li>
+    <li><label><input type="checkbox" data-capa="reportes"> Reportes de falta de agua por cada mil habitantes</label>
+      <div class="ley" aria-hidden="true"><span style="background:#f9c9b4"></span><span style="background:#f28b6b"></span><span style="background:#e0402f"></span><span style="background:#b3121f"></span><span style="background:#7f0f17"></span></div>
+      <div class="ley-t"><span>menos de 2</span><span>20 o más</span></div>
+      <div class="ley-t" style="justify-content:flex-start">Sin color: sin dato o fuera del mapa</div></li>
+    <li><label><input type="checkbox" data-capa="rios" checked> Ríos y arroyos</label></li>
+    <li><label><input type="checkbox" data-capa="curvas"> Curvas cada 100 m</label></li>
+  </ul>
+  <div class="fila"><label for="ex">Exagerar el relieve</label><input id="ex" type="range" min="1" max="8" step="0.5" value="4"><output id="exv">×4</output></div>
+  <div class="fila"><label><input type="checkbox" id="gira"> Girar solo</label></div>
+  <p class="fuentes" id="fuentes"></p>
+</section>
+<p class="fuentes-v" id="fuentes-v"></p>
+<div class="marca"><img src="../../web/logo.svg" alt="">Agua GDL</div>
+<p class="ayuda">Arrastra para girar · rueda para acercar</p>
+<script src="comun.js"></script>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const vertical = P.get("formato") === "vertical";
+  if (vertical) { document.body.classList.add("vertical"); document.documentElement.style.width = "1080px"; document.documentElement.style.height = "1920px"; }
+  const GW = 512, GH = 421, BASE = 900; // alturas.bin: Int16, 512 × 421 cells of 84.8 Web Mercator metres (prep.sh)
+  const CELDA = 84.794 * Math.cos((20.65 * Math.PI) / 180); // the ground width of a cell at the frame's middle latitude, about 79.3 m, so ×N is true exaggeration
+  const [d, buf, color, sombra] = await Promise.all([
+    MAPAS.cargar(),
+    fetch("datos/alturas.bin").then((r) => r.arrayBuffer()),
+    new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = "datos/color.jpg"; }),
+    new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = "datos/sombra.jpg"; }),
+  ]);
+  const alt = new Int16Array(buf);
+  let lo = 1e9, hi = -1e9;
+  for (const v of alt) if (v !== 32767) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const fin = (f) => { const [, m, dd] = f.split("-"); return +dd + " " + ["", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+m]; };
+  const fuera = (m) => (d.cruces.sin_unir[m] + d.cruces.carga[m]).toLocaleString("es-MX");
+  const NO = ` No incluye los reportes cuya colonia no se pudo ubicar en el mapa del SIAPA ni la carga de Zapopan del 1 nov hecha a nombre del SIAPA (fuera: ${fuera("G")} de Guadalajara y ${fuera("Z")} de Zapopan); las colonias sin color no tienen dato.`;
+  document.getElementById("fuentes").textContent =
+    `Relieve: INEGI, Continuo de Elevaciones Mexicano 3.0 (30 m), de ${lo.toLocaleString("es-MX")} a ${hi.toLocaleString("es-MX")} m sobre el nivel del mar. Ríos: INEGI. Zonas: mapa del SIAPA. ` +
+    `Reportes: los que registraron Guadalajara (15 oct – ${fin(d.cruces.fin.G)}) y Zapopan (15 oct – ${fin(d.cruces.fin.Z)}), por cada mil habitantes (censo 2020), colonias de 500 habitantes o más.${NO} Cruces: Agua GDL.`;
+
+  document.getElementById("fuentes-v").textContent = document.getElementById("fuentes").textContent;
+
+  // ---------- texture: colour relief × hillshade, then the chosen layers on top
+  const TW = 2048, tex = MAPAS.canvas(TW), tx = tex.getContext("2d");
+  const capas = {};
+  for (const k of ["zonas", "reportes", "rios", "curvas"]) capas[k] = null; // painted on first use
+  function textura() {
+    tx.globalCompositeOperation = "source-over"; tx.globalAlpha = 1;
+    tx.drawImage(color, 0, 0, tex.width, tex.height);
+    tx.globalCompositeOperation = "multiply"; tx.globalAlpha = 0.75;
+    tx.drawImage(sombra, 0, 0, tex.width, tex.height);
+    tx.globalCompositeOperation = "source-over";
+    const on = (k) => document.querySelector(`[data-capa=${k}]`).checked;
+    const draw = (k, a, opt) => { if (!on(k)) return; capas[k] ||= MAPAS.pintar[k](d, TW, opt); tx.globalAlpha = a; tx.drawImage(capas[k], 0, 0); };
+    // zones and reports drawn as multiply so the shading shows through them
+    tx.globalCompositeOperation = "multiply";
+    draw("zonas", 0.8, { alpha: 0.7, edge: "rgba(20,33,61,.35)" });
+    draw("reportes", 0.95, { alpha: 0.95 });
+    tx.globalCompositeOperation = "source-over";
+    draw("curvas", 0.6, { color: "#5a4128" });
+    draw("rios", 1);
+    tx.globalAlpha = 1;
+  }
+
+  // ---------- WebGL
+  const cv = document.getElementById("gl");
+  const gl = cv.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
+  if (!gl) { document.querySelector(".lede").textContent = "Tu navegador no muestra gráficos 3D (WebGL)."; return; }
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, `
+    attribute vec3 p; attribute vec2 uv; attribute vec3 col; attribute vec3 nrm;
+    uniform mat4 m; uniform float ex; varying vec2 v; varying vec3 c; varying float lit;
+    void main() { vec3 q = vec3(p.x, p.y, p.z * ex); v = uv; c = col;
+      lit = col.r < 0.0 ? 1.0 : 0.55 + 0.45 * max(dot(normalize(nrm), normalize(vec3(-0.5, 0.7, 0.6))), 0.0);
+      gl_Position = m * vec4(q.x, q.z, q.y, 1.0); }`));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
+    precision mediump float; uniform sampler2D t; varying vec2 v; varying vec3 c; varying float lit;
+    void main() { gl_FragColor = c.r < 0.0 ? texture2D(t, v) : vec4(c * lit, 1.0); }`));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const A = (n) => gl.getAttribLocation(prog, n), U = (n) => gl.getUniformLocation(prog, n);
+
+  // world: x across (−1..1 over the frame's width), y north–south, z up in the same units, scaled by `ex` in the shader
+  const SX = 2 / (GW - 1), SY = SX, M2U = SX / CELDA; // metres to units
+  const h = (i, j) => { const v = alt[j * GW + i]; return (v === 32767 ? BASE : v - BASE) * M2U; };
+  const HX = (GW - 1) / 2, HY = (GH - 1) / 2;
+  const pos = [], uvs = [], cols = [], nrms = [], idx = [];
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    pos.push((i - HX) * SX, (j - HY) * SY, h(i, j)); uvs.push(i / (GW - 1), j / (GH - 1)); cols.push(-1, 0, 0); nrms.push(0, 0, 1);
+  }
+  for (let j = 0; j < GH - 1; j++) for (let i = 0; i < GW - 1; i++) { const a = j * GW + i; idx.push(a, a + 1, a + GW, a + 1, a + GW + 1, a + GW); }
+  // the slab's four walls, earth-coloured, down to a floor below the lowest point
+  const FLOOR = -0.06;
+  const wall = (pts, n) => {
+    const s = pos.length / 3;
+    pts.forEach(([i, j], k) => {
+      const t = k / (pts.length - 1);
+      pos.push((i - HX) * SX, (j - HY) * SY, h(i, j)); uvs.push(0, 0); cols.push(.55, .42, .30); nrms.push(...n);
+      pos.push((i - HX) * SX, (j - HY) * SY, FLOOR); uvs.push(0, 0); cols.push(.36, .27, .2); nrms.push(...n);
+    });
+    for (let k = 0; k < pts.length - 1; k++) { const a = s + 2 * k; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  };
+  const run = (n, f) => Array.from({ length: n }, (_, k) => f(k));
+  wall(run(GW, (k) => [k, GH - 1]), [0, 1, 0]);  // south edge (row GH−1)
+  wall(run(GW, (k) => [k, 0]), [0, -1, 0]);      // north
+  wall(run(GH, (k) => [0, k]), [-1, 0, 0]);      // west
+  wall(run(GH, (k) => [GW - 1, k]), [1, 0, 0]);  // east
+  if (!gl.getExtension("OES_element_index_uint")) { document.querySelector(".lede").textContent = "Tu navegador no puede dibujar este relieve (WebGL sin índices de 32 bits)."; return; }
+  const buf3 = (arr, name, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); const l = A(name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); };
+  buf3(pos, "p", 3); buf3(uvs, "uv", 2); buf3(cols, "col", 3); buf3(nrms, "nrm", 3);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+  const glt = gl.createTexture();
+  function subir() {
+    textura();
+    gl.bindTexture(gl.TEXTURE_2D, glt);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    pinta = true;
+  }
+
+  // ---------- camera
+  const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
+  const persp = (f, asp, n, fa) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, (2 * fa * n) / (n - fa), 0]); };
+  const look = (e, c) => {
+    const z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]], zl = Math.hypot(...z); z.forEach((_, i) => (z[i] /= zl));
+    const x = [z[2], 0, -z[0]], xl = Math.hypot(...x); x.forEach((_, i) => (x[i] /= xl)); // up = +y
+    const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
+      -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]);
+  };
+  const cam = { yaw: -0.35, pitch: 0.72, dist: 3.5 * Math.max(1, (innerHeight / innerWidth) * 0.8) };
+  let ex = 4, pinta = true, gira = vertical, last = performance.now();
+  function dibujar(now) {
+    const dt = Math.min(64, now - last); last = now;
+    if (gira) { cam.yaw += dt * 0.00006; pinta = true; }
+    if (pinta) {
+      const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth * dpr, hh = cv.clientHeight * dpr;
+      if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; }
+      gl.viewport(0, 0, w, hh);
+      gl.clearColor(0.984, 0.98, 0.965, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      const eye = [Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist, Math.sin(cam.pitch) * cam.dist, Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist];
+      const m = mul(persp(0.62, w / hh, 0.05, 20), look(eye, [0, -0.05, 0]));
+      gl.uniformMatrix4fv(U("m"), false, m); gl.uniform1f(U("ex"), ex); gl.uniform1i(U("t"), 0);
+      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0);
+      pinta = false;
+    }
+    requestAnimationFrame(dibujar);
+  }
+  subir();
+  requestAnimationFrame(dibujar);
+
+  // ---------- input
+  let drag = null; const pts = new Map();
+  cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; });
+  cv.addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; const d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pts.set(e.pointerId, [e.clientX, e.clientY]); const [c, dd] = [...pts.values()]; const d1 = Math.hypot(c[0] - dd[0], c[1] - dd[1]); cam.dist = Math.max(0.9, Math.min(6, cam.dist * d0 / d1)); pinta = true; return; }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    cam.yaw -= (e.clientX - drag[0]) * 0.006; cam.pitch = Math.max(0.12, Math.min(1.5, cam.pitch + (e.clientY - drag[1]) * 0.005));
+    drag = [e.clientX, e.clientY]; pinta = true;
+  });
+  const up = (e) => pts.delete(e.pointerId);
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("wheel", (e) => { e.preventDefault(); cam.dist = Math.max(0.9, Math.min(6, cam.dist * Math.exp(e.deltaY * 0.001))); pinta = true; }, { passive: false });
+  cv.addEventListener("keydown", (e) => { const k = { ArrowLeft: [-.08, 0], ArrowRight: [.08, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key]; if (k) { cam.yaw += k[0]; cam.pitch = Math.max(.12, Math.min(1.5, cam.pitch + k[1])); pinta = true; e.preventDefault(); } });
+  addEventListener("resize", () => (pinta = true));
+  document.querySelectorAll("[data-capa]").forEach((i) => (i.onchange = subir));
+  const exI = document.getElementById("ex"), exV = document.getElementById("exv");
+  exI.oninput = () => { ex = +exI.value; exV.textContent = "×" + ex; pinta = true; };
+  const gI = document.getElementById("gira"); gI.checked = gira; gI.onchange = () => (gira = gI.checked);
+  if (P.get("capa") === "reportes") { document.querySelector("[data-capa=reportes]").checked = true; document.querySelector("[data-capa=zonas]").checked = false; subir();
+    document.querySelector(".titulo-v p").textContent = "En rojo, los reportes de falta de agua que registraron Guadalajara y Zapopan, por cada mil habitantes. Relieve exagerado."; }
+  window.__cam = cam; window.__listo = true;
+})();
+</script>
+</body>
+</html>

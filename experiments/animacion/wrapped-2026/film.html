@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
-<title>Guadalajara Wrapped 2026</title>
+<title>Guadalajara Wrapped 2026 · v4.17</title>
 <style>
   html, body { margin: 0; background: #000; }
   #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #1a1a1a;
@@ -62,28 +62,61 @@
   #crate { position: absolute; left: 215px; top: 419px; width: 702px; height: 702px; isolation: isolate; }
   #crate .tile { inset: 0; box-shadow: 0 8px 30px #000a; }
   #foot i { width: 100px; height: 100px; border-radius: 50%; background: var(--ink); display: block; }
-  /* Guadalajara Wrapped 2026 (build.py): pieces the template has no scene for. Sizes follow the skill's (label 30-36, sentence 40, title 64, name 96). */
-  .wb { display: inline-block; font-weight: 800; letter-spacing: -.01em; transform: scaleX(1.28); transform-origin: 50% 50%; text-align: center; }
-  .giant { display: inline-block; font-size: 250px; line-height: 1; font-weight: 800; letter-spacing: -.02em; transform: scaleX(1.28); white-space: nowrap; }
-  .note { font-size: 28px; line-height: 1.3; opacity: .8; padding: 0 120px; box-sizing: border-box; }
-  .face-c { display: inline-block; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 4px var(--ink), 0 0 44px var(--ink); }
-  .plates { display: flex; gap: 22px; justify-content: center; align-items: center; flex-wrap: wrap; padding: 0 150px; }
-  .plate { display: inline-flex; align-items: center; height: 84px; box-sizing: border-box; padding: 0 24px; border-radius: 16px; background: #fff; color: #111; font-weight: 800; font-size: 34px; }
-  .plates > img { height: 84px; border-radius: 16px; }
-  .btn { display: inline-block; background: var(--ink); color: #1a1a1a; font-weight: 800; font-size: 54px; padding: 26px 70px; border-radius: 99px; }
-  .mono { position: absolute; left: 90px; right: 90px; top: 420px; font: 28px/1.7 ui-monospace, Menlo, "DejaVu Sans Mono", monospace; }
-  #tag { position: absolute; left: 70px; top: 64px; font: 600 26px/1 ui-monospace, Menlo, "DejaVu Sans Mono", monospace; letter-spacing: .05em; color: var(--ink); }
-  .face .cl { position: absolute; left: 45px; right: 190px; top: 640px; font-size: 52px; line-height: 1.18; }
-  .face .cl small { display: block; margin-top: 34px; font-size: 30px; opacity: .8; }
-  .row .ct { font-size: 56px; font-weight: 800; }
-  .row b { font-weight: 800; }
+
+  .wb { display: inline-block; font-weight: 800; letter-spacing: -.01em; transform: scaleX(1.28); line-height: 1.12; text-wrap: balance; }
+  .giant { display: inline-block; font-size: 250px; font-weight: 800; line-height: 1; letter-spacing: -.02em; transform: scaleX(1.28); white-space: nowrap; }
+  .note { font-size: 25px; line-height: 1.32; opacity: .8; padding: 0 110px; box-sizing: border-box; text-wrap: balance; }
+  .body { text-wrap: balance; }
+  .face-c { border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 6px var(--ink), 0 0 60px var(--ink); margin: 0 auto; flex: none; }
+  .logos { display: flex; justify-content: center; align-items: center; gap: 34px; height: 100px; }
+  .ochip { border: 3px solid var(--ink); border-radius: 40px; padding: 9px 30px; font-size: 27px; font-weight: 800; white-space: nowrap; }
+  .vids { display: flex; justify-content: center; gap: 30px; }
+  .vids.tres { display: grid; grid-template-columns: 398px 398px; grid-template-rows: 398px 398px; gap: 24px; width: 820px; margin: 0 auto; }
+  .vids.tres .vt:first-child { grid-row: span 2; height: 820px; }
+  .vt { position: relative; width: 398px; height: 398px; background-size: cover; background-position: center; box-shadow: 0 10px 30px #0008; }
+  .vids:not(.tres) .vt { width: 400px; height: 500px; }
+  .vt .vf { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lado { display: flex; gap: 40px; align-items: center; padding: 0 110px; }
+  .bars { width: 860px; margin: 0 auto; text-align: left; }
+  .bars > div { display: grid; grid-template-columns: 250px 1fr 150px; align-items: center; height: 116px; border-top: 2px solid var(--ink); }
+  .bars > div:last-child { border-bottom: 2px solid var(--ink); }
+  .bars b { font-size: 36px; } .bars em { font-style: normal; font-weight: 800; font-size: 40px; text-align: right; }
+  .bars i { display: block; height: 46px; } .bars u { display: block; height: 100%; background: var(--ink); width: 0; }
+  .row .ct { font-size: 52px; font-weight: 800; }
+  .lhead { position: absolute; left: 67px; width: 946px; height: 90px; display: flex; align-items: center; gap: 26px; font-size: 54px; }
+  .lhead img { height: 78px; } .lhead .wide { transform-origin: 0 50%; }
+  .ltail { position: absolute; left: 43px; width: 993px; height: 86px; border-top: 2px solid var(--ink); display: flex; align-items: center; gap: 22px; font-size: 32px; padding: 0 24px; box-sizing: border-box; }
+  .ty { top: 420px; font: 900 140px/1 "Helvetica Neue", Arial, sans-serif; transform: scaleX(1.28); text-shadow: 0 0 43px color-mix(in srgb, var(--ink) 45%, transparent); }
+  .tc { position: absolute; left: 259px; top: 600px; width: 562px; height: 562px; box-sizing: border-box; border-radius: 50%; border: 8px solid var(--ink); box-shadow: 0 0 43px color-mix(in srgb, var(--ink) 70%, transparent), inset 0 0 32px color-mix(in srgb, var(--ink) 35%, transparent); background: #141416; overflow: hidden; display: grid; place-items: center; text-align: center; color: #fff; }
+  .tx { top: 1195px; font: 500 41px/1.25 "Helvetica Neue", Arial, sans-serif; padding: 0 70px; box-sizing: border-box; text-shadow: 0 1px 6px rgb(0 0 0 / .6); text-wrap: balance; }
+  .tx b { font-weight: 800; } .tx .w { display: block; font: 900 80px/1.05 "Helvetica Neue", Arial, sans-serif; transform: scaleX(1.2); margin-top: 6px; }
+  .ychips { position: absolute; top: 1548px; left: 540px; display: flex; gap: 22px; }
+  .ychips span { flex: none; width: 205px; height: 76px; border-radius: 76px; background: rgb(255 255 255 / .08); color: #fff; display: grid; place-items: center; font: 800 37px/1 "Helvetica Neue", Arial, sans-serif; }
+  .ychips span.on { background: var(--ink); color: #111; }
+  .zoom { width: 454px; height: 454px; border-radius: 50%; display: grid; place-items: center; transform-origin: 193.6px 32.6px; }
+  .hoyo { width: 335px; height: 335px; border-radius: 50%; background: #141416; display: grid; place-items: center; align-content: center; color: var(--ink); }
+  .hoyo b { font: 900 86px/1 "Helvetica Neue", Arial, sans-serif; } .hoyo span { font: 32px/1.2 sans-serif; }
+  .zl { position: absolute; inset: 0; text-align: center; }
+  .zl b { position: absolute; left: 0; right: 0; top: 244px; font: 900 60px/1 "Helvetica Neue", Arial, sans-serif; color: #111; transform: scaleX(1.1); }
+  .zl span { position: absolute; left: 0; right: 0; font: 700 33px/1.12 "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .barras { display: flex; align-items: flex-end; gap: 65px; height: 324px; margin-top: 43px; }
+  .barras > div { display: flex; flex-direction: column; align-items: center; gap: 11px; } .barras span { width: 119px; border-radius: 11px; display: block; } .barras b { font-size: 37px; }
+  .mono { position: absolute; left: 90px; right: 90px; top: 350px; font: 30px/1.42 ui-monospace, Menlo, monospace; color: #cfcfcf; text-align: left; }
+  .mono p { margin: 0 0 26px; }
+  #deck .face .pic { width: 440px; height: 440px; left: 45px; top: 56px; }
+  #deck .face .nm { top: 540px; font-size: 68px; line-height: 1.02; }
+  #deck .face .cl { position: absolute; left: 45px; right: 190px; top: 700px; border-top: 3px solid #f2f2f2; padding-top: 24px; font-size: 39px; line-height: 1.28; }
+  #deck .face .cl b { display: block; font-size: 31px; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 16px; }
+  #deck .face .rk { position: absolute; right: 190px; top: 60px; font: 900 110px/1 "Helvetica Neue", Arial; color: #f2f2f2; }
+  #pack b { font-size: 150px; }
+  #pack { top: 374px; } #strip { top: 316px; }   /* the template's pack ends at 1760 px, on the footer's mark: 40 px higher (beside clip 08, 5 Dec 2026) */
+  #foot i { width: 69px; height: 100px; border-radius: 0; background: var(--ink); -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27297%20183%20500%20726%27%3E%3Cmask%20id%3D%27m%27%3E%3Crect%20x%3D%27297%27%20y%3D%27183%27%20width%3D%27500%27%20height%3D%27726%27%20fill%3D%27white%27/%3E%3Cpath%20d%3D%22M490.74%20435.5C481.99%20452.73%20472.72%20469.63%20464.73%20487.26C440.86%20539.85%20422.8%20594.18%20415.33%20651.58C413.06%20669.01%20412.34%20686.92%20412.63%20704.5C412.84%20717.42%20414.2%20730.61%20413.34%20743.5C412.61%20754.41%20411.16%20771.5%20395.69%20767.69C386.45%20765.41%20379.13%20755.98%20373.93%20748.62C358.92%20727.36%20350.51%20700.36%20348.99%20674.5C344.82%20603.48%20387.13%20528.56%20435.16%20478.66C447.33%20466.02%20460.29%20454.21%20474.88%20444.4C479.27%20441.45%20485.48%20435.85%20490.74%20435.5ZM693.5%20711.12C705.17%20718.42%20716.83%20725.72%20728.5%20733.03C733.17%20726.1%20737.83%20719.16%20742.5%20712.23C745.83%20714.32%20749.17%20716.41%20752.5%20718.5C745.83%20728.86%20739.17%20739.23%20732.5%20749.59C727.11%20748.33%20722.03%20744.13%20717.24%20741.28C707.11%20735.26%20696.97%20729.1%20687.2%20722.5C689.3%20718.71%20691.4%20714.91%20693.5%20711.12ZM692.5%20803.63C678.82%20791.92%20665.14%20780.21%20651.45%20768.5C653.62%20763.17%20658.72%20758.29%20662.39%20753.85C665.87%20749.63%20669.29%20745.35%20674.18%20742.65C690.85%20733.47%20710.85%20744.21%20714.1%20762.5C716.4%20775.41%20708.59%20785.12%20700.97%20794.47C698.39%20797.64%20696.13%20801.78%20692.5%20803.63ZM692.5%20786.56C696.52%20781.64%20701.49%20776.17%20701.88%20769.5C702.52%20758.6%20691.18%20749.2%20680.69%20753.24C675.06%20755.41%20671.8%20761.09%20668.05%20765.5C676.2%20772.52%20684.35%20779.54%20692.5%20786.56ZM645.2%20784.5C645.2%20788.17%20645.2%20791.83%20645.2%20795.5C641.49%20796.01%20637.88%20796.25%20634.46%20797.92C624.97%20802.57%20621.07%20814.44%20627.1%20823.36C636.9%20837.88%20655.85%20833.74%20660.47%20817.5C659.15%20815.62%20657.82%20813.74%20656.5%20811.86C653.17%20814.51%20649.83%20817.16%20646.5%20819.81C644.13%20817.37%20641.77%20814.94%20639.4%20812.5C645.77%20806.76%20652.13%20801.02%20658.5%20795.27C662.88%20798.4%20665.83%20804.09%20669.1%20808.36C670.46%20810.15%20672.65%20812.23%20672.98%20814.53C673.63%20819.17%20670.83%20825.12%20668.43%20828.93C660.31%20841.84%20643.62%20849.07%20629.13%20842.39C617.87%20837.2%20610.26%20825.26%20611.45%20812.74C612.94%20796.98%20628.85%20781.3%20645.2%20784.5Z%22%20fill%3D%22black%22%20fill-rule%3D%22evenodd%22/%3E%3C/mask%3E%3Cg%20mask%3D%27url%28%23m%29%27%3E%3Cpath%20d%3D%22M688.17%20426.07C688.6%20433.38%20690.5%20440.42%20691.72%20447.6C693.19%20456.25%20694.46%20464.98%20695.61%20473.68C699.52%20503.33%20699.93%20533.74%20695.65%20563.38C680.6%20667.47%20616.85%20761.94%20525.17%20813.65C503.7%20825.76%20480.93%20836.42%20457.36%20843.77C441.99%20848.56%20426.28%20851.85%20410.89%20856.43C394.88%20847.06%20376.29%20825.38%20364.92%20810.61C319.21%20751.21%20300.67%20672.99%20316.09%20599.53C331.71%20525.08%20383.31%20459.75%20425.72%20398.25C472.1%20330.99%20511.38%20259.41%20548.5%20186.76C553.83%20193.08%20559.13%20208.19%20563.27%20216.24C574.45%20237.94%20586.13%20259.36%20597.6%20280.9C616.04%20315.55%20637.1%20349.06%20658.63%20381.84C668.09%20396.24%20679.72%20411.34%20688.17%20426.07ZM490.74%20435.5C485.48%20435.85%20479.27%20441.45%20474.88%20444.4C460.29%20454.21%20447.33%20466.02%20435.16%20478.66C387.13%20528.56%20344.82%20603.48%20348.99%20674.5C350.51%20700.36%20358.92%20727.36%20373.93%20748.62C379.13%20755.98%20386.45%20765.41%20395.69%20767.69C411.16%20771.5%20412.61%20754.41%20413.34%20743.5C414.2%20730.61%20412.84%20717.42%20412.63%20704.5C412.34%20686.92%20413.06%20669.01%20415.33%20651.58C422.8%20594.18%20440.86%20539.85%20464.73%20487.26C472.72%20469.63%20481.99%20452.73%20490.74%20435.5Z%22%20fill%3D%22black%22%20fill-rule%3D%22evenodd%22/%3E%3Cpath%20d%3D%22M688.17%20426.07C692.79%20431.21%20696.2%20437.64%20700.18%20443.31C707.62%20453.9%20714.97%20464.54%20722.07%20475.37C744.26%20509.24%20764.53%20544.64%20775.54%20583.91C792.48%20644.35%20786.93%20705.45%20760.81%20762.33C721.97%20846.92%20637.75%20905.08%20543.5%20902.76C523.13%20902.26%20502.85%20899.1%20483.34%20893.25C466.15%20888.09%20450.03%20880.87%20434.4%20872.09C426.46%20867.62%20417.52%20862.71%20410.89%20856.43C426.28%20851.85%20441.99%20848.56%20457.36%20843.77C480.93%20836.42%20503.7%20825.76%20525.17%20813.65C616.85%20761.94%20680.6%20667.47%20695.65%20563.38C699.93%20533.74%20699.52%20503.33%20695.61%20473.68C694.46%20464.98%20693.19%20456.25%20691.72%20447.6C690.5%20440.42%20688.6%20433.38%20688.17%20426.07ZM693.5%20711.12C691.4%20714.91%20689.3%20718.71%20687.2%20722.5C696.97%20729.1%20707.11%20735.26%20717.24%20741.28C722.03%20744.13%20727.11%20748.33%20732.5%20749.59C739.17%20739.23%20745.83%20728.86%20752.5%20718.5C749.17%20716.41%20745.83%20714.32%20742.5%20712.23C737.83%20719.16%20733.17%20726.1%20728.5%20733.03C716.83%20725.72%20705.17%20718.42%20693.5%20711.12ZM692.5%20803.63C696.13%20801.78%20698.39%20797.64%20700.97%20794.47C708.59%20785.12%20716.4%20775.41%20714.1%20762.5C710.85%20744.21%20690.85%20733.47%20674.18%20742.65C669.29%20745.35%20665.87%20749.63%20662.39%20753.85C658.72%20758.29%20653.62%20763.17%20651.45%20768.5C665.14%20780.21%20678.82%20791.92%20692.5%20803.63ZM692.5%20786.56C684.35%20779.54%20676.2%20772.52%20668.05%20765.5C671.8%20761.09%20675.06%20755.41%20680.69%20753.24C691.18%20749.2%20702.52%20758.6%20701.88%20769.5C701.49%20776.17%20696.52%20781.64%20692.5%20786.56ZM645.2%20784.5C628.85%20781.3%20612.94%20796.98%20611.45%20812.74C610.26%20825.26%20617.87%20837.2%20629.13%20842.39C643.62%20849.07%20660.31%20841.84%20668.43%20828.93C670.83%20825.12%20673.63%20819.17%20672.98%20814.53C672.65%20812.23%20670.46%20810.15%20669.1%20808.36C665.83%20804.09%20662.88%20798.4%20658.5%20795.27C652.13%20801.02%20645.77%20806.76%20639.4%20812.5C641.77%20814.94%20644.13%20817.37%20646.5%20819.81C649.83%20817.16%20653.17%20814.51%20656.5%20811.86C657.82%20813.74%20659.15%20815.62%20660.47%20817.5C655.85%20833.74%20636.9%20837.88%20627.1%20823.36C621.07%20814.44%20624.97%20802.57%20634.46%20797.92C637.88%20796.25%20641.49%20796.01%20645.2%20795.5C645.2%20791.83%20645.2%20788.17%20645.2%20784.5Z%22%20fill%3D%22black%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20fill-rule%3D%22evenodd%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27297%20183%20500%20726%27%3E%3Cmask%20id%3D%27m%27%3E%3Crect%20x%3D%27297%27%20y%3D%27183%27%20width%3D%27500%27%20height%3D%27726%27%20fill%3D%27white%27/%3E%3Cpath%20d%3D%22M490.74%20435.5C481.99%20452.73%20472.72%20469.63%20464.73%20487.26C440.86%20539.85%20422.8%20594.18%20415.33%20651.58C413.06%20669.01%20412.34%20686.92%20412.63%20704.5C412.84%20717.42%20414.2%20730.61%20413.34%20743.5C412.61%20754.41%20411.16%20771.5%20395.69%20767.69C386.45%20765.41%20379.13%20755.98%20373.93%20748.62C358.92%20727.36%20350.51%20700.36%20348.99%20674.5C344.82%20603.48%20387.13%20528.56%20435.16%20478.66C447.33%20466.02%20460.29%20454.21%20474.88%20444.4C479.27%20441.45%20485.48%20435.85%20490.74%20435.5ZM693.5%20711.12C705.17%20718.42%20716.83%20725.72%20728.5%20733.03C733.17%20726.1%20737.83%20719.16%20742.5%20712.23C745.83%20714.32%20749.17%20716.41%20752.5%20718.5C745.83%20728.86%20739.17%20739.23%20732.5%20749.59C727.11%20748.33%20722.03%20744.13%20717.24%20741.28C707.11%20735.26%20696.97%20729.1%20687.2%20722.5C689.3%20718.71%20691.4%20714.91%20693.5%20711.12ZM692.5%20803.63C678.82%20791.92%20665.14%20780.21%20651.45%20768.5C653.62%20763.17%20658.72%20758.29%20662.39%20753.85C665.87%20749.63%20669.29%20745.35%20674.18%20742.65C690.85%20733.47%20710.85%20744.21%20714.1%20762.5C716.4%20775.41%20708.59%20785.12%20700.97%20794.47C698.39%20797.64%20696.13%20801.78%20692.5%20803.63ZM692.5%20786.56C696.52%20781.64%20701.49%20776.17%20701.88%20769.5C702.52%20758.6%20691.18%20749.2%20680.69%20753.24C675.06%20755.41%20671.8%20761.09%20668.05%20765.5C676.2%20772.52%20684.35%20779.54%20692.5%20786.56ZM645.2%20784.5C645.2%20788.17%20645.2%20791.83%20645.2%20795.5C641.49%20796.01%20637.88%20796.25%20634.46%20797.92C624.97%20802.57%20621.07%20814.44%20627.1%20823.36C636.9%20837.88%20655.85%20833.74%20660.47%20817.5C659.15%20815.62%20657.82%20813.74%20656.5%20811.86C653.17%20814.51%20649.83%20817.16%20646.5%20819.81C644.13%20817.37%20641.77%20814.94%20639.4%20812.5C645.77%20806.76%20652.13%20801.02%20658.5%20795.27C662.88%20798.4%20665.83%20804.09%20669.1%20808.36C670.46%20810.15%20672.65%20812.23%20672.98%20814.53C673.63%20819.17%20670.83%20825.12%20668.43%20828.93C660.31%20841.84%20643.62%20849.07%20629.13%20842.39C617.87%20837.2%20610.26%20825.26%20611.45%20812.74C612.94%20796.98%20628.85%20781.3%20645.2%20784.5Z%22%20fill%3D%22black%22%20fill-rule%3D%22evenodd%22/%3E%3C/mask%3E%3Cg%20mask%3D%27url%28%23m%29%27%3E%3Cpath%20d%3D%22M688.17%20426.07C688.6%20433.38%20690.5%20440.42%20691.72%20447.6C693.19%20456.25%20694.46%20464.98%20695.61%20473.68C699.52%20503.33%20699.93%20533.74%20695.65%20563.38C680.6%20667.47%20616.85%20761.94%20525.17%20813.65C503.7%20825.76%20480.93%20836.42%20457.36%20843.77C441.99%20848.56%20426.28%20851.85%20410.89%20856.43C394.88%20847.06%20376.29%20825.38%20364.92%20810.61C319.21%20751.21%20300.67%20672.99%20316.09%20599.53C331.71%20525.08%20383.31%20459.75%20425.72%20398.25C472.1%20330.99%20511.38%20259.41%20548.5%20186.76C553.83%20193.08%20559.13%20208.19%20563.27%20216.24C574.45%20237.94%20586.13%20259.36%20597.6%20280.9C616.04%20315.55%20637.1%20349.06%20658.63%20381.84C668.09%20396.24%20679.72%20411.34%20688.17%20426.07ZM490.74%20435.5C485.48%20435.85%20479.27%20441.45%20474.88%20444.4C460.29%20454.21%20447.33%20466.02%20435.16%20478.66C387.13%20528.56%20344.82%20603.48%20348.99%20674.5C350.51%20700.36%20358.92%20727.36%20373.93%20748.62C379.13%20755.98%20386.45%20765.41%20395.69%20767.69C411.16%20771.5%20412.61%20754.41%20413.34%20743.5C414.2%20730.61%20412.84%20717.42%20412.63%20704.5C412.34%20686.92%20413.06%20669.01%20415.33%20651.58C422.8%20594.18%20440.86%20539.85%20464.73%20487.26C472.72%20469.63%20481.99%20452.73%20490.74%20435.5Z%22%20fill%3D%22black%22%20fill-rule%3D%22evenodd%22/%3E%3Cpath%20d%3D%22M688.17%20426.07C692.79%20431.21%20696.2%20437.64%20700.18%20443.31C707.62%20453.9%20714.97%20464.54%20722.07%20475.37C744.26%20509.24%20764.53%20544.64%20775.54%20583.91C792.48%20644.35%20786.93%20705.45%20760.81%20762.33C721.97%20846.92%20637.75%20905.08%20543.5%20902.76C523.13%20902.26%20502.85%20899.1%20483.34%20893.25C466.15%20888.09%20450.03%20880.87%20434.4%20872.09C426.46%20867.62%20417.52%20862.71%20410.89%20856.43C426.28%20851.85%20441.99%20848.56%20457.36%20843.77C480.93%20836.42%20503.7%20825.76%20525.17%20813.65C616.85%20761.94%20680.6%20667.47%20695.65%20563.38C699.93%20533.74%20699.52%20503.33%20695.61%20473.68C694.46%20464.98%20693.19%20456.25%20691.72%20447.6C690.5%20440.42%20688.6%20433.38%20688.17%20426.07ZM693.5%20711.12C691.4%20714.91%20689.3%20718.71%20687.2%20722.5C696.97%20729.1%20707.11%20735.26%20717.24%20741.28C722.03%20744.13%20727.11%20748.33%20732.5%20749.59C739.17%20739.23%20745.83%20728.86%20752.5%20718.5C749.17%20716.41%20745.83%20714.32%20742.5%20712.23C737.83%20719.16%20733.17%20726.1%20728.5%20733.03C716.83%20725.72%20705.17%20718.42%20693.5%20711.12ZM692.5%20803.63C696.13%20801.78%20698.39%20797.64%20700.97%20794.47C708.59%20785.12%20716.4%20775.41%20714.1%20762.5C710.85%20744.21%20690.85%20733.47%20674.18%20742.65C669.29%20745.35%20665.87%20749.63%20662.39%20753.85C658.72%20758.29%20653.62%20763.17%20651.45%20768.5C665.14%20780.21%20678.82%20791.92%20692.5%20803.63ZM692.5%20786.56C684.35%20779.54%20676.2%20772.52%20668.05%20765.5C671.8%20761.09%20675.06%20755.41%20680.69%20753.24C691.18%20749.2%20702.52%20758.6%20701.88%20769.5C701.49%20776.17%20696.52%20781.64%20692.5%20786.56ZM645.2%20784.5C628.85%20781.3%20612.94%20796.98%20611.45%20812.74C610.26%20825.26%20617.87%20837.2%20629.13%20842.39C643.62%20849.07%20660.31%20841.84%20668.43%20828.93C670.83%20825.12%20673.63%20819.17%20672.98%20814.53C672.65%20812.23%20670.46%20810.15%20669.1%20808.36C665.83%20804.09%20662.88%20798.4%20658.5%20795.27C652.13%20801.02%20645.77%20806.76%20639.4%20812.5C641.77%20814.94%20644.13%20817.37%20646.5%20819.81C649.83%20817.16%20653.17%20814.51%20656.5%20811.86C657.82%20813.74%20659.15%20815.62%20660.47%20817.5C655.85%20833.74%20636.9%20837.88%20627.1%20823.36C621.07%20814.44%20624.97%20802.57%20634.46%20797.92C637.88%20796.25%20641.49%20796.01%20645.2%20795.5C645.2%20791.83%20645.2%20788.17%20645.2%20784.5Z%22%20fill%3D%22black%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20fill-rule%3D%22evenodd%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }   /* Ricardo, 5 Dec 2026: the footer's circle is the Agua GDL drop */
 </style>
 <div id="stage">
   <div class="layer" id="lb"><canvas id="bg2" width="108" height="192"></canvas></div>
   <div class="layer" id="la"><canvas id="bg" width="108" height="192"></canvas></div>
   <div id="scenes"></div>
   <canvas id="grain" width="1080" height="1920"></canvas>
-  <div id="tag"></div>
   <div id="foot"><i></i><span class="wide" style="transform-origin:100% 50%">AGUAGDL.COM</span></div>
 </div>
 <script>
@@ -91,8 +124,7 @@
    ?f=<frame> draws one frame for shoot.sh; ?play previews in a browser (preview only). */
 const FPS = 30;
 
-/* DATA: written by build.py from the repo's data. Edit build.py, not this file. */
-const DATA = {"tag": "FUENTES AL FINAL", "dur": {"b1": 5.5, "b7b": 4.5, "b12b": 6.5, "b3b": 8.4, "b4": 7.8, "b5a": 3.2, "b5b": 4.2, "b5c": 5.5, "b7": 5.5, "b8": 6.0, "b8b": 4.5, "b9": 4.8, "b10": 9.5, "b11": 2.2, "b12": 4.5, "b13": 5.0, "b14": 4.2, "b15": 4.0}, "b1": {"logo": "fotos/logo-aguagdl.svg", "mark": "2026", "over": "AGUA GDL", "head": "Guadalajara Wrapped 2026", "sub": "El año del agua", "fotos": ["fotos/b1-agua-sucia.jpg", "fotos/b1-gobernador.jpg"]}, "b7b": {"foto": "fotos/cara-jauregui.jpg", "lead": "Según el director del SIAPA, el tandeo afectaría a", "n": 23, "unit": "millones", "after": "de personas en 627 colonias de la zona metropolitana de Guadalajara.", "note": "*Ismael Jáuregui, director del SIAPA, en La Razón, 14 oct 2026."}, "b12b": {"head": "¿Quién decide sobre tu agua?", "lines": 2, "rows": [{"foto": "fotos/cara-lemus.jpg", "name": "Pablo Lemus", "line": "Gobernador · dejó Las Pintas, acordó el tandeo"}, {"foto": "fotos/cara-delgadillo.jpg", "name": "Verónica Delgadillo", "line": "Guadalajara · sobre la tarifa: «No es información que se consultó con nosotros»"}, {"foto": "fotos/cara-jauregui.jpg", "name": "Ismael Jáuregui", "line": "SIAPA · «es complicado tener una vigilancia total»"}, {"foto": "fotos/cara-barboza1.jpg", "name": "Luis Barboza", "line": "CEA · «De nada nos va a servir sanear» la presa"}, {"foto": "fotos/cara-juarez1.jpg", "name": "Antonio Juárez Trueba", "line": "ExSIAPA · despedido en marzo"}], "tail": "*Lo que cada quien hizo o dijo, según la prensa."}, "b3b": {"head": "En enero de 2026, el agua que llegaba a la Planta Miravalle tenía más de 7 veces el límite de nitrógeno amoniacal.", "svg": "<svg viewBox='0 0 900 520' width='900' height='520' style='overflow:visible;color:var(--ink)'><defs><clipPath id='cl'><rect id='clipr' x='0' y='0' width='0' height='520'/></clipPath></defs><line x1='40' x2='860' y1='391.3' y2='391.3' stroke='currentColor' stroke-width='3' stroke-dasharray='10 10' opacity='.8'/><text x='40' y='377.3' fill='currentColor' font-size='30'>límite: 0.5</text><polyline clip-path='url(#cl)' points='40.0,429.3 51.2,430.3 62.5,430.3 73.7,430.3 84.9,430.3 96.2,430.3 107.4,430.3 118.6,429.3 129.9,430.3 141.1,429.3 152.3,430.3 163.6,430.3 174.8,430.3 186.0,429.3 197.3,430.3 208.5,430.3 219.7,430.3 231.0,430.3 242.2,429.3 253.4,430.3 264.7,429.3 275.9,429.3 287.1,429.3 298.4,429.3 309.6,428.3 320.8,428.3 332.1,428.3 343.3,429.3 354.5,428.3 365.8,427.3 377.0,417.6 388.2,427.3 399.5,413.7 410.7,418.6 421.9,428.3 433.2,427.3 444.4,428.3 455.6,427.3 466.8,426.4 478.1,422.5 489.3,429.3 500.5,422.5 511.8,306.6 523.0,331.9 534.2,411.8 545.5,315.4 556.7,312.4 567.9,356.3 579.2,381.6 590.4,406.9 601.6,427.3 612.9,392.3 624.1,397.2 635.3,335.8 646.6,227.7 657.8,287.1 669.0,385.5 680.3,350.4 691.5,381.6 702.7,367.9 714.0,413.7 725.2,413.7 736.4,414.7 747.7,389.4 758.9,383.5 770.1,352.4 781.4,231.6 792.6,308.6 803.8,375.7 815.1,301.7 826.3,324.1 837.5,218.0 848.8,87.5 860.0,146.9' fill='none' stroke='currentColor' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/><circle class='pk' cx='848.8' cy='87.5' r='13' fill='currentColor'/><text class='pk' x='822.8' y='99.5' fill='currentColor' font-size='44' font-weight='800' text-anchor='end'>3.62 · enero 2026</text><text x='40' y='500' fill='currentColor' font-size='30'>2020</text><text x='860' y='500' fill='currentColor' font-size='30' text-anchor='end'>2026</text><text x='450' y='500' fill='currentColor' font-size='26' text-anchor='middle' opacity='.8'>mg/l de nitrógeno amoniacal</text></svg>", "foto": "fotos/b3b-miravalle.jpg", "cap": "Planta 1 Miravalle", "line": "El nitrógeno amoniacal proviene de orinas y heces humanas.*", "note": "*Llega con las aguas negras, según el SIAPA: de las descargas que caen al canal de Las Pintas. Agua antes de limpiarla, no la de tu llave."}, "b4": {"head": "¿Y en las casas?", "list": [{"tab": "N+ · UdeG", "n": "40", "size": 260, "line": "de turbiedad en el agua. Lo permitido: 3.<small>Investigadora de la UdeG, N+, 8 jul 2026</small>"}, {"tab": "TELEDIARIO", "n": "18 de 297", "size": 112, "line": "muestras con bacterias de suciedad.<small>Salud Jalisco, Telediario, 30 jul 2026</small>"}, {"tab": "MILENIO · CEDHJ", "n": "600", "size": 240, "line": "colonias con quejas por el agua desde 2019.<small>Derechos Humanos de Jalisco, Milenio, 8 jul 2026</small>"}]}, "b5a": {"head": "En octubre, el gobierno dejó de usar el agua de Las Pintas.", "note": "*El gobernador dijo que le caían descargas irregulares y que los expertos recomendaron no usarla."}, "b5b": {"lead": "Eso significó dejar de mandar", "n": 2500, "unit": "litros de agua por segundo", "after": "<b>Cerca de una cuarta parte de lo que usa la ciudad.</b>", "note": "*«Hasta» 2,500, según Publimetro, 8 oct 2026."}, "b5c": {"head": "El 15 de octubre", "sub": "empezaron los cortes en <b>4 de cada 10 casas</b>.", "fotos": ["fotos/collage-1.jpg", "fotos/collage-2.jpg", "fotos/collage-3.jpg", "fotos/collage-4.jpg", "fotos/collage-5.jpg", "fotos/collage-6.jpg", "fotos/collage-7.jpg", "fotos/collage-8.jpg", "fotos/collage-9.jpg", "fotos/collage-10.jpg"], "line": "Le llaman tandeo, pero hubo colonias sin agua hasta por semanas.*", "note": "*787 publicaciones de vecinos hablan de dos semanas o más. 40 % de los hogares, según el portal del gobierno."}, "b7": {"plates": [{"img": "fotos/logo-siapabot.png", "bare": 1}, {"img": "fotos/logo-guazap.png", "bare": 1}], "lead": "Quejas por falta de agua", "n": 29332, "after": "Solo en SIAPAbot:<br>Guadalajara <b>9,465</b> · Zapopan <b>7,208</b><br>Tlaquepaque <b>2,779</b> · Tonalá <b>2,272</b>", "note": "*23 oct–19 nov, en SIAPAbot, GuaZap y otros canales; cada queja contada una vez. Datos del SIAPA y de los municipios, por transparencia."}, "b8": {"foto": "fotos/b8-estadio-jalisco.jpg", "tiles": ["fotos/collage-1.jpg", "fotos/collage-2.jpg", "fotos/collage-3.jpg", "fotos/collage-4.jpg", "fotos/collage-5.jpg", "fotos/collage-6.jpg", "fotos/collage-7.jpg", "fotos/collage-8.jpg", "fotos/collage-9.jpg", "fotos/collage-10.jpg"], "plates": [{"img": "fotos/logo-siapabot.png", "bare": 1}], "q": "La colonia con más quejas<br>en SIAPAbot fue…", "label": "La colonia con más quejas en SIAPAbot", "title": "Monumental", "by": "Guadalajara, junto al Estadio Jalisco", "statLabel": "Quejas al SIAPA", "n": 371, "note": "*Del 23 oct al 19 nov. En Zapopan, los datos del SIAPA llegan al 4 nov."}, "b8b": {"plates": [{"img": "fotos/logo-zapopan.png", "h": 68}, {"txt": "Zapopan 24/7"}, {"img": "fotos/logo-guazap.png", "bare": 1}, {"txt": "Visores Zapopan"}, {"txt": "Teléfono 070"}], "lead": "La colonia con más quejas por las otras líneas fue…", "name": "Lomas de la Primavera", "n": 463, "by": "Zapopan", "note": "*Quejas al municipio, sin contar las del SIAPA. Zapopan: 15 oct–4 nov."}, "b9": {"head": "Las colonias con más quejas", "lines": 2, "rows": [{"name": "Lomas de la Primavera", "m": "Zapopan", "n": 533}, {"name": "Ciudad Granja", "m": "Zapopan", "n": 472}, {"name": "Monumental (GDL)", "m": "Guadalajara", "n": 390}, {"name": "Santa Ana Tepetitlán", "m": "Zapopan", "n": 374}, {"name": "Guadalupe Inn", "m": "Zapopan", "n": 362}], "tail": "¿Está la tuya? Búscala en aguagdl.com"}, "b10": {"dur": 9.5, "mark": "2026", "head": "Los números más altos", "tiles": ["fotos/collage-1.jpg", "fotos/collage-2.jpg", "fotos/collage-3.jpg", "fotos/collage-4.jpg", "fotos/collage-5.jpg", "fotos/collage-6.jpg", "fotos/collage-7.jpg", "fotos/collage-8.jpg", "fotos/collage-9.jpg", "fotos/collage-10.jpg"], "items": [{"n": "1,009", "label": "Quejas en un solo día", "name": "Zapopan", "by": "23 de octubre", "line": ""}, {"n": "785", "label": "Quejas en un día", "name": "Guadalajara", "by": "11 de noviembre", "line": ""}, {"n": "420", "label": "Pipas en 20 días", "name": "Zapopan", "by": "15 oct–3 nov", "line": "Pipas: camiones con tanque que mandó el municipio."}]}, "b11": {"head": "¿Y qué pasó con esas quejas?"}, "b12": {"lead": "En Zapopan, 9 de cada 10 seguían", "word": "«En proceso»", "n": 8857, "of": "de 9,828", "note": "*En la lista que el municipio fechó el 6 de noviembre."}, "b13": {"head": "Tu 2026 en 5 líneas", "rows": ["Amoniaco en la planta: <b>7 veces</b> el límite", "Hasta <b>2,500</b> litros por segundo menos", "Cortes en <b>4 de cada 10</b> casas", "<b>29,332</b> quejas por falta de agua", "Zapopan: <b>9 de cada 10</b> «en proceso»"], "tail": "*Cada dato, con su fuente, al final."}, "b14": {"a": "No lo normalices.", "b": "Repórtalo.", "body": "Si no te llega el agua o llega sucia. Y avisos gratis antes de cada corte, por Telegram.", "btn": "aguagdl.com"}, "b15": {"head": "Fuentes", "rows": ["SIAPA, oficio DG-135/2026 (amoniaco)", "rotaciondeserviciosiapa.jalisco.gob.mx (cortes, 40 %)", "La Razón, 14 oct 2026 · El Informador, 6 y 8 oct 2026", "Publimetro, 8 oct 2026 · N+, 8 jul 2026", "Telediario, 30 jul 2026 y 24 jul 2025", "Milenio, 8 jul 2026 · La Crónica, 12 y 20 oct 2026", "Transparencia: folios 140279226001293 (SIAPA),", "140284626008421 (Guadalajara) y", "140292426004981 (Zapopan)", "Publicaciones de vecinos: aguagdl.com/reportes"]}};
+const DATA = {"dur": {"b1": 7.0, "n1": 6.5, "n2": 7.5, "b3b": 10.5, "n3": 11.0, "b5c": 8.5, "b7": 8.5, "b8": 8.5, "b8b": 7.5, "b9": 8.5, "b10": 10.0, "b11": 2.5, "b12": 6.0, "m1": 6.5, "m2": 8.0, "m3": 6.5, "m4": 10.5, "m5": 7.0, "m6": 4.5, "b13": 8.5, "b12b": 17.0, "b15": 3.0}, "anios": ["2018", "2019", "2022", "2024", "2025"], "t": {"zoom": 5.2, "barra": 1.2}, "b1": {"mark": "Agua GDL", "svg": "<svg viewBox='297 183 500 726' width='100%' height='100%' style='display:block;overflow:visible'><path d=\"M688.17 426.07C688.6 433.38 690.5 440.42 691.72 447.6C693.19 456.25 694.46 464.98 695.61 473.68C699.52 503.33 699.93 533.74 695.65 563.38C680.6 667.47 616.85 761.94 525.17 813.65C503.7 825.76 480.93 836.42 457.36 843.77C441.99 848.56 426.28 851.85 410.89 856.43C394.88 847.06 376.29 825.38 364.92 810.61C319.21 751.21 300.67 672.99 316.09 599.53C331.71 525.08 383.31 459.75 425.72 398.25C472.1 330.99 511.38 259.41 548.5 186.76C553.83 193.08 559.13 208.19 563.27 216.24C574.45 237.94 586.13 259.36 597.6 280.9C616.04 315.55 637.1 349.06 658.63 381.84C668.09 396.24 679.72 411.34 688.17 426.07ZM490.74 435.5C485.48 435.85 479.27 441.45 474.88 444.4C460.29 454.21 447.33 466.02 435.16 478.66C387.13 528.56 344.82 603.48 348.99 674.5C350.51 700.36 358.92 727.36 373.93 748.62C379.13 755.98 386.45 765.41 395.69 767.69C411.16 771.5 412.61 754.41 413.34 743.5C414.2 730.61 412.84 717.42 412.63 704.5C412.34 686.92 413.06 669.01 415.33 651.58C422.8 594.18 440.86 539.85 464.73 487.26C472.72 469.63 481.99 452.73 490.74 435.5Z\" fill=\"#017cdc\" fill-rule=\"evenodd\"/><path d=\"M688.17 426.07C692.79 431.21 696.2 437.64 700.18 443.31C707.62 453.9 714.97 464.54 722.07 475.37C744.26 509.24 764.53 544.64 775.54 583.91C792.48 644.35 786.93 705.45 760.81 762.33C721.97 846.92 637.75 905.08 543.5 902.76C523.13 902.26 502.85 899.1 483.34 893.25C466.15 888.09 450.03 880.87 434.4 872.09C426.46 867.62 417.52 862.71 410.89 856.43C426.28 851.85 441.99 848.56 457.36 843.77C480.93 836.42 503.7 825.76 525.17 813.65C616.85 761.94 680.6 667.47 695.65 563.38C699.93 533.74 699.52 503.33 695.61 473.68C694.46 464.98 693.19 456.25 691.72 447.6C690.5 440.42 688.6 433.38 688.17 426.07ZM693.5 711.12C691.4 714.91 689.3 718.71 687.2 722.5C696.97 729.1 707.11 735.26 717.24 741.28C722.03 744.13 727.11 748.33 732.5 749.59C739.17 739.23 745.83 728.86 752.5 718.5C749.17 716.41 745.83 714.32 742.5 712.23C737.83 719.16 733.17 726.1 728.5 733.03C716.83 725.72 705.17 718.42 693.5 711.12ZM692.5 803.63C696.13 801.78 698.39 797.64 700.97 794.47C708.59 785.12 716.4 775.41 714.1 762.5C710.85 744.21 690.85 733.47 674.18 742.65C669.29 745.35 665.87 749.63 662.39 753.85C658.72 758.29 653.62 763.17 651.45 768.5C665.14 780.21 678.82 791.92 692.5 803.63ZM692.5 786.56C684.35 779.54 676.2 772.52 668.05 765.5C671.8 761.09 675.06 755.41 680.69 753.24C691.18 749.2 702.52 758.6 701.88 769.5C701.49 776.17 696.52 781.64 692.5 786.56ZM645.2 784.5C628.85 781.3 612.94 796.98 611.45 812.74C610.26 825.26 617.87 837.2 629.13 842.39C643.62 849.07 660.31 841.84 668.43 828.93C670.83 825.12 673.63 819.17 672.98 814.53C672.65 812.23 670.46 810.15 669.1 808.36C665.83 804.09 662.88 798.4 658.5 795.27C652.13 801.02 645.77 806.76 639.4 812.5C641.77 814.94 644.13 817.37 646.5 819.81C649.83 817.16 653.17 814.51 656.5 811.86C657.82 813.74 659.15 815.62 660.47 817.5C655.85 833.74 636.9 837.88 627.1 823.36C621.07 814.44 624.97 802.57 634.46 797.92C637.88 796.25 641.49 796.01 645.2 795.5C645.2 791.83 645.2 788.17 645.2 784.5Z\" fill=\"#015198\" fill-rule=\"evenodd\"/><path d=\"M490.74 435.5C481.99 452.73 472.72 469.63 464.73 487.26C440.86 539.85 422.8 594.18 415.33 651.58C413.06 669.01 412.34 686.92 412.63 704.5C412.84 717.42 414.2 730.61 413.34 743.5C412.61 754.41 411.16 771.5 395.69 767.69C386.45 765.41 379.13 755.98 373.93 748.62C358.92 727.36 350.51 700.36 348.99 674.5C344.82 603.48 387.13 528.56 435.16 478.66C447.33 466.02 460.29 454.21 474.88 444.4C479.27 441.45 485.48 435.85 490.74 435.5ZM693.5 711.12C705.17 718.42 716.83 725.72 728.5 733.03C733.17 726.1 737.83 719.16 742.5 712.23C745.83 714.32 749.17 716.41 752.5 718.5C745.83 728.86 739.17 739.23 732.5 749.59C727.11 748.33 722.03 744.13 717.24 741.28C707.11 735.26 696.97 729.1 687.2 722.5C689.3 718.71 691.4 714.91 693.5 711.12ZM692.5 803.63C678.82 791.92 665.14 780.21 651.45 768.5C653.62 763.17 658.72 758.29 662.39 753.85C665.87 749.63 669.29 745.35 674.18 742.65C690.85 733.47 710.85 744.21 714.1 762.5C716.4 775.41 708.59 785.12 700.97 794.47C698.39 797.64 696.13 801.78 692.5 803.63ZM692.5 786.56C696.52 781.64 701.49 776.17 701.88 769.5C702.52 758.6 691.18 749.2 680.69 753.24C675.06 755.41 671.8 761.09 668.05 765.5C676.2 772.52 684.35 779.54 692.5 786.56ZM645.2 784.5C645.2 788.17 645.2 791.83 645.2 795.5C641.49 796.01 637.88 796.25 634.46 797.92C624.97 802.57 621.07 814.44 627.1 823.36C636.9 837.88 655.85 833.74 660.47 817.5C659.15 815.62 657.82 813.74 656.5 811.86C653.17 814.51 649.83 817.16 646.5 819.81C644.13 817.37 641.77 814.94 639.4 812.5C645.77 806.76 652.13 801.02 658.5 795.27C662.88 798.4 665.83 804.09 669.1 808.36C670.46 810.15 672.65 812.23 672.98 814.53C673.63 819.17 670.83 825.12 668.43 828.93C660.31 841.84 643.62 849.07 629.13 842.39C617.87 837.2 610.26 825.26 611.45 812.74C612.94 796.98 628.85 781.3 645.2 784.5Z\" fill=\"#ffffff\" fill-rule=\"evenodd\"/></svg>", "over": "AGUA GDL", "head": "Guadalajara Wrapped 2026", "sub": "El año del agua", "fondo": "fotos/b1-agua-sucia.jpg", "foto": "fotos/grandes/b1-gobernador.jpg"}, "n1": {"lead": "De enero a marzo de 2026:", "n": 1502, "after": "reportes por agua turbia, con olor, de color raro o con sedimentos.", "b": "En 2025, en los mismos meses, fueron 1,013.", "note": "*Datos del SIAPA, en El Informador, 21 jun 2026."}, "n2": {"lead": "En marzo, investigadores de la UdeG encontraron muestras de agua en la ZMG con hasta", "n": 13, "unit": "veces", "b": "la turbiedad que permite la norma.*", "vids": [{"base": "fotos/videos-b/n2-vallarta/", "n": 166}, {"base": "fotos/videos-b/n2-rosario/", "n": 166}], "note": "*Hasta 40 unidades; la norma (NOM-127) permite 3. Telediario, 19 mar 2026."}, "b3b": {"head": "¿Por qué la mala calidad del agua?", "b": "Según datos del SIAPA, en enero de 2026 el agua que llegaba a la Planta Miravalle ya tenía más de 7 veces el límite de nitrógeno amoniacal.", "svg": "<svg viewBox='-2 -4 90 52' style='width:900px;height:auto;overflow:visible'><defs><clipPath id='clip'><rect id='clipr' x='-2' y='-6' width='0' height='60'/></clipPath></defs><line x1='0' x2='86' y1='34.4' y2='34.4' stroke='#f2f2f2' stroke-dasharray='1.5 1.5' stroke-width='.35'/><text x='0' y='33.2' fill='#f49088' font-size='2.9'>límite 0.5</text><polyline clip-path='url(#clip)' points='0.0,38.2 1.2,38.3 2.4,38.3 3.5,38.3 4.7,38.3 5.9,38.3 7.1,38.3 8.2,38.2 9.4,38.3 10.6,38.2 11.8,38.3 13.0,38.3 14.1,38.3 15.3,38.2 16.5,38.3 17.7,38.3 18.8,38.3 20.0,38.3 21.2,38.2 22.4,38.3 23.6,38.2 24.7,38.2 25.9,38.2 27.1,38.2 28.3,38.1 29.5,38.1 30.6,38.1 31.8,38.2 33.0,38.1 34.2,38.0 35.3,37.0 36.5,38.0 37.7,36.7 38.9,37.1 40.1,38.1 41.2,38.0 42.4,38.1 43.6,38.0 44.8,37.9 45.9,37.5 47.1,38.2 48.3,37.5 49.5,25.9 50.7,28.4 51.8,36.5 53.0,26.8 54.2,26.5 55.4,30.9 56.5,33.4 57.7,36.0 58.9,38.0 60.1,34.5 61.3,35.0 62.4,28.8 63.6,17.9 64.8,23.9 66.0,33.8 67.2,30.3 68.3,33.4 69.5,32.0 70.7,36.7 71.9,36.7 73.0,36.8 74.2,34.2 75.4,33.6 76.6,30.5 77.8,18.3 78.9,26.1 80.1,32.8 81.3,25.4 82.5,27.6 83.6,17.0 84.8,3.8 86.0,9.8' fill='none' stroke='#f49088' stroke-width='1.1' stroke-linejoin='round'/><circle class='pk' cx='84.8' cy='3.8' r='1.5' fill='#f49088'/><text class='pk' x='86' y='0.6' fill='#f49088' font-size='4.2' font-weight='800' text-anchor='end'>3.62 · ene 2026</text><text x='0' y='47' fill='#f49088' font-size='2.9' opacity='.8'>2020</text><text x='86' y='47' fill='#f49088' font-size='2.9' opacity='.8' text-anchor='end'>2026</text></svg>", "foto": "fotos/b3b-miravalle.jpg", "line": "El nitrógeno amoniacal proviene de <b>orinas y heces humanas</b>.*", "note": "*Llega con las aguas negras, según el SIAPA: de las descargas que caen al canal de Las Pintas. Agua antes de limpiarla, no la de tu llave."}, "n3": {"a": "11 de octubre", "b": "La primera mega marcha", "p1": "<b>10 mil personas</b> caminaron de La Minerva a Casa Jalisco por agua limpia. La policía usó <b>gas lacrimógeno</b> cuando el gobernador había dicho que la marcha sería segura, incluso para las familias.", "p2": "Se vio el uso de <b>fuerza excesiva</b> por la policía, y <b>10 detenidos</b> denunciaron golpes dentro de Casa Jalisco.", "vids": [{"base": "fotos/videos-b/n3-policia/", "n": 259}, {"base": "fotos/videos-b/n3-colmena/", "n": 251}, {"base": "fotos/videos-b/n3-humo/", "n": 247}]}, "b5c": {"a": "<b>En octubre, el gobierno dejó de usar el agua de Las Pintas</b>* y <b>el 15 de octubre</b> empezaron los cortes en <b>4 de cada 10 casas</b>.", "b": "Le llaman tandeo, pero hubo colonias sin agua hasta por semanas.**", "fotos": ["fotos/collage-1.jpg", "fotos/collage-2.jpg", "fotos/collage-3.jpg", "fotos/grandes/collage-4.jpg", "fotos/grandes/collage-5.jpg", "fotos/collage-6.jpg", "fotos/grandes/collage-7.jpg", "fotos/grandes/collage-8.jpg", "fotos/grandes/collage-9.jpg", "fotos/collage-10.jpg"], "lugares": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "note": "*El gobernador dijo que le caían descargas irregulares y que los expertos recomendaron no usarla.<br>**787 publicaciones de vecinos hablan de dos semanas o más. 40 % de los hogares, según el portal del gobierno."}, "b7": {"logos": [{"img": "guion-v417/logos/siapabot-lav.png", "h": 62, "w": 361.5}, {"img": "guion-v417/logos/guazap-lav.png", "h": 70, "w": 244.7}], "lead": "Del 15 de octubre al 19 de noviembre, en <b>SIAPAbot</b>, <b>GuaZap</b> y otros canales:", "n": 29332, "unit": "quejas por falta de agua", "bars": [{"name": "Zapopan", "n": 13784, "txt": "13,784"}, {"name": "Guadalajara", "n": 10481, "txt": "10,481"}, {"name": "Tlaquepaque", "n": 2779, "txt": "2,779"}, {"name": "Tonalá", "n": 2272, "txt": "2,272"}], "note": "*Cada queja contada una vez. Datos del SIAPA y de los municipios por transparencia; 15 oct–19 nov. Guadalajara y Zapopan mandaron sus propias listas; de Tlaquepaque y Tonalá solo hay SIAPAbot."}, "b8": {"logos": [[{"img": "logos/guadalajara-lav.svg", "h": 96, "w": 77.2}, {"img": "guion-v417/logos/siapabot-lav.png", "h": 62, "w": 361.5}], [{"txt": "Teléfono 070"}, {"img": "guion-v417/logos/guazap-lav.png", "h": 70, "w": 244.7}]], "q": "En Guadalajara, la colonia con más quejas fue…", "title": "Monumental", "n": 390, "by": "371 por SIAPAbot · 18 por el 070 · 1 en persona", "foto": "fotos/grandes/b8-estadio-jalisco.jpg", "tiles": ["fotos/collage-1.jpg", "fotos/collage-2.jpg", "fotos/collage-3.jpg", "fotos/grandes/collage-4.jpg", "fotos/grandes/collage-5.jpg", "fotos/collage-6.jpg", "fotos/grandes/collage-7.jpg", "fotos/grandes/collage-8.jpg", "fotos/grandes/collage-9.jpg", "fotos/collage-10.jpg"], "note": "*Lista de quejas del Ayuntamiento de Guadalajara, por transparencia. 15 oct–19 nov."}, "b8b": {"logos": [[{"img": "guion-v417/logos/zapopan-lav.png", "h": 92, "w": 72.7}, {"txt": "Zapopan 24/7"}, {"img": "guion-v417/logos/siapabot-lav.png", "h": 62, "w": 361.5}], [{"txt": "Visores Zapopan"}, {"img": "guion-v417/logos/guazap-lav.png", "h": 70, "w": 244.7}]], "q": "En Zapopan, la colonia con más quejas fue…", "name": "Lomas de la Primavera", "n": 533, "by": "375 por la línea Zapopan 24/7 · 70 por SIAPAbot · 64 por Visores · 24 por otras", "note": "*Lista de quejas del Ayuntamiento de Zapopan, por transparencia. Solo llega al 4 nov."}, "b9": {"head": "Las colonias con más quejas", "lists": [{"escudo": "logos/guadalajara-cor.svg", "name": "Guadalajara", "rows": [["Monumental", 390], ["Oro", 347], ["Atlas", 327]], "por": "Sobre todo por:", "logo": {"img": "guion-v417/logos/siapabot-cor.png", "h": 56, "w": 326.5}}, {"escudo": "guion-v417/logos/zapopan-cor.png", "name": "Zapopan", "rows": [["Lomas de la Primavera", 533], ["Ciudad Granja", 472], ["Santa Ana Tepetitlán", 374]], "por": "Sobre todo por:", "logo": {"txt": "Zapopan 24/7"}}], "q": "¿Está la tuya? Búscala en aguagdl.com", "note": "*Listas de cada ayuntamiento, por transparencia: Guadalajara 15 oct–19 nov, Zapopan 15 oct–4 nov. Tlaquepaque y Tonalá: el SIAPA no dio la colonia."}, "b10": {"head": "Los números más altos", "mark": "2026", "ch": [2.2, 4.8, 7.4], "tiles": ["fotos/collage-1.jpg", "fotos/collage-2.jpg", "fotos/collage-3.jpg", "fotos/grandes/collage-4.jpg", "fotos/grandes/collage-5.jpg", "fotos/collage-6.jpg", "fotos/grandes/collage-7.jpg", "fotos/grandes/collage-8.jpg", "fotos/grandes/collage-9.jpg", "fotos/collage-10.jpg"], "items": [{"rank": "1", "n": "1,009", "name": "1,009 quejas en un solo día", "by": "Zapopan, 23 de octubre", "two": true}, {"rank": "2", "n": "785", "name": "785 en un día", "by": "Guadalajara, 11 de noviembre"}, {"rank": "3", "n": "420", "name": "420 pipas", "by": "(camiones con tanque) mandó Zapopan en 20 días"}]}, "b11": {"head": "¿Y qué pasó con esas quejas?"}, "b12": {"lead": "En Zapopan,", "n": 9, "of": "de cada 10", "word": "seguían “En proceso”", "pct": "(o 90 %)", "note": "8,857 de 9,828, en la lista que el municipio fechó el 6 de noviembre."}, "m1": {"foto": "fotos/grandes/m/lemus.jpg", "a": "Pablo Lemus llama al problema del agua “este tema de décadas”.", "b": "Veamos qué hizo Movimiento Ciudadano cuando llegó al poder.", "note": "*@PabloLemusN en X, 1 nov. 2026."}, "m5": {"queda": 0.1914}, "tunel": [{"id": "m2", "a": "2019", "acc": "cor", "circ": "<img src='guion-v417/m/alfaro.jpg' style='width:100%;height:100%;object-fit:cover;display:block'>", "tx": "El primer año de MC en el poder.<br>¿Y qué hacen?<br><b>RECORTAN la inversión en obra pública del SIAPA:</b><span class='w'>32.6 %</span>", "ast": "Menos dinero para obras: tubos nuevos, arreglar tubos rotos y fugas, pozos y plantas que limpian el agua.<br>*Obra pública (conceptos 6100 y 6200), gasto devengado, 2019 contra 2018, ya descontada la inflación."}, {"id": "m3", "a": "2022", "acc": "lim", "circ": "<img src='fotos/grandes/m/cedhj-10-2022.jpg' style='width:432px;height:auto;display:block;transform:rotate(-5deg) translateY(43px);box-shadow:0 16px 43px rgb(0 0 0 / .7)'>", "tx": "La Comisión Estatal de Derechos Humanos <b>comprobó</b> que se violaron los derechos al agua y a la salud. 😡<br><b>¿Qué hizo MC con esta info? 🤔</b>", "ast": "CEDHJ, feb. 2022 · Milenio, mar. 2026"}, {"id": "m4", "a": "2024", "acc": "lav", "draw": "dona", "txs": "font-size:35px", "circ": "<div class='zoom'><div class='hoyo'><b>94.6 %</b><span>usado</span></div></div><div class='zl'><span style='top:62px'>el 5.4 % que no usó:</span><b>$295,642,765</b><span style='top:462px;font-size:28px'>casi 300 millones<br>de pesos</span></div>", "tx": "El SIAPA cobró <b>más de 5 mil millones</b> de pesos 🤑, como anillo al dedo 💍, porque su propio plan 📝 decía que su equipo estaba obsoleto.<br>Pero solo usó el <b>94.6%</b> de su dinero 😐<br>¿A dónde se fueron los <b>$295 millones</b> de pesos que no gastó? 🤷‍♂️🤷‍♀️💸", "ast": "SIAPA cobró $5,480M y gastó $295M menos. ASEJ, auditoría 2024, p. 67."}, {"id": "m5", "a": "2025", "acc": "cor", "draw": "barras", "circ": "<div class='barras'><div><span style='height:259px;background:#3a64d8'></span><b>2018</b></div><div><span class='rojo' style='background:#d02020'></span><b>2025</b></div></div>", "tx": "Para el 2025, el SIAPA ya había reducido su inversión en obra pública<span class='w' style='color:#ff4a3a'>81%</span>comparado con 2018.", "ast": "Ya descontada la inflación. Fuente: estados financieros de cierre del SIAPA, 2018–2025."}], "m6": {"head": "No son décadas. Son los años en los que Movimiento Ciudadano ha estado en el poder.", "url": "aguagdl.com"}, "b13": {"head": "Tu 2026 en 5 líneas", "rows": ["Llegando a 2026, SIAPA recorta la inversión a obra pública: <b>−81 %</b> de 2018 a 2025", "Amoniaco en el agua de la planta: <b>7 veces el límite</b>", "Cortes en <b>4 de cada 10</b> casas", "<b>29,332</b> quejas por falta de agua", "En Zapopan, <b>9 de cada 10</b> “en proceso”"], "note": "*Cada dato, con su fuente, al final."}, "b12b": {"head": "¿Quién decide sobre tu agua?", "pack": "¿Quién decide sobre tu agua?", "tab": "AGUA GDL 2026", "sw": [5.6, 10.0, 12.4, 14.6], "note": "*Lo que cada quien hizo o dijo, según la prensa.", "list": [{"foto": "fotos/grandes/cara-lemus.jpg", "name": "Pablo Lemus", "rol": "gobernador", "line": "Dejó de usar Las Pintas y acordó el tandeo con los alcaldes del SIAPA."}, {"foto": "fotos/cara-delgadillo-ricardo.jpg", "name": "Verónica Delgadillo", "rol": "alcaldesa de Guadalajara", "line": "Su municipio está en la Junta del SIAPA que acordó el tandeo. Su representante votó por subir la tarifa del agua de 2026; ella dijo: “No es información que se consultó con nosotros”."}, {"foto": "fotos/grandes/cara-jauregui.jpg", "name": "Ismael Jáuregui", "rol": "director del SIAPA", "line": "“es complicado tener una vigilancia total” del canal."}, {"foto": "fotos/grandes/cara-barboza1.jpg", "name": "Luis Barboza", "rol": "titular de la CEA", "line": "“De nada nos va a servir sanear” la presa si le sigue llegando agua residual."}, {"foto": "fotos/grandes/cara-juarez1.jpg", "name": "Antonio Juárez Trueba", "rol": "exdirector del SIAPA", "line": "Despedido en marzo."}]}, "b15": {"head": "Fuentes", "url": "aguagdl.com", "rows": ["SIAPA, oficio DG-135/2026 (amoniaco) y estados financieros 2018–2025", "ASEJ, Informe Individual del SIAPA 2024 · CEDHJ, Recomendación 10/2022", "Transparencia: folios 140279226001293 (SIAPA), 140284626008421 (Guadalajara) y 140292426004981 (Zapopan); Protección Civil de Zapopan, oficio 011300/2026/0150", "rotaciondeserviciosiapa.jalisco.gob.mx (cortes, 40 %)", "El Informador, 23 mar, 21 jun, 6 y 8 oct 2026 · Telediario, 24 jul 2025 y 19 mar 2026", "Animal Político, 12, 15 y 18 oct 2026 · El Imparcial e Infobae, 11 oct 2026", "La Crónica, 12 y 20 oct 2026 · @PabloLemusN en X, 1 nov 2026", "Publicaciones de vecinos: aguagdl.com/reportes", "Fotos de Lemus: ComunicaciónJalisco, CC BY-SA 4.0"]}};
 
 /* Palettes sampled from the reference stills (hex measured, 8-level buckets). */
 const PAL = {
@@ -101,6 +133,9 @@ const PAL = {
   lime:     { ink: "#c8e870", ramp: ["#33451a", "#5b7c25", "#c8e870", "#f49088", "#7388d8", "#a0a0f4"] }
 };
 const BG = [26, 26, 26];
+
+/* Timeline in seconds. Durations marked M were measured on the reference; E were read by eye. */
+
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const prog = (t, t0, d) => clamp((t - t0) / d);
@@ -357,7 +392,7 @@ function bgGlow(pal, t, up = 0) {
 (function grain() { const c = document.getElementById("grain"), x = c.getContext("2d"), im = x.createImageData(1080, 1920), r = rnd(42);
   for (let i = 0; i < im.data.length; i += 4) { const v = 255 * r(); im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); })();
 
-/* Measured tables, copied from plantilla.html by build.py. */
+/* ---------- scenes ---------- */
 const MARK_B = [[0.450,"7a9aa1 7a9aa1 7a9aa1 7a9aa1 7a9aa1 7a9aa1 7a9aa1 7a9aa1 7a9aa1"], [0.500,"7a9aa1 7a9aa1 7a9aa1 7a9aa1 7a9aa1 7a9aa1 80a3aa 8fa9a3 969c84"], [0.533,"7899a0 7899a0 7899a0 7899a0 7899a0 81a4ac 88aaab a2aa8f aca376"], [0.567,"7899a0 7899a0 7899a0 77979e 77989f 81a2a6 9daf9b bcb17c c1a96a"], [0.600,"76949b 799aa1 7899a0 77979d 82a0a0 9fad99 c1b47c d1b268 c6ab68"], [0.633,"7e9fa6 7c9ea5 7c9da4 80a0a4 93a49e b8b281 d5b567 d9b566 ceb16a"], [0.667,"80a3aa 83a7ae 8bacaf 97afa6 a7ae94 cdb56e deb761 deb865 d4b56a"], [0.700,"8aacaf 99b5b0 a8baaa b2b698 bbb484 d8b764 e6b95d e4b962 ddb969"], [0.733,"a8b7a1 bbc09b c6c092 caba83 ceb877 deb963 eaba5d e5bc66 e0bf71"], [0.767,"cdbe81 d7c07b dcbf73 d9bd6f d8bc6f e1bc67 e8bd64 d9c584 d5c990"], [0.800,"e5bd68 ebbc60 eabd61 e1bf69 dcc374 dec57e d9c990 ced2a9 c5cdaa"], [0.833,"eebd5e f1bb59 edbd60 e1c173 daca85 d3cf98 c0ca9f b1c396 819175"], [0.867,"f1bc59 f1bc59 e6c16e dbc885 d1ce94 bdc38f 97aa75 6f8b48 4e4f6d"], [0.900,"f6bb54 f2bd5b e4c576 dacb88 c0c688 8ea260 627d32 505950 504b96"], [0.933,"fab94b f1bd5b e2c577 ccc783 98a963 658031 51692d 525875 5249bc"], [0.967,"fdb847 ebc065 ddc477 aeb570 748c3e 547317 52663d 565ea4 5551c7"], [1.000,"fcb94a e9c168 cbbf73 8da053 5b7823 517018 566c60 5a61c0 5757cd"], [1.033,"f2bc58 e0c16d b0b46a 6d8a37 507011 517124 5a7387 5b65cd 5758d4"], [1.067,"eebe5f d6c06f 9aa85c 5b7925 4f6f0b 54762e 5e77a4 5d6bd3 5653d5"], [1.100,"e9bf63 c6bd6f 879d4f 527119 4e6e0a 567c39 5f7bb0 5f6fd6 5653d5"], [1.167,"e5c069 b5b76c 749141 4f6f0c 4e6f0a 5b8355 617dc5 6074da 5550d4"], [1.300,"e3c26b b2b76d 6e8e3a 4f6f09 4f700a 5b8459 627fc9 6176db 554fd4"], [1.600,"e5c067 bab86c 779443 4f6e1c 4d6d16 587b59 5f79c0 5f73d8 5655d5"], [2.000,"eac062 c7bc6b 8a9e4d 547231 4a5a3b 526c61 5c70ac 5e69d5 595cd6"], [2.400,"ecbe5f caba67 8f9e4d 55732e 4b5b3b 546a66 5a6cb0 5d67d5 595bd7"], [2.500,"edbb55 c2b35a 828f36 506f15 4e6641 596f85 5d6ad0 5d6ad6 544dd3"], [2.567,"ebb64e b6a647 75811f 4f6c13 536e58 5d71b7 5d6ad6 5b63d7 5140cf"], [2.633,"deaf44 9f942b 697814 51703d 5c75a0 5e6ed7 5b67d4 554fd1 4f3acd"], [2.700,"cba335 938a20 5d7a3a 5c7aa0 5d73c9 5869cf 5356cb 5147cd 4f3bcc"], [2.767,"aa922e 7f9064 6486b4 5e7ecc 5456cb 504ac8 4d41c1 4b3cbc 4635ac"], [2.880,"4f3bcc 4f3bcc 4f3bcc 4f3bcc 4f3bcc 4f3bcc 4f3bcc 4f3bcc 4f3bcc"]].map(([t, r]) => [t, r.split(" ").map(c => hex("#" + c))]);
 const MARK_Y = [[0.533,"759399 759399 759399 759399 759399 759399 759399 759399 759399"], [0.600,"759399 759399 759399 759399 759399 8eadaa a0a782 998758 998758"], [0.633,"77979c 77979c 77979c 77979c 90a99f a8ab80 b89d58 a78947 a78947"], [0.667,"7b9aa0 7b9aa0 7b9aa0 99af9f a8a67a c2a258 c79949 a98b45 a98b45"], [0.700,"728c90 728c90 9aae99 b2a874 bd9e56 d0a14e c39949 8a8044 8a8044"], [0.733,"8d9d8a 8d9d8a b6a66d c7a053 ca9e52 d1a653 a09250 586836 586836"], [0.767,"a89a65 a89a65 cd9f4c d2a14b caa357 b6a45d 6b7e48 42581a 42581a"], [0.800,"bf9648 bf9648 d7a145 d9a74d b8a262 829360 4f692b 405610 405610"], [0.833,"ca9a43 ca9a43 dda647 d7ad53 9c9f6d 607e4c 455e12 415716 415716"], [0.867,"d4a045 d4a045 e4ab49 c4b36b 7a9271 516e2e 435b0d 465928 465928"], [0.900,"dfa847 dfa847 e3b153 abb784 668663 4a6615 445b12 53615a 52577c"], [0.933,"eeb24a eeb24a daba6b 96b68e 5e7e4e 49650c 49612a 60688d 5c5da5"], [0.967,"f8b649 f8b649 d6c786 88b28a 557331 4a6809 566e5d 6260b2 5e59bb"], [1.000,"fab646 fab646 d1ce98 7faa77 4f6e14 4d6c09 677880 5a50cb 564bc1"], [1.033,"fbb645 fbb645 cdcd97 759f5f 4d6e07 517119 6d7aa4 4f3ccb 4c39b9"], [1.067,"fbb745 fbb745 c7c98b 6a914b 4f6f09 5d7f41 7178c6 4c37c9 4733ac"], [1.100,"fbb645 fbb645 bfc482 5f8339 4f7012 698f62 6e6fd5 4b37c9 4232a2"], [1.167,"fab746 fab746 b8bd79 557625 54743c 7ba288 6866d7 4b36c8 4332a1"], [1.300,"fab746 fab746 b4bc79 567827 5a7b7e 7da58d 6765d7 4b36c8 4232a1"], [1.600,"f8b747 f8b747 aabb81 5f8337 587983 7aa287 6969d8 4b36c9 41319f"], [2.000,"efb957 efb957 9bbd8e 5e8235 566e90 709973 7176d9 4b37c8 41319e"], [2.400,"ecba5f ecba5f 97be93 5f8437 515f95 6d946b 757cd9 4c37c9 41319a"], [2.500,"e9bc65 e9bc65 91bb90 608538 55698f 6e966e 7277d8 4b37c8 403199"], [2.567,"e5bf67 e5bf67 84ae79 53741d 557529 789f7f 6764d5 4b36c8 413199"], [2.633,"d0c176 d0c176 729958 4d6d0a 506f1f 7d98a0 564bcc 4b37c6 3f3092"], [2.700,"9bac72 9bac72 567622 4a6a08 668759 6d74c6 4d3bc3 4936b9 3b2d83"], [2.767,"5d7839 5d7839 46620a 516f23 677498 564dc3 4635aa 3e2f95 2f265a"], [2.880,"4c38c8 4c38c8 4c38c8 4c38c8 4c38c8 4c38c8 4c38c8 4c38c8 4c38c8"]].map(([t, r]) => [t, r.split(" ").map(c => hex("#" + c))]);
 const MARK_S = [[.3, 0], [.333, .07], [.367, .15], [.4, .25], [.433, .36], [.467, .5], [.5, .63], [.533, .78], [.567, .88], [.6, .95], [.633, .985], [.667, 1]];
@@ -375,23 +410,44 @@ const scanAt = t => { let i = 0; while (i < SCAN.length - 2 && t > SCAN[i + 1][0
 const scanW = d => { let i = 0; while (i < SCAN_W.length - 2 && d > SCAN_W[i + 1][0]) i++; const a = SCAN_W[i], b = SCAN_W[i + 1]; return lerp(a[1], b[1], clamp((d - a[0]) / (b[0] - a[0]))); };
 const FLY_W = [.153, .157, .167, .176, .194, .213, .241, .269, .296, .333, .380, .426, .481, .546, .620, .694, .773, .843, .907, .954, .981, 1];
 const FLY_O = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, .97, .93, .88, .81, .72, .59, .43, .25];
+function odometer(node, target, e) {                                // digits roll upward into place
+  const n = String(target).length; let h = "";
+  for (let i = n - 1; i >= 0; i--) { const pos = target / Math.pow(10, i) * e, a = Math.floor(pos), p10 = Math.pow(10, i), f = i === 0 ? pos - a : clamp(target * e % p10 - (p10 - 1));  // a digit moves only as the ones below pass 9 → 0 (the old «(pos - a) * 4 - 3» left 29,316's 2 half-rolled, 2 Dec 2026)
+    const show = i === 0 || pos >= 1;
+    h += `<span class="digit" style="opacity:${show ? 1 : 0}"><span style="transform:translateY(${-f * 100}%)">${a % 10}</span><span style="transform:translateY(${-f * 100}%)">${(a + 1) % 10}</span></span>`; }
+  node.innerHTML = h; }
 const COLLAGE = [[.104, 0, .375, -8], [.667, .156, .167, 3], [.50, .146, .167, 0], [.02, .354, .177, 0], [.50, .32, .167, 0], [.635, .385, .177, 0], [.80, .385, .177, 0],
   [.25, .47, .167, 0], [.02, .52, .19, -2], [.417, .48, .167, 0], [.635, .56, .177, 0], [.80, .56, .177, 0], [.25, .635, .167, 0], [.417, .635, .167, 0]];
 const CR_D = [491.5, 452, 410, 370.5, 336, 305.5, 279.5, 253.5, 234, 215, 197.5, 181, 167, 154, 141, 130, 119.5, 110, 101.5, 93, 85, 78, 71, 65, 59, 54, 49, 44, 39.5, 35.5, 32, 28, 25, 22, 19, 17, 14, 12, 10, 8.5, 7, 5.5, 4, 3, 2.5, 2, 1, 1, .5, 0];
 const CR_LAG = [0, .12, .245, .29, .32, .34], CR_PX = [0, -7, -31, 12, -13, 4, 4], CR_PY = [0, -31, -45, -59, -78, -93, -93], CR_PR = [0, 0, 1.2, .3, 0, -1.5, -1.5];
 const CR_SWX = [0, -3, -22, -25, -29, -38, -47, -58, -66], CR_SWO = [1, 1, 1, 1, .85, .55, .3, .12, 0];
 const crRise = t => { const f = (t - .1) * 60; return (f < 0 ? CR_D[0] - f * 40 : table(CR_D, f)) * 1080 / 402; };
-
-/* Guadalajara Wrapped 2026: the scenes. build.py puts this file after the template's head (styles, helpers, traced backgrounds) and the
-   template's measured tables (MARK_*, SCAN*, FLY_*, COLLAGE, CR_*); nothing here is measured again. Texts and figures come from DATA (build.py).
-   Scenes change by fading in place: the old one goes out in 0.10 s, the new one's pieces come in with enter() (vetos.md, 2 Dec 2026: no slide push). */
+const FLIP_A = [0, 10, 25, 55, 85, 95, 115, 130, 145, 157, 165, 170, 174, 177, 179, 180];   // E (60 fps sheet from 4.767 s): degrees turned, one value per 1/60 s; edge-on after 0.07 s, flat after 0.25 s
+const pw = (xs, ys, x) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return lerp(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1])); return ys[ys.length - 1]; };
+function chromeStar(seed) { const V = 50, H = 31, warm = ["#f08a3a", "#b9c0d4"], g = [], f = [];
+  // edge (by eye against the reference's 3x crop): each arm's half-width tapers slowly to its tip and flares near the centre; the edge is where a ray from the centre leaves every arm
+  const ARMS = [[1, 0, H], [0, -1, V], [-1, 0, H], [0, 1, V]], hw = (r, L) => 3.2 * Math.pow(1 - r / L, 1.3) + 6 * Math.exp(-r / 4);
+  const inside = (x, y) => ARMS.some(([ax, ay, L]) => { const r = x * ax + y * ay; return r >= 0 && r <= L && Math.abs(x * ay - y * ax) <= hw(r, L); });
+  const pt = a => { const c = Math.cos(a), s = -Math.sin(a); let r = 0; while (r < 52 && inside(c * (r + 0.1), s * (r + 0.1))) r += 0.1; return [50 + c * r, 50 + s * r]; };
+  for (let j = 0; j < 8; j++) { const a0 = j * Math.PI / 4, a1 = a0 + Math.PI / 4, arm = Math.round((j % 2 ? a1 : a0) / (Math.PI / 2)) % 4, id = `g${j}`;
+    const ax = [[1, 0], [0, -1], [-1, 0], [0, 1]][arm], mid = pt((a0 + a1) / 2); let n = [-ax[1], ax[0]]; if (n[0] * (mid[0] - 50) + n[1] * (mid[1] - 50) < 0) n = [-n[0], -n[1]];
+    const w = warm[(j + seed) % 2], pts = []; for (let k = 0; k <= 48; k++) pts.push(pt(a0 + (a1 - a0) * k / 48).map(v => v.toFixed(2)).join(","));
+    g.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="50" y1="50" x2="${50 + n[0] * 5}" y2="${50 + n[1] * 5}"><stop offset="0" stop-color="#0a1fb0"/><stop offset=".2" stop-color="#1460f0"/><stop offset=".34" stop-color="#38c8ff"/><stop offset=".46" stop-color="#ffffff"/><stop offset=".62" stop-color="${w}"/><stop offset=".8" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde8"/></linearGradient>`);
+    f.push(`<path fill="url(#${id})" d="M50 50L${pts.join("L")}Z"/>`); }
+  const ridge = `<path d="M50 ${50 - V + 4}L50 ${50 + V - 4}M${50 - H + 3} 50L${50 + H - 3} 50" stroke="url(#rg)" stroke-width=".7" opacity=".85" stroke-linecap="round"/>`;
+  const core = `<radialGradient id="cg"><stop offset="0" stop-color="#e8fbff"/><stop offset=".35" stop-color="#2a8cff" stop-opacity=".9"/><stop offset="1" stop-color="#0a2fd0" stop-opacity="0"/></radialGradient>`;
+  const rg = `<linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd8ff"/><stop offset=".5" stop-color="#e6fbff"/><stop offset="1" stop-color="#2f8cf8"/></linearGradient>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${g.join("")}${core}${rg}<clipPath id="cl">${f.join("")}</clipPath><filter id="sm" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".45"/></filter></defs><g clip-path="url(#cl)"><g filter="url(#sm)">${f.join("")}</g></g><ellipse cx="50" cy="50" rx="4" ry="7" fill="url(#cg)"/>${ridge}</svg>`;
+  return "'data:image/svg+xml," + encodeURIComponent(svg).replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/'/g, "%27") + "'"; }
+/* Guadalajara Wrapped 2026, guion v4.17: the scenes. build.py puts this file after the template's head (styles, helpers, traced backgrounds and the
+   measured tables MARK_*, SCAN*, FLY_*, COLLAGE, CR_*, FLIP_A); nothing here is measured again. Every word on screen comes from DATA (build.py checks it
+   against the guion page). Scenes change by fading in place: the old one out in 0.10 s, the new one's pieces in with enter() (vetos.md, 2 Dec 2026). */
 const S = {}, ORDER = [];
-function scene(name, draw) { const s = S[name] = { el: el(scenesEl, "scene") }; ORDER.push([name, draw]); return s; }
+function scene(name, draw, opt) { const s = S[name] = { el: el(scenesEl, "scene"), opt: opt || {} }; ORDER.push([name, draw]); return s; }
 const D = DATA;
 
-/* Backgrounds: the template's own, with the ramp or the clock handed in. */
+/* ---------- backgrounds: the template's, kept to the top and the bottom ---------- */
 const RAMP_A = ARC_K.map((k, i) => [k, ARC_A[i]]), RAMP_B = ARC_K.map((k, i) => [k, ARC_B[i]]);
-/* bgArcs with one ramp for the whole scene; k slows the trace so its 5 s cover a longer scene. */
 function bgArcsR(ramp, t, k = 1) { const rec = t * k + 4.085, peak = 685 + 12.5 * (rec - 3.5);
   let k0 = 0; while (k0 < ARC_TT.length - 2 && rec >= ARC_TT[k0 + 1]) k0++; const k1 = k0 + 1, kf = clamp((rec - ARC_TT[k0]) / (ARC_TT[k1] - ARC_TT[k0]));
   drawRGB(270, 480, (u, v) => { const X = u * 402, Y = v * 874; let h = 0;
@@ -402,198 +458,251 @@ function bgArcsR(ramp, t, k = 1) { const rec = t * k + 4.085, peak = 685 + 12.5 
       h = lerp(at(ARC_T[k0]), at(ARC_T[k1]), kf) / 255; }
     return rampRGB(ramp, h); });
 }
-/* bgCrateH with another ramp (it is one height per pixel). */
-function bgCrateR(ramp, t) { const f = clamp(t * CRH_FPS, 0, CRH_N - 1.001), i = Math.floor(f), g = f - i, n = CRH_BUF.length, W = CRH_GW;
-  for (let j = 0; j < n; j++) CRH_BUF[j] = CRH_M[j] / 255;
-  CRH_C.forEach((c, k) => { const a = lerp(c[i], c[i + 1], g) * CRH_K[k], o = k * n; for (let j = 0; j < n; j++) CRH_BUF[j] += a * CRH_V[o + j]; });
-  const row = (b, a, fx) => { const o = clamp(b, 0, CRH_GH - 1) * W; return cub(CRH_BUF[o + Math.max(a - 1, 0)], CRH_BUF[o + a], CRH_BUF[o + Math.min(a + 1, W - 1)], CRH_BUF[o + Math.min(a + 2, W - 1)], fx); };
-  drawRGB(405, 720, (u, v) => { const x = clamp((u * 402 - 1) / 3, 0, W - 1.001), y = clamp((((v * 1920 - 960) / 2349 + .5) * 874 - 104) / 3, 0, CRH_GH - 1.001);
-    const a = Math.floor(x), b = Math.floor(y), fx = x - a, fy = y - b;
-    return rampRGB(ramp, clamp(cub(row(b - 1, a, fx), row(b, a, fx), row(b + 1, a, fx), row(b + 2, a, fx), fy) * (1 - clamp((y - (CRH_GH - 13)) / 10)))); });
-}
-
-/* Rolling number: the template's odometer with thousands commas, or one decimal (dec = 1: 23 reads 2.3). */
-function roll(node, target, e, dec = 0) { const n = String(target).length; let h = "";
-  for (let i = n - 1; i >= 0; i--) { const pos = target / Math.pow(10, i) * e, a = Math.floor(pos), p10 = Math.pow(10, i), f = i === 0 ? pos - a : clamp(target * e % p10 - (p10 - 1));
-    const show = i <= dec || pos >= 1;
-    h += `<span class="digit" style="opacity:${show ? 1 : 0}"><span style="transform:translateY(${-f * 100}%)">${a % 10}</span><span style="transform:translateY(${-f * 100}%)">${(a + 1) % 10}</span></span>`;
-    if (dec && i === dec) h += "."; else if (!dec && i && i % 3 === 0) h += `<span style="opacity:${show ? 1 : 0}">,</span>`; }
-  node.innerHTML = h; }
-
-/* A slide made of blocks. Block: [class, html, top px, enters at s, extra style, leaves at s]. A <span class="num" data-n data-dec> rolls for 0.8 s
-   from 0.2 s after its block comes in (skill: label, then the number 0.2 s later). */
-function blocks(name, pal, bg, list) { const s = scene(name, t => { bg(t);
-    s.bl.forEach(b => { enter(b.d, t, b.at); if (b.out != null) b.d.style.opacity *= 1 - prog(t, b.out - .1, .1);
-      b.nums.forEach(n => roll(n, +n.dataset.n, outC(prog(t, b.at + .2, .8)), +n.dataset.dec || 0)); });
-    return pal; });
-  s.bl = list.map(([cls, html, top, at, st, out]) => { const d = el(s.el, "abs " + cls, html, `top:${top}px;${st || ""}`); return { d, at, out, nums: [...d.querySelectorAll(".num")] }; });
-  return s; }
-const wb = (txt, size, w = 740) => `<span class="wb" style="font-size:${size}px;width:${w}px">${txt}</span>`;
-const plates = list => `<div class="plates">${list.map(p => p.img ? `<span class="plate"><img src="${p.img}" style="height:${p.h || 56}px"></span>` : `<span class="plate">${p.txt}</span>`).join("")}</div>`;
+/* post: what a traced background needs to sit under another accent or a dense slide. p swaps colour channels ("bgr": a coral trace reads lavender and a
+   lavender one coral; "grb": coral reads lime). top and bot (stage px) keep the picture above top and below bot and fade it to the ground between,
+   over 140 px each side: the 16:9 film's MASCARA, in portrait. k dims what is left. pie is how much of the picture stays behind the footer (from 1650 px
+   down): the reference's footer always sits on dark ground (share video, clip 02), and ours was lost on the bottom lobes of nine slides (5 Dec 2026). */
+function post({ p, top, bot, k = 1, pie = .22 } = {}) { const c = bx.canvas, W = c.width, H = c.height, im = bx.getImageData(0, 0, W, H), d = im.data, ix = p ? [..."rgb"].map(ch => p.indexOf(ch)) : [0, 1, 2];
+  for (let y = 0; y < H; y++) { const Y = (y + .5) / H * 1960 - 20, m = (top == null ? 1 : Math.max(smooth(top, top - 140, Y), smooth(bot, bot + 140, Y))) * k * lerp(1, pie, smooth(1690, 1785, Y));
+    for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, r = d[i + ix[0]], g = d[i + ix[1]], b = d[i + ix[2]];
+      d[i] = lerp(BG[0], r, m); d[i + 1] = lerp(BG[1], g, m); d[i + 2] = lerp(BG[2], b, m); } }
+  bx.putImageData(im, 0, 0); }
 const waves = off => t => bgRipple(PAL.lavender, t + off);   // the intro's waves after the mark has left: apart, still creeping and beating
 
-// b1. Mark intro (template scene 1), then the title and the two photos as tiles (in like the collage's tiles).
+/* Time tunnel (guion v4.7, TUNEL): the accent as fog in the corners and thin needles flying out from behind the circle.
+   Each one: [angle in degrees (0 = right, 90 = down), seconds it lives, width at its widest in stage px, seconds of head start, where it is born (px from the
+   circle's centre), 1 = colour fringes / 0 = the accent alone].
+   M (referencia.md, the tunnel row of 2 Dec 2026, its px of 402 turned into stage px): the outer end moves at about 169 px/s and the inner end at about 62 px/s,
+   so a needle lengthens 107 px/s; 10-12 at once, most at 235-325 degrees, others near 62-69, 114 and 190; big ones 32-67 px wide, thin ones 11-21.
+   M (clip 11 at 2.73, 3.40, 4.10 and 5.23 s, 5 Dec 2026): a needle is pointed at both ends and widest near its outer end; it is born at the circle's rim, not at
+   its centre (three needles: inner end 327, 392 and 437 px out with lengths of 169, 310 and 229 px, so born 212-304 px out; the circle's radius is 281); about
+   half are the accent alone, dim; the rest are red down the middle with blue on one side and green on the other (the overlaps read pink and orange), never white.
+   E: how long one lives and how it ends (here: it fades over its last quarter).
+   Tried and dropped: the guion page's comets (22-40 % of the width, colours along the length), which read as short fat drops beside clip 11, and on 5 Dec a
+   wedge with a round head and the three colours laid over each other, which read as white shooting stars. */
+const COMETS = [[238, 9.5, 34, 0, 250, 0], [226, 8.8, 20, 4.0, 290, 1], [252, 8.6, 16, 5.1, 230, 0], [266, 10.4, 26, 2.2, 270, 0], [281, 9.0, 18, 7.3, 240, 1], [293, 8.4, 30, 3.9, 215, 1],
+  [305, 10.0, 20, 6.2, 280, 1], [318, 9.2, 36, 1.1, 260, 1], [325, 10.6, 15, 8.0, 300, 0], [66, 9.4, 62, 4.4, 250, 1], [114, 9.8, 22, .6, 280, 0], [190, 9.0, 24, 6.9, 240, 1]];
+const C_HEAD = 169, C_TAIL = 62, C_RGB = [["70,100,255", -.6], ["255,50,90", 0], ["70,235,100", .6]];   // blue, red, green, each half as wide as the needle and set .6 of its half-width apart: red alone down the middle, pink and orange where two overlap, never all three (white)
+const TUN_CY = 881;   // the circle's centre on the stage
+function bgTunnel2(pal, t) { res(540, 960); const W = 540, H = 960, K = W / 1120, ink = hex(pal.ink), cx = 560 * K, cy = (TUN_CY + 20) * K;
+  bx.globalAlpha = 1; bx.fillStyle = `rgb(${BG})`; bx.fillRect(0, 0, W, H);
+  const fog = (x, y, rx, ry, a, stop) => { bx.save(); bx.translate(x, y); bx.scale(rx, ry); const g = bx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (let i = 0; i <= 8; i++) g.addColorStop(i / 8 * stop, `rgba(${ink},${(a * Math.pow(1 - i / 8, 2.2)).toFixed(4)})`);   // a long soft tail: with two stops the fog read as discs with an edge
+    g.addColorStop(1, `rgba(${ink},0)`); bx.fillStyle = g; bx.fillRect(-1, -1, 2, 2); bx.restore(); };
+  fog(-.12 * W, -.04 * H, .8 * W, .36 * H, .8, 1); fog(1.12 * W, -.04 * H, .8 * W, .36 * H, .68, 1); fog(-.2 * W, .62 * H, .5 * W, .5 * H, .46, 1); fog(1.2 * W, .62 * H, .5 * W, .5 * H, .46, 1); fog(W / 2, 1.06 * H, .9 * W, .2 * H, .36, 1);
+  const aguja = (x0, x1, hw, dy, col, al) => { const a = lerp(x0, x1, .5), b = lerp(x0, x1, .95), lg = bx.createLinearGradient(x0, 0, x1, 0);
+    lg.addColorStop(0, `rgba(${col},0)`); lg.addColorStop(.4, `rgba(${col},${(al * .6).toFixed(3)})`); lg.addColorStop(.8, `rgba(${col},${al})`); lg.addColorStop(1, `rgba(${col},${(al * .75).toFixed(3)})`);
+    bx.fillStyle = lg; bx.beginPath(); bx.moveTo(x0, dy); bx.bezierCurveTo(a, dy - hw * .7, b, dy - hw * 1.33, x1, dy); bx.bezierCurveTo(b, dy + hw * 1.33, a, dy + hw * .7, x0, dy); bx.fill(); };
+  bx.globalCompositeOperation = "lighter"; bx.filter = "blur(1.2px)";                                   // the colours add where they overlap; the blur is the recording's soft edge
+  for (const [g, life, w, o, r0, fr] of COMETS) { const a = (((t + o) % life) + life) % life, rad = g * Math.PI / 180, op = smooth(0, .5, a) * (1 - smooth(.75 * life, life, a)) * (Math.sin(rad) > .2 ? .6 : 1);   // those that cross the sentence are fainter
+    const x0 = (r0 + C_TAIL * a) * K, x1 = (r0 + C_HEAD * a) * K, hw = w * K / 2 * lerp(.5, 1, clamp(a / 4));
+    bx.save(); bx.translate(cx, cy); bx.rotate(rad); bx.globalAlpha = op;
+    if (fr) for (const [col, d] of C_RGB) aguja(x0, x1, hw * .5, d * hw, col, .9); else aguja(x0, x1, hw * 1.15, 0, ink, .5);
+    bx.restore(); }
+  bx.filter = "none"; bx.globalCompositeOperation = "source-over"; bx.globalAlpha = 1;
+  const pie = bx.createLinearGradient(0, 1710 * K, 0, 1805 * K); pie.addColorStop(0, `rgba(${BG},0)`); pie.addColorStop(1, `rgba(${BG},.78)`); bx.fillStyle = pie; bx.fillRect(0, 1710 * K, W, H - 1710 * K); }   // the footer's shade, as post() gives the traced backgrounds
+
+/* A traced background of L seconds on a slide that lasts D: at the recording's speed at first, then slower, never stopped. The template's slides end with
+   their traces; ours are longer, and b5c and b8 stood dead still for their last 3.2 and 1.2 s (found by the frame scan on 5 Dec 2026: six stills cannot show it). */
+const rinde = (t, D, L) => D <= L ? t : L > D / 2 ? t - (D - L) / (D * D) * t * t : t * L / D;
+
+/* ---------- pieces ---------- */
+/* Rolling number: the template's odometer, with thousands commas. */
+function roll(node, target, e) { const n = String(target).length; let h = "";
+  for (let i = n - 1; i >= 0; i--) { const pos = target / Math.pow(10, i) * e, a = Math.floor(pos), p10 = Math.pow(10, i), f = i === 0 ? pos - a : clamp(target * e % p10 - (p10 - 1));
+    const show = i === 0 || pos >= 1;
+    h += `<span class="digit" style="opacity:${show ? 1 : 0}"><span style="transform:translateY(${-f * 100}%)">${a % 10}</span><span style="transform:translateY(${-f * 100}%)">${(a + 1) % 10}</span></span>`;
+    if (i && i % 3 === 0) h += `<span style="opacity:${show ? 1 : 0}">,</span>`; }
+  node.innerHTML = h; }
+/* A slide made of blocks. Block: [class, html, top, enters at s, extra style]. top is stage px, or "+40": 40 px under the block above, by its measured
+   height, so a headline that wraps to another line pushes the rest down instead of landing on it (n3, b8b, b9 and b12 overlapped with hand-set tops).
+   mid, when given, moves the whole group so its middle is at that height (M: the reference's stat slides sit 47-49 % down).
+   A <span class="num" data-n> rolls for 0.8 s from 0.2 s after its block comes in (M: label, then the number). A block with class "pop" comes in as
+   the collage's tiles do (from 90 %, no rise). */
+function stack(nodes, mid) { let y = 0; const tops = nodes.map(([d, top]) => { y = typeof top === "string" ? y + +top : top; const r = y; y += d.offsetHeight; return r; });
+  const off = mid == null ? 0 : Math.round(mid - (tops[0] + y) / 2); nodes.forEach(([d], i) => d.style.top = tops[i] + off + "px"); return y + off; }
+function blocks(name, pal, bg, list, more, mid) { const s = scene(name, t => { bg(t, s);
+    s.bl.forEach(b => { if (b.pop) { const p = outC(prog(t, b.at, .2)); b.d.style.opacity = p; b.d.style.transform = `scale(${lerp(.9, 1, p)})`; } else enter(b.d, t, b.at);
+      b.nums.forEach(n => roll(n, +n.dataset.n, outC(prog(t, b.at + .2, .8)))); });
+    if (more) more(s, t); return pal; });
+  s.bl = list.map(([cls, html, top, at, st]) => { const d = el(s.el, "abs " + cls, html, st || ""); return { d, at, top, pop: /\bpop\b/.test(cls), nums: [...d.querySelectorAll(".num")] }; });
+  s.bl.forEach(b => b.nums.forEach(n => roll(n, +n.dataset.n, 1)));                                     // the digits give the line its height: fill them before measuring
+  s.y1 = stack(s.bl.map(b => [b.d, b.top]), mid); s.y0 = parseFloat(s.bl[0].d.style.top); return s; }
+/* Where a slide's bands may be: kept above its first block and below its last, so a change of copy moves the mask with it (the tops and bottoms were hand-set on eight slides until 5 Dec 2026
+   and hid the lower band behind the footer's shade: beside clips 04 and 05, n1, n2 and b12 had lost their bottom lobe). */
+const fit = (s, a = 36, b = 44) => ({ top: s.y0 - a, bot: s.y1 + b });
+const wb = (txt, size, w = 730) => `<span class="wb" style="font-size:${size}px;width:${w}px">${txt}</span>`;
+/* Logos in rows that are written out (a list of rows), each picture with its width: a row that wraps on its own depends on pictures that have not loaded when the slide is measured. */
+const logo1 = p => p.img ? `<img src="${p.img}" style="height:${p.h}px;width:${p.w}px">` : `<span class="ochip">${p.txt}</span>`;
+const logos = rows => (Array.isArray(rows[0]) ? rows : [rows]).map(r => `<div class="logos">${r.map(logo1).join("")}</div>`).join("");
+/* Video tiles (render b): each tile plays its clip as numbered JPEG frames, one per 1/30 s from its entrance (t0, scene time), held on the first before
+   and the last after. Each new frame's decode goes in window.__listo; rodar.mjs waits for them before the capture, so a frame never shows the last one's picture. */
+const vtile = v => `<div class="vt"><img class="vf" src="${v.base}0000.jpg" data-base="${v.base}" data-n="${v.n}" data-k="0"></div>`;
+function vidAt(s, t, t0) { s.el.querySelectorAll("img.vf").forEach((im, i) => {
+  const k = Math.max(0, Math.min(+im.dataset.n - 1, Math.floor((t - t0(i)) * 30 + 1e-6)));
+  if (+im.dataset.k === k) return; im.dataset.k = k; im.src = im.dataset.base + String(k).padStart(4, "0") + ".jpg";
+  (window.__listo = window.__listo || []).push(im.decode().catch(() => { window.__err = "no carga " + im.src.split("/").slice(-2).join("/"); })); }); }
+const circ = (src, z) => `<div class="face-c" style="width:${z}px;height:${z}px;background-image:url(${src})"></div>`;
+
+// b1. The Agua GDL mark (Ricardo, 5 Dec 2026: «the logo agua gdl dropping with an expressive animation like the first version»; later the same day he
+// kept it as it is: «i like the intro you created here keep this». The panel film is a different video; don't measure this intro against it): the drop,
+// in its own colours, falls into the frame and lands where the intro's waves open; «Agua GDL» comes in under it with the template mark's
+// entrance (growth about its lower right, the blur clearing, MARK_Y's colour sweep), 0.25 s late; the whole mark grows and leaves as the template's (MARK_O),
+// then the title over the photo of the water, and the governor's photo. Ours, by eye: the fall (gravity, stretched as it speeds up), the squash on landing and
+// the bob after it (a spring with damping ratio 0.5: two bounces), the pale flash on landing.
+const GOTA_T = { cae: .1, llega: .5, alto: 1180 };   // seconds: starts to fall, lands; px it falls
 { const I = D.b1, s = scene("b1", t => { const pal = PAL.lavender;
-    bgRipple(pal, t);
-    const halo = .7 * smooth(.5, .62, t) * smooth(.92, .78, t), sh = smooth(.85, 1.0, t), sb = pw2(MARK_S, t), sy = pw2(MARK_S, t - .025);
-    s.badge.style.backgroundImage = markGrad(MARK_B, t, "135deg", 21.7, 7.07); s.year.style.backgroundImage = markGrad(MARK_Y, t, "to bottom right", 10, 10);
-    s.badge.style.transform = `scale(${sb.toFixed(4)})`;
-    s.year.style.transform = `translate(506px,283px) scale(${sy.toFixed(4)}) translate(-506px,-283px) translate(0,162.5px) skewX(-12deg) scaleX(${s.yk.toFixed(4)}) translate(0,-162.5px)`;
-    s.badge.style.opacity = sb <= 0 ? 0 : 1 - prog(t, 2.75, .25); s.year.style.opacity = sy <= 0 ? 0 : 1 - prog(t, 2.85, .19); s.mark.style.opacity = pw2(MARK_O, t);
-    s.mark.style.filter = `blur(${pw2(MARK_BLUR, t).toFixed(2)}px) drop-shadow(0 0 22px rgba(190,225,235,${halo.toFixed(3)})) drop-shadow(0 0 2px rgba(58,40,160,${sh.toFixed(3)})) drop-shadow(10px 12px 14px rgba(76,55,203,${(.8 * sh).toFixed(3)}))`;
-    s.mark.style.transform = `scale(${(.935 + .072 * (t - 1)).toFixed(4)})`;
+    bgRipple(pal, t); post();
+    const G = GOTA_T, u = clamp((t - G.cae) / (G.llega - G.cae)), tau = t - G.llega, zw = 12.9, wd = 22.4, amort = Math.exp(-zw * Math.max(tau, 0));
+    let dy, sx, sy;
+    if (tau < 0) { dy = -G.alto * (1 - u * u); sy = 1 + .2 * u; sx = 1 - .1 * u; }                                  // falling: speed grows as u, so does the stretch
+    else { const q = .26 * amort * Math.cos(wd * tau); sy = 1 - q; sx = 1 + .75 * q; dy = 46 * amort * Math.sin(wd * tau); }   // squash, then it bobs and settles
+    s.drop.style.transform = `translateY(${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+    s.drop.style.visibility = t < G.cae ? "hidden" : "visible";
+    const flash = tau < 0 ? 0 : Math.exp(-tau / .18), fall = tau < 0 ? 5 * u * u : 0;
+    s.drop.style.filter = `blur(${fall.toFixed(2)}px) drop-shadow(0 0 ${(18 + 40 * flash).toFixed(1)}px rgba(190,225,235,${(.85 * flash).toFixed(3)}))`;
+    s.drop.style.opacity = 1 - prog(t, 2.75, .25);
+    const sh = .25 * (1 - prog(t, 1.2, 1.0)), tw = t - sh, sw = pw2(MARK_S, tw), wsh = smooth(.85 + sh, 1.0 + sh, t);          // the word's clock runs 0.25 s late, catching up by 2.2 s
+    s.wi.style.backgroundImage = markGrad(MARK_Y, tw, "to bottom right", 10, 10);
+    s.word.style.transform = `scale(${sw.toFixed(4)})`; s.word.style.opacity = sw <= 0 ? 0 : 1 - prog(t, 2.85, .19);
+    s.word.style.filter = `blur(${(t < 2.4 ? pw2(MARK_BLUR, tw) : 0).toFixed(2)}px) drop-shadow(0 0 2px rgba(58,40,160,${wsh.toFixed(3)})) drop-shadow(8px 10px 12px rgba(76,55,203,${(.8 * wsh).toFixed(3)}))`;
+    s.mark.style.opacity = pw2(MARK_O, t);
+    s.mark.style.filter = t < 2.4 ? "" : `blur(${pw2(MARK_BLUR, t).toFixed(2)}px)`;
+    s.mark.style.transform = `scale(${(.935 + .072 * Math.max(t - 1, 0) + .065 * smooth(.5, 1, t)).toFixed(4)})`;
     s.mark.style.visibility = t > 3.05 ? "hidden" : "visible";
-    // The Agua GDL drop takes the badge's place: it falls stretched, squashes on landing and springs back.
-    { const L = .55, f = inQ(prog(t, L - .37, .37)), u = Math.max(0, t - L), spring = Math.exp(-u * 7) * Math.cos(u * 21);
-      const sy = t < L ? lerp(1, 1.3, f) : 1 - .38 * spring, sx = t < L ? lerp(1, .82, f) : 1 + .30 * spring;
-      const hop = t < L ? 0 : -70 * Math.exp(-u * 5) * Math.abs(Math.sin(u * 9.5));
-      s.drop.style.transform = `translateY(${((f - 1) * 1250 + hop).toFixed(1)}px) rotate(${((1 - f) * -14 + 5 * spring * (t < L ? 0 : 1)).toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
-      s.drop.style.opacity = prog(t, L - .37, .06) * (1 - prog(t, 2.75, .25)); s.drop.style.visibility = t > 3.05 ? "hidden" : "visible";
-      s.drop.style.filter = `drop-shadow(0 0 26px rgba(190,225,235,${(.55 * prog(t, L, .15) * (1 - prog(t, L + .25, .5)) + .15).toFixed(3)})) drop-shadow(10px 12px 14px rgba(76,55,203,.55))`; }
-    s.ph.forEach((k, i) => { const p = outC(prog(t, 3.13 + i * .05, .2)); k.d.style.opacity = p; k.d.style.transform = `rotate(${k.rot}deg) scale(${lerp(.9, 1, p)})`; });
-    enter(s.head, t, 3.03, .5, 100); enter(s.over, t, 3.03, .5, 100);
+    s.bgf.style.opacity = .42 * prog(t, 3.03, .6);
+    enter(s.over, t, 3.03, .5, 100); enter(s.head, t, 3.03, .5, 100);          // M: the headline comes as the mark goes, rising about 100 px
     enter(s.sub, t, 3.93, .27, 0);
+    const p = outC(prog(t, 4.4, .2)); s.ph.style.opacity = p; s.ph.style.transform = `scale(${lerp(.9, 1, p)})`;
     return pal; });
-  s.mark = el(s.el, "", null, "position:absolute;inset:0;transform-origin:560px 922px");
-  s.badge = el(s.mark, "", null, "position:absolute;left:47px;top:747px;width:350px;height:350px;border-radius:50%;transform-origin:86% 97.5%;display:none");
-  s.drop = el(s.el, "", `<img src="${I.logo}" style="width:100%;height:100%;display:block">`, "position:absolute;left:92px;top:733px;width:262px;height:380px;transform-origin:50% 100%");
-  const c = document.createElement("canvas").getContext("2d"); c.font = '900 condensed 400px "Helvetica Neue"'; const m = c.measureText(I.mark);
-  const q = 325 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent), inkW = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * q, k = (684 - 69) / inkW;
-  s.yk = k; s.year = el(s.mark, "", I.mark, `position:absolute;left:422.5px;top:759.5px;width:${inkW.toFixed(1)}px;height:325px;white-space:nowrap;font-family:"Helvetica Neue";font-weight:900;font-stretch:condensed;font-size:${(400 * q).toFixed(1)}px;line-height:${((2 * m.actualBoundingBoxAscent - m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) * q).toFixed(1)}px;text-indent:${(m.actualBoundingBoxLeft * q).toFixed(1)}px;-webkit-background-clip:text;background-clip:text;color:transparent;transform-origin:0 0`);
-  s.ph = I.fotos.map((f, i) => ({ rot: i ? 3 : -4, d: el(s.el, "tile", null, `left:${i ? 590 : 150}px;top:${i ? 400 : 330}px;width:${i ? 330 : 400}px;height:${i ? 440 : 533}px;background-image:url(${f});box-shadow:0 10px 30px #0008`) }));
-  s.over = el(s.el, "abs small", `<b>${I.over}</b>`, "top:930px;letter-spacing:.08em");
-  s.head = el(s.el, "abs", wb(I.head, 84, 700), "top:985px;line-height:1.08");
-  s.sub = el(s.el, "abs body", I.sub, "top:1200px"); }
+  s.bgf = el(s.el, "tile", null, `inset:0;background-image:url(${I.fondo});filter:brightness(.6) saturate(1.1);-webkit-mask-image:linear-gradient(180deg,transparent 12%,#000 34%,#000 70%,transparent 92%)`);
+  s.mark = el(s.el, "", null, "position:absolute;inset:0;transform-origin:540px 930px"); s.mark.dataset.libre = "";   // the drop falls in from above the frame: not for the layout check
+  s.drop = el(s.mark, "", I.svg, "position:absolute;left:399px;top:600px;width:282px;height:410px;transform-origin:50% 100%");   // web/logo.svg is 500 x 726
+  s.word = el(s.mark, "", `<span style="display:inline-block;transform:scaleX(1.28);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 6px">${I.mark}</span>`,
+    "position:absolute;left:0;width:1080px;top:1056px;text-align:center;font:800 112px/1.1 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.01em;transform-origin:905px 112px");
+  s.wi = s.word.firstChild;
+  s.over = el(s.el, "abs small", `<b>${I.over}</b>`, "top:560px;letter-spacing:.12em;font-size:34px");
+  s.head = el(s.el, "abs", wb(I.head, 88, 700), "top:620px");
+  s.sub = el(s.el, "abs body", I.sub, "top:850px;font-size:46px");
+  s.ph = el(s.el, "tile", null, `left:335px;top:960px;width:410px;height:547px;border-radius:32px;border:11px solid var(--ink);box-sizing:border-box;background-image:url(${I.foto});box-shadow:0 10px 40px #000a`); }
 
-// b7b. Rolling number with the director's portrait in a circle.
-blocks("b7b", PAL.lavender, waves(5), [
-  ["", `<div class="face-c" style="width:250px;height:250px;background-image:url(${D.b7b.foto})"></div>`, 350, .1],
-  ["", wb(D.b7b.lead, 46), 660, .3],
-  ["", `<span class="giant"><span class="num" data-n="${D.b7b.n}" data-dec="1"></span></span>`, 790, .63],
-  ["big", `<span class="wide">${D.b7b.unit}</span>`, 1040, .83],
-  ["body", D.b7b.after, 1180, 1.7],
-  ["note", D.b7b.note, 1420, 2.1]]);
+// n1. Rolling number (reference: the stat slide over rings, clip 04).
+blocks("n1", PAL.coral, (t, s) => { bgRings(PAL.coral, t); post(fit(s)); }, [
+  ["body", D.n1.lead, 0, .4, "font-size:46px"],
+  ["", `<span class="giant"><span class="num" data-n="${D.n1.n}"></span></span>`, "+16", .6],
+  ["body", D.n1.after, "+30", 1.4, "font-size:44px"],
+  ["", wb(D.n1.b, 50, 700), "+70", 2.4],
+  ["note", D.n1.note, "+80", 3.0]], null, 1030);
 
-// b12b. Ruled list, a face in a circle on each row (template scene 3's rows and rhythm; every row carries its line, so none is «open»).
-function ruled(name, pal, bg, L, rowHtml, h, y0 = 490) { const s = scene(name, t => { bg(t); enter(s.head, t, .26, .27); let y = y0;
-    s.rows.forEach((r, i) => { r.style.top = y + "px"; r.style.height = h + "px"; y += h; enter(r, t, .40 + i * .10, .27, 24); });
-    s.end.style.top = y + "px"; s.end.style.opacity = prog(t, .9, .2); if (s.tail) enter(s.tail, t, 1.2); return pal; });
-  s.head = el(s.el, "abs", wb(L.head, L.size || 64, 760), `top:${y0 - 125 - (L.lines || 1) * 70 + 70}px;line-height:1.1`);
-  s.rows = L.rows.map((r, i) => el(s.el, "row", rowHtml(r, i)));
-  s.end = el(s.el, "", null, "position:absolute;left:43px;width:993px;border-top:2px solid var(--ink)");
-  if (L.tail) s.tail = el(s.el, "abs note", L.tail, `top:${y0 + h * L.rows.length + 22}px`); return s; }
-ruled("b12b", PAL.coral, t => bgArcsR(RAMP_B, t, 5 / 6.5), D.b12b,
-  r => `<span class="face-c" style="width:150px;height:150px;flex:none;margin-right:34px;background-image:url(${r.foto})"></span><span class="nm"><span class="wide" style="font-size:50px">${r.name}</span><small style="margin-top:12px;font-size:30px;line-height:1.25">${r.line}</small></span>`, 222, 520);
+// n2. Rolling number and two video tiles (reference: the stat slide over petals, clip 05).
+blocks("n2", PAL.coral, (t, s) => { bgPetals(PAL.coral, t, 1, 75); post(fit(s)); }, [
+  ["body", D.n2.lead, 0, .4],
+  ["", `<span class="giant" style="font-size:168px"><span class="num" data-n="${D.n2.n}"></span> ${D.n2.unit}</span>`, "+24", .6],
+  ["", wb(D.n2.b, 50, 700), "+30", 1.4],
+  ["", `<div class="vids">${D.n2.vids.map(vtile).join("")}</div>`, "+56", 2.0],
+  ["note", D.n2.note, "+50", 2.8]], (s, t) => vidAt(s, t, () => 2.0), 985);
 
-// b3b. New scene: statement with its chart, then where it comes from. The two swap in place (as the template's years do: out 0.10 s, in after 0.13 s).
-{ const C = D.b3b, A = .8, B = 4.8, s = blocks("b3b", PAL.coral, t => bgPetals(PAL.coral, t, 1, 60), [
-    ["", wb(C.head, 52, 760), 470, .3, "line-height:1.16", B],
-    ["", C.svg, 810, A, "", B],
-    ["", `<div class="face-c" style="width:300px;height:300px;background-image:url(${C.foto})"></div>`, 560, B + .13],
-    ["small", `<b>${C.cap}</b>`, 895, B + .2, "font-size:34px"],
-    ["", wb(C.line, 46, 740), 1000, B + .33, "line-height:1.16"],
-    ["note", C.note, 1200, B + 1.0]]);
-  const draw = ORDER[ORDER.length - 1][1]; ORDER[ORDER.length - 1][1] = t => { const pal = draw(t), p = ioC(prog(t, A + .3, 1.0));
-    s.el.querySelector("#clipr").setAttribute("width", (p * 900).toFixed(1)); s.el.querySelectorAll(".pk").forEach(n => n.style.opacity = prog(t, A + 1.3, .2)); return pal; }; }
+// b3b. New scene: question, statement, the chart drawing itself, the plant in a circle with where the ammonia comes from.
+{ const C = D.b3b, s = blocks("b3b", PAL.coral, (t, s) => { bgArcsR(RAMP_B, t, .5); post(fit(s)); }, [
+    ["", wb(C.head, 60, 720), 0, .3],
+    ["", wb(C.b, 38, 740), "+34", 1.0, "line-height:1.2"],
+    ["", C.svg, "+10", 2.2],
+    ["", `<div class="lado">${circ(C.foto, 260)}<div class="body" style="padding:0;text-align:left;font-size:42px">${C.line}</div></div>`, "+30", 5.0],
+    ["note", C.note, "+40", 5.8]], (s, t) => { const p = ioC(prog(t, 2.5, 1.6));       // ours: the line draws left to right in 1.6 s, then its peak is named
+      s.el.querySelector("#clipr").setAttribute("width", (p * 90).toFixed(2)); s.el.querySelectorAll(".pk").forEach(n => n.style.opacity = prog(t, 4.1, .2)); }, 975); }   // clip to 88: the whole line and its stroke (p * 86 cut it short: Ricardo, 5 Dec 2026)
 
-// b4. Cards (template scene 6): the deck rises, each card is swiped away after it has been read. Black faces, near-white type, the ramp tab names the outlet.
-{ const C = D.b4, SW = [2.6, 5.0], s = scene("b4", t => { bgCards();
-    enter(s.head, t, .2);
-    const rise = outC(prog(t, .1, .45)); s.deck.style.opacity = prog(t, .1, .15); s.deck.style.transform = `translateY(${(1 - rise) * 95}px) scale(${lerp(.8, 1, rise)})`;
-    s.edges.forEach((e, i) => e.style.opacity = 1 - prog(t, SW[i], .15));
-    s.cards.forEach((c, k) => { const sw = k < SW.length ? inQ(prog(t, SW[k], .25)) : 0; c.style.opacity = sw < 1 ? 1 : 0; c.style.transform = `translate(${-sw * 1150}px,0) rotate(${-sw * 10}deg)`; });
-    return PAL.lavender; });
-  s.head = el(s.el, "abs h1", `<span class="wide">${C.head}</span>`, "top:210px");
-  s.deck = el(s.el, "", null, ""); s.deck.id = "deck";
-  s.edges = ["#a9d6c9", "#5b48d0"].map((c, i) => el(s.deck, "edge", null, `background:${c};transform:translate(${(2 - i) * 25}px,${(2 - i) * 25}px)`));
-  s.cards = C.list.map((c, i) => { const d = el(s.deck, "card", `<div class="face"><div class="tab"><b style="font-size:44px">${c.tab}</b></div>
-    <div class="nm" style="top:${300 + Math.round((260 - c.size) * .8)}px;font-size:${c.size}px;white-space:nowrap">${c.n}</div><div class="cl">${c.line}</div></div>`); d.style.zIndex = 10 - i; return d; }); }
+// n3. New scene: the date, Ricardo's two paragraphs and three video tiles, 76 % of the width: his police clip down the whole left column, where
+// the officer beating the young man shows (Ricardo, 5 Dec 2026, after render b: the water cannon's tile went), the Colmena clip and the smoke on the right.
+blocks("n3", PAL.lime, (t, s) => { bgArcsR(RAMP_A, t, .5); post(fit(s)); }, [
+  ["", wb(D.n3.a, 56, 720), 0, .3],
+  ["", wb(D.n3.b, 66, 720), "+8", .4],
+  ["body", D.n3.p1, "+30", .9, "font-size:36px;line-height:1.3;padding:0 90px"],
+  ["body", D.n3.p2, "+26", 1.6, "font-size:36px;line-height:1.3;padding:0 90px"],
+  ["", `<div class="vids tres">${D.n3.vids.map(vtile).join("")}</div>`, "+40", 2.4]],
+  (s, t) => { s.el.querySelectorAll(".vt").forEach((v, i) => { const p = outC(prog(t, 2.4 + i * .2, .2)); v.style.opacity = p; v.style.transform = `scale(${lerp(.9, 1, p)})`; });
+    vidAt(s, t, i => 2.4 + i * .2); }, 965);
 
-// b5a. Statement (lime, over the collage slide's whirl, as the reference's lime statement).
-blocks("b5a", PAL.lime, t => bgWhirl(PAL.lime, t), [["", wb(D.b5a.head, 60, 740), 760, .2, "line-height:1.14"], ["note", D.b5a.note, 1130, .9]]);
+// b5c. Statement over the neighbours' photos: the collage's mosaic (template scene 4), ten photos, then the sentences.
+{ const C = D.b5c, s = scene("b5c", t => { bgWhirl(PAL.lime, rinde(t, D.dur.b5c, 5.2)); post({ top: 1090, bot: 1900 });   // COL_S ends 5.21 s in
+    s.tiles.forEach((k, i) => { const p = outC(prog(t, .31 + i * .05, .20)); k.d.style.opacity = p; k.d.style.transform = `rotate(${k.rot}deg) scale(${lerp(.9, 1, p)})`; });   // M: one every 50 ms, biggest first
+    enter(s.a, t, .9); enter(s.b, t, 2.2); enter(s.note, t, 3.2); return PAL.lime; });
+  s.tiles = C.fotos.map((src, i) => { const [x, y, w, rot] = COLLAGE[C.lugares[i]];
+    return { rot, d: el(s.el, "tile", null, `left:${x * 1080}px;top:${240 + y * 1080}px;width:${w * 1080}px;height:${w * 1080}px;z-index:${20 - i};box-shadow:0 10px 30px #0008;background-image:url(${src})`) }; });
+  s.a = el(s.el, "abs body", C.a, "font-size:40px;padding:0 90px"); s.b = el(s.el, "abs", wb(C.b, 44, 720), "");
+  s.note = el(s.el, "abs note", C.note, ""); stack([[s.a, 1090], [s.b, "+44"], [s.note, "+44"]]); }
 
-// b5b. Rolling number.
-blocks("b5b", PAL.lime, t => bgArcsR(RAMP_A, t), [
-  ["", wb(D.b5b.lead, 46), 610, .3],
-  ["", `<span class="giant"><span class="num" data-n="${D.b5b.n}"></span></span>`, 700, .63],
-  ["big", `<span class="wide" style="font-size:58px">${D.b5b.unit}</span>`, 955, .83],
-  ["body", D.b5b.after, 1090, 1.7],
-  ["note", D.b5b.note, 1260, 2.1]]);
+// b7. Rolling number, logos and the four bars.
+{ const C = D.b7, max = Math.max(...C.bars.map(b => b.n)), s = blocks("b7", PAL.lavender, (t, s) => { bgRipple(PAL.lavender, t + 4); post(fit(s)); }, [
+    ["", logos(C.logos), 0, .2],
+    ["body", C.lead, "+44", .4, "font-size:38px"],
+    ["", `<span class="giant" style="font-size:190px"><span class="num" data-n="${C.n}"></span></span>`, "+30", .6],
+    ["", wb(C.unit, 48, 720), "+16", 1.4],
+    ["", `<div class="bars">${C.bars.map(b => `<div><b>${b.name}</b><i><u></u></i><em>${b.txt}</em></div>`).join("")}</div>`, "+60", 2.0],
+    ["note", C.note, "+50", 3.2]], (s, t) => s.el.querySelectorAll(".bars > div").forEach((r, i) => { enter(r, t, 2.0 + i * .1, .27, 24);                 // rows 0.10 s apart, as the ruled list's
+      r.querySelector("u").style.width = (outC(prog(t, 2.2 + i * .1, .7)) * C.bars[i].n / max * 100).toFixed(2) + "%"; }), 975); }
 
-// b5c. Collage (template scene 4): ten photos in the mosaic's first ten places.
-{ const C = D.b5c, s = scene("b5c", t => { bgWhirl(PAL.lime, t);
-    enter(s.head, t, .21, .15, 0); enter(s.sub, t, .4);
-    s.tiles.forEach((k, i) => { const p = outC(prog(t, .31 + i * .05, .20)); k.d.style.opacity = p; k.d.style.transform = `rotate(${k.rot}deg) scale(${lerp(.9, 1, p)})`; });
-    enter(s.line, t, 1.31); enter(s.note, t, 1.8); return PAL.lime; });
-  s.head = el(s.el, "abs h1", `<span class="wide">${C.head}</span>`, "top:105px"); s.sub = el(s.el, "abs body", C.sub, "top:205px;white-space:nowrap;padding:0");
-  s.tiles = C.fotos.map((src, i) => { const [x, y, w, rot] = COLLAGE[i];
-    return { rot, d: el(s.el, "tile", null, `left:${x * 1080}px;top:${330 + y * 1080}px;width:${w * 1080}px;height:${w * 1080}px;z-index:${20 - i};box-shadow:0 10px 30px #0008;background-image:url(${src})`) }; });
-  s.line = el(s.el, "abs", wb(C.line, 48, 740), "top:1270px;line-height:1.16"); s.note = el(s.el, "abs note", C.note, "top:1530px"); }
-
-// b7. Rolling number + logo plates.
-blocks("b7", PAL.lavender, waves(4), [
-  ["", plates(D.b7.plates), 420, .1],
-  ["", wb(D.b7.lead, 50), 600, .3],
-  ["", `<span class="giant" style="font-size:210px"><span class="num" data-n="${D.b7.n}"></span></span>`, 690, .63],
-  ["body", D.b7.after, 990, 1.7, "font-size:36px"],
-  ["note", D.b7.note, 1330, 2.1]]);
-
-// b8. Grid scan, then the fly-through into the chosen tile (template scene 2).
-{ const G = D.b8, COLS = 5, ROWS = 8, s = scene("b8", t => { const pal = PAL.coral, Z0 = 61 / FPS - 1e-6, CUT = 83 / FPS - 1e-6;
-    const pk = s.tiles[s.pick], px = 180 + pk.i * 180, py = 330 + pk.j * 180, ME = 1.38, DIM = .36;
-    if (t < CUT) { bgGridGlow();
+// b8. Grid scan, then the fly-through into the chosen tile (template scene 2). The logos and the question wait above; the scan starts 1.2 s in.
+// The reference's grid fills the frame and has no text over it (clip 02). Ours shares the frame with the logos and the question, so the grid is the
+// template's at GK = 5/6 of its size and starts under the question; the measured path (SCAN), widths (SCAN_W) and growth curve (FLY_W) are kept.
+{ const G = D.b8, COLS = 5, ROWS = 7, LEAD = 1.2, PIT = 150, GK = PIT / 180, CV = 580, s = scene("b8", t0 => { const pal = PAL.lavender, t = t0 - LEAD, Z0 = 61 / FPS - 1e-6, CUT = 83 / FPS - 1e-6;
+    const pk = s.tiles[s.pick], px = 540 + (pk.i - 2) * PIT, py = s.gy + pk.j * PIT, ME = 1.38 * GK, DIM = .36 * GK;
+    enter(s.logos, t0, .2); enter(s.q, t0, .4);
+    if (t < CUT) { bgGridGlow(); post({ p: "bgr" });
       const [fc, fr] = scanAt(t), on = prog(t, .37, .16), fi = (t - Z0) * FPS, zoom = t >= Z0, w = zoom ? table(FLY_W, fi) : FLY_W[0], e = (w - FLY_W[0]) / (1 - FLY_W[0]);
-      const sc = w * 1080 / (120 * ME), cy = lerp(1050, 895, e);
-      s.field.style.transform = `translate(${540 - px * sc}px,${cy - py * sc}px) scale(${sc})`; s.field.style.opacity = 1;
+      const sc = lerp(GK * FLY_W[0], 1, e) * 1080 / (120 * ME), cy = lerp(py, s.cvy + CV / 2, e);
+      s.field.style.transform = `translate(${540 - px * sc}px,${cy - py * sc}px) scale(${sc})`; s.field.style.opacity = prog(t0, .3, .4);
       const gone = prog(t, 1.933, .3), lock = prog(t, 1.9, .133);
       for (const k of s.tiles) { const me = k === pk, wd = lerp(4, scanW(Math.hypot(k.i - fc, k.j - fr)), on), lit = clamp((wd - 4) / 8);
-        let sz = wd / (120 / 10.8), o = lerp(.15, 1, lit);
+        let sz = wd * GK / (120 / 10.8), o = lerp(.15, 1, lit);
         if (me) { sz = lerp(sz, ME, lock); o = zoom ? table(FLY_O, fi) : lerp(o, 1, lock); } else { sz = lerp(sz, DIM, gone); o = lerp(o, .15, gone) * (1 - e); }
         k.d.style.opacity = o; k.d.style.transform = `scale(${sz})`; k.d.style.zIndex = me ? 99 : Math.round(lit * 50); }
-      for (const n of [s.cover, s.label, s.title, s.by, s.statL, s.stat, s.note]) n.style.opacity = 0;
-      s.plate.style.top = "70px"; enter(s.plate, t, .1); enter(s.q, t, .1); for (const n of [s.plate, s.q]) n.style.opacity *= 1 - prog(t, 1.933, .1);
-    } else { bgReveal(t - CUT); s.field.style.opacity = 0; s.q.style.opacity = 0;
-      s.cover.style.opacity = prog(t, CUT + .03, .13);
-      s.plate.style.top = "190px"; enter(s.plate, t, CUT + .06); enter(s.label, t, CUT + .06); enter(s.title, t, CUT + .10); enter(s.by, t, CUT + .17);
-      enter(s.statL, t, CUT + .63); s.stat.style.opacity = prog(t, CUT + .83, .1); roll(s.stat, G.n, outC(prog(t, CUT + .83, .8)));
-      enter(s.note, t, CUT + 1.9); }
+      for (const n of [s.cover, s.title, s.by, s.stat, s.note]) n.style.opacity = 0;
+    } else { bgReveal(rinde(t - CUT, D.dur.b8 - LEAD - CUT, 3.26)); post({ p: "bgr", top: 250, bot: 1700 }); s.field.style.opacity = 0;   // the trace is 99 frames
+      s.cover.style.opacity = prog(t, CUT + .03, .13);                                                  // M: one bare frame, then 4 frames of fade, no movement
+      enter(s.title, t, CUT + .10); s.stat.style.opacity = prog(t, CUT + .83, .1); roll(s.stat, G.n, outC(prog(t, CUT + .83, .8)));   // M: the number rolls 0.83-1.63 s after the cut
+      enter(s.by, t, CUT + 1.7); enter(s.note, t, CUT + 2.3); }
     return pal; });
-  s.tiles = []; s.field = el(s.el, "", null, "position:absolute;inset:0;transform-origin:0 0"); s.pick = 22;
+  s.logos = el(s.el, "abs", logos(G.logos), ""); s.q = el(s.el, "abs", wb(G.q, 40, 720), "");
+  const qb = stack([[s.logos, 235], [s.q, "+26"]]);                                                       // where the question ends: the grid and the photo start under it
+  s.gy = qb + 36 + Math.round(scanW(0) * 10.8 * GK / 2); s.cvy = qb + 44;
+  s.tiles = []; s.pick = 22;
+  const caja = el(s.el, "", null, `position:absolute;left:0;top:${qb + 12}px;width:1080px;height:${1920 - qb - 12}px;overflow:hidden`);   // beside clip 02: its grid has no text over it; ours is cut off under the question
+  s.field = el(caja, "", null, `position:absolute;left:0;top:${-qb - 12}px;width:1080px;height:1920px;transform-origin:0 0`);
   for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) { const k = j * COLS + i, src = k === s.pick ? G.foto : G.tiles[(k * 3 + j) % G.tiles.length];
-    s.tiles.push({ d: el(s.field, "tile", null, `width:120px;height:120px;left:${180 + i * 180 - 60}px;top:${330 + j * 180 - 60}px;background-image:url(${src})`), i, j }); }
-  s.cover = el(s.el, "tile", null, `left:200px;top:330px;width:680px;height:680px;background-image:url(${G.foto})`);
-  s.plate = el(s.el, "abs", plates(G.plates), "top:190px");
-  s.q = el(s.el, "abs body", G.q, "top:150px");
-  s.label = el(s.el, "abs small", `<b>${G.label}</b>`, "top:1075px;font-size:36px");
-  s.title = el(s.el, "abs big", `<span class="wide">${G.title}</span>`, "top:1130px");
-  s.by = el(s.el, "abs small", `<b>${G.by}</b>`, "top:1255px");
-  s.statL = el(s.el, "abs small", G.statLabel, "top:1370px");
-  s.stat = el(s.el, "abs", "", "top:1420px;font-size:76px;font-weight:800");
-  s.note = el(s.el, "abs note", G.note, "top:1560px"); }
+    s.tiles.push({ d: el(s.field, "tile", null, `width:120px;height:120px;left:${540 + (i - 2) * PIT - 60}px;top:${s.gy + j * PIT - 60}px;background-image:url(${src})`), i, j }); }
+  s.cover = el(s.el, "tile", null, `left:${540 - CV / 2}px;top:${s.cvy}px;width:${CV}px;height:${CV}px;background-image:url(${G.foto})`);
+  s.title = el(s.el, "abs big", `<span class="wide">${G.title}</span>`, "");
+  s.stat = el(s.el, "abs", "", "font-size:120px;line-height:1.1;font-weight:800"); roll(s.stat, G.n, 1);
+  s.by = el(s.el, "abs body", G.by, "font-size:36px"); s.note = el(s.el, "abs note", G.note, "");
+  stack([[s.title, s.cvy + CV + 26], [s.stat, "+16"], [s.by, "+6"], [s.note, "+40"]]); }
 
-// b8b. Rolling number + logo plates.
-blocks("b8b", PAL.lavender, waves(4), [
-  ["", plates(D.b8b.plates), 330, .1],
-  ["body", D.b8b.lead, 560, .3],
-  ["", wb(D.b8b.name, 76, 700), 690, .5, "line-height:1.08"],
-  ["", `<span class="giant" style="font-size:210px"><span class="num" data-n="${D.b8b.n}"></span></span>`, 880, .63],
-  ["small", `<b>${D.b8b.by}</b>`, 1130, 1.5, "font-size:40px"],
-  ["note", D.b8b.note, 1290, 2.1]]);
+// b8b. Rolling number and logos.
+blocks("b8b", PAL.lavender, (t, s) => { bgRings(PAL.coral, t); post({ p: "bgr", ...fit(s) }); }, [
+  ["", logos(D.b8b.logos), 0, .2, ""],
+  ["", wb(D.b8b.q, 42, 720), "+40", .4],
+  ["", wb(D.b8b.name, 78, 700), "+56", 1.6],
+  ["", `<span class="giant" style="font-size:210px"><span class="num" data-n="${D.b8b.n}"></span></span>`, "+14", 1.8],
+  ["body", D.b8b.by, "+30", 3.0, "font-size:36px"],
+  ["note", D.b8b.note, "+70", 3.6]], null, 1000);
 
-// b9. Ruled list, top five with their counts; the first row open (near-white, with its small line), as the template's.
-ruled("b9", PAL.coral, t => bgArcsR(RAMP_B, t), D.b9,
-  (r, i) => `<span class="n">${i + 1}</span><span class="nm"><span class="wide" style="font-size:44px">${r.name}</span>${i ? "" : `<small>${r.m}</small>`}</span><span class="ct">${r.n}</span>`, 0);
-{ const s = S.b9, draw = ORDER[ORDER.length - 1][1]; ORDER[ORDER.length - 1][1] = t => { const pal = draw(t); let y = 490;
-    s.rows.forEach((r, i) => { const h = i ? 196 : 290; r.style.top = y + "px"; r.style.height = h + "px"; y += h; if (!i) { r.style.color = "#f2f2f2"; r.querySelector("small").style.opacity = prog(t, .6, .2); } });
-    s.end.style.top = y + "px"; s.tail.style.top = y + 40 + "px"; s.tail.style.fontSize = "36px"; s.tail.style.opacity = prog(t, 1.2, .2); return pal; }; }
+// b9. Two ruled lists, one per municipio (the ruled list's rules and rhythm; rows 0.10 s apart).
+{ const C = D.b9, s = scene("b9", t => { bgArcsR(RAMP_B, t, .6); post({ top: 200, bot: 1740 });
+    enter(s.head, t, .26, .27); s.rows.forEach((r, i) => enter(r, t, .5 + i * .10 + (i >= s.half ? .9 : 0), .27, 24)); enter(s.q, t, 2.9); enter(s.note, t, 3.5); return PAL.coral; });
+  s.head = el(s.el, "abs", wb(C.head, 60, 720), "top:215px"); s.rows = []; let y = 215 + s.head.offsetHeight + 40;
+  C.lists.forEach(L => {
+    s.rows.push(el(s.el, "lhead", `<img src="${L.escudo}"><span class="wide">${L.name}</span>`, `top:${y}px`)); y += 100;
+    L.rows.forEach((r, i) => { s.rows.push(el(s.el, "row", `<span class="n">${i + 1}</span><span class="nm"><span class="wide" style="font-size:44px">${r[0]}</span></span><span class="ct">${r[1]}</span>`, `top:${y}px;height:98px`)); y += 98; });
+    s.rows.push(el(s.el, "ltail", `<span>${L.por}</span>${L.logo.img ? `<img src="${L.logo.img}" style="height:${L.logo.h}px">` : `<span class="ochip">${L.logo.txt}</span>`}`, `top:${y}px`)); y += 120; });
+  s.half = s.rows.length / 2;
+  s.q = el(s.el, "abs", wb(C.q, 40, 720), `top:${y + 10}px`); s.note = el(s.el, "abs note", C.note, `top:${y + 130}px`); }
 
 // b10. Crate (template scene 5): the pile rises; each change slides the front cover away and shows the next number.
-{ const C = D.b10, CH = [1.9, 4.3, 6.7], N = C.items.length + 7, s = scene("b10", t => { bgCrateR(RAMP_B, t * 6.6 / C.dur);
+{ const C = D.b10, CH = C.ch, N = C.items.length + 6, s = scene("b10", t => { bgCrateH(PAL.lavender, t * 6.6 / D.dur.b10); post({ p: "bgr", top: 400, bot: 1560 });
     s.covers.forEach((c, j) => { const done = CH.reduce((a, x, i) => a + (i < j ? outC(prog(t, x + .07, .2)) : 0), 0), pos = Math.max(0, j - done);
       const up = crRise(t - table(CR_LAG, j)), k = j < CH.length ? clamp((t - CH[j]) * 30, 0, 8) : 0;
       c.style.zIndex = 20 - j; c.style.opacity = table(CR_SWO, k);
       c.style.transform = `translate(${(table(CR_PX, pos) + table(CR_SWX, k) * 10.8).toFixed(1)}px,${(table(CR_PY, pos) + up).toFixed(1)}px) rotate(${(table(CR_PR, pos) + (j % 2 ? 2.5 : -2.5) * clamp(up / 900) - 5 * clamp(k / 2)).toFixed(2)}deg)`; });
-    const gone = 1 - prog(t, CH[0] + .333, .1);
+    const gone = 1 - prog(t, CH[0] + .333, .1);                                                         // M: the old texts leave 0.33 s after a change starts, the new come 0.70 s after it, over 0.23 s
     s.head.style.opacity = prog(t, .80, .3) * gone; s.head.style.transform = `translateY(${((1 - outC(prog(t, .80, .6))) * 75).toFixed(1)}px)`;
     s.txt.forEach((g, i) => { g.style.opacity = prog(t, CH[i] + .70, .23) * (i + 1 < CH.length ? 1 - prog(t, CH[i + 1] + .333, .1) : 1); });
     return PAL.coral; });
@@ -601,50 +710,105 @@ ruled("b9", PAL.coral, t => bgArcsR(RAMP_B, t), D.b9,
   const dark = "background:radial-gradient(ellipse 50% 47% at 50% 51%,#120e0e 0 40%,#c0503c 49%,#66242a 58%,#301919 66%,#96402f 77%,#301a1a 87%,#782e24 96%,#181212)";
   const num = (x, z) => `<div class="abs" style="width:702px;top:${351 - z * .5}px;font:italic 900 ${z}px/1 'Helvetica Neue';font-stretch:condensed;color:#f6a79f">${x}</div>`;
   for (let j = N - 1; j >= 0; j--) s.covers[j] = j === 0 ? el(s.box, "tile", num(C.mark, 132), dark) : j <= C.items.length ? el(s.box, "tile", num(C.items[j - 1].n, 230), dark) : el(s.box, "tile", null, `background-image:url(${C.tiles[(j - 1) % C.tiles.length]})`);
-  s.head = el(s.el, "abs", wb(C.head, 64, 740), "top:1270px;line-height:1.1");
-  s.txt = C.items.map(it => el(s.el, "", `<div class="abs small" style="top:1180px;font-size:38px"><span class="wide">${it.label}</span></div><div class="abs h1" style="top:1250px"><span class="wide">${it.name}</span></div>
-    <div class="abs small" style="top:1350px;font-size:36px"><b>${it.by}</b></div><div class="abs body" style="top:1450px">${it.line}</div>`, "position:absolute;inset:0")); }
+  s.head = el(s.el, "abs", wb(C.head, 64, 720), "top:1270px");
+  s.txt = C.items.map(it => el(s.el, "", `<div class="abs small" style="top:1185px;font-size:44px"><span class="wide">${it.rank}</span></div><div class="abs" style="top:1260px">${wb(it.name, 58, 720)}</div>
+    <div class="abs body" style="top:${it.two ? 1420 : 1350}px;font-size:40px">${it.by}</div>`, "position:absolute;inset:0")); }
 
-// b11. Statement.
-blocks("b11", PAL.lavender, waves(4), [["", wb(D.b11.head, 72, 700), 840, .2, "line-height:1.12"]]);
+// b11. Statement (reference: a statement holds about 2 s before the content slide).
+blocks("b11", PAL.lavender, t => { bgPetals(PAL.coral, t, 1, 0); post({ p: "bgr" }); }, [["", wb(D.b11.head, 76, 700), 820, .3]]);
 
 // b12. Rolling number.
-blocks("b12", PAL.coral, t => bgRings(PAL.coral, t), [
-  ["", wb(D.b12.lead, 50), 640, .3, "line-height:1.14"],
-  ["", wb(D.b12.word, 96, 760), 790, .63],
-  ["", `<span class="giant" style="font-size:88px"><span class="num" data-n="${D.b12.n}"></span> ${D.b12.of}</span>`, 950, .83],
-  ["note", D.b12.note, 1100, 2.1]]);
+blocks("b12", PAL.coral, (t, s) => { bgRings(PAL.coral, t + 1); post(fit(s)); }, [
+  ["", wb(D.b12.lead, 52, 720), 0, .4],
+  ["", `<span class="giant" style="font-size:330px"><span class="num" data-n="${D.b12.n}"></span></span>`, "+34", .6],   // the digits that roll past show in the whole line box: keep the label clear of it
+  ["", wb(D.b12.of, 96, 760), "+22", .7],
+  ["", wb(D.b12.word, 62, 760), "+34", 1.4],
+  ["body", D.b12.pct, "+20", 1.9, "font-size:46px"],
+  ["body", D.b12.note, "+70", 2.6, "font-size:34px"]], null, 1030);
 
-// b13. Ruled list: the year in five lines.
-ruled("b13", PAL.lavender, t => bgArcsR(WAVE_RAMP, t), D.b13, (r, i) => `<span class="n">${i + 1}</span><span class="nm"><span class="wide" style="font-size:35px">${r}</span></span>`, 212);
+// m1. Statement and portrait in a circle.
+blocks("m1", PAL.lavender, (t, s) => { bgRipple(PAL.lavender, t + 4); post(fit(s)); }, [
+  ["pop", circ(D.m1.foto, 360), 0, .2],
+  ["", wb(D.m1.a, 56, 720), "+70", .5],
+  ["", wb(D.m1.b, 44, 720), "+90", 2.2],
+  ["note", D.m1.note, "+90", 2.8]], null, 960);
 
-// b14. Closing statement and the button.
-blocks("b14", PAL.lime, t => bgArcsR(RAMP_A, t), [
-  ["", wb(D.b14.a, 68, 740), 660, .2],
-  ["", wb(D.b14.b, 110, 740), 780, .7],
-  ["body", D.b14.body, 990, 1.3],
-  ["", `<span class="btn">${D.b14.btn}</span>`, 1210, 1.7]]);
+// m2-m5. Year tunnel: one layout (year, circle, sentence, the film's own years as chips) and one move for every change of year
+// (M, clip 11: the old content fades in place in 0.10 s and is gone on the frame the palette cuts; 0.13 s of background alone; the new fades in place in 0.33 s; the chips slide one step).
+{ const Y = D.tunel, ACC = { cor: PAL.coral, lim: PAL.lime, lav: PAL.lavender };
+  Y.forEach((y, n) => { const first = n === 0, last = n === Y.length - 1, pal = ACC[y.acc], idx = D.anios.indexOf(y.a), s = scene(y.id, (t, dur) => {
+      bgTunnel2(pal, T[y.id][0] - T[Y[0].id][0] + t);
+      const inn = first ? prog(t, .3, .33) : prog(t, .13, .33), out = 1 - prog(t, dur - .10, .10);
+      s.g.style.opacity = inn * out; s.chips.style.opacity = first ? inn : last ? out : 1;
+      const step = first ? 0 : 1 - outC(prog(t, 0, .3)); s.chips.style.transform = `translateX(${(-(idx - step) * 227 - 102.5).toFixed(1)}px)`;
+      if (y.draw) TUN[y.draw](s, t); return pal; }, { own: true });
+    s.g = el(s.el, "", null, "position:absolute;inset:0");
+    el(s.g, "abs ty", y.a, ""); s.c = el(s.g, "tc", y.circ, ""); el(s.g, "abs tx", y.tx, y.txs || ""); el(s.g, "abs note", y.ast, "top:1655px;font-size:23px;padding:0 70px");
+    s.chips = el(s.el, "ychips", D.anios.map(a => `<span${a === y.a ? ' class="on"' : ""}>${a}</span>`).join(""), ""); s.chips.dataset.libre = ""; }); }
+const TUN = {
+  /* m4 (guion: tunZoom, tunZl): the ring turns to show how much was used, then the frame goes into the white sliver that was not. */
+  dona(s, t) { const z = s.c.querySelector(".zoom"), p = ioC(prog(t, D.t.zoom, .8)); z.style.transform = `translate(${33.2 * p}px,${194.2 * p}px) scale(${1 + 4 * p})`;
+    const a = outC(prog(t, .5, 1.2)) * 94.6; z.style.background = `conic-gradient(var(--ink) 0 ${a.toFixed(2)}%, #fff 0 ${a > 94.5 ? 100 : a.toFixed(2)}%, #26262a 0)`;
+    s.c.querySelector(".zl").style.opacity = prog(t, D.t.zoom + .8, .3); },
+  /* m5: the 2025 bar starts as tall as 2018's and shrinks to 19 % of it in 1.5 s, slowing; the 81 % comes when it stops. */
+  barras(s, t) { const p = outC(prog(t, D.t.barra, 1.5)); s.c.querySelector(".rojo").style.height = (259 * lerp(1, D.m5.queda, p)).toFixed(1) + "px";
+    const w = s.g.querySelector(".tx .w"); w.style.opacity = prog(t, D.t.barra + 1.5, .2); } };
+
+// m6. Statement.
+blocks("m6", PAL.lavender, t => { bgPetals(PAL.coral, t + 1, 1, 0); post({ p: "bgr" }); }, [
+  ["", wb(D.m6.head, 70, 720), 640, .3],
+  ["small", `<span class="wide" style="font-size:44px">${D.m6.url}</span>`, 1280, 1.6]]);
+
+// b13. Ruled list: the year in five lines (rules and rhythm of the template's list; no row is open).
+{ const C = D.b13, H = 196, s = scene("b13", t => { bgArcsR(RAMP_B, t, .6); post({ p: "bgr", top: 260, bot: 1700 });
+    enter(s.head, t, .26, .27); s.rows.forEach((r, i) => enter(r, t, .40 + i * .10, .27, 24)); s.end.style.opacity = prog(t, .9, .2); enter(s.note, t, 1.4); return PAL.lavender; });
+  s.head = el(s.el, "abs", wb(C.head, 64, 720), "top:330px");
+  s.rows = C.rows.map((r, i) => el(s.el, "row", `<span class="n">${i + 1}</span><span class="nm" style="font-size:38px;line-height:1.22">${r}</span>`, `top:${470 + i * H}px;height:${H}px`));
+  s.end = el(s.el, "", null, `position:absolute;left:43px;width:993px;border-top:2px solid var(--ink);top:${470 + 5 * H}px`);
+  s.note = el(s.el, "abs note", C.note, `top:${470 + 5 * H + 30}px`); }
+
+// b12b. Card pack (template scene 6): the pack rips and drops, one card per person, each swiped away once read. The last card stays.
+{ const C = D.b12b, RIP = 1.6, OPEN = 2.63, SW = C.sw, s = scene("b12b", t => { bgCards(); post({ p: "bgr" });
+    const pin = outC(prog(t, .2, .27)), rip = outQ(prog(t, RIP, .30)), drift = prog(t, RIP + .3, OPEN - RIP), fall = Math.pow(prog(t, OPEN, .45), 2.2), up = inQ(prog(t, OPEN + .12, .25));   // M: rip 0.30 s, open 0.45 s
+    s.pack.style.opacity = s.strip.style.opacity = pin;
+    s.pack.style.transform = `translateY(${(1 - pin) * 36 - rip * 26 + fall * 1560}px) rotate(${rip * 1.5}deg) scale(${1 - rip * .08})`;
+    s.strip.style.transform = `translateY(${(1 - pin) * 36 - rip * 225 - drift * 40 - up * 520}px) rotate(${-rip * 6 - drift * 4}deg)`;
+    s.beam.style.opacity = prog(t, RIP + .07, .3) * (1 - prog(t, OPEN + .1, .3));
+    const rise = outC(prog(t, OPEN, .45)); s.deck.style.opacity = t < OPEN ? 0 : 1; s.deck.style.transform = `translateY(${(1 - rise) * 95}px) scale(${lerp(.8, 1, rise)})`;
+    s.edges.forEach((e, i) => e.style.opacity = 1 - prog(t, SW[i + 1], .15));
+    s.head.style.opacity = outQ(prog(t, OPEN + .53, .45));                                             // M: the label over the cards comes 0.53 s after the pack starts to fall, over 0.45 s
+    s.cards.forEach((c, k) => { const sw = k < SW.length ? inQ(prog(t, SW[k], .25)) : 0; c.style.opacity = sw < 1 ? 1 : 0; c.style.transform = `translate(${-sw * 1150}px,0) rotate(${-sw * 10}deg)`; });   // M: swipe 0.25 s, leaving left, tilting 10 degrees
+    enter(s.note, t, OPEN + 1.2); return PAL.coral; });
+  s.head = el(s.el, "abs", wb(C.head, 50, 720), "top:150px");
+  s.deck = el(s.el, "", null, ""); s.deck.id = "deck"; s.deck.style.top = "330px";
+  s.edges = ["#f8c058", "#a9d6c9", "#d0485b"].map((c, i) => el(s.deck, "edge", null, `background:${c};transform:translate(${(3 - i) * 25}px,${(3 - i) * 25}px)`));
+  s.cards = C.list.map((c, i) => { const d = el(s.deck, "card", `<div class="face"><div class="tab"><b>${C.tab}</b></div><div class="pic" style="background-image:url(${c.foto})"></div>
+    <div class="nm">${c.name}</div><div class="cl"><b>${c.rol}</b>${c.line}</div><div class="rk">${i + 1}</div></div>`); d.style.zIndex = 10 - i; return d; });
+  s.beam = el(s.el, "", null, "position:absolute;left:110px;top:-18px;width:860px;height:420px;background:radial-gradient(ellipse at 50% 100%,rgba(244,144,136,.8),rgba(244,144,136,0) 68%)");
+  s.pack = el(s.el, "", `<b>${C.pack}</b><u>${C.tab}</u>`); s.pack.id = "pack"; s.strip = el(s.el, ""); s.strip.id = "strip";
+  s.note = el(s.el, "abs note", C.note, "top:1640px"); }
 
 // b15. Sources: monospace, nothing moves.
-{ const s = scene("b15", t => { bgCards(); return PAL.lime; });
-  el(s.el, "abs h1", `<span class="wide">${D.b15.head}</span>`, "top:250px"); el(s.el, "mono", D.b15.rows.join("<br>"), ""); }
+{ const s = scene("b15", t => { res(108, 192); bx.fillStyle = `rgb(${BG})`; bx.fillRect(0, 0, 108, 192); return { ink: "#e4e4e4" }; });
+  el(s.el, "abs", wb(D.b15.head, 64, 700), "top:200px"); el(s.el, "mono", D.b15.rows.map(r => `<p>${r}</p>`).join(""), "");
+  el(s.el, "abs small", `<span class="wide" style="font-size:44px">${D.b15.url}</span>`, "top:1560px"); }
 
-/* Timeline: each scene's seconds come from DATA.dur. */
-const T = {}; let DUR = 0; ORDER.forEach(([n]) => { T[n] = [DUR, DUR + D.dur[n]]; DUR = +(DUR + D.dur[n]).toFixed(3); });
-const tag = document.getElementById("tag"); tag.textContent = D.tag;
+/* Timeline: each scene's seconds come from DATA.dur (build.py; a proposal until Ricardo approves it). */
+const T = {}; let DUR = 0; ORDER.forEach(([n]) => { T[n] = [DUR, +(DUR + D.dur[n]).toFixed(3)]; DUR = T[n][1]; });
 window.DUR = DUR; window.T = T;
+const errBox = el(stage, "", null, "position:absolute;left:0;top:0;width:1080px;font:24px/1.3 Menlo,monospace;color:#fff;background:#b00;white-space:pre-wrap;z-index:99;display:none");
 window.renderAt = function (t) {
   t = clamp(t, 0, DUR - 1 / FPS);
-  const cur = ORDER.findIndex(([n]) => t >= T[n][0] - 1e-6 && t < T[n][1] - 1e-6), [name, draw] = ORDER[cur], [t0, t1] = T[name], lt = t - t0;
+  const cur = ORDER.findIndex(([n]) => t >= T[n][0] - 1e-6 && t < T[n][1] - 1e-6), [name, draw] = ORDER[cur], [t0, t1] = T[name], lt = t - t0, s = S[name];
   ORDER.forEach(([n], i) => { S[n].el.style.display = i === cur ? "" : "none"; });
-  lb.style.display = "none"; bx = bxA; const pal = draw(lt), s = S[name];
+  lb.style.display = "none"; bx = bxA; let pal;
+  try { pal = draw(lt, t1 - t0); errBox.style.display = "none"; } catch (e) { errBox.textContent = name + ": " + (e.stack || e); errBox.style.display = ""; pal = PAL.lavender; window.__err = String(e.stack || e); }   // rodar.mjs does not report page errors: show them on the stage
   s.el.style.setProperty("--ink", pal.ink); stage.style.setProperty("--ink", pal.ink);
-  const last = cur === ORDER.length - 1, o = last ? 1 : 1 - prog(t, t1 - .10, .10);   // M: scenes leave in 0.10 s without moving
-  s.el.style.opacity = o; tag.style.opacity = name === "b1" || last ? 0 : .8 * Math.min(o, prog(lt, 0, .2));
+  const last = cur === ORDER.length - 1;
+  s.el.style.opacity = last || s.opt.own ? 1 : 1 - prog(t, t1 - .10, .10);   // M: scenes leave in 0.10 s without moving
 };
 const q = new URLSearchParams(location.search);
 if (q.has("play")) { const s0 = performance.now(); (function loop(n) { renderAt(((n - s0) / 1000) % DUR); requestAnimationFrame(loop); })(s0); }
 else renderAt((+q.get("f") || 0) / FPS);
-
 </script>
 </html>

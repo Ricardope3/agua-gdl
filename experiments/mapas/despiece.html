@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Despiece: Guadalajara en capas</title>
+<style>
+:root { --bg:#fbfaf6; --fg:#14213d; --muted:#4f5b7a; --line:#c4cfe9; --brand:#1d3f9e; --mark:#f2c84b;
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --serif: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif; }
+* { box-sizing: border-box }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow: hidden }
+.escena { position: fixed; inset: 0; perspective: 2200px; perspective-origin: 50% 40%; cursor: grab; touch-action: none }
+.escena:active { cursor: grabbing }
+.pila { position: absolute; left: 50%; top: 56%; width: var(--w); height: calc(var(--w) * var(--asp)); margin-left: calc(var(--w) / -2); margin-top: calc(var(--w) * var(--asp) / -2);
+  transform-style: preserve-3d }
+.hoja { position: absolute; inset: 0; transform-style: preserve-3d; background: rgb(255 255 255 / var(--papel)); outline: 1px solid rgb(29 63 158 / .22);
+  box-shadow: 0 6px 16px rgb(18 22 28 / .04) }
+.hoja.acento { box-shadow: 0 22px 52px rgb(18 22 28 / .18) }
+.pila.organica .hoja { outline: 0; -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 58%, transparent 100%) }
+.pila.circulo .hoja { outline: 0; clip-path: circle(min(48%, calc(var(--w) * var(--asp) * .48)) at 50% 50%) }
+.pila.circulo .hoja .rotulo, .pila.organica .hoja .rotulo { left: 50%; bottom: 8%; translate: -50% 0 }
+.hoja canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.hoja.base { outline-color: rgb(20 33 61 / .3) }
+.hoja .rotulo { position: absolute; left: 3%; bottom: 3%; transform-origin: 0 100%; font: 600 calc(var(--w) * .021 * var(--ls, 1))/1.25 var(--font); letter-spacing: .01em;
+  background: rgb(255 255 255 / .92); color: var(--fg); border: 1px solid var(--line); padding: .35em .6em; border-radius: 999px; white-space: nowrap; display: flex; gap: .5em; align-items: center }
+.hoja .rotulo i { font-style: normal; font-weight: 500; color: var(--muted) }
+.hoja .rotulo b { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--brand); color: #fff; font-size: .85em }
+.hoja.acento .rotulo b { background: #b3121f }
+.oculta { opacity: 0 }
+header { position: fixed; top: 22px; left: 28px; right: 28px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; pointer-events: none; z-index: 2 }
+header h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.05; letter-spacing: -.01em; max-width: 18ch }
+header p { margin: 6px 0 0; color: var(--muted); font-size: .95rem; max-width: 46ch }
+.marca { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; white-space: nowrap }
+.marca img { width: 30px; height: 30px }
+.barra { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; z-index: 2;
+  background: rgb(255 255 255 / .9); border: 1px solid var(--line); border-radius: 999px; padding: 5px }
+.barra button { font: 500 .9rem var(--font); color: var(--fg); background: none; border: 1px solid transparent; border-radius: 999px; padding: 6px 12px; cursor: pointer }
+.barra button:hover { background: #e4eaf8 }
+.barra button[aria-pressed="true"] { border-color: var(--brand); background: #e4eaf8 }
+.barra .sep { width: 1px; align-self: stretch; background: var(--line); margin: 4px 2px }
+.fuentes { position: fixed; right: 28px; bottom: 22px; max-width: 34ch; font-size: .72rem; line-height: 1.35; color: var(--muted); text-align: right; z-index: 2 }
+@media (max-width: 1100px) { .barra { border-radius: 16px; width: calc(100% - 32px); max-width: 560px } .fuentes { left: 16px; right: 16px; bottom: 124px; max-width: none; text-align: left } }
+@media (max-width: 700px) { .fuentes { left: 16px; right: 16px; bottom: 124px; max-width: none; text-align: left; font-size: .66rem } header { left: 16px; right: 16px } .marca { font-size: .9rem } .pila { top: 50% } }
+/* ?formato=vertical: a 1080 × 1920 frame for recording (no controls) */
+body.vertical .barra { display: none }
+body.vertical .pila { top: 60% }
+body.vertical header { flex-direction: column; top: 70px; left: 60px; right: 60px }
+body.vertical header h1 { font-size: 4.2rem; max-width: 14ch }
+body.vertical header p { font-size: 1.7rem; max-width: 30ch }
+body.vertical .marca { position: fixed; bottom: 70px; left: 60px; font-size: 2rem } body.vertical .marca img { width: 54px; height: 54px }
+body.vertical .fuentes { right: 60px; bottom: 70px; font-size: 1.05rem; max-width: 40ch }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Guadalajara, capa por capa</h1>
+    <p>El terreno, el agua que corre, las zonas del tandeo del SIAPA y dónde se reportó falta de agua.</p>
+  </div>
+  <div class="marca"><img src="../../web/logo.svg" alt="">Agua GDL</div>
+</header>
+<div class="escena"><div class="pila" id="pila"></div></div>
+<nav class="barra" id="barra" aria-label="Controles">
+  <button data-modo="junta">Junta</button>
+  <button data-modo="pila">Pila</button>
+  <button data-modo="cascada">Cascada</button>
+  <button data-modo="mesa">Las 6</button>
+  <span class="sep"></span>
+  <button data-forma="placa">Placa</button>
+  <button data-forma="organica">Orgánica</button>
+  <button data-forma="circulo">Círculo</button>
+  <span class="sep"></span>
+  <button id="gira">Girar</button>
+  <button id="auto">Animación</button>
+</nav>
+<p class="fuentes" id="fuentes"></p>
+<script src="comun.js"></script>
+<script>
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const vertical = P.get("formato") === "vertical";
+  if (vertical) { document.body.classList.add("vertical"); document.documentElement.style.width = "1080px"; document.documentElement.style.height = "1920px"; }
+  const d = await MAPAS.cargar();
+  const fin = (f) => { const [, m, dd] = f.split("-"); return +dd + " " + ["", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+m]; };
+  // bottom to top
+  const CAPAS = [
+    { id: "relieve", t: "Relieve", f: "INEGI", base: true },
+    { id: "curvas", t: "Curvas cada 100 m", f: "INEGI" },
+    { id: "rios", t: "Ríos y arroyos", f: "INEGI" },
+    { id: "zonas", t: "Zonas del tandeo", f: "SIAPA" },
+    { id: "cisternas", t: "Cisternas comunitarias", f: "como en /cisternas" },
+    { id: "reportes", t: "Reportes de falta de agua", f: "Guadalajara y Zapopan", acento: true },
+  ];
+  const pila = document.getElementById("pila");
+  const W = vertical ? 760 : innerWidth < 700 ? innerWidth * 0.78 : Math.min(innerWidth * 0.42, innerHeight * 0.66);
+  pila.style.setProperty("--w", W + "px");
+  pila.style.setProperty("--asp", MAPAS.ASPECT);
+  const RES = 1600;
+  CAPAS.forEach((c, i) => {
+    const h = document.createElement("div");
+    h.className = "hoja" + (c.base ? " base" : "") + (c.acento ? " acento" : "");
+    h.style.setProperty("--papel", c.base ? 1 : 0.35);
+    h.appendChild(MAPAS.pintar[c.id](d, RES));
+    const r = document.createElement("span");
+    r.className = "rotulo";
+    r.innerHTML = `<b>${i + 1}</b>${c.t} <i>· ${c.f}</i>`;
+    h.appendChild(r);
+    pila.appendChild(h);
+    c.el = h;
+  });
+  const g = d.cruces.fin;
+  const fuera = (m) => (d.cruces.sin_unir[m] + d.cruces.carga[m]).toLocaleString("es-MX");
+  const NO = ` No incluye los reportes cuya colonia no se pudo ubicar en el mapa del SIAPA ni la carga de Zapopan del 1 nov hecha a nombre del SIAPA (fuera: ${fuera("G")} de Guadalajara y ${fuera("Z")} de Zapopan); las colonias sin color no tienen dato.`;
+  document.getElementById("fuentes").textContent =
+    `Relieve, curvas y ríos: INEGI (CEM 3.0, Red Hidrográfica 1:50 000). Zonas: mapa del SIAPA. Cisternas: las de /cisternas (mapa de Tlaquepaque, respuesta de Zapopan, La Crónica y Milenio). ` +
+    `Reportes: los que registraron Guadalajara (15 oct – ${fin(g.G)}) y Zapopan (15 oct – ${fin(g.Z)}), por cada mil habitantes (censo 2020); colonias de 500 habitantes o más.${NO} Cruces: Agua GDL.`;
+
+  // Arrangements (after EveryCityMap's «deconstruct» view): each sheet eases toward its target position and scale
+  // and the whole stack toward its target angles; dragging adds to the angles.
+  const n = CAPAS.length, mid = (n - 1) / 2, H = W * MAPAS.ASPECT;
+  const MODOS = {
+    junta:   { rx: 34, rz: -10, hoja: (i) => [0, 0, (i - mid) * 2, 1] },
+    pila:    { rx: 58, rz: -36, hoja: (i) => [0, 0, (i - mid) * W * 0.17, 1] },
+    cascada: { rx: 60, rz: -34, hoja: (i) => { const k = innerWidth < 700 && !vertical ? 0.62 : 1; return [(i - mid) * W * 0.30 * k, -(i - mid) * W * 0.16 * k, (i - mid) * W * 0.13 * k, 0.72]; } },
+    mesa:    { rx: 0, rz: 0, hoja: (i) => { const cols = vertical || innerWidth < 700 ? 2 : 3, rows = Math.ceil(n / cols), j = n - 1 - i, c = j % cols, r = Math.floor(j / cols), s = 0.94 / cols;
+               return [(c - (cols - 1) / 2) * W * (s + 0.03), (r - (rows - 1) / 2) * H * (s + 0.05), 0, s]; } },
+  };
+  const est = CAPAS.map((_, i) => MODOS.junta.hoja(i)), ang = { rx: MODOS.junta.rx, rz: MODOS.junta.rz };
+  const usr = { rx: 0, rz: 0 };
+  let modo = "junta", gira = false, auto = !matchMedia("(prefers-reduced-motion: reduce)").matches || vertical, t0 = performance.now(), last = t0;
+  // the loop for video: closed, stack, cascade, the six side by side, back
+  const GUION = [["junta", 1600], ["pila", 4200], ["cascada", 4200], ["mesa", 4600], ["pila", 2600]];
+  const CICLO = GUION.reduce((a, [, t]) => a + t, 0);
+  const marcar = () => {
+    document.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === modo));
+    document.getElementById("auto").setAttribute("aria-pressed", auto);
+    document.getElementById("gira").setAttribute("aria-pressed", gira);
+  };
+  function cuadro(now) {
+    const dt = Math.min(64, now - last); last = now;
+    if (auto) { let k = (now - t0) % CICLO; for (const [m, t] of GUION) { if (k < t) { if (m !== modo) { modo = m; marcar(); } break; } k -= t; } }
+    if (gira) usr.rz -= dt * 0.006;
+    const M = MODOS[modo], a = P.has("quieto") ? 1 : 1 - Math.pow(0.0025, dt / 1000); // ~ease-out over about a second; ?quieto jumps (stills)
+    ang.rx += (M.rx + (modo === "mesa" ? 0 : usr.rx) - ang.rx) * a;
+    ang.rz += (M.rz + (modo === "mesa" ? 0 : usr.rz) - ang.rz) * a;
+    pila.style.transform = `rotateX(${ang.rx}deg) rotateZ(${ang.rz}deg)`;
+    CAPAS.forEach((c, i) => {
+      const t = M.hoja(i), e = est[i];
+      for (let k = 0; k < 4; k++) e[k] += (t[k] - e[k]) * a;
+      c.el.style.transform = `translate3d(${e[0]}px, ${e[1]}px, ${e[2]}px) scale(${e[3]})`;
+      c.el.style.setProperty("--ls", Math.min(1.5, 1 / e[3]).toFixed(3));
+    });
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  marcar();
+  document.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = () => { auto = false; modo = b.dataset.modo; marcar(); }));
+  document.querySelectorAll("[data-forma]").forEach((b) => (b.onclick = () => { pila.classList.remove("organica", "circulo"); if (b.dataset.forma !== "placa") pila.classList.add(b.dataset.forma);
+    document.querySelectorAll("[data-forma]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
+  document.querySelector('[data-forma="placa"]').setAttribute("aria-pressed", true);
+  if (P.get("forma")) { pila.classList.add(P.get("forma")); document.querySelectorAll("[data-forma]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.forma === P.get("forma"))); }
+  if (P.get("modo") in MODOS) { auto = false; modo = P.get("modo"); marcar(); }
+  document.getElementById("gira").onclick = () => { gira = !gira; marcar(); };
+  document.getElementById("auto").onclick = () => { auto = !auto; t0 = performance.now(); marcar(); };
+  // drag to tilt and orbit
+  const esc = document.querySelector(".escena"); let arr = null;
+  esc.addEventListener("pointerdown", (e) => { arr = [e.clientX, e.clientY]; esc.setPointerCapture(e.pointerId); });
+  esc.addEventListener("pointermove", (e) => { if (!arr) return; usr.rz -= (e.clientX - arr[0]) * 0.25; usr.rx = Math.max(-30, Math.min(25, usr.rx - (e.clientY - arr[1]) * 0.2)); arr = [e.clientX, e.clientY]; });
+  const fin2 = () => (arr = null); esc.addEventListener("pointerup", fin2); esc.addEventListener("pointercancel", fin2);
+  window.__listo = true;
+})();
+</script>
+</body>
+</html>

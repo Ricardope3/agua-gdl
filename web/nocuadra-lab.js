@@ -5,8 +5,7 @@
 
   // Pipas per jornada, 15 October to 3 November 2026: our reading of the chart annexed to oficio 011300/2026/0150
   // (UT-091/2026, PDF p. 4), as /datos/zapopan-pipas-por-dia.csv.
-  NC.PIPAS = [5, 12, 7, 7, 11, 11, 13, 13, 15, 21, 25, 33, 34, 32, 31, 32, 30, 30, 27, 31];
-  NC.DUDA = { 1: "la etiqueta 12 puede ser del 17 de octubre", 2: "la etiqueta 7 puede ser del 16 de octubre" };
+  NC.PIPAS = [5, 12, 7, 7, 11, 11, 13, 13, 15, 21, 26, 33, 34, 32, 31, 32, 30, 30, 27, 31];
   NC.ANUNCIADAS = 45;
   const DIA0 = Date.UTC(2026, 9, 15);
   NC.fecha = (i) => new Date(DIA0 + i * 864e5);
@@ -196,10 +195,10 @@
   NC.seriePipas = (caja, extra = {}) => NC.serie(caja, Object.assign({
     V: NC.PIPAS, tope: 50, cada: 10, limite: NC.ANUNCIADAS, unidad: "pipas", inicio: 12, izquierda: 26,
     ticks: (a) => (a ? [0, 9, 19] : [0, 5, 9, 14, 19]), eje: NC.corto,
-    tip: (i) => `<b>${NC.largo(i)}</b>${NC.PIPAS[i]} pipas<br>${NC.ANUNCIADAS - NC.PIPAS[i]} menos que las 45 anunciadas${NC.DUDA[i] ? `<br><small>Lectura dudosa: ${NC.DUDA[i]}</small>` : ""}`,
+    tip: (i) => `<b>${NC.largo(i)}</b>${NC.PIPAS[i]} pipas<br>${NC.ANUNCIADAS - NC.PIPAS[i]} menos que las 45 anunciadas`,
     limiteT: (a) => (a ? "Anunciadas: 45" : "Anunciadas el 19 de octubre: 45"),
     notas: [{ i: 4, en: 24, t: () => "19 oct.: 11" }, { i: 12, en: 40, t: () => "27 oct.: 34" }],
-    columnas: ["Día", "Pipas"], fila: (i) => [NC.largo(i), `${NC.PIPAS[i]}${NC.DUDA[i] ? " (lectura dudosa)" : ""}`],
+    columnas: ["Día", "Pipas"], fila: (i) => [NC.largo(i), `${NC.PIPAS[i]}`],
     aria: "Gráfica de barras de las pipas por jornada en Zapopan, del 15 de octubre al 3 de noviembre de 2026, según Protección Civil: de 5 a 34, nunca las 45 anunciadas; 11 el 19 de octubre y 34 el 27. Con las flechas se recorren los días.",
   }, extra));
   NC.serieAmoniaco = (caja, extra = {}) => NC.serie(caja, Object.assign({

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Logos para escoger</title>
+<style>
+body{margin:0;width:1500px;background:#fff;color:#14213d;font:17px/1.35 "Iowan Old Style",Palatino,Georgia,serif}
+.f{display:grid;grid-template-columns:44px 190px 190px 330px 250px 1fr;gap:26px;align-items:center;padding:12px 34px;border-bottom:3px double #c4cfe9}
+.num{font-size:34px;color:#1d3f9e}.cr{background:#fbfaf6}.az{background:#1d3f9e}.o{border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.g{width:180px;height:180px}.g svg{width:82%}.g img{height:132px;display:block}.m{display:flex;gap:14px;align-items:center;padding:8px 16px;border-radius:8px}.m.d{background:#0f0f0f}
+.w{display:flex;align-items:center;gap:12px;font-weight:700;font-size:34px;white-space:nowrap}.w svg{width:56px}.w img{height:56px}
+h2{margin:0 0 4px;font-size:22px}p{margin:0;color:#4f5b7a}
+</style><body><script src="logos.js"></script><script>
+const px = (id, n, inv) => `<div class="o ${inv ? "az" : "cr"}" style="width:${n}px;height:${n}px"><div style="width:82%;line-height:0">${inv ? svg(id, C.crema, C.azul) : svg(id)}</div></div>`;
+let h = `<div class="f"><div class="num">0</div><div class="o cr g"><img src="../../web/logo.svg"></div><div></div><div class="w"><img src="../../web/logo.svg">Agua GDL</div><div></div><div><h2>El de ahora</h2><p>Para comparar.</p></div></div>`;
+Object.entries(LOGOS).forEach(([id, l], i) => { h += `<div class="f"><div class="num">${i + 1}</div><div class="o cr g">${svg(id)}</div><div class="o az g">${svg(id, C.crema, C.azul)}</div><div class="w">${svg(id)}Agua GDL</div>
+<div><div class="m">${px(id, 72)}${px(id, 36)}${px(id, 24)}</div><div class="m d">${px(id, 72, 1)}${px(id, 36, 1)}${px(id, 24, 1)}</div></div><div><h2>${l.n}</h2><p>${l.d}</p></div></div>`; });
+document.body.insertAdjacentHTML("beforeend", h);
+</script>

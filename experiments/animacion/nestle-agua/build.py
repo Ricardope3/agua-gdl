@@ -45,6 +45,11 @@ ok(11000 + 296000 == 307000, "11,000 + 296,000")
 ok("599,600.00 0 0.00 3 599,600.00" in F["repda_lagos"]["cita"], "REPDA Lagos: 599,600 and 3 wells")
 ok(199600 + 200000 + 200000 == 599600 and all(x in F["repda_lagos"]["cita"] for x in ("199,600.00", "200,000.00")), "three wells sum")
 ok(round(599600 / 11000, 1) == 54.5 and int(599600 / 11000) == 54, "unas 54 veces")
+# What it ceded: three volumes in the REPDA's note. Who receives it (the CONAGUA) is in the whole note: research/nestle-jalisco-2026-11-25/captures/.
+ced = F["repda_lagos"]["cita"]
+ok(15423 + 150000 + 84577 == 250000 and all(x in ced for x in ("CESION TEMPORAL", "15,423.00", "150,000.00", "84,577.00")), "250,000 ceded")
+ok("SUSCRITO EL DIA 1 DE ENERO DE 2025" in ced and "CONCLUYENDO EL DIA 31 DE DICIEMBRE DE 2030" in ced, "ceded from 2025 to 2030")
+ok(round((599600 - 250000) / 11000) == 32, "unas 32 veces without what it ceded")
 
 # Discharge: CDP Zula and REPDA JAL155912.
 ok("withdrawals at this facility (megaliters/year) 415 " in zula and "groundwater - renewable 415 " in zula, "CDP Zula 415")
@@ -69,13 +74,28 @@ del_carrusel = [linea["kicker"], linea["titular"], linea["texto"], barras["kicke
                 cierre["titular"], cierre["acciones"][1], cierre["url"]]
 del_carrusel += [h["fecha"] + h["texto"] for h in linea["hitos"]]
 del_carrusel += [x["nombre"] + x["uso"] + " · " + x["cuantos"] + " " + x["unidad"] + x["texto"] for x in barras["barras"]]
-for s in del_carrusel:
-    ok(plano(s) in texto, f"not on screen as the carousel has it: {plano(s)}")
+# The film also says what Nestlé ceded, as guion.html does; the carousel has the shorter lines. Carousel's line: film's line.
+RETOQUES = {
+    "2026La CONAGUA aún le registra un permiso para 3 pozos: 599,600 m³ al año.":
+        "2026La CONAGUA le registra un permiso para 3 pozos: 599,600 m³ al año; desde 2025 cedió 250,000 m³ al año a la propia CONAGUA, hasta 2030.",
+    "Su permiso es unas 54 veces lo que reportó sacar de pozo en 2019.":
+        "Su permiso es unas 54 veces lo que reportó sacar de pozo en 2019; si se descuenta lo cedido, serían unas 32.",
+    "¿Por qué conserva un permiso de 599,600 m³ al año si en 2019 reportó sacar 11,000?":
+        "¿Por qué conserva un permiso de 599,600 m³ al año si en 2019 reportó sacar 11,000 y desde 2025 cedió 250,000 a la CONAGUA?",
+}
+for s in map(plano, del_carrusel):
+    s = RETOQUES.get(s, s)
+    ok(s in texto, f"not on screen as the carousel or RETOQUES has it: {s}")
+# And no other figure: each one is in those lines or is a bar's value (1, 2 and 3 number the questions).
+numeros = lambda s: set(re.findall(r"\d(?:[\d,.]*\d)?", s))
+dichos = numeros(" ".join([*map(plano, del_carrusel), *RETOQUES.values(), *(f'{x["valor"]:,}' for x in barras["barras"])])) | {"1", "2", "3"}
+de_mas = numeros(html.unescape(re.sub(r"<[^>]+>", " ", cuerpo))) - dichos
+ok(not de_mas, f"a figure on screen that no line has: {de_mas}")
 ok("aguagdl.com/exige" not in tpl and "Pide cuentas" not in tpl, "no /exige line")
 ok("<img" not in tpl and "logos/" not in tpl and "data:image" not in cuerpo, "no company logo, no shield")
 # A permit is a limit: no line may say Nestlé extracts or discharges a permitted volume.
 for m in re.finditer(r"(599,600|2,330,753|912,500)", texto):
-    cerca = texto[max(0, m.start() - 110):m.end() + 20]
+    cerca = texto[max(0, m.start() - 120):m.end() + 20]  # «Su permiso…» is 116 characters before its bar's label
     ok(re.search(r"permis|permit", cerca), f"a permitted volume without «permiso»: {cerca}")
 
 # Source lines: the carousel's footer wording (its build.py, footer()).
@@ -97,6 +117,7 @@ pies = [pie(s) for s in (linea, barras, versus, lista)]
 ok(pies[1] == "Fuente: CONAGUA, Registro Público de Derechos de Agua (REPDA), 16 nov 2026", "slide 2's source line as rendered")
 
 datos = {"lagos2019": 11000, "lagosPermiso": 599600, "nestle": 2330753, "municipio": 964091, "agricola": 10054936, "descarga2019": 341000, "pies": pies}
+ok(all(f"{v:,}" in dichos for k, v in datos.items() if k != "pies"), "a drawn figure that no line has")
 logo = (root / "web/logo.svg").read_text().strip()
 assert tpl.count("/*DATOS*/{}") == 1 and tpl.count("<!--LOGO-->") == 2
 out = tpl.replace("/*DATOS*/{}", json.dumps(datos, ensure_ascii=False)).replace("<!--LOGO-->", logo)

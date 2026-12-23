@@ -1,0 +1,87 @@
+{
+  "dia": 1,
+  "titulo": "Título de ejemplo",
+  "fondo": "agua",
+  "tomas": "~/Movies/agua-gdl/serie-dia/dia-01/tomas",
+  "salida": "~/Movies/agua-gdl/serie-dia/dia-01.mp4",
+  "bloques": [
+    {
+      "id": "gancho",
+      "toma": null,
+      "modo": "yo",
+      "desde": null,
+      "hasta": null,
+      "zoom": [1.0, 1.06],
+      "duracion": null,
+      "estimado": 5,
+      "vista": "60%",
+      "transicion": null,
+      "graficos": [
+        {"tipo": "dia", "texto": "Día 1 de hablar sobre el agua en Guadalajara", "entra": 0, "sale": 3.5},
+        {"tipo": "cita", "texto": "Texto de ejemplo de una cita, tal como aparece en el documento.", "fuente": "Quién · dónde · fecha, p. 1", "entra": 0.2}
+      ]
+    },
+    {
+      "id": "ciclo",
+      "modo": "completo",
+      "estimado": 6,
+      "graficos": [
+        {"tipo": "ciclo", "pasos": ["Primer paso", "Segundo paso", "Tercer paso", "Cuarto paso"], "fuente": "Fuente de ejemplo, p. 2"}
+      ]
+    },
+    {
+      "id": "documento",
+      "modo": "recorte",
+      "estimado": 6,
+      "vista": [2.5, "95%"],
+      "graficos": [
+        {"tipo": "oficio", "pdf": "~/Documents/ejemplo/documento.pdf", "pagina": 2, "recorte": [0.05, 0.05, 0.95, 0.55],
+         "resaltar": [[0.10, 0.155, 0.53, 0.19]], "tapar": [[0.10, 0.215, 0.60, 0.255]],
+         "fuente": "Documento de ejemplo, p. 2", "entra": 0, "sale": 3},
+        {"tipo": "barras", "titulo": "Título de la gráfica", "unidad": "millones de pesos",
+         "datos": [["2018", 457.7], ["2019", 308.4], ["2020", 351.2]], "resaltar": ["2019"], "etiquetas": {"2019": "−32.6 %"}, "relleno": "agua",
+         "fuente": "Fuente de ejemplo", "entra": 3}
+      ]
+    },
+    {
+      "id": "numero",
+      "modo": "yo",
+      "estimado": 5,
+      "graficos": [
+        {"tipo": "numero", "relleno": "agua", "valor": "25.63 %", "texto": "Texto de ejemplo bajo la cifra", "fuente": "Fuente de ejemplo", "entra": 0.3},
+        {"tipo": "texto", "texto": "Una frase corta de ejemplo", "entra": "50%"}
+      ]
+    },
+    {
+      "id": "foto",
+      "modo": "completo",
+      "duracion": 3,
+      "graficos": [
+        {"tipo": "imagen", "archivo": "~/Pictures/ejemplo/foto.jpg", "recorte": [0, 0, 1, 1], "fuente": "Foto de ejemplo"},
+        {"tipo": "letrero", "texto": "LETRAS CON AGUA", "nivel": [1, 0.3], "entra": 0.5}
+      ]
+    },
+    {
+      "id": "linea",
+      "modo": "completo",
+      "fondo": "liso",
+      "estimado": 4,
+      "graficos": [
+        {"tipo": "linea", "filas": [
+          {"t": 0, "anio": "2019", "texto": "Primer hecho de ejemplo"},
+          {"t": 1, "anio": "2021", "texto": "Segundo hecho de ejemplo"},
+          {"t": 2, "anio": "2024", "texto": "Tercer hecho de ejemplo"}
+        ]}
+      ]
+    },
+    {
+      "id": "cierre",
+      "modo": "completo",
+      "duracion": 3,
+      "transicion": "fundido",
+      "graficos": [
+        {"tipo": "cierre", "texto": "Frase de cierre de ejemplo", "dia": 1}
+      ]
+    }
+  ]
+}

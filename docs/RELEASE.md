@@ -14,6 +14,7 @@ Usa esta lista con el commit candidato y el entorno real a la vista. No marques 
 ## 2. Respaldo y estado previo
 
 - [ ] Anota versión anterior, máquina, volumen, hora y responsable.
+- [ ] Anota qué commits sin desplegar cambian la imagen: `git log <sha de /version>..origin/main -- api infra fly.toml`. El Dockerfile solo copia `api/`; los demás commits que cuenta `scripts/live.sh` no cambian la API.
 - [ ] Crea y verifica un respaldo de Neon; conserva también `/data/web-reports.wal` y cualquier `.tmp` con acceso restringido. Detén escrituras antes de copiar el WAL para obtener un estado quieto.
 - [ ] Confirma que sabes restaurar ambos en aislamiento; no borres ni trunques el WAL.
 - [ ] Revisa las migraciones `011_web_report_receipt.sql` y `012_subscriber_zones.sql`: recibos anónimos, índice parcial, renombre del índice antiguo, tabla de membresías y backfill.
@@ -38,7 +39,7 @@ group by channel, status;
 
 ## 4. Despliegue
 
-- [ ] Con el árbol limpio (`git status` sin cambios; `fly deploy` sube el directorio tal cual), despliega el commit candidato con `fly deploy --ha=false --build-arg GIT_SHA=$(git rev-parse HEAD)`; confirma después con el inventario de máquinas que solo quedó una activa y que la anterior se detuvo.
+- [ ] Con el árbol limpio (`git status` sin cambios; `fly deploy` sube el directorio tal cual), despliega el commit candidato con `fly deploy --ha=false --build-arg GIT_SHA=$(git rev-parse HEAD)`; confirma después con el inventario de máquinas que solo quedó una activa y que la anterior se detuvo. Si el checkout tiene trabajo sin commit de otras sesiones, despliega desde uno limpio aparte (el `.dockerignore` no excluye los archivos sueltos de la raíz): `git worktree add --detach <dir> <commit>`, `fly deploy <dir> -c <dir>/fly.toml --ha=false --build-arg GIT_SHA=<commit>` y al final `git worktree remove <dir>`.
 - [ ] Confirma con `scripts/live.sh` que la API en vivo reporta el commit desplegado.
 - [ ] Revisa que todas las migraciones terminaron y que el arranque no reporta WAL, Neon ni permisos fallidos.
 - [ ] Cloudflare Pages completa el build con todos los `--check`; no uses un deploy parcial si falló.

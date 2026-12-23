@@ -43,8 +43,11 @@ ORIGIN = "https://aguagdl.com"
 DAYS = {"sun": "domingo", "mon": "lunes", "tue": "martes", "wed": "miércoles", "thu": "jueves", "fri": "viernes", "sat": "sábado"}
 MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 BORDER = 15  # as web/mapa.js: below this share a zone is only «al límite»
+NO_DAYS = " Una zona con «days» vacío no tiene días de corte en el calendario del SIAPA; eso no confirma que haya agua todos los días."
 NOTE = ("No oficial. Los días son días CON corte según el calendario del SIAPA. El Gobierno de Jalisco dice "
         "que no son cortes totales; vecinos reportan que el agua se va antes y tarda en volver.")
+NOTA = ("Esta página no es oficial. Los días son <strong>días con corte</strong> según el calendario del SIAPA. El Gobierno "
+        "de Jalisco dice que no son cortes totales; vecinas y vecinos reportan que el agua se va antes y tarda en volver.")  # NOTE, as the pages print it
 
 
 def slug(s):
@@ -142,49 +145,53 @@ def build():
         q = urlencode({"q": n, "m": m, "cp": cp})
         data = {"name": n, "municipio": m, "cp": cp, "zones": zones, **({"list_zones": lz, "list_differs": True} if differs else {}), "rotation_end": end,
                 "rotation_end_note": "Proyección de Agua GDL: el SIAPA dice «hasta marzo de 2027» sin fecha exacta.",
-                "checked": checked, "source": source, "unofficial": True, "note": NOTE,
+                "checked": checked, "source": source, "unofficial": True, "note": NOTE + ("" if all(z["days"] for z in zones) else NO_DAYS),
                 "page": f"{ORIGIN}/colonia/{s}", "map": f"{ORIGIN}/avisos?{q}"}
         files[f"{s}.json"] = json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n"
 
         e = html.escape
         if not zones:
-            items = "<p>El mapa de la rotación del SIAPA no le da zona a esta colonia. Eso no confirma que tenga agua.</p>"
+            items = "<p>El mapa del tandeo del SIAPA no le da zona a esta colonia, pero <strong>eso no confirma que tenga agua</strong>.</p>"
         else:
             items = "<ul>" + "".join(
                 f'<li><strong>Zona {z["zone"]}</strong>' + (f' ({z["share"]} % del área)' if len(zones) > 1 else "")
                 + (" · al límite" if len(zones) > 1 and z["share"] < BORDER else "")
-                + f': días de corte {", ".join(z["days"])}. <a href="/calendario/zona-{z["zone"]}.ics">Calendario</a> · '
+                + (f': días de corte {", ".join(z["days"])}.' if z["days"] else
+                   ': <strong>sin días de corte programados</strong> en el calendario del SIAPA; eso no confirma que haya agua todos los días.')
+                + f' <a href="/calendario/zona-{z["zone"]}.ics">Calendario</a> · '
                 f'<a href="https://t.me/AvisoAguaGDLbot?start=z{z["zone"]}" rel="noopener">Avisos por Telegram</a></li>'
                 for z in zones) + "</ul>"
             if len(zones) > 1:
-                items += "<p>La colonia está repartida entre zonas: depende de tu calle. Revísalo en el mapa.</p>"
+                items += "<p>La colonia está repartida entre zonas: <strong>tu zona depende de tu calle</strong>. Revísalo en el mapa.</p>"
         if differs:
-            items += (f"<p>Ojo: la lista de colonias del SIAPA le da {'la zona' if len(lz) == 1 else 'las zonas'} {y(lz)} a «{e(n)}» de {e(m)}; "
-                      "su mapa y su lista no coinciden. Confírmalo en el mapa o con el SIAPA.</p>")
+            items += (f"<p>Para esta colonia, <strong>el mapa del SIAPA y su lista de colonias no coinciden</strong>: la lista le da "
+                      f"{'la zona' if len(lz) == 1 else 'las zonas'} {y(lz)} a «{e(n)}» de {e(m)}. Confírmalo en el mapa o con el SIAPA.</p>")
         where = f"{e(n)}, {e(m)}" + (f", C.P. {e(cp)}" if cp else "")
         ms = municipios(m)
         mlinks = " · ".join(f'<a href="/colonia/municipio-{slug(x)}">{e(x)}</a>' for x in ms)
         body = (f'<p><a href="/">Agua GDL</a> · <a href="/colonia/">Colonias</a>' + (f" · {mlinks}" if ms else "") + f'</p><h1>¿Cuándo cortan el agua en {e(n)}?</h1>'
                 f'<p>{where}</p>{items}'
-                f'<p><small>{e(NOTE)} Calendario del SIAPA verificado el {fecha(checked)}; la rotación sigue hasta {fecha(end).split(" de ", 1)[1]} (proyección: el SIAPA dice «hasta marzo de 2027» sin fecha exacta). '
+                f'<p><small>{NOTA} Calendario del SIAPA verificado el {fecha(checked)}; el tandeo sigue hasta {fecha(end).split(" de ", 1)[1]} (proyección: el SIAPA dice «hasta marzo de 2027» sin fecha exacta). '
                 f'Fuente: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">SIAPA</a>.</small></p>'
                 f'<p class="acciones"><a href="/avisos?{e(q)}">Ver en el mapa y próximas fechas</a> · <a href="/reportes?{e(q)}">¿Hay agua? Reporta</a> · '
                 f'<a href="/pipas">¿Sin agua? Pide una pipa</a> · <a href="/colonia/{s}.json">Datos (JSON)</a></p>')
-        if zones:
+        if any(z["days"] for z in zones):
             zt = "; ".join(f"zona {z['zone']}" + (" (al límite)" if len(zones) > 1 and z["share"] < BORDER else "")
-                           + f", corte {y(z['days'])}" for z in zones)
-        elif differs:
-            zt = f"sin zona en su mapa; su lista le da {'la zona' if len(lz) == 1 else 'las zonas'} {y(lz)}"
+                           + (f", corte {y(z['days'])}" if z["days"] else ", sin días de corte programados") for z in zones)
+            desc = f"El mapa y el calendario del tandeo del SIAPA marcan estos días de corte de agua en {where}: {zt}."
+        elif zones:
+            desc = (f"El calendario del tandeo del SIAPA no marca días de corte en {where} "
+                    f"({'zona' if len(zones) == 1 else 'zonas'} {y(z['zone'] for z in zones)}). Eso no confirma que haya agua todos los días.")
         else:
-            zt = "sin zona en su mapa"
+            desc = (f"Días de corte de agua en {where}: el mapa del tandeo del SIAPA no le da zona"
+                    + (f", pero su lista de colonias le da {'la zona' if len(lz) == 1 else 'las zonas'} {y(lz)}" if differs else "") + ".")
         dup = s != f"{slug(n)}-{slug(m)}"  # name and municipio repeat: the postal code tells them apart
         title = f"Cortes de agua en {e(n)}, {e(m)}" + (f", C.P. {e(cp)}" if dup and cp else "") + " · Agua GDL"
         trail = [("Agua GDL", f"{ORIGIN}/"), ("Colonias", f"{ORIGIN}/colonia/")]
         if ms:
             trail.append((ms[0], f"{ORIGIN}/colonia/municipio-{slug(ms[0])}"))
         trail.append((n, f"{ORIGIN}/colonia/{s}"))
-        files[f"{s}.html"] = page(title, f"Días de corte de agua (tandeo) de la rotación del SIAPA en {where}: {zt}.",
-                                  f"{ORIGIN}/colonia/{s}", body, noindex=not zones and not differs, trail=trail)
+        files[f"{s}.html"] = page(title, desc, f"{ORIGIN}/colonia/{s}", body, noindex=not zones and not differs, trail=trail)
         index.append((mapa_colonias.fold(n), m, cp, s, n))
         for x in ms:
             by_mun[x].append((mapa_colonias.fold(n), n, cp, s, [z["zone"] for z in zones]))
@@ -193,8 +200,8 @@ def build():
     li = "".join(f'<li><a href="/colonia/{s}">{e(n)}</a> <small>{e(m)}{" " + e(cp) if cp else ""}</small></li>'
                  for _, m, cp, s, n in index)
     mun_nav = " · ".join(f'<a href="/colonia/municipio-{slug(x)}">{e(x)}</a>' for x in sorted(by_mun))
-    files["index.html"] = page("Colonias A–Z · Agua GDL", "Días de corte de agua (tandeo) por colonia según la rotación del SIAPA.",
-                               f"{ORIGIN}/colonia/", f'<p><a href="/">Agua GDL</a></p><h1>Colonias A–Z</h1><p><small>{NOTE}</small></p>'
+    files["index.html"] = page("Colonias A–Z · Agua GDL", "Busca tu colonia en la lista A–Z y consulta sus días de corte de agua según el calendario del tandeo del SIAPA.",
+                               f"{ORIGIN}/colonia/", f'<p><a href="/">Agua GDL</a></p><h1>Colonias A–Z</h1><p><small>{NOTA}</small></p>'
                                f'<p class="enlaces">Por municipio: {mun_nav}</p><ul>{li}</ul>',
                                trail=[("Agua GDL", f"{ORIGIN}/"), ("Colonias", f"{ORIGIN}/colonia/")])
     for x, cols in by_mun.items():
@@ -209,24 +216,24 @@ def build():
             here = [c for c in con if int(z) in c[4]]
             if not here:
                 continue
-            days = ", ".join(DAYS[d] for d in rot["zones"][z])
-            sections.append(f'<h2 id="zona-{z}">Zona {z}: días de corte {days}</h2><p class="enlaces"><a href="/calendario/zona-{z}.ics">Calendario</a> · '
+            days = "días de corte " + ", ".join(DAYS[d] for d in rot["zones"][z]) if rot["zones"][z] else "sin días de corte programados"
+            sections.append(f'<h2 id="zona-{z}">Zona {z}: {days}</h2><p class="enlaces"><a href="/calendario/zona-{z}.ics">Calendario</a> · '
                             f'<a href="https://t.me/AvisoAguaGDLbot?start=z{z}" rel="noopener">Avisos por Telegram</a></p><ul>'
                             + "".join(f'<li><a href="/colonia/{s}">{e(n)}</a>' + (f" <small>{e(cp)}</small>" if cp else "") + "</li>" for _, n, cp, s, _ in here)
                             + "</ul>")
         if sin:
-            sections.append('<h2 id="sin-zona">Sin zona en el mapa del SIAPA</h2><p>El mapa de la rotación no les da zona a estas colonias. '
-                            'Eso no confirma que tengan agua.</p><ul>'
+            sections.append('<h2 id="sin-zona">Sin zona en el mapa del SIAPA</h2><p>El mapa del tandeo no les da zona a estas colonias, '
+                            'pero <strong>eso no confirma que tengan agua</strong>.</p><ul>'
                             + "".join(f'<li><a href="/colonia/{s}">{e(n)}</a>' + (f" <small>{e(cp)}</small>" if cp else "") + "</li>" for _, n, cp, s, _ in sin)
                             + "</ul>")
-        summary = (f"De las {len(cols)} colonias de {e(x)} en el mapa de la rotación del SIAPA, "
+        summary = (f"De acuerdo con el mapa del tandeo del SIAPA, de las {len(cols)} colonias de {e(x)} que aparecen en él, "
                    + (f"{len(con)} tienen zona" if con else "ninguna tiene zona")
                    + (f" y {len(sin)} no." if con and sin else "."))
-        desc = (f"Días de corte de agua (tandeo) por colonia en {e(x)} según la rotación del SIAPA: " + summary[0].lower() + summary[1:])
+        desc = summary + (" Aquí están los días de corte de agua de cada zona y sus colonias." if con else " Eso no confirma que tengan agua.")
         files[f"{ms_slug}.html"] = page(f"Cortes de agua por colonia en {e(x)} · Agua GDL", desc, f"{ORIGIN}/colonia/{ms_slug}",
                                         f'<p><a href="/">Agua GDL</a> · <a href="/colonia/">Colonias</a></p><h1>Cortes de agua por colonia en {e(x)}</h1>'
-                                        f'<p>{summary}</p>{"".join(sections)}'
-                                        f'<p><small>{e(NOTE)} Calendario del SIAPA verificado el {fecha(checked)}. Fuente: '
+                                        f'<p><strong>{summary}</strong></p>{"".join(sections)}'
+                                        f'<p><small>{NOTA} Calendario del SIAPA verificado el {fecha(checked)}. Fuente: '
                                         '<a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">SIAPA</a>.</small></p>',
                                         trail=[("Agua GDL", f"{ORIGIN}/"), ("Colonias", f"{ORIGIN}/colonia/"), (x, f"{ORIGIN}/colonia/{ms_slug}")])
     return files
