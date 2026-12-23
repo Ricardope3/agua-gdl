@@ -12,11 +12,13 @@ Ricardo asked for these rules on 22 Dec 2026, from Everygen's article [«How to 
 
 Claude drafts the upload sheet; Ricardo uploads, or says yes to that upload. Changing the channel's name, picture or settings, and hiding or deleting a video, each need his yes.
 
+When any film is finished, a test build included, open it for him in QuickTime, always and without asking (Ricardo, 22 Dec 2026): `open -a "QuickTime Player" FILE.mp4`. He does the reviewing.
+
 ## Every video
 
 1. **A new subject, never the same film twice.** Read the register first. A corrected render replaces the earlier one: tell Ricardo which upload to hide, and don't leave both public. A series can share its look and its opening; each episode needs its own story. YouTube won't pay a channel whose videos feel «interchangeable from video to video» ([policy](https://support.google.com/youtube/answer/1311392?hl=en)).
 2. **A human voice: Ricardo's.** No stock AI voice, and no silent film: YouTube's own examples of what can't earn include «scrolling text with minimal or no narrative, commentary, or educational value» (same page). A film made of text slides gets his narration before it goes up.
-3. **The picture moves.** Real footage first, then graphs that draw themselves and documents that zoom. A still photo or map never fills 10 seconds with nothing moving over it: bring in a graphic or cut to another image. `armar.py` zooms documents by default and Ricardo's own take when the block sets `zoom`; it can't move a background photo or a map still. In a long film, stills zoom slowly (100 to 110 %).
+3. **The picture moves.** Real footage first, then graphs that draw themselves and documents that zoom. A still photo or map never fills 10 seconds with nothing moving over it: bring in a graphic or cut to another image. `armar.py` zooms documents and background photos by default (1 to 1.06 over the block; `[1, 1]` keeps one still) and Ricardo's own take when the block sets `zoom`. The painted map stays still unless it is a flight (.mp4). In a long film, stills zoom slowly (100 to 110 %).
 4. **A story with a side.** Told from the neighbours' side, never as a list of facts, and, except in a useful Día (who to call, how to leave a record), it sets straight something people get wrong or were told wrong. Real facts only; `.claude/rules/evidence.md` and `/guiones` (steps 2 to 6) govern, long films included.
 5. **The first minute gets the best material:** the hook, the strongest footage and the document that proves it. No logo or title card before the hook.
 6. **Ask for the subscription once, early, with a reason to come back.** In a long film he says it after the hook, within the first two minutes: «Aquí leemos los papeles del agua, uno por uno. Suscríbete si quieres ver el siguiente; es la única vez que te lo pido». In a Short it goes on screen, right after the hook («Suscríbete: aquí leemos los papeles del agua»), because the voice is already at its word limit.
