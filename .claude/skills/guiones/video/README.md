@@ -4,7 +4,7 @@ Estas herramientas arman cada episodio vertical (1080×1920, 30 cuadros por segu
 
 Ricardo revisa los resultados: las pruebas solo miden números.
 
-**El estilo de la serie es `"fondo": "foto"`** (Ricardo lo eligió el 21 dic 2026): pocas palabras en Helvetica clara, abajo a la izquierda, sobre una sombra suave. Cuando su propio fondo no se ve (modos recorte y completo), detrás va una foto con el grano «Talavera suave», o el mapa pintado de la ciudad, sin filtro ni grano. Nada de tarjetas ni letras gigantes. Se escribe en minúsculas normales, no en mayúsculas. Lo dibuja `plantillas/foto.html`; sus medidas y colores están en las tablas del principio.
+**El estilo de la serie es `"fondo": "foto"`** (Ricardo lo eligió el 21 dic 2026): pocas palabras en Helvetica clara, abajo a la izquierda, sobre una sombra suave. Cuando su propio fondo no se ve (modos recorte y completo), detrás va una foto con el grano «Talavera suave», que se acerca despacio, o el mapa pintado de la ciudad, sin filtro ni grano. Nada de tarjetas ni letras gigantes. Se escribe en minúsculas normales, no en mayúsculas. Lo dibuja `plantillas/foto.html`; sus medidas y colores están en las tablas del principio.
 
 Quedan dos fondos de antes, que la serie ya no usa: liso y de agua (`"fondo": "agua"`): claro arriba, donde van los textos, y agua con luz abajo. El agua es nuestra: sale de fórmulas, en `plantillas/agua.js`. No usa láminas, cuadros ni recortes de los videos que inspiraron el estilo, que son obra de otra persona.
 
@@ -50,8 +50,8 @@ Otras formas:
 
 - `--solo gancho`: arma un solo bloque en `dia-01.gancho.mp4`.
 - `--rapido`: una máscara más tosca y un codificador más rápido, para borradores. También deja pasar las fotos de muestra, y dice en qué bloques falta la de Ricardo; mientras falte alguna, el archivo se llama `dia-01.prueba.mp4`, para que nadie lo tome por el video terminado.
-- `--kit`: además deja en `dia-01-kit/` (`dia-01.prueba-kit/` si es ese borrador) las capas de cada bloque, para retocar en CapCut o DaVinci: los gráficos en ProRes 4444 con transparencia; en los bloques recorte, tu figura sin fondo, también en ProRes 4444; y en cada bloque con toma, la toma ya cortada (H.264, audio en estéreo); con el estilo de foto, también la foto con su grano, o el mapa como se pintó. En un bloque completo esa toma solo da la voz: el episodio no muestra su imagen.
-- `--vistas CARPETA`: deja un cuadro quieto y chico (540×960) de cada bloque, para ver el episodio antes de grabar. No necesita las tomas: donde vas tú pone una silueta. Cada bloque necesita su `estimado`. También escribe `vistas.json`, con el bloque y el segundo de cada cuadro y las huellas del `episodio.json` y del `fotos.json`, para que la página de lectura sepa si las vistas son de otra versión.
+- `--kit`: además deja en `dia-01-kit/` (`dia-01.prueba-kit/` si es ese borrador) las capas de cada bloque, para retocar en CapCut o DaVinci: los gráficos en ProRes 4444 con transparencia; en los bloques recorte, tu figura sin fondo, también en ProRes 4444; y en cada bloque con toma, la toma ya cortada (H.264, audio en estéreo); con el estilo de foto, también la foto con su grano (en `.mp4` si se acerca, en `.jpg` si está quieta), o el mapa como se pintó. En un bloque completo esa toma solo da la voz: el episodio no muestra su imagen.
+- `--vistas CARPETA`: deja un cuadro quieto y chico (540×960) de cada bloque, para ver el episodio antes de grabar. La foto sale en su encuadre de inicio, antes de acercarse, igual que en Taller. No necesita las tomas: donde vas tú pone una silueta. Cada bloque necesita su `estimado`. También escribe `vistas.json`, con el bloque y el segundo de cada cuadro y las huellas del `episodio.json` y del `fotos.json`, para que la página de lectura sepa si las vistas son de otra versión.
 - `--ficha`: no arma nada; escribe en JSON lo que Taller necesita para enseñar cada toma (sus gráficos, su foto y de quién es).
 - `--ubicar documento.pdf 19 "frase"`: da la caja de una frase en la página 19 para usarla en `resaltar`. La busca renglón por renglón; si la frase ocupa dos, con `"*"` salen todos los renglones de la página con su caja. Solo da cajas. La cita se copia leyendo la página, nunca de lo que lee la máquina.
 
@@ -61,13 +61,13 @@ Probar las herramientas (mide números, no mira imágenes):
 zsh ~/agua-gdl/.claude/skills/guiones/video/pruebas/probar.sh
 ```
 
-Con nombres detrás corre solo esas partes: `probar.sh foto elegidas` (piezas, cortes, vigilante, agua, foto, elegidas, mapa, mapa_vistas, episodio). Para correr varias a la vez, dale a cada una su carpeta con `PRUEBAS_DIR=` delante.
+Con nombres detrás corre solo esas partes: `probar.sh foto elegidas` (piezas, cortes, vigilante, agua, foto, foto_acerca, elegidas, mapa, mapa_vistas, episodio). Para correr varias a la vez, dale a cada una su carpeta con `PRUEBAS_DIR=` delante.
 
 Para medir también la máscara, ponle `CLIP_PERSONAS=/ruta/a/un/video-con-gente.mp4` delante.
 
 Al volver a armar, solo se rehace lo que cambió: si corriges un texto, se vuelve a dibujar y componer ese bloque; los demás salen de `.cache/` y solo se repite la unión final.
 
-Los gráficos de hasta tres bloques se dibujan a la vez (`GUIONES_A_LA_VEZ=1` delante del comando los dibuja uno por uno). El agua se dibuja una sola vez en la computadora y sirve para todos los episodios: son 300 cuadros por modo, unos 140 MB en total, en `~/Library/Caches/guiones-video/agua/`.
+Los gráficos y las fotos que se acercan se dibujan hasta de tres en tres (`GUIONES_A_LA_VEZ=1` delante del comando los dibuja uno por uno). Las fotos que se acercan alargan el primer armado: el Día 1, con siete, pasó de 3 min 38 s a 6 min 40 s, con la computadora ocupada en otras cosas (22 dic 2026). El agua se dibuja una sola vez en la computadora y sirve para todos los episodios: son 300 cuadros por modo, unos 140 MB en total, en `~/Library/Caches/guiones-video/agua/`.
 
 Si ffmpeg deja de avanzar 90 s en cualquier paso, `armar.py` lo detiene y dice qué paso era y dónde está su registro, en vez de quedarse esperando. El dibujo de los gráficos se detiene solo si Chrome no responde en 60 s; preparar, pdftoppm y sips no tienen límite. Con Ctrl-C o un `kill`, `armar.py` primero le pide al programa en curso que termine, para que cierre lo suyo, y a los 5 s lo detiene a la fuerza.
 
@@ -94,7 +94,7 @@ Un ejemplo con todos los tipos está en `ejemplo/episodio.json`.
 
 Las rutas pueden empezar con `~`. Si una ruta es relativa, cuenta desde la carpeta del `episodio.json`. Sin `salida`, el episodio queda junto a la carpeta del día, como en el dibujo de arriba (`serie-dia/dia-01.mp4`).
 
-Con `"fondo": "foto"` junto a `dia`, todo el episodio lleva el estilo de la serie, y cada bloque recorte o completo necesita su `foto` o su `mapa`. El grano se pone una vez y se guarda en la caché del día. **Las fotos las escoge Ricardo** (22 dic 2026) y las pone en Taller, cada una en su toma; ahí también las encuadra y les escribe su letrero. La `foto` del episodio es solo de muestra, para las vistas: que diga lo mismo que el bloque, sin caras ni placas. La parte de abajo, donde van las letras, va oscura o tranquila: una foto con letreros grandes ahí se pelea con el texto. Una foto de la casa de alguien no ilustra el caso de otra persona. El programa no pone crédito ni revisa permisos: eso se decide antes de publicar.
+Con `"fondo": "foto"` junto a `dia`, todo el episodio lleva el estilo de la serie, y cada bloque recorte o completo necesita su `foto` o su `mapa`. La foto se acerca despacio durante todo el bloque, de su encuadre a 1.06 veces ese encuadre y hacia el centro del cuadro; el grano se queda quieto encima, siempre del mismo tamaño. Con `"zoom": [1, 1]` en el bloque, la foto no se mueve. Lo ya dibujado se guarda en la caché del día. **Las fotos las escoge Ricardo** (22 dic 2026) y las pone en Taller, cada una en su toma; ahí también las encuadra y les escribe su letrero. La `foto` del episodio es solo de muestra, para las vistas: que diga lo mismo que el bloque, sin caras ni placas. La parte de abajo, donde van las letras, va oscura o tranquila: una foto con letreros grandes ahí se pelea con el texto. Una foto de la casa de alguien no ilustra el caso de otra persona. El programa no pone crédito ni revisa permisos: eso se decide antes de publicar.
 
 Lo que él escoge queda junto a las tomas, en `dia-NN/fotos/`: sus archivos y `fotos.json`, que Taller escribe y este programa lee. No lo pases al `episodio.json`.
 
@@ -105,7 +105,7 @@ Lo que él escoge queda junto a las tomas, en `dia-NN/fotos/`: sus archivos y `f
 }
 ```
 
-- `archivo` es una foto suya de esa carpeta; `muestra`, que decidió quedarse con la del episodio (la ruta va igual que en `foto`; si el episodio luego trae otra, ya no cuenta). Uno de los dos, no ambos. `zoom`, `x` y `y` son los de `foto`.
+- `archivo` es una foto suya de esa carpeta; `muestra`, que decidió quedarse con la del episodio (la ruta va igual que en `foto`; si el episodio luego trae otra, ya no cuenta). Uno de los dos, no ambos. `zoom`, `x` y `y` son los de `foto`: el encuadre con el que empieza. Cuánto se acerca lo dice el `zoom` del bloque, en `episodio.json`, y vale igual para la foto que él ponga.
 - `letrero` es lo que se lee chico arriba de la foto. Sin él, una suya va sin letrero y una de muestra conserva el del episodio; `""` lo quita. El de la foto de muestra es el gráfico `dia` del bloque que no sea el título de la serie, y se va con ella. Cuenta como título «Día N», solo o seguido de «de hablar…»; «Día 12 de noviembre» ya es un letrero. Cada foto lleva uno: con dos, el programa se detiene. El título sale en el mismo lugar, así que con los dos avisa.
 - Mientras a un bloque le falte una cosa o la otra, el video no se termina: el armado se detiene y nombra los bloques. `--plan`, `--vistas` y `--rapido` siguen, y lo dicen.
 
@@ -122,11 +122,11 @@ Con `"fondo": "agua"` junto a `dia`, todo el episodio lleva agua; con `"fondo"` 
 | `toma` | Archivo de la carpeta de tomas. Si va `null`, se usa el siguiente video en orden. |
 | `desde`, `hasta` | Segundos de la toma que se usan. Si van `null`, se corta del inicio de la voz menos 0.15 s al final de la voz más 0.30 s. |
 | `duracion` | Solo para bloques sin toma: cuántos segundos duran (van en silencio). |
-| `zoom` | `[1.0, 1.06]`: acercamiento lento de tu toma en modo yo, del primer valor al segundo. Si no se da, la toma no se acerca. |
+| `zoom` | `[1.0, 1.06]`: acercamiento lento de lo que va detrás, del primer valor al segundo. En modo yo es tu toma, y si no se da no se acerca. En recorte y completo es la foto, contando desde su encuadre: si no se da va de 1 a 1.06, y con `[1, 1]` se queda quieta. El mapa no lo usa, y avisa. |
 | `transicion` | `null` (corte seco) o `"fundido"`. |
 | `persona` | Opcional, modo recorte: qué parte del alto ocupa tu figura (0.62 si no se da; 0.9 con el estilo de foto). |
 | `fondo` | `"foto"`, `"agua"` o `"liso"`. Si no se da, el del episodio (liso si tampoco). |
-| `foto` | Con `"fondo": "foto"`, en recorte y completo: la foto de muestra, mientras Ricardo pone la suya en Taller. Su ruta, o `{"archivo": "…", "zoom": 1, "x": 0.5, "y": 0.5}`. `x` y `y` dicen qué parte se ve (0 es la orilla izquierda o de arriba, 1 la otra). |
+| `foto` | Con `"fondo": "foto"`, en recorte y completo: la foto de muestra, mientras Ricardo pone la suya en Taller. Su ruta, o `{"archivo": "…", "zoom": 1, "x": 0.5, "y": 0.5}`. `x` y `y` dicen qué parte se ve (0 es la orilla izquierda o de arriba, 1 la otra). Es el encuadre con el que empieza; cuánto se acerca lo dice el `zoom` del bloque. |
 | `mapa` | En lugar de `foto`: el nombre de una vista (`"ciudad"`), o `{"vista": "ciudad", "zoom": 1, "x": 0.5, "y": 0.5, "nombres": ["Río Atemajac", {"nombre": "Presa de las Pintas", "t": "40%"}]}`. Las vistas de la ciudad salen nítidas hasta `zoom` 2; `canal` y `acueducto`, solo en 1: si te pasas, avisa. `nombres` dice cuáles salen (`[]`, ninguno) y `t`, desde cuándo. También puede ser un vuelo del mapa en `.mp4`, vertical y sin más datos: corre desde su principio y, si la voz dura más, se queda en el último cuadro. |
 | `estimado` | Segundos que calcula el guion. Solo lo usan las vistas; al armar manda la toma. |
 | `vista` | Qué momento muestra la vista: segundos, `"40%"` o una lista (una vista por cada uno). Si no se da, 0.4 s antes del final. |
@@ -168,7 +168,7 @@ Las páginas del PDF se pasan a imagen a 200 ppp tal como son: las cajas negras 
 - `preparar.swift`: endereza la toma, la pasa a 1080×1920 a 30 cps en color normal y saca la máscara de la persona con Vision.
 - `capturar.mjs`: dibuja los gráficos cuadro por cuadro con Chrome sin ventana. `chrome.mjs` abre y cierra ese Chrome.
 - `plantillas/plantilla.html`: cómo se ven y se mueven los gráficos, con los colores y letras del sitio.
-- `plantillas/foto.html`: el estilo de la serie, y los nombres y el velo del mapa pintado. `plantillas/grano.js` y `grano.html` ponen el grano a la foto, y `grano.mjs` la guarda: `node grano.mjs FOTO SALIDA.jpg ZOOM X Y`.
+- `plantillas/foto.html`: el estilo de la serie, y los nombres y el velo del mapa pintado. `plantillas/grano.js` y `grano.html` ponen el grano a la foto, y `grano.mjs` la guarda: `node grano.mjs FOTO SALIDA.jpg ZOOM X Y`, o los cuadros del acercamiento con `node grano.mjs FOTO CARPETA ZOOM X Y CUADROS DE A`.
 - `plantillas/agua.js` y `agua.html`: el agua, calculada en la tarjeta gráfica; `agua.mjs` guarda su vuelta de 10 s, que se repite sin costura. Regla del movimiento: las manchas se mueven cada una por su cuenta; si toda el agua se dobla junta, parece gelatina.
 - `ubicar.swift`: busca una frase en la imagen de una página y da su caja.
 - `pruebas/`: las pruebas numéricas y un PDF de prueba que se genera solo.
