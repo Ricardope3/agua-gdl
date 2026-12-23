@@ -160,15 +160,18 @@ it or propose it again for this series.
   how the frame will look and the pieces of `material.json` that name that take. He taps the ones he wants, sets when
   each comes in, frames it and writes its label, and he can add his own. They are saved by story, in
   `~/Movies/agua-gdl/serie-dia/fotos/<slug>/`, so a Día that changes number keeps them, and `armar.py` reads them there:
-  don't copy them into `episodio.json`. When a Día is ready for him, say how many takes still need a choice and link him
-  `http://localhost:7140/?dia=dia-NN` (launch.json «taller»).
+  don't copy them into `episodio.json`. Each `episodio.json` says its `"historia"`, the guion's slug. To give a Día
+  another number, rename its guion and its `graficos/dia-NN/` in the same step and correct `dia`, `tomas` and `salida`
+  in the episode; leave the photos where they are. A folder left behind stops the build, and Taller says so. When a Día
+  is ready for him, say how many takes still need a choice and link him `http://localhost:7140/?dia=dia-NN` (launch.json
+  «taller»).
 - So each take needs something to choose from before he opens it: give every piece the takes it fits (`material.py SLUG`
   lists them, take by take) and look again for the takes that have nothing. When a guion's takes change, change them
   there too. Official letters and reports carry photos inside: `pdfimages -list` says on which pages; take the page image
   out, crop each photo, keep it in the round's `fuentes/` and give its document and page in `papel` instead of a link.
-- Before the build, read his choices (`armar.py --plan` says what each take shows, and from which second to which)
-  against the script: what the voice, a graphic or a label says about a photo must be true of that one. If you can't
-  tell, ask him where and when.
+- Before the build, read his choices (`armar.py --plan` says what each take shows, and the seconds when there are several
+  or they cover him) against the script: what the voice, a graphic or a label says about a photo must be true of that
+  one. If you can't tell, ask him where and when.
 - The `foto` in `episodio.json` is a stand-in from `~/agua-gdl/research/fotos/` for the stills: no faces or plates, calm
   where the words go, and never one person's home for another person's case. The build stops until he chooses, or keeps
   the stand-in on purpose («Dejar la de muestra»). The round README lists where each came from.

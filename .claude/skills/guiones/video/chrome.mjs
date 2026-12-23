@@ -103,7 +103,7 @@ export async function abreChrome(quien, extra = []) {
 
   const archivo = path.join(perfil, 'DevToolsActivePort');
   let url = null;
-  for (let i = 0; i < 400 && !url; i++) {
+  for (const hasta = Date.now() + ESPERA_MS; !url && Date.now() < hasta;) {
     if (chrome.exitCode !== null) throw new Error(`Chrome se cerró al arrancar: ${errChrome.trim().split('\n').slice(-5).join(' | ')}`);
     try {
       const [p, ruta] = fs.readFileSync(archivo, 'utf8').split('\n');
@@ -111,7 +111,7 @@ export async function abreChrome(quien, extra = []) {
     } catch {}
     if (!url) await duerme(50);
   }
-  if (!url) throw new Error('Chrome no abrió el puerto de depuración');
+  if (!url) throw new Error(`Chrome no abrió su puerto de depuración en ${ESPERA_MS / 1000} s`);
 
   const cdp = new CDP(url);
   await cdp.abre();

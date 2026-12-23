@@ -50,9 +50,11 @@ PERSONA = 0.62
 PERSONA_FOTO = 0.9   # con fondo de foto los textos van sobre el pecho, y la figura es más grande
 TAPA = (0.3, 0.75)   # entre qué partes de la toma lo tapan las fotos, si no dicen cuándo: abre y cierra con su cara
 QUIETA = 10   # segundos que una imagen puede llenar la pantalla sin que entre nada (.claude/rules/youtube.md)
-ACERCA_FOTO = (1, 1.06)   # cada foto se acerca despacio en su rato, desde el encuadre que tiene; con "zoom": [1, 1] en el bloque se queda quieta
+ACERCA_FOTO = (1, 1.06)   # cada foto se acerca despacio en su rato, desde el encuadre que tiene; con "zoom": [1, 1] en el bloque, las de fondo se quedan quietas
 ETIQUETAS = 'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv'
 VERSION = '1'
+LECTURA = '2'   # cámbiala si cambia cómo se sacan los cuadros de un clip: así se vuelven a hacer
+HDR = {'arib-std-b67', 'smpte2084'}   # HLG, el de los iPhone, y PQ
 VIDEOS = {'.mov', '.mp4', '.m4v'}
 CONVERTIR = {'.heic', '.heif', '.tif', '.tiff'}
 MODOS = ('yo', 'recorte', 'completo')
@@ -309,23 +311,31 @@ def revisa_foto(f, bid, de=None):
 
 def carpeta_fotos(ep, base):
     """Donde el taller guarda las fotos que Ricardo pone. Van con la historia («los-tanques») y no con el número del Día, que cambia:
-    ~/Movies/agua-gdl/serie-dia/fotos/los-tanques. Un episodio sin guion las lleva junto a sus tomas. experiments/animacion/taller/dias.mjs hace la misma cuenta."""
+    ~/Movies/agua-gdl/serie-dia/fotos/los-tanques. La historia la dice el episodio en «historia»; si no, es la del guion que lleva el nombre de su carpeta.
+    Un episodio sin guion las lleva junto a sus tomas. experiments/animacion/taller/dias.mjs hace la misma cuenta."""
+    suya, ronda, dice, historia = ruta(ep.get('tomas') or 'tomas', base).parent, base.parent.parent, ep.get('historia'), None
+    if dice is not None and not (isinstance(dice, str) and re.fullmatch(r'[a-z0-9-]+', dice)):
+        raise Fallo(f'«historia» es el nombre del guion sin su número, por ejemplo "los-tanques", no «{dice}».')
+    if base.parent.name == 'graficos':
+        dias = {}   # historia: su carpeta
+        for g in sorted(ronda.glob('guion-dia-*.md'), reverse=True):
+            m = re.fullmatch(r'guion-(dia-\d+)-(.+)', g.stem)
+            if m:
+                dias[m[2]] = m[1]
+        dias.update({h if h not in dias else f'banco-{h}': f'banco-{h}' for h in (g.stem[len('guion-banco-'):] for g in ronda.glob('guion-banco-*.md'))})   # una del banco puede llamarse como la de un Día: es otra
+        historia = next((h for h, d in sorted(dias.items()) if d == base.name), None)
+        if dice and dice != historia:   # el Día cambió de número y su carpeta se quedó con el de antes: con ella saldrían las fotos de otra historia
+            raise Fallo(f'El episodio de graficos/{base.name} es de «{dice}», y ' + (f'esa historia ahora es {dias[dice]}: ponle ese nombre a su carpeta y revisa en su episodio.json «dia», «tomas» y «salida».'
+                                                                                if dice in dias else 'no hay ningún guion que se llame así.'))
     if ep.get('fotos'):
         return ruta(ep['fotos'], base)
-    suya, ronda, historia = ruta(ep.get('tomas') or 'tomas', base).parent, base.parent.parent, None
-    if base.parent.name == 'graficos' and re.fullmatch(r'dia-\d+', base.name):
-        historia = next((g.stem[len(f'guion-{base.name}-'):] for g in sorted(ronda.glob(f'guion-{base.name}-*.md'))), None)
-    elif base.parent.name == 'graficos' and base.name.startswith('banco-') and (ronda / f'guion-{base.name}.md').is_file():
-        historia = base.name[len('banco-'):]
-        if any(re.fullmatch(rf'guion-dia-\d+-{re.escape(historia)}\.md', g.name) for g in ronda.glob('guion-dia-*.md')):   # ya es un Día, y la del banco es otra
-            historia = base.name
-    return suya.parent / 'fotos' / historia if historia else suya / 'fotos'
+    return suya.parent / 'fotos' / (dice or historia) if dice or historia else suya / 'fotos'
 
 
 def lee_elegidas(carpeta):
     """fotos.json: las fotos y los videos que Ricardo puso en cada bloque desde el taller. Uno solo va como objeto; varios, en una lista, como salen:
     {"3-bloque": {"archivo": "foto.jpg", "zoom": 1, "x": 0.5, "y": 0.5, "letrero": "…"}, "4-otro": [{"archivo": "a.jpg"}, {"archivo": "b.mp4", "entra": 0.4, "desde": 3.5}]}.
-    Devuelve también la huella del archivo."""
+    Una lista vacía es una toma a la que se las quitó: así no le tocan las de otra que ya no está. Devuelve también la huella del archivo."""
     f = carpeta / 'fotos.json'
     try:
         crudo = f.read_bytes()
@@ -338,7 +348,7 @@ def lee_elegidas(carpeta):
         d = {k: e if isinstance(e, list) else [e] for k, e in d.items()}
     if not isinstance(d, dict) or not all(isinstance(e, dict) for lista in d.values() for e in lista):
         raise Fallo(f'{f} es un objeto JSON con un objeto por bloque, o una lista si lleva varias fotos: {{"3-bloque": {{"archivo": "foto.jpg"}}}}.')
-    return {k: lista for k, lista in d.items() if lista}, hashlib.sha256(crudo).hexdigest()
+    return d, hashlib.sha256(crudo).hexdigest()
 
 
 def reparte(elegidas, ids):
@@ -399,8 +409,10 @@ def pone_fotos(b, lista, carpeta, falta=False):
     if muestra and not fotos:
         fotos = [{**muestra, 'de': 'muestra', 'letrero': dice, 'desde': 0, 'entra': None, 'sale': None, 'video': Path(muestra['archivo']).suffix.lower() in VIDEOS}]
     entran = [f['entra'] for f in fotos[0 if tapa else 1:]]   # la primera de fondo está desde el principio
-    if None in entran and any(v is not None for v in entran):
-        raise Fallo(f'Bloque «{bid}»: en {carpeta / "fotos.json"}, «entra» va en todas las fotos de la toma o en ninguna.')
+    if None in entran and any(v is not None for v in entran):   # le pasa a una toma que tenía fotos de fondo y ahora sale él
+        print(f'  aviso: en «{bid}» unas fotos dicen cuándo entran y otras no: se reparten parejo. Acomódalas en el taller.')
+        fotos = [{**f, 'entra': None, 'sale': None} for f in fotos]
+        entran = [None] * len(entran)
     pasan = [v for v in ([v for f in fotos for v in (f['entra'], f['sale'])] if tapa else entran) if v is not None]
     if pasan != sorted(pasan):
         raise Fallo(f'Bloque «{bid}»: en {carpeta / "fotos.json"} las fotos van en el orden en que salen, y una entra antes de que se quite la anterior.')
@@ -573,6 +585,7 @@ def carga(archivo, falta=False):
             pone_fotos(b, elegidas.pop(b['_viene'], None), ep['_fotos'], falta)
             if b['_viene'] not in (None, b['id']):
                 print(f'  aviso: Ricardo puso esas fotos en «{b["_viene"]}», y el guion cambió: ahora van en «{b["id"]}».')
+    elegidas = {k: lista for k, lista in elegidas.items() if lista}
     for bid in elegidas:
         print(f'  aviso: la foto que Ricardo puso para «{bid}» no se usa: ' + ('ese bloque ya no lleva foto.' if bid in van.values() else 'ese bloque ya no existe.'))
     ep['_sobran'] = list(elegidas)
@@ -769,21 +782,45 @@ def imagen_lista(f, cache, bid):
     return destino
 
 
+def colores(f):
+    """Lo que un video dice de su imagen y de sus colores."""
+    r = subprocess.run([programa('ffprobe'), '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,color_space,color_transfer,width,height', '-of', 'json', str(f)],
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    return (json.loads(r.stdout or '{}').get('streams') or [{}])[0]
+
+
+def sin_hdr(archivo, cache, bid):
+    """Un video en HDR, como los del iPhone, pasado a los colores del episodio por el mismo macOS que prepara las tomas; leído tal cual sale deslavado. Los demás van como están."""
+    if colores(archivo).get('color_transfer') not in HDR:
+        return archivo
+    destino = cache / 'clips' / f'{huella(contenido(archivo), "sin hdr")}.mp4'
+    if not destino.exists():
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.{threading.get_ident()}.tmp.mp4')
+        print(f'    pasando {archivo.name} de HDR a los colores del episodio')
+        try:
+            corre(['/usr/bin/avconvert', '--source', archivo, '--preset', 'PresetHighestQuality', '--output', tmp, '--replace'],
+                  cache / 'logs' / f'hdr-{bid}-{archivo.stem}.log', f'Pasar {archivo.name} de HDR a los colores del episodio')
+            os.replace(tmp, destino)
+        finally:
+            tmp.unlink(missing_ok=True)
+    return destino
+
+
 def matriz(f):
     """Con qué fórmula se leen los colores de un video que no lo dice: la que usa Chrome (medida en la versión 159), para que en el taller se vea igual."""
-    r = subprocess.run([programa('ffprobe'), '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,color_space,width,height', '-of', 'json', str(f)],
-                       stdin=subprocess.DEVNULL, capture_output=True, text=True)
-    s = (json.loads(r.stdout or '{}').get('streams') or [{}])[0]
+    s = colores(f)
     chico = s.get('codec_name') == 'h264' and (s.get('width') or 0) <= 704 and (s.get('height') or 0) <= 576
     return '' if s.get('color_space') not in (None, 'unknown') else f'in_color_matrix={"bt601" if chico else "bt709"}:'
 
 
 def saca_cuadros(archivo, desde, k, carpeta, prefijo, cache, bid):
     """k cuadros de un video, a su tamaño, a partir del segundo «desde». Devuelve cuántos salieron: el video puede acabarse antes.
-    Cada uno es el que está en pantalla en su instante, igual que en Chrome: por eso empieza a leer un segundo antes y, si el instante cae entre dos cuadros, toma el primero."""
+    Cada uno es el que está en pantalla en su instante, igual que en Chrome. Por eso, si el instante cae entre dos cuadros, toma el primero, y no descarta los de antes
+    del punto donde empieza a leer (-noaccurate_seek): una grabación de pantalla puede quedarse muchos segundos en el mismo."""
     carpeta.mkdir(parents=True, exist_ok=True)
     antes = max(0.0, desde - 1)
-    corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-ss', f'{antes:.3f}', '-i', archivo, '-map', '0:v:0', '-vf',
+    corre([programa('ffmpeg'), '-nostdin', '-hide_banner', '-y', '-ss', f'{antes:.3f}', '-noaccurate_seek', '-i', archivo, '-map', '0:v:0', '-vf',
            f'settb=AVTB,setpts=PTS-{desde - antes + .001:.3f}/TB,fps={FPS}:start_time=0:round=up,scale={matriz(archivo)}out_color_matrix=bt601:out_range=pc,format=yuvj444p', '-frames:v', k, '-q:v', '1', carpeta / f'{prefijo}%06d.jpg'],
           cache / 'logs' / f'clip-{bid}-{archivo.stem}-{desde:g}.log', f'Sacar los cuadros de {archivo.name}')
     return len(list(carpeta.glob(f'{prefijo}*.jpg')))
@@ -801,7 +838,7 @@ def filtro():
 def clip(b, f, archivo, k, cache):
     """k cuadros de un video con el mismo encuadre y el mismo grano que las fotos. Va sin su sonido: lo que se oye es la voz.
     La luz se mide en su primer cuadro y no se vuelve a medir: medida en cada uno, parpadearía."""
-    d = cache / 'clips' / huella(contenido(archivo), f['desde'], [f[q] for q in ('zoom', 'x', 'y')], *filtro())
+    d = cache / 'clips' / huella(LECTURA, contenido(archivo), f['desde'], [f[q] for q in ('zoom', 'x', 'y')], *filtro())
     hecho = lee_info(d / 'info.json')
     if hecho is None or not (hecho['cuadros'] >= k or hecho['fin']):
         k = -(-k // FPS) * FPS   # segundos enteros: mover un poco un corte no lo vuelve a hacer
@@ -809,7 +846,7 @@ def clip(b, f, archivo, k, cache):
         shutil.rmtree(tmp, ignore_errors=True)
         print(f'    poniendo el grano a {archivo.name}: {k / FPS:g} s de video')
         try:
-            hay = saca_cuadros(archivo, f['desde'], k, tmp / 'sin', 'c', cache, b['id'])
+            hay = saca_cuadros(sin_hdr(archivo, cache, b['id']), f['desde'], k, tmp / 'sin', 'c', cache, b['id'])
             if not hay:
                 raise Fallo(f'Bloque «{b["id"]}»: el video {archivo.name} no llega al segundo {f["desde"]:g}, donde empieza.')
             (tmp / 'con').mkdir()
@@ -831,12 +868,12 @@ def clip(b, f, archivo, k, cache):
 def cuadro_de(b, f, archivo, t, cache):
     """Un solo cuadro de un video, t segundos después de que entra, con la luz de su primer cuadro. Pasado su final, el último."""
     t = max(0.0, min(f['desde'] + t, pantalla(archivo)[2] - .5 / FPS))
-    destino = cache / 'clips' / f'{huella(contenido(archivo), f["desde"], round(t, 3), [f[q] for q in ("zoom", "x", "y")], *filtro())}.jpg'
+    destino = cache / 'clips' / f'{huella(LECTURA, contenido(archivo), f["desde"], round(t, 3), [f[q] for q in ("zoom", "x", "y")], *filtro())}.jpg'
     if not destino.exists():
         destino.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=destino.parent, prefix='cuadro-') as tmp:
-            tmp = Path(tmp)
-            if not saca_cuadros(archivo, min(f['desde'], t), 1, tmp / 'sin', 'a', cache, b['id']) or not saca_cuadros(archivo, t, 1, tmp / 'sin', 'b', cache, b['id']):
+            tmp, de = Path(tmp), sin_hdr(archivo, cache, b['id'])
+            if not saca_cuadros(de, min(f['desde'], t), 1, tmp / 'sin', 'a', cache, b['id']) or not saca_cuadros(de, t, 1, tmp / 'sin', 'b', cache, b['id']):
                 raise Fallo(f'Bloque «{b["id"]}»: no pude sacar el segundo {t:.1f} de {archivo.name}.')
             (tmp / 'con').mkdir()
             grano_a(tmp / 'sin', tmp / 'con', f, cache, b['id'])
@@ -1013,7 +1050,7 @@ def adelanta(bloques, ep, base, cache):
     fondos = {}   # lo mismo, una sola vez: un video, con el tramo más largo; una foto, una por duración, porque se acerca a otro paso
     for b in bloques:
         for f, a, z in cortes(b):
-            llave = (*[str(f[q]) for q in ('archivo', 'zoom', 'x', 'y', 'desde')], None if f['video'] else (b['_acerca'], z - a))
+            llave = (contenido(ruta(f['archivo'], base)), *[f[q] for q in ('zoom', 'x', 'y', 'desde')], None if f['video'] else (b['_acerca'], z - a))   # por lo que trae: el mismo video puede estar con dos nombres
             fondos[llave] = max(fondos.get(llave, (0,)), (z - a, b['id'], b, f), key=lambda v: v[0])
     a_la_vez([lambda b=b: captura(b, ep, base, cache, avisa=False) for b in unicos.values()] + [lambda b=b, f=f, k=k: va_detras(b, f, base, cache, k) for k, _, b, f in fondos.values()])
 
@@ -1268,13 +1305,16 @@ def falta_su_foto(bloques, rapido):
 
 
 def avisa_fotos(bloques, base):
-    """Lo que se nota al ver el video: una imagen que se queda sola demasiado y un video que se acaba antes de su corte."""
+    """Lo que se nota al ver el video: algo que él puso y no sale, una imagen que se queda sola demasiado y un video que se acaba antes de su corte."""
     def tiempos(x, T):
         if isinstance(x, dict):
             return [segundos(v, T) for k, v in x.items() if k in ('entra', 'sale', 'cierra', 't') and v is not None] + [t for v in x.values() for t in tiempos(v, T)]
         return [t for v in x for t in tiempos(v, T)] if isinstance(x, list) else []
     for b in bloques:
         T, puestas, videos = b['_n'] / FPS, cortes(b), []
+        for f in b['_fotos']:
+            if not any(p is f for p, _, _ in puestas):
+                print(f'  aviso: en «{b["id"]}», {Path(f["archivo"]).name} no sale: no le queda ningún momento en la toma. Acomódala en el taller.')
         for f, a, z in puestas:
             if f['video']:
                 archivo, videos = ruta(f['archivo'], base), videos + [(a / FPS, z / FPS)]

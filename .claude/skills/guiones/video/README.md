@@ -28,13 +28,13 @@ Quedan dos fondos de antes, que la serie ya no usa: liso y de agua (`"fondo": "a
 ~/Movies/agua-gdl/serie-dia/dia-01.mp4    el episodio terminado
 ```
 
-El `episodio.json` también puede vivir junto al guion, para que quede en git con él; entonces lleva escritos `tomas` y `salida` con sus rutas en `~/Movies`. Las tomas y los videos nunca van a un repositorio.
+El `episodio.json` también puede vivir junto al guion, para que quede en git con él; entonces lleva escritos `tomas` y `salida` con sus rutas en `~/Movies`, y en `historia`, el nombre del guion sin su número. Las tomas y los videos nunca van a un repositorio.
 
 Las tomas se ordenan por nombre como las ordena una persona (`IMG_8` va antes de `IMG_10`). Se ignoran los archivos que no son video (como los `.AAE` del iPhone) y los ocultos (como los `._` que deja una memoria USB). Un bloque con `"toma": "IMG_1234.MOV"` usa ese archivo y de todos modos ocupa su lugar en el orden.
 
 ## Comandos
 
-Antes de armar, revisa el plan: bloques, qué toma lleva cada uno, dónde corta, qué fotos y videos salen y de qué segundo a qué segundo, y cuánto dura todo. No dibuja nada.
+Antes de armar, revisa el plan: bloques, qué toma lleva cada uno, dónde corta, qué fotos y videos salen (si son varios o te tapan un rato, también de qué segundo a qué segundo) y cuánto dura todo. Necesita las tomas. No dibuja nada.
 
 ```bash
 python3 ~/agua-gdl/.claude/skills/guiones/video/armar.py ~/Movies/agua-gdl/serie-dia/dia-01/episodio.json --plan
@@ -61,7 +61,7 @@ Probar las herramientas (mide números, no mira imágenes):
 zsh ~/agua-gdl/.claude/skills/guiones/video/pruebas/probar.sh
 ```
 
-Con nombres detrás corre solo esas partes: `probar.sh foto elegidas` (piezas, cortes, vigilante, agua, foto, foto_acerca, elegidas, varias, mapa, mapa_vistas, episodio). Para correr varias a la vez, dale a cada una su carpeta con `PRUEBAS_DIR=` delante.
+Con nombres detrás corre solo esas partes: `probar.sh foto elegidas` (piezas, cortes, vigilante, agua, foto, foto_acerca, elegidas, historia, videos, varias, mapa, mapa_vistas, episodio). Para correr varias a la vez, dale a cada una su carpeta con `PRUEBAS_DIR=` delante.
 
 Para medir también la máscara, ponle `CLIP_PERSONAS=/ruta/a/un/video-con-gente.mp4` delante.
 
@@ -86,7 +86,7 @@ En pantalla se respetan los márgenes de TikTok: nada importante en los 260 px d
 Un ejemplo con todos los tipos está en `ejemplo/episodio.json`.
 
 ```json
-{"dia": 1, "titulo": "…",
+{"dia": 1, "titulo": "…", "historia": "circulo-vicioso",
  "tomas": "~/Movies/agua-gdl/serie-dia/dia-01/tomas",
  "salida": "~/Movies/agua-gdl/serie-dia/dia-01.mp4",
  "bloques": [ … ]}
@@ -96,9 +96,11 @@ Las rutas pueden empezar con `~`. Si una ruta es relativa, cuenta desde la carpe
 
 Con `"fondo": "foto"` junto a `dia`, todo el episodio lleva el estilo de la serie, y cada bloque recorte o completo necesita su `foto` o su `mapa`. **Lo que sale en pantalla lo escoge Ricardo en Taller** (22 dic 2026), toma por toma: de lo que ya se juntó para ese tema (`material.json`, junto a los guiones) o de lo suyo. Ahí también decide cuándo entra cada foto o video, lo encuadra y le escribe su letrero. La `foto` del episodio es solo de muestra, para las vistas mientras él escoge: que diga lo mismo que el bloque, sin caras ni placas. La parte de abajo, donde van las letras, va oscura o tranquila: una foto con letreros grandes ahí se pelea con el texto. Una foto de la casa de alguien no ilustra el caso de otra persona.
 
-Cada foto se acerca despacio mientras está en pantalla, de su encuadre a 1.06 veces ese encuadre y hacia el centro del cuadro; el grano se queda quieto encima, siempre del mismo tamaño. Con `"zoom": [1, 1]` en el bloque, no se mueven. Un video corre sin su sonido, con el mismo grano y con la luz medida en su primer cuadro. Lo ya dibujado se guarda en la caché del día.
+Cada foto se acerca despacio mientras está en pantalla, de su encuadre a 1.06 veces ese encuadre y hacia el centro del cuadro; el grano se queda quieto encima, siempre del mismo tamaño. Con `"zoom": [1, 1]` en el bloque, las que van de fondo se quedan quietas; las que te tapan a ti o al mapa se acercan siempre. Un video corre sin su sonido, con el mismo grano y con la luz medida en su primer cuadro. Si está en HDR, como los que graba el iPhone, primero lo pasa a color normal el convertidor de Apple (`avconvert`); si no, saldría lavado. Lo ya dibujado se guarda en la caché del día.
 
-Lo que él escoge queda en la carpeta de su historia, `~/Movies/agua-gdl/serie-dia/fotos/<historia>/`: los archivos y `fotos.json`, que Taller escribe y este programa lee. La historia es el nombre del guion sin su número (`guion-dia-06-los-tanques.md` es `los-tanques`), así que nada se pierde cuando un Día cambia de número. Un episodio sin guion los lleva junto a sus tomas, en `fotos/`; con `"fotos": "…"`, el episodio dice otra carpeta. No pases nada de esto al `episodio.json`.
+Lo que él escoge queda en la carpeta de su historia, `~/Movies/agua-gdl/serie-dia/fotos/<historia>/`: los archivos y `fotos.json`, que Taller escribe y este programa lee. La historia es el nombre del guion sin su número (`guion-dia-06-los-tanques.md` es `los-tanques`), y el episodio la dice en `historia`. Un episodio sin guion ni `historia` los lleva junto a sus tomas, en `fotos/`; con `"fotos": "…"`, el episodio dice otra carpeta. No pases nada de esto al `episodio.json`.
+
+Cuando un Día cambia de número, sus fotos se quedan donde están. Lo que cambia de nombre, a la vez, es el guion y la carpeta de su episodio (`graficos/dia-NN/`), y en su `episodio.json` se corrigen `dia`, `tomas` y `salida`. Si la carpeta se queda con el número de otra historia, el armado se detiene y Taller lo dice, para no ponerle a un Día las fotos de otro.
 
 ```json
 {
@@ -109,15 +111,16 @@ Lo que él escoge queda en la carpeta de su historia, `~/Movies/agua-gdl/serie-d
 }
 ```
 
-- Una toma lleva una sola (un objeto) o varias (una lista, en el orden en que salen).
-- `archivo` es una foto o un video de esa carpeta; `muestra`, que decidió quedarse con la del episodio (la ruta va igual que en `foto`; si el episodio luego trae otra, ya no cuenta). Uno de los dos, no ambos. `zoom`, `x` y `y` son los de `foto`: el encuadre con el que empieza. Cuánto se acerca lo dice el `zoom` del bloque, en `episodio.json`, y vale para todas sus fotos.
-- `entra` y `sale` dicen en qué parte de la toma, de 0 a 1: así siguen en su lugar cuando él graba y la toma dura otra cosa. `entra` va en todas o en ninguna (la primera de un bloque recorte o completo nunca la necesita); sin ella, se reparten parejo.
+- Una toma lleva una sola (un objeto) o varias (una lista, en el orden en que salen). Una lista vacía es una toma que él dejó sin nada, para que no le toquen las de otra que ya no está.
+- `archivo` es una foto o un video de esa carpeta; `muestra`, que decidió quedarse con la del episodio (la ruta va igual que en `foto`; si el episodio luego trae otra, ya no cuenta). Uno de los dos, no ambos. `zoom`, `x` y `y` son los de `foto`: el encuadre con el que empieza. Cuánto se acerca lo dice el `zoom` del bloque, en `episodio.json`, y vale para todas las que van de fondo.
+- `entra` y `sale` dicen en qué parte de la toma, de 0 a 1: así siguen en su lugar cuando él graba y la toma dura otra cosa. `entra` va en todas o en ninguna (la primera de un bloque recorte o completo nunca la necesita); sin ella, se reparten parejo. Si unas la llevan y otras no, como pasa cuando en una toma con fotos de fondo ahora sales tú, también se reparten parejo, y el armado lo avisa.
 - En recorte y completo van una tras otra, sin huecos: la primera empieza con la toma, y cada una se quita cuando entra la siguiente (ahí `sale` no cuenta). En los bloques yo, y sobre el mapa, lo tapan un rato: entre una y otra puede verse él, o el mapa, y ahí ninguna hace falta. Si no dicen cuándo, van del 30 al 75 % de la toma, para que abra y cierre con su cara.
 - `desde` es el segundo en el que empieza un video. Si se acaba antes de que se quite, se queda en su último cuadro, y el armado lo avisa.
-- `letrero` es lo que se lee chico arriba de la foto, en uno o dos renglones, y entra y sale con ella. Sin él, una suya va sin letrero y una de muestra conserva el del episodio; `""` lo quita. El de la foto de muestra es el gráfico `dia` del bloque que no sea el título de la serie, y se va con ella. Cuenta como título «Día N», solo o seguido de «de hablar…»; «Día 12 de noviembre» ya es un letrero. Cada foto lleva uno: con dos, el programa se detiene. El título sale en el mismo lugar, así que con los dos avisa.
+- `letrero` es lo que se lee chico arriba de la foto, en uno o dos renglones, y entra y sale con ella. Sin él, una suya va sin letrero y una de muestra conserva el del episodio; `""` lo quita. El de la foto de muestra es el gráfico `dia` del bloque que no sea el título de la serie, y se va con ella. Cuenta como título «Día N», solo o seguido de «de hablar…»; «Día 12 de noviembre» ya es un letrero. Cada foto lleva uno: con dos, el programa se detiene. El título sale en el mismo lugar: si el bloque lleva una sola foto de fondo, con los dos avisa; si lleva varias, o te tapan un rato, el título se quita mientras se ve un letrero.
 - `de` dice de qué pieza de `material.json` salió. Solo lo usa Taller.
 - Si cambia el `id` de un bloque, lo que lleva se va con la toma que se sigue llamando igual y, si no hay, con la del mismo número. Lo que se queda sin toma no se usa. Las dos cosas se avisan.
-- Mientras a un bloque recorte o completo le falte que él escoja, el video no se termina: el armado se detiene y nombra los bloques. `--plan`, `--vistas` y `--rapido` siguen, y lo dicen.
+- Mientras a un bloque recorte o completo le falte que él escoja, el video no se termina: el armado se detiene y nombra los bloques. `--vistas` sigue con la foto de muestra, y también `--plan` y `--rapido` si ya están las tomas; los tres lo dicen. Un bloque sin foto de muestra, sin mapa y sin nada escogido los detiene a todos: solo Taller lo abre.
+- Si a una que escogió no le queda ningún momento en la toma, no sale, y el armado lo avisa.
 - Una imagen no llena la pantalla más de 10 segundos sin que entre nada (`.claude/rules/youtube.md`): si pasa, el armado avisa entre qué segundos. En recorte no lo cuenta, porque ahí se mueve él.
 
 **El mapa pintado de la ciudad va en `mapa`, nunca en `foto`.** Es para ríos, arroyos, canales, presas, plantas y árboles. Sale tal como se pintó, sin el filtro, el grano ni la sombra de las fotos (Ricardo, 21 dic 2026): solo lleva un velo suave detrás de las letras, mientras se ven. En `completo` salen los nombres de los lugares que caben, y si uno a la vista no sale dice por qué; en `recorte`, donde tu figura tapa el centro, solo los que pidas, y avisa si alguno cae sobre ella. Si el mapa llega en `foto`, el programa se detiene y lo dice. Al terminar escribe el crédito, que va en la publicación; un vuelo no lo trae, y lo avisa. Las vistas que hay, y cómo pintar otra: `experiments/animacion/terreno-pintado/README.md`.
@@ -133,7 +136,7 @@ Con `"fondo": "agua"` junto a `dia`, todo el episodio lleva agua; con `"fondo"` 
 | `toma` | Archivo de la carpeta de tomas. Si va `null`, se usa el siguiente video en orden. |
 | `desde`, `hasta` | Segundos de la toma que se usan. Si van `null`, se corta del inicio de la voz menos 0.15 s al final de la voz más 0.30 s. |
 | `duracion` | Solo para bloques sin toma: cuántos segundos duran (van en silencio). |
-| `zoom` | `[1.0, 1.06]`: acercamiento lento de lo que va detrás, del primer valor al segundo. En modo yo es tu toma, y si no se da no se acerca. En recorte y completo es cada foto, contando desde su encuadre y en el rato que está en pantalla: si no se da va de 1 a 1.06, y con `[1, 1]` se quedan quietas. Un video y el mapa no lo usan; con el mapa, avisa. |
+| `zoom` | `[1.0, 1.06]`: acercamiento lento de lo que va detrás, del primer valor al segundo. En modo yo es tu toma, y si no se da no se acerca. En recorte y completo es cada foto, contando desde su encuadre y en el rato que está en pantalla: si no se da va de 1 a 1.06, y con `[1, 1]` se quedan quietas. Un video, el mapa y las fotos que te tapan a ti o al mapa no lo usan; con el mapa, avisa. |
 | `transicion` | `null` (corte seco) o `"fundido"`. |
 | `persona` | Opcional, modo recorte: qué parte del alto ocupa tu figura (0.62 si no se da; 0.9 con el estilo de foto). |
 | `fondo` | `"foto"`, `"agua"` o `"liso"`. Si no se da, el del episodio (liso si tampoco). |

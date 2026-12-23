@@ -1,7 +1,7 @@
 /* Taller: el editor local de las animaciones de Agua GDL.   node experiments/animacion/taller/servidor.mjs   →  http://localhost:7140
    Solo escucha en esta máquina. Nunca escribe en una película: la lee, le cambia en memoria los «const» del principio de renglón por «let»
    (así cualquier número se puede mover en vivo), le agrega adaptadores.js y puente.js, y la sirve en /peli/. Escribe nada más en ajustes/, fotos/ y salidas/, y lo que escoges para cada Día, junto a sus tomas (dias.mjs; ahí armar.py deja también su .cache). */
-import { createServer } from "node:http"; import { readFile, writeFile, readdir, mkdir, unlink, rename, realpath, stat } from "node:fs/promises"; import { createReadStream, readFileSync, existsSync } from "node:fs";
+import { createServer } from "node:http"; import { pipeline } from "node:stream"; import { readFile, writeFile, readdir, mkdir, unlink, rename, realpath, stat } from "node:fs/promises"; import { createReadStream, readFileSync, existsSync } from "node:fs";
 import { join, resolve, extname, dirname, sep } from "node:path"; import { fileURLToPath } from "node:url"; import { spawn } from "node:child_process"; import { createHash, randomUUID } from "node:crypto"; import { tmpdir } from "node:os";
 import { FOTOS, PLACAS, apodo, consulta, todas } from "./catalogo.mjs"; import { dias } from "./dias.mjs";
 
@@ -102,6 +102,7 @@ async function api(req, res, url) {
   if (url === "/api/exportar" && req.method === "DELETE") { if (trabajo?.estado === "corre") { trabajo.estado = "cancelado"; trabajo.h.kill("SIGTERM"); } return json(res, 200, vista(trabajo)); }
   json(res, 404, { error: "no existe" }); }
 
+const manda = (de, a) => pipeline(de, a, () => {});   // si el navegador corta un video a medias, su archivo se cierra
 createServer(async (req, res) => {
   const [url, q] = req.url.split("?");
   try {
@@ -112,8 +113,8 @@ createServer(async (req, res) => {
     const cab = { "content-type": TIPO[extname(f).toLowerCase()] || "application/octet-stream", "cache-control": fijo ? "private, max-age=86400, immutable" : "no-store", "x-content-type-options": "nosniff" };
     if (peli) { res.writeHead(200, cab); return res.end(await pelicula(f, peli)); }
     if (js) { res.writeHead(200, cab); return res.end(suelta(await readFile(f, "utf8"))); }
-    const r = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ""); if (r && +r[1] < st.size) { const a = +r[1], b = Math.min(r[2] ? +r[2] : st.size - 1, st.size - 1); res.writeHead(206, { ...cab, "content-range": `bytes ${a}-${b}/${st.size}`, "accept-ranges": "bytes", "content-length": b - a + 1 }); return createReadStream(f, { start: a, end: b }).pipe(res); }
-    res.writeHead(200, { ...cab, "content-length": st.size, "accept-ranges": "bytes" }); createReadStream(f).pipe(res);
+    const r = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ""); if (r && +r[1] < st.size) { const a = +r[1], b = Math.min(r[2] ? +r[2] : st.size - 1, st.size - 1); res.writeHead(206, { ...cab, "content-range": `bytes ${a}-${b}/${st.size}`, "accept-ranges": "bytes", "content-length": b - a + 1 }); return manda(createReadStream(f, { start: a, end: b }), res); }
+    res.writeHead(200, { ...cab, "content-length": st.size, "accept-ranges": "bytes" }); manda(createReadStream(f), res);
   } catch (e) { if (!res.headersSent) json(res, 500, { error: String(e.message || e) }); else res.end(); }
 }).on("error", async e => { if (e.code !== "EADDRINUSE") throw e;   // el puerto ya está ocupado: casi siempre, por el propio taller
   const mio = await fetch(`http://127.0.0.1:${PUERTO}/`, { signal: AbortSignal.timeout(4000) }).then(r => r.text()).then(t => t.includes("<title>Taller")).catch(() => false);

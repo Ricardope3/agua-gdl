@@ -206,7 +206,7 @@ addEventListener("keydown", e => { if (e.key === "Tab") mesa.classList.remove("r
 let espacio0 = 0; addEventListener("keyup", e => { if (e.key !== " " || !espacio) return; espacio = false; mesa.classList.remove("mano"); if (!gesto && performance.now() - espacio0 < 350) alterna(); }); addEventListener("blur", () => { espacio = false; mesa.classList.remove("mano"); });
 
 /* ---------- fotos: con el botón, soltándolas en la ventana o pegándolas ---------- */
-const manda = async (u, m, b) => { let r; try { r = await fetch(u, { method: m, headers: { "content-type": "application/octet-stream" }, body: b }); } catch { throw new Error("El taller está apagado. Préndelo y vuelve a intentar."); } if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "No se pudo."); return r; };
+const manda = async (u, m, b, mas = {}) => { let r; try { r = await fetch(u, { method: m, headers: { "content-type": "application/octet-stream", ...mas }, body: b }); } catch { throw new Error("El taller está apagado. Préndelo y vuelve a intentar."); } if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "No se pudo."); return r; };
 const LADO = 2048;   // el grano está medido para ese lado largo
 const esFoto = f => /^image\//.test(f.type) || /\.(hei[cf]|jpe?g|png|webp|avif|gif)$/i.test(f.name), abreFoto = async f => { try { return await createImageBitmap(f); } catch { return createImageBitmap(await (await manda("/api/fotos/convierte", "POST", f)).blob()); } };
 async function agregaFoto(f) { const i = await abreFoto(f),

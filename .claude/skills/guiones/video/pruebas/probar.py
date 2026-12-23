@@ -1011,6 +1011,82 @@ def orilla(archivo, n):
     return next(k for k in range(1080) if x[k] > medio)
 
 
+def hace_barra(archivo, dura):
+    """Un video oscuro donde lo claro avanza 10 px por cuadro desde x = 60, y a los 3 segundos se va: su orilla dice qué cuadro es. overlay cuenta desde 1."""
+    gris_de = lambda c: f'color=c={c}:s=1080x1920:r=30:d={dura}'
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', gris_de('0x303030'), '-f', 'lavfi', '-i', gris_de('0xd0d0d0'), '-filter_complex',
+           "[0][1]overlay=x='50+10*n':y=0:enable='lte(n,90)',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", '-c:v', 'libx264', '-crf', '10', '-colorspace', 'bt709', '-color_range', 'tv', archivo], f'barra-{archivo.parent.name}-{archivo.stem}.log')
+    return archivo
+
+
+def prueba_historia():
+    """De qué carpeta salen las fotos de un episodio: la de su historia, tenga el número que tenga, y nunca la de otra."""
+    d = D / 'historia'
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir()
+    for g in ('dia-04-uno', 'dia-05-dos', 'banco-tres', 'banco-uno'):
+        (d / f'guion-{g}.md').write_text('x', encoding='utf-8')
+    fotos, mal, no_dice = d / 'serie' / 'fotos', [], 'no hay ningún guion'
+    casos = (('graficos/dia-04', None, 'uno'), ('graficos/dia-04', 'uno', 'uno'), ('graficos/banco-tres', None, 'tres'), ('graficos/banco-tres', 'tres', 'tres'), ('graficos/banco-uno', None, 'banco-uno'),   # la del banco se llama como la de un Día, y es otra
+             ('graficos/dia-09', None, None), ('suelto/dia-04', None, None), ('suelto/dia-04', 'uno', 'uno'),
+             ('graficos/dia-04', 'dos', 'ahora es dia-05'), ('graficos/dia-05', 'tres', 'ahora es banco-tres'), ('graficos/dia-04', 'nadie', no_dice), ('graficos/dia-04', 'Los Tanques', 'sin su número'))
+    for carpeta, dice, espera in casos:
+        try:
+            sale = armar.carpeta_fotos({'tomas': str(d / 'serie' / 'dia-04' / 'tomas'), **({'historia': dice} if dice else {})}, d / carpeta)
+        except armar.Fallo as e:
+            sale = str(e)
+        bien = sale == (fotos / espera if espera else d / 'serie' / 'dia-04' / 'fotos') if isinstance(sale, Path) else ' ' in str(espera) and espera in sale
+        if not bien:
+            mal.append(f'{carpeta} «{dice}»: {sale}')
+    fila('fotos por historia: la dice el episodio o el guion de su número; si no son la misma, se detiene', '; '.join(mal) or f'{len(casos)} casos', not mal)
+
+
+def prueba_videos():
+    """Los videos que van de fondo: el cuadro que está en pantalla en su segundo, los colores de uno en HDR, y el mismo video con dos nombres."""
+    d = D / 'videos'
+    if d.exists():
+        shutil.rmtree(d)
+    suyas, cache = d / 'dia-94' / 'fotos', d / 'cache'
+    suyas.mkdir(parents=True)
+    barra = hace_barra(suyas / 'barra.mp4', 4)
+    for nombre, quita in (('hueco', 'between(n,20,27)'), ('quieto', 'between(n,20,109)')):   # quieto: el cuadro 19 se queda 3 segundos, como en una grabación de pantalla
+        corre([FF, '-nostdin', '-y', '-i', barra, '-vf', f"select='not({quita})'", '-fps_mode', 'passthrough', '-c:v', 'libx264', '-crf', '10', d / f'{nombre}.mp4'], f'videos-{nombre}.log')
+
+    def ve(nombre, desde):
+        n = armar.saca_cuadros(d / f'{nombre}.mp4', desde, 6, d / 'sueltos', f'{nombre}-{desde}-', cache, nombre)
+        return [orilla(x, 0) or -1 for x in sorted((d / 'sueltos').glob(f'{nombre}-{desde}-*.jpg'))], n
+    (v, _), (_, final) = ve('hueco', .81), ve('hueco', 3.9)
+    fila('video: cada cuadro es el que está en pantalla en su segundo, aunque al video le falten, y llega al último', f'{v}, {final} al final',
+         len(v) == 6 and all(abs(a - b) <= 4 for a, b in zip(v, (250, 250, 250, 250, 340, 350))) and final == 3)
+    v, _ = ve('quieto', 2.9)
+    fila('video: también si se queda muchos segundos en el mismo cuadro', str(v), len(v) == 6 and all(abs(x - 250) <= 4 for x in v))
+
+    # Un video del iPhone (HLG): sin pasarlo a los colores del episodio, sale deslavado.
+    franjas = ''.join(f',drawbox=x=0:y={y}:w=540:h=160:c={c}:t=fill' for y, c in ((240, '0xc03028'), (400, '0x2f8f46'), (560, '0x3a55b0')))
+    hlg, a_mano = d / 'hlg.mov', d / 'a-mano.mp4'
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', f'color=c=0x202020:s=540x960:r=30:d=1,format=rgb24{franjas}', '-vf',
+           'scale=in_primaries=bt709:in_transfer=bt709:out_primaries=bt2020:out_transfer=arib-std-b67:out_color_matrix=bt2020nc:out_range=tv', '-c:v', 'hevc_videotoolbox', '-profile:v', 'main10', '-pix_fmt', 'p010le', '-b:v', '4M',
+           '-tag:v', 'hvc1', '-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc', '-color_range', 'tv', hlg], 'videos-hlg.log')
+    corre(['/usr/bin/avconvert', '--source', hlg, '--preset', 'PresetHighestQuality', '--output', a_mano, '--replace'], 'videos-a-mano.log')
+    pide = lambda x: ({'id': x.stem}, {'archivo': str(x), 'desde': 0, 'zoom': 1, 'x': .5, 'y': .5}, x)
+    rgb = lambda x: gris(x, 'select=eq(n\\,0),scale=54:96:flags=area,format=rgb24')
+    with ThreadPoolExecutor(2) as ex:
+        (c1, q1), (c2, q2) = ex.map(lambda x: (armar.clip(*pide(x), 6, cache), armar.cuadro_de(*pide(x), .1, cache)), (hlg, a_mano))
+    lejos = [distinto(rgb(a), rgb(b)) / (54 * 96 * 3 / 7) for a, b in ((c1, c2), (q1, q2))]
+    fila('video en HDR: pasa a los colores del episodio, en el video y en las vistas', f'{armar.colores(hlg).get("color_transfer")}, a {lejos[0]:.2f} y {lejos[1]:.2f} niveles del que pasó Apple',
+         armar.colores(hlg).get('color_transfer') in armar.HDR and max(lejos) < 1)
+
+    # El mismo video guardado con dos nombres, uno en cada toma: se le pone el grano una sola vez.
+    shutil.copy(barra, suyas / 'otra-barra.mp4')
+    f = d / 'dia-94' / 'episodio.json'
+    f.write_text(json.dumps({'fondo': 'foto', 'tomas': str(d / 'dia-94' / 'tomas'), 'salida': str(d / 'dia-94.mp4'),
+                             'bloques': [{'id': i, 'modo': 'completo', 'duracion': 1, 'graficos': [{'tipo': 'texto', 'texto': 'Una frase', 'entra': -0.5}]} for i in ('uno', 'dos')]}), encoding='utf-8')
+    (suyas / 'fotos.json').write_text(json.dumps({'uno': {'archivo': 'barra.mp4'}, 'dos': {'archivo': 'otra-barra.mp4'}}), encoding='utf-8')
+    c, _, texto, _ = corre([PY, ARMAR, f, '--rapido'], 'videos-dos-nombres.log')
+    fila('video: el mismo con dos nombres se prepara una sola vez', f'código {c}, {texto.count("poniendo el grano a")} vez', c == 0 and texto.count('poniendo el grano a') == 1)
+
+
 def prueba_varias():
     """Varias fotos y videos en una toma: cada uno en su rato, con su letrero, detrás de él o encima. Van por historia, aunque el Día cambie de número."""
     d = D / 'varias'
@@ -1028,9 +1104,8 @@ def prueba_varias():
     gris_de = lambda c: f'color=c={c}:s=1080x1920:r=30'
     for nombre, x in (('izq', 300), ('der', 800)):   # oscura, y clara desde x
         corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', gris_de('0x303030') + f',format=rgb24,drawbox=x={x}:y=0:w={1080 - x}:h=1920:c=0xd0d0d0:t=fill', '-frames:v', '1', '-q:v', '1', suyas / f'{nombre}.jpg'], f'varias-{nombre}.log')
-    for nombre, dura in (('barra', 4), ('corta', 1)):   # lo claro avanza 10 px por cuadro desde x = 60, y a los 3 segundos se va; overlay cuenta desde 1
-        corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', f'{gris_de("0x303030")}:d={dura}', '-f', 'lavfi', '-i', f'{gris_de("0xd0d0d0")}:d={dura}', '-filter_complex',
-               "[0][1]overlay=x='50+10*n':y=0:enable='lte(n,90)',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", '-c:v', 'libx264', '-crf', '10', '-colorspace', 'bt709', '-color_range', 'tv', suyas / f'{nombre}.mp4'], f'varias-{nombre}.log')
+    for nombre, dura in (('barra', 4), ('corta', 1)):
+        hace_barra(suyas / f'{nombre}.mp4', dura)
     vista, muestra, titulo = pinta_mapa(d, []), str(D / 'foto.jpg'), {'tipo': 'dia', 'texto': 'Día 93 de hablar sobre el agua en Guadalajara', 'entra': -0.5}
     frase = {'tipo': 'texto', 'texto': 'Una frase', 'entra': -0.5}
     bloques = [{'id': '1-gancho', 'modo': 'yo', 'estimado': 2, 'desde': 1, 'hasta': 3, 'graficos': [titulo, frase]},
@@ -1074,11 +1149,6 @@ def prueba_varias():
     fila('varias fotos: el letrero de dos renglones sale con la suya, y el título de la serie con la que no trae', f'{arriba} {abajo}', min(arriba) > 150 and min(abajo[:2]) > 150 and abajo[2] < 20)
     entra = [claros(n, 262) for n in (240, 251, 252, 269)]
     fila('letrero de la foto: el que él escribe se quita cuando se quitaba el de muestra', str(entra), min(entra[:1]) > 60 and entra[3] < 20)
-    corre([FF, '-nostdin', '-y', '-i', suyas / 'barra.mp4', '-vf', "select='not(between(n,20,27))'", '-fps_mode', 'passthrough', '-c:v', 'libx264', '-crf', '10', d / 'hueco.mp4'], 'varias-hueco.log')
-    sale = [armar.saca_cuadros(d / 'hueco.mp4', desde, 6, d / 'sueltos', f'{desde}-', d / 'sueltos', 'hueco') for desde in (.81, 3.9)]
-    ve = [orilla(x, 0) or -1 for x in sorted((d / 'sueltos').glob('0.81-*.jpg'))]
-    fila('video: cada cuadro es el que está en pantalla en su segundo, aunque al video le falten, y llega al último', f'{ve}, {sale[1]} al final',
-         len(ve) == 6 and all(abs(a - b) <= 4 for a, b in zip(ve, (250, 250, 250, 250, 340, 350))) and sale[1] == 3)
     parche = [sum(gris(final, f'select=eq(n\\,{n}),crop=50:300:4:540,format=gray')) / 15000 for n in range(36, 54, 4)]
     fila('video con grano: la luz no parpadea', f'lo oscuro va de {min(parche):.1f} a {max(parche):.1f}', max(parche) - min(parche) < 1.5)
     fila('varias fotos: avisa del video que se acaba antes, de las que cambiaron de toma y de la que ya no tiene', '', 'el video corta.mp4 se acaba 0.5 s antes' in texto
@@ -1125,8 +1195,16 @@ def prueba_varias():
     fila('video con grano: mover un corte no lo vuelve a hacer', f'{len(clips)} videos, {corte}', len(clips) == 3 and all(x.stat().st_mtime_ns == t for x, t in clips.items()) and 'poniendo el grano' not in texto
          and abs(corte[0] - der) <= 4 and abs(corte[1] - 60) <= 4)
 
-    for nombre, malo, dice in (('una con «entra» y otra sin él', {'2-tubo': [{'archivo': 'izq.jpg'}, {'archivo': 'der.jpg', 'entra': .5}, {'archivo': 'der.jpg'}]}, '«entra» va en todas las fotos de la toma o en ninguna'),
-                               ('una que entra antes de que se quite la otra', {'1-gancho': [{'archivo': 'izq.jpg', 'entra': .2, 'sale': .6}, {'archivo': 'der.jpg', 'entra': .5}]}, 'las fotos van en el orden en que salen'),
+    unas, tres = 'unas fotos dicen cuándo entran y otras no: se reparten parejo', [{'archivo': 'izq.jpg'}, {'archivo': 'der.jpg', 'entra': .5}, {'archivo': 'barra.mp4'}]
+    for nombre, puso, dicen, no in (('si unas dicen cuándo entran y otras no, se reparten parejo, y lo avisa', {'2-tubo': tres}, (f'en «2-tubo» {unas}', 'izq.jpg de 0.0 a 0.7 s, der.jpg de 0.7 a 1.3 s, barra.mp4 de 1.3 a 2.0 s'), 'no sale'),
+                                    ('lo mismo si eran de fondo y en esa toma ahora sale él', {'1-gancho': tres}, (f'en «1-gancho» {unas}', 'izq.jpg de 0.6 a 0.9 s, der.jpg de 0.9 a 1.2 s, barra.mp4 de 1.2 a 1.5 s'), 'no sale'),
+                                    ('si a una no le queda ningún momento, lo avisa', {'2-tubo': [tres[0], tres[1], {**tres[2], 'entra': .5}]}, ('en «2-tubo», der.jpg no sale: no le queda ningún momento en la toma',), unas),
+                                    ('a una toma que él dejó vacía no le tocan las de otra que ya no está', {'3-recibo': [], '3-viejo': tres[:1]}, ('«3-viejo» no se usa: ese bloque ya no existe',), 'puso esas fotos en')):
+        elige(puso)
+        c, _, texto, _ = pide('--plan')
+        fila(f'varias fotos: {nombre}', f'código {c}', c == 0 and all(x in texto for x in dicen) and no not in texto)
+
+    for nombre, malo, dice in (('una que entra antes de que se quite la otra', {'1-gancho': [{'archivo': 'izq.jpg', 'entra': .2, 'sale': .6}, {'archivo': 'der.jpg', 'entra': .5}]}, 'las fotos van en el orden en que salen'),
                                ('un «entra» en segundos', {'2-tubo': [{'archivo': 'izq.jpg', 'entra': 0}, {'archivo': 'der.jpg', 'entra': 3.5}]}, 'en qué parte de la toma, de 0 a 1'),
                                ('un «desde» que no es número', {'2-tubo': [{'archivo': 'barra.mp4', 'desde': '1'}]}, 'en qué segundo empieza el video'),
                                ('un video que no está', {'1-gancho': [{'archivo': 'otro.mp4'}]}, 'No encuentro el video del bloque «1-gancho»')):
@@ -1411,11 +1489,11 @@ def corre_grupo(g):
 
 def main():
     t0, piden = time.time(), sys.argv[1:]
-    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, prueba_foto_acerca, prueba_elegidas, prueba_varias, prueba_mapa, prueba_mapa_vistas, grupo_episodio)
+    grupos = (grupo_piezas, prueba_cortes, prueba_vigilante, grupo_agua, prueba_foto, prueba_foto_acerca, prueba_elegidas, prueba_historia, prueba_videos, prueba_varias, prueba_mapa, prueba_mapa_vistas, grupo_episodio)
     if piden:
         grupos = [g for g in grupos if any(p in g.__name__ for p in piden)]
         if not grupos:
-            sys.exit('No hay una parte con ese nombre. Hay: piezas, cortes, vigilante, agua, foto, foto_acerca, elegidas, varias, mapa, mapa_vistas, episodio')
+            sys.exit('No hay una parte con ese nombre. Hay: piezas, cortes, vigilante, agua, foto, foto_acerca, elegidas, historia, videos, varias, mapa, mapa_vistas, episodio')
     D.mkdir(parents=True, exist_ok=True)
     genera()
     for n in ('preparar', 'ubicar'):   # una sola vez y antes que nada: los grupos los usan al mismo tiempo
