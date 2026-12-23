@@ -53,7 +53,7 @@ After it goes up, add its row to the register: date, link, subject, title, thumb
 
 ## The channel
 
-It should be called Agua GDL, not by a person's name (the register says how it is now), with the drop as its picture, a banner with the name small and centred (phones crop the sides), the link to aguagdl.com and a two-paragraph description: what you get here and why subscribe. The description says that we are neighbours and not a government office. The draft kit (banner, picture, texts) is in `experiments/canal-youtube/`.
+It should be called Agua GDL, not by a person's name (the register says how it is now), with the azulejo logo as its picture, a banner with the name small and centred (phones crop the sides), the link to aguagdl.com and a two-paragraph description: what you get here and why subscribe. The description says that we are neighbours and not a government office. The draft kit (banner, picture, texts) is in `experiments/canal-youtube/`.
 
 ## Money
 
