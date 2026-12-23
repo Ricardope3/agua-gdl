@@ -139,6 +139,14 @@ lists what he has already rejected.
 
 Every Día uses `"fondo": "foto"`. He rejected the water look, with its water-filled giant letters and cards: don't use
 it or propose it again for this series.
+- **Lots of footage and images** (Ricardo, 22 Dec 2026: «we want to show a lot of footage and images in our videos, mark
+  that as a rule»). Every Día shows real videos and photos of what he is saying: the leak, the dry tap, the water truck,
+  the march. For each guion, look for them when you write it, save them outside the repo and list them in the round
+  folder's `material.json`: file, link, date, place, what is seen, who posted it and the takes it fits (`material.py`
+  checks it). Look in what we hold first (`web/videos.json`, `web/publicaciones.json`, `~/agua-gdl/research/fotos/`),
+  then Facebook, X, YouTube and the news. He picks. Permission doesn't hold a video up and isn't raised again: his call,
+  the same day («don't stress about the permission»). What still holds: the screen says only what is true of that clip
+  (its place and date, never another case's), and no private person's name.
 - Minimal: a few words in light Helvetica at the bottom left over a soft shade. Sentence case, never all capitals. No
   cards, no water fill, no script face.
 - When his own background isn't on screen (`recorte`, `completo`), a photo with the «Talavera suave» grain fills the
@@ -152,8 +160,8 @@ it or propose it again for this series.
   voice, a graphic or a label says about a photo must be true of that one. If you can't tell, ask him where and when.
 - The `foto` in `episodio.json` is a stand-in from `~/agua-gdl/research/fotos/` for the stills: no faces or plates, calm
   where the words go, and never one person's home for another person's case. Most of that archive is news outlets' and
-  neighbours' work: the build stops until he puts his own or keeps the stand-in on purpose («Dejar la de muestra»). If he
-  keeps one, its permission and credit are still to settle before posting; the round README lists where each came from.
+  neighbours' work: the build stops until he puts his own or keeps the stand-in on purpose («Dejar la de muestra»). The
+  round README lists where each came from.
 - **Rivers, streams, canals, dams, water and wastewater plants, trees:** the background is the painted 3D map of the
   whole city, not a photo or a flat map. Ricardo: «when making videos about rivers and plants and things like that
   remember to use this map», and «when using the map we don't want the filter or the grain, remember that». In
