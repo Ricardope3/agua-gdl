@@ -319,7 +319,8 @@
   // ---- datos ----
   let V = ""; // versión del horneado: así el navegador no mezcla losas viejas con nuevas
   let nSuelo = 0, nSombra = 0; // suben cuando llega algo que cambia el tapete o las sombras
-  const pide = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(u + " " + r.status); return r; };
+  // recién publicada una versión, unos archivos contestan 404 por un minuto y el navegador lo recuerda un día: se vuelve a pedir sin su memoria
+  const pide = async (u, o) => { let r = await fetch(u, o); if (!r.ok) r = await fetch(u, { cache: "reload" }); if (!r.ok) throw new Error(u + " " + r.status); return r; };
   const abre = async (u) => { let b = await (await pide(u)).arrayBuffer(); const c = new Uint8Array(b, 0, 2); if (c[0] === 31 && c[1] === 139) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); return b; };
   const subeImagen = (im) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im); im.close(); gl.generateMipmap(gl.TEXTURE_2D); filtra(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 8); return t; };
   const textura = async (u) => subeImagen(await createImageBitmap(await (await pide(u)).blob()));
