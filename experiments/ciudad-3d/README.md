@@ -79,7 +79,7 @@ python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes
   Piers stand about every 32 m, shifted up to 9 m to clear the streets that cross. All the stations share one design, CUCEI's.
 - `C.tren.pega(x, y)` gives the axis point and rail height, `bajo(line, x, y)` says if that line is in a tunnel there. Its own trains run on an invented timetable and leave when «Transporte» is on.
 
-## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-avenidas.js`)
+## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-gente.js`, `web/guadalajara-3d-avenidas.js`)
 
 ```sh
 zsh experiments/ciudad-3d/vida_baja.sh         # OpenStreetMap (Overpass) and KayKit's models, to ~/Movies/agua-gdl/ciudad-3d/osm-vida
@@ -95,7 +95,10 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
   which the page synthesizes (no recordings) and keeps off until asked.
 - **The 11 October march** has a panel with sourced text (`<template id="relato">` in the page). The drawing shows a peaceful crowd, not the police or the violence,
   and no real person. Change a sentence only with its source open.
-- **Figures** are built in code (`FIG`); the cars, bench and bush are KayKit City Builder Bits, by Kay Lousberg (CC0). `hace` picks what each one does: walk, cheer, dance, march.
+- **Figures** are built in code (`FIG`); the cars, bench and bush are KayKit City Builder Bits, by Kay Lousberg (CC0). `hace` picks what each one does, from walking to waving a flag; the comment above `VF`'s `main` lists the codes.
+- **Crowds** are in `guadalajara-3d-gente.js`: the Akron's stands, pitch and esplanade (built when the camera comes near), and `puebla`, which fills a 500 m tile with people at
+  its bus stops, plazas, parks, markets and universities, one tile a frame, and frees it when the camera leaves. The places come from `gente.gz`: the stops are SETRAN's GTFS, the rest
+  OpenStreetMap; who stands there, the shelters and the stalls are invented. No fan gear carries a crest or letters.
 - **`Q`** holds how many of each a phone and a desktop draw. With reduced motion everything starts still; «Movimiento» in the «Vida» menu starts it.
 - `window.__ciudad.vuela('chivas' | 'simi' | 'marcha')`, or `#marcha` in the address, opens each scene.
 

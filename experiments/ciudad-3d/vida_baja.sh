@@ -12,6 +12,7 @@ q riel "way[railway~'^(light_rail|subway|rail|tram|construction)\$']($B);out tag
 q estaciones "(nwr[railway~'^(station|halt|stop)\$']($B);nwr[public_transport~'^(station|platform)\$'][~'^(light_rail|train|subway)\$'~'yes']($B);way[building=train_station]($B);way[railway=platform]($B););out tags geom;"
 q puentes_vial "way[highway~'^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link)\$'][bridge]($B);out tags geom;"
 q plazas "(way[leisure=park]($B);way[place=square]($B);way[highway=pedestrian][area=yes]($B);way[amenity=marketplace]($B);way[leisure=playground]($B);node[amenity=marketplace]($B);nwr[amenity=university]($B););out tags geom;"
+q plazas_rel "(rel[amenity=university]($B);rel[leisure~'^(park|garden)\$']($B);rel[place=square]($B);rel[highway=pedestrian]($B);way[leisure=garden][name]($B);way[highway=footway][area=yes]($B);way[name~'^(Plaza|Explanada|Glorieta|Jardín)'][!building][!shop]($B););out geom;"
 [[ -z $GTFS || -s $D/viajes_por_parada.csv ]] || unzip -p $GTFS stop_times.txt | awk -F, 'NR>1{n[$4]++} END{for(k in n) print k","n[k]}' > $D/viajes_por_parada.csv
 K=https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/main/addons/kaykit_city_builder_bits/Assets/gltf
 for f in citybits_texture.png {car_sedan,car_hatchback,car_stationwagon,car_taxi,bench,bush}.{gltf,bin}; do [[ -s $D/kaykit/m/$f ]] || curl -s -m 60 -o $D/kaykit/m/$f $K/$f; done

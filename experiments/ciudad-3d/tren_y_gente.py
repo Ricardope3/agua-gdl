@@ -3,7 +3,7 @@ python3 tren_y_gente.py GTFS.zip [CARPETA] [SALIDA]     CARPETA: ~/Movies/agua-g
 
 tren.json: «eje» del viaducto (x, y y metros del riel sobre la calle), estaciones elevadas y túneles de las tres líneas. OpenStreetMap dice qué tramo va en puente o en túnel y dibuja cada estación;
 las alturas NO vienen de ninguna medición: son nuestras, a ojo de fotos (RIEL), y más altas donde el viaducto brinca otro puente.
-gente.gz, varint: 1) paradas: x, y en decímetros (diferencia con la anterior), rumbo a la calle en grados / 2, viajes por día en el archivo de SETRAN, por tamaño (0 a 3). 2) lugares: tipo, x, y. Tipos en LUGAR."""
+gente.gz, varint: 1) paradas: x, y en decímetros (diferencia con la anterior), rumbo a la calle en grados / 2, viajes por día en el archivo de SETRAN, por tamaño (0 a 3). 2) lugares: x, y (igual), tipo (LUGAR), más 4 si alrededor cabe quien da vueltas."""
 import collections, csv, gzip, hashlib, io, json, math, struct, sys, zipfile
 from pathlib import Path
 import duckdb, numpy as np
@@ -110,22 +110,26 @@ for i in o:
 P, N, g = P[~fuera], N[~fuera], g[~fuera]; nivel = np.digitize(N, np.quantile(N, [.5, .8, .95])); paradas = np.c_[np.round(P * 10), np.round(g / 2), nivel].astype(int)
 
 # ---- plazas, parques, mercados y universidades: puntos sueltos, más donde hay menos terreno por repartir ----
-lug, cuantos = [], []
-for q in osm('plazas'):
+lug, cuantos, vistos = [], [], set()
+for q in osm('plazas') + osm('plazas_rel'):
     t = q['tags']
-    if q['type'] != 'way': continue
-    k = 0 if t.get('place') == 'square' or t.get('highway') == 'pedestrian' else 2 if t.get('amenity') == 'marketplace' else 3 if t.get('amenity') == 'university' else 1; p = linea(q)
-    if len(p) < 4 or not dentro(p).all(): continue
-    x, y = p.T; a = abs(np.dot(x - x[0], np.roll(y - y[0], 1)) - np.dot(y - y[0], np.roll(x - x[0], 1))) / 2; n = int(min([a / 45, a / 380, a / 40, a / 420][k], [170, 60, 90, 160][k])) + 2
-    lo, hi = p.min(0), p.max(0); c = lo + DAR.random((n * 6, 2)) * (hi - lo); den = np.zeros(len(c), bool)
-    for (x0, y0), (x1, y1) in zip(p, np.roll(p, -1, 0)): den ^= ((y0 > c[:, 1]) != (y1 > c[:, 1])) & (c[:, 0] < (x1 - x0) * (c[:, 1] - y0) / (y1 - y0 + 1e-12) + x0)
-    c = c[den]
+    if q['type'] == 'node' or q['type'] == 'relation' and 'members' not in q or (q['type'], q['id']) in vistos: continue
+    vistos.add((q['type'], q['id'])); nombre = t.get('name', ''); anillos = [linea(m) for m in ([q] if q['type'] == 'way' else q['members']) if len(m.get('geometry') or []) > 1]
+    if t.get('highway') in ('secondary', 'tertiary', 'primary', 'residential') or t.get('amenity') in ('kindergarten', 'school', 'parking') or t.get('landuse') in ('commercial', 'retail') or t.get('access') in ('private', 'permit', 'no') or not anillos or not all(dentro(p).all() for p in anillos): continue
+    k = 0 if t.get('place') == 'square' or t.get('highway') or nombre.startswith(('Plaza', 'Explanada', 'Paseo')) else 2 if t.get('amenity') == 'marketplace' else 3 if t.get('amenity') == 'university' else 1
+    if q['type'] == 'way' and (len(anillos[0]) < 4 or np.hypot(*(anillos[0][0] - anillos[0][-1])) > 1): continue
+    # adentro del contorno y afuera de sus huecos (fuentes, quioscos)
+    lo, hi = np.concatenate(anillos).min(0), np.concatenate(anillos).max(0); c = lo + DAR.random((3000, 2)) * (hi - lo); den = np.zeros(len(c), bool)
+    for p in anillos:
+        for (x0, y0), (x1, y1) in zip(p[:-1], p[1:]): den ^= ((y0 > c[:, 1]) != (y1 > c[:, 1])) & (c[:, 0] < (x1 - x0) * (c[:, 1] - y0) / (y1 - y0 + 1e-12) + x0)
+    a = np.prod(hi - lo) * den.mean(); n = int(min([a / 26, a / 380, a / 40, a / 420][k], [340, 70, 90, 160][k])) + 2; c = c[den]
     if not len(c): continue
     _, e, w = calle(c, 6); c = c[e > w + 1.2][:n * 2]; lug += [(len(cuantos), k, *r) for r in np.round(c * 10).astype(int).tolist()]; cuantos.append(n)
 ok = libre([(x / 10, y / 10) for *_, x, y in lug]); van, sale = collections.Counter(), []
 for si, (i, *r) in zip(ok, lug):
     if si and van[i] < cuantos[i]: van[i] += 1; sale.append(tuple(r))
 lug = np.array(sorted(set(sale), key=lambda r: (r[1] // 5000, r[2] // 5000, r)))
+Q = lug[:, 1:] / 10; _, e, w = calle(Q, 6); amplio = e > w + 6.2; i = np.flatnonzero(amplio); amplio[i] = libre(np.concatenate([Q[i] + 6 * np.array([math.cos(g), math.sin(g)]) for g in np.arange(6) * math.pi / 3])).reshape(6, -1).all(0)
 
 b = bytearray()
 def v(n):
@@ -136,8 +140,8 @@ zz = lambda n: v(2 * n if n >= 0 else -2 * n - 1)
 paradas = paradas[np.lexsort((paradas[:, 1], paradas[:, 1] // 5000, paradas[:, 0] // 5000))]; v(len(paradas)); a = c = 0
 for x, y, r, n in paradas: zz(x - a); zz(y - c); v(r * 4 + n); a, c = x, y
 v(len(lug)); a = c = 0
-for k, x, y in lug: zz(x - a); zz(y - c); v(k); a, c = x, y
+for (k, x, y), f in zip(lug, amplio): zz(x - a); zz(y - c); v(k + 4 * f); a, c = x, y
 (V.SAL / 'gente.gz').write_bytes(gzip.compress(bytes(b), 9, mtime=0))
 J = dict(columnas=col, eje=[np.round(e, 1).tolist() for e in ejes], estaciones=est, tuneles=tun); J['version'] = hashlib.sha1(bytes(b) + json.dumps(J).encode()).hexdigest()[:10]; (V.SAL / 'tren.json').write_text(json.dumps(J, ensure_ascii=False, separators=(',', ':')))
 print('viaducto, km:', [round(largo(e[:, :2]) / 1000, 2) for e in ejes], 'alto', [(float(e[:, 2].min()), float(e[:, 2].max())) for e in ejes]); print(*est, sep='\n'); print('túneles', collections.Counter(t[0] for t in tun))
-print('paradas', len(paradas), collections.Counter(nivel.tolist()), 'lugares', collections.Counter(LUGAR[k] for k in lug[:, 0])); print({f: (V.SAL / f).stat().st_size for f in ('gente.gz', 'tren.json')})
+print('paradas', len(paradas), collections.Counter(nivel.tolist()), 'lugares', collections.Counter(LUGAR[k] for k in lug[:, 0]), 'con espacio', int(amplio.sum())); print({f: (V.SAL / f).stat().st_size for f in ('gente.gz', 'tren.json')})
