@@ -332,6 +332,21 @@ def carpeta_fotos(ep, base):
     return suya.parent / 'fotos' / (dice or historia) if dice or historia else suya / 'fotos'
 
 
+def revisa_numero(ep, base):
+    """El episodio de graficos/dia-07 es el Día 7 en todo lo que dice. Si cambió de número y algo se quedó con el de antes, saldría en pantalla «Día 6», con las tomas del 6."""
+    m = re.fullmatch(r'dia-(\d+)', base.name) if base.parent.name == 'graficos' else None
+    if not m:
+        return
+    n = int(m[1])
+    otros = lambda patron, *textos: sorted({x for t in textos for x in re.findall(patron, str(t or '')) if int(x) != n}, key=int)
+    letreros = [json.dumps(b.get('graficos'), ensure_ascii=False) for b in ep['bloques'] if isinstance(b, dict)]
+    mal = [] if str(ep.get('dia')) == str(n) else ['le falta «dia»' if ep.get('dia') is None else f'«dia» dice {ep["dia"]}']
+    mal += [f'«{k}» apunta a dia-{x}' for k in ('tomas', 'salida') for x in otros(r'dia-(\d+)', ep.get(k))]
+    mal += [f'un letrero dice «Día {x} de hablar…»' for x in otros(r'Día\s+(\d+)\s+de\s+hablar', *letreros)]
+    if mal:
+        raise Fallo(f'El episodio de graficos/{base.name} es el Día {n}, pero {", ".join(mal)}. Corrígelo; y si ya hay tomas grabadas, van en la carpeta del número nuevo.')
+
+
 def lee_elegidas(carpeta):
     """fotos.json: las fotos y los videos que Ricardo puso en cada bloque desde el taller. Uno solo va como objeto; varios, en una lista, como salen:
     {"3-bloque": {"archivo": "foto.jpg", "zoom": 1, "x": 0.5, "y": 0.5, "letrero": "…"}, "4-otro": [{"archivo": "a.jpg"}, {"archivo": "b.mp4", "entra": 0.4, "desde": 3.5}]}.
@@ -527,6 +542,7 @@ def carga(archivo, falta=False):
         raise Fallo(f'«fondo» del episodio es "foto", "agua" o "liso", no «{ep["fondo"]}».')
     vistos, base = set(), archivo.parent.resolve()
     ep['_fotos'] = carpeta_fotos(ep, base)
+    revisa_numero(ep, base)
     elegidas, puestas = lee_elegidas(ep['_fotos'])
     ep['_huellas'] = {'episodio': hashlib.sha256(crudo).hexdigest(), 'fotos': puestas}
     for i, b in enumerate(bloques, 1):
@@ -799,8 +815,14 @@ def sin_hdr(archivo, cache, bid):
         tmp = destino.with_name(f'{destino.stem}.{os.getpid()}.{threading.get_ident()}.tmp.mp4')
         print(f'    pasando {archivo.name} de HDR a los colores del episodio')
         try:
-            corre(['/usr/bin/avconvert', '--source', archivo, '--preset', 'PresetHighestQuality', '--output', tmp, '--replace'],
-                  cache / 'logs' / f'hdr-{bid}-{archivo.stem}.log', f'Pasar {archivo.name} de HDR a los colores del episodio')
+            try:
+                corre(['/usr/bin/avconvert', '--source', archivo, '--preset', 'PresetHighestQuality', '--output', tmp, '--replace'],
+                      cache / 'logs' / f'hdr-{bid}-{archivo.stem}.log', f'Pasar {archivo.name} de HDR a los colores del episodio')
+            except Fallo as e:
+                if PARA.is_set():
+                    raise
+                raise Fallo(f'Bloque «{bid}»: {archivo.name} está en HDR y macOS no pudo pasarlo a los colores del episodio (su formato es {colores(archivo).get("codec_name")}). '
+                            f'Escoge otro video en el taller, o guárdalo antes sin HDR.\n{e}')
             os.replace(tmp, destino)
         finally:
             tmp.unlink(missing_ok=True)

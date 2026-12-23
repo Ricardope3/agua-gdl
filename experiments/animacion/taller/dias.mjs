@@ -86,7 +86,7 @@ export function dias({ REPO, json, cuerpo, bytes }) {
     for (const e of l) if (e.muestra != null ? e.archivo != null || tapa(b) || e.muestra !== clave(b) : typeof e.archivo !== "string" || basename(e.archivo) !== e.archivo || e.archivo.startsWith(".") || !esta(e, s) && !hay?.some(h => h.archivo === e.archivo)) throw no(409, "Esa foto ya no está. Vuelve a abrir el Día.");
     return l.map(e => Object.fromEntries(Object.entries(e).filter(([, v]) => v != null))); }
   let fila = Promise.resolve();   // fotos.json se lee y se escribe un cambio a la vez, para que dos juntos no se borren
-  const suya = (s, carpeta) => { if (carpeta && carpeta !== s.carpeta) throw no(409, "Ese número ya es de otro Día: vuelve a hacer tu cambio."); };
+  const suya = (s, carpeta) => { if (!carpeta) throw no(400, "Falta decir de qué historia es."); if (carpeta !== s.carpeta) throw no(409, "Ese número ya es de otro Día: vuelve a hacer tu cambio."); };
   const plana = l => JSON.stringify((l || []).map(e => Object.entries(e).filter(([, v]) => v != null).sort()));
   const pone = (id, bid, l, antes, carpeta) => fila = fila.catch(() => {}).then(async () => { const s = await estado(id); if (s.mal) throw no(500, s.mal); suya(s, carpeta); const b = s.llevan.find(b => b.id === bid), k = b && s.van.get(bid) || bid, hay = s.puestas[k] || null, toma = "la toma " + (/^(\d+[a-z]?)-/.exec(bid)?.[1] || bid); if (!b && (l || !hay)) throw no(409, `En el guion cambió ${toma}. Vuelve a abrir el Día.`);   // lo de una toma que ya no lleva fotos sí se puede quitar
     if (antes !== undefined && plana(hay) !== plana(antes) && plana(hay) !== plana(l)) throw no(409, `Lo que va en ${toma} cambió por fuera: vuelve a hacer tu cambio.`);

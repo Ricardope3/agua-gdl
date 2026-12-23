@@ -1040,6 +1040,22 @@ def prueba_historia():
         if not bien:
             mal.append(f'{carpeta} «{dice}»: {sale}')
     fila('fotos por historia: la dice el episodio o el guion de su número; si no son la misma, se detiene', '; '.join(mal) or f'{len(casos)} casos', not mal)
+    ep = {'dia': 4, 'tomas': str(d / 'dia-04' / 'tomas'), 'salida': str(d / 'dia-04.mp4'), 'bloques': [{'modo': 'completo', 'graficos': [{'tipo': 'dia', 'texto': 'Día 4 de hablar sobre el agua en Guadalajara'}]}]}
+    del_6, mal = [{'modo': 'completo', 'graficos': [{'tipo': 'texto', 'texto': 'Como en el Día 6'}]}, {'modo': 'completo', 'graficos': [{'tipo': 'dia', 'texto': 'Día\N{NO-BREAK SPACE}6 de hablar sobre el agua en Guadalajara'}]}], []
+    casos = (('graficos/dia-04', {}, ''), ('graficos/dia-04', {'dia': '4'}, ''), ('graficos/banco-tres', {'dia': None}, ''), ('suelto/dia-04', {'dia': 6}, ''), ('graficos/dia-04', {'dia': None}, 'le falta «dia»'),
+             ('graficos/dia-04', {'dia': 6}, 'pero «dia» dice 6.'), ('graficos/dia-04', {'tomas': str(d / 'dia-06' / 'tomas')}, 'pero «tomas» apunta a dia-06.'), ('graficos/dia-04', {'salida': str(d / 'dia-06.mp4')}, 'pero «salida» apunta a dia-06.'),
+             ('graficos/dia-04', {'bloques': del_6}, 'pero un letrero dice «Día 6 de hablar…».'))
+    for carpeta, cambios, espera in casos:
+        f, dice = d / carpeta / 'episodio.json', ''
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({**ep, **cambios}), encoding='utf-8')
+        try:
+            armar.carga(f)
+        except armar.Fallo as e:
+            dice = str(e)
+        if espera not in dice or bool(espera) != bool(dice):
+            mal.append(f'{carpeta} {cambios}: {dice}')
+    fila('el número: el episodio, sus tomas, su video y sus letreros dicen el de su carpeta, o se detiene', '; '.join(mal) or f'{len(casos)} casos', not mal)
 
 
 def prueba_videos():
@@ -1076,6 +1092,16 @@ def prueba_videos():
     lejos = [distinto(rgb(a), rgb(b)) / (54 * 96 * 3 / 7) for a, b in ((c1, c2), (q1, q2))]
     fila('video en HDR: pasa a los colores del episodio, en el video y en las vistas', f'{armar.colores(hlg).get("color_transfer")}, a {lejos[0]:.2f} y {lejos[1]:.2f} niveles del que pasó Apple',
          armar.colores(hlg).get('color_transfer') in armar.HDR and max(lejos) < 1)
+
+    vp9 = d / 'vp9.mp4'   # en HDR también, pero en un formato que el convertidor de Apple no abre
+    corre([FF, '-nostdin', '-y', '-f', 'lavfi', '-i', 'color=c=0x808080:s=320x568:r=30:d=0.5,format=yuv420p10le,setparams=color_primaries=bt2020:color_trc=smpte2084:colorspace=bt2020nc',
+           '-c:v', 'libvpx-vp9', '-cpu-used', '8', vp9], 'videos-vp9.log')
+    try:
+        dice = f'lo dejó pasar: {armar.clip(*pide(vp9), 6, cache)}'
+    except armar.Fallo as e:
+        dice = str(e)
+    fila('video en HDR que macOS no puede pasar: se detiene, dice cuál es y qué hacer', dice.splitlines()[0],
+         all(x in dice for x in ('Bloque «vp9»: vp9.mp4 está en HDR', 'su formato es vp9', 'Escoge otro video en el taller')) and not list((cache / 'clips').glob('*.tmp*')))
 
     # El mismo video guardado con dos nombres, uno en cada toma: se le pone el grano una sola vez.
     shutil.copy(barra, suyas / 'otra-barra.mp4')

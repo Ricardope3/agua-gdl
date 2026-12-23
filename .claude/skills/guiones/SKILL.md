@@ -161,8 +161,9 @@ it or propose it again for this series.
   each comes in, frames it and writes its label, and he can add his own. They are saved by story, in
   `~/Movies/agua-gdl/serie-dia/fotos/<slug>/`, so a Día that changes number keeps them, and `armar.py` reads them there:
   don't copy them into `episodio.json`. Each `episodio.json` says its `"historia"`, the guion's slug. To give a Día
-  another number, rename its guion and its `graficos/dia-NN/` in the same step and correct `dia`, `tomas` and `salida`
-  in the episode; leave the photos where they are. A folder left behind stops the build, and Taller says so. When a Día
+  another number, rename its guion and its `graficos/dia-NN/` in the same step and correct `dia`, `tomas`, `salida` and
+  the «Día N de hablar…» labels in the episode; leave the photos where they are. Anything that keeps the old number stops
+  the build, and Taller says so, except takes already recorded: move them to the new number's folder yourself. When a Día
   is ready for him, say how many takes still need a choice and link him `http://localhost:7140/?dia=dia-NN` (launch.json
   «taller»).
 - So each take needs something to choose from before he opens it: give every piece the takes it fits (`material.py SLUG`

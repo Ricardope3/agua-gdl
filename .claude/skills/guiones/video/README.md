@@ -28,7 +28,7 @@ Quedan dos fondos de antes, que la serie ya no usa: liso y de agua (`"fondo": "a
 ~/Movies/agua-gdl/serie-dia/dia-01.mp4    el episodio terminado
 ```
 
-El `episodio.json` también puede vivir junto al guion, para que quede en git con él; entonces lleva escritos `tomas` y `salida` con sus rutas en `~/Movies`, y en `historia`, el nombre del guion sin su número. Las tomas y los videos nunca van a un repositorio.
+El `episodio.json` también puede vivir junto al guion, para que quede en git con él; entonces lleva escritos `tomas` y `salida` con sus rutas en `~/Movies`, y en `historia`, el nombre del guion sin su número. Así están los de la serie, en `~/agua-gdl/research/serie-dia-2026-12-20/graficos/dia-NN/`. Las tomas y los videos nunca van a un repositorio.
 
 Las tomas se ordenan por nombre como las ordena una persona (`IMG_8` va antes de `IMG_10`). Se ignoran los archivos que no son video (como los `.AAE` del iPhone) y los ocultos (como los `._` que deja una memoria USB). Un bloque con `"toma": "IMG_1234.MOV"` usa ese archivo y de todos modos ocupa su lugar en el orden.
 
@@ -37,13 +37,13 @@ Las tomas se ordenan por nombre como las ordena una persona (`IMG_8` va antes de
 Antes de armar, revisa el plan: bloques, qué toma lleva cada uno, dónde corta, qué fotos y videos salen (si son varios o te tapan un rato, también de qué segundo a qué segundo) y cuánto dura todo. Necesita las tomas. No dibuja nada.
 
 ```bash
-python3 ~/agua-gdl/.claude/skills/guiones/video/armar.py ~/Movies/agua-gdl/serie-dia/dia-01/episodio.json --plan
+python3 ~/agua-gdl/.claude/skills/guiones/video/armar.py ~/agua-gdl/research/serie-dia-2026-12-20/graficos/dia-01/episodio.json --plan
 ```
 
 Armar el episodio:
 
 ```bash
-python3 ~/agua-gdl/.claude/skills/guiones/video/armar.py ~/Movies/agua-gdl/serie-dia/dia-01/episodio.json
+python3 ~/agua-gdl/.claude/skills/guiones/video/armar.py ~/agua-gdl/research/serie-dia-2026-12-20/graficos/dia-01/episodio.json
 ```
 
 Otras formas:
@@ -96,11 +96,11 @@ Las rutas pueden empezar con `~`. Si una ruta es relativa, cuenta desde la carpe
 
 Con `"fondo": "foto"` junto a `dia`, todo el episodio lleva el estilo de la serie, y cada bloque recorte o completo necesita su `foto` o su `mapa`. **Lo que sale en pantalla lo escoge Ricardo en Taller** (22 dic 2026), toma por toma: de lo que ya se juntó para ese tema (`material.json`, junto a los guiones) o de lo suyo. Ahí también decide cuándo entra cada foto o video, lo encuadra y le escribe su letrero. La `foto` del episodio es solo de muestra, para las vistas mientras él escoge: que diga lo mismo que el bloque, sin caras ni placas. La parte de abajo, donde van las letras, va oscura o tranquila: una foto con letreros grandes ahí se pelea con el texto. Una foto de la casa de alguien no ilustra el caso de otra persona.
 
-Cada foto se acerca despacio mientras está en pantalla, de su encuadre a 1.06 veces ese encuadre y hacia el centro del cuadro; el grano se queda quieto encima, siempre del mismo tamaño. Con `"zoom": [1, 1]` en el bloque, las que van de fondo se quedan quietas; las que te tapan a ti o al mapa se acercan siempre. Un video corre sin su sonido, con el mismo grano y con la luz medida en su primer cuadro. Si está en HDR, como los que graba el iPhone, primero lo pasa a color normal el convertidor de Apple (`avconvert`); si no, saldría lavado. Lo ya dibujado se guarda en la caché del día.
+Cada foto se acerca despacio mientras está en pantalla, de su encuadre a 1.06 veces ese encuadre y hacia el centro del cuadro; el grano se queda quieto encima, siempre del mismo tamaño. Con `"zoom": [1, 1]` en el bloque, las que van de fondo se quedan quietas; las que te tapan a ti o al mapa se acercan siempre. Un video corre sin su sonido, con el mismo grano y con la luz medida en su primer cuadro. Si está en HDR, como los que graba el iPhone, primero lo pasa a color normal el convertidor de Apple (`avconvert`); si no, saldría lavado. Hay formatos que ese convertidor no abre, como VP9: entonces el armado se detiene y dice cuál es el video. Lo ya dibujado se guarda en la caché del día.
 
 Lo que él escoge queda en la carpeta de su historia, `~/Movies/agua-gdl/serie-dia/fotos/<historia>/`: los archivos y `fotos.json`, que Taller escribe y este programa lee. La historia es el nombre del guion sin su número (`guion-dia-06-los-tanques.md` es `los-tanques`), y el episodio la dice en `historia`. Un episodio sin guion ni `historia` los lleva junto a sus tomas, en `fotos/`; con `"fotos": "…"`, el episodio dice otra carpeta. No pases nada de esto al `episodio.json`.
 
-Cuando un Día cambia de número, sus fotos se quedan donde están. Lo que cambia de nombre, a la vez, es el guion y la carpeta de su episodio (`graficos/dia-NN/`), y en su `episodio.json` se corrigen `dia`, `tomas` y `salida`. Si la carpeta se queda con el número de otra historia, el armado se detiene y Taller lo dice, para no ponerle a un Día las fotos de otro.
+Cuando un Día cambia de número, sus fotos se quedan donde están. Lo que cambia de nombre, a la vez, es el guion y la carpeta de su episodio (`graficos/dia-NN/`), y en su `episodio.json` se corrigen `dia`, `tomas`, `salida` y los letreros «Día N de hablar…». Si algo se queda con el número de antes, el armado se detiene y Taller lo dice, para no ponerle a un Día las fotos o el número de otro. Las tomas ya grabadas también se pasan a la carpeta del número nuevo: de esas nadie avisa, porque el armado no sabe de qué historia son.
 
 ```json
 {
