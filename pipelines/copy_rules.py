@@ -265,6 +265,11 @@ KNOWN_ERRORS = [
          ok=r"con que lo comparamos",
          msg="seven municipios' 2027 revenue laws, approved 30 Nov 2026, keep SIAPA's 2025 tariff (Decreto 29848/LXIV/2025): Guadalajara's PDF p. 354. The requests filed in October quote the old card and stay as sent",
          found="23 Dec 2026 (/promesas, A3)"),
+    dict(id="iniciativa-acueducto-sin-leer",
+         bad='Todavía no leemos el texto de la iniciativa.', good='La iniciativa del 8 de octubre pone los pagos a cargo de la Comisión Estatal del Agua.',
+         wrong=r"(?:todavia|aun) no (?:leemos|hemos leido)\b[^.]{0,30}\biniciativa|falta leer la iniciativa|servicio a los usuarios,? que seguiria en manos del siapa",
+         msg="the aqueduct bill (INFOLEJ 3772/LXIV, 29 pages without its annexes) was read whole on 23 Dec 2026: the CEA pays (pp. 12, 15), SIAPA's fees are left out of the alternate source and of the state's guarantee, not of the CEA's own (pp. 12, 15, 20), the investor operates, after the handover too (pp. 13, 19), and it doesn't say expressly who would serve the city's users. October's e-mails and requests quote the old cards and stay as sent",
+         found="23 Dec 2026 (/promesas, A1 and A2)"),
 ]
 
 

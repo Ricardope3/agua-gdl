@@ -26,24 +26,26 @@
         }
       ],
       "documento": {
-        "titulo": "Ley de Disciplina Financiera de las Entidades Federativas y los Municipios",
+        "titulo": "Ley de Disciplina Financiera de las Entidades Federativas y los Municipios, e iniciativa del acueducto (8 de octubre)",
         "citas": [
           {"ref": "Artículo 2, fracción XXIX", "texto": "Obligaciones: los compromisos de pago a cargo de los Entes Públicos derivados de los Financiamientos y de las Asociaciones Público-Privadas"},
-          {"ref": "Artículo 23", "texto": "La Legislatura local, por el voto de las dos terceras partes de sus miembros presentes, autorizará los montos máximos para la contratación de Financiamientos y Obligaciones"}
+          {"ref": "Artículo 23", "texto": "La Legislatura local, por el voto de las dos terceras partes de sus miembros presentes, autorizará los montos máximos para la contratación de Financiamientos y Obligaciones"},
+          {"ref": "Iniciativa, página 11, sobre los pagos del contrato", "texto": "tendrán la naturaleza de obligaciones de pago de largo plazo derivadas del Contrato de Asociación Público-Privada y no constituirán, por sí mismas, financiamiento o deuda pública contratada por la Comisión Estatal del Agua de Jalisco o por el Estado, sin perjuicio de su inscripción, revelación y tratamiento como obligaciones conforme a la legislación aplicable"}
         ],
-        "texto": "El artículo 49 manda inscribir en el Registro Público Único de la Secretaría de Hacienda «la totalidad de los Financiamientos y Obligaciones», incluidos los contratos de asociación público-privada.",
-        "fuentes": [{"url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LDFEFM.pdf", "archive": "https://web.archive.org/web/20261012162251/https://www.diputados.gob.mx/LeyesBiblio/pdf/LDFEFM.pdf", "medio": "Cámara de Diputados", "fecha": "2022-05-10", "tipo": "primaria"}]
+        "texto": "El artículo 49 manda inscribir en el Registro Público Único de la Secretaría de Hacienda «la totalidad de los Financiamientos y Obligaciones», incluidos los contratos de asociación público-privada. La iniciativa dice que las obligaciones de este contrato «deberán inscribirse, según corresponda a su naturaleza jurídica», en ese registro y en el del estado (página 22). Los pagos estarían a cargo de la Comisión Estatal del Agua, con recursos propios y del estado (página 12). Además, la iniciativa autorizaría al estado a respaldarlos con sus propios ingresos, como «aval, deudor solidario, obligado subsidiario o coacreditado» (páginas 16 y 20).",
+        "fuentes": [{"url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LDFEFM.pdf", "archive": "https://web.archive.org/web/20261012162251/https://www.diputados.gob.mx/LeyesBiblio/pdf/LDFEFM.pdf", "medio": "Cámara de Diputados", "fecha": "2022-05-10", "tipo": "primaria"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf#page=11", "archive": "https://web.archive.org/web/20261029174332/https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf", "medio": "Iniciativa, páginas 11, 12, 16, 20 y 22", "fecha": "2026-10-08", "tipo": "primaria"}]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Lo revisamos con el decreto, si se aprueba, y luego con el contrato y su registro."},
       "pasos": [
-        {"texto": "La iniciativa dice de dónde saldrán los pagos y si se registra como Obligación bajo la Ley de Disciplina Financiera.", "estado": "pendiente"},
+        {"texto": "La iniciativa dice de dónde saldrán los pagos y si se registra como Obligación bajo la Ley de Disciplina Financiera.", "estado": "cumplido", "evidencia": [{"url": "https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf#page=12", "archive": "https://web.archive.org/web/20261029174332/https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf", "medio": "Iniciativa, página 12", "fecha": "2026-10-08", "tipo": "primaria"}, {"url": "https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf#page=22", "archive": "https://web.archive.org/web/20261029174332/https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf", "medio": "Iniciativa, página 22", "fecha": "2026-10-08", "tipo": "primaria"}]},
         {"texto": "El decreto del Congreso autoriza «montos máximos» para una Obligación con el voto de dos tercios (artículo 23).", "estado": "pendiente", "core": true},
         {"texto": "El Presupuesto de Egresos 2027 muestra los pagos del contrato. Debe entregarse a más tardar el 1 de noviembre.", "estado": "pendiente"},
         {"texto": "El contrato se inscribe en el Registro Público Único de Hacienda (artículo 49).", "estado": "pendiente"}
       ],
       "veredicto": "sin_pruebas",
       "veredicto_fecha": "2026-10-16",
-      "nota": "La ley no llama «deuda pública» a los pagos de una asociación público-privada, pero sí los trata como Obligaciones: el mismo voto de dos tercios del Congreso y el mismo registro de Hacienda que un crédito. Falta leer la iniciativa para confirmar que, para la ley, este contrato es una asociación público-privada. El 28 de octubre de 2026, el plan cambió a inversión federal y estatal, según el anuncio de la Presidencia; esta calificación se refiere al esquema de APP presentado el 8 de octubre.",
+      "nota": "La ley no llama «deuda pública» a los pagos de una asociación público-privada, pero sí los trata como Obligaciones: el mismo voto de dos tercios del Congreso y el mismo registro de Hacienda que un crédito. La iniciativa propone ese tipo de contrato y dice que sus pagos no serían deuda pública, aunque habría que registrarlos como obligaciones. El primer paso está cumplido porque la iniciativa dice de dónde saldrían los pagos y dónde se registrarían, pero eso no prueba que la promesa se esté cumpliendo: es la propuesta del propio gobierno, y el decreto del Congreso, que es el paso clave, sigue pendiente. El 28 de octubre de 2026, el plan cambió a inversión federal y estatal, según el anuncio de la Presidencia; esta calificación se refiere al esquema de APP presentado el 8 de octubre.",
       "respuesta": null,
       "historial": []
     },
@@ -63,10 +65,14 @@
       ],
       "tambien": [],
       "documento": {
-        "titulo": "El secretario de la Hacienda Pública, Luis García Sotelo, a los diputados (8 de octubre)",
-        "citas": [{"texto": "no dejan en manos del particular la operación misma y el control mismo de lo que construyen … y el privado, se obliga además, a mantener la operación, el mantenimiento, la rehabilitación del acueducto bajo los estándares que el contrato establece"}],
-        "texto": "El modelo se llama «Construcción, Mantenimiento, Rehabilitación y Operación (CMRO)». El gobierno distingue entre operar el acueducto, que haría la empresa por contrato, y dar el servicio a los usuarios, que seguiría en manos del SIAPA. Todavía no leemos el texto de la iniciativa.",
-        "fuentes": [{"url": "https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "archive": "https://web.archive.org/web/20261017134230/https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "medio": "El Informador", "fecha": "2026-10-08", "tipo": "prensa"}]
+        "titulo": "El secretario de la Hacienda Pública, Luis García Sotelo, a los diputados, e iniciativa del acueducto (8 de octubre)",
+        "citas": [
+          {"ref": "El secretario", "texto": "no dejan en manos del particular la operación misma y el control mismo de lo que construyen … y el privado, se obliga además, a mantener la operación, el mantenimiento, la rehabilitación del acueducto bajo los estándares que el contrato establece"},
+          {"ref": "Iniciativa, página 13, entre las obligaciones del inversionista privado", "texto": "prestar los servicios de mantenimiento, rehabilitación y operación durante el periodo contractual, en los términos que se establezcan en el Contrato de Asociación Público-Privada"}
+        ],
+        "texto": "El modelo se llama «Construcción, Mantenimiento, Rehabilitación y Operación (CMRO)». El secretario también dijo que la infraestructura quedaría «bajo rectoría pública». La iniciativa dice que el proyecto «tampoco implica una privatización del servicio ni es una concesión a entes privados» (página 4). El inversionista mantendría «la titularidad de la infraestructura construida» hasta que le terminen de pagar su inversión; entonces la obra pasaría a la Comisión Estatal del Agua, y el inversionista podría seguir operándola durante el resto del contrato (páginas 13 a 15).",
+        "fuentes": [{"url": "https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "archive": "https://web.archive.org/web/20261017134230/https://www.informador.mx/jalisco/descartan-endeudamiento-en-proyecto-de-segundo-acueducto-chapala-gdl-20261008-0117.html", "medio": "El Informador", "fecha": "2026-10-08", "tipo": "prensa"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf#page=13", "archive": "https://web.archive.org/web/20261029174332/https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf", "medio": "Iniciativa, páginas 4 y 13 a 15", "fecha": "2026-10-08", "tipo": "primaria"}]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Lo revisamos con las bases de la licitación, el fallo y el inicio de operación. Ninguno tiene fecha."},
       "pasos": [
@@ -77,7 +83,7 @@
       ],
       "veredicto": "sin_pruebas",
       "veredicto_fecha": "2026-10-16",
-      "nota": "Si la iniciativa o el contrato dejan la operación del acueducto a la empresa, la frase del secretario se contradice con los documentos. La del gobernador la calificaremos sobre el servicio a los usuarios. El 28 de octubre de 2026, el plan cambió a inversión federal y estatal, según el anuncio de la Presidencia; esta calificación se refiere al esquema de APP presentado el 8 de octubre.",
+      "nota": "Calificamos la frase del gobernador; por «el servicio» entendemos el que reciben los usuarios. La iniciativa dice que no se privatiza, pero es la propuesta del propio gobierno y, en sus 29 páginas sin anexos, no dice expresamente quién daría ese servicio en la ciudad: por eso el primer paso sigue pendiente, igual que el contrato, que es el paso clave. La frase del secretario coincide en una parte con la iniciativa: dijo que el privado «se obliga además, a mantener la operación», y eso propone la página 13. En otra no: también dijo que el modelo no deja «la operación misma» en manos del particular. El 28 de octubre de 2026, el plan cambió a inversión federal y estatal, según el anuncio de la Presidencia; esta calificación se refiere al esquema de APP presentado el 8 de octubre.",
       "respuesta": null,
       "historial": []
     },
@@ -105,9 +111,9 @@
         }
       ],
       "documento": {
-        "titulo": "Leyes de ingresos 2027 de siete municipios",
+        "titulo": "Leyes de ingresos 2027 de siete municipios, e iniciativa del acueducto (8 de octubre)",
         "citas": [{"ref": "Guadalajara, noveno transitorio", "texto": "Las tarifas aplicables a los servicios del Sistema Intermunicipal de los Servicios de Agua Potable y Alcantarillado por sus siglas SIAPA serán las correspondientes al ejercicio fiscal 2025, establecidas en el Decreto 29848/LXIV/2025."}],
-        "texto": "Las de Zapopan, Tlaquepaque, Tonalá, Tlajomulco, El Salto y Juanacatlán dicen lo mismo. El Congreso aprobó las siete el 30 de noviembre de 2026. Con ellas, la tarifa del SIAPA no sube en 2027. Según el secretario, los pagos de las obras saldrían del presupuesto del estado, es decir, de los impuestos y no del recibo del agua.",
+        "texto": "Las de Zapopan, Tlaquepaque, Tonalá, Tlajomulco, El Salto y Juanacatlán dicen lo mismo. El Congreso aprobó las siete el 30 de noviembre de 2026. Con ellas, la tarifa del SIAPA no sube en 2027. Según el secretario, los pagos de las obras saldrían del presupuesto del estado, es decir, de los impuestos y no del recibo del agua. La iniciativa pone esos pagos a cargo de la Comisión Estatal del Agua, con recursos propios y del estado. Las «cuotas por suministro de agua» y los demás ingresos propios del SIAPA quedan fuera del dinero de respaldo (la «Fuente Alterna de Pago») y de la garantía que pondría el estado (páginas 12 y 20).",
         "fuentes": [
           {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf#page=354", "archive": "https://web.archive.org/web/20261223212856/https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf", "medio": "Guadalajara, página 354", "fecha": "2026-11-30", "tipo": "primaria"},
           {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168883.pdf#page=249", "archive": "https://web.archive.org/web/20261223212925/https://infolej.congresojal.gob.mx/documentos/estados/168883.pdf", "medio": "Zapopan, página 249", "fecha": "2026-11-30", "tipo": "primaria"},
@@ -115,19 +121,20 @@
           {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168866.pdf#page=277", "archive": "https://web.archive.org/web/20261223213119/https://infolej.congresojal.gob.mx/documentos/estados/168866.pdf", "medio": "Tonalá, página 277", "fecha": "2026-11-30", "tipo": "primaria"},
           {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168863.pdf#page=294", "archive": "https://web.archive.org/web/20261223213123/https://infolej.congresojal.gob.mx/documentos/estados/168863.pdf", "medio": "Tlajomulco, página 294", "fecha": "2026-11-30", "tipo": "primaria"},
           {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168799.pdf#page=195", "archive": "https://web.archive.org/web/20261223213348/https://infolej.congresojal.gob.mx/documentos/estados/168799.pdf", "medio": "El Salto, página 195", "fecha": "2026-11-30", "tipo": "primaria"},
-          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168815.pdf#page=95", "archive": "https://web.archive.org/web/20261223213353/https://infolej.congresojal.gob.mx/documentos/estados/168815.pdf", "medio": "Juanacatlán, página 95", "fecha": "2026-11-30", "tipo": "primaria"}
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/168815.pdf#page=95", "archive": "https://web.archive.org/web/20261223213353/https://infolej.congresojal.gob.mx/documentos/estados/168815.pdf", "medio": "Juanacatlán, página 95", "fecha": "2026-11-30", "tipo": "primaria"},
+          {"url": "https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf#page=12", "archive": "https://web.archive.org/web/20261029174332/https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf", "medio": "Iniciativa, páginas 12 y 20", "fecha": "2026-10-08", "tipo": "primaria"}
         ]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Primera revisión, el 23 de diciembre de 2026: las leyes de ingresos mantienen para 2027 las tarifas de 2025. Revisión final: la cláusula de pagos del contrato."},
       "pasos": [
-        {"texto": "La iniciativa nombra al presupuesto del estado, a través de la Comisión Estatal del Agua, como fuente de pago.", "estado": "pendiente"},
+        {"texto": "La iniciativa nombra al presupuesto del estado, a través de la Comisión Estatal del Agua, como fuente de pago.", "estado": "cumplido", "evidencia": [{"url": "https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf#page=12", "archive": "https://web.archive.org/web/20261029174332/https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf", "medio": "Iniciativa, página 12", "fecha": "2026-10-08", "tipo": "primaria"}]},
         {"texto": "El decreto no liga los pagos ni las garantías a las tarifas del SIAPA.", "estado": "pendiente"},
         {"texto": "Las tarifas del SIAPA para 2027 no suben por estas obras.", "estado": "cumplido", "core": true, "evidencia": [{"url": "https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf#page=354", "archive": "https://web.archive.org/web/20261223212856/https://infolej.congresojal.gob.mx/documentos/estados/168804.pdf", "medio": "Ley de Ingresos 2027 de Guadalajara, página 354", "fecha": "2026-11-30", "tipo": "primaria"}, {"url": "https://www.cronica.com.mx/jalisco/guadalajara/2026/11/30/el-congreso-aprobo-las-125-leyes-de-ingresos-para-2027-guadalajara-y-zapopan-aumentaran-4-el-predial/", "archive": "https://web.archive.org/web/20261223213406/https://www.cronica.com.mx/jalisco/guadalajara/2026/11/30/el-congreso-aprobo-las-125-leyes-de-ingresos-para-2027-guadalajara-y-zapopan-aumentaran-4-el-predial/", "medio": "La Crónica de Hoy", "fecha": "2026-11-30", "tipo": "prensa"}]},
         {"texto": "El contrato no usa los ingresos por tarifas del SIAPA.", "estado": "pendiente"}
       ],
-      "veredicto": "sin_pruebas",
-      "veredicto_fecha": "2026-10-16",
-      "nota": "Es la calificación del 16 de octubre, anterior a estas leyes, y la estamos revisando. Las leyes solo valen para 2027 y todavía no conocemos el contrato. El 28 de octubre de 2026, el plan cambió a inversión federal y estatal, según el anuncio de la Presidencia; esta calificación se refiere al esquema de APP presentado el 8 de octubre.",
+      "veredicto": "en_curso",
+      "veredicto_fecha": "2026-12-23",
+      "nota": "El paso clave está cumplido: las leyes que aprobó el Congreso mantienen en 2027 la tarifa de 2025. Todavía no es «Se cumple» porque el plazo final sigue pendiente: esas leyes solo valen para 2027 y falta ver la cláusula de pagos del contrato. La iniciativa, que no está aprobada, deja lo que cobra el SIAPA fuera del dinero de respaldo y de la garantía del estado. El 28 de octubre de 2026, el plan cambió a inversión federal y estatal, según el anuncio de la Presidencia; esta calificación se refiere al esquema de APP presentado el 8 de octubre.",
       "respuesta": null,
       "historial": []
     },
@@ -696,6 +703,18 @@
     {"a": "Secretaría de Gestión Integral del Agua, por la Coordinación General Estratégica de Gestión del Territorio", "folio": "142042126005500", "fecha": "2026-10-18", "tema": "la APP del acueducto (la opinión de la CONAGUA, las propuestas de empresas, los estudios de factibilidad y capacidad de pago, y si el contrato se registrará como obligación)", "estado": "respondida el 29 de octubre (oficio CGEGT/UT/1762/2026) como negativa por inexistente: orienta a la CONAGUA y no entrega los documentos solicitados", "url": "https://servicios.plataformadetransparencia.org.mx/inai3/rest/organoGarante/administracionControlDescarga/descargarAdjuntosPorSolicitud/9A267087ADCFE6321F398FB619E385AA"}
   ],
   "correcciones": [
+    {
+     "fecha": "2026-12-23",
+     "codigo": "A3",
+     "texto": "Pasa de «Sin pruebas» a «En curso». Las leyes de ingresos mantienen la tarifa en 2027, y la iniciativa del acueducto deja lo que cobra el SIAPA fuera del dinero de respaldo y de la garantía del estado. El paso sobre quién pagaría cambia de «Pendiente» a «Cumplido». Todavía no es «Se cumple»: falta el contrato.",
+     "url": "https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf#page=12"
+    },
+    {
+     "fecha": "2026-12-23",
+     "codigo": "A1 y A2",
+     "texto": "Las tarjetas decían que no habíamos leído la iniciativa del 8 de octubre, y esta página ya la citaba en otras partes. Ahora dicen lo que propone; las dos calificaciones siguen igual. En A1, el primer paso cambia de «Pendiente» a «Cumplido». En A2 sigue pendiente, porque la iniciativa no dice expresamente quién daría el servicio a los usuarios. Quitamos la frase de que ese servicio seguiría en manos del SIAPA: la nota que enlazábamos no lo dice. También habíamos escrito que la frase del secretario se contradecía con los documentos si la iniciativa dejaba la operación a la empresa: la deja, y la tarjeta explica ahora en qué coinciden y en qué no. Eso no cambia la calificación de A2, que es sobre la frase del gobernador.",
+     "url": "https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf#page=13"
+    },
     {
      "fecha": "2026-12-23",
      "codigo": "A3",
