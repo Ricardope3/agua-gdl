@@ -207,9 +207,9 @@
       "tambien": [],
       "documento": {
         "titulo": "En julio ya había propuestas de empresas",
-        "citas": [{"ref": "Azteca Jalisco, 30 de julio de 2026", "texto": "informó que cuatro empresas han presentado propuestas formales para financiar el nuevo acueducto Chapala-Guadalajara y la renovación de la planta potabilizadora de Miravalle bajo un modelo de asociación público-privada"}],
+        "citas": [{"ref": "Azteca Jalisco, 29 de julio de 2026", "texto": "informó que cuatro empresas han presentado propuestas formales para financiar el nuevo acueducto Chapala-Guadalajara y la renovación de la planta potabilizadora de Miravalle bajo un modelo de asociación público-privada"}],
         "texto": "La nota se refiere al gobernador. No se sabe quiénes son las cuatro empresas.",
-        "fuentes": [{"url": "https://www.aztecajalisco.com/local/inversionistas-presentan-propuestas-para-acueducto-chapala-guadalajara/", "archive": "https://web.archive.org/web/20261017133701/https://www.aztecajalisco.com/local/inversionistas-presentan-propuestas-para-acueducto-chapala-guadalajara/", "medio": "Azteca Jalisco", "fecha": "2026-07-30", "tipo": "prensa"}]
+        "fuentes": [{"url": "https://www.aztecajalisco.com/local/inversionistas-presentan-propuestas-para-acueducto-chapala-guadalajara/", "archive": "https://web.archive.org/web/20261017133701/https://www.aztecajalisco.com/local/inversionistas-presentan-propuestas-para-acueducto-chapala-guadalajara/", "medio": "Azteca Jalisco", "fecha": "2026-07-29", "tipo": "prensa"}]
       },
       "plazo": {"fecha": null, "tipo": "lectura", "texto": "Lo revisamos con las bases, la apertura de propuestas y el fallo."},
       "pasos": [
