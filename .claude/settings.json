@@ -42,8 +42,6 @@
       "mcp__Claude_Browser__read_network_requests"
     ],
     "ask": [
-      "Bash(git push:*)",
-      "Bash(git -C * push:*)",
       "Bash(fly deploy:*)",
       "Bash(fly * deploy:*)",
       "Bash(flyctl deploy:*)",
