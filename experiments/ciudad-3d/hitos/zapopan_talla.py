@@ -1,10 +1,11 @@
 """Los cuatro tableros labrados de los Arcos de Zapopan, dibujados a mano mirando fotos de Wikimedia Commons (hitos/comparaciones.md): 264 por 1880 puntos, 200 por metro, u a la derecha y v hacia abajo.
 Al oriente, el mundo antiguo y el Zapopan de la romería; al poniente, la llegada de los españoles y los frailes. Las caras son inventadas."""
 from contextlib import contextmanager
+from functools import lru_cache
 from math import cos, sin, pi, radians, hypot
 import numpy as np
-from relieve import Relieve, _borra
-AN, AL, ESC, PASO, CELDA = 264, 1880, 200, 1, 9
+from relieve import Relieve, _borra, pon
+AN, AL, ESC, PASO, CELDA, FINO = 264, 1880, 200, 1, 9, 2.4
 def liga(p, n=5):   # curva suave que pasa por los puntos; las columnas de más (radio, altura) van con ella
     p = np.array(p, float)
     if len(p) < 3: return p
@@ -243,4 +244,24 @@ def tablero_os(s):
     with s.capa(5): s.m([(150, 1800, 20, 14), (110, 1766, 27, 12), (70, 1760, 24, 10)]); s.perfil(62, 1792, 30, -1, 30, 14); s.haz([(76, 1766), (48, 1800), (30, 1866)], [(100, 1780), (96, 1830), (84, 1868)], 7, 7, 18); s.haz([(60, 1846), (84, 1856), (120, 1868)], [(56, 1862), (80, 1870), (110, 1874)], 3, 6, 12)
 
 TABLEROS = {'es': tablero_es, 'en': tablero_en, 'on': tablero_on, 'os': tablero_os}
-def tablero(n): s = Talla(0, 0, AN, AL, ESC, PASO); TABLEROS[n](s); s.A = np.minimum(s.A, 46 + .25 * np.maximum(s.A - 46, 0)); return s
+@lru_cache(None)
+def tablero(n): s = Talla(-3, 0, AN + 3, AL + 1, ESC, PASO); TABLEROS[n](s); s.A = np.minimum(s.A, 46 + .25 * np.maximum(s.A - 46, 0)); return s   # la retícula pasa tantito del marco, que la tapa
+
+# ---- piedra y colocación ----
+def color(x): return np.array([int(x[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+SILLARES = [(color(c), p) for c, p in (('#cfc0a2', .30), ('#c6b494', .25), ('#d5c8ad', .20), ('#cdc3ae', .13), ('#c5ad8f', .08), ('#bda687', .04))]
+def ruido(z, h, w, k): a = z.random((h // k + 2, w // k + 2)); y, x = np.arange(h) / k, np.arange(w) / k; j, i = y.astype(int), x.astype(int); f, g = (y - j)[:, None], (x - i)[None]; f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g); return (a[j][:, i] * (1 - g) + a[j][:, i + 1] * g) * (1 - f) + (a[j + 1][:, i] * (1 - g) + a[j + 1][:, i + 1] * g) * f
+def pinta(s, semilla):   # las figuras están labradas en sillares: la junta las cruza; lo hondo guarda sombra y mugre, lo que sale está lavado
+    z = np.random.default_rng(semilla); A = s.metros(); h, w = A.shape; I = np.zeros((h, w, 3)); J = np.zeros((h, w)); v = 0; pesos = np.array([p for _, p in SILLARES]) / sum(p for _, p in SILLARES)
+    while v < h:
+        al = int(z.uniform(.29, .37) * s.esc); u = -int(z.uniform(0, .5) * s.esc)
+        while u < w: la = int(z.uniform(.42, .86) * s.esc); I[v:v + al, max(u, 0):u + la] = SILLARES[z.choice(len(SILLARES), p=pesos)][0] * z.uniform(.93, 1.05); J[v:v + al, max(u, 0):max(u + 2, 0)] = 1; u += la
+        J[max(v - 1, 0):v + 2] = 1; v += al
+    n = .5 * ruido(z, h, w, 60) + .3 * ruido(z, h, w, 17) + .2 * ruido(z, h, w, 5); I *= (.86 + .28 * n)[..., None]; I *= (1 - .30 * J * (.5 + ruido(z, h, w, 40)))[..., None]
+    f = np.clip(A / .03, 0, 1); hu = np.clip(.30 * s.hueco(3, .02) * (.4 + .6 * f) + .19 * s.hueco(9, .05) + .12 * s.hueco(24, .09), 0, .42); sale = np.clip((A - .06) / .12, 0, 1) * (1 - hu)
+    I = I * (1 - hu[..., None] * np.array([.92, 1., 1.06])) * (1 + .10 * sale[..., None]); p = ruido(z, h, w, 4) * (1 - f); I *= (1 - .34 * np.clip((p - .62) / .2, 0, 1))[..., None]   # el fondo, picado
+    return I
+def materiales(mt):
+    for i, n in enumerate(TABLEROS): s = tablero(n); fi = s.gruesa(CELDA)[1]; L = (s.A.shape[1] - 1) / s.esc, (s.A.shape[0] - 1) / s.esc; mt.pintado('t_%s_z' % n, pinta(s, 40 + i)[::-1].clip(0, 1).astype(np.float32), *L, sucio=.12, mancha=.10, repite=False, bump=1., alto=((fi + .06) / .12).clip(0, 1)[::-1].astype(np.float32), dist=.12)
+def pone(h, n, x, y, z):   # x del borde izquierdo, z del borde alto; mira a -y
+    with h.en(x, 0, 0): pon(h, tablero(n), CELDA, 't_%s_z' % n, y, z, lambda X, Z, a: True, fino=FINO)

@@ -1,7 +1,11 @@
 """Los Arcos de Zapopan, con su fuente de ocho lados y la balaustrada que la abraza. x a la derecha de quien los ve desde el andador (sur), y hacia la fuente (oriente), z desde el piso del centro; el módulo se gira GIRO.
 Medidas de dos fotos de Commons, una por cara, con sus cámaras resueltas contra la planta de OpenStreetMap; las tazas de la fuente salen de la misma cámara. Las dos caras son iguales menos los relieves: se hace una y se le da media vuelta."""
 from math import acos, atan2, ceil, cos, degrees, hypot, pi, radians, sin, sqrt
+from pathlib import Path
 import numpy as np
+import escultura as es
+import zapopan_figuras as figuras
+import zapopan_talla as talla
 from kit import arco, circulo, rect
 CENTRO, GIRO = (-4131.4, 5534.6), -120.8
 def _r(p): a = radians(GIRO); return (p[0] * cos(a) - p[1] * sin(a), p[0] * sin(a) + p[1] * cos(a), p[2])
@@ -38,11 +42,13 @@ def poros(nombre, hondo=.55):   # los hoyitos de esta cantera
     m = n('MapRange', clamp=True); t.links.new(v.outputs['Distance'], m.inputs['Value']); q = n('Math', operation='MULTIPLY'); t.links.new(r.outputs[0], q.inputs[0]); q.inputs[1].default_value = .30; t.links.new(q.outputs[0], m.inputs['From Max']); m.inputs['From Min'].default_value = 0.; m.inputs['To Min'].default_value = 1 - hondo; m.inputs['To Max'].default_value = 1.
     e = n('VectorMath', operation='SCALE'); t.links.new(de, e.inputs[0]); t.links.new(m.outputs[0], e.inputs['Scale']); t.links.new(e.outputs[0], d)
 def materiales(mt):
-    mt.piedra('sillar_z', '#dcd8cf', '#cfc0a6', '#b3a792', .33, .58, .010, .26, .24, .45, .14, .3, mota='#cba878', cuanta=.13); mt.piedra('dovela_z', '#dedad1', '#d0c1a6', '#aa9d88', .72, .62, .012, .22, .18, .42, .14, .3, mota='#cda982', cuanta=.09); mt.piedra('tambor_z', '#dedad2', '#cfbd9e', '#aa9d88', 1.6, .64, .012, .22, .2, .42, .14, .3)
-    mt.liso('moldura_z', '#d3cab9', '#c4b59b', mancha=.24, sucio=.5, veta=.22, bump=.2, grano=.14, costra=.34); mt.liso('cornisa_z', '#b9b0a0', '#968c7b', mancha=.42, sucio=.6, veta=.42, bump=.25, grano=.18, costra=.66); mt.liso('talla_z', '#cdb796', '#bca27d', mancha=.25, sucio=.6, veta=.2, bump=.16, grano=.12, costra=.25)
-    mt.liso('clave_z', '#cfae88', '#c39f78', mancha=.2, sucio=.45, veta=.18, bump=.2, grano=.14)
+    mt.piedra('sillar_z', '#dcd8cf', '#cfc0a6', '#b3a792', .33, .58, .010, .26, .24, .45, .14, .3, mota='#cdb796', cuanta=.16); mt.piedra('dovela_z', '#dedad1', '#d0c1a6', '#aa9d88', .72, .62, .012, .22, .18, .42, .14, .3, mota='#d2bd9c', cuanta=.12); mt.piedra('tambor_z', '#dedad2', '#cfbd9e', '#aa9d88', 1.6, .64, .012, .22, .2, .42, .14, .3)
+    mt.liso('moldura_z', '#d3cab9', '#c4b59b', mancha=.24, sucio=.5, veta=.22, bump=.2, grano=.14, costra=.34); mt.liso('cornisa_z', '#b1a797', '#857a69', mancha=.46, sucio=.7, veta=.46, bump=.25, grano=.18, costra=.78); mt.liso('talla_z', '#d2c4a9', '#c2ae90', mancha=.25, sucio=.6, veta=.2, bump=.16, grano=.12, costra=.25)
+    mt.liso('clave_z', '#d3c7b0', '#c6b59a', mancha=.2, sucio=.42, veta=.18, bump=.2, grano=.14)
     for n in ('clave_z', 'sillar_z', 'dovela_z', 'tambor_z', 'moldura_z'): poros(n)
     I, A = escamas(); mt.pintado('escama_z', I, .17, .30, sucio=.45, mancha=.2, bump=1., alto=A, dist=.05); I, A, w, a = trigo(); mt.pintado('trigo_z', I, w, a, sucio=.4, mancha=.25, bump=1., alto=A, dist=.045); I, A, w, a = petalos(); mt.pintado('petalo_z', I, w, a, sucio=.4, mancha=.3, bump=1., alto=A, dist=.04)
+    talla.materiales(mt); mt.liso('bulto_z', '#cbb298', '#ddcdb6', mancha=.36, sucio=.42, veta=.2, bump=.2, grano=.14, costra=.2)
+    mt.liso('aguila_z', '#ab967f', '#8d7b68', mancha=.4, sucio=.5, veta=.25, bump=.2, grano=.16, costra=.35)
     mt.liso('taza_z', '#a29e92', '#7f8382', mancha=.4, sucio=.55, veta=.5, bump=.3, grano=.18); mt.liso('borde_z', '#a89c89', '#958a78', mancha=.3, sucio=.3, bump=.2, grano=.16); mt.liso('azul_z', '#3f9fd8', '#2f8ccb', mancha=.12, sucio=.2, grano=.05); mt.agua('agua_z', '#2f7c9c', '#5da3b8'); mt.brisa('cortina_z', 241); mt.brisa('penacho_z', 242)
 
 # ---- herramienta ----
@@ -171,12 +177,12 @@ OCHO = lambda r: circulo(0, 0, r, 8, -pi / 2)
 def fuente(h):
     with h.en(*FA):
         h.barrido(OCHO(9.2), [(0, -1.6), (0, -.12), (.07, -.1), (.1, -.05), (.07, 0), (-.4, 0)], 'borde_z'); h.barrido(OCHO(8.8)[::-1], [(0, -.4), (0, 0)], 'azul_z')
-        with h.fino(.5): h.tapa(OCHO(8.8), -.12, 'agua_z', [OCHO(4.05)])
+        with h.fino(.5): h.tapa(OCHO(8.8), -.12, 'agua_z', [OCHO(3.97)])
         h.barrido(OCHO(4.06), [(0, -.5), (0, -.3)], 'azul_z')
         with h.fino(1.6), h.en(0, 0, -.32): h.barrido(OCHO(4.04), [(0, 0), (-.16, .74)], 'trigo_z')
         h.barrido(OCHO(3.9), [(-.04, .40), (.08, .41), (.16, .45), (.17, .52), (.12, .56), (0, .57), (-.45, .57)], 'borde_z'); h.barrido(OCHO(3.45)[::-1], [(0, .2), (0, .57)], 'azul_z'); h.tapa(OCHO(3.45), .42, 'agua_z')
-        with h.fino(1.6): h.torno([(1.05, .3), (1.05, .8)], 'petalo_z', n=40, m=lambda t, r, z: (t * 1.05, z - .3))
-        h.torno([(1.05, .79), (1.1, .8), (1.14, .84), (1.14, .9), (1.0, .92), (0, .92)], 'taza_z', n=32, filo=40); h.prisma(OCHO(.6), .9, 1.42, 'taza_z')
+        with h.fino(1.6): h.torno([(1.05, .2), (1.05, .7)], 'petalo_z', n=40, m=lambda t, r, z: (t * 1.05, z - .2))
+        h.torno([(1.05, .69), (1.1, .7), (1.14, .74), (1.14, .8), (1.0, .82), (0, .82)], 'taza_z', n=32, filo=40); h.prisma(OCHO(.6), .8, 1.42, 'taza_z')
         h.torno([(.55, 1.4), (1.12, 1.4), (1.2, 1.44), (1.2, 1.5), (1.13, 1.53), (1.13, 1.56), (1.3, 1.62), (1.42, 1.72), (1.5, 1.82), (1.58, 1.88), (1.6, 1.92), (1.67, 1.94), (1.69, 2.0), (1.66, 2.05), (1.5, 2.05), (1.46, 1.96)], 'taza_z', n=40, filo=30); h.tapa(circulo(0, 0, 1.49, 32), 1.99, 'agua_z')
         for i in range(28):
             with h.en(0, 0, 0, 360 * i / 28 - 90, 1): h.malla([[(1.33 + s, w * r * cos(t), 1.665 + e + v * r * sin(t)) for t in [2 * pi * j / 7 for j in range(8)]] for s, r, w, v, e in ((0, .075, 1, 1, .0), (.09, .08, 1, 1.05, .0), (.16, .062, 1, 1., -.012), (.2, .05, 1.1, .9, -.02), (.19, .02, 1, 1, -.02))], 'taza_z', cerrada=True)
@@ -211,7 +217,16 @@ def balaustradas(h):
         for a in P[1:]:
             with h.en(*a, ZP(*a), degrees(atan2(a[1] - FA[1], a[0] - FA[0]))): h.barrido(rect(-.27, -.27, .27, .27), [(0, -1.), (0, 1.22), (.05, 1.25), (.07, 1.32), (.02, 1.36)], 'sillar_z'); h.tapa(rect(-.28, -.28, .28, .28), 1.36, 'cornisa_z')
 
-def sin_tablero(h): h.plano([(x, -.68, z) for x, z in MARCO], 'sillar_z')
+def estatuas(h):   # ven a la fuente; la del copete y el águila también
+    r = figuras.piezas(Path('~/Movies/agua-gdl/ciudad-3d/hitos').expanduser())
+    for n, x, z, k in (('guerrero', 9.8, 1.33, 2.1), ('maiz', -9.8, 1.33, 2.1), ('cazadora', 0, 13.57, 1.5), ('aguila', 0, 18.16, 1.5)):
+        with h.en(x, 0, z, 180, 1.1 if n == 'aguila' else 1), h.fino(k): es.mete(h, *r[n], 'aguila_z' if n == 'aguila' else 'bulto_z')
+    h.prisma(rect(-.46, -.38, .46, .38), 13.41, 13.58, 'moldura_z'); h.prisma(rect(-.74, -.50, .74, .50), 17.94, 18.2, 'cornisa_z')
+    for i in range(8):
+        a = radians(45 * i + 22.5)
+        with h.en(*FA), h.en(.8 * cos(a), .8 * sin(a), .8, degrees(a) + 90, .9), h.fino(1.3): es.mete(h, *r['hincado'], 'taza_z')
+def nada(h): pass   # los relieves no van en espejo: se ponen aparte
+RELIEVES = {0: ('on', 'os'), 180: ('es', 'en')}   # de cada cara: el de la izquierda y el de la derecha de quien la mira
 def suelo(s):
     X, Y = [-400] + _ZP[0] + [400], [-400] + _ZP[1] + [400]
     with s.en(0, 0, 0, GIRO): s.malla([[(x, y, ZP(x, y) + .04) for x in X] for y in Y], 'banqueta')
@@ -223,8 +238,9 @@ def modela(h):
             with h.en(g=g):
                 arcada(h)
                 for e in (False, True):
-                    with h.en(espejo=e): cara_pilon(h, sin_tablero); cara_ala(h)
-        colgante(h); entablamento(h); copete(h); fuente(h); balaustradas(h)
+                    with h.en(espejo=e): cara_pilon(h, nada); cara_ala(h)
+                for x, n in zip((-7.4, 6.08), RELIEVES[g]): talla.pone(h, n, x, -.68, 11.33)
+        colgante(h); entablamento(h); copete(h); estatuas(h); fuente(h); balaustradas(h)
 def lejos(h):
     m = 'v'
     with h.en(0, 0, 0, GIRO):
