@@ -34,6 +34,10 @@ window.__cuerpo = (() => {
   const alcanza = (h, x, y, z, nx, ny, nz, estira) => { const T = TRAMO[h], s = P[h], k = P[h + 1], m = P[h + 2]; let ux = x - s[0], uy = y - s[1], uz = z - s[2]; const L = sqrt(ux * ux + uy * uy + uz * uz) || 1e-6, l = lim(L, abs(T.a - T.b) + .04, (T.a + T.b) * .9995), e = estira ? max(1, L / l) : 1; ux /= L; uy /= L; uz /= L; let g = nx * ux + ny * uy + nz * uz; nx -= g * ux; ny -= g * uy; nz -= g * uz; g = sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= g; ny /= g; nz /= g;
     const c = lim((T.a * T.a + l * l - T.b * T.b) / (2 * T.a * l), -1, 1), a = T.a * e * c, b = T.a * e * sqrt(1 - c * c); k[0] = s[0] + ux * a + nx * b; k[1] = s[1] + uy * a + ny * b; k[2] = s[2] + uz * a + nz * b; m[0] = s[0] + ux * l * e; m[1] = s[1] + uy * l * e; m[2] = s[2] + uz * l * e;
     orienta(R[h], T.F, k[0] - s[0], k[1] - s[1], k[2] - s[2], nx, ny, nz); orienta(R[h + 1], T.Q, m[0] - k[0], m[1] - k[1], m[2] - k[2], nx, ny, nz); return L; };
+  // hacia dónde se dobla el codo si la mano va a (X, Y, Z), medidos desde el hombro: al frente, hacia afuera y arriba; abre lo separa del cuerpo
+  const N = [0, 0, 0], dobla = (l, X, Y, Z, abre) => { const g = 1 / (sqrt(X * X + Y * Y + Z * Z) || 1), a = X * g, c = Y * g, z = Z * g, y = .35 + abre * (1 - sube(.3, .7, c)), s = y * c - .6 * z, e = -a - .6 - s * z; N[0] = z - s * a; N[1] = l * (y - s * c); N[2] = e > 0 && z < 0 ? e * .3 : e; return N; };
+  // un brazo parado y derecho: deja en o el codo y la muñeca
+  const tiende = (l, X, Y, Z, abre, o) => { const h = l > 0 ? H.brazoI : H.brazoD, s = P[h], u = sube(-.08, .40, Z), r = REPOSO[h]; s[0] = r[0]; s[1] = r[1] - l * .022 * u; s[2] = r[2] + .055 * u; dobla(l, X, Y, Z, abre); alcanza(h, s[0] + X * 1.02, s[1] + l * (Y + .02) * 1.02, s[2] + Z * 1.02, N[0], N[1], N[2]); o[0] = P[h + 1]; o[1] = P[h + 2]; };
   const MANO = [1, -1].map((l) => marco([.09, l * .068, -.99], [0, -l, 0]));
   // gira un hueso sobre el eje (x, y, z), que mide uno
   const tuerce = (m, x, y, z, a) => { const c = cos(a), s = sin(a), d = 1 - c; t2[0] = c + x * x * d; t2[1] = x * y * d - z * s; t2[2] = x * z * d + y * s; t2[3] = x * y * d + z * s; t2[4] = c + y * y * d; t2[5] = y * z * d - x * s; t2[6] = x * z * d - y * s; t2[7] = y * z * d + x * s; t2[8] = c + z * z * d; t3.set(m); por(m, t2, t3); };
@@ -54,7 +58,7 @@ window.__cuerpo = (() => {
     const huesos = new Float32Array(NH * 12), re = sqrt(e);
     // un pie: el marco en que está plantado (x, y, z bajo el tobillo y su rumbo) y, si va en el aire, de dónde salió
     const pie = (l) => ({ l, x: 0, y: 0, z: 0, r: 0, rr: 0, aire: false, w: 0, dur: .4, t: 9, fi: 0, cab: 0, baja: 0, sx: 0, sy: 0, sz: 0, sr: 0, sc: 0, svx: 0, svy: 0, svz: 0, vx: 0, vy: 0, vz: 0, bx: NaN, by: 0, bz: 0, tx: 0, ty: 0, tz: 0, tr: 0, g: 0, pu: 0, largo: 0 }), palma = () => ({ k: 0, m: 0, d: [1, 0, 0], p: [0, -1, 0], c: 0 });
-    const S = { talla: e, testa, cara, pies: [pie(1), pie(-1)], palmas: [palma(), palma()], f: 0, t: 0, v: 0, va: 0, af: 0, al: 0, k: 0, corre: 0, quieto: 9, alt: 0, dz: 0, z0: 0, aliento: 0, mira: 0, miraZ: 0, cola: 0, colaY: 0, vCola: 0, vColaY: 0, azar: serie++ * .618 % 1, toma: [null, null], base: [0, 0, 0] };
+    const S = { talla: e, testa, cara, pies: [pie(1), pie(-1)], palmas: [palma(), palma()], f: 0, t: 0, v: 0, va: 0, af: 0, al: 0, k: 0, corre: 0, quieto: 9, alt: 0, dz: 0, z0: 0, aliento: 0, mira: 0, miraZ: 0, cola: 0, colaY: 0, vCola: 0, vColaY: 0, panoF: 0, panoA: 0, falda: 0, azar: serie++ * .618 % 1, toma: [null, null], base: [0, 0, 0] };
     const planta = (p, yo, x, y, r) => { p.x = x; p.y = y; p.r = r; p.z = suelo(x, y, yo.z); p.aire = false; p.w = 0; p.t = 9; p.cab = p.baja = 0; p.bx = NaN; p.vx = p.vy = p.vz = 0; };
     const pon = (yo) => { S.f = S.v = S.va = S.af = S.al = S.k = S.corre = S.alt = S.dz = 0; S.quieto = 9; S.z0 = yo.z; const s = sin(yo.r) * e, c = cos(yo.r) * e; for (const p of S.pies) planta(p, yo, yo.x - c * p.l * .095 + s * p.l * .02, yo.y + s * p.l * .095 + c * p.l * .02, yo.r - p.l * .12); };
     const despega = (p, dur) => { tobillo(A, p.x, p.y, p.z, p.r, p.cab, e); p.aire = true; p.w = 0; p.dur = dur; p.sx = A[0]; p.sy = A[1]; p.sz = A[2]; p.sr = p.r; p.sc = p.cab; p.svx = p.vx; p.svy = p.vy; p.svz = p.vz; };
@@ -124,6 +128,10 @@ window.__cuerpo = (() => {
       // piernas
       for (let i = 0; i < 2; i++) { const p = S.pies[i], h = i ? H.musloD : H.musloI, o = O[i], y = p.l * M.medio, z = -zc, Pc = P[h], Pp = P[h + 2]; Pc[0] = P0[0] + R0[1] * y + R0[2] * z; Pc[1] = P0[1] + R0[4] * y + R0[5] * z; Pc[2] = P0[2] + R0[7] * y + R0[8] * z;
         const a = p.g * .55 + p.l * .03; p.largo = alcanza(h, o[0], o[1], o[2], mez(cos(a), 1, kf), mez(sin(a), p.l * .22, kf), (.65 - max(0, pi) * .5) * kf, true); giro(R[h + 2], p.g, p.pu, 0); Pp[0] = o[0]; Pp[1] = o[1]; Pp[2] = o[2]; cuelga(h + 3, 0, -min(max(0, p.pu) * (p.aire && kf < .5 ? 1 - sube(0, .22, p.w) : 1), 1.05), 0); }
+      // la falda y el mandil: el muslo más adelantado empuja el paño de enfrente y el que se queda, el de atrás. La falda (S.falda: 1; larga, 2) tiene su holgura, y a la larga también la empujan las espinillas. La tela regresa sola, un poco después
+      { let a = -9, b = 9, d = 0; const f = S.falda, suelto = (x) => f ? x - lim(x, -.15, .15) : x; for (let i = 0; i < 2; i++) { const h = i ? H.musloD : H.musloI, p = P[h], k = P[h + 1], t = P[h + 2], x = k[0] - p[0], y = k[1] - p[1], z = k[2] - p[2], u = x * R0[0] + y * R0[3] + z * R0[6], w = x * R0[2] + y * R0[5] + z * R0[8], m = atan2(u, -w); a = max(a, suelto(m)); b = min(b, suelto(m)); d += i ? -m : m;
+          if (f > 1) { const x = (t[0] - k[0]) * .62, y = (t[1] - k[1]) * .62, z = (t[2] - k[2]) * .62, U = u + x * R0[0] + y * R0[3] + z * R0[6], W = w + x * R0[2] + y * R0[5] + z * R0[8]; if (W < -.3) { a = max(a, atan2(U + .05, -W) - .257); b = min(b, .243 - atan2(.065 - U, -W)); } } }
+        const s = dt > 0 ? sigue(dt, 9) : 1; S.panoF = max(a - .02, S.panoF + (a - S.panoF) * s); S.panoA = min(b + .04, S.panoA + (b - S.panoA) * s); d = lim(d * -.22, -.2, .2); cuelga(H.panoF, d, -S.panoF, 0); cuelga(H.panoA, d, -S.panoA, 0); }
       for (let h = 0; h < NH; h++) { const r = R[h], p = P[h], b = REPOSO[h], o = 12 * h; for (let i = 0; i < 3; i++) { const x = r[3 * i], y = r[3 * i + 1], z = r[3 * i + 2]; huesos[o + 4 * i] = x; huesos[o + 4 * i + 1] = y; huesos[o + 4 * i + 2] = z; huesos[o + 4 * i + 3] = p[i] - x * b[0] - y * b[1] - z * b[2]; } }
       S.base[0] = yo.x; S.base[1] = yo.y; S.base[2] = yo.z; return huesos; };
     const corre = (h, x, y, z) => { R[h].set(R[4]); lleva(h, 4); hacia(R[4], x, y, z); P[h][0] += V[0]; P[h][1] += V[1]; P[h][2] += V[2]; };
@@ -139,7 +147,7 @@ window.__cuerpo = (() => {
         // el codo de ahora, medido desde la línea del hombro a la muñeca
         let ex = Pa[0] - Pb[0], ey = Pa[1] - Pb[1], ez = Pa[2] - Pb[2], wx = Pm[0] - Pb[0], wy = Pm[1] - Pb[1], wz = Pm[2] - Pb[2], d = (ex * wx + ey * wy + ez * wz) / (wx * wx + wy * wy + wz * wz || 1); ex -= wx * d; ey -= wy * d; ez -= wz * d; d = n / (sqrt(ex * ex + ey * ey + ez * ez) || 1); wx = Pm[0] * n; wy = Pm[1] * n; wz = Pm[2] * n;
         // con la mano en alto también sube el hombro
-        hacia(pecho, 0, l * -.022 * u, .055 * u); Pb[0] += V[0]; Pb[1] += V[1]; Pb[2] += V[2]; hacia(pecho, X * 1.02, l * (Y + .02) * 1.02, Z * 1.02); wx += (Pb[0] + V[0]) * m; wy += (Pb[1] + V[1]) * m; wz += (Pb[2] + V[2]) * m; { const g = 1 / (sqrt(X * X + Y * Y + Z * Z) || 1), a = X * g, c = Y * g, z = Z * g, y = .35 + q[32 + i] * (1 - sube(.3, .7, c)), s = y * c - .6 * z, e = -a - .6 - s * z; hacia(pecho, z - s * a, l * (y - s * c), e > 0 && z < 0 ? e * .3 : e); } alcanza(b, wx, wy, wz, ex * d + V[0] * m, ey * d + V[1] * m, ez * d + V[2] * m); }
+        hacia(pecho, 0, l * -.022 * u, .055 * u); Pb[0] += V[0]; Pb[1] += V[1]; Pb[2] += V[2]; hacia(pecho, X * 1.02, l * (Y + .02) * 1.02, Z * 1.02); wx += (Pb[0] + V[0]) * m; wy += (Pb[1] + V[1]) * m; wz += (Pb[2] + V[2]) * m; dobla(l, X, Y, Z, q[32 + i]); hacia(pecho, N[0], N[1], N[2]); alcanza(b, wx, wy, wz, ex * d + V[0] * m, ey * d + V[1] * m, ez * d + V[2] * m); }
       por(Rm, Ra, giro(t2, 0, -.08 - .06 * w * k, l * -.05));
       // hacia dónde va la palma: se acerca poco a poco a lo que se le pide y el antebrazo tuerce la mitad
       const pa = S.palmas[i], de = o && o.d ? o : PALMAS[o], s = dt > 0 ? sigue(dt, 11) : 1; pa.k += ((de && m > .3 ? 1 : 0) - pa.k) * s; pa.m += ((de ? de.m : 0) - pa.m) * s; if (de) { const j = pa.k < .02 ? 1 : s; for (let a = 0; a < 3; a++) { pa.d[a] += (de.d[a] - pa.d[a]) * j; pa.p[a] += (de.p[a] - pa.p[a]) * j; } pa.c = de.c; }
@@ -156,5 +164,5 @@ window.__cuerpo = (() => {
     return { S, huesos, pon, paso, postura, coloca, donde };
   };
 
-  return { M, H, REPOSO, NH, CANALES, CAN, NC, NADA, PALMAS, R, P, nuevo, ritmo, lim, sube, mez, vuelta, sigue };
+  return { M, H, REPOSO, NH, CANALES, CAN, NC, NADA, PALMAS, R, P, tiende, nuevo, ritmo, lim, sube, mez, vuelta, sigue };
 })();
