@@ -115,7 +115,8 @@ window.__senales = (V, F) => {
 
   // de a poco: calcula lo que falta pintar y, cuando ya no hay más, repinta el suelo una vez
   let cola = [], visto = -1, nuevo = false;
-  let zv = -1; return { avanza(ms, G) { const t = performance.now(); let n = 0; for (const J of F.activos) if (J.K) n++; const clave = n * 1000 + F.activos.size + F.vias.size * .001;
+  const cuenta = () => { let n = 0; for (const J of F.activos) if (J.K) n++; return n * 1000 + F.activos.size + F.vias.size * .001; };
+  let zv = -1; return { debe: (G) => nuevo || cola.length > 0 || cuenta() !== visto || !!G && zv !== G.hechos.n, avanza(ms, G) { const t = performance.now(), clave = cuenta();
     if (clave !== visto && !F.tareas.length) { visto = clave; arma(); cola = []; for (const D of F.vias) if (!D.e.pinta && lista(D.e) && !cola.includes(D.e)) cola.push(D.e); }
     if (G && zv !== G.hechos.n && !cola.length && !F.tareas.length) { zv = G.hechos.n; for (const J of F.activos) if (J.K && !J.rojo) cruceRojo(J); deGente(G); nuevo = true; }
     while (cola.length && performance.now() - t < ms) { pinta(cola.pop()); nuevo = true; } if (nuevo && !cola.length) { nuevo = false; C.repinta(); } }, luces, cebras, amarillas, datos: () => ({ semaforos: cabezas.length, postes: postes.length }) };
