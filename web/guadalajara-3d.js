@@ -263,22 +263,28 @@
   // las fotos se guardan en bloques de 4×4 que la tarjeta lee tal cual, la cuarta parte de lo que pesan: BC7 o, en teléfono, ASTC. Los calcula ella misma: dos colores por bloque, sobre su eje más largo, y en qué punto entre los dos cae cada pixel; o un canal por su cuenta y los otros dos juntos, lo que se parezca más
   let BL = gl.getExtension("EXT_texture_compression_bptc") ? 0x8E8C : gl.getExtension("WEBGL_compressed_texture_astc") ? 0x93B0 : 0;
   const BLOQUE = `#define ASTC ${BL === 0x93B0 ? 1 : 0}
-    uniform sampler2D uT; uniform ivec3 uI; out uvec4 sale;
+    uniform sampler2D uT; uniform ivec4 uI; out uvec4 sale;
+    // con qué se compara: el color tal cual o, en las fotos del suelo, lo que el suelo saca de ellas: del color (uI.w = 1), arena o pasto, que cambian con unos cuantos niveles de verde; de la luz (2), sol, cielo y agua o calle
+    vec3 tono(vec3 b) { float l = dot(b, vec3(.30, .59, .11)); return uI.w == 0 ? b : uI.w == 2 ? vec3(.6 * b.r, .4 * b.g, .35 * smoothstep(.62, .92, b.b) + .5 * smoothstep(.14, .34, b.b)) : .14 * b + mix(mix(vec3(.75, .67, .55), vec3(.83, .80, .71), smoothstep(.30, .62, l)), mix(vec3(.44, .60, .27), vec3(.69, .80, .42), smoothstep(.20, .56, l)), smoothstep(.012, .06, b.g - max(b.r, b.b))); }
     void main() {
       ivec2 b = (ivec2(gl_FragCoord.xy) - uI.xy) * 4, m = textureSize(uT, uI.z) - 1; vec3 c[16], a = vec3(0.), p = vec3(0.), q = vec3(0.);
       for (int i = 0; i < 16; i++) { c[i] = texelFetch(uT, min(b + ivec2(i & 3, i >> 2), m), uI.z).rgb; a += c[i] / 16.; }
       for (int i = 0; i < 16; i++) { vec3 d = c[i] - a; p += d * d; q += d.xxy * d.yzz; }
-      mat3 M = mat3(p.x, q.x, q.y, q.x, p.y, q.z, q.y, q.z, p.z); vec3 e = p.x > p.y && p.x > p.z ? M[0] : p.y > p.z ? M[1] : M[2];
-      for (int i = 0; i < 5; i++) { e = M * e; e /= max(max(abs(e.x), max(abs(e.y), abs(e.z))), 1e-12); }
-      e = dot(e, e) > .5 ? normalize(e) : vec3(.577); float lo = 0., hi = 0.; for (int i = 0; i < 16; i++) { float t = dot(c[i] - a, e); lo = min(lo, t); hi = max(hi, t); }
-      vec3 A = clamp(a + e * lo, 0., 1.) * 255., B = clamp(a + e * hi, 0., 1.) * 255.; uint w[16];
+      // un eje, o en el suelo cinco, cada uno con lo que decide (la diferencia entre verde y rojo, o el agua y la calle) pesando más; se queda el que más se parezca
+      mat3 N = mat3(p.x, q.x, q.y, q.x, p.y, q.z, q.y, q.z, p.z); const float K = ASTC == 1 ? 7. : 15.; vec3 A, B, d, C[16], v0 = uI.w == 2 ? vec3(0., 0., 1.) : vec3(-.7071, .7071, 0.); uint w[16]; uvec3 r, s; float E = 1e9; for (int i = 0; i < 16; i++) C[i] = tono(c[i]);
+      for (int j = 0; j < (uI.w == 0 ? 1 : 5); j++) { float lo = 0., hi = 0., F = 0.; mat3 T = mat3(1.) + float((1 << j) - 1) * outerProduct(v0, v0), M = T * N * T; vec3 e = M[0].x > M[1].y && M[0].x > M[2].z ? M[0] : M[1].y > M[2].z ? M[1] : M[2];
+        for (int i = 0; i < 5; i++) { e = M * e; e /= max(max(abs(e.x), max(abs(e.y), abs(e.z))), 1e-12); }
+        e = dot(e, e) > .5 ? normalize(e) : vec3(.577); vec3 g = T * e; e = inverse(T) * e; for (int i = 0; i < 16; i++) { float t = dot(c[i] - a, g); lo = min(lo, t); hi = max(hi, t); }
+        A = clamp(a + e * lo, 0., 1.) * 255.; B = clamp(a + e * hi, 0., 1.) * 255.; uint x[16];
     #if ASTC
-      uvec3 r = uvec3(A + .5), s = uvec3(B + .5); if (r.x + r.y + r.z > s.x + s.y + s.z) { uvec3 t = r; r = s; s = t; } A = vec3(r) / 255.; B = vec3(s) / 255.; const float K = 7.;
+        uvec3 r1 = uvec3(A + .5), s1 = uvec3(B + .5); A = vec3(r1) / 255.; B = vec3(s1) / 255.;
     #else
-      uvec3 r = uvec3(clamp(A / 2., 0., 127.)), s = uvec3(clamp(B / 2., 0., 127.)); A = (vec3(r) * 2. + 1.) / 255.; B = (vec3(s) * 2. + 1.) / 255.; const float K = 15.;
-      if (dot(c[0] - A, B - A) > .5 * dot(B - A, B - A)) { uvec3 t = r; r = s; s = t; vec3 u = A; A = B; B = u; }
+        uvec3 r1 = uvec3(clamp(A / 2., 0., 127.)), s1 = uvec3(clamp(B / 2., 0., 127.)); A = (vec3(r1) * 2. + 1.) / 255.; B = (vec3(s1) * 2. + 1.) / 255.;
     #endif
-      vec3 d = B - A; float n = dot(d, d), E = 0.; n = n > 0. ? K / n : 0.; for (int i = 0; i < 16; i++) { w[i] = uint(clamp(dot(c[i] - A, d) * n + .5, 0., K)); vec3 t = A + d * float(w[i]) / K - c[i]; E += dot(t, t); }
+        d = B - A; g = T * T * d; float n = dot(d, g); n = n > 0. ? K / n : 0.;
+        for (int i = 0; i < 16; i++) { float t = floor(clamp(dot(c[i] - A, g) * n, 0., K)); x[i] = uint(t); vec3 u = tono(A + d * t / K) - C[i]; if (t < K) { vec3 y = tono(A + d * (t + 1.) / K) - C[i]; if (dot(y, y) < dot(u, u)) { u = y; x[i]++; } } F += dot(u, u); }
+        if (F < E) { E = F; r = r1; s = s1; w = x; } }
+      if (ASTC == 1 ? r.x + r.y + r.z > s.x + s.y + s.z : w[0] > 7u) { uvec3 t = r; r = s; s = t; for (int i = 0; i < 16; i++) w[i] = uint(K) - w[i]; }
     #if ASTC
       sale = uvec4(0x10053u | r.x << 17 | s.x << 25, s.x >> 7 | r.y << 1 | s.y << 9 | r.z << 17 | s.z << 25, s.z >> 7, 0u);
       for (int i = 0; i < 16; i++) { uint v = (w[i] & 1u) << 2 | (w[i] & 2u) | w[i] >> 2; int o = 125 - 3 * i; if (o > 95) sale.w |= v << (o - 96); else if (o > 94) { sale.w |= v >> 1; sale.z |= v << 31; } else sale.z |= v << (o - 64); }
@@ -301,7 +307,7 @@
       if (abs(c[0][k] - A[k]) > abs(c[0][k] - B[k])) { uint t = y0; y0 = y1; y1 = t; float u = A[k]; A[k] = B[k]; B[k] = u; }
     #endif
       d = B - A; vec3 h = d * (1. - o); float F = 0., n2 = dot(h, h); n2 = n2 > 0. ? 3. / n2 : 0.; float n1 = d[k] != 0. ? 3. / d[k] : 0.; const vec4 Z = vec4(0., 21., 43., 64.) / 64.;
-      for (int i = 0; i < 16; i++) { vec3 t = c[i] - A; w[i] = uint(clamp(dot(t, h) * n2 + .5, 0., 3.)); v[i] = uint(clamp(t[k] * n1 + .5, 0., 3.)); t -= h * Z[w[i]] + o * d[k] * Z[v[i]]; F += dot(t, t); }
+      for (int i = 0; i < 16; i++) { vec3 t = c[i] - A; w[i] = uint(clamp(dot(t, h) * n2 + .5, 0., 3.)); v[i] = uint(clamp(t[k] * n1 + .5, 0., 3.)); t = tono(A + h * Z[w[i]] + o * d[k] * Z[v[i]]) - C[i]; F += dot(t, t); }
       if (F < E) {
     #if ASTC
         uint G[2]; for (int j = 0; j < 2; j++) { uvec3 z = j == 0 ? uvec3(X[0].x, X[1].x, X[0].y) : uvec3(X[1].y, X[0].z, X[1].z), t = z >> 5, y = z & 31u; uint C = t.y == 4u ? t.x << 3 | 5u : t.y << 3 | t.x, Q = t.x == 4u && t.y == 4u ? (t.z == 4u ? 7u : 6u | t.z << 3) : t.z == 4u ? (C & 24u) | 6u | (C & 1u) | (~C & 6u) << 4 : t.z << 5 | C; G[j] = y.x | (Q & 7u) << 5 | y.y << 8 | (Q >> 3 & 3u) << 13 | y.z << 15 | Q >> 5 << 20; }
@@ -361,7 +367,7 @@
         // una hoja de I metros en una ladera pe: sombra de la de arriba, canto y tono
         vec3 capa(float z, float pe, float I, float px) { float f = z / I, i = floor(f), g = max(pe, .004); f -= i; float ar = (1. - f) * I / g, ab = f * I / g; return vec3(sube(1., .0, ar / max(I * .45, px * 4.5)), sube(1., .4, ab / (px * 1.6)), mod(i, 2.) * 2. - 1.); }
         void main() { if (uF > .5 && vP.x > uH.x && vP.x < uH.z && vP.y > uH.y && vP.y < uH.w) discard;
-          vec2 p = vP.xy, uv = vec2(p.x - uD.x, uD.y - p.y) / uD.zw, dx = dFdx(p), dy = dFdy(p); vec3 l = texture(uK, uv).rgb; vec4 b = vec4(texture(uT, uv).rgb, l.b); float px = max(length(dx), length(dy)), ma = 0., dc = distance(vP, uCam), en = uTa > 0. ? uTa : 4500., ce = uTa > 0. ? sube(en * 1.6, en * 1.1, dc) : 1., kb = uTa > 0. && uF < .5 ? sube(en * .62, en * .95, dc) : 0.; vec2 ub = vec2(p.x - uH.x, uH.w - p.y) / vec2(49000., 48007.);
+          vec2 p = vP.xy, uv = vec2(p.x - uD.x, uD.y - p.y) / uD.zw, dx = dFdx(p), dy = dFdy(p); vec3 l = texture(uK, uv).rgb; vec4 b = vec4(texture(uT, uv).rgb, l.b); float px = max(length(dx), length(dy)), ma = 0., dc = distance(vP, uCam), en = uTa > 0. ? uTa : 4500., ce = uTa > 0. ? sube(en * 1.6, en * 1.1, dc) : 1., kb = uTa > 0. && uF < .5 ? sube(en * .62, en * .95, dc) : 0.; vec2 ub = vec2(p.x - uH.x, uH.w - p.y) / vec2(49000., 11.962890625 * float(textureSize(uBa, 0).y));
           if (kb > 0.) b.rgb = mix(b.rgb, textureGrad(uBa, ub, dx / 49000., dy / 48007.).rgb, kb); vec3 r_ = b.rgb; // de lejos, todas las losas con la misma foto, tengan o no la suya
           if (uF < .5) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z, t = (p - uGc[2].xy) * uGc[2].z; float f = sube(.5, .47, max(abs(q.x), abs(q.y))), g = sube(.5, .47, max(abs(r.x), abs(r.y))), h = ce * sube(.5, .44, max(abs(t.x), abs(t.y))); f *= ce; g *= ce; ma = max(f, max(g, h));
             if (h > 0. && g < 1.) b = mix(b, textureGrad(uG2, t + .5, dx * uGc[2].z, dy * uGc[2].z), h); if (g > 0. && f < 1.) b = mix(b, textureGrad(uG1, r + .5, dx * uGc[1].z, dy * uGc[1].z), g); if (f > 0.) b = mix(b, textureGrad(uG0, q + .5, dx * uGc[0].z, dy * uGc[0].z), f); }
@@ -584,11 +590,11 @@
   const nace = (w, h, f) => { const t = Object.assign(gl.createTexture(), { w, h, v: 1 }); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.floor(Math.log2(Math.max(w, h))), f, w, h); filtra(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 8); return t; };
   const remata = () => new Promise((ok) => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); const mira = () => { if (gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.UNSIGNALED) setTimeout(mira, 8); else { gl.deleteSync(s); ok(); } }; mira(); });
   // copia una foto 2^k veces más chica (con 0, igual), en bloques si se puede. Los bloques se recogen cuando ya están hechos, para no hacer esperar a nadie
-  const calca = gl.createFramebuffer(), encoge = async (t, k) => { const w = t.w >> k || 1, h = t.h >> k || 1, n = 1 + Math.floor(Math.log2(Math.max(w, h))), pega = (q, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q, i);
+  const calca = gl.createFramebuffer(), encoge = async (t, k, q = 0) => { const w = t.w >> k || 1, h = t.h >> k || 1, n = 1 + Math.floor(Math.log2(Math.max(w, h))), pega = (q, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q, i);
     if (!BL) { const r = nace(w, h, gl.RGB8); gl.bindFramebuffer(gl.FRAMEBUFFER, calca); for (let i = 0; i < n; i++) { pega(t, k + i); gl.copyTexSubImage2D(gl.TEXTURE_2D, i, 0, 0, 0, 0, w >> i || 1, h >> i || 1); } pega(null, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return r; }
     const a = w + 3 >> 2, b = h + 3 >> 2, c = gl.createTexture(), v = gl.createBuffer(), N = [], { p, u } = P.bloque; let x = 0, o = 0; gl.bindTexture(gl.TEXTURE_2D, c); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, a + 4, b + (b >> 1) + 2);
     gl.bindFramebuffer(gl.FRAMEBUFFER, calca); pega(c, 0); gl.useProgram(p); gl.bindVertexArray(hueco); pon(0, t);
-    for (let i = 0; i < n; i++) { const W = w >> i || 1, H = h >> i || 1, A = W + 3 >> 2, B = H + 3 >> 2, X = i ? x : 0, Y = i ? b : 0; if (i) x += A; N.push([X, Y, A, B, W, H, o]); o += A * B * 16; gl.viewport(X, Y, A, B); gl.uniform3i(u.uI, X, Y, k + i); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    for (let i = 0; i < n; i++) { const W = w >> i || 1, H = h >> i || 1, A = W + 3 >> 2, B = H + 3 >> 2, X = i ? x : 0, Y = i ? b : 0; if (i) x += A; N.push([X, Y, A, B, W, H, o]); o += A * B * 16; gl.viewport(X, Y, A, B); gl.uniform4i(u.uI, X, Y, k + i, q); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, v); gl.bufferData(gl.PIXEL_PACK_BUFFER, o, gl.STREAM_COPY); for (const [X, Y, A, B, , , O] of N) gl.readPixels(X, Y, A, B, gl.RGBA_INTEGER, gl.UNSIGNED_INT, O);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); pega(null, 0); gl.deleteTexture(c); gl.bindFramebuffer(gl.FRAMEBUFFER, null); await remata(); const r = Object.assign(nace(w, h, BL), { v: t.v });
     gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, v); N.forEach(([, , A, B, W, H, O], i) => gl.compressedTexSubImage2D(gl.TEXTURE_2D, i, 0, 0, W, H, BL, A * B * 16, O)); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.deleteBuffer(v); return r; };
@@ -596,14 +602,15 @@
   const prueba = (async () => { await 0; if (!BL) return; const n = 16, d = new Uint8Array(n * n * 4), z = new Uint8Array(n * n * 4); for (let i = 0; i < n * n * 4; i++) { const k = i & 3, x = i >> 2 & 15, y = i >> 6, b = x >> 2 | y & 12, u = x & 3, v = y & 3, q = 12 + (b * 5 + k * 7) % 8 * 9 + 160 * (b < 8 ? (u * 3 + v * 4 + b) % 8 / 7 : (k === b % 3 ? v : u) / 3); d[i] = k > 2 ? 255 : b >> k & 1 ? 255 - q : q; }
     try { const t = nace(n, n, gl.RGBA8); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D); const r = await encoge(t, 0), u = usa(P.fondo); gl.bindFramebuffer(gl.FRAMEBUFFER, alCorte); gl.viewport(0, 0, n, n); gl.bindVertexArray(hueco); pon(0, r); pon(3, r); gl.uniform4f(u.uD, -1, -1, 2, -2); gl.uniform4f(u.uR, -1, 1, 2, 1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, z); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(t); gl.deleteTexture(r); if (d.some((q, i) => i % 4 < 3 && Math.abs(q - z[i]) > 14)) throw new Error("los bloques salen mal"); } catch (e) { console.warn(e.message); BL = 0; } })();
-  // el alto de una foto en bloques se completa a un múltiplo de m repitiendo su última orilla, para que siga siendo de 4 en 4 cuando se achique (tres veces, a lo más); «v» es la parte que sí es foto. Con m en 0 se queda como vino: así van las del suelo
+  // el alto de una foto en bloques se completa a un múltiplo de m repitiendo su última orilla, para que siga siendo de 4 en 4 cuando se achique (tres veces, a lo más); «v» es la parte que sí es foto
   const imagen = async (u) => createImageBitmap(await (await pide(u)).blob());
-  const subeImagen = async (im, k = 0, m = 32) => { await prueba; const { width: w, height: q } = im, h = BL && m ? Math.ceil(q / m) * m : q, f = h > q && await createImageBitmap(im, 0, q - 1, w, 1), t = nace(w, h, gl.RGB8); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, im); for (let i = q; i < h; i++) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, i, gl.RGB, gl.UNSIGNED_BYTE, f);
-    im.close(); if (f) f.close(); gl.generateMipmap(gl.TEXTURE_2D); t.v = q / h; if (m && (BL || k)) { const r = await encoge(t, k); gl.deleteTexture(t); return r; } return t; };
+  const subeImagen = async (im, k = 0, m = 32, color = 0) => { await prueba; const { width: w, height: q } = im, h = BL && color >= 0 ? Math.ceil(q / m) * m : q, f = h > q && await createImageBitmap(im, 0, q - 1, w, 1), t = nace(w, h, gl.RGB8); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, im); for (let i = q; i < h; i++) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, i, gl.RGB, gl.UNSIGNED_BYTE, f);
+    im.close(); if (f) f.close(); gl.generateMipmap(gl.TEXTURE_2D); t.v = q / h; if (color >= 0 && (BL || k)) { const r = await encoge(t, k, color); gl.deleteTexture(t); return r; } return t; };
   const textura = async (u) => subeImagen(await imagen(u), 0, 32, -1);   // sin comprimir: la que se lee como dato y no como foto
   // las losas del suelo traen dos imágenes en una: el color arriba y la luz abajo (sol, cielo, y agua o calle)
   let Thumedal = null; const humedales = () => textura("/ciudad-humedales.webp").then((t) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); Thumedal = t; });
-  const pareja = async (u) => { const b = await (await pide(u)).blob(), [c, l] = await Promise.all([0, 512].map(async (y) => subeImagen(await createImageBitmap(b, 0, y, 512, 512), 0, 0))); return { c, l }; };
+  const pareja = async (u, cruda) => { const b = await (await pide(u)).blob(), [c, l] = await Promise.all([0, 512].map(async (y) => subeImagen(await createImageBitmap(b, 0, y, 512, 512), 0, 32, cruda ? -1 : y ? 2 : 1))); return { c, l, cruda }; };
+  const sueltaPareja = (t) => { gl.deleteTexture(t.c); gl.deleteTexture(t.l); };
   let IDX, Zd, Tz, Tzf, Tl, densidad, Tbase, Tfuera; const losas = [], lomas = [];
   const cota = (x, y) => { const d = IDX.denso, w = d.w, m = w - 1.001, n = d.h - 1.001; let c = (x - d.x) / d.c, r = (d.y - y) / d.c; c = c < 0 ? 0 : c > m ? m : c; r = r < 0 ? 0 : r > n ? n : r; const i = c | 0, j = r | 0, k = j * w + i, a = Zd[k], b = Zd[k + w]; c -= i; r -= j; const p = a + (Zd[k + 1] - a) * c, q = b + (Zd[k + w + 1] - b) * c; return (p + (q - p) * r) / 10; };
   // el suelo que se ve son los triángulos de RJ, más anchos que el relieve: la altura se lee sobre el triángulo, para que nada flote ni se hunda
@@ -743,20 +750,25 @@
   const espera = (n) => Math.min(60000, 5000 * 3 ** (n - 1));
   const insiste = async (f, mal) => { for (let n = 1; ; n++) try { return await f(); } catch (e) { console.warn(e.message); mal?.(n); await new Promise((r) => { setTimeout(r, espera(n)); addEventListener("online", r, { once: true }); }); } };
   addEventListener("online", () => { for (const o of [...losas, ...hitos, ...parches]) for (const c in o) if (c.startsWith("mal")) o[c] = 0; sucio = true; });
+  // el suelo que se pisa va con sus fotos tal cual: en bloques, una orilla de tierra cambia de tono y de cerca se nota. Al alejarse se comprimen, y al volver se piden otra vez
+  // en las losas de las dos presas con plantas, la orilla se pinta con el agua de la imagen de la luz, muy borrosa, y los bloques la corren: ahí se quedan sin comprimir desde más lejos
+  const PRESAS = [[6250, -18010, 10500, -13960], [1710, -10540, 3030, -9340]], pisado = (L) => L.pisado ||= PRESAS.some(([a, b, c, d]) => L.x < c && L.x + LADO > a && L.y - LADO < d && L.y > b) ? 3500 : 300, deLosa = (L) => `/ciudad/s${L.i}-${L.j}.webp${V}`;
+  const afina = (L, t) => { const cruda = L.dist < pisado(L) * (t.cruda ? 1.6 : 1); if (!BL || cruda === t.cruda || L.pideF || L.malF > performance.now()) return; L.pideF = true; (cruda ? pareja(deLosa(L), true) : Promise.all([encoge(t.c, 0, 1), encoge(t.l, 0, 2)]).then(([c, l]) => ({ c, l, cruda })))
+    .then((r) => { if (L.t !== t) return sueltaPareja(r); sueltaPareja(t); L.t = r; if (cruda) nSuelo++; }).catch((e) => { L.malF = performance.now() + 30000; console.warn(e.message); }).finally(() => { L.pideF = false; sucio = true; }); };
   const reparte = () => {
     const pend = []; faltan = 0;
     for (const L of losas) { const dx = Math.max(0, L.x - ojo[0], ojo[0] - L.x - LADO), dy = Math.max(0, L.y - LADO - ojo[1], ojo[1] - L.y); L.dist = Math.hypot(dx, dy, Math.max(0, ojo[2] - L.z)); L.vista = seVe(L.x, L.y - LADO, L.x + LADO, L.y, L.z - 400, L.z + 700);
-      const pr = L.dist * (L.vista ? 1 : 4); if (L.n && !L.g && !L.pide && L.dist < Q.ver && (L.vista || L.dist < 2500)) pend.push([pr, L, "pide"]); if (L.fino && !L.t && !L.pideT && L.dist < Q.fino && L.vista) pend.push([pr * 1.3 + 200, L, "pideT"]);
+      const pr = L.dist * (L.vista ? 1 : 4); if (L.n && !L.g && !L.pide && L.dist < Q.ver && (L.vista || L.dist < 2500)) pend.push([pr, L, "pide"]); if (L.t) afina(L, L.t); else if (L.fino && !L.pideT && L.dist < Q.fino && L.vista) pend.push([pr * 1.3 + 200, L, "pideT"]);
       if (L.conC && !L.c && !L.pideC && L.dist < Q.trazo && (L.vista || L.dist < 900)) pend.push([pr * .8, L, "pideC"]); }
     const oscuro = nocheA || noche; for (const H of hitos) { H.dist = Math.max(0, Math.hypot(H.x - ojo[0], H.y - ojo[1], H.z + H.alto / 2 - ojo[2]) - H.radio); H.vista = seVe(H.x - H.radio, H.y - H.radio, H.x + H.radio, H.y + H.radio, H.z - 5, H.z + H.alto); H.toca = H.dist < Math.min(Math.max(H.radio, 45), 150) * Q.hito;
       const pr = H.dist * .5, quiere = (q, si) => { if (si && (!H[q] || tallaDe(H, q) > H["t" + q]) && !H["p" + q]) pend.push([pr, H, "p" + q]); }; achica(H); if (H.toca && (H.vista || H.dist < 400)) { quiere("g", true); quiere("d", true); quiere("n", oscuro); } }
     for (const S of parches) { S.dist = Math.max(0, Math.hypot(S.x - ojo[0], S.y - ojo[1], S.z - ojo[2]) - S.r); S.vista = seVe(S.x - S.r, S.y - S.r, S.x + S.r, S.y + S.r, S.z - 8, S.z + 8); const quiere = (q, si) => { if (si && (!S[q] || tallaDe(S, q) > S["t" + q]) && !S["p" + q]) pend.push([S.dist * .4, S, "p" + q]); }; achica(S); if (S.dist < Math.min(S.r, 280) * Q.hito * .6 && S.vista) { quiere("d", true); quiere("n", oscuro); } }
     const mal = performance.now(); pend.sort((a, b) => a[0] - b[0]); faltan = pend.length + vivos; atoradas = pend.filter(([, L, c]) => L["falla" + c] > 1).length;
     for (const [, L, c] of pend) { if (vivos >= 8) break; if (L["mal" + c] > mal) continue; vivos++; L[c] = true;
-      (L.baja ? L.baja(c) : c === "pide" ? abre(`/ciudad/e${L.i}-${L.j}.gz${V}`).then((b) => { L.g = lee(L, b); nSuelo++; }) : c === "pideC" ? abre(`/ciudad/c${L.i}-${L.j}.gz${V}`).then((b) => { L.c = leeTrazos(b, L); nSuelo++; }) : pareja(`/ciudad/s${L.i}-${L.j}.webp${V}`).then((t) => { L.t = t; nSuelo++; }))
+      (L.baja ? L.baja(c) : c === "pide" ? abre(`/ciudad/e${L.i}-${L.j}.gz${V}`).then((b) => { L.g = lee(L, b); nSuelo++; }) : c === "pideC" ? abre(`/ciudad/c${L.i}-${L.j}.gz${V}`).then((b) => { L.c = leeTrazos(b, L); nSuelo++; }) : pareja(deLosa(L), L.dist < pisado(L)).then((t) => { L.t = t; nSuelo++; }))
         .then(() => { L["falla" + c] = 0; }).catch((e) => { const n = L["falla" + c] = (L["falla" + c] || 0) + 1; L["mal" + c] = performance.now() + espera(n); setTimeout(() => { sucio = true; }, espera(n) + 100); console.warn(e.message); }).finally(() => { vivos--; L[c] = false; sucio = true; }); }
     const sobra = (cual, tope, fn) => { const h = losas.filter((L) => L[cual]); if (h.length > tope) h.sort((a, b) => b.dist * (b.vista ? 1 : 3) - a.dist * (a.vista ? 1 : 3)).slice(0, h.length - tope).forEach((L) => { fn(L[cual]); L[cual] = null; }); };
-    sobra("g", Q.losas, suelta); sobra("t", Q.suelos, (t) => { gl.deleteTexture(t.c); gl.deleteTexture(t.l); }); sobra("c", Q.trazos, sueltaTrazos);
+    sobra("g", Q.losas, suelta); sobra("t", Q.suelos, sueltaPareja); sobra("c", Q.trazos, sueltaTrazos);
     const lejanos = hitos.filter((H) => H.g && !H.toca).sort((a, b) => b.dist - a.dist); while (hitos.filter((H) => H.g).length > Q.hitos && lejanos.length) sueltaHito(lejanos.shift());
     const suelos = parches.filter((S) => S.d).sort((a, b) => b.dist - a.dist); let van = suelos.reduce((a, S) => a + S.parte, 0); while (van > Q.hitos) { const S = suelos.shift(); van -= S.parte; sueltaFotos(S); } };
 
@@ -1049,7 +1061,7 @@
 
   // ---- arranque ----
   (async () => {
-    IDX = null; const idx = await (await pide("/ciudad/indice.json", { cache: "no-cache" })).json(); V = "?v=" + idx.version; const [rel, tb, tl, tf, tfl] = await Promise.all([abre("/ciudad/relieve.gz" + V), ...["base", "base-l", "fuera", "fuera-l"].map(async (n) => subeImagen(await imagen(`/ciudad/${n}.webp${V}`), 0, 0))]);
+    IDX = null; const idx = await (await pide("/ciudad/indice.json", { cache: "no-cache" })).json(); V = "?v=" + idx.version; const [rel, tb, tl, tf, tfl] = await Promise.all([abre("/ciudad/relieve.gz" + V), ...["base", "base-l", "fuera", "fuera-l"].map(async (n, i) => subeImagen(await imagen(`/ciudad/${n}.webp${V}`), 0, i % 2 ? 8 : 16, i || chico ? 1 + i % 2 : -1))]);
     Tbase = { c: tb, l: tl }; Tfuera = { c: tf, l: tfl }; let b = new Uint8Array(rel), o = 0;
     const malla = ({ w, h }) => { const n = w * h, z = new Uint16Array(n); for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) z[k] = (b[o + k] | b[o + n + k] << 8) + (i ? z[k - 1] : j ? z[k - w] : 0); o += 2 * n; return z; }; // en decímetros
     const sube = (d, w, h) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, w, h, 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, d); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST); return t; };
