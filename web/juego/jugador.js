@@ -21,7 +21,7 @@
   // el suelo que se pisa: el del mundo, con sus puentes, y encima los paseos y camellones (guadalajara-3d-personas.js, piso)
   let paseos = null; const suelo = (x, y, z = 1e4) => { const p = J.mundo.piso(x, y, z); return paseos ? Math.max(p, paseos(x, y)) : p; };
 
-  // el cuerpo: una persona como las de la ciudad (guadalajara-3d-personas.js) con sus propios pasos (cuerpo.js). Se descarga aparte y mientras llega no se dibuja
+  // el cuerpo: una persona como las de la ciudad (guadalajara-3d-personas.js) con sus propios pasos (cuerpo.js). Se descarga aparte; mientras llega, o si no llega, camina la figura sencilla de la calle
   let cuerpo = null, yoPinto = null, malla = null, fila = 0, tinte = 0; const pide = { v: 0, r: 0 }, base = [0, 0, 0, 0]; let piso = [0, 0, 1, 0];
   const TRAJE = { E: {}, tonos: [[.70, .48, .34], [.15, .11, .09], [.16, .40, .62], [.93, .90, .83], [.23, .30, .44], [.80, .30, .22], [.93, .92, .88], [.20, .22, .28]] };
   const viste = (t) => { malla?.quita(); malla = yoPinto.crea(t.E, true, 1); yoPinto.tinte(tinte, t.tonos); C.sucia(); };
@@ -29,16 +29,17 @@
     C.capas.push({ avanza: () => false, pinta: (q) => { if (!J.marcha || yo.auto) return; yoPinto.postura(fila, cuerpo.huesos); malla.van = 0; yoPinto.pone(malla, q.ojo, ...base, fila, fila, 0, 1, tinte, ...piso); yoPinto.pinta([malla], q); } }); C.sucia(); return C.calle; }).then(() => window.__personas.abrela(C)).catch((e) => console.warn(e.message));
 
   // subirse al coche más cercano o bajarse por la puerta de la izquierda, si cabe
-  const usa = () => { if (yo.auto) { if (Math.hypot(yo.vx, yo.vy) > 4) return; for (const l of [-1, 1]) { const x = yo.x + Math.cos(yo.r) * 1.7 * l, y = yo.y - Math.sin(yo.r) * 1.7 * l; let libre = true; J.mundo.contra(x, y, .3, yo.z + .3, yo.z + 1.6, () => { libre = false; }); if (libre) { J.manejo.baja(); yo.x = x; yo.y = y; yo.z = suelo(x, y, yo.z); cuerpo?.pon(yo); return; } } return; }
+  const usa = () => { if (yo.auto) { if (Math.hypot(yo.vx, yo.vy) > 4) return; for (const l of [-1, 1]) { const x = yo.x + Math.cos(yo.r) * 1.7 * l, y = yo.y - Math.sin(yo.r) * 1.7 * l; let libre = true; J.mundo.contra(x, y, .3, yo.z + .3, yo.z + 1.6, () => { libre = false; }); if (libre) { J.manejo.baja(); yo.x = x; yo.y = y; yo.z = suelo(x, y, yo.z); vel = 0; cuerpo?.pon(yo); return; } } return; }
     const A = J.autos.map((q) => [Math.hypot(q.x - yo.x, q.y - yo.y), q]).filter(([d]) => d < 3.6).sort((a, b) => a[0] - b[0])[0]; if (A) J.manejo.sube(A[1]); };
 
   // a pie: se va hacia donde se pide, visto desde la cámara. Primero gira y luego toma velocidad: el cuerpo pesa
-  const ANDA = 1.55, CORRE = 4.2; let vel = 0;
+  const ANDA = 1.55, CORRE = 4.2; let vel = 0, andado = 0;
   const paso = (h) => { if (yo.auto) return; const l = Math.min(1, Math.hypot(E.lado, E.adelante)), va = l > .1, meta = va ? l * (E.corre ? CORRE : ANDA) : 0, r = va ? rumbo + Math.atan2(E.lado, E.adelante) : yo.r, falta = vuelta(r - yo.r), tope = lim(7.5 - vel * .75, 3.4, 7.5);
     const w = va ? lim(falta * 9, -tope, tope) : 0; yo.w += (w - yo.w) * sigue(h, 16); yo.r = vuelta(yo.r + yo.w * h);
     const quiere = meta * lim(Math.cos(falta) * 1.4 - .15, 0, 1), k = quiere > vel ? (E.corre ? 3.2 : 5.5) : 6.5; vel += (quiere - vel) * sigue(h, k); if (!va && vel < .02) vel = 0; const vx = Math.sin(yo.r) * vel, vy = Math.cos(yo.r) * vel, q = sigue(h, 18); yo.vx += (vx - yo.vx) * q; yo.vy += (vy - yo.vy) * q; const x0 = yo.x, y0 = yo.y; yo.x += yo.vx * h; yo.y += yo.vy * h;
     let topa = false; J.mundo.contra(yo.x, yo.y, .3, yo.z + .35, yo.z + 1.6, (T) => { if (T.que === 1) return; yo.x += T.nx * T.hondo; yo.y += T.ny * T.hondo; topa = true; }); if (topa) { const s = Math.hypot(yo.x - x0, yo.y - y0) / h; vel = Math.min(vel, s); yo.vx = (yo.x - x0) / h; yo.vy = (yo.y - y0) / h; }
-    const z = suelo(yo.x, yo.y, yo.z); yo.vz -= 9.81 * h; yo.z += yo.vz * h; if (yo.z < z) { yo.z = z; yo.vz = 0; } pide.v = quiere; pide.r = va ? yo.r + lim(falta, -1.2, 1.2) : yo.r; cuerpo?.paso(h, yo, pide); };
+    const z = suelo(yo.x, yo.y, yo.z); yo.vz -= 9.81 * h; yo.z += yo.vz * h; if (yo.z < z) { yo.z = z; yo.vz = 0; } pide.v = quiere; pide.r = va ? yo.r + lim(falta, -1.2, 1.2) : yo.r; andado += Math.hypot(yo.vx, yo.vy) * h * 4.4; cuerpo?.paso(h, yo, pide); };
+  V.extras.push(() => { if (malla || !J.marcha || yo.auto) return; const v = Math.hypot(yo.vx, yo.vy); V.mete(V.movil("persona"), yo.x, yo.y, yo.z + .03, 1, Math.sin(yo.r), Math.cos(yo.r), andado, v > 3 ? 16 : v > .3 ? 1 : 0, V.tinte([.12, .30, .62]), V.tinte([.22, .24, .30])); });
 
   // cámaras: 0 atrás, 1 más lejos, 2 al volante, 3 de lado. La de atrás sigue con un resorte y no atraviesa las casas
   let cual = 0, rumbo = 0, alza = .16, zc = 0, lejos = 6, dx = 0, xc = 0, yc = 0, hombro = .42; const recentra = () => { rumbo = yo.r; zc = yo.z; xc = yo.x; yc = yo.y; dx = 0; suelto = 9; lejos = 6; vel = Math.hypot(yo.vx, yo.vy); if (!yo.auto) { yo.z = suelo(yo.x, yo.y, yo.z + 1); zc = yo.z; cuerpo?.pon(yo); } };

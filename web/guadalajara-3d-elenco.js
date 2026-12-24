@@ -1,5 +1,5 @@
 "use strict";
-// Quién es quién entre la gente de cerca (guadalajara-3d-personas.js): la ropa, el pelo y el cuerpo de cada quien. Casi toda la ropa se tomó de fotos libres de gente en la calle; nadie es una persona real
+// Quién es quién entre la gente de cerca (guadalajara-3d-personas.js): la ropa, el pelo y el cuerpo de cada quien. La mayor parte de la ropa se tomó de fotos libres de gente en la calle; nadie es una persona real
 (() => {
   // talla es entre cuánto y cuánto mide (1 = 1.74 m); van, lo que cambia de una persona a otra con la misma receta; libre, que le queda cualquier color. Quien haga más ropa u oficios los agrega aquí: C.personas.ELENCO.mi_marchante = { … }
   const [BLANCA, GRIS, HUMO, NEGRA, MARINO, VINO, OLIVA, ARENA, MOSTAZA, TEJA, CIELO, ROSA, LILA, MENTA, TURQUESA, ROJA, VERDE] = [[.94, .93, .90], [.62, .63, .65], [.76, .76, .77], [.17, .17, .19], [.17, .21, .32], [.46, .17, .21], [.44, .46, .32], [.82, .75, .63], [.83, .63, .29], [.74, .42, .29], [.66, .78, .88], [.90, .68, .70], [.70, .62, .78], [.66, .80, .72], [.30, .62, .64], [.76, .24, .23], [.30, .48, .37]];
