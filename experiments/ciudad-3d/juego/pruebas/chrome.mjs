@@ -1,6 +1,6 @@
 // Un Chrome sin ventana, con la tarjeta de verdad, para las pruebas del juego (ritmo.mjs, memoria.mjs, costo.mjs e igual.mjs).
 // Con --con DIR, todas toman de DIR los archivos de web/ que haya ahí en vez de los de la página: así la prueba no cambia si uno sigue editando, y se puede medir la rama de otro.
-import { execFileSync, spawn } from "node:child_process"; import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { fileURLToPath } from "node:url";
+import { execFileSync, spawn } from "node:child_process"; import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, resolve } from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const MODOS = { escritorio: { w: 1440, h: 900, dpr: 1 }, telefono: { w: 390, h: 844, dpr: 3, movil: true }, lento: { w: 1440, h: 900, dpr: 1, lento: 4 } };
 export const z = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -47,3 +47,7 @@ export const abreJuego = async ({ ev, ws }, base) => { const t0 = Date.now(); aw
 // espera a que ya no falte nada por bajar, por sembrar ni por pintar en las calles. Las rayas de los carriles se calculan de a poco y sólo con los coches andando: aquí se les da cuerda sin que nadie se mueva
 const CUERDA = `(()=>{const e=__ciudad.estado(),C=__ciudad.ctx,A=C.arboles,T=C.trafico,F=T&&T.F;let p=0;if(!C.__r){const r=C.repinta;C.__r=1;C.repinta=()=>{C.__r++;r()}}if(F){const t=performance.now(),falta=()=>F.tareas.length+[...F.vias].filter(D=>!D.e.pinta&&![D.e.JA,D.e.JB].some(J=>J&&F.activos.has(J)&&!J.K)).length;while((p=falta())&&performance.now()-t<60)T.mueve(0);T.mueve(0)}return{e,p,q:[e.losas,e.suelos,e.trazos,A?A.datos().medios:0,F?F.vias.size:-1,C.__r].join()}})()`;
 export const reposa = async ({ ev }, ms = 2000) => { for (let i = 0, k = 0, antes; i < 300 && k < 8; i++) { await z(150); const { e, p, q } = await ev(CUERDA), bien = !(e.faltan || p || e.crece && i < 40); k = bien && q === antes ? k + 1 : 0; antes = bien ? q : ""; } await z(ms); };
+
+// el turno de la Mac, si se comparte: ARCHIVO exporta turno({ pesa, solo, que }), que devuelve cómo soltarlo. Lo guarda un programa aparte, que se va en cuanto se suelta: así un turno devuelto no sigue contando
+export const turnero = (archivo) => !archivo ? async () => () => {} : (o) => new Promise((si, no) => { const c = spawn(process.execPath, ["--input-type=module", "-e", `const { turno } = await import(process.argv[1]), deja = await turno(JSON.parse(process.argv[2])); console.log("__listo"); process.stdin.on("end", () => { deja(); process.exit(); }).resume();`, pathToFileURL(resolve(archivo)).href, JSON.stringify(o)], { stdio: ["pipe", "pipe", "inherit"] }); let q = "";
+  c.stdin.on("error", () => {}); c.on("exit", () => no(new Error("no dieron turno"))); c.stdout.on("data", (b) => { q += b; const l = q.split("\n"); q = l.pop(); for (const x of l) if (x === "__listo") si(() => c.stdin.end()); else console.log(x); }); });

@@ -6,11 +6,11 @@
 //   --turno ARCHIVO   si la máquina se comparte: un .mjs con turno({ pesa, solo, que }), que espera su lugar y devuelve cómo soltarlo. Se maneja por tramos de 50 s (--tramo N) y cada uno pide la máquina a solas; entre tramos la página se detiene
 // Sale con 1 si se pasa de los límites (LIMITES). Los tiempos sólo valen con la máquina desocupada. «lento» es el escritorio con el procesador cuatro veces más lento.
 // En el teléfono el tamaño, los dedos y la calidad son de teléfono, pero la tarjeta es la de esta máquina: de ahí sirven las cuentas (dibujos, triángulos, pixeles, memoria) y el JavaScript, no los milisegundos de la tarjeta.
-import { execFile } from "node:child_process"; import { mkdirSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, resolve } from "node:path"; import { pathToFileURL } from "node:url"; import { MODOS, abreChrome, abreJuego, cambia, lee, opciones, reposa, z } from "./chrome.mjs"; import { RUTA } from "./ruta.mjs";
+import { execFile } from "node:child_process"; import { mkdirSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { MODOS, abreChrome, abreJuego, cambia, lee, opciones, turnero, reposa, z } from "./chrome.mjs"; import { RUTA } from "./ruta.mjs";
 
 const LIMITES = { escritorio: { js: 4, gpu: 8, largo: 25, memoria: 600 }, telefono: { js: 4, gpu: 8, largo: 34, memoria: 300 }, lento: { js: 16, gpu: 8, largo: 34, memoria: 600 } };
 const O = opciones({ base: "http://localhost:7112", modo: "escritorio", carpeta: join(tmpdir(), "ritmo"), tramo: 50 }, ["noche", "sin-perfil", "sin-gpu", "llamadas"]), M = MODOS[O.modo], L = LIMITES[O.modo]; if (!M) { console.error("--modo escritorio, telefono o lento"); process.exit(2); } mkdirSync(O.carpeta, { recursive: true });
-const turno = O.turno ? (await import(pathToFileURL(resolve(O.turno)))).turno : async () => () => {};
+const turno = turnero(O.turno);
 
 // ---- la ruta: un punto cada metro, las esquinas redondeadas; 100 km/h salvo lo que pide cada vuelta, y de ahí dónde va el coche cada 20 ms ----
 const horario = () => { const V = 100 / 3.6, p = [], quien = []; for (const [n, q] of RUTA) for (let i = 1; i < q.length; i++) { const [a, b] = q[i - 1], [c, d] = q[i], l = Math.hypot(c - a, d - b); for (let s = 0; s < l; s++) { p.push([a + (c - a) * s / l, b + (d - b) * s / l]); quien.push(n); } }
