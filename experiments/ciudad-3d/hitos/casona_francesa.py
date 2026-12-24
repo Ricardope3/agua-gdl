@@ -297,10 +297,11 @@ def coche(h):
         for y, k in ((-2.42, -1), (2.42, 1)): h.tubo([(-.86, y - k * .22, .42), (-.66, y - k * .03, .42), (0, y + k * .03, .42), (.66, y - k * .03, .42), (.86, y - k * .22, .42)], .052, 'cromo', 6)
         h.tubo([(0, -2.20, .925), (0, -1.6, 1.02), (0, -.74, 1.075)], .014, 'cromo', 4); h.plano([(.2, 2.475, .50), (-.2, 2.475, .50), (-.2, 2.475, .62), (.2, 2.475, .62)], 'faro_c')
         for sx in (-1, 1): h.bulto(sx * .60, 2.20, .66, .05, .06, .07, 'vino', 8, 4)
+def esquina(r): return [(14.55 + r * cos(k * pi / 16), 1.75 + r * sin(k * pi / 16)) for k in range(9)]   # el pasto redondea su esquina: ahí dan vuelta las ruedas
 def entrada(h, X, F, G='grava_c'):
     """La entrada del coche: grava con su guarnición oscura, las dos huellas y el coche junto a la puerta de servicio."""
-    J.manto(h, [(18.6, F), (23.9, F), (23.9, 11.4), (12.3, 11.4), (12.3, 5.8), (18.6, 5.8)], G, .04, den=.3)
-    J.orilla(h, [(18.55, F + .5), (18.55, 5.75), (12.5, 5.75)], 'borde_f', .16, .12, cerrado=False); J.orilla(h, [(12.5, 11.45), (23.95, 11.45), (23.95, F + .5)], 'borde_f', .16, .12, cerrado=False)
+    J.manto(h, [(18.6, F), (23.9, F), (23.9, 11.4), (12.3, 11.4), (12.3, 5.8), *esquina(4.05)[::-1]], G, .04, den=.3)
+    J.orilla(h, [(18.55, F + .5), *esquina(4.), (12.5, 5.75)], 'borde_f', .16, .12, cerrado=False); J.orilla(h, [(12.5, 11.45), (23.95, 11.45), (23.95, F + .5)], 'borde_f', .16, .12, cerrado=False)
     t = np.linspace(0, 1, 15)[:, None]; a, b, c, d = (np.array(p) for p in ((X, F + .2), (X + .1, F + 11.), (X - .3, 4.6), (16.9, 8.5))); p = (1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d; v = np.gradient(p, axis=0); v /= np.hypot(*v.T)[:, None]; n = np.c_[-v[:, 1], v[:, 0]]
     for e in (-.74, .74): J.manto(h, J.ruta(p + n * e, .34), 'huella_f', .052, den=.3)
     with h.suelto(16.9, 8.5), h.en(16.9, 8.5, .05, 38): coche(h)
@@ -310,7 +311,7 @@ def jardin(h):
     X0, X1, F, B = -28.6, 28.3, -12.15, 19.3; YF = -7.75; G = 'grava_f'
     # suelo
     J.manto(h, [(X0, F - 2.9), (X1 + 2.4, F - 2.9), (X1 + 2.4, B), (X1, B), (X1, F), (X0, F)], 'losa', .035, den=.35)
-    for x0, y0, x1, y1 in ((X0, F, 18.6, 5.8), (X0, 5.8, -11.8, B), (-11.8, 14.2, X1, B), (23.9, F, X1, 14.2), (12.2, 11.4, 23.9, 14.2)): J.manto(h, rect(x0, y0, x1, y1), 'pasto', .02, den=.3)
+    for c in ([(X0, F), (18.6, F), *esquina(4.05), (X0, 5.8)], rect(X0, 5.8, -11.8, B), rect(-11.8, 14.2, X1, B), rect(23.9, F, X1, 14.2), rect(12.2, 11.4, 23.9, 14.2)): J.manto(h, c, 'pasto', .02, den=.3)
     entrada(h, 21.275, F)
     J.manto(h, rect(-6.6, -4.35, 6.6, -.1), G, .045, den=.35); J.manto(h, rect(-16.6, -4.35, -6.6, -2.75), G, .045, den=.35); J.manto(h, rect(6.6, -4.35, 18.6, -2.95), G, .045, den=.35); J.manto(h, rect(-14.2, -8.55, 14.2, -7.0), G, .045, den=.35)
     J.manto(h, circulo(0, YF, 3.35, 28), G, .055, den=.35); J.manto(h, rect(-1.55, F, 1.55, YF - 2.2), 'piso_f', .07); J.manto(h, rect(-1.55, YF + 2.2, 1.55, -3.3), 'piso_f', .07); J.manto(h, rect(-2.0, F - .32, 2.0, F + .32), BL, .085, den=.6)
