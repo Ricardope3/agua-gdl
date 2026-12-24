@@ -24,6 +24,8 @@ html:has(#escena.jugando) { overflow: hidden }
 .j-marca span { position: absolute; top: 15px; transform: translateX(-50%); padding: 1px 7px; border-radius: 4px; background: var(--surface); font-size: .8rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums }
 .j-avisos { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); max-width: min(440px, calc(100% - 28px)); padding: 9px 16px; border-radius: 4px; background: var(--brand-deep); color: #fff; text-align: center }
 .j-avisos:empty { display: none }
+/* donde no caben lado a lado, el aviso va debajo del recado */
+@media (max-width: 1140px) { .j-avisos { left: 14px; top: 138px; transform: none } }
 .j-pausa { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow-y: auto; padding: 16px 20px 20px; pointer-events: auto; touch-action: auto }
 .j-pausa h2 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -.02em }
 .j-pausa dl { display: grid; gap: 1px; margin: 12px 0 18px !important }
@@ -47,6 +49,6 @@ html:has(#escena.jugando) { overflow: hidden }
 @media (pointer: coarse), (max-width: 640px), (max-height: 520px) {
   .j-tablero { top: 14px; bottom: auto; width: 128px; padding: 5px } .j-calle { display: none } .j-rel { grid-column: 1 / -1; text-align: right }
   .j-recado { width: min(230px, calc(100% - 170px)); padding: 7px 10px 8px; font-size: .84rem } .j-recado h2 { font-size: .92rem }
-  .j-avisos { top: 150px; font-size: .88rem }
+  .j-avisos { left: 50%; top: 150px; transform: translateX(-50%); font-size: .88rem }
 }
-@media (max-height: 520px) { .j-avisos { top: 14px } }
+@media (max-height: 520px) { .j-avisos { left: 258px; top: 14px; transform: none; max-width: calc(100% - 414px) } }
