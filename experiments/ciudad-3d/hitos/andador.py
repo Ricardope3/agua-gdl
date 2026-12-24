@@ -15,11 +15,12 @@ VISTAS = {
     'c': dict(ojo=_p(3850.44, -3358.12, 1.97), mira=_p(3850.44 - 9.46, -3358.12 - .29, 5.21), f=74, tam=(1600, 1200), giro=1.35),
     'v1': dict(ojo=_p(3833, -3358.6, 1.7), mira=_p(3815, -3357.2, 3.4), f=88, tam=(1600, 914)), 'v2': dict(ojo=_p(3822, -3358.4, 1.7), mira=_p(3803, -3356.6, 3.2), f=88, tam=(1600, 914)), 'v3': dict(ojo=_p(3841, -3358.4, 1.7), mira=_p(3823, -3357.2, 3.6), f=88, tam=(1600, 914)),
     'v4': dict(ojo=_p(3853, -3360.5, 1.7), mira=_p(3838, -3351.2, 4.6), f=84, tam=(1600, 914)), 'v5': dict(ojo=_p(3858, -3360, 1.8), mira=_p(3844, -3350.5, 6.2), f=84, tam=(1600, 914)), 'v6': dict(ojo=_p(3827.5, -3355.4, 1.6), mira=_p(3821.5, -3362.4, 2.9), f=92, tam=(1600, 914)),
-    'n5': dict(ojo=_p(3822, -3372, 6), mira=_p(3822, -3353, 5), f=92, tam=(1800, 700)), 's5': dict(ojo=_p(3826, -3343, 6), mira=_p(3826, -3362, 5), f=92, tam=(1800, 700)),
+    'n5': dict(ojo=_p(3822, -3372, 6), mira=_p(3822, -3353, 5), f=92, tam=(1800, 700)), **{k: dict(ojo=_p(x, -3354.3, 3.4), mira=_p(x, -3363, 3.9), f=104, tam=(1500, 960)) for k, x in (('s1', 3767), ('s2', 3782), ('s5', 3816), ('s6', 3835), ('s7', 3852))}, **{k: dict(ojo=_p(x, -3361.6, 3.4), mira=_p(x, -3353, 3.9), f=104, tam=(1500, 960)) for k, x in (('n1', 3766), ('n2', 3777), ('n3', 3789))},
+    'w1': dict(ojo=_p(3807, -3358.8, 1.7), mira=_p(3790, -3355.2, 3.2), f=84, tam=(1600, 914)), 'w2': dict(ojo=_p(3794, -3358.2, 1.7), mira=_p(3776, -3358, 2.8), f=84, tam=(1600, 914)), 'w3': dict(ojo=_p(3782, -3358.6, 1.7), mira=_p(3766, -3354.6, 3), f=84, tam=(1600, 914)), 'w4': dict(ojo=_p(3776, -3356.6, 1.7), mira=_p(3759, -3361.2, 3.2), f=84, tam=(1600, 914)), 'e1': dict(ojo=_p(3792, -3358.6, 1.7), mira=_p(3810, -3356.4, 3.6), f=84, tam=(1600, 914)),
     'aire': dict(ojo=_p(3800, -3396, 34), mira=_p(3822, -3355, 3), f=52, tam=(1500, 950)), 'aire2': dict(ojo=_p(3806, -3318, 34), mira=_p(3822, -3362, 3), f=52, tam=(1500, 950)),
     'o55': dict(ojo=_p(3759.6, -3358, 16.3), mira=_p(3812, -3358, 3), f=66, tam=(1600, 900)), 'p55': dict(ojo=_p(3848, -3358, 16.3), mira=_p(3795, -3358, 3), f=66, tam=(1600, 900))}
 CA, OR, DO, BL = (1., .72, .42), (1., .8, .5), (1., .86, .6), (.96, .97, 1.)
-RELLENO = [((-.35, -.9, -.45), .75, (.95, .95, 1.))]   # el cielo claro que le da a la acera sur, que ve al norte
+RELLENO = [((-.35, -.9, -.45), 1.25, (.97, .96, 1.))]   # el cielo claro que le da a la acera sur, que ve al norte
 
 # ---- materiales ----
 TELAS = dict(rosa='#d64f8c', rojo='#b8392f', amar='#e9be4a', turq='#2f938e', azul='#3b65a8', mora='#7d5a9b', verde='#5c9150', naran='#e08a35', crema='#efe2c6', cafe='#8a5a36')
@@ -32,6 +33,10 @@ def materiales(mt):
     L('palma_tq', '#a9764a', '#8f5f3a', mancha=.25, sucio=.4, bump=0); L('palma2_tq', '#c9a273', '#b48a5c', mancha=.2, sucio=.35, bump=0); L('verde_h_tq', '#5f8a3e', '#7ba04c', mancha=.25, sucio=.35, bump=0); L('verde_o_tq', '#3f6b38', '#568245', mancha=.25, sucio=.35, bump=0); L('lana_tq', '#f1ebdd', '#e3dac7', mancha=.12, sucio=.3, bump=.4, grano=.2)
     L('azotea_tq', '#b9674c', '#a5583f', mancha=.3, sucio=.3, bump=.05); L('losa_tq', '#cfc6b8', '#bdb3a3', mancha=.25, sucio=.3); L('lamina_tq', '#a9c4bd', '#93b0aa', mancha=.2, sucio=.3, veta=.1); L('panel_tq', '#33456b', '#2b3b5c', mancha=.15, sucio=.1, bump=0); L('tinaco_tq', '#2c2c30', '#35353a', sucio=.2, bump=0); L('adentro_tq', '#e4d3b4', '#d6c3a1', mancha=.1, sucio=.35, bump=0); L('piso_t_tq', '#b88f70', '#a97f61', mancha=.15, sucio=.3, bump=0); L('amarilla_tq', '#e8bd3f', '#dcaf35', mancha=.1, sucio=.3, bump=0)
     L('muro_v_tq', '#d9c6a6', sucio=0, mancha=.1, bump=0); L('andador_tq', '#b7a294', '#a99387', sucio=.2, mancha=.15, bump=0)
+    L('crema_m_tq', '#efe0bd', '#e4d2aa', mancha=.16, sucio=.35, veta=.2, bump=.06); L('trigo_tq', '#ecdfc4', '#dfd0b2', mancha=.22, sucio=.4, veta=.24, bump=.2, grano=.1); L('oxido_tq', '#a24c38', '#8d3f2e', mancha=.2, sucio=.35, veta=.2, bump=.08); L('cantera_tq', '#b59b7b', '#9c8265', mancha=.35, sucio=.5, veta=.3, bump=.35, grano=.2); L('azul_c_tq', '#3a86d4', '#3178c4', mancha=.08, sucio=.2, veta=.1, bump=0); L('azul_p_tq', '#a8c2dd', '#98b4d2', mancha=.2, sucio=.32, veta=.24, bump=.3, grano=.12); L('marfil_tq', '#f3ecdc', '#e7decb', mancha=.12, sucio=.3, veta=.16, bump=.05); L('oro_tq', '#cfa455', '#b88c40', mancha=.2, sucio=.3, bump=0)
+    L('vino_tq', '#a2412f', '#8f3626', mancha=.16, sucio=.32, veta=.2, bump=.06); L('calido_tq', '#f1e6d3', '#e5d7c0', mancha=.18, sucio=.36, veta=.24, bump=.1); L('parda_tq', '#7a5747', '#66473a', mancha=.35, sucio=.5, veta=.3, bump=.35, grano=.2); L('yeso_tq', '#e3dacb', '#d4c9b8', mancha=.22, sucio=.42, veta=.3, bump=.08); L('postigo_tq', '#8f3f2e', '#7c3425', mancha=.2, sucio=.35, veta=.3, bump=.1); L('arena_tq', '#d2b88d', '#c4a97e', mancha=.12, sucio=.22, bump=0); L('gris_t_tq', '#8f939b', '#82868e', mancha=.1, sucio=.2, bump=0); L('bronce_tq', '#7a5a3a', '#5f452c', mancha=.35, sucio=.4, bump=0); L('marino_tq', '#2f55a6', '#294a94', mancha=.1, sucio=.2, bump=0); L('pulpo_tq', '#7d2740', '#a03a44', mancha=.35, sucio=.3, bump=0); L('lienzo_tq', '#7fa3b2', '#7197a6', mancha=.1, sucio=.2, bump=0)
+    L('arena_p_tq', '#cdb48f', '#bda37d', mancha=.28, sucio=.4, veta=.2, bump=.25, grano=.18); L('tabla_c_tq', '#8a4e2c', '#784224', mancha=.22, bump=.15, sucio=.35, veta=.35)
+    mt.piedra('laja_tq', '#c4a67e', '#b0926b', '#8a7253', .34, .62, .025, .3, .25, .45, .16, .3); mt.piedra('ladrillo_tq', '#bb6a4c', '#a4573c', '#dcc7a8', .21, .085, .014, .25, .2, .35, .16, .25)
     for k, c in TELAS.items(): L(f'{k}_tq', c, mancha=.1, sucio=.25, veta=0, bump=0, grano=.06)
     mt.vidrio('cristal_tq', '#43545f', '#ffc074', .75); mt.vidrio('oscuro_tq', '#2a2523', '#ffb45a', .16); mt.vidrio('aparador_tq', '#6b7a80', '#ffe0b0', 1.1); mt.vidrio('foco_tq', '#f2ead6', '#ffd08a', 5.); mt.vidrio('caratula_tq', '#eef2f2', '#e8f2ff', .9)
     mt.piedra('teja_tq', '#c0714c', '#aa5d3c', '#7d4330', .42, .24, .035, .3, .2, .4, .2, .3, mota='#d08a62', cuanta=.12)
@@ -55,8 +60,8 @@ _C = [(.19, .34), (.23, .30), (.262, .35), (.215, .41), (.13, .375), (.085, .245
 def rizo(h, w, H, panza=0., r=.011, mat='fierro_tq', fino=1):
     """Un paño de herrería: dos roleos encontrados y un aro al centro. panza: cuánto se bota hacia la calle."""
     y = lambda v: -panza * sin(pi * min(1., v * 1.2)) ** 1.3 if panza else 0.; K = _C if fino else _C[1::2]
-    for q in (-1, 1): h.tubo([(q * u * w, y(v), .07 + v * (H - .1)) for u, v in K], r, mat, 4 if fino else 3, False)
-    h.tubo([(.075 * w * cos(2 * pi * i / 8), y(.47), .07 + .47 * (H - .1) + .075 * w * sin(2 * pi * i / 8)) for i in range(9)], r, mat, 3, False)
+    for q in (-1, 1): h.tubo([(q * u * w, y(v), .07 + v * (H - .1)) for u, v in K], r * 1.15, mat, 3, False)
+    h.tubo([(.075 * w * cos(2 * pi * i / 6), y(.47), .07 + .47 * (H - .1) + .075 * w * sin(2 * pi * i / 6)) for i in range(7)], r * 1.15, mat, 3, False)
 def barandal(h, C, z, H=1., paso=.8, panza=0., tipo='rizo', r=.011, mat='fierro_tq', fino=1):
     """Por un camino (x, y) con el afuera a la derecha: pasamanos, solera, postes y paños de roleos o de barrotes."""
     for d, e in ((.06, .014), (H, .024)): h.barrido(C, [(-e, d - e), (e, d - e), (e, d + e), (-e, d + e), (-e, d - e)], mat, False, z, tapas=False)
@@ -65,7 +70,7 @@ def barandal(h, C, z, H=1., paso=.8, panza=0., tipo='rizo', r=.011, mat='fierro_
         with h.en(a[0], a[1], z, degrees(atan2(b[1] - a[1], b[0] - a[0]))):
             h.repite(lambda: h.caja(-.017, -.017, 0, .017, .017, H + .05, mat), [(w * i, 0, 0) for i in range(n + 1)])
             if tipo == 'rizo': h.repite(lambda: rizo(h, w, H, panza, r, mat, fino), [(w * (i + .5), 0, 0) for i in range(n)])
-            else: m = max(2, round(l / .115)); h.repite(lambda: h.tubo([(0, 0, .06), (0, 0, H)], .009, mat, 4, False), [(l * i / m, 0, 0) for i in range(1, m)]); h.repite(lambda: h.bulto(0, 0, H * .5, .022, .022, .035, mat, 5, 3), [(l * i / m, 0, 0) for i in range(1, m, 2)])
+            else: m = max(2, round(l / .115)); h.repite(lambda: h.tubo([(0, 0, .06), (0, 0, H)], .011, mat, 3, False), [(l * i / m, 0, 0) for i in range(1, m)]); h.repite(lambda: h.torno([(.011, H * .46), (.028, H * .5), (.011, H * .54)], mat, n=4), [(l * i / m, 0, 0) for i in range(1, m, 2)])
 def balcon(h, x0, x1, z, v, H=1., g=.2, losa='negra_tq', bajo='cielo_tq', y=0, mens=(), **k):
     """Losa moldurada con su barandal; z es el piso. mens: dónde van las vigas que la cargan."""
     h.barrido([(x0, y), (x0, y - v), (x1, y - v), (x1, y)], [(-.09, 0), (-.07, g * .3), (-.02, g * .42), (-.02, g * .55), (0, g * .62), (0, g)], losa, False, z - g, tapas=False); h.tapa(rect(x0, y - v, x1, y), z, losa); h.tapa(rect(x0 + .09, y - v + .09, x1 - .09, y), z - g, bajo, abajo=True)
@@ -75,12 +80,12 @@ def hoja(h, x, y, z, w, H, g=0, nx=2, nz=3, mat='carpin_tq', vid='cristal_tq', e
     """Una hoja de ventana con sus vidrios, abierta g grados; el gozne en x."""
     with h.en(x, y, z, g):
         a, b = (w - e) / nx, (H - e) / nz; q = [rect(e + a * i, e + b * j, a * (i + 1), b * (j + 1))[::1] for i in range(nx) for j in range(nz)]; h.losa(rect(0, 0, w, H), -.02, .02, mat, huecos=q); h.plano([(e, 0, e), (w - e, 0, e), (w - e, 0, H - e), (e, 0, H - e)], vid)
-def puas(h, x0, x1, z, y=0): n = int((x1 - x0) / .13); h.repite(lambda: h.tubo([(0, 0, 0), (0, -.03, .17)], [.008, .002], 'fierro_tq', 3, False), [(x0 + (x1 - x0) * i / n, y, z) for i in range(n + 1)])
-def reja(h, x0, x1, z0, z1, y=0, paso=.12, mat='fierro_tq', trav=(.06, .5, .94), r=.012): n = max(1, round((x1 - x0) / paso)); h.repite(lambda: h.tubo([(0, 0, z0), (0, 0, z1)], r, mat, 4, False), [(x0 + (x1 - x0) * i / n, y, 0) for i in range(n + 1)]); [h.caja(x0, y - .012, z0 + (z1 - z0) * t - .015, x1, y + .012, z0 + (z1 - z0) * t + .015, mat, base=mat) for t in trav]
+def puas(h, x0, x1, z, y=0): n = int((x1 - x0) / .17); h.repite(lambda: h.tubo([(0, 0, 0), (0, -.03, .17)], [.008, .002], 'fierro_tq', 3, False), [(x0 + (x1 - x0) * i / n, y, z) for i in range(n + 1)])
+def reja(h, x0, x1, z0, z1, y=0, paso=.12, mat='fierro_tq', trav=(.06, .5, .94), r=.012): n = max(1, round((x1 - x0) / paso)); h.repite(lambda: h.tubo([(0, 0, z0), (0, 0, z1)], r * 1.1, mat, 3, False), [(x0 + (x1 - x0) * i / n, y, 0) for i in range(n + 1)]); [h.caja(x0, y - .012, z0 + (z1 - z0) * t - .015, x1, y + .012, z0 + (z1 - z0) * t + .015, mat, base=mat) for t in trav]
 def toldo(h, x0, x1, z, v, cae, mat='toldo_tq', y=0, falda=.26, onda=.26, orla='ribete_tq', lados=True, brazos=True, rayas=None):
     """Toldo con la falda en ondas. rayas: el otro color, a franjas."""
     zb = z - cae; n = max(3, round((x1 - x0) / onda)); w = (x1 - x0) / n
-    def tira(a, b, m): h.plano([(a, y - v, zb), (b, y - v, zb), (b, y, z), (a, y, z)], m); h.plano([(a, y, z - .025), (b, y, z - .025), (b, y - v, zb - .025), (a, y - v, zb - .025)], m)
+    def tira(a, b, m): h.plano([(a, y - v, zb), (b, y - v, zb), (b, y, z), (a, y, z)], m); h.den *= .5; h.plano([(a, y, z - .025), (b, y, z - .025), (b, y - v, zb - .025), (a, y - v, zb - .025)], m); h.den *= 2
     def ondas(a, k, m):   # k ondas desde a
         c = [(a + w * (i + j / 4), zb - falda * .62 - falda * .38 * sin(pi * j / 4)) for i in range(k) for j in range(5 if i == k - 1 else 4)]; c = c + [(a + w * k, zb + .004), (a, zb + .004)]; h.plano([(x, y - v - .012, q) for x, q in c], m); h.plano([(x, y - v + .004, q) for x, q in c[::-1]], m)
     if rayas: [(tira(x0 + w * i, x0 + w * (i + 1), (mat, rayas)[i % 2]), ondas(x0 + w * i, 1, (mat, rayas)[i % 2])) for i in range(n)]
@@ -96,7 +101,7 @@ def sombrilla(h, x, y, z, r, H, mat='toldo_tq', n=8, falda=.16, g=0, palo='mader
         h.torno([(.26, 0), (.26, .06), (.05, .1)], 'fierro_tq', n=10)
 def racimos(h, x, y, z, rx, ry, rz, k, mat='ficus_tq', sem=1, gordo=.42, abajo=-.5):
     """Follaje: bultos disparejos repartidos en un elipsoide."""
-    az = np.random.default_rng(sem); n, m = 7, 4
+    az = np.random.default_rng(sem); n, m = 6, 3
     for i in range(k):
         u = 1 - (1 - abajo) * (i + .5) / k; a = 2.4 * i + az.random() * .8; q = sqrt(max(0, 1 - u * u)) * (.62 + .18 * az.random()); e = gordo * (.8 + .4 * az.random()); X, Y, Z = x + rx * q * cos(a), y + ry * q * sin(a), z + rz * u * (.62 + .16 * az.random()); b = az.random() * 6.3; D = .78 + .44 * az.random((m + 1, n)); F = []
         for j in range(m + 1): t = -pi / 2 + pi * j / m; F.append([(X + rx * e * d * cos(t) * cos(b + 2 * pi * s / n), Y + ry * e * d * cos(t) * sin(b + 2 * pi * s / n), Z + rz * e * 1.05 * d * sin(t)) for s in range(n + 1) for d in ((D[j][s % n] if 0 < j < m else 1.),)])
@@ -109,7 +114,7 @@ def penca(h, x, y, z, L, n, an, mat='verde_h_tq', sem=1, sube=.9, cae=.5):
         for t, w in ((0, .5), (.35, 1.), (.7, .75), (1., .06)): d = l * t * .8 * (1.05 - s * .5); F.append([(x + c * d - q * an * w * k, y + q * d + c * an * w * k, z + l * (s * t - cae * t * t)) for k in (-.5, .5)])
         h.malla(F, mat)
 def maceta(h, x, y, z=0, r=.2, alto=.34, mat='barro_tq', planta='yuca', sem=1):
-    h.torno([(r * .68, 0), (r * .92, alto * .8), (r * 1.06, alto * .82), (r * 1.06, alto), (r * .86, alto), (r * .84, alto * .9)], mat, x, y, z, n=10, filo=30); q = z + alto * .92
+    h.torno([(r * .68, 0), (r * .92, alto * .8), (r * 1.06, alto * .82), (r * 1.06, alto), (r * .86, alto), (r * .84, alto * .9)], mat, x, y, z, n=8, filo=30); q = z + alto * .92
     if planta == 'yuca': penca(h, x, y, q, r * 3.4, 15, r * .3, sem=sem, sube=1.05, cae=.3)
     elif planta == 'helecho': penca(h, x, y, q, r * 3., 16, r * .42, 'verde_o_tq', sem, .75, .85)
     elif planta == 'flor': racimos(h, x, y, q + r * .5, r * 1.3, r * 1.3, r, 5, 'ficus_tq', sem, .5, -.2); racimos(h, x, y, q + r * .75, r * 1.25, r * 1.25, r, 6, 'bugam_tq', sem + 3, .26, .1)
@@ -127,7 +132,7 @@ def dibujo(h, cual, x, z, e, y, c1='rojo_tq', c2='amar_tq', c3='verde_h_tq'):
     if cual == 'sol': [q([(.30 * cos(t - .2), .30 * sin(t - .2)), (.5 * cos(t), .5 * sin(t)), (.30 * cos(t + .2), .30 * sin(t + .2))], c1) for t in (2 * pi * i / 10 for i in range(10))]; q(redondo(0, 0, .29, 16), c2, .006)
     elif cual == 'jarro': q(per([(.14, -.45), (.33, -.2), (.34, .05), (.2, .24), (.17, .36), (.24, .46)]), c1); q(per([(.32, -.12), (.33, .0)]), c2, .006); [q([(-.31, .1), (-.46, .2), (-.42, .38), (-.18, .34), (-.2, .28), (-.36, .3), (-.38, .2), (-.27, .14)], c1)]
     elif cual == 'flor': [q([(.12 * cos(t - .55), .12 * sin(t - .55)), (.4 * cos(t - .28), .4 * sin(t - .28)), (.47 * cos(t), .47 * sin(t)), (.4 * cos(t + .28), .4 * sin(t + .28)), (.12 * cos(t + .55), .12 * sin(t + .55))], c1) for t in (2 * pi * i / 6 + .5 for i in range(6))]; q(redondo(0, 0, .15, 12), c2, .006)
-    elif cual == 'agave': [q([(u * .06 - .045 * cos(t), -.4 - .045 * sin(t) * 0), (u * .06 + .045 * cos(t), -.4), (.62 * sin(t) + .05 * cos(t), -.4 + .5 * cos(t)), (.95 * sin(t) * .62, -.4 + .9 * cos(t) * .95), (.62 * sin(t) - .05 * cos(t), -.4 + .5 * cos(t))], c1, .002 * i) for i, (t, u) in enumerate((radians(g), g / 30) for g in (-66, 66, -40, 40, -17, 17, 0))]
+    elif cual == 'agave': [q([(u * .06 - .045 * cos(t), -.4), (u * .06 + .045 * cos(t), -.4), (.62 * sin(t) + .05 * cos(t), -.4 + .5 * cos(t)), (.95 * sin(t) * .62, -.4 + .9 * cos(t) * .95), (.62 * sin(t) - .05 * cos(t), -.4 + .5 * cos(t))], c1, .002 * i) for i, (t, u) in enumerate((radians(g), g / 30) for g in (-66, 66, -40, 40, -17, 17, 0))]
     elif cual == 'ave': q([(-.5, .05), (-.3, -.06), (.0, -.2), (.22, -.16), (.36, .06), (.5, .12), (.37, .18), (.27, .26), (.14, .2), (.08, .06), (-.06, .1), (-.16, .42), (-.24, .12)], c1); q(redondo(.27, .16, .028, 6), c2, .006)
     elif cual == 'corazon': q(per([(0, -.42), (.38, -.02), (.44, .2), (.32, .36), (.14, .36), (0, .22)])[:-1], c1); q(per([(0, -.2), (.18, .02), (.16, .16), (0, .08)])[:-1], c2, .006)
     elif cual == 'paletas': [(q([(u - .1, -.2), (u + .1, -.2), (u + .1, .28), (u + .06, .38), (u - .06, .38), (u - .1, .28)], m), q([(u - .025, -.42), (u + .025, -.42), (u + .025, -.2), (u - .025, -.2)], c2)) for u, m in ((-.3, c1), (0, c3), (.3, 'rosa_tq'))]
@@ -137,7 +142,7 @@ def rotulo(h, x, z, w, a, k=5, y=0, mat='tabla_tq', sem=1):   # un renglón de a
     az = np.random.default_rng(sem)
     for i in range(k): u = x + (i - (k - 1) / 2) * w / k; e = w / k * .36; P2(h, [(u - e, z), (u, z - a / 2), (u + e, z), (u, z + a / 2)] if i % 2 else redondo(u, z, min(e, a / 2) * .8, 10), y - .012, mat)
 def arbotante(h, x, z, v, y=0, r=.014, mat='fierro_tq'):   # la ménsula de roleos que carga un letrero: sale v hacia la calle
-    barra(h, (x, y, z), (x, y - v, z), r); [h.tubo([(x, y - a, z - b) for a, b in suave(c, 2)], r * .8, mat, 4, False) for c in ([(.02, v * .52), (v * .16, v * .42), (v * .3, v * .24), (v * .26, v * .1), (v * .15, v * .12), (v * .16, v * .22), (v * .24, v * .2)], [(v * .34, .02), (v * .5, v * .2), (v * .66, v * .16), (v * .64, v * .06), (v * .56, v * .08)], [(v * .72, .02), (v * .84, v * .13), (v * .94, v * .08), (v * .9, .03)])]
+    barra(h, (x, y, z), (x, y - v, z), r); [h.tubo([(x, y - a, z - b) for a, b in suave(c, 2)], r * .9, mat, 3, False) for c in ([(.02, v * .52), (v * .16, v * .42), (v * .3, v * .24), (v * .26, v * .1), (v * .15, v * .12), (v * .16, v * .22), (v * .24, v * .2)], [(v * .34, .02), (v * .5, v * .2), (v * .66, v * .16), (v * .64, v * .06), (v * .56, v * .08)], [(v * .72, .02), (v * .84, v * .13), (v * .94, v * .08), (v * .9, .03)])]
 def colgado(h, x, z, w, a, v, cuales, y=0, redonda=False, fondo='tabla_tq', **k):   # letrero que cuelga de su arbotante, atravesado a la calle
     arbotante(h, x, z + a / 2 + .12, v, y)
     with h.en(x, y - v * .55, 0, 90):
@@ -149,7 +154,7 @@ def colgado(h, x, z, w, a, v, cuales, y=0, redonda=False, fondo='tabla_tq', **k)
 def linterna(h, x, y, z, e=1., brazo=0.):   # farolito de cuatro caras; brazo: a qué distancia del muro cuelga
     if brazo: h.tubo([(x, y + brazo, z + .42 * e), (x, y + brazo * .5, z + .52 * e), (x, y, z + .4 * e)], .012, 'fierro_tq', 4, False)
     h.torno([(.055 * e, 0), (.1 * e, .28 * e)], 'foco_tq', x, y, z, n=4, suave=False, g=45); h.torno([(.03 * e, -.05 * e), (.065 * e, -.005 * e), (.06 * e, .0)], 'fierro_tq', x, y, z, n=4, suave=False, g=45); h.torno([(.135 * e, .28 * e), (.12 * e, .31 * e), (.03 * e, .4 * e), (.012 * e, .46 * e)], 'fierro_tq', x, y, z, n=4, suave=False, g=45)
-    for i in range(4): a = radians(45 + 90 * i) + pi / 4 * 0; barra(h, (x + .058 * e * cos(a) * 1.42 * .72, y + .058 * e * sin(a) * 1.42 * .72, z), (x + .104 * e * cos(a) * 1.42 * .72, y + .104 * e * sin(a) * 1.42 * .72, z + .28 * e), .008 * e)
+    for i in range(4): a = radians(45 + 90 * i); barra(h, (x + .058 * e * cos(a) * 1.42 * .72, y + .058 * e * sin(a) * 1.42 * .72, z), (x + .104 * e * cos(a) * 1.42 * .72, y + .104 * e * sin(a) * 1.42 * .72, z + .28 * e), .008 * e)
 def poste(h, x, y, alto=4.1):   # el farol de la calle, de fuste acanalado
     h.torno([(.2, 0), (.2, .12), (.13, .2), (.13, .62), (.155, .66), (.155, .74), (.075, .86), (.062, alto - .5), (.085, alto - .47), (.085, alto - .42), (.04, alto - .36), (.05, alto - .12)], 'fierro_tq', x, y, n=10, filo=30); linterna(h, x, y, alto - .1, 1.9)
 
@@ -160,28 +165,33 @@ def cuarto(h, x0, x1, y0, y1, z0, z1, muro='adentro_tq', piso='piso_t_tq', techo
 def blusa(h, a, b, vuelo=1.):   # un huipil en su gancho, con el bordado del pecho y la orilla
     c = [(-.2 * vuelo, -.62), (.2 * vuelo, -.62), (.16, -.2), (.3, -.27), (.34, -.12), (.12, .02), (.05, -.03), (-.05, -.03), (-.12, .02), (-.34, -.12), (-.3, -.27), (-.16, -.2)]; h.plano([(x, 0, z) for x, z in c], a); h.plano([(x, .03, z) for x, z in c[::-1]], a); P2(h, [(-.12, -.24), (.12, -.24), (.13, -.06), (.05, -.07), (-.05, -.07), (-.13, -.06)], -.008, b); P2(h, [(-.195 * vuelo, -.57), (.195 * vuelo, -.57), (.19 * vuelo, -.5), (-.19 * vuelo, -.5)], -.008, b); barra(h, (0, .015, -.02), (0, .015, .12), .006)
 def rebozo(h, a, b, w=.42, l=1.1): [P2(h, rect(-w / 2, -l + l * i / 7, w / 2, -l + l * (i + 1) / 7), 0, (a, b)[i % 2]) for i in range(7)]; h.plano([(w / 2, .02, -l), (-w / 2, .02, -l), (-w / 2, .02, 0), (w / 2, .02, 0)], a)
-def sombrero(h, mat='palma2_tq', cinta='rojo_tq'): h.torno([(.24, .05), (.17, .0), (.1, .015), (.095, .05), (.088, .13), (.05, .15), (0, .145)], mat, n=10, filo=40); h.torno([(.1, .02), (.097, .05)], cinta, n=10)
-def jarro(h, mat, b='crema_tq', e=1.): h.torno([(.05 * e, 0), (.1 * e, .08 * e), (.1 * e, .15 * e), (.055 * e, .22 * e), (.07 * e, .27 * e)], mat, n=7, filo=60); h.torno([(.101 * e, .1 * e), (.102 * e, .135 * e)], b, n=7)
+def sombrero(h, mat='palma2_tq', cinta='rojo_tq'): h.torno([(.24, .05), (.1, .01), (.09, .13), (0, .15)], mat, n=8, filo=80); h.torno([(.101, .02), (.098, .05)], cinta, n=8)
+def jarro(h, mat, b='crema_tq', e=1.): h.torno([(.05 * e, 0), (.1 * e, .11 * e), (.055 * e, .22 * e), (.07 * e, .27 * e)], mat, n=6, filo=80); h.torno([(.1 * e, .095 * e), (.1 * e, .135 * e)], b, n=6)
 def repisa(h, x0, x1, y, z, f=.3, mat='madera_tq'): h.caja(x0, y - f, z - .03, x1, y, z, mat, base=mat)
 _T = ['rosa_tq', 'turq_tq', 'amar_tq', 'azul_tq', 'rojo_tq', 'mora_tq', 'verde_tq', 'naran_tq', 'crema_tq']
 def fila(h, hace, x0, x1, y, z, paso, sem, k=3):   # una hilera de cosas de k colores, salteadas
     n = max(1, int((x1 - x0) / paso)); az = np.random.default_rng(sem); c = [_T[i] for i in az.permutation(len(_T))[:k]]; d = [i % k for i in range(n)]
     for j in range(k): h.repite(lambda: hace(c[j], c[(j + 1) % k]), [(x0 + (x1 - x0) * (i + .5) / n, y, z) for i in range(n) if d[i] == j])
+def surtido(h, l, tipo, sem, z):
+    """La mercancía de una pared de l metros, con el muro en y = 0."""
+    R = lambda Q, hace, paso, k=3, d=.17, f=.3, m=0.: [(repisa(h, .05, l - .05, 0, z + q, f), fila(h, hace, .1 + m, l - .1 - m, -d, z + q, paso, sem + int(q * 9), k)) for q in Q]
+    if tipo == 'ropa': [fila(h, lambda a, b: blusa(h, a, b), .1, l - .1, -.08 - .12 * i, z + q, .56, sem + i) for i, q in enumerate((1.3, 2.35))]
+    elif tipo == 'sombreros': R((.75, 1.3, 1.85, 2.4), lambda a, b: sombrero(h, 'palma2_tq' if a in ('amar_tq', 'crema_tq', 'naran_tq') else 'crema_tq', b), .54, d=.24)
+    elif tipo in ('barro', 'platos'): R((.55, 1.05, 1.55, 2.05), lambda a, b: jarro(h, a, b, 1.25), .36); [fila(h, lambda a, b: (h.disco(0, 0, 0, .17, a, 10), h.disco(0, -.012, 0, .1, b, 8)), .1, l - .1, -.02, z + q, .42, sem + int(q)) for q in ((2.45, 2.88) if tipo == 'platos' else (2.55,))]
+    elif tipo == 'paletas': tablero(h, l / 2, z + 1.75, min(l * .86, 2.6), 1.1, ('paletas', 'paletas', 'paletas'), 'cal_tq', 'rosa_tq')
+    elif tipo == 'panes': R((.5, .95, 1.4), lambda a, b: h.bulto(0, 0, .07, .13, .11, .08, 'ribete_tq' if a in _T[:5] else 'madera_tq', 6, 3), .3); tablero(h, l / 2, z + 2.3, min(l * .7, 1.5), .6, ('corazon',), 'rojo_tq', 'crema_tq', colores=('crema_tq', 'amar_tq', 'crema_tq'))
+    elif tipo == 'plata': R((1.0, 1.5, 2.0, 2.45), lambda a, b: h.caja(-.07, -.05, 0, .07, .05, .2, a), .26); P2(h, rect(.05, z + .1, l - .05, z + .9), -.02, 'aparador_tq')
+    elif tipo == 'huaraches': R((.35, .8, 1.25, 1.7, 2.15), lambda a, b: h.caja(-.055, -.13, 0, .055, .13, .08, a), .2, 4)
 def tienda(h, x0, x1, tipo, sem, y=.92, z=.12, z1=2.72, hondo=2.3):
-    """Un local por dentro: el cuarto y su mercancía. y: donde empieza."""
-    m = (x0 + x1) / 2; w = x1 - x0; Y = y + hondo; cuarto(h, x0, x1, y, Y, z, z1 + .7)
-    if tipo == 'ropa': [fila(h, lambda a, b: blusa(h, a, b), x0 + .15, x1 - .15, Y - .12 - .5 * (i == 0), z + q, .5, sem + i) for i, q in enumerate((1.35, 2.35))]; [fila(h, lambda a, b: rebozo(h, a, b), x0 + .1, x0 + w * .34, y + .55, z + 2.4, .44, sem + 5, 2)]
-    elif tipo == 'sombreros':
-        for q in (.7, 1.25, 1.8, 2.3): repisa(h, x0 + .08, x1 - .08, Y, z + q); fila(h, lambda a, b: sombrero(h, 'palma2_tq' if a in ('amar_tq', 'crema_tq', 'naran_tq') else 'crema_tq', b), x0 + .25, x1 - .25, Y - .22, z + q, .5, sem + int(q * 9))
-        fila(h, lambda a, b: rebozo(h, a, b, .36, .8), x0 + .1, x1 - .1, y + .3, z1 + .45, .5, sem + 7)
-    elif tipo in ('barro', 'platos'):
-        for q in (.55, 1.05, 1.55, 2.05): repisa(h, x0 + .08, x1 - .08, Y, z + q); fila(h, lambda a, b: jarro(h, a, b, 1.15), x0 + .15, x1 - .15, Y - .16, z + q, .3, sem + int(q * 9))
-        if tipo == 'platos': [fila(h, lambda a, b: (h.disco(0, 0, 0, .16, a, 12), h.disco(0, -.012, 0, .1, b, 12), h.disco(0, -.02, 0, .045, 'crema_tq', 8)), x0 + .1, x1 - .1, Y - .02, z + q, .42, sem + 3 + int(q)) for q in (2.45, 2.85)]
-        h.caja(x0 + .3, y + .5, z, x1 - .5, y + .95, z + .5, 'madera_tq'); fila(h, lambda a, b: jarro(h, a, b, 1.7), x0 + .35, x1 - .55, y + .72, z + .5, .42, sem + 9)
-    elif tipo == 'paletas': h.caja(x0 + .25, y + .35, z, x1 - .4, y + 1.0, z + .95, 'cal_tq'); P2(h, rect(x0 + .35, z + .5, x1 - .5, z + .85), y + .342, 'aparador_tq'); fila(h, lambda a, b: h.caja(-.1, -.16, 0, .1, .16, .06, a), x0 + .35, x1 - .5, y + .66, z + .95, .25, sem, 5); tablero(h, m, z + 2.1, w * .8, .9, ('paletas', 'paletas', 'paletas'), 'cal_tq', 'rosa_tq', Y)
-    elif tipo == 'panes': h.caja(x0 + .2, y + .45, z, x1 - .3, y + 1.05, z + 1.25, 'cal_tq'); P2(h, rect(x0 + .28, z + .25, x1 - .38, z + 1.15), y + .442, 'aparador_tq'); [fila(h, lambda a, b: h.bulto(0, 0, .05, .11, .09, .07, 'ribete_tq' if a in _T[:5] else 'madera_tq', 7, 3), x0 + .3, x1 - .4, y + .43, z + q, .24, sem) for q in (.32, .72)]; tablero(h, m, z + 2.2, w * .55, .6, ('corazon',), 'rojo_tq', 'crema_tq', Y, colores=('crema_tq', 'amar_tq', 'crema_tq'))
-    elif tipo == 'plata': h.caja(x0 + .25, y + .6, z, x1 - .25, y + 1.1, z + .92, 'tabla_tq'); P2(h, rect(x0 + .3, z + .45, x1 - .3, z + .88), y + .592, 'aparador_tq'); [(repisa(h, x0 + .3, x1 - .3, Y, z + q, .28, 'cal_tq'), P2(h, rect(x0 + .3, z + q + .05, x1 - .3, z + q + .42), Y - .02, 'aparador_tq'), fila(h, lambda a, b: h.caja(-.05, -.05, 0, .05, .05, .15, a), x0 + .35, x1 - .35, Y - .17, z + q, .2, sem + int(q * 7))) for q in (1.1, 1.6, 2.1)]
-    elif tipo == 'huaraches': [(repisa(h, x0 + .06, x1 - .06, Y, z + q), fila(h, lambda a, b: h.caja(-.05, -.13, 0, .05, .13, .07, a), x0 + .1, x1 - .1, Y - .17, z + q, .17, sem + int(q * 9), 4)) for q in (.35, .75, 1.15, 1.55, 1.95, 2.35)]
+    """Un local: el cuarto, mercancía en las tres paredes (desde la calle se ven más las de los lados), focos y algo a la puerta. y: donde empieza."""
+    w = x1 - x0; Y = y + hondo; m = (x0 + x1) / 2; cuarto(h, x0, x1, y, Y, z, z1 + .7)
+    with h.en(x0, Y): surtido(h, w, tipo, sem, z)
+    with h.en(x0, y + .1, 0, 90): surtido(h, hondo - .4, tipo, sem + 1, z)
+    with h.en(x1, Y - .3, 0, -90): surtido(h, hondo - .4, tipo, sem + 2, z)
+    focos(h, [(m, y + hondo * k, z1 + .1) for k in (.25, .7)], .1, .55); r = lambda a, b: rebozo(h, a, b, .3, .62)
+    if tipo in ('ropa', 'sombreros', 'huaraches', 'plata'): barra(h, (x0, y + .12, z1 + .02), (x1, y + .12, z1 + .02)); fila(h, r if tipo != 'sombreros' else lambda a, b: sombrero(h, 'palma2_tq', a), x0 + .1, x1 - .1, y + .12, z1 if tipo != 'sombreros' else z1 - .2, .42, sem + 3, 4)
+    if tipo in ('barro', 'platos'): fila(h, lambda a, b: (jarro(h, a, b, 1.0), h.tubo([(0, 0, .26), (0, 0, .5)], .005, 'fierro_tq', 3, False)), x0 + .15, x1 - .15, y + .1, z1 - .5, .4, sem + 3); h.caja(x0 + .12, y + .15, z, x0 + .12 + w * .34, y + .75, z + .52, 'madera_tq'); fila(h, lambda a, b: jarro(h, a, b, 1.9), x0 + .15, x0 + .1 + w * .34, y + .42, z + .52, .46, sem + 9)
+    if tipo in ('paletas', 'panes', 'plata'): h.caja(x0 + .2, y + .5, z, x1 - .3 - w * .25, y + 1.05, z + .95, 'cal_tq' if tipo != 'plata' else 'tabla_tq'); P2(h, rect(x0 + .3, z + .42, x1 - .4 - w * .25, z + .87), y + .492, 'aparador_tq'); fila(h, lambda a, b: h.caja(-.1, -.15, 0, .1, .15, .07, a), x0 + .28, x1 - .36 - w * .25, y + .77, z + .95, .27, sem, 5)
 def caballete(h, x, y, g, fondo, a=1.25, w=.68):   # el anuncio de dos hojas en la banqueta
     with h.en(x, y, 0, g):
         for s in (0, 180):
@@ -202,7 +212,7 @@ def abanicos(h, x, y):
         for s in range(2 if i % 3 else 1):
             r = .34 + .2 * az.random(); a = az.random() * 6.28; k = 9; o = az.random() * 1.4 - .7; gx = 150 * az.random() - 75 + (0, 180)[s]
             with h.en(x + u + .1 * o, y + .22 * (1 - 2 * s) * -1, z, gx):   # un abanico plisado
-                c, q = cos(a), sin(a); F = [[(r * t * cos(p) * c - r * t * sin(p) * q, -.03 - (.05 if j % 2 else 0) * t - .1 * t, r * t * cos(p) * q + r * t * sin(p) * c) for j in range(k + 1) for p in (-1.35 + 2.7 * j / k,)] for t in (.08, 1.)]; h.malla(F if (F[0][0][0] * 0 + 1) else F, ('palma_tq', 'palma2_tq')[az.random() < .35], suave=False)
+                c, q = cos(a), sin(a); F = [[(r * t * cos(p) * c - r * t * sin(p) * q, -.03 - (.05 if j % 2 else 0) * t - .1 * t, r * t * cos(p) * q + r * t * sin(p) * c) for j in range(k + 1) for p in (-1.35 + 2.7 * j / k,)] for t in (.08, 1.)]; h.malla(F, ('palma_tq', 'palma2_tq')[az.random() < .35], suave=False)
         if i % 5 == 2: racimos(h, x + u, y - .28, z, .17, .13, .15, 4, 'bugam_tq', i, .55, -.3)
         if i % 7 == 4: penca(h, x + u, y - .22, z, .55, 8, .06, 'verde_h_tq', i, .5, .9)
     maceta(h, x + .75, y - .62, 0, .24, .4, 'cal_tq', 'mata', 5); maceta(h, x + 1.45, y - .5, 0, .2, .42, 'barro_tq', 'yuca', 6); maceta(h, x - 1.0, y - .55, 0, .2, .3, 'barro_tq', 'helecho', 7)
@@ -258,12 +268,12 @@ def casa_naranja(h):
         if t != 'cafe': h.caja(a, Y - .02, alto, b, Y + .05, alto + .07, 'fierro_tq', base='fierro_tq'); P2(h, rect(a, alto + .07, b, Z), Y + .03, 'cielo_tq'); n = max(2, round((b - a) / .95)); w = (b - a) / n; h.repite(lambda: rizo(h, w, Z - alto - .04, 0, .013), [(a + w * (j + .5), Y - .01, alto + .04) for j in range(n)])
         # las rejas de la puerta, abiertas de lado a lado
         if t == 'reja': reja(h, a, b, .1, alto, Y, .11, trav=(.02, .36, .4, .98)); n = 3; w = (b - a) / n; h.repite(lambda: rizo(h, w, .8, 0, .011), [(a + w * (j + .5), Y - .02, 1.12) for j in range(n)])
-        elif t != 'cafe':
-            for s, x, g in ((False, a + .02, -78), (True, b - .02, -70)):
+        elif t in ('platos', 'paletas', 'ropa', 'huaraches'):
+            for s, x, g in ((False, a + .03, -89), (True, b - .03, -89)):
                 with h.en(x, Y, 0, 0, 1, s):
-                    with h.en(0, 0, 0, g): w = min(.85, (b - a) * .28); reja(h, 0, w, .14, alto - .05, 0, .105, trav=(.0, .4, 1.)); rizo_ = h.en(w / 2, 0, 1.2); rizo_.__enter__(); rizo(h, w, .75, 0, .01); rizo_.__exit__(None, None, None)
+                    with h.en(0, 0, 0, g): w = .58; reja(h, 0, w, .14, alto - .05, 0, .115, trav=(.0, .4, 1.)); rizo_ = h.en(w / 2, 0, 1.2); rizo_.__enter__(); rizo(h, w, .75, 0, .01); rizo_.__exit__(None, None, None)
     # el lienzo de la puerta roja y la ventana enrejada
-    A, B = PI[-1] + .23, X1; h.muro((A, Y), (B, Y), 0, Z, m, [dict(tipo='rect', u=1.05 - .0, z=.06, w=1.55, h=2.55, prof=.2, fondo='tabla_tq', hojas=2, filas=5, jamba='negra_tq'), dict(tipo='rect', u=4.05, z=.85, w=1.25, h=1.95, prof=.26, fondo='cristal_tq', jamba='negra_tq')])
+    A, B = PI[-1] + .23, X1; h.muro((A, Y), (B, Y), 0, Z, m, [dict(tipo='rect', u=1.05, z=.06, w=1.55, h=2.55, prof=.2, fondo='tabla_tq', hojas=2, filas=5, jamba='negra_tq'), dict(tipo='rect', u=4.05, z=.85, w=1.25, h=1.95, prof=.26, fondo='cristal_tq', jamba='negra_tq')])
     h.moldura([(A + 1.825, Y, .0), (A + 1.825, Y, 2.61), (A + .275, Y, 2.61), (A + .275, Y, 0)], (0, -1, 0), K, 'negra_tq'); h.moldura([(A + 3.425, Y, .85), (A + 4.675, Y, .85), (A + 4.675, Y, 2.8), (A + 3.425, Y, 2.8)], (0, -1, 0), K, 'negra_tq', cerrada=True); reja(h, A + 3.42, A + 4.68, .85, 2.8, Y - .1, .125, trav=(.0, .33, .66, 1.))
     h.barrido([(A, Y), (B, Y)], [(0, 0), (.03, 0), (.03, .42), (0, .44)], 'naranja2_tq', False)
     # el costado de la calle que cruza: ventana con marco, el paño amarillo y su cornisa
@@ -272,7 +282,7 @@ def casa_naranja(h):
         for u, z, w, k in ((12.2, 5.05, 1.5, 1.35), (8.6, 5.05, 1.2, 1.35), (4.2, .9, 1.4, 1.8)): h.moldura([(u - w / 2, 0, z), (u + w / 2, 0, z), (u + w / 2, 0, z + k), (u - w / 2, 0, z + k)], (0, -1, 0), K, 'negra_tq', cerrada=True); hoja(h, u - w / 2 + .02, .0, z + .03, w * .45, k - .06, -40)
         h.moldura([(8.05, 0, .1), (8.05, 0, 2.6), (6.75, 0, 2.6), (6.75, 0, .1)], (0, -1, 0), K, 'negra_tq'); tienda(h, 10.0, 13.15, 'barro', 71, .3, .1, 2.7, 1.2); tablero(h, 10.2, 5.7, .75, 1.3, ('flor',), 'cal_tq', 'azul_tq', colores=('azul_tq', 'amar_tq', 'verde_h_tq')); tablero(h, 13.35, 3.35, .62, .4, (), 'azul_tq', 'cal_tq', orla=.03); rotulo(h, 13.35, 3.35, .5, .1, 5, -.057, 'cal_tq'); toldo(h, 9.6, 13.4, 3.35, 1.2, .55); maceta(h, 11.0, -.3, 4.4, .16, .28, planta='flor', sem=15); h.barrido([(0, 0), (14, 0)], [(0, 0), (.03, 0), (.03, .5), (0, .52)], 'naranja2_tq', False)
     # la azotea: el pretil de herrería con plantas, la pérgola negra y las sombrillas
-    F = 8.62; h.tapa([(X0 + .1, .1), (22.4, .1), (22.4, 7), (X0 + .1, 7)], F, 'losa_tq'); barandal(h, [(X0 + .12, 7), (X0 + .12, .1), (X1 - .1, .1)], F + .2, .82, .95, r=.013, fino=0); az = np.random.default_rng(5)
+    F = 8.62; h.den = .4; h.tapa([(X0 + .1, .1), (22.4, .1), (22.4, 7), (X0 + .1, 7)], F, 'losa_tq'); h.den = 1.; barandal(h, [(X0 + .12, 7), (X0 + .12, .1), (X1 - .1, .1)], F + .2, .82, .95, r=.013, fino=0); az = np.random.default_rng(5)
     for i in range(17): x = X0 + 1.1 + 2.25 * i + az.random(); h.caja(x - .55, .22, F, x + .55, .48, F + .34, 'barro_tq'); racimos(h, x, .28, F + .5, .62, .3, .34 + .2 * az.random(), 6, ('ficus_tq', 'ficus2_tq')[i % 2], 60 + i, .5, -.4)
     for i in (0, 3, 4, 8, 12, 15): x = X0 + 1.6 + 2.25 * i; racimos(h, x, -.12, F - .22, .55, .16, .5, 7, ('ficus_tq', 'bugam_tq')[i % 4 == 0], 80 + i, .45, -1.)
     for x in (2.2, 8.2, 14.2, 20.2):
@@ -283,10 +293,12 @@ def casa_naranja(h):
     for x in (2.25, 8.25, 14.25): h.malla([[(x + .12 * (j % 2) + .08 * j, .8 + (.04 if j % 2 else 0), z) for j in range(6)] for z in (F, 11.2)], 'cal_tq', suave=False)
     for x, y, r in ((5.2, 2.4, 1.25), (11.2, 2.2, 1.25), (17.2, 2.6, 1.25)): h.torno([(.42, .72), (.42, .76), (.04, .76)], 'madera_tq', x, y, F, n=10, filo=30); barra(h, (x, y, F), (x, y, F + .74), .03)
     for i, x in enumerate((24.0, 26.9, 29.6, 32.3, 35.0, 37.8)): sombrilla(h, x, 1.5 + .3 * (i % 2), F, 1.35, 2.5 + .12 * (i % 3), g=11 * i)
+    h.plano([(X1, 0, Z), (X1, .8, Z), (X1, .8, C), (X1, 0, C)], m)
     # atrás: la lámina verde pálido, tinacos y paneles; y los muros que no dan a la calle
+    h.den = .3
     h.tapa([(22.4, .1), (X1, .1), (X1, 3), (22.4, 3)], F, 'losa_tq'); h.prisma(rect(22.4, 3, 36.2, 13.6), 7.5, 9.6, 'blanco_tq', tapa=False); h.repite(lambda: h.plano([(0, 2.8, 9.62), (.46, 2.8, 9.62), (.46, 13.8, 10.05), (0, 13.8, 10.05)], 'lamina_tq'), [(22.2 + .5 * i, 0, .03 * (i % 2)) for i in range(28)]); h.tapa(rect(22.2, 2.8, 36.4, 13.8), 9.58, 'lamina_tq')
     h.plano([(X1, .8, 0), (X1, 14.4, 0), (X1, 14.4, C), (X1, .8, C)], m); h.plano([(22.4, 14.4, 0), (22.4, 7, 0), (22.4, 7, C), (22.4, 14.4, C)], m); h.plano([(22.4, 7, 0), (X0, 7, 0), (X0, 7, C), (22.4, 7, C)], m); h.plano([(X1, 14.4, 0), (22.4, 14.4, 0), (22.4, 14.4, C), (X1, 14.4, C)], m); h.tapa(rect(36.4, 3, X1, 14.4), C + .1, 'azotea_tq')
-    [h.torno([(.55, 0), (.55, 1.1), (.3, 1.35), (.28, 1.45), (0, 1.45)], 'tinaco_tq', x, y, C + .3, n=12, filo=30) for x, y in ((38.2, 11.8), (38.4, 10.2))]
+    [h.torno([(.55, 0), (.55, 1.1), (.3, 1.35), (.28, 1.45), (0, 1.45)], 'tinaco_tq', x, y, C + .3, n=12, filo=30) for x, y in ((38.2, 11.8), (38.4, 10.2))]; h.den = 1.
 
 def torreon(h):
     """El cuerpo alto de la esquina del jardín: dos portadas de piedra negra, una a cada calle, bajo un renglón de respiraderos."""
@@ -298,22 +310,287 @@ def torreon(h):
         cuarto(h, a, b, .45, 3.4, .06, 3.3, 'adentro_tq', 'piso_t_tq'); h.caja(a, .02, 3.3, b, .5, 3.95, 'cal_tq', base='cal_tq'); h.caja(a + .1, .7, .06, b - .5, 1.15, 1.12, 'noche_tq'); h.caja(a + .05, .62, 1.12, b - .45, 1.2, 1.17, 'cal_tq'); [h.torno([(.03, 0), (.045, .12), (.045, .2), (.015, .26), (.015, .32)], c, a + .3 + .22 * i, .95, 1.17, n=6) for i, c in enumerate(('verde_h_tq', 'tabla_tq', 'amar_tq', 'verde_h_tq', 'rojo_tq'))]
         P2(h, rect(a, 3.95, b, 7.06), .43, 'cristal_tq'); [h.caja(a + 2.1 * t - .04, .36, 3.95, a + 2.1 * t + .04, .43, 7.06, 'carpin_tq') for t in (.02, .5, .98)]; [h.caja(a, .36, z - .04, b, .43, z + .04, 'carpin_tq', base='carpin_tq') for z in (4.0, 6.2, 7.02)]; barandal(h, [(a, .1), (b, .1)], 3.95, 1., .7, 0.)
         x0 = a - 1.72 if junto < 0 else b + .52   # el portón de duelas en diagonal, abierto contra el muro
-        h.caja(x0, -.1, .06, x0 + 1.2, -.02, 3.2, 'duela_tq'); [barra(h, (x0 + max(0, d - 3.1), -.105, .1 + min(3.05, d) if junto < 0 else .1 + max(0, d - 1.2) * 0 + min(3.05, d)), (x0 + min(1.2, d), -.105, .1 + max(0., d - 1.2)), .009, 'tabla_tq', 3) for d in [.3 * i for i in range(1, 14)]]
+        h.caja(x0, -.1, .06, x0 + 1.2, -.02, 3.2, 'duela_tq'); [barra(h, (x0 + max(0, d - 3.1), -.105, .1 + min(3.05, d)), (x0 + min(1.2, d), -.105, .1 + max(0., d - 1.2)), .009, 'tabla_tq', 3) for d in [.3 * i for i in range(1, 14)]]
         x = l - .95 if junto < 0 else .95; colgado(h, x, 6.15, 1., 1., 1.25, ('agave',), 0, True, 'noche_tq', c1='crema_tq'); tablero(h, x, 2.85, .8, .4, (), 'azul_tq', 'cal_tq', orla=.03); rotulo(h, x, 2.85, .62, .1, 6, -.057, 'cal_tq')
-    with h.en(X0, Y): cara(X1 - X0, 2.7, -1); h.muro((5.1, -.02), (5.6, -.02), 7.55, 8.45, 'cal_tq', [dict(tipo='arco', u=.25, z=7.65, w=.34, h=.66, prof=.0, fondo='azul_tq')]) if 0 else None; P2(h, vano('arco', 5.25, 7.5, .56, .95, 8), -.03, 'cal_tq'); P2(h, vano('arco', 5.25, 7.6, .38, .75, 8), -.04, 'azul_tq'); h.figura(5.25, -.1, 7.62, .55, 'crema_tq', n=8, brazo=False, tocado='velo')
+    with h.en(X0, Y): cara(X1 - X0, 2.7, -1); P2(h, vano('arco', 5.25, 7.5, .56, .95, 8), -.03, 'cal_tq'); P2(h, vano('arco', 5.25, 7.6, .38, .75, 8), -.04, 'azul_tq'); h.figura(5.25, -.1, 7.62, .55, 'crema_tq', n=8, brazo=False, tocado='velo')
     with h.en(X1, Y, 0, 90): cara(W, 3.1, 1)
-    h.barrido([(X0, Y + W), (X0, Y), (X1, Y), (X1, Y + W)], [(0, 0), (.06, .04), (.06, .2), (.16, .26), (.16, .36), (.26, .44), (.26, .58), (-.2, .6)], 'blanco_tq', False, Z); h.plano([(X0, Y + W, 7), (X0, Y, 7), (X0, Y, Z), (X0, Y + W, Z)], m); h.plano([(X1, Y + W, 0), (X0, Y + W, 0), (X0, Y + W, Z), (X1, Y + W, Z)], m); h.tapa(rect(X0, Y, X1, Y + W), Z + .3, 'losa_tq')
+    h.barrido([(X0, Y + W), (X0, Y), (X1, Y), (X1, Y + W)], [(0, 0), (.06, .04), (.06, .2), (.16, .26), (.16, .36), (.26, .44), (.26, .58), (-.2, .6)], 'blanco_tq', False, Z); h.den = .3; h.plano([(X0, Y + W, 7), (X0, Y, 7), (X0, Y, Z), (X0, Y + W, Z)], m); h.plano([(X1, Y + W, 0), (X0, Y + W, 0), (X0, Y + W, Z), (X1, Y + W, Z)], m); h.tapa(rect(X0, Y, X1, Y + W), Z + .3, 'losa_tq')
     # los paneles del techo y el ala baja que sigue hacia el norte
-    [h.plano([(41.0 + 1.9 * i, Y + 1.2 + 2.2 * j, 10.35), (42.75 + 1.9 * i, Y + 1.2 + 2.2 * j, 10.35), (42.75 + 1.9 * i, Y + 3.1 + 2.2 * j, 11.15), (41.0 + 1.9 * i, Y + 3.1 + 2.2 * j, 11.15)], 'panel_tq') for i in range(2) for j in range(2)]
+    [h.plano([(41.0 + 1.9 * i, Y + 1.2 + 2.2 * j, 10.35), (42.75 + 1.9 * i, Y + 1.2 + 2.2 * j, 10.35), (42.75 + 1.9 * i, Y + 3.1 + 2.2 * j, 11.15), (41.0 + 1.9 * i, Y + 3.1 + 2.2 * j, 11.15)], 'panel_tq') for i in range(2) for j in range(2)]; h.den = 1.
     K = [(-.02, 0), (-.02, .07), (.1, .07), (.1, .12), (.3, .12), (.3, 0)]
     with h.en(X1 - .4, Y + W, 0, 90):
         h.muro((0, 0), (7.8, 0), 0, 7.2, m, [dict(tipo='rect', u=1.9, z=4.1, w=1.3, h=2.1, prof=.3, fondo='cristal_tq', jamba='negra_tq'), dict(tipo='rect', u=5.6, z=4.1, w=1.3, h=2.1, prof=.3, fondo='cristal_tq', jamba='negra_tq'), dict(tipo='rect', u=1.9, z=.08, w=1.5, h=2.6, prof=.24, fondo='tabla_tq', hojas=2, jamba='negra_tq'), dict(tipo='rect', u=5.6, z=.08, w=1.7, h=2.6, prof=.24, fondo='cristal_tq', jamba='negra_tq')])
         for u, z, w, k in ((1.9, 4.1, 1.3, 2.1), (5.6, 4.1, 1.3, 2.1), (1.9, .0, 1.5, 2.68), (5.6, .0, 1.7, 2.68)): h.moldura([(u + w / 2, 0, z), (u + w / 2, 0, z + k), (u - w / 2, 0, z + k), (u - w / 2, 0, z)], (0, -1, 0), K, 'negra_tq'); z > 1 and (moldura(h, u - w / 2 - .34, u + w / 2 + .34, z + k + .3, .32, .28, 'negra_tq'), balcon(h, u - w / 2 - .4, u + w / 2 + .4, z, .6, .95, .18))
         h.barrido([(0, 0), (7.8, 0), (7.8, 6)], [(0, 0), (.08, .04), (.08, .2), (.18, .28), (.18, .42), (-.15, .44)], 'blanco_tq', False, 7.2); toldo(h, 4.5, 6.7, 3.2, 1.2, .5)
-    h.plano([(X1 - .4, 14.5, 0), (X0, 14.5, 0), (X0, 14.5, 7.2), (X1 - .4, 14.5, 7.2)], m); h.tapa(rect(X0, Y + W, X1 - .4, 14.5), 7.3, 'azotea_tq'); h.torno([(.16, 0), (.16, 1.6), (.22, 1.65), (.22, 1.8), (.1, 2.1)], 'naranja2_tq', 44.6, 12.6, 7.3, n=10, filo=30)
+    h.den = .3; h.plano([(X1 - .4, 14.5, 0), (X0, 14.5, 0), (X0, 14.5, 7.2), (X1 - .4, 14.5, 7.2)], m); h.tapa(rect(X0, Y + W, X1 - .4, 14.5), 7.3, 'azotea_tq'); h.torno([(.16, 0), (.16, 1.6), (.22, 1.65), (.22, 1.8), (.1, 2.1)], 'naranja2_tq', 44.6, 12.6, 7.3, n=10, filo=30); h.den = 1.
+
+# ---- piezas de las otras casas ----
+def V(x, z, w, H, tipo='rect', **k): return dict(tipo=tipo, u=x, z=z, w=w, h=H, **k)
+def pano(h, x0, x1, z0, z1, mat, vanos=(), y=0, perfil=None): h.muro((x0, y), (x1, y), z0, z1, mat, [dict(q, u=q['u'] - x0) for q in vanos], [(u - x0, z) for u, z in perfil] if perfil else None)
+def marco(h, x, z, w, H, mat, y=0, an=.3, sal=.12, cerrado=False):   # marco de piedra de dos escalones
+    a, b = x - w / 2, x + w / 2; C = [(a, y, z), (b, y, z), (b, y, z + H), (a, y, z + H)]; h.moldura(C if cerrado else C[1:] + C[:1], (0, -1, 0), [(-.02, 0), (-.02, sal * .55), (an * .36, sal * .55), (an * .36, sal), (an, sal), (an, 0)], mat, cerrada=cerrado)
+def zoclo(h, x0, x1, H, mat, y=0, sal=.06, puertas=()):   # el rodapié, cortado en las puertas (x, ancho)
+    c = x0
+    for x, w in sorted(puertas) + [(x1, 0)]:
+        if x - w / 2 > c + .02: h.barrido([(c, y), (x - w / 2, y)], [(0, 0), (sal, 0), (sal, H - .07), (0, H)], mat, False)
+        c = x + w / 2
+def ventana(h, x, z, w, H, y, nx=2, nz=3, mat='carpin_tq', e=.05):   # la carpintería, delante de un vidrio ya puesto en y
+    a, b = (w - e) / nx, (H - e) / nz; h.losa(rect(x - w / 2, z, x + w / 2, z + H), y - .05, y - .005, mat, atras=False, huecos=[rect(x - w / 2 + e + a * i, z + e + b * j, x - w / 2 + a * (i + 1), z + b * (j + 1)) for i in range(nx) for j in range(nz)])
+def cajon(h, x0, x1, z, v, cae, falda, mat, y=0):   # toldo de cajón: tapa inclinada, faldón recto y costados
+    b, f = z - cae, z - cae - falda; h.plano([(x0, y - v, b), (x1, y - v, b), (x1, y, z), (x0, y, z)], mat); h.plano([(x0, y - v, f), (x1, y - v, f), (x1, y - v, b), (x0, y - v, b)], mat); h.plano([(x0, y, f), (x0, y - v, f), (x0, y - v, b), (x0, y, z)], mat); h.plano([(x1, y - v, f), (x1, y, f), (x1, y, z), (x1, y - v, b)], mat); h.plano([(x0, y, f + .04), (x1, y, f + .04), (x1, y - v, f + .04), (x0, y - v, f + .04)], mat)
+def tallada(h, x, y, z, w, H, mat='madera_tq', claro='ribete_tq', nz=4, alto=.55, flor=True):
+    """Puerta de dos hojas con tableros, un rosetón en cada uno y montante de barrotes torneados."""
+    g = H - alto; h.caja(x - w / 2, y - .1, z + g, x + w / 2, y, z + g + .1, mat, base=mat); h.repite(lambda: h.torno([(.02, 0), (.034, alto * .2), (.02, alto * .4), (.034, alto * .6), (.02, alto - .1)], mat, n=5, filo=80), [(x - w / 2 + w * (i + .5) / 9, y - .05, z + g + .1) for i in range(9)])
+    for s in (-1, 1):
+        c = x + s * w / 4; a = w / 4; h.losa(rect(c - a + .015, z, c + a - .015, z + g), y - .06, y, mat, atras=False); b = (g - .1) / nz; q = [(c, y - .06, z + .08 + b * (j + .5)) for j in range(nz)]
+        h.repite(lambda: h.losa(rect(-a + .1, -b / 2 + .05, a - .1, b / 2 - .05), -.05, 0, mat, atras=False), q)
+        if flor: h.repite(lambda: dibujo(h, 'flor', 0, 0, min(a * 1.5, b * .74), -.055, claro, mat), q)
+        h.bola(x + s * .07, y - .1, z + g * .46, .035, 'oro_tq', 6, 4)
+def cornisa(h, C, z, H, v, mat, pasos=3, atras=.2):   # moldura corrida por un camino, con el tejadillo de atrás
+    p = [(0, 0)]
+    for i in range(pasos): e = v * (i + 1) / pasos; p += [(e - v * .12, H * (i + .12) / pasos), (e, H * (i + .45) / pasos), (e, H * (i + 1) / pasos)]
+    h.barrido(C, p + [(-atras, H + .05)], mat, False, z)
+def yerba(h, a, b, z, alto=.16, sem=1, mat='ficus_tq'):   # la yerba que sale sola en las cornisas
+    az = np.random.default_rng(sem); l = hypot(b[0] - a[0], b[1] - a[1]); n = max(3, int(l / .2)); t = 0
+    P = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]; q = [max(.02, alto * (.35 + 1.1 * az.random()) * (.25 + .75 * (sin(i * .7 + sem) > -.35))) for i in range(n + 1)]; h.malla([[(x, y, z) for x, y in P], [(x + .05 * (az.random() - .5), y - .07 * az.random(), z + k) for (x, y), k in zip(P, q)]], mat)
+def tejado(h, x0, y0, x1, y1, z, alto, mat='teja_tq', vuelo=.25):   # cuatro aguas
+    x0 -= vuelo; y0 -= vuelo; x1 += vuelo; y1 += vuelo; w, d = x1 - x0, y1 - y0; q = min(w, d) / 2; A, B = ((x0 + q, (y0 + y1) / 2), (x1 - q, (y0 + y1) / 2)) if w >= d else (((x0 + x1) / 2, y0 + q), ((x0 + x1) / 2, y1 - q)); A, B = (*A, z + alto), (*B, z + alto); a, b, c, e = (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)
+    for t in (((a, b, B, A), (b, c, B), (c, e, A, B), (e, a, A)) if w >= d else ((a, b, A), (b, c, B, A), (c, e, B), (e, a, A, B))): h.plano(list(t), mat)
+    h.tapa(rect(x0, y0, x1, y1), z - .02, 'madera_tq', abajo=True)
+def tinaco(h, x, y, z, e=1.): h.torno([(.55 * e, 0), (.55 * e, 1.1 * e), (.3 * e, 1.35 * e), (.28 * e, 1.45 * e), (0, 1.45 * e)], 'tinaco_tq', x, y, z, n=10, filo=30)
+def macetero(h, x, y, r=.34, alto=.7, mat='cal_tq', planta='palma', sem=1):
+    """Maceta alta y ahusada con una palma de abanico o una mata."""
+    h.torno([(r * .68, 0), (r, alto * .96), (r, alto), (r * .84, alto), (r * .82, alto * .93)], mat, x, y, n=10, filo=40)
+    if planta == 'palma': [h.tubo([(x + a, y + b, alto * .9), (x + a * 2.2, y + b * 2.2, alto + .5)], [.05, .035], 'palma_tq', 5, False) for a, b in ((.05, .02), (-.05, .03))]; penca(h, x, y, alto + .42, 1.25, 20, .16, 'verde_h_tq', sem, 1.0, .75); penca(h, x, y, alto + .3, 1.0, 9, .13, 'palma2_tq', sem + 1, .45, .75)
+    else: racimos(h, x, y, alto + r * .9, r * 1.5, r * 1.5, r * 1.4, 8, 'ficus_tq', sem, .5, -.4)
+def lados(h, X0, X1, Y0, Y1, z, mat, cuales='IDA', z0=0.):   # los muros que no dan a la calle: izquierda, derecha y atrás
+    h.den *= .3
+    if 'I' in cuales: h.plano([(X0, Y1, z0), (X0, Y0, z0), (X0, Y0, z), (X0, Y1, z)], mat)
+    if 'D' in cuales: h.plano([(X1, Y0, z0), (X1, Y1, z0), (X1, Y1, z), (X1, Y0, z)], mat)
+    if 'A' in cuales: h.plano([(X1, Y1, z0), (X0, Y1, z0), (X0, Y1, z), (X1, Y1, z)], mat)
+    h.den /= .3
+def frentecito(h, l, z1, muro, piedra, puerta='tabla_tq', sem=1, toldo_=None, borde=None):
+    """Una casa sencilla de un piso para las calles de los lados: l metros vistos de frente desde x = 0, con zoclo, vanos enmarcados, rejas y cornisa."""
+    az = np.random.default_rng(sem); n = max(2, round(l / 3.6)); w = l / n; d = int(az.integers(0, n)); X = [w * (i + .5) for i in range(n)]; A = min(2.0, w * .42); t = z1 - 1.35
+    pano(h, 0, l, 0, z1, muro, [V(x, .1, 1.35, 2.75, prof=.3, fondo=puerta, hojas=2, filas=4, jamba=piedra) if i == d else V(x, 1., A * .72, min(1.9, t - 1.), prof=.28, fondo='cristal_tq', jamba=piedra) for i, x in enumerate(X)])
+    for i, x in enumerate(X):
+        if i == d: marco(h, x, .1, 1.35, 2.75, piedra, an=.22, sal=.09); moldura(h, x - .95, x + .95, 3.15, .2, .22, piedra); linterna(h, x + 1.15, -.16, 2.3, .9, .16)
+        else:
+            H = min(1.9, t - 1.); marco(h, x, 1., A * .72, H, piedra, an=.18, sal=.08, cerrado=True); reja(h, x - A * .36, x + A * .36, .98, 1.02 + H, -.1, .15, trav=(.0, .5, 1.))
+            if toldo_ and i % 2: toldo(h, x - A * .55, x + A * .55, 1.35 + H, .9, .42, toldo_, falda=.2, lados=False)
+            elif i % 3 == sem % 3: maceta(h, x, -.05, 1.0 - .3, .13, .22, planta='flor', sem=sem + i)
+    zoclo(h, 0, l, .7, piedra, puertas=[(X[d], 1.8)]); cornisa(h, [(0, 0), (l, 0)], z1 - .1, .34, .24, borde or piedra, 2)
+
+# ---- la casa blanca de pilastras azules (S5): un piso, con su portón tallado y la vuelta a la calle que cruza ----
+def casa_blanca(h):
+    A, B, m, p = -30., -6., 'hueso_tq', 'pizarra_tq'; VE = [-27.6, -13.2, -8.4]; D1, D2 = -22.8, -18.
+    pano(h, A, B, 0, 5.45, m, [V(x, .95, 1.9, 2.75, prof=.34, fondo='cristal_tq', jamba=p) for x in VE] + [V(D1, .12, 1.9, 3.4, prof=.4, fondo='oscuro_tq', jamba=p), V(D2, .1, 1.7, 3.1, prof=.45, jamba=p)])
+    def vano_(x, z=.95, w=1.9, H=2.75): marco(h, x, z, w, H, p, an=.2, sal=.09, cerrado=True); ventana(h, x, z, w, H, .34, 2, 3); reja(h, x - w / 2 - .02, x + w / 2 + .02, z - .03, z + H + .03, -.12, .135, trav=(.0, .34, .67, 1.)); moldura(h, x - w / 2 - .28, x + w / 2 + .28, z - .3, .1, .2, p, 0, 2); moldura(h, x - w / 2 - .3, x + w / 2 + .3, z + H + .5, .26, .3, p)
+    [vano_(x) for x in VE]
+    marco(h, D1, .12, 1.9, 3.4, p, an=.26, sal=.12); tallada(h, D1, .4, .12, 1.9, 3.4, nz=4, alto=.75); moldura(h, D1 - 1.35, D1 + 1.35, 4.2, .26, .34, p); h.caja(D1 - 1.25, -.34, 0, D1 + 1.25, .4, .12, 'labrada_tq')
+    marco(h, D2, .1, 1.7, 3.1, p, an=.24, sal=.1); tienda(h, D2 - 1.5, D2 + 1.5, 'platos', 90, .45, .1, 2.8, 1.5); cajon(h, D2 - 1.3, D2 + 1.3, 4.25, 1.25, .5, .42, 'noche_tq'); rotulo(h, D2, 3.55, 1.7, .2, 7, -1.255, 'crema_tq'); [linterna(h, D1 + s * 1.62, -.2, 2.55, 1.15, .2) for s in (-1, 1)]
+    for x in (-29.76, -25.2, -20.4, -15.6, -10.8, -6.24): h.pilastra((x - .23, 0), (x + .23, 0), 0, 4.62, .11, p, .92, .3, .05)
+    c = [A] + [-25.2, -20.4, -15.6, -10.8] + [B]; [zoclo(h, a + .2, b - .2, .84, p, puertas=[(D1, 2.44), (D2, 2.2)] if a < D1 < b else [(D2, 2.2)] if a < D2 < b else ()) for a, b in zip(c, c[1:])]
+    L = 27.6; E = [(A, 0), (B, 0), (B, L)]; h.barrido(E, [(0, 0), (.1, .02), (.1, .2), (.15, .24), (.15, .3), (0, .34)], p, False, 4.62); cornisa(h, E, 5.4, .74, .36, p); h.barrido(E, [(-.1, 0), (-.06, 0), (-.06, .22), (-.3, .24)], m, False, 6.12); yerba(h, (A + .3, -.24), (B, -.24), 6.12, .2, 3); yerba(h, (B - .1, .12), (-29, .12), 6.34, .26, 4, 'ficus2_tq')
+    # la vuelta: el aparador con su toldo gris y las ventanas que siguen
+    with h.en(B, 0, 0, 90):
+        U = [7.2, 11.8, 21., 25.4]; pano(h, 0, L, 0, 5.45, m, [V(2.55, 1., 2.7, 1.95, prof=.5, jamba=p), V(16.4, .1, 1.7, 3.1, prof=.4, fondo='tabla_tq', hojas=2, filas=5, jamba=p)] + [V(x, .95, 1.6, 2.6, prof=.3, fondo='cristal_tq', jamba=p) for x in U]); [vano_(x, .95, 1.6, 2.6) for x in U]; marco(h, 16.4, .1, 1.7, 3.1, p, an=.24, sal=.1); moldura(h, 15.2, 17.6, 3.85, .26, .3, p)
+        with h.fino(.6): cuarto(h, 1.2, 3.9, .5, 2.2, 1., 2.95, 'cal_tq')
+        fila(h, lambda a, b: (dibujo(h, 'corazon', 0, 0, .3, 0, a, b), barra(h, (0, .01, .1), (0, .01, .7), .004)), 1.45, 3.75, .75, 2.35, .32, 8, 5); fila(h, lambda a, b: h.plano([(-.13, 0, -.16), (.13, 0, -.16), (.13, 0, .16), (-.13, 0, .16)], 'naran_tq'), 1.5, 3.6, .7, 1.78, .55, 9, 1); fila(h, lambda a, b: jarro(h, a, b, 1.1), 1.4, 3.8, .85, 1.0, .3, 12); marco(h, 2.55, 1., 2.7, 1.95, p, an=.14, sal=.08, cerrado=True); reja(h, 1.18, 3.92, .98, 2.97, -.07, .17, trav=(.0, .5, 1.)); cajon(h, 1.0, 4.1, 4.2, 1.1, .32, .58, 'gris_t_tq'); rotulo(h, 2.55, 3.56, 2.0, .24, 7, -1.105, 'cal_tq')
+        for x in (.24, 4.85, 9.5, 14.1, 18.7, 23.2, L - .24): h.pilastra((x - .23, 0), (x + .23, 0), 0, 4.62, .11, p, .92, .3, .05)
+        c = [.2, 4.85, 9.5, 14.1, 18.7, 23.2, L - .2]; [zoclo(h, a + .2, b - .2, .84, p, puertas=[(16.4, 2.2)] if a < 16.4 < b else ()) for a, b in zip(c, c[1:])]
+    # techos de teja alrededor del patio, con su fuente y su árbol
+    h.den = .35; tejado(h, A + .3, .5, B - .3, 13.6, 5.7, 1.9); tejado(h, A + .3, 21.2, B - .3, L - .1, 5.7, 1.2); tejado(h, -12.6, 10., B - .3, 24.5, 5.7, 1.25); tejado(h, A + .3, 10., -23., 24.5, 5.7, 1.35); h.prisma(rect(-22.7, 14., -12.9, 20.8)[::-1], .06, 5.7, m, tapa=False); h.tapa(rect(-22.7, 14., -12.9, 20.8), .06, 'barro_tq'); h.den = 1.; lados(h, A, B, 0, L, 5.9, m, 'IA'); h.fuente(-17.8, 17.4, 1.1, .06, .5, 'labrada_tq', 14); h.tubo(suave([(-15.2, 18.6, 0), (-15.4, 18.4, 3), (-15, 18.6, 5.4)], 2), .14, 'tronco', 6, False); racimos(h, -15.2, 18.5, 6.8, 2.3, 2.1, 1.7, 14, 'ficus2_tq', 7, .46, -.7)
+
+# ---- la casa lila del reloj (S6): dos pisos bajo un frontón ----
+def casa_reloj(h):
+    X0, X1, Y, C, m, p = -43., -30., .8, -36.2, 'lila_tq', 'zoclo_tq'
+    with h.en(0, Y):
+        G = [(X0, 0), (X1, 0), (X1, 8.6), (C, 10.4), (X0, 8.6)]; W = [(-41.3, .78, 1.75, 2.8), (-34.6, .62, 1.55, 2.9)]; D, O = -38.45, -36.65; P = [(-38.75, 5.92), (-33.65, 5.92)]
+        pano(h, X0, X1, 0, 0, m, [V(x, z, w, H, prof=.34, fondo='cristal_tq', jamba=p) for x, z, w, H in W] + [V(D, .12, 1.5, 3.2, prof=.36, fondo='oscuro_tq', jamba=p), V(O, .12, 1.35, 3.3, prof=.4, fondo='tabla_tq', hojas=2, filas=4, jamba=p), V(C, 5.95, 1.05, 1.85, prof=.32, fondo='cristal_tq', jamba=p)] + [V(x, z, 1.35, 2.45, prof=.34, fondo='madera_tq', hojas=2, filas=4, jamba=p) for x, z in P], perfil=G)
+        for (x, z, w, H), c in zip(W, ('crema_tq', 'naran_tq')): marco(h, x, z, w, H, p, an=.3, sal=.14, cerrado=True); ventana(h, x, z, w, H, .34, 2, 3); [h.malla([[(x + s * (w * .47 - .07 * i), .29 + (.03 if i % 2 else 0), q) for i in range(5)][::-s] for q in (z + .06, z + H - .06)], c, suave=False) for s in (-1, 1)]
+        marco(h, D, .12, 1.5, 3.2, p, an=.3, sal=.15); tallada(h, D, .36, .12, 1.5, 3.2, 'madera_tq', 'palma2_tq', 5, .5); moldura(h, D - 1.2, D + 1.2, 4.25, .26, .42, p); h.losa(rect(D - .42, 3.8, D + .42, 4.02), -.05, 0, 'palma2_tq', atras=False); h.caja(D - .95, -.3, 0, D + .95, .36, .12, p); marco(h, O, .12, 1.35, 3.3, p, an=.24, sal=.12); moldura(h, O - .95, O + .95, 3.85, .22, .26, p)
+        marco(h, C, 5.95, 1.05, 1.85, p, an=.24, sal=.12); moldura(h, C - .92, C + .92, 8.0, .22, .3, p); ventana(h, C, 5.95, 1.05, 1.85, .32, 2, 3)
+        for x, z in P: marco(h, x, z, 1.35, 2.45, p, an=.22, sal=.12); h.barrido([(x - 1.6, 0), (x - 1.6, -.82), (x + 1.6, -.82), (x + 1.6, 0)], [(-.34, 0), (-.3, .1), (-.18, .13), (-.14, .26), (-.03, .3), (0, .34), (0, .48)], p, False, z - .48, tapas=False); h.tapa(rect(x - 1.6, -.82, x + 1.6, 0), z, p); h.tapa(rect(x - 1.26, -.48, x + 1.26, 0), z - .48, p, abajo=True); barandal(h, [(x - 1.55, 0), (x - 1.55, -.77), (x + 1.55, -.77), (x + 1.55, 0)], z, 1., tipo='barras'); [maceta(h, x + s * 1.2, -.5, z, .17, .3, planta=q, sem=int(9 - x)) for s, q in ((-1, 'helecho'), (1, 'flor'))]
+        # la media luna de hierro bajo la ventana del centro
+        F = [2 * pi * (i / 24 + .5) for i in range(13)]; R = 1.0; h.malla([[(C + R * cos(t), R * sin(t), 5.62) for t in F], [(C, -.01, 5.12)] * 13][::-1], 'fierro_tq', suave=False); h.plano([(C + R * cos(t), R * sin(t), 5.64) for t in F], 'fierro_tq'); h.tubo([(C + R * cos(t), R * sin(t), 5.64) for t in F], .035, 'fierro_tq', 4, False); [barra(h, (C + R * cos(t), R * sin(t), 5.61), (C, -.02, 5.1), .018) for t in F[1:-1:2]]; h.tubo([(C, 0, 4.55), (C, -.3, 4.62), (C, -.62, 4.95), (C, -.55, 5.3), (C, -.38, 5.2)], .02, 'fierro_tq', 4, False); [maceta(h, C + a, b, 5.64, .15, .24, k, q, 60 + i) for i, (a, b, k, q) in enumerate(((-.5, -.35, 'oro_tq', 'flor'), (.05, -.6, 'barro_tq', 'mata'), (.55, -.33, 'oro_tq', 'yuca')))]
+        # el reloj
+        e = lambda r, y, n=28: [(C + .72 * r * cos(2 * pi * i / n), y, 9.05 + .86 * r * sin(2 * pi * i / n)) for i in range(n)]; h.moldura(e(.86, 0), (0, -1, 0), [(-.03, 0), (-.03, .07), (.05, .1), (.05, .16), (.14, .16), (.17, .1), (.17, 0)], p, cerrada=True); h.plano(e(.86, -.04), 'caratula_tq')
+        for i in range(12): t = pi * i / 6; a, b = .6 * (.72 if i % 3 else .66), .6 * .84; P2(h, [(C + 1.03 * (r * sin(t) + s * .022 * cos(t)), 9.05 + 1.23 * (r * cos(t) - s * .022 * sin(t))) for r, s in ((a, 1), (b, 1), (b, -1), (a, -1))][::-1], -.05, 'fierro_tq')
+        for t, r, w in ((radians(312), .3, .035), (radians(60), .44, .024)): P2(h, [(C - w * cos(t), 9.05 + w * sin(t)), (C - .12 * r * sin(t), 9.05 - .12 * r * cos(t)), (C + w * cos(t), 9.05 - w * sin(t)), (C + r * sin(t), 9.05 + r * 1.1 * cos(t))], -.06, 'fierro_tq')
+        h.moldura([(X1 + .1, 0, 8.57), (C, 0, 10.43), (X0 - .1, 0, 8.57)], (0, -1, 0), [(-.12, 0), (-.12, .1), (.04, .14), (.04, .24), (.18, .3), (.18, .44), (.3, .44), (.34, -.4)], p); h.pilastra((X1 - .42, 0), (X1 + .02, 0), 0, 4.7, .1, p, .8, .3, .05); arbotante(h, X1 - .5, 5.5, 1.15); zoclo(h, X0, X1 - .4, .78, p, puertas=[(D, 2.1), (O, 1.84)]); h.den = .5
+        h.den = 1.; dibujo(h, 'agave', -37.5, 2.45, .42, -.03, 'rojo_tq')
+        lados(h, X0, X1, 0, 20.6, 8.4, m, 'IDA'); h.den = .35; h.tapa(rect(X0, 0, X1, 20.6), 8.25, 'azotea_tq'); tejado(h, -40.6, 7., -32.2, 15.8, 10.4, 1.2, 'cal_tq', .1); h.den = 1.; [barra(h, (x, y, 8.25), (x, y, 10.45), .05, 'cal_tq') for x in (-40.5, -32.3) for y in (7.1, 15.7)]; [tinaco(h, x, 18.6, 8.25) for x in (-41.4, -39.9)]
+
+# ---- lo que sigue al oriente hasta el jardín: la tienda de portada blanca y la casa de laja con su orilla azul ----
+def casa_azul(h):
+    X0, X1, Y, M, p = -59.2, -43., .8, -47.4, 'labrada_tq'
+    with h.en(0, Y):
+        x = -45.2; pano(h, M, X1, 0, 6.6, 'crema_m_tq', [V(x, .12, 1.7, 2.9, prof=.4, fondo='tabla_tq', hojas=2, filas=4, jamba='cal_tq'), V(x, 4.35, 1.2, 1.5, prof=.25, fondo='cristal_tq', jamba='cal_tq')]); marco(h, x, .12, 1.7, 2.9, 'cal_tq', an=.36, sal=.16); marco(h, x, 4.35, 1.2, 1.5, 'cal_tq', an=.2, sal=.1, cerrado=True); ventana(h, x, 4.35, 1.2, 1.5, .25, 2, 2); moldura(h, x - 1.5, x + 1.5, 3.42, .3, .3, 'cal_tq'); h.caja(x - 1.2, -.3, 0, x + 1.2, .4, .12, p); toldo(h, x - 1.35, x + 1.35, 4.3, 1.1, .5, 'azul_tq', falda=.22, orla=None); cornisa(h, [(M, 0), (X1, 0)], 6.45, .4, .3, 'cal_tq'); [h.pilastra((q - .16, 0), (q + .16, 0), 0, 6.45, .09, 'cal_tq', .5, .3, .05) for q in (M + .17, X1 - .17)]; zoclo(h, M + .3, X1 - .3, .6, p, puertas=[(x, 2.45)])
+        Q = [-57.4, -54.6, -51.8, -49.]; pano(h, X0, M, 0, 7.3, 'laja_tq', [V(q, .1, 1.9, 2.7, prof=.35, jamba=p) for q in (Q[0], Q[1], Q[3])] + [V(Q[2], .1, 1.5, 2.8, prof=.35, fondo='madera_tq', hojas=2, filas=4, jamba=p)] + [V(q, 4.35, 1.2, 1.9, prof=.28, fondo='cristal_tq', jamba=p) for q in Q])
+        for i, q in enumerate(Q):
+            marco(h, q, 4.35, 1.2, 1.9, p, an=.22, sal=.1, cerrado=True); ventana(h, q, 4.35, 1.2, 1.9, .28, 2, 3); balcon(h, q - .95, q + .95, 4.3, .55, .9, .16, p, p, tipo='barras') if i % 2 else (h.caja(q - .7, -.3, 4.02, q + .7, 0, 4.2, 'barro_tq', base='barro_tq'), racimos(h, q, -.17, 4.32, .75, .22, .24, 7, ('bugam_tq', 'ficus_tq')[i // 2], 40 + i, .5, -.3))
+            if i == 2: marco(h, q, .1, 1.5, 2.8, p, an=.26, sal=.12)
+            else: marco(h, q, .1, 1.9, 2.7, p, an=.2, sal=.1); tienda(h, q - 1.15, q + 1.15, ('ropa', 'huaraches', '', 'barro')[i], 110 + i, .35, .1, 2.6, 1.4); toldo(h, q - 1.25, q + 1.25, 3.55, 1.2, .5, falda=.24)
+        cornisa(h, [(X0, 20), (X0, 0), (M, 0)], 7.2, .5, .4, 'marino_tq', 2); zoclo(h, X0, M, .7, p, puertas=[(q, 2.35 if i != 2 else 2.05) for i, q in enumerate(Q)])
+        with h.en(X0, 20, 0, -90): pano(h, 0, 20, 0, 7.3, 'laja_tq', [V(q, .1, 1.6, 2.7, prof=.3, fondo='tabla_tq', hojas=2, jamba=p) for q in (4.2, 12.)] + [V(q, .95, 1.5, 1.8, prof=.28, fondo='cristal_tq', jamba=p) for q in (8., 16.6)] + [V(q, 4.35, 1.2, 1.9, prof=.28, fondo='cristal_tq', jamba=p) for q in (4.2, 8., 12., 16.6)]); [marco(h, q, .1, 1.6, 2.7, p, an=.24, sal=.1) for q in (4.2, 12.)]; [(marco(h, q, .95, 1.5, 1.8, p, an=.2, sal=.1, cerrado=True), reja(h, q - .76, q + .76, .94, 2.77, -.1, .15)) for q in (8., 16.6)]; [(marco(h, q, 4.35, 1.2, 1.9, p, an=.22, sal=.1, cerrado=True), ventana(h, q, 4.35, 1.2, 1.9, .28, 2, 3)) for q in (4.2, 8., 12., 16.6)]; toldo(h, 15.4, 17.8, 3.3, 1.1, .5, falda=.24); zoclo(h, 0, 20, .7, p, puertas=[(4.2, 2.1), (12., 2.1)])
+        lados(h, X0, M, 0, 20, 7.3, 'laja_tq', 'DA'); lados(h, M, X1, 0, 20, 6.7, 'crema_m_tq', 'A'); h.den = .35; h.tapa(rect(X0, 0, M, 20), 7.35, 'azotea_tq'); h.tapa(rect(M, 0, X1, 20), 6.7, 'losa_tq'); tejado(h, -52.4, 7.5, -45.3, 14.7, 9.6, 1.1, 'cal_tq', .1); h.den = 1.; [barra(h, (x, y, 7.), (x, y, 9.65), .05, 'cal_tq') for x in (-52.3, -45.4) for y in (7.6, 14.6)]; [tinaco(h, -57.6 + 1.5 * i, 17.8, 7.35) for i in range(2)]
+
+# ---- piezas de las casas de la otra cuadra ----
+def plano_(h, x, z, w, H, mat, an=.32, sal=.06, cerrado=False, y=0):   # marco liso y ancho, pintado
+    a, b = x - w / 2, x + w / 2; C = [(a, y, z), (b, y, z), (b, y, z + H), (a, y, z + H)]; h.moldura(C if cerrado else C[1:] + C[:1], (0, -1, 0), [(-.01, 0), (-.01, sal), (an, sal), (an, 0)], mat, cerrada=cerrado)
+def concha(h, x, z, w, v, H, mat, y=0, k=12):
+    """Toldo de media cúpula pegado al muro, con su fleco de banderitas."""
+    R = w / 2; f = lambda e, o=0.: [[(x - (R - e) * cos(pi * i / k), y - (v - e) * sin(pi * i / k) * cos(pi / 2 * j / 4), z + (H - e) * sin(pi * i / k) * sin(pi / 2 * j / 4) - o) for i in range(k + 1)] for j in range(5)]
+    A, B = f(0), f(.03, .01); h.malla(A, mat); h.malla([q[::-1] for q in B], mat); q = A[0]; b = [(a, c, d - .16) for a, c, d in q]; h.malla([b, q], mat, suave=False); h.malla([b[::-1], q[::-1]], mat, suave=False)
+    for i in range(k): (a, c, d), (e, g, _) = q[i], q[i + 1]; m = ((a + e) / 2, (c + g) / 2, d - .4); t = ('rojo_tq', 'cal_tq', 'verde_tq', 'amar_tq', 'azul_tq')[i % 5]; h.plano([(a, c - .012, d - .15), m, (e, g - .012, d - .15)], t); h.plano([(e, g - .008, d - .15), m, (a, c - .008, d - .15)], t)
+def pizarron(h, x, z, w, a, y=0, sem=1, borde='madera_tq'):   # pizarrón de menú: renglones de gis y flores pintadas en el marco, sin letras
+    az = np.random.default_rng(sem); h.losa(rect(x - w / 2, z - a / 2, x + w / 2, z + a / 2), y - .04, y, borde, atras=False); P2(h, rect(x - w / 2 + .07, z - a / 2 + .07, x + w / 2 - .07, z + a / 2 - .07), y - .046, 'noche_tq'); n = int((a - .3) / .13)
+    for i in range(n):
+        l = (w - .3) * (.45 + .5 * az.random()); q = z + a / 2 - .24 - i * .13; P2(h, rect(x - l / 2, q - .022, x + l / 2, q + .022), y - .052, ('crema_tq', 'amar_tq', 'crema_tq', 'turq_tq')[i % 4])
+    [h.disco(x + s * (w / 2 - .035), y - .05, z + a / 2 - .035 - (a - .07) * j / 5, .045, ('rosa_tq', 'amar_tq', 'rojo_tq')[(j + (s > 0)) % 3], 7) for s in (-1, 1) for j in range(6)]
+def silla(h, mat='fierro_tq'): h.caja(-.2, -.2, .42, .2, .2, .455, mat, base=mat); [h.tubo([(a, b, 0), (a, b, .44)], .014, mat, 3, False) for a, b in ((-.18, -.18), (.18, -.18))]; [h.tubo([(a, .18, 0), (a, .22, .9)], .014, mat, 3, False) for a in (-.18, .18)]; h.losa(rect(-.18, .6, .18, .88), .185, .215, mat)
+def mesas(h, P, mat='madera_tq', s='fierro_tq', d=.62):   # mesas cuadradas con dos sillas cada una; P: [(x, y, z)]
+    h.repite(lambda: (h.caja(-.35, -.35, .7, .35, .35, .75, mat, base=mat), h.tubo([(0, 0, 0), (0, 0, .72)], .035, 'fierro_tq', 4, False), h.torno([(.2, 0), (.2, .03), (0, .04)], 'fierro_tq', n=8)), P)
+    for g, e in ((90, 1), (-90, -1)):
+        with h.en(0, 0, 0, g): h.repite(lambda: silla(h, s), [(e * y, -e * x + d * 1.0, z) for x, y, z in P])
+def floreo(h, P, mat='barro_tq', planta='flor', r=.07, alto=.12):   # macetitas de mesa
+    h.repite(lambda: (h.torno([(r * .8, 0), (r, alto), (0, alto)], mat, n=6, filo=60), h.bulto(0, 0, alto + r, r * 1.3, r * 1.3, r * 1.1, 'bugam_tq' if planta == 'flor' else 'ficus_tq', 6, 3)), P)
+def focos(h, P, r=.09, cae=.6):   # focos colgados
+    h.repite(lambda: (h.bola(0, 0, 0, r, 'foco_tq', 7, 4), h.tubo([(0, 0, r), (0, 0, cae)], .008, 'fierro_tq', 3, False), h.torno([(r * .5, r * .7), (r * .4, r * 1.7)], 'fierro_tq', n=6)), P)
+def reflector(h, x, z, y=0): barra(h, (x, y, z), (x, y - .3, z + .06), .016); h.caja(x - .14, y - .42, z - .02, x + .14, y - .27, z + .17, 'fierro_tq', base='fierro_tq')
+def dovelas(h, x, w, zs, an, sal, mat, z0=0., y=0, k=18):   # el arco de ladrillo: anillo y jambas
+    R = w / 2; I = [(x - R, z0)] + [(x - R * cos(pi * i / k), zs + R * sin(pi * i / k)) for i in range(k + 1)] + [(x + R, z0)]; O = [(x - R - an, z0)] + [(x - (R + an) * cos(pi * i / k), zs + (R + an) * sin(pi * i / k)) for i in range(k + 1)] + [(x + R + an, z0)]
+    L = [0.]
+    for i in range(1, len(I)): L.append(L[-1] + (hypot(I[i][0] - I[i - 1][0], I[i][1] - I[i - 1][1]) + hypot(O[i][0] - O[i - 1][0], O[i][1] - O[i - 1][1])) / 2)
+    f = lambda P, yy: [(a, yy, b) for a, b in P]; h.malla([f(I, y - sal), f(O, y - sal)], mat, m=lambda i, j, p: (L[j], i * an)); h.malla([f(O, y - sal), f(O, y)], mat, m=lambda i, j, p: (L[j], i * sal)); h.malla([f(I, y + .02), f(I, y - sal)], mat, m=lambda i, j, p: (L[j], i * sal))
+def farolitos(h, P): h.repite(lambda: (h.torno([(.05, -.2), (.15, -.12), (.18, 0), (.15, .12), (.05, .2)], 'rojo_tq', n=9, filo=70), h.torno([(.181, -.035), (.184, .035)], 'oro_tq', n=9), h.torno([(.055, -.24), (.055, -.2)], 'oro_tq', n=6), h.torno([(.055, .2), (.055, .24)], 'oro_tq', n=6), h.tubo([(0, 0, .22), (0, 0, .5)], .006, 'fierro_tq', 3, False)), P)
+def listones(h, x0, x1, z, y, sem=1, largo=.42):   # la hilera de listones verde, blanco y rojo
+    n = int((x1 - x0) / .11); az = np.random.default_rng(sem); barra(h, (x0, y, z), (x1, y, z), .008)
+    for k, c in enumerate(('verde_tq', 'cal_tq', 'rojo_tq')): h.repite(lambda: (h.plano([(-.035, 0, -largo), (.02, -.02, -largo + .04), (.035, 0, 0), (-.035, 0, 0)], c), h.plano([(.035, .004, 0), (.02, -.016, -largo + .04), (-.035, .004, -largo), (-.035, .004, 0)][::-1], c)), [(x0 + .11 * (i + .5), y - .012, z - .05 * az.random()) for i in range(n) if i % 3 == k])
+def maniqui(h, x, y, z, g, falda, blusa_, sombrero_=True, e=1.):   # el maniquí de la puerta, con falda larga y sombrero
+    with h.en(x, y, z, g, e):
+        h.torno([(.3, .04), (.27, .3), (.2, .78), (.13, 1.02)], falda, n=9, filo=70); h.torno([(.296, .1), (.284, .2)], 'crema_tq', n=9); h.torno([(.13, 1.0), (.15, 1.14), (.17, 1.32), (.1, 1.45), (.045, 1.49), (.045, 1.6)], blusa_, n=9, filo=70, ex=.8); h.bulto(0, 0, 1.68, .085, .095, .12, 'lana_tq', 8, 5); h.torno([(.2, 0), (.2, .025), (0, .04)], 'fierro_tq', n=8)
+        [h.tubo([(s * .15, 0, 1.36), (s * .22, -.02, 1.12), (s * .17, -.1, .95)], [.045, .036, .028], blusa_, 5, False) for s in (-1, 1)]
+        if sombrero_: h.repite(lambda: sombrero(h, 'palma2_tq', falda), [(0, 0, 1.74)])
+def arbol(h, x, y, alto, r, sem, mat='ficus2_tq', copa=22, cal=1.5, tronco='tronco', gordo=.4, chueco=.25, rz=.62):
+    """Árbol de banqueta: tronco encalado, tres ramas y la copa de racimos."""
+    az = np.random.default_rng(sem); t = alto - r * rz * 1.5; dx, dy = chueco * (az.random() * 2 - 1), chueco * (az.random() * 2 - 1); B = suave([(x, y, 0), (x + dx * .3, y + dy * .3, t * .4), (x + dx, y + dy, t * .82), (x + dx * 1.2, y + dy * 1.2, t)], 2); R = [.16 - .012 * i for i in range(len(B))]; h.tubo(B, R, tronco, 7, False)
+    if cal: h.tubo([(x + dx * .3 * q / (t * .4), y + dy * .3 * q / (t * .4), q) for q in (0, cal * .5, cal)], [.172, .165, .158], 'cal_tq', 7, False)
+    for i in range(4): a = 6.28 * (i + .4 * az.random()) / 4; h.tubo([B[-2], (x + dx + r * .38 * cos(a), y + dy + r * .38 * sin(a), t + r * rz * .55), (x + dx + r * .72 * cos(a), y + dy + r * .72 * sin(a), t + r * rz * .95)], [.09, .06, .03], tronco, 5, False)
+    racimos(h, x + dx, y + dy, t + r * rz * .85, r, r, r * rz, copa, mat, sem, gordo, -.45)
+def palmera(h, x, y, alto, sem, k=22, L=1.7):   # palma de abanico alta
+    h.tubo([(x, y, 0), (x + .1, y, alto * .5), (x + .05, y + .05, alto)], [.17, .13, .12], 'palma_tq', 7, False); penca(h, x + .05, y + .05, alto, L, k, .2, 'verde_h_tq', sem, .9, .9); penca(h, x + .05, y + .05, alto - .25, L * .8, k // 2, .18, 'palma2_tq', sem + 1, .2, .9)
+
+# ---- la casa blanca del frontis curvo (N3), con la vuelta a la calle que cruza ----
+def casa_frontis(h):
+    A, B, m, p = -19., -6., 'cal_tq', 'azul_c_tq'; Q = [(-16.7, 1.6, .1, 3.0), (-13.1, 2.0, .95, 2.15), (-9.2, 2.0, .95, 2.15)]
+    pano(h, A, B, 0, 5.0, m, [V(x, z, w, H, prof=.42, jamba=p) for x, w, z, H in Q]); [plano_(h, x, z, w, H, p, .3, .06, z > .5) for x, w, z, H in Q]
+    zoclo(h, A, B, .55, p, sal=.05, puertas=[(Q[0][0], 2.2)]); tablero(h, -12.9, 4.12, 3.7, .86, ('jarro', 'agave', 'sol', 'agave', 'jarro'), 'cal_tq', p, 0, .07); [pizarron(h, x, 1.85, .95, 1.5, 0, i, 'turq_tq') for i, x in enumerate((-14.93, -11.2))]
+    for x in (-13.1, -9.2): h.caja(x - 1.02, -.1, .9, x + 1.02, .42, .96, 'madera_tq', base='madera_tq'); floreo(h, [(x - .7 + .35 * i, .05, .96) for i in range(5)], 'barro_tq', 'flor', .09, .15); toldo(h, x - 1.35, x + 1.35, 3.72, 1.15, .42, 'arena_tq', falda=.2, orla='madera_tq')
+    colgado(h, -6.75, 4.25, 1.15, 1.0, 1.25, ('ave',), fondo='cal_tq', c1='azul_c_tq'); reflector(h, -10.8, 4.75); reflector(h, -15., 4.75); linterna(h, -18.0, -.2, 2.7, 1.1, .2)
+    h.barrido([(A, 0), (B, 0)], [(0, 0), (.09, .03), (.09, .14), (.17, .16), (.17, .27), (-.25, .3)], m, False, 4.86)
+    # el comedor, que se ve desde las dos calles
+    G, D = -18.7, 9.4; h.den = .45; cuarto(h, G, -6.45, .42, D, .1, 3.5, 'calido_tq', 'piso_t_tq', 'madera_tq'); h.den = 1.
+    mesas(h, [(x, y, .1) for x, y in ((-15.2, 1.6), (-12.9, 1.7), (-10.4, 1.5), (-8.3, 1.9), (-8.0, 4.0), (-10.6, 4.1), (-8.1, 6.3), (-13.4, 4.2))], 'tabla_tq', 'madera_tq'); focos(h, [(x, y, 2.55) for x, y in ((-15.2, 1.6), (-12.9, 1.7), (-10.4, 1.5), (-8.3, 1.9), (-8., 4.), (-8.1, 6.3), (-10.6, 4.1))], .12, .95)
+    h.caja(-17.6, 7.6, .1, -11., 8.2, 1.15, 'azul_c_tq'); h.caja(-17.7, 7.5, 1.15, -10.9, 8.3, 1.22, 'madera_tq'); [(repisa(h, -17.4, -11.2, D, 1.7 + .5 * i), fila(h, lambda a, b: h.torno([(.04, 0), (.04, .16), (.015, .22), (.015, .28)], a, n=5, filo=60), -17.3, -11.3, D - .15, 1.7 + .5 * i, .24, 31 + i, 4)) for i in range(3)]
+    # la vuelta: el frontis con su óvalo, el dintel de piedra y las dos palmas
+    with h.en(B, 0, 0, 90):
+        L, c, W = 18.2, 5.0, 4.6; P = [(0, 0), (L, 0), (L, 4.75), (10., 4.75), (10., 5.55)] + [(c + d, z) for d, z in ((4.0, 5.55), (3.3, 5.62), (2.75, 5.82), (2.3, 6.12), (1.8, 6.42), (1.2, 6.62), (.6, 6.71), (0, 6.74), (-.6, 6.71), (-1.2, 6.62), (-1.8, 6.42), (-2.3, 6.12), (-2.75, 5.82), (-3.3, 5.62), (-4.0, 5.55))] + [(0, 5.55)]
+        X = 13.3; pano(h, 0, L, 0, 0, m, [V(c, .85, W, 2.3, prof=.45, jamba='cantera_tq'), V(c, 5.35, 1.15, 1.5, 'ovalo', n=22, prof=.22, fondo='cristal_tq', jamba=p), V(X, .1, 1.9, 3.0, prof=.4, fondo='oscuro_tq', jamba=p), V(16.7, 1.0, 1.1, 1.9, prof=.3, fondo='cristal_tq', jamba=p)], perfil=P)
+        h.moldura([(c + .575 * cos(2 * pi * i / 24), 0, 5.35 + .75 * sin(2 * pi * i / 24)) for i in range(24)], (0, -1, 0), [(-.02, 0), (-.02, .08), (.05, .11), (.13, .11), (.17, .05), (.17, 0)], p, cerrada=True)
+        T = [(u, z) for u, z in P[3:]]; h.moldura([(u, 0, z) for u, z in [(10.06, 4.8)] + T[1:-1] + [(-.06, 5.55)]], (0, -1, 0), [(-.13, 0), (-.13, .07), (-.02, .07), (-.02, .13), (.09, .16), (.13, .16), (.16, -.4)], m); h.barrido([(10., 0), (L, 0)], [(0, 0), (.09, .03), (.09, .14), (.17, .16), (.17, .27), (-.25, .3)], m, False, 4.62)
+        az = np.random.default_rng(5); u = c - W / 2 - .35   # las piedras del dintel, cada una a su paño
+        while u < c + W / 2 + .3: w = min(.5 + .45 * az.random(), c + W / 2 + .35 - u); [h.caja(u + .012, -.05 - .06 * az.random(), z0, u + w - .012, .05, z1 - .02, ('cantera_tq', 'arena_p_tq')[az.random() < .45], tapa=None, base='cantera_tq') for z0, z1 in (((3.15, 3.62), (3.62, 4.05)) if az.random() < .6 else ((3.15, 4.05),))]; u += w
+        cornisa(h, vuelta(c - W / 2 - .55, c + W / 2 + .55), 4.05, .3, .3, 'cantera_tq', 2); h.caja(c - W / 2, -.12, .8, c + W / 2, .45, .9, p, base=p); [h.caja(c + s * (W / 2 + .17) - .17, -.06, 0, c + s * (W / 2 + .17) + .17, .02, 3.15, 'cantera_tq') for s in (-1, 1)]; concha(h, c, 2.72, 3.5, 1.05, .98, 'arena_tq'); floreo(h, [(c - 1.9 + .42 * i, .12, .9) for i in range(10)], 'cal_tq', 'mata', .09, .14)
+        [macetero(h, c + s * 3.35, -.62, .42, 1.25, 'cal_tq', 'palma', 12 + s) for s in (-1, 1)]; plano_(h, X, .1, 1.9, 3.0, p, .5, .07); ventana(h, X, .1, 1.9, 3.0, .38, 2, 3, 'azul_c_tq', .08); toldo(h, X - 1.35, X + 1.35, 3.5, 1.15, .5, 'arena_tq', falda=.22, orla='madera_tq'); marco(h, 16.7, 1.0, 1.1, 1.9, p, an=.18, sal=.07, cerrado=True); reja(h, 16.12, 17.28, .98, 2.92, -.08, .14); zoclo(h, 9.9, L, .55, p, sal=.05, puertas=[(X, 2.9)]); linterna(h, 10.7, -.2, 2.5, 1.1, .2); reflector(h, .9, 5.1)
+    h.den = .35; h.tapa(rect(A, 0, B, 18.2), 4.7, 'losa_tq'); lados(h, A, B, 0, 18.2, 4.95, m, 'IA')
+    with h.en(B - .42, 0, 0, 90): h.plano([(10., 0, 4.7), (0, 0, 4.7), (0, 0, 5.55)] + [(u, 0, z) for u, z in T[1:-1]][::-1] + [(10., 0, 5.55)], m)   # el revés del frontis
+    h.caja(-15.2, 9., 4.7, -10.2, 13.3, 5.35, 'cal_tq', tapa=False); h.tapa(rect(-15.2, 9., -10.2, 13.3), 5.35, 'cristal_tq'); [barra(h, (-15.2 + 1.25 * i, 9., 5.38), (-15.2 + 1.25 * i, 13.3, 5.38), .03, 'cal_tq', 3) for i in range(5)]; h.den = 1.
+
+# ---- la casa azul claro del portón tallado (N2) ----
+def casa_celeste(h):
+    A, B, m, p = -31.5, -19., 'azul_p_tq', 'marfil_tq'; D = -28.75; W = [(-25.2, 2.7), (-21.55, 2.3)]
+    pano(h, A, B, 0, 4.4, m, [V(D, .16, 1.6, 3.05, prof=.5, fondo='oscuro_tq', jamba=p)] + [V(x, .62, w, 2.5, prof=.36, jamba=p) for x, w in W])
+    plano_(h, D, .16, 1.6, 3.05, p, .44, .08); tallada(h, D, .5, .16, 1.6, 3.05, 'tabla_c_tq', 'oro_tq', 4, .72); [h.tubo([(D + s * .76, .04, .16 + 2.95 * i / 14 ) for i in range(15)], [(.05, .034)[i % 2] for i in range(15)], 'tabla_c_tq', 5, False) for s in (-1, 1)]; h.caja(D - 1.25, -.34, 0, D + 1.25, .5, .16, 'labrada_tq')
+    for i, (x, w) in enumerate(W):
+        plano_(h, x, .62, w, 2.5, p, .36, .07, True); h.caja(x - w / 2 - .42, -.13, .5, x + w / 2 + .42, 0, .6, p, base=p); ventana(h, x, .62, w, 2.5, .3, 1, 1, 'carpin_tq', .06)
+        with h.fino(.7): cuarto(h, x - w / 2, x + w / 2, .36, 1.9, .62, 3.12, 'arena_tq', 'tabla_tq')
+        if i: h.figura(x - .55, 1.1, 1.05, 1.5, 'oro_tq', 0, 12, True, 'aureola', 5); h.torno([(.24, 0), (.24, .43), (0, .43)], 'cal_tq', x - .55, 1.1, .62, n=8); h.moldura([(x + .55 + .36 * cos(2 * pi * j / 18), 1.86, 2.1 + .5 * sin(2 * pi * j / 18)) for j in range(18)], (0, -1, 0), [(-.02, 0), (.02, .07), (.1, .05), (.14, 0)], 'oro_tq', cerrada=True); h.plano([(x + .55 + .36 * cos(2 * pi * j / 18), 1.85, 2.1 + .5 * sin(2 * pi * j / 18)) for j in range(18)], 'azul_p_tq')
+        else: h.caja(x - 1.0, .8, .62, x + 1.0, 1.5, 1.25, 'cal_tq'); [h.torno([(.1, 0), (.2, .12), (.16, .4), (.07, .5), (.11, .6)], c, x + a, 1.15, 1.25, n=9, filo=60) for a, c in ((-.7, 'azul_tq'), (.0, 'oro_tq'), (.7, 'turq_tq'))]; h.moldura([(x + .8 * a, 1.86, 2.35 + .38 * b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (0, -1, 0), [(-.02, 0), (.02, .07), (.12, .05), (.16, 0)], 'oro_tq', cerrada=True); P2(h, rect(x - .8, 1.97, x + .8, 2.73), 1.85, 'vino_tq')
+    [h.pilastra((a, 0), (a + .74, 0), 0, 4.1, .08, p, .62, .26, .05) for a in (A + .02, B - .76)]; zoclo(h, A + .76, B - .76, .5, p, sal=.045, puertas=[(D, 2.56)])
+    h.barrido(vuelta(A, B), [(0, 0), (.09, .02), (.09, .2), (.03, .22)], p, False, 4.08); h.barrido([(A, 0), (B, 0)], [(.03, 0), (.03, .3)], 'gris_t_tq', False, 4.3); cornisa(h, vuelta(A, B), 4.6, .52, .34, p, 3, .25); h.repite(lambda: (h.caja(-.09, -.62, 0, .09, 0, .06, 'cantera_tq', base='cantera_tq'), h.caja(-.09, -.62, .06, -.05, 0, .14, 'cantera_tq'), h.caja(.05, -.62, .06, .09, 0, .14, 'cantera_tq')), [(x, 0, 4.36) for x in (-27., -23.4, -20.3)]); [reflector(h, x, 4.0) for x in (-26.9, -23.3)]; dibujo(h, 'sol', -26.98, 3.35, .5, -.03, 'oro_tq', 'oro_tq')
+    # el medallón dorado que cuelga en la junta con la casa roja
+    arbotante(h, A + .3, 4.25, 1.5, 0, .02)
+    with h.en(A + .3, -.85, 3.42, 90):
+        for g in (0, 180):
+            with h.en(0, 0, 0, g): e = [(.42 * cos(2 * pi * i / 20), .5 * sin(2 * pi * i / 20)) for i in range(20)]; h.plano([(u, -.05, v) for u, v in e], 'azul_p_tq'); h.moldura([(u, -.03, v) for u, v in e], (0, -1, 0), [(-.03, 0), (0, .06), (.07, .07), (.13, 0)], 'oro_tq', cerrada=True); dibujo(h, 'flor', 0, 0, .5, -.06, 'oro_tq', 'crema_tq')
+        h.repite(lambda: h.bulto(0, 0, 0, .085, .07, .075, 'oro_tq', 6, 4), [(.55 * cos(2 * pi * i / 14), 0, .63 * sin(2 * pi * i / 14)) for i in range(14)]); [(h.bulto(s * .36, 0, .66, .1, .09, .13, 'oro_tq', 7, 5), h.bola(s * .3, 0, .84, .075, 'oro_tq', 7, 5), h.bulto(s * .52, 0, .72, .15, .03, .08, 'oro_tq', 6, 4)) for s in (-1, 1)]
+    h.den = .35; h.tapa(rect(A, 0, B, 21.), 4.9, 'azotea_tq'); lados(h, A, B, 0, 21., 5.0, m, 'IDA'); h.torno([(1.05, 0), (1.0, .4), (.72, .85), (.3, 1.1), (0, 1.15)], 'azotea_tq', -23.3, 12.3, 4.9, n=12); [h.plano([(x, 1.7, 5.05), (x + 1.55, 1.7, 5.05), (x + 1.55, 4.6, 5.75), (x, 4.6, 5.75)], 'panel_tq') for x in (-25.6, -23.95, -22.3)]; tinaco(h, -29.6, 9., 4.9); h.den = 1.
+
+# ---- la casa roja del balcón corrido (N1): dos pisos ----
+def casa_vino(h):
+    A, B, m, p, Z = -45., -31.5, 'vino_tq', 'marfil_tq', 4.18; X = [-43.0, -39.8, -36.4, -33.15]; w = [1.35, 1.95, 1.95, 1.35]
+    pano(h, A, B, 0, 7.55, m, [V(x, .1, a, 2.75, prof=.42, fondo=None if i in (1, 2) else 'oscuro_tq', jamba=p) for i, (x, a) in enumerate(zip(X, w))] + [V(x, Z + .04, 1.2, 2.35, prof=.32, fondo='cristal_tq', jamba=p) for x in X])
+    for i, (x, a) in enumerate(zip(X, w)):
+        plano_(h, x, .1, a, 2.75, p, .3, .06); plano_(h, x, Z + .04, 1.2, 2.35, p, .24, .06); ventana(h, x, Z + .04, 1.2, 2.35, .3, 2, 3, 'carpin_tq'); toldo(h, x - .95, x + .95, Z + 3.05, .95, .5, 'lienzo_tq', falda=.24, onda=.27, orla=None, rayas='crema_tq')
+        if i in (1, 2): tienda(h, x - a / 2 - .2, x + a / 2 + .2, ('', 'plata', 'huaraches')[i], 150 + i, .42, .1, 2.75, 1.9)
+        else: reja(h, x - a / 2, x + a / 2, .1, 2.85, .2, .13, trav=(.02, .34, .67, .98))
+    h.barrido([(A + .06, 0), (A + .06, -1.0), (B - .06, -1.0), (B - .06, 0)], [(-.16, 0), (-.1, .02), (-.1, .08), (0, .12), (0, .26)], p, False, Z - .26, tapas=False); h.tapa(rect(A + .06, -1., B - .06, 0), Z, 'losa_tq'); h.tapa(rect(A + .22, -.84, B - .22, 0), Z - .26, p, abajo=True); barandal(h, [(A + .12, 0), (A + .12, -.94), (B - .12, -.94), (B - .12, 0)], Z, 1.0, 1.65, fino=0)
+    farolitos(h, [(x, -.55, 3.4) for x in (-41.4, -38.1, -34.7)]); colgado(h, -38.1, 2.95, .8, .8, 1.1, ('agave',), redonda=True, fondo='azul_c_tq', c1='amar_tq', c2='crema_tq', c3='crema_tq'); cornisa(h, vuelta(A, B), 7.4, .55, .36, p, 3); h.barrido([(A, 0), (B, 0)], [(0, 0), (.07, .02), (.07, .16), (0, .18)], p, False, 6.95); zoclo(h, A, B, .5, p, sal=.045, puertas=[(x, a + .6) for x, a in zip(X, w)])
+    [(maceta(h, x, -.62, Z, .17, .28, planta=q, sem=70 + i)) for i, (x, q) in enumerate(((-44.3, 'flor'), (-41.4, 'helecho'), (-38.1, 'flor'), (-34.8, 'yuca'), (-32.1, 'flor')))]; [linterna(h, x, -.18, 2.45, .95, .18) for x in (-41.75, -34.75)]
+    h.den = .35; h.tapa(rect(A, 0, B, 20.5), 7.5, 'azotea_tq'); lados(h, A, B, 0, 20.5, 7.6, m, 'IDA', 0); h.tapa(rect(-39.3, 9.7, -36., 20.4), 7.53, 'losa_tq'); tinaco(h, -43.6, 16., 7.5); tinaco(h, -42.1, 16., 7.5); h.den = 1.
+
+# ---- la casa crema de pilastras rojas de la esquina (S3) ----
+def casa_esquina(h):
+    A, B, m, p, q = 2., 12.5, 'trigo_tq', 'oxido_tq', 'cantera_tq'; D = [(4.75, 1.2, 3.0), (7.35, .95, 2.45)]
+    def pil(a, ca=True): h.caja(a - .06, -.17, 0, a + .76, 0, 1.05, q); h.caja(a, -.12, 1.05, a + .7, 0, 3.72, p); h.barrido([(a, 0), (a, -.12), (a + .7, -.12), (a + .7, 0)], [(0, 0), (.05, .02), (.05, .09), (.02, .11), (.03, .3), (.1, .42), (.16, .46), (.16, .58), (0, .6)], q, False, 3.7); h.repite(lambda: (h.bulto(0, 0, 0, .075, .05, .15, q, 6, 4), h.bulto(0, -.03, .14, .05, .05, .05, q, 6, 4)), [(a + .1 + .167 * i, -.17, 3.95) for i in range(4)])
+    pano(h, A, B, 0, 5.4, m, [V(x, .1, w, H, prof=.38, fondo='tabla_tq', hojas=2, filas=5, jamba=q) for x, w, H in D] + [V(10.7, 1.15, 1.2, 1.7, prof=.3, fondo='cristal_tq', jamba=q)]); marco(h, D[0][0], .1, 1.2, 3.0, q, an=.24, sal=.1); marco(h, D[1][0], .1, .95, 2.45, q, an=.16, sal=.06); moldura(h, 6.6, 8.1, 2.75, .22, .3, q); marco(h, 10.7, 1.15, 1.2, 1.7, q, an=.16, sal=.07, cerrado=True); reja(h, 10.08, 11.32, 1.12, 2.88, -.09, .13); moldura(h, 9.9, 11.5, 3.12, .22, .28, q); [pil(a) for a in (2.0, 8.35)]
+    tablero(h, 4.9, 3.72, 2.1, .62, ('ave', 'flor', 'ave'), 'cal_tq', 'fierro_tq', 0, .09); P2(h, rect(6.25, 1.5, 6.62, 1.95), -.02, 'azul_tq'); zoclo(h, 2.75, B, .62, p, sal=.05, puertas=[(D[0][0], 1.7), (D[1][0], 1.3), (8.7, .84)]); L = 27.5; E = [(A, L), (A, 0), (B, 0)]; h.barrido(E, [(0, 0), (.06, .02), (.06, .26), (0, .28)], p, False, 4.32); cornisa(h, E, 4.72, .5, .42, q, 3); h.barrido(E, [(-.1, 0), (-.1, .42), (-.35, .44)], m, False, 5.24); yerba(h, (2.6, -.26), (B, -.26), 5.24, .14, 8)
+    with h.en(A, L, 0, -90):
+        pano(h, 0, L, 0, 5.4, m, [V(x, .92, 2.2, 2.2, prof=.36, fondo='cristal_tq', jamba=q) for x in (23.6, 16.6, 5.2)] + [V(10.6, .1, 1.4, 3.0, prof=.38, fondo='tabla_tq', hojas=2, filas=5, jamba=q)]); [pil(a) for a in (L - .7, 19.6, 12.9, 7.1, .1)]
+        for x in (23.6, 16.6, 5.2): ventana(h, x, .92, 2.2, 2.2, .36, 2, 2); h.caja(x - 1.25, -.34, .82, x + 1.25, 0, .92, q, base=q); reja(h, x - 1.16, x + 1.16, .92, 3.2, -.3, .125, trav=(.0, .5, 1.)); [barra(h, (x + s * 1.16, -.3, z), (x + s * 1.16, 0, z)) for s in (-1, 1) for z in (.93, 2.06, 3.2)]; h.repite(lambda: h.tubo([(0, 0, .92), (0, 0, 3.2)], .013, 'fierro_tq', 3, False), [(x + s * 1.16, y, 0) for s in (-1, 1) for y in (-.2, -.1)])
+        marco(h, 10.6, .1, 1.4, 3.0, q, an=.24, sal=.1); moldura(h, 9.6, 11.6, 3.62, .24, .3, q); zoclo(h, .8, L - .7, .62, p, sal=.05, puertas=[(10.6, 1.9), (20., .84), (13.3, .84), (7.5, .84)]); P2(h, rect(25.75, 2.05, 26.5, 2.4), -.02, 'azul_tq'); linterna(h, 14.4, -.2, 2.6, 1.1, .2)
+    h.den = .35; h.tapa(rect(A, 0, B, L), 5.4, 'azotea_tq'); lados(h, A, B, 0, L, 5.5, m, 'DA'); h.caja(6.5, 8.6, 5.4, B, 20., 6.3, 'cal_tq'); tinaco(h, 3.7, 14., 5.4); h.den = 1.
+
+# ---- la casa del arco de ladrillo y el pulpo (S2) ----
+def pulpo(h, x, w, H):
+    """El pulpo rojo que abraza la puerta."""
+    m = 'pulpo_tq'; a, b = x - w / 2, x + w / 2; h.bulto(x + .3, -.36, H + .82, .4, .34, .56, m, 10, 7, 12); h.bulto(x + .16, -.32, H + .3, .36, .3, .26, m, 9, 5); [(h.bola(x + .16 + s * .2, -.6, H + .42, .075, 'amar_tq', 7, 5), h.bola(x + .16 + s * .2, -.66, H + .42, .034, 'fierro_tq', 6, 4)) for s in (-1, 1)]
+    B = [([(x + .1, H + .25), (x - .5, H + .42), (a - .12, H + .12), (a - .24, H - .55), (a - .06, H - 1.15), (a - .26, H - 1.75), (a - .1, .35), (a - .42, .08)], .17), ([(x, H + .15), (x - .45, H + .12), (a + .02, H - .22), (a - .02, H - .9), (a - .2, H - 1.4), (a - .02, H - 2.0), (a - .16, .3)], .13), ([(x + .35, H + .2), (b + .02, H + .3), (b + .24, H - .15), (b + .1, H - .8), (b + .26, H - 1.4), (b + .08, H - 2.0), (b + .3, .12)], .17), ([(x + .3, H + .1), (b - .08, H + .04), (b + .04, H - .5), (b + .0, H - 1.2), (b + .16, H - 1.8), (b + .02, .4)], .12), ([(x - .1, H + .4), (x - .62, H + .85), (x - 1.02, H + .8), (x - 1.12, H + .5), (x - .92, H + .36), (x - .82, H + .52)], .13), ([(x + .55, H + .4), (x + .98, H + .7), (x + 1.28, H + .52), (x + 1.22, H + .24), (x + 1.04, H + .3)], .12)]
+    for i, (c, r) in enumerate(B): P = [(u, -.1 - .11 * (1 - k / (len(c) * 3)) - .03 * (i % 2), z) for k, (u, z) in enumerate(suave(c, 3))]; n = len(P); h.tubo(P, [r * (1 - .78 * k / (n - 1)) for k in range(n)], m, 6); h.repite(lambda: h.bulto(0, 0, 0, .036, .03, .036, 'ribete_tq', 5, 3), [(P[k][0] + (.4 if i % 2 else -.4) * r * (1 - .78 * k / (n - 1)), P[k][1] - r * .86 * (1 - .78 * k / (n - 1)), P[k][2]) for k in range(1, n - 1)])
+def casa_arco(h):
+    A, B, m, q = 12.5, 25., 'calido_tq', 'cantera_tq'; a, b, d = 15.35, 19.35, 22.85
+    pano(h, A, B, 0, 5.2, m, [V(a, .02, 2.8, 3.72, 'arco', n=18, prof=.45, jamba='ladrillo_tq'), V(b, .02, 1.5, 2.75, 'arco', n=14, prof=.4, fondo='oscuro_tq', jamba='ladrillo_tq'), V(d, .06, 1.6, 2.6, prof=.4, jamba='tabla_tq')]); dovelas(h, a, 2.8, 2.34, .44, .07, 'ladrillo_tq', .0, k=18); dovelas(h, b, 1.5, 2.02, .34, .06, 'ladrillo_tq', .0, k=14)
+    # el medio punto de hierro y sus dos hojas abiertas
+    z = 2.34; [barra(h, (a, .25, z), (a + 1.38 * cos(pi * i / 10), .25, z + 1.38 * sin(pi * i / 10)), .014) for i in range(1, 10)]; [h.tubo([(a + r * cos(pi * i / 14), .25, z + r * sin(pi * i / 14)) for i in range(15)], .016, 'fierro_tq', 3, False) for r in (.5, .95, 1.36)]; barra(h, (a - 1.4, .25, z), (a + 1.4, .25, z), .026)
+    for x, g, u in ((a - 1.36, -90, -1.25), (a + 1.36, 90, 0)):
+        with h.en(x, .3, 0, g): reja(h, u, u + 1.25, .06, 2.3, 0, .125, trav=(.0, .36, 1.))
+    tienda(h, a - 1.5, a + 1.5, 'ropa', 171, .45, .02, 3.5, 2.6); [maniqui(h, x, y, .02, g, f, c, s) for x, y, g, f, c, s in ((a - 1.05, -.22, -15, 'cal_tq', 'turq_tq', True), (a + 1.72, -.32, 20, 'cal_tq', 'rojo_tq', True), (a + .55, .9, 5, 'verde_tq', 'rojo_tq', True))]
+    with h.en(b, .3, 0): reja(h, -.74, .74, .02, 2.0, 0, .12, trav=(.0, .45, 1.)); [barra(h, (0, 0, 2.02), (.74 * cos(pi * i / 6), 0, 2.02 + .74 * sin(pi * i / 6)), .012) for i in range(1, 6)]
+    with h.fino(.5): cuarto(h, d - .8, d + .8, .4, 2.6, .06, 2.66, 'tabla_tq', 'tabla_tq', 'tabla_tq')
+    focos(h, [(d, 1.2, 2.0)], .1, .6); fila(h, lambda c, e: jarro(h, c, e, 1.5), d - .6, d + .6, 2.35, 1.2, .36, 9); repisa(h, d - .75, d + .75, 2.6, 1.2); pulpo(h, d, 1.6, 2.66); [arbotante(h, x, 4.55, 1.35, 0, .02) for x in (17.6, 21.2)]; x = 17.6; barra(h, (x, -1.3, 4.52), (x, -.35, 4.52)); h.tubo([(x, -.35 - .95 * i / 12, 4.0 + .1 * sin(i * 1.57)) for i in range(13)], .013, 'fierro_tq', 3, False); [barra(h, (x, y, 4.0), (x, y, 4.52)) for y in (-.35, -1.3)]; [reflector(h, x, 4.35) for x in (13.6, 19.4)]; dibujo(h, 'agave', a, 4.38, .5, -.02, 'azul_tq', 'azul_tq', 'azul_tq')
+    [barra(h, (17.15 + .16 * i, -.02, 2.7), (17.15 + .16 * i, -.05, 2.35 - .12 * (i % 3)), .005) for i in range(5)]; h.repite(lambda: h.torno([(.015, .1), (.05, .06), (.075, 0)], 'oro_tq', n=6, filo=60), [(17.15 + .16 * i, -.05, 2.25 - .12 * (i % 3)) for i in range(5)]); zoclo(h, A, B, .3, 'labrada_tq', sal=.05, puertas=[(a, 3.7), (b, 2.2), (d, 2.2)])
+    E = vuelta(A, B); h.barrido(E, [(0, 0), (.08, .03), (.08, .16), (0, .18)], q, False, 4.78); cornisa(h, E, 5.02, .5, .42, q, 3); h.repite(lambda: h.torno([(.02, -.13), (.05, -.07), (.03, 0)], q, n=5, filo=70), [(A + .25 + .34 * i, -.1, 4.8) for i in range(36)]); yerba(h, (A + .2, -.3), (B - .2, -.3), 5.52, .16, 12)
+    h.den = .35; h.tapa(rect(A, 0, B, 27.5), 5.4, 'azotea_tq'); lados(h, A, B, 0, 27.5, 5.5, m, 'IDA'); h.caja(A, 8.6, 5.4, 19., 20., 6.3, 'cal_tq'); h.caja(19.4, 5.2, 5.4, 23.6, 15.5, 5.7, 'duela_tq'); tinaco(h, 23.4, 18., 5.4); h.den = 1.
+
+# ---- la casa de cantera oscura con sus rejas y su enredadera (S1): dos pisos ----
+def casa_cantera(h):
+    A, B, q, y1 = 25., 45., 'parda_tq', 'yeso_tq'; X = [27.3, 30.6, 33.9, 37.2, 40.5, 43.4]; D = X[2]
+    pano(h, A, B, 0, 4.35, 'arena_p_tq', [V(x, .55 if x != D else .1, 1.7, 2.95 if x != D else 3.35, prof=.45, fondo='cristal_tq' if x != D else None, jamba='postigo_tq') for x in X]); pano(h, A, B, 4.35, 7.7, y1, [V(x, 4.75, 1.15, 2.05, prof=.3, fondo='cristal_tq', jamba=q) for x in X])
+    for i, x in enumerate(X):
+        a = x - 1.65 if i < 5 else x - 1.45; h.pilastra((a - .3, 0), (a + .3, 0), 0, 3.75, .16, q, .7, .34, .07); cornisa(h, vuelta(a - .62, a + .62, 0, .1), 3.76, .5, .34, q, 3); marco(h, x, 4.75, 1.15, 2.05, q, an=.2, sal=.09, cerrado=True); ventana(h, x, 4.75, 1.15, 2.05, .3, 2, 3)
+        if x != D: ventana(h, x, .55, 1.7, 2.95, .42, 2, 4, 'postigo_tq', .07); reja(h, x - .9, x + .9, .5, 3.55, -.08, .125, trav=(.0, .3, .72, 1.)); [h.torno([(.0, 0), (.03, .05), (0, .16)], 'fierro_tq', x - .9 + .225 * j, -.08, 3.55, n=4) for j in range(9)]
+        listones(h, x - .95, x + .95, 3.42, -.2, 20 + i)
+    a = B - .32; h.pilastra((a - .3, 0), (a + .3, 0), 0, 3.75, .16, q, .7, .34, .07); cornisa(h, vuelta(a - .62, a + .3, 0, .1), 3.76, .5, .34, q, 3); tienda(h, D - 1.1, D + 1.1, 'barro', 190, .45, .1, 3.3, 2.2); zoclo(h, A + .3, B - .3, .5, q, sal=.09, puertas=[(D, 1.9)] + [(x, .6) for x in [t - 1.65 for t in X[1:5]] + [X[5] - 1.45]])
+    # el balcón con su bugambilia, el toldo grande y la corona café
+    balcon(h, 25.7, 32.2, 4.7, .85, .95, .24, q, q, tipo='barras'); racimos(h, 29., -.82, 5.0, 3.1, .25, .42, 24, 'ficus_tq', 81, .32, -.9); racimos(h, 29., -.92, 4.75, 2.9, .2, .5, 16, 'bugam_tq', 82, .3, -1.2); racimos(h, 25.35, -.35, 6.2, .32, .28, 1.5, 11, 'ficus_tq', 83, .5, -.9); racimos(h, 25.3, -.5, 5.6, .32, .2, 1.2, 7, 'flor_roja', 84, .32, -.9)
+    toldo(h, 33.0, 42.2, 4.45, 2.7, 1.05, 'noche_tq', falda=.3, orla=None, onda=.4, brazos=False); [barra(h, (x, -.05, 3.35), (x, -2.62, 3.36), .03, 'cal_tq') for x in (33.1, 36.1, 39.1, 42.1)]; barra(h, (33., -2.68, 3.39), (42.2, -2.68, 3.39), .035, 'cal_tq'); balcon(h, 36., 41.7, 4.7, .6, .9, .2, q, q, tipo='barras'); cornisa(h, vuelta(A, B), 7.55, .4, .3, q, 2); linterna(h, 25.45, -.32, 2.6, 1.3, .32); [linterna(h, x, -.3, 2.55, 1.1, .3) for x in (32.25, 35.55)]
+    h.den = .35; h.tapa(rect(A, 0, B, 8.), 7.6, 'losa_tq'); lados(h, A, B, 0, 8., 7.7, y1, 'IDA'); h.caja(35., 8., 0, B, 24., 5.2, y1, tapa='losa_tq'); h.caja(A, 8., 0, 26.2, 24., 5.0, y1, tapa='losa_tq'); h.tapa(rect(26.2, 8., 35., 24.), .05, 'barro_tq'); [barra(h, (x, y, 7.6), (x, y, 9.7), .045, 'cal_tq') for x in (25.4, 33.4, 41.4) for y in (3.4, 7.6)]; h.caja(25.1, 3.1, 9.7, 41.7, 7.9, 9.78, 'lamina_tq', base='cal_tq'); h.torno([(4.1, 5.9), (2.2, 7.1), (.1, 7.6)], 'toldo_tq', 31., 17., n=14); barra(h, (31., 17., 0), (31., 17., 7.6), .07, 'cal_tq'); h.den = 1.; arbol(h, 28.4, 12.5, 7.6, 2.7, 91, 'ficus_tq', 18, 0)
 
 def modela(h):
-    with NORTE(h): casa_naranja(h); torreon(h)
+    with NORTE(h): casa_naranja(h); torreon(h); casa_frontis(h); casa_celeste(h); casa_vino(h)
+    with SUR(h): casa_blanca(h); casa_reloj(h); casa_azul(h); casa_esquina(h); casa_arco(h); casa_cantera(h)
 
 def paraguas():
     """La misma cuenta que window.__paraguas: x, y, z, tamaño, rumbo, dos inclinaciones, color, hilera."""
