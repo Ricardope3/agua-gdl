@@ -241,7 +241,7 @@ def azotea(s):
     s.tapa(rect(*p1), .05, 'laja'); m = (x0 + x1) / 2, (y0 + y1) / 2; s.torno([(2.4, .05), (2.4, .7), (2.15, .75), (2.05, .45)], C, *m, 0, n=8, suave=False); s.tapa([(m[0] + 2.05 * cos(pi * i / 4), m[1] + 2.05 * sin(pi * i / 4)) for i in range(8)], .5, 'agua')
     for u, v in ((-6, -7), (6, -7), (-6, 7), (6, 7)): s.planta('naranjo', m[0] + u, m[1] + v, 0, 5.2)
     x0, y0, x1, y1 = p2[0] - .6, p2[1] - .6, p2[2] + .6, p2[3] + .6; q = rect(x0, y0, x1, y1); s.prisma(q, AZ - .1, 16.6, 'blanco_p'); v = .5; m = ((x0 + x1) / 2, (y0 + y1) / 2, 20.6); w = [(x0 - v, y0 - v, 16.5), (x1 + v, y0 - v, 16.5), (x1 + v, y1 + v, 16.5), (x0 - v, y1 + v, 16.5)]; [s.plano([w[i], w[(i + 1) % 4], m], 'vidriera') for i in range(4)]; s.tapa([t[:2] for t in w], 16.49, 'blanco_p', abajo=True)
-    for a, b, c, d, z in ((-26, 40, -4, 60, 19.5), (-2, 38, 22, 52, 17.2), (24, 40, 33, 66, 16.0)): s.prisma(rect(a, b, c, d), AZ - .1, z, 'blanco_p'); s.nivel_(2, lambda: s.barrido(rect(a, b, c, d), [(0, -.3), (.16, -.2), (.16, .1), (-.2, .3), (-.2, 0)], C, z=z)); s.tapa(rect(a, b, c, d), z, 'azotea')
+    for a, b, c, d, z in ((-26, 40, -4, 60, 19.5), (-2, 38, 22, 52, 17.2), (24, 40, 33, 66, 16.0)): s.prisma(rect(a, b, c, d), AZ - .1, z, 'blanco_p', False); s.nivel_(2, lambda: s.barrido(rect(a, b, c, d), [(0, -.3), (.16, -.2), (.16, .1), (-.2, .3), (-.2, 0)], C, z=z)); s.tapa(rect(a, b, c, d), z, 'azotea')
 
 def modela(s):
     with s.fino(1.5): portada(s)
