@@ -16,11 +16,11 @@ window.__letreros = async (C) => {
   const { cam, altura, pantalla } = C, { J, rutas } = await window.__calles(C), MAX = C.chico ? 13 : 30, FONDAS = C.chico ? 6 : 14, vivos = new Map(); let turno = 0, lugares = null;
   const pon = (k, texto, clase) => { let e = vivos.get(k); if (!e) { const el = document.createElement("span"); el.className = "rot " + clase; el.textContent = texto; C.rotulos.append(el); e = { el, w: el.offsetWidth }; vivos.set(k, e); } return e; };
   const libre = (cajas, puestos, ancho, alto, piso) => cajas.every((c) => c[0] > 6 && c[1] > 6 && c[2] < ancho - 6 && c[3] < piso && !puestos.some((q) => c[0] < q[2] && c[2] > q[0] && c[1] < q[3] && c[3] > q[1]));
-  C.trae("/guadalajara-3d-lugares.js").then(() => window.__lugares(C)).then((f) => { lugares = f; C.lugaresPuestos = f.datos; C.sucia(); }).catch((e) => console.warn(e.message)); // si tardan, las calles no los esperan
+  C.trae("/guadalajara-3d-lugares.js").then(() => window.__lugares(C)).then((f) => { lugares = f; C.lugaresPuestos = f.datos; C.simbolos = { dibujo: f.dibujo, cuantos: { ...f.cuantos, calle: J.nombres.length, fonda: J.comida.length, simi: J.simis.length } }; C.sucia(); }).catch((e) => console.warn(e.message)); // si tardan, las calles no los esperan
   return (si, puestos, { ancho, alto, piso }) => { turno++; lugares?.(0, si, puestos, { ancho, alto, piso });
     const calles = si && cam.d < 15000; if (!calles) lugares?.(1, si, puestos, { ancho, alto, piso });
     if (calles) { const R = Math.min(cam.d * (cam.a < .35 ? 1.1 : 1.7), 11000), minima = cam.d > 7000 ? 9 : cam.d > 2600 ? 8 : 7, paso = 2 ** Math.round(Math.log2(Math.max(90, cam.d * .42))), can = [];
-      for (const q of rutas) { if (q.clase < minima || q.caja[0] > cam.x + R || q.caja[2] < cam.x - R || q.caja[1] > cam.y + R || q.caja[3] < cam.y - R) continue;
+      if (!C.ocultos.has("calle")) for (const q of rutas) { if (q.clase < minima || q.caja[0] > cam.x + R || q.caja[2] < cam.x - R || q.caja[1] > cam.y + R || q.caja[3] < cam.y - R) continue;
         let i = 1; for (let s = Math.min(q.largo / 2, paso / 2); s < q.largo; s += paso) { while (q.s[i] < s) i++; const k = (s - q.s[i - 1]) / (q.s[i] - q.s[i - 1] || 1), x = q.p[2 * i - 2] + (q.p[2 * i] - q.p[2 * i - 2]) * k, y = q.p[2 * i - 1] + (q.p[2 * i + 1] - q.p[2 * i - 1]) * k, D = Math.hypot(x - cam.x, y - cam.y); if (D < R) can.push([D * (q.clase > 8 ? .55 : q.clase > 7 ? .8 : 1.1), x, y, q, i, s]); } }
       can.sort((a, b) => a[0] - b[0]); const ya = []; let n = 0;
       for (const [, x, y, q, i, s] of can) { if (n >= MAX) break; const t = J.nombres[q.nombre]; if (ya.some((e) => e[0] === t && Math.hypot(e[1] - x, e[2] - y) < paso * .8)) continue;
@@ -31,7 +31,7 @@ window.__letreros = async (C) => {
         const h = e.w / 2 + 3, nc = Math.ceil(h / 9), cajas = Array.from({ length: nc + 1 }, (_, i) => 2 * i / nc - 1).map((f) => [a[0] + vx * h * f - 9, a[1] + vy * h * f - 9, a[0] + vx * h * f + 9, a[1] + vy * h * f + 9]); if (!libre(cajas, puestos, ancho, alto, piso)) continue;
         puestos.push(...cajas); ya.push([t, x, y, a[0], a[1]]); n++; e.turno = turno; e.el.style.transform = `translate(${(a[0] - e.w / 2).toFixed(1)}px,${a[1].toFixed(1)}px) rotate(${Math.atan2(vy, vx).toFixed(3)}rad)`; }
       lugares?.(1, si, puestos, { ancho, alto, piso });
-      if (cam.d < 800) { const cerca = []; J.comida.forEach((c, i) => { const D = Math.hypot(c[1] - cam.x, c[2] - cam.y); if (D < cam.d * 1.15) cerca.push([D, i]); }); cerca.sort((a, b) => a[0] - b[0]); let k = 0;
+      if (cam.d < 800 && !C.ocultos.has("fonda")) { const cerca = []; J.comida.forEach((c, i) => { const D = Math.hypot(c[1] - cam.x, c[2] - cam.y); if (D < cam.d * 1.15) cerca.push([D, i]); }); cerca.sort((a, b) => a[0] - b[0]); let k = 0;
         for (const [, i] of cerca) { if (k >= FONDAS) break; const [t, x, y] = J.comida[i], a = pantalla(x, y, altura(x, y) + 4); if (!a || C.tras?.(x, y, altura(x, y) + 4)) continue; const e = pon("f" + i, t, "fonda"), cajas = [[a[0] - 9, a[1] - 11, a[0] + e.w + 3, a[1] + 11]]; if (!libre(cajas, puestos, ancho, alto, piso)) continue; puestos.push(...cajas); k++; e.turno = turno; e.el.style.transform = `translate(${a[0].toFixed(1)}px,${a[1].toFixed(1)}px)`; } } }
     for (const [k, e] of vivos) { const ve = e.turno === turno; if (ve !== e.ve) { e.el.classList.toggle("ve", ve); e.ve = ve; } if (!ve && turno - (e.turno || (e.turno = turno - 1)) > 90) { e.el.remove(); vivos.delete(k); } } };
 };
@@ -54,7 +54,7 @@ window.__avenidas = async (C) => {
   const panel = C.panel("avenidas", "Avenidas"), cuerpo = panel.querySelector(".cuerpo");
   cuerpo.innerHTML = `<p class="dice">Toca una avenida para verla completa en azul. Toca un tipo para quitarlo o ponerlo.</p>
     ${TIPOS.map(([n, c, g], i) => `<div class="sis"><button type="button" class="ver" data-t="${i}" aria-pressed="${!!ve[i]}"><i class="linea" style="--c:${c};--g:${g}px"></i><span>${n}</span></button></div>`).join("")}
-    ${J.avenidas.map(([g, l]) => `<h3>${g}</h3><div class="rutas">${l.map(([n, k]) => `<button type="button" data-a="${k}" aria-pressed="false">${n}</button>`).join("")}</div>`).join("")}
+    ${J.avenidas.map(([g, l]) => `<h3>${g}<em>${l.length}</em></h3><div class="rutas">${l.map(([n, k]) => `<button type="button" data-a="${k}" aria-pressed="false">${n}</button>`).join("")}</div>`).join("")}
     <p class="nota">Calles, nombres y tipos de OpenStreetMap. <a href="#datos">De dónde salen</a></p>`;
   const todas = J.avenidas.flatMap((g) => g[1]);
   cuerpo.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const { t, a } = b.dataset;

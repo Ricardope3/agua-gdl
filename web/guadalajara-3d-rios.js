@@ -20,7 +20,7 @@ window.__rios = async (C) => {
   cuerpo.innerHTML = `<p class="dice">La línea es más gruesa donde el cauce es mayor. Toca un tipo para quitarlo.</p>
     ${TIPOS.map(([n, c, x], i) => `<div class="sis"><button type="button" class="ver" data-t="${i}" aria-pressed="true"><i class="linea${i === 3 ? " rota" : ""}" style="--c:${c};--g:${[5, 2.5, 4, 4][i]}px"></i><span>${n}${x ? `<small>${x}</small>` : ""}</span></button></div>`).join("")}
     <h3>En el mapa, siempre</h3><ul class="claves"><li><i style="background:#3d626f"></i>Lagos, lagunas y presas</li><li><i class="punto" style="border-color:#1d3f9e"></i>Potabilizadora o cuerpo de agua, con su nombre</li><li><i class="punto" style="border-color:#c2410c"></i>Planta que trata aguas negras</li></ul>
-    <h3>Ríos, arroyos y canales con nombre</h3><div class="rutas">${I.nombres.map(([n], i) => `<button type="button" data-n="${i}" aria-pressed="false">${n}</button>`).join("")}</div>
+    <h3>Ríos, arroyos y canales con nombre<em>${I.nombres.length}</em></h3><div class="rutas">${I.nombres.map(([n], i) => `<button type="button" data-n="${i}" aria-pressed="false">${n}</button>`).join("")}</div>
     <h3>Presas y lagunas</h3><div class="rutas">${LAGOS.filter((n) => C.lugares[n]).map((n) => `<button type="button" data-l="${n}">${n}</button>`).join("")}</div>
     <p class="nota">Cauces de INEGI y OpenStreetMap. El tipo es el que da la fuente, no una medición de hoy. <a href="#datos">De dónde salen</a></p>`;
   cuerpo.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const { t, n, l } = b.dataset;
