@@ -30,7 +30,13 @@ def presa(area, nombre):
     for i, s in ((1, 'agua'), (2, 'plantas'), (3, 'otro')): print('   color', s, (np.median(q[D & (k == i)], 0) / .2).round(2))
     lu = q[..., 0] * .3 + q[..., 1] * .59 + q[..., 2] * .11; p5, p95 = np.percentile(lu[D & (k == 2)], [4, 96]); j, i = np.where(D); j0, j1, i0, i1 = max(j.min() - 20, 0), min(j.max() + 21, H), max(i.min() - 20, 0), min(i.max() + 21, W)
     im = np.dstack([1 - suave(a), np.clip((.72 - suave(n)) / .42, 0, 1) * (1 - np.clip(suave(a, 4) * 5, 0, 1)), np.clip((lu - p5) / (p95 - p5), 0, 1)])[j0:j1, i0:i1]; return im, (x0 + 10 * i0 - OX, y1 - 10 * j0 - OY, 10 * (i1 - i0), 10 * (j1 - j0))
-P = [presa('ahogado', 'El Ahogado'), presa('lodos', 'Las Pintas')]; AN = max(p[0].shape[1] for p in P); AL = sum(p[0].shape[0] for p in P); im, y = np.zeros((AL, AN, 3)), 0
+def campo(area):
+    """El suelo de alrededor, en la misma ventana y fechas: rojo, NDVI (0 a 0.8); verde, qué tan claro; azul, qué tan rojizo. La mediana de las seis fechas."""
+    F = c.despejadas([e for e in c.escenas() if DESDE <= e['fecha'][:10] <= HASTA and all((Path(c.CACHE) / area / e['id'] / f'{b}.pnm').exists() for b in c.BANDAS + ['SCL'])], area); L = []
+    for e, scl in F: r = c.leer(e, area); q = np.dstack([(r['B08'] - r['B04']) / (r['B08'] + r['B04']), r['B04'] * .3 + r['B03'] * .59 + r['B02'] * .11, r['B04'] / r['B03']]); q[np.isin(scl, c.MALAS)] = np.nan; L.append(q)
+    q = np.nanmedian(L, 0); x0, y0, x1, y1 = c.AREAS[area][1]; print('Campo', len(F), 'fechas', [np.nanpercentile(q[..., k], [5, 25, 50, 75, 95]).round(3).tolist() for k in range(3)])
+    return np.dstack([np.clip(q[..., 0] / .8, 0, 1), np.clip((q[..., 1] - .04) / .12, 0, 1), np.clip((q[..., 2] - .7) / .8, 0, 1)]), (x0 - OX, y1 - OY, x1 - x0, y1 - y0)
+P = [presa('ahogado', 'El Ahogado'), presa('lodos', 'Las Pintas'), campo('ahogado')]; AN = max(p[0].shape[1] for p in P); AL = sum(p[0].shape[0] for p in P); im, y = np.zeros((AL, AN, 3)), 0
 for q, (x, yy, w, h) in P:
     b = np.pad(q, ((0, 0), (0, AN - q.shape[1]), (0, 0)), 'edge'); im[y:y + len(q)] = b; print(f'   esquina ({x}, {yy}), {w} x {h} m; en la imagen, renglón {y} de {AL}, ancho {q.shape[1]} de {AN}'); y += len(q)
 with tempfile.TemporaryDirectory() as t:

@@ -278,7 +278,7 @@
         ${LUZ} ${SOMBRA} ${FAROL} in vec3 vP; in vec3 vN; uniform sampler2D uT, uK, uL, uG0, uG1, uG2, uC, uBa, uHu; uniform vec4 uD, uH; uniform float uF, uTa, uHay; out vec4 sale;
         // las presas que el satélite ve cubiertas de plantas (experiments/ciudad-3d/humedales.py): rojo, cuánto no es agua abierta; verde, qué tan seco; azul, qué tan claro.
         // Las motas, los canales delgados, las líneas del viento y la franja de la orilla son dibujo; dónde hay plantas y dónde agua, no
-        const vec4 HUM[2] = vec4[2](vec4(6250., -13960., 4250., 4050.), vec4(1710., -9340., 1320., 1200.)); const vec4 HUV[2] = vec4[2](vec4(0., 0., 1., 405. / 525.), vec4(0., 405. / 525., 132. / 425., 120. / 525.));
+        const vec4 HUM[2] = vec4[2](vec4(6250., -13960., 4250., 4050.), vec4(1710., -9340., 1320., 1200.)); const vec4 HUV[2] = vec4[2](vec4(0., 0., 425. / 520., 405. / 1087.), vec4(0., 405. / 1087., 132. / 520., 120. / 1087.));
         int cual(vec2 p, float m) { for (int i = 0; i < 2; i++) { vec2 q = vec2(p.x - HUM[i].x, HUM[i].y - p.y); if (min(q.x, q.y) > -m && q.x < HUM[i].z + m && q.y < HUM[i].w + m) return i; } return -1; }
         vec3 humedal(vec2 p, float px, vec3 agua) { int i = cual(p, 0.); if (i < 0) return agua; vec2 q = vec2(p.x - HUM[i].x, HUM[i].y - p.y) / HUM[i].zw;
             vec3 m = textureLod(uHu, HUV[i].xy + q * HUV[i].zw, clamp(log2(px / 10.), 0., 4.)).rgb; vec2 w = mat2(.92, .39, -.39, .92) * p; float g1 = grano(p / 38.) - .5, g2 = grano(p / 11. + 7.) - .5, cer = sube(3.2, .6, px), med = sube(14., 4., px);
@@ -293,6 +293,16 @@
               hay *= 1. - sube(.055, .02, ca) * sube(.985, .90, m.r) * sube(9., 3., px) * .9; if (cer > 0.) { float f = grano(p / 4.2 + 41.) * .38 + grano(p / 1.7 + 77.) * .34 + grano(p / .7 + 13.) * .28 - .5; v *= 1. + cer * (.55 + .25 * tu) * f; } }
             if (cer > 0.) { float f = grano(p / 1.5 + 3.) * .5 + grano(p / .62 + 31.) * .5 - .5, l = sube(.54, .74, grano((w + 16. * vec2(0., grano(p / 26. + 5.))) / vec2(26., 2.4) + 17.)) * sube(.50, .70, grano(p / 55. + 29.)); v *= 1. + cer * (.42 * f + .11 * l * (1. - .7 * seco)); }
             v *= mix(.80, 1., sube(.40, .70, k)); return mix(hondo, v, hay); }
+        // el suelo alrededor de El Ahogado, de las mismas fechas: rojo, qué tan verde; verde, qué tan claro; azul, qué tan rojizo. Los surcos, las matas y el grano son dibujo; los caminos junto a la tratadora van de tierra porque en la imagen se ven claros
+        const vec4 CAM = vec4(5800., -13380., 5200., 5620.);
+        vec4 campo(vec2 p, float px) { vec2 q = vec2(p.x - CAM.x, CAM.y - p.y), e = min(q, CAM.zw - q); float w = sube(20., 700., min(e.x, e.y)); if (w <= 0.) return vec4(0.);
+            float cer = sube(2.2, .4, px), med = sube(12., 3., px), g1 = grano(p / 31.) - .5, g2 = grano(p / 9. + 5.) - .5; vec2 t = q + med * 9. * vec2(g2, grano(p / 9. + 55.) - .5);
+            vec3 m = textureLod(uHu, vec2(t.x / CAM.z, (525. + clamp(t.y / 10., 1., 561.)) / 1087.), clamp(log2(px / 10.), 0., 3.)).rgb; float n = m.r * .8 + med * (.10 * g1 + .09 * g2), cl = clamp(m.g * 1.25 + med * (.16 * g1 + .14 * g2), 0., 1.), seco = sube(.40, .20, n), ver = sube(.46, .68, n), ro = sube(.40, .62, m.b);
+            vec3 c = mix(vec3(.70, .645, .43), vec3(.845, .765, .55), cl), ti = mix(mix(vec3(.60, .49, .375), vec3(.655, .485, .365), ro), vec3(.90, .815, .67), sube(.25, .85, cl));
+            c = mix(c, ti, seco); c = mix(c, mix(vec3(.455, .545, .29), vec3(.60, .655, .365), cl), ver);
+            float ar = seco * sube(.75, .35, cl); if (ar > 0. && px < 2.) c *= 1. - ar * sube(2., .5, px) * .13 * (.5 + .5 * sin((p.x * .41 + p.y * .91 + 1.2 * g1) * 2.1)); // surcos
+            if (px < 3.) { float d = grano(p / 3.1 + 31.) * .46 + grano(p / 1.3 + 3.) * .34 + grano(p / .6 + 71.) * .20, r = .71 - .14 * sube(.45, .75, grano(p / 41. + 23.) + .5 * g2) * (1. - .8 * ar), u = .05 + .04 * px; c = mix(c, mix(vec3(.47, .515, .29), vec3(.62, .60, .365), grano(p / 6.7 + 47.)) * (.86 + .28 * grano(p / .6)), sube(r - u, r + u, d) * sube(3., 1.2, px) * .6); }
+            c *= 1. + cer * .22 * (grano(p / 1.3) * .6 + grano(p / .5 + 9.) * .4 - .5); return vec4(c, w); }
         // una hoja de I metros en una ladera pe: sombra de la de arriba, canto y tono
         vec3 capa(float z, float pe, float I, float px) { float f = z / I, i = floor(f), g = max(pe, .004); f -= i; float ar = (1. - f) * I / g, ab = f * I / g; return vec3(sube(1., .0, ar / max(I * .45, px * 4.5)), sube(1., .4, ab / (px * 1.6)), mod(i, 2.) * 2. - 1.); }
         void main() { if (uF > .5 && vP.x > uH.x && vP.x < uH.z && vP.y > uH.y && vP.y < uH.w) discard;
@@ -316,6 +326,7 @@
           a = mix(a, mix(vec3(${GRIS}) * mix(.5, 1., clamp((lu - .20) / .275, 0., 1.)), vec3(.965, .93, .85), sube(.50, .80, lu)), via); a = mix(a, b.rgb, via * sube(.09, .20, max(b.r, max(b.g, b.b)) - min(b.r, min(b.g, b.b))));
           a = mix(a, b.rgb, ma * sube(.34, .40, b.a) * sube(.47, .44, b.a)); // banquetas y lotes: el tapete los pinta ya con su color
           a = mix(a, fo, .85 * fro * ma * lj * (1. - via)); // sus árboles, donde ya no se dibujan
+          if (uHay > .5 && uF < .5 && ag < .99) { vec4 k = campo(p, px); if (k.a > 0.) a = mix(a, mix(k.rgb, mix(a, vec3(.885, .795, .645) * (.94 + .12 * grano(p / 1.7)), sube(1000., 850., distance(p, vec2(9350., -17950.)))), max(via, ma * sube(.34, .40, b.a) * sube(.47, .44, b.a))), k.a * sube(.34, .10, texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r)); }
           // el relieve, en capas: cada tantos metros de altura una hoja más, con su canto claro y la sombra que echa sobre la de abajo
           vec3 n = normalize(vN); float pe = length(n.xy) / max(n.z, .05), ni = clamp(log2(max(px * max(.55, min(pe, 1.) * 1.7), .01)), 0., 5.), I = 5. * exp2(floor(ni)), k = sube(.010, .035, pe) * sube(.10, .8, px) * (1. - ag), so = .45 + .55 * sube(-.5, .6, dot(normalize(-n.xy + 1e-5), SOL.xy));
           if (k > 0.) { vec3 c1 = capa(vP.z, pe, I, px), c2 = capa(vP.z, pe, I * 2., px), q = mix(c1, c2, fract(ni)); a *= 1. + k * (.05 * q.z - .30 * so * q.x * (1. - .5 * via)); a = mix(a, vec3(.985, .955, .885), k * .55 * q.y * (1. - via)); }
