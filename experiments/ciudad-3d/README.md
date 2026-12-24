@@ -7,6 +7,7 @@ modelled one by one in `hitos/` (below) and go to `web/hitos/`.
 
 ```sh
 python3 experiments/ciudad-3d/hornea.py   # about 2 minutes, downloads nothing; replaces web/ciudad/ once everything is ready
+python3 experiments/ciudad-3d/simis.py    # then this: the pharmacy fronts go on the walls just baked
 ```
 
 It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
@@ -18,7 +19,8 @@ It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
 | `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
 | `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
 | `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
-| `vida.py`, `vida_baja.sh` | `web/capas-3d/` too: avenues, street and restaurant names, medians, cars and the Simi spots (below) |
+| `vida.py`, `vida_baja.sh` | `web/capas-3d/` too: avenues, street and restaurant names, medians and cars (below) |
+| `simis.py` | the key `simis` of `web/capas-3d/vida.json`: which wall gets each pharmacy's front, its size, and how far from it Dr. Simi dances (0: no room, no Simi). Run it after every bake (`hornea.py` doesn't), since walls move; it prints the counts that `web/guadalajara-3d.html` states |
 | `vias.py` | which trees stand on an avenue and which buildings cover one, for `losas.c`; `hornea.py` runs it |
 | `hornea.py` | runs all of them, packs them and writes `indice.json`, with the places' points. Its last lines give the building counts the page quotes |
 
@@ -99,7 +101,7 @@ python3 experiments/ciudad-3d/vida.py          # half a minute; writes calles.gz
 Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep trees off the asphalt and to drop the buildings that cover 40 m or more of an avenue
 (26, nearly all light-rail stations that OpenStreetMap draws as buildings).
 
-- **Real:** the avenues, their direction and lanes, the street and restaurant names, the footbridges, and the 131 Farmacias Similares, all from OpenStreetMap.
+- **Real:** the avenues, their direction and lanes, the street and restaurant names, the footbridges, and where the pharmacies with «Simi» in their name are, all from OpenStreetMap.
   The medians of Chapultepec, Chapalita and López Mateos were drawn looking at photos.
 - **Invented, and the page says so:** how many cars and people there are, the traffic lights, who dances, the crowds at the Akron and at Casa Jalisco, and the sound,
   which the page synthesizes (no recordings) and keeps off until asked.
