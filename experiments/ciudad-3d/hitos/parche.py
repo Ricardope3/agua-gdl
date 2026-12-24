@@ -3,7 +3,7 @@ Calles, jardines, plazas y fuentes: OpenStreetMap (osm-suelo.json, de «baja_osm
 Escribe en TRABAJO PEDAZO-s.ppm (día) y PEDAZO-sn.ppm (noche); «publica.py» los pasa a web/hitos."""
 import sys; from pathlib import Path; K = Path(__file__).resolve().parent; sys.path.insert(0, str(K))
 from estudio import *; import teselas
-nombre = a[0]; RES, MU = op('--res', 4096), op('--muestras', 48); PX, PY, LX, LY, G = sitios.PARCHES[nombre]; g_ = radians(G); R = hypot(LX, LY) / 2 + 45; MODS = [n for n, (x, y) in sitios.HITOS.items() if hypot(x - PX, y - PY) < R]; osm = json.load(open(K / 'osm-suelo.json'))[nombre]
+nombre = a[0]; RES, MU = op('--res', 4096), op('--muestras', 48); PX, PY, LX, LY, G = sitios.PARCHES[nombre]; g_ = radians(G); R = hypot(LX, LY) / 2 + 45; MODS = [n for n, (x, y) in sitios.HITOS.items() if hypot(x - PX, y - PY) < R]; osm = json.load(open(K / 'osm-suelo.json')).get(nombre, [])
 s = kit.Hito(); mt.basicos(); mt.suelos(); mods = [importlib.import_module(n) for n in MODS]; [getattr(m, 'materiales', lambda q: None)(mt) for m in mods]; ambiente()
 loc = lambda p: (p[0] - PX, p[1] - PY)
 ANCHO = {'motorway': 3.6, 'trunk': 3.5, 'primary': 3.4, 'secondary': 3.3, 'tertiary': 3.3, 'residential': 3.3, 'unclassified': 3.3, 'living_street': 3.4, 'service': 3.}; CARR = {'motorway': 3, 'trunk': 3, 'primary': 3, 'secondary': 3, 'tertiary': 2, 'residential': 2, 'unclassified': 2, 'living_street': 1, 'service': 1}
@@ -45,6 +45,12 @@ for o in osm:
     if t.get('amenity') == 'fountain' and len(p) == 1: x, y = p[0]; s.torno([(2.6, 0), (2.6, .5), (2.2, .5), (2.2, .25)], 'guarnicion', x, y, 0, n=28); s.tapa(circulo(x, y, 2.2, 28), .25, 'agua')
 if ajuste: ajuste(E_)
 S = objeto(s, (False, True), 'suelo'); cajas, cont, arb = teselas.cerca(PX - R - 30, PY - R - 30, PX + R + 30, PY + R + 30); sobra = next((m.sobra for m in mods if hasattr(m, 'sobra')), lambda x, y: False); cajas = [q for q in cajas if not sobra(*q[:2])]; cont = [q for q in cont if not sobra(*np.mean(q[0], 0))]; arb = [q for q in arb if not sobra(*q[:2])]; som = kit.Hito()
+# lo que QUITA va a borrar no echa sombra, aunque web/ciudad/ todavía lo traiga
+def quitado(x, y): return any(sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(q, list(q[1:]) + [q[0]])) % 2 for q in sitios.QUITA)
+cajas = [q for q in cajas if not quitado(q[0], q[1])]; cont = [q for q in cont if not quitado(*np.mean(q[0], 0)[:2])]; arb = [q for q in arb if not quitado(q[0], q[1])]
+# más allá de 60 m la sombra ya no llega al parche: no vale la memoria
+def lejano(x, y): c, z = cos(g_), sin(g_); dx, dy = x - PX, y - PY; return abs(dx * c + dy * z) > LX / 2 + 60 or abs(dy * c - dx * z) > LY / 2 + 60
+cajas = [q for q in cajas if not lejano(q[0], q[1])]; cont = [q for q in cont if not lejano(*np.mean(q[0], 0)[:2])]; arb = [q for q in arb if not lejano(q[0], q[1])]
 for x, y, l, w, an, al in cajas:
     with som.en(x - PX, y - PY, 0, an * 180 / pi): som.prisma(rect(-l / 2, -w / 2, l / 2, w / 2), -1, al, 'vecino')
 for p, al in cont: som.prisma(orden([loc(q) for q in p]), -1, al, 'vecino')

@@ -83,6 +83,8 @@ def losas(nombre, c1, c2, junta, lado=1.2, alto=None, j=.02, mancha=.22, giro=0.
 def pasto(nombre, c1='#587a3c', c2='#7e994f'):
     r = Red(nombre); p = r.pos(); return r.fin(r.por(r.mezcla(r.rango(r.ruido(p, .35, 6., .7), .35, .65, 0., 1.), lin(c1), lin(c2)), r.rango(r.ruido(p, 7., 4.), .3, .7, .78, 1.2)))
 HOJAS, AIRE = [], {}   # el visor deshace en hojas lo primero (240) y dibuja lo segundo como brisa (241 cortina, 242 penacho), que ni se hornea ni sale en las vistas
+VIVA = {}   # agua que el visor mueve despacio: 239, del centro hacia afuera; 238, a lo largo de su pieza
+def viva(nombre, como): VIVA[nombre] = como
 def brisa(nombre, como): liso(nombre, '#ffffff'); AIRE[nombre] = como
 def hojas(nombre, c1, c2, c3):
     HOJAS.append(nombre)

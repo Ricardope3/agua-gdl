@@ -44,7 +44,7 @@ def cintas(h, P, U, M, tr, caras):
     return np.concatenate(p), np.concatenate(u), np.concatenate(m), np.concatenate(t), c
 def guarda(h, UV, nom):
     """Malla por columnas y con diferencias, para que gzip la apriete: x y z (cm), UV del atlas (16 bits), UV en cm y número de la trama que dibuja el visor, índices."""
-    us = [m for m in h.mats if m in mt.TRAMAS]; num = {m: i + 1 for i, m in enumerate(us)} | {m: 240 for m in mt.HOJAS} | mt.AIRE; tr = np.zeros(len(h.P), np.int64)
+    us = [m for m in h.mats if m in mt.TRAMAS]; num = {m: i + 1 for i, m in enumerate(us)} | {m: 240 for m in mt.HOJAS} | mt.AIRE | mt.VIVA; tr = np.zeros(len(h.P), np.int64)
     for f, m in zip(h.F, h.FM):
         k = num.get(h.mats[m], 0)
         if k: tr[list(f)] = k
