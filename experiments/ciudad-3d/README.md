@@ -91,6 +91,30 @@ python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes
   Piers stand about every 32 m, shifted up to 9 m to clear the streets that cross. All the stations share one design, CUCEI's.
 - `C.tren.pega(x, y)` gives the axis point and rail height, `bajo(line, x, y)` says if that line is in a tunnel there. Its own trains run on an invented timetable and leave when «Transporte» is on.
 
+## Bridges, ramps and underpasses (`web/guadalajara-3d-niveles.js`, `desnivel/`)
+
+The map's ground has one height per point, so whatever passes over or under a street is a layer of its own: floors with their walls, ceilings,
+columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnivel/` bake it and leave their matrices outside the repo (`rutas.py`):
+
+| Step | What it does |
+|---|---|
+| `cruces.py` | where two OpenStreetMap streets cross without meeting, and which layer each one takes |
+| `alturas.py` | the network around those crossings, a sample every 6 m or less |
+| `tiras.py`, `techos.py` | Esri's World Imagery straightened along each tunnel, only to read by eye which stretches have a roof, and what was read |
+| `resuelve.py` | the height of every sample: a linear program per group of crossings, with 6.3 m of clearance and gentle slopes |
+| `forma.py` | heights into floors, edges, ceilings, columns and lanes, and the file the page reads |
+| `camellones.py` | cuts out of `calles.gz` the medians inside a published ramp or over a published trench. Not part of `hornea.py`: the page cuts them itself when it loads |
+
+- **What is real and what isn't:** which streets cross, which one goes over, their lanes and their names come from OpenStreetMap, and the
+  look of walls, kerbs and railings from street photographs. Heights and slopes are not surveyed: they come out of `resuelve.py`. Widths come
+  from the number of lanes (`anchos.py`).
+- **Only what was looked at is published.** `listos.json` names each approved crossing by a point of it; `"puente"` after the point publishes only
+  what passes over. `python3 forma.py` writes those, and `--todo` writes every crossing, to look at them.
+- **In the page**, `C.niveles.piso(x, y, z)` is the floor under a body at height `z`, and `pisa`, `calle` and `estorba` say the nearest floor, the
+  height of a street and whether something `n` metres tall fits. The ground isn't painted over an open trench; houses and trees in the way are cut or
+  hidden when their tile arrives, and other layers keep off through `C.libres`. Medians are cut before the street layer reads them, which waits for this
+  one five seconds at most; after that they stay as they are until the next visit. The traffic doesn't use these floors yet: it runs at street level.
+
 ## Trees up close (`web/guadalajara-3d-arboles.js`)
 
 - Within 160 m (95 on a phone) each far ball gives way to a drawn tree at the same spot, height and colour; full detail within 58 m (34), 42 % of the leaf cards beyond. Near trees fade into the cards below, and the cards into the balls, whose nearest distance is `uV` in `VARBOL`. The module loads once the first picture is complete, or after 6 s.

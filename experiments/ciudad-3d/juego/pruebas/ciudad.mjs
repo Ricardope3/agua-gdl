@@ -45,5 +45,8 @@ export const ciudad = async ({ guarda = 80, losas: DE = WEB + "ciudad/" } = {}) 
   corre("guadalajara-3d-avenidas.js"); const { J, rutas, franjas } = await window.__calles(C);
   return { C, V: { C, J, rutas, franjas, MEDIO, extras: [], mov: {}, PINTURA: [[.5, .5, .5]] }, idx }; };
 
+// los puentes y los túneles de la página, leídos con un gl de mentiras; quedan en C.niveles
+export const niveles = async (C) => { const gl = new Proxy({}, { get: (t, k) => typeof k === "string" && /^[A-Z_0-9]+$/.test(k) ? 1 : () => ({}) }); corre("guadalajara-3d-niveles.js"); return C.niveles = await window.__niveles({ gl, altura: C.altura, abre: C.abre, chico: false, LUZ: "", SOMBRA: "", FAROL: "", GRIS: [.468, .464, .455], compila: () => ({ p: 1, u: {} }), usa: () => ({}), seVe: () => true, echa: () => {}, trae: async () => {}, calles: C.calles, siembran: [], libres: [] }); };
+
 // los carriles de un recorrido, como los reparte web/guadalajara-3d-trafico.js: [metros a la derecha del eje, sentido]
 export const carriles = (r) => { const n = r.carriles; if (r.uno) { const l = Math.min(3.2, (2 * MEDIO[r.clase] - .6) / n); return Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * l, 1]); } const m = Math.max(1, Math.round(n / 2)); return [1, -1].flatMap((s) => Array.from({ length: m }, (_, i) => [i * 3 + 1.7, s])); };
