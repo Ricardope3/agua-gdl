@@ -322,6 +322,7 @@
     const cerca = lado > 0 ? n - 1 : 0, puerta = lado > 0 ? 0 : n - 1;   // detrás de él, el vidrio con anuncios; al otro lado, la puerta del consultorio
     const alto = lim((w - .3) / 6.9, .82, 1.16), piso0 = forma === 0 ? 2.80 : forma === 1 ? 2.94 : 2.78, techo = piso0 + alto;
     caja(0, .05, -m, m, -.9, techo + (forma === 2 ? .40 : .06), BLANCO, 0, h < techo + .5);
+    if (forma === 2) caja(.05, .27, -m, m, techo + .05, techo + .40, MARCO, 0, h < techo + .5);   // la tira va delante de las rejas de la casa, que salen 17 a 26 cm
     caja(.05, .27, -m, m, ZT, 2.66, BLANCO);
     if (ciego) caja(.05, .24, lado > 0 ? -m : m - ciego, lado > 0 ? -m + ciego : m, -.9, ZT, BLANCO);
     let y = a0; for (let i = 0; i <= n; i++) { caja(.05, .27, y, y + P, -.9, ZT, BLANCO); if (i < n) y = vanos[i][1]; }
@@ -348,7 +349,7 @@
     if (forma === 0) { const [p, q] = vanos[puerta], c = (p + q) / 2, l = Math.min(.82, (q - p) / 2 - .05); pega("recetas", .206, c - l, c + l, 2.21, 2.21 + l * .2); }
     // focos en brazos arriba del letrero
     { const x = forma === 0 ? .70 : forma === 1 ? .14 : .10, zs = techo + (forma === 2 ? .40 : .05), k = w > 6.4 ? 3 : 2, H = [.36, .27, .22], N = [.20, .21, .23]; for (let i = 0; i < k; i++) { const y = -m + w * (i + .5 + .16 * (R(50 + i) - .5)) / k; palo([x, y, zs - .06], [x + .03, y, zs + .30], .017, H); palo([x + .03, y, zs + .30], [x + .44, y, zs + .36], .015, H); const A = [x + .40, zs + .25], B = [x + .60, zs + .37], q = (p, d, e) => [p[0] + e * .045, y + d * .13, p[1] - e * .045 * 1.6]; cuad(q(A, -1, 0), q(B, -1, 0), q(B, 1, 0), q(A, 1, 0), N); cuad(q(A, 1, 1), q(B, 1, 1), q(B, -1, 1), q(A, -1, 1), [.93, .93, .86], 4); cuad(q(B, -1, 0), q(B, -1, 1), q(B, 1, 1), q(B, 1, 0), N); cuad(q(A, -1, 0), q(A, 1, 0), q(A, 1, 1), q(A, -1, 1), N); for (const d of [-1, 1]) cuad(q(A, d, 0), q(A, d, 1), q(B, d, 1), q(B, d, 0), N); } }
-    if (forma === 2) { pega("tira", .056, -m + .02, m - .02, techo + .07, techo + .39); const y = lado > 0 ? -m + .16 : m - .16; caja(.36, 1.14, y - .08, y + .08, piso0 + .02, piso0 + .98, MARCO, 0, true); pega("dia", y - .083, .39, 1.11, piso0 + .05, piso0 + .95, 1, -1); pega("dia", y + .083, .39, 1.11, piso0 + .05, piso0 + .95, 1, 1); palo([.05, y, piso0 + .5], [.38, y, piso0 + .5], .02, ACERO); }
+    if (forma === 2) { pega("tira", .276, -m + .02, m - .02, techo + .07, techo + .39); const y = lado > 0 ? -m + .16 : m - .16; caja(.36, 1.14, y - .08, y + .08, piso0 + .02, piso0 + .98, MARCO, 0, true); pega("dia", y - .083, .39, 1.11, piso0 + .05, piso0 + .95, 1, -1); pega("dia", y + .083, .39, 1.11, piso0 + .05, piso0 + .95, 1, 1); palo([.05, y, piso0 + .5], [.38, y, piso0 + .5], .02, ACERO); }
     // barandal, bote de acero y clima
     if (R(9) < .6) { const [p] = vanos[puerta], y = p + (lado > 0 ? luz * pesos[puerta] / tot + .1 : -.1), N = [.93, .48, .14]; palo([.60, y, ZF], [.60, y, 1.02], .019, N); palo([.60, y, 1.02], [.28, y, 1.02], .019, N); palo([.60, y, .60], [.28, y, .60], .015, N); }
     { const c = [.92, lado > 0 ? a0 + P / 2 : a1 - P / 2], z = piso(...c) + .03, r = .15, N = 9; for (let i = 0; i < N; i++) { const p = (j, z, k = r) => [c[0] + k * K(j * TAU / N), c[1] + k * S(j * TAU / N), z]; cuad(p(i, z), p(i + 1, z), p(i + 1, z + .58), p(i, z + .58), ACERO); tri([c[0], c[1], z + .52], p(i, z + .58), p(i + 1, z + .58), [.24, .25, .27]); } }
