@@ -12,6 +12,9 @@ import calles
 a = sys.argv[1:]; T = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d').expanduser(); M = Path(a[1] if len(a) > 1 else '~/Movies/agua-gdl/mapa-pintado').expanduser()
 FIN, W = REPO / 'web/ciudad', T / 'ciudad-nueva'; OX, OY = 672000, 2286500   # el origen del visor, en UTM 13N
 (T / 'quita.txt').write_text(''.join(f'{len(q)} ' + ' '.join(f'{x + OX:.2f} {y + OY:.2f}' for x, y in q) + '\n' for q in QUITA)); os.environ['QUITA'] = str(T / 'quita.txt')
+# faltan.txt: los edificios que OpenStreetMap no trae, medidos en el satélite
+def falta(l): p, c = l.split('calle'); a, *p = p.replace('(', ' ').replace(')', ' ').split(); p = [tuple(map(float, q.split(','))) for q in p]; c = c.split(); assert len(p) == len(c), l; return f'{float(a)} {len(p)} ' + ' '.join(f'{x + OX:.2f} {y + OY:.2f}' for x, y in p) + ' ' + ' '.join(c) + '\n'
+(T / 'pon.txt').write_text(''.join(falta(l) for l in (K / 'faltan.txt').read_text().splitlines() if l.strip() and l[0] != '#'))
 def corre(*c): sp.run([str(x) for x in c], check=True)
 # GEOS recorta las casas contra la calle: el que trae Postgres.app o el de Homebrew; GEOS=/carpeta si está en otra parte
 GEOS = next((g for g in map(Path, (os.environ.get('GEOS', ''), '/Applications/Postgres.app/Contents/Versions/latest', '/opt/homebrew', '/usr/local', '/usr')) if (g / 'include/geos_c.h').exists()), None)

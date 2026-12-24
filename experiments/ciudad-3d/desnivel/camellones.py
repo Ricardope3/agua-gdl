@@ -1,5 +1,5 @@
 """Paso 7. Quita de calles.gz los pedazos de camellón que quedan sobre una zanja abierta o dentro de una rampa: ahí no hay suelo donde plantarlos.
-Se corre después de vida.py y de forma.py. Lo que no toca una zanja se queda byte por byte como estaba."""
+Se corre después de vida.py, de camellones.mjs y de forma.py. Lo que no toca una zanja se queda byte por byte como estaba."""
 import gzip,hashlib,json,math,pickle,sys
 import numpy as np
 from rutas import S, WEB
@@ -26,7 +26,7 @@ VAN={c[6] for c in pickle.load(open(S+'cintas.pkl','rb'))[0]}   # sólo las hoja
 PARTES,_=pickle.load(open(S+'partes.pkl','rb')); malas=[p for k,t,p,_ in PARTES if t in (0,2) and k in VAN]; assert malas,'nada publicado: corre antes forma.py'; U=g.polis(malas).une(); Z=U.buf(.45,2,2,2); P=Z.prep()
 caj=np.array([[*p[0].min(0),*p[0].max(0)] for p in malas])
 def cerca(q,w): lo,hi=q.min(0)-w-1,q.max(0)+w+1; return ((caj[:,0]<hi[0])&(caj[:,2]>lo[0])&(caj[:,1]<hi[1])&(caj[:,3]>lo[1])).any()
-sal=[]; quito=0.; toco=0; antes=0.
+sal=[]; sobra=[]; quito=0.; toco=0; antes=0.
 for t,f in F:
     L=np.r_[0,np.cumsum(np.hypot(*np.diff(f[:,:2],axis=0).T))]; antes+=L[-1] if t<4 else 0
     if t>3 or not cerca(f[:,:2],f[:,2].max()): sal.append((t,f)); continue
@@ -44,7 +44,7 @@ for t,f in F:
         i,j=mejor; lib.append(((a[i]+a[j-1])/2,(a[j-1]-a[i])/2) if j-i>1 else (0.,0.))
     lib=np.array(lib); ok=lib[:,1]>=min(.55,f[:,2].max()*.8)
     if ok.all() and np.allclose(lib[:,0],0): sal.append((t,f)); continue
-    toco+=1; i=0
+    toco+=1; i=0; mios=[]
     while i<len(s):
         j=i
         while j<len(s) and ok[j] and (j==i or abs(lib[j,0]-lib[j-1,0])<.6): j+=1
@@ -53,9 +53,15 @@ for t,f in F:
             for m in range(2,len(q)):
                 a,c=q[k[-1]],q[m]; w=np.linspace(0,1,m-k[-1]+1)[1:-1,None]
                 if np.abs(a+(c-a)*w-q[k[-1]+1:m]).max()>.06: k.append(m-1)
-            sal.append((t,q[k+[len(q)-1]])); quito-=s[j-1]-s[i]
+            mios.append((t,q[k+[len(q)-1]])); quito-=s[j-1]-s[i]
         i=max(j,i+1)
-    quito+=L[-1]
+    quito+=L[-1]; sal.append(mios[0] if mios else None); sobra+=mios[1:]
+# cada uno conserva su número, y con él sus plantas (como en camellones.mjs): los pedazos de más toman los lugares vacíos y luego el final
+for i in range(len(sal)-1,-1,-1):
+    if sal[i] is None:
+        if sobra: sal[i]=sobra.pop()
+        else: del sal[i]
+sal+=sobra
 print('camellones',len(F),'tocados',toco,'quedan',len(sal),'quitados',round(quito),'m de',round(antes)); assert toco
 out=bytearray(b[:corte])
 def v(n):

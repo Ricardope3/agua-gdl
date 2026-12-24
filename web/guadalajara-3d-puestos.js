@@ -259,7 +259,7 @@ window.__enPartes = {}; window.__porPartes = (FIG, n, G) => { window.__enPartes[
   const version = (n, nivel) => { if (!nivel) return n; const L = n + (nivel === 1 ? "~" : "="), base = FIG[n + "L"] ? n + "L" : n; if (!FIG[L]) porPartes(FIG, L, nivel === 1 && base !== n ? () => hoja(base) : sencilla(base, nivel === 1 ? .012 : .12)); return L; };
 
   // ---- dónde queda cada puesto ----
-  const PISO = { 0: .22, 1: .22, 2: .24, 3: .26, 5: .07 }, llave = (x, y) => Math.floor(x / LADO) + "," + Math.floor(y / LADO);
+  const PISO = { 0: .22, 1: .14, 2: .24, 3: .26, 5: .07 }, llave = (x, y) => Math.floor(x / LADO) + "," + Math.floor(y / LADO);
   const roza = (q, x, y, m) => { const u = x - q.x, v = y - q.y; return Math.abs(u * q.c + v * q.s) < q.k.fondo / 2 + m && Math.abs(v * q.c - u * q.s) < q.k.ancho / 2 + m; };
   const situa = (f, i) => { situados++; const d = suerte(i * 7919 + 13), S = f.s = [], b = f.caja, vecinas = franjas.filter((g) => PISO[g.tipo] && g.caja[0] < b[2] + 12 && g.caja[2] > b[0] - 12 && g.caja[1] < b[3] + 12 && g.caja[3] > b[1] - 12);
     const suelo = (x, y) => { let h = C.pisos?.alto(x, y) || 0; for (const g of vecinas) for (let j = 1; j < g.an.length; j++) { const a = g.p[2 * j - 2], e = g.p[2 * j - 1], u = g.p[2 * j] - a, w = g.p[2 * j + 1] - e, t = Math.max(0, Math.min(1, ((x - a) * u + (y - e) * w) / (u * u + w * w || 1))); if (Math.hypot(x - a - t * u, y - e - t * w) < g.an[j - 1] + (g.an[j] - g.an[j - 1]) * t) h = Math.max(h, PISO[g.tipo]); } return altura(x, y) + h; };

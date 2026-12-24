@@ -1,0 +1,25 @@
+# Centro · lo que FALTA en los datos: la manzana del hotel, al poniente de la Plaza de Armas (Morelos, Paseo Alcalde, Pedro Moreno y Colón). OpenStreetMap solo trae el hotel y dos cajas; el satélite y las alturas de Google la muestran construida completa.
+# Un edificio por renglón: alto en metros, sus puntos (metros de la escena, como en quita-*.txt; el lado que cierra va implícito) y, al final, qué lados dan a la calle (1 = el que empieza en ese punto).
+# Contornos medidos sobre la imagen de satélite de Esri (0.31 m por punto, pedida el 24 dic 2026) y alturas de Google Open Buildings (8 a 12 m), con 0.6 a 1 m más porque se queda corto. La división en casas sigue los techos que se ven; los frentes son dibujo.
+# esquina de Morelos y Colón
+10.6 (68.3,724.4) (84.5,724.8) (84.2,713.2) (68.75,712.9) calle 1 0 0 1
+# Morelos, en medio (tapa la caja suelta de 5.9 m que está en 90.6,704.9)
+9.2 (84.5,724.8) (104.0,725.2) (103.7,705.0) (95.9,704.6) (95.97,702.4) (83.8,702.2) (84.2,713.2) calle 1 0 0 0 0 0 0
+# Morelos, pegada al hotel
+11.8 (104.0,725.2) (112.4,725.4) (113.0,705.4) (103.7,705.0) calle 1 0 0 0
+# Colón, de norte a sur
+10.2 (68.75,712.9) (84.2,713.2) (83.8,702.2) (69.2,702.0) calle 0 0 0 1
+11.4 (69.2,702.0) (83.8,702.2) (95.97,702.4) (96.3,695.2) (69.5,694.9) calle 0 0 0 0 1
+10.4 (69.5,694.9) (96.3,695.2) (96.9,680.6) (70.1,680.2) calle 0 0 0 1
+# con patio al sur
+9.4 (70.1,680.2) (96.9,680.6) (96.9,673.2) (95.2,673.1) (95.4,665.1) (89.0,665.0) (89.0,674.5) (79.5,674.4) (79.5,664.9) (70.7,664.9) calle 0 0 0 0 0 0 0 0 0 1
+# esquina de Colón y Pedro Moreno
+12.6 (70.7,664.9) (79.5,664.9) (89.0,665.0) (93.6,665.1) (93.9,651.15) (71.2,651.2) calle 0 0 0 0 1 1
+# Pedro Moreno (tapa la caja de 9.4 m que está en 99.3,662.2)
+10.8 (93.9,651.15) (93.6,665.1) (95.4,665.1) (95.2,673.1) (103.7,673.2) (104.2,651.05) calle 0 0 0 0 0 1
+9.8 (104.2,651.05) (103.7,673.2) (96.9,673.2) (96.9,680.6) (96.8,684.9) (109.0,685.4) (109.5,676.1) (112.8,676.2) (113.9,651.2) calle 0 0 0 0 0 0 0 0 1
+# al sur de la Plaza de Armas: dos casas de cantera donde OpenStreetMap trae una. La vieja sale con quita-centro.txt; estas dos ocupan su lugar (la partición, medida sobre la misma imagen de satélite)
+# la del poniente, esquina de 16 de Septiembre
+11.39 (158.9,644.9) (185.9,646.3) (187.2,620.9) (160.1,619.3) calle 1 0 0 1
+# la del oriente: el contorno de OpenStreetMap sin el pedazo de la otra
+13.6 (222.2,628.3) (221.1,648.3) (185.9,646.3) (187.2,620.9) (191.0,621.1) (191.5,611.3) (199.8,611.7) (199.6,615.1) (205.8,615.4) (205.4,621.9) (210.1,622.1) (209.8,627.6) calle 1 1 0 0 0 0 0 0 0 0 0 0
