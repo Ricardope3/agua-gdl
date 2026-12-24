@@ -1,0 +1,240 @@
+"""Casona francesa: cantera rosada con la junta corrida, pabellón de mansarda de pizarra, logia de columnas pareadas, escalera doble bajo una marquesina de vidrio y torre redonda con mirador.
+No copia una casa: se inspira en frentes de Guadalajara vistos en fotos. La escalera doble y sus balaustres, en una casa blanca de la colonia Americana; las columnas y la cornisa de canes, en otra de dos pisos de esa colonia; la junta corrida, el zócalo oscuro y los balcones de fierro con panza, en la Casa López Rosales; los óvalos con festones y las coronas de las claves, en la esquina junto a la torre de rectoría; las copas del pretil, en la Escuela de Conservación. La mansarda y la marquesina son dibujo. El frente mira hacia -y y z = 0 es más o menos el terreno."""
+from math import degrees
+from casona_kit import *
+import casona_jardin as J
+
+mat('rosa', '#d6bcb1', '#cbafa3', '#8f7468', 'surcos', (1.6, 1.68), 1.)
+mat('rosa_l', '#d6bcb1', '#c8aea3', '#9b8074', 'veta', 1.6, .25)
+mat('blanca', '#e2e5e7', '#d4d8db', '#a7adb2', 'veta', 1.6, .2)
+mat('basa', '#8f8b89', '#7e7a78', '#575351', 'sillar', (1.6, 1.68), .9)
+mat('escalon', '#bdb6ae', '#aea69e', '#7f7770', 'veta', 1.6, .3)
+mat('pizarra', '#4c6a88', '#5b7a98', '#30445a', 'escama', 2., 1.)
+mat('pizarra_c', '#8aa3b6', '#99b0c1', '#5c758a', 'escama', 2., 1.)
+mat('piso_f', '#e6dfd4', '#c8a597', '#99857a', 'cuadro', 2.4, .5)
+mat('plomo', '#7f8c96', '#6f7c86', rel=.1)
+mat('vidrio_v', '#a9d2cd', '#8dbdb8', rel=.1)
+calado('h_latigo', 'latigo', '#2b5247'); calado('cresta', 'verja_f', '#2b5247'); calado('v_f', 'verja_f', '#2f5a4a')
+pon_madera('ventana_f', '#2f5f55')
+
+RO, LI, BL, BA, ES, EC, FE = 'rosa', 'rosa_l', 'blanca', 'basa', 'pizarra', 'pizarra_c', 'fierro_v'
+P, Z1, Z2, ZC = 1.2, 5.7, 9.9, 10.65   # piso de abajo, piso de arriba, pie y filo de la cornisa
+V = lambda c=2, f=4, **k: dict(mat='ventana_f', cols=c, filas=f, **k)
+MARCO = lambda an: [(0, -.02), (0, .05), (an * .42, .05), (an * .50, .02), (an * .80, .08), (an, .08), (an, 0)]
+
+# ---- piezas ----
+def balaustre(h, a, r, mat=BL, n=5): h.torno([(r * .92, 0), (r * .5, a * .13), (r, a * .37), (r * .42, a * .78), (r * .88, a)], mat, n=n, filo=80)
+def copa(h, x, y, z, a, mat=BL, n=8, flor=False):
+    """Copa de cantera: con su tapa en punta en el pretil, o abierta y con geranios."""
+    h.torno([(.17 * a, 0), (.17 * a, .07 * a), (.07 * a, .15 * a), (.25 * a, .42 * a), (.25 * a, .60 * a), (.33 * a, .72 * a), (.25 * a, .73 * a), (0, .66 * a)] if flor else [(.16 * a, 0), (.16 * a, .07 * a), (.07 * a, .14 * a), (.27 * a, .40 * a), (.28 * a, .52 * a), (.15 * a, .63 * a), (.20 * a, .68 * a), (0, a)], mat, x, y, z, n=n, filo=50)
+    if flor: J.ramo(h, x, y, z + a * .92, a * .46, 'f_geranio', 9)
+def corre(h, pts, perfil, mat):
+    """Un perfil (a la derecha, alto) que corre por una línea que sube o da vuelta; alto None: hasta el suelo."""
+    q = np.array(pts, float); d = np.gradient(q[:, :2], axis=0); d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]
+    h.malla([[(p[0] + t[1] * s, p[1] - t[0] * s, -1.2 if z is None else p[2] + z) for p, t in zip(q, d)] for s, z in perfil], mat, suave=False)
+def baranda(h, pts, alto=.9, cada=.26, r=.072, mat=BL, muro=None, ini=.2, fin=.2, n=5):
+    """Balaustrada sobre una línea curva o inclinada (x, y y el piso); muro: el material de la zanca, si baja hasta el suelo."""
+    q = np.array(pts, float); l = np.r_[0, np.cumsum(np.hypot(*np.diff(q[:, :2], axis=0).T))]; k = max(1, int((l[-1] - ini - fin) / cada)); t = ini + (l[-1] - ini - fin) * (np.arange(k) + .5) / k; b = None if muro else 0.
+    corre(h, pts, [(.12, b), (.12, .13), (-.12, .13), (-.12, b)], muro or mat)
+    with h.nivel(2): corre(h, pts, [(.12, alto - .14), (.12, alto - .03), (.06, alto), (-.06, alto), (-.12, alto - .03), (-.12, alto - .14), (.12, alto - .14)], mat)
+    h.repite(lambda: balaustre(h, alto - .27, r, mat, n), [(float(np.interp(v, l, q[:, 0])), float(np.interp(v, l, q[:, 1])), float(np.interp(v, l, q[:, 2])) + .13) for v in t])
+def cornisa(h, c, z, alto=.75, vuelo=.5, cerrado=False, cada=.5, d=.15):
+    """Cornisa de canes: arquitrabe, friso, un can de cantera cada medio metro y la corona."""
+    v, a = vuelo, alto; h.barrido(c, [(0, 0), (.14 * v, .02), (.14 * v, .20 * a), (.04 * v, .25 * a), (.04 * v, .55 * a), (.20 * v, .62 * a), (.20 * v, .73 * a), (.86 * v, .74 * a), (.86 * v, .87 * a), (v, .97 * a), (v, a), (0, a + .02)], BL, cerrado, z); w, y0, y1, t, b0, b1 = d / 2, -.04 * v, -.76 * v, .735 * a, .46 * a, .63 * a
+    def can(): h.plano([(-w, y1, b1), (w, y1, b1), (w, y1, t), (-w, y1, t)], BL); h.plano([(-w, y0, b0), (w, y0, b0), (w, y1, b1), (-w, y1, b1)], BL); h.plano([(w, y0, b0), (w, y0, t), (w, y1, t), (w, y1, b1)], BL); h.plano([(-w, y1, b1), (-w, y1, t), (-w, y0, t), (-w, y0, b0)], BL)
+    for p, q in zip(c, [*c[1:], *c[:cerrado]]):
+        L = hypot(q[0] - p[0], q[1] - p[1]); k = int(L / cada + .35)
+        if k:
+            with h.en(p[0], p[1], z, degrees(atan2(q[1] - p[1], q[0] - p[0]))), h.nivel(2): h.repite(can, [((j + .5) * L / k, 0, 0) for j in range(k)])
+def columna(h, x, y, z0, z1, r, mat=BL, n=10):
+    """Columna con basa, éntasis y un capitel de hojas con volutas en las esquinas."""
+    H = z1 - z0; k = 2.1 * r; zc = H - k; h.torno([(1.42 * r, 0), (1.42 * r, .36 * r), (1.14 * r, .56 * r), (1.22 * r, .78 * r), (r, 1.06 * r), (.98 * r, zc * .42), (.84 * r, zc - .08 * r), (.98 * r, zc), (.84 * r, zc + .03 * r)], mat, x, y, z0, n=n, filo=40)
+    with h.en(x, y, z0 + zc), h.nivel(2):
+        A = [2 * pi * i / 12 for i in range(13)]; h.malla([[(r * (R + a * cos(6 * t + q)) * cos(t), r * (R + a * cos(6 * t + q)) * sin(t), f * k) for t in A] for f, R, a, q in ((0, .86, 0, 0), (.22, 1.08, .10, 0), (.36, 1.24, .20, 0), (.38, 1.0, .02, 0), (.60, 1.20, .12, pi), (.72, 1.34, .20, pi), (.75, 1.08, 0, 0), (.86, 1.24, 0, 0))], mat, cerrada=True, suave=False)
+        q = 1.42 * r; h.prisma(rect(-q, -q, q, q), .86 * k, k, mat, base=mat)
+        for i in range(4):
+            a = pi / 4 + i * pi / 2
+            with h.en(1.46 * r * cos(a), 1.46 * r * sin(a), k * .74, degrees(a)): h.tubo([(0, -.13 * r, 0), (0, .13 * r, 0)], .19 * r, mat, 6)
+def fuste(h, x, y, z0, z1, r, mat=BL, n=7): H = z1 - z0; h.torno([(1.36 * r, 0), (1.36 * r, .45 * r), (r, 1.1 * r), (.84 * r, H - 1.6 * r), (1.0 * r, H - 1.4 * r), (1.36 * r, H - .5 * r), (1.36 * r, H)], mat, x, y, z0, n=n, filo=40)
+def boton(h, x, z, rx, rz, alto, mat=BL, y=0., n=9):
+    """Media almendra pegada al muro."""
+    A = [2 * pi * i / n for i in range(n + 1)]; h.malla([[(x + rx * k * cos(t), y - alto * a, z + rz * k * sin(t)) for t in A] for k, a in ((1, 0), (.74, .72), (0, 1))], mat, cerrada=True)
+def voluta(h, x, z, l, g, lado=1, an=.06, alto=.05, y=0., mat=BL, v=.62, m=15): p = he.rizo(x, z, l, g, v, lado); h.cinta(p[np.round(np.linspace(0, len(p) - 1, m)).astype(int)], an, alto, mat, y)
+def cartela(h, x, z, w, y=0., mat=BL, rizos=True):
+    """Óvalo entre rizos, con su hoja arriba y su gota abajo."""
+    with h.nivel(3):
+        boton(h, x, z, w * .25, w * .34, .12, mat, y); h.cinta([(x + w * .35 * cos(t), z + w * .45 * sin(t)) for t in np.linspace(0, 2 * pi, 13)], w * .13, .07, mat, y)
+        for e in (-1, 1):
+            if rizos: voluta(h, x + e * w * .27, z - w * .43, w * .64, 90 - e * 66, e, w * .11, .06, y, mat); voluta(h, x + e * w * .31, z + w * .37, w * .46, 90 - e * 40, -e, w * .09, .05, y, mat, m=13)
+            h.hoja(x + e * w * .06, z + w * .42, w * .38, w * .22, 90 - e * 42, mat, y, .06)
+        h.hoja(x, z + w * .42, w * .48, w * .30, 90, mat, y, .09); h.hoja(x, z - w * .44, w * .42, w * .24, -90, mat, y, .06)
+def feston(h, x0, x1, z, cuelga, y=0., an=.13, alto=.08):
+    """Festón de flores entre dos botones, con sus cintas."""
+    with h.nivel(3):
+        h.guirnalda(x0, x1, z, cuelga, BL, y, an, alto, False)
+        for x, e in ((x0, -1), (x1, 1)): boton(h, x, z, an * .52, an * .52, alto, BL, y, 7); h.cinta([(x + e * .02, z - .05), (x + e * .06, z - .16), (x + e * .01, z - .16 - .12 * abs(x1 - x0))], [.06, .08, .03], .03, BL, y)
+def clave(h, u, z, an, corona=True, y=0.):
+    """Piedra clave con su hoja; corona: un aro de laurel que la abraza."""
+    w, a = an * 1.35, an + .18; h.clave(u, z, w, a, BL, .13, y, hoja=False); h.hoja(u, z + a * .95, a * .9, w * .74, -90, BL, y - .13, .06)
+    if corona: h.cinta([(u + w * .86 * cos(t), z + a * .46 + w * .86 * sin(t)) for t in np.linspace(0, 2 * pi, 10)], .075, .10, BL, y - .05)
+def gala(h, u, z, a=1.5, w=.8, y=0.):
+    cartela(h, u, z, w, y)
+    for e in (-1, 1): feston(h, *sorted((u + e * w * .62, u + e * a)), z + .10, .26, y)
+def cresta(h, c, z, alto=.7, cerrado=True):
+    """Crestería de fierro: la parte de arriba de la verja."""
+    with h.nivel(2):
+        for a, b in zip(c, [*c[1:], *c[:cerrado]]):
+            l = hypot(b[0] - a[0], b[1] - a[1]); k = max(1, round(l * .78 / alto))
+            with h.cara(a, b, z): h.lamina([(0, 0, 0), (l, 0, 0), (l, 0, alto), (0, 0, alto)], 'cresta', [(0, .62), (k, .62), (k, .995), (0, .995)])
+def aguja(h, x, y, z, a=1.6, mat='oro'): h.torno([(.12, 0), (.05, a * .10), (.04, a * .46), (.10, a * .55), (.03, a * .63), (0, a)], mat, x, y, z, n=6)
+def lucarna(h, y1=1.5, n=10):
+    """Buhardilla de arco con volutas a los lados y una venera arriba. De pie en el origen, mira hacia -y."""
+    W, H = 1.0, 1.95; o = vano('arco', 0, .30, W, H, n); h.losa(vano('arco', 0, 0, 1.72, 2.52, n), 0, y1, BL, atras=False, huecos=[o]); h.cristal('arco', 0, .30, W, H, .26, 0., n, **V(2, 3))
+    h.moldura([(x, 0, z) for x, z in o[1:] + o[:1]], (0, -1, 0), [(0, -.02), (0, .07), (.06, .04), (.15, .04), (.17, .09), (.19, .09), (.19, 0)], BL); h.repisa(-.80, .80, .30, BL, .14, .12)
+    h.moldura([(x, 0, z) for x, z in arco(0, 1.66, .86, 0, pi, n)], (0, -1, 0), [(-.12, 0), (-.10, .12), (-.04, .22), (.08, .27), (.12, .20), (.12, -.05)], BL)
+    for e in (1, -1):
+        with h.en(espejo=e < 0): h.losa([(.86, 0), (1.62, 0), (1.62, .20), (1.52, .36), (1.32, .44), (1.14, .64), (1.03, .98), (.96, 1.36), (.86, 1.60)], .04, .36, BL); voluta(h, 1.20, .74, .62, -72, 1, .08, .05, .04, v=.8); copa(h, 1.42, .20, .40, .62, n=6)
+    h.concha(0, 2.46, .40, BL, -.06, 6, .12); copa(h, 0, .25, 2.52, .74)
+def oculo(h, y, z, w=.70, a=.96, f=1., rizos=True):
+    """Ojo de buey con marco de cantera, en el techo."""
+    o = vano('ovalo', 0, z, w, a, 10); h.losa(vano('ovalo', 0, z, w + .30, a + .30, 10), y, y + f, BL, atras=False, huecos=[o]); h.cristal('rect', 0, z - a / 2, w, a, y + .13, 0., 4, **V(2, 2)); h.moldura([(x, y, q) for x, q in o], (0, -1, 0), [(0, -.02), (.03, .09), (.13, .07), (.15, -.02)], BL, True); h.hoja(0, z + a / 2 + .10, .38, .30, 90, BL, y - .02, .08)
+    for e in (-1, 1):
+        if rizos: voluta(h, e * .18, z + a / 2 + .12, .40, 90 - e * 58, -e, .07, .06, y - .02, m=12)
+def poste(h, x, y, z0, z1, a=.21, mat=BL, urna=.64):
+    """Pedestal con su copa de geranios."""
+    c = rect(x - a, y - a, x + a, y + a); h.barrido(c, [(.05, z0), (.05, z1 - .82), (0, z1 - .78), (0, z1 - .12), (.07, z1 - .06), (.07, z1)], mat); h.tapa(rect(x - a - .07, y - a - .07, x + a + .07, y + a + .07), z1, mat)
+    if urna: copa(h, x, y, z1, urna, mat, 8, True)
+def chimenea(h, x, y, z, a, w=1.5, d=.7):
+    c = rect(x - w / 2, y - d / 2, x + w / 2, y + d / 2); h.prisma(c, z - .5, z + a, RO, False); h.barrido(c, [(0, 0), (.06, .04), (.06, .16), (.16, .22), (.16, .34), (0, .40)], BL, True, z + a - .38); h.tapa(c, z + a + .02, 'sombra')
+    for k in (-.42, 0, .42): h.torno([(.13, 0), (.16, .45), (.12, .5)], 'barro', x + k, y, z + a, n=7)
+def marquesina(h, u, z, R=1.75, S=1.6, n=8, y=0., sube=.42, brazo=1.42, pie=0.):
+    """Abanico de fierro y vidrio sobre una puerta: gajos, costillas, orilla calada, su viga y dos ménsulas de rizo."""
+    A = np.linspace(pi, 2 * pi, n + 1); C = np.array((u, y, z + sube)); r = [np.array((u + R * cos(a), y + S * sin(a), z)) for a in A]; m = [(C + p) / 2 + (0, 0, .09) for p in r]; b = np.array((0, 0, .03)); T = lambda *q: [tuple(p) for p in q]
+    for i in range(n):
+        p, q, s, t = r[i], r[i + 1], m[i + 1], m[i]; l = hypot(*(q - p)[:2]); h.plano(T(p, q, s, t), 'vidrio_v'); h.plano(T(t, s, C), 'vidrio_v'); h.plano(T(q - b, p - b, t - b, s - b), 'vidrio_v'); h.plano(T(s - b, t - b, C - b), 'vidrio_v')
+        with h.cara(tuple(p[:2]), tuple(q[:2]), z - .30), h.nivel(2): h.lamina([(0, 0, 0), (l, 0, 0), (l, 0, .30), (0, 0, .30)], 'h_latigo', [(i * .5, 0), (i * .5 + .5, 0), (i * .5 + .5, 1), (i * .5, 1)])
+    for p, q in zip(r, m): h.tubo(T(C, q, p), .024, FE, 3, False)
+    h.tubo(T(*r), .04, FE, 4); h.tubo(T(r[0], r[-1]), .05, FE, 4)
+    for e in (-1, 1):
+        k = u + e * brazo; h.tubo([(k, y + pie - .02, z - 1.05), (k, y + pie * .6 - .08, z - .62), (k, y - S * .27, z - .24), (k, y - S * .60, z + .02)], .032, FE, 4, False); h.tubo([(k, y - .22 + .15 * cos(t), z - .30 + .15 * sin(t)) for t in np.linspace(0, 2 * pi, 8)], .02, FE, 3, False)
+def zocalo(h, c, cerrado=False): h.barrido(c, [(.12, -1.2), (.12, P - .34), (.08, P - .26), (.08, P - .10), (0, P - .02)], BA, cerrado, tapas=False)
+def faja(h, c, cerrado=False): h.barrido(c, [(0, 0), (.05, .03), (.05, .12), (.12, .18), (.12, .28), (0, .34)], BL, cerrado, Z1 - .17, tapas=False)
+def balcon(h, a, b, u, w=3.5, s=.95):
+    """Balcón de fierro con panza sobre dos ménsulas largas; abajo, el antepecho de la ventana y el festón."""
+    with h.cara(a, b):
+        z = Z1 - .15; c = [(u - w / 2, 0), (u - w / 2, -s), (u + w / 2, -s), (u + w / 2, 0)]
+        for e in (-1, 1): h.mensula(u + e * 1.38, 3.20, .42, z - 3.20, .82, BL); feston(h, *sorted((u + e * .42, u + e * 1.12)), 5.32, .16, 0, .10, .07)
+        h.barrido(c, [(-.17, 0), (-.06, .04), (-.06, .12), (.03, .17), (.03, .27), (-.01, .32)], BL, False, z); h.tapa(c, z + .32, 'piso_f'); h.tapa([(u + (x - u) * .90, y * .84) for x, y in c], z, BL, abajo=True)
+        h.barandal([(u - w / 2 + .20, -.02), (u - w / 2 + .20, .20 - s), (u + w / 2 - .20, .20 - s), (u + w / 2 - .20, -.02)], z + .32, .98, 'h_latigo', FE, panza=.17)
+        for e in (-1, 1): fuste(h, u + e * 1.16, -.05, Z1 + .17, 8.28, .10); h.corte(u + e * 1.16 - .17, u + e * 1.16 + .17, 8.28, [(0, 0), (.05, .06), (.05, .20)], BL, .12)
+        h.balaustrada([(u - .95, -.15), (u + .95, -.15)], P + .06, BL, .82, .24, 9, .18, r=.062, n=5); gala(h, u, 9.58, 1.75, .62)
+        for t, k in ((P + .90 + 2.85, 1.65), (Z1 + .17 + 3.12, 1.55)): h.reja(u - k / 2, u + k / 2, t - .73 * k, t, .30, 'h_latigo', 1); clave(h, u, t - .03, .22)
+
+# ---- la casa ----
+def pabellon(h):
+    """El pabellón de la izquierda y su mansarda."""
+    W, D = 6.6, 6.9; c = [(1.6, D), (.28, D), (0, D - .28), (0, .28), (.28, 0), (W - .28, 0), (W, .28), (W, 3.7)]
+    va = lambda u: [dict(tipo='arco', u=u, z=P + .90, w=1.65, h=2.85, prof=.34, an=.23, perfil=MARCO(.23), repisa=False, n=10, hoja=V(2, 4)), dict(tipo='arco', u=u, z=Z1 + .17, w=1.55, h=3.12, prof=.34, an=.21, perfil=MARCO(.21), repisa=False, n=10, hoja=V(2, 4, zoclo=.5))]
+    for i, u in ((2, (D - .56) / 2), (4, (W - .56) / 2)): h.muro_(c[i], c[i + 1], P - .05, Z2, RO, va(u), marco=BL); balcon(h, c[i], c[i + 1], u)
+    for i in (0, 1, 3, 5): h.muro(c[i], c[i + 1], P - .05, Z2, BL if i else RO)
+    h.muro_(c[6], c[7], P - .05, Z2, RO, [dict(tipo='rebajado', u=2.2, z=Z1 + .10, w=1.0, h=2.55, f=.16, prof=.3, an=.18, perfil=MARCO(.18), n=6, repisa=False, hoja=V(2, 4, zoclo=.5))], marco=BL)
+    zocalo(h, c); faja(h, c); cornisa(h, c, Z2); h.tapa(bisel(0, 0, W, D, .28), ZC + .02, 'plomo')
+    e = .20; t = rect(e, e, W - e, D - e); h.barrido(t, [(0, 0), (0, .30), (.05, .34), (.05, .44), (-.03, .48)], BL, True, ZC + .02); z = ZC + .48; pf = [(-.03, 0), (-.62, 1.15), (-1.02, 2.30), (-1.15, 2.72), (-1.50, 4.2)]
+    for i, m in enumerate((ES, ES, EC, ES)): h.barrido(t, pf[i:i + 2], m, True, z)
+    for sx, sy, x, y in ((-1, -1, e, e), (1, -1, W - e, e), (1, 1, W - e, D - e), (-1, 1, e, D - e)): h.tubo([(x + sx * p, y + sy * p, z + q) for p, q in pf], .10, BL, 5, False)
+    T = rect(e + 1.5, e + 1.5, W - e - 1.5, D - e - 1.5); zt = z + 4.2; h.barrido(T, [(-.06, -.06), (.12, .02), (.12, .20), (.26, .28), (.26, .40), (.02, .46)], BL, True, zt); h.tapa(T, zt + .46, 'plomo'); cresta(h, T, zt + .46, .72)
+    for x, y in T: aguja(h, x, y, zt + .44, 1.7)
+    with h.en(W / 2, -.02, ZC + .02): lucarna(h)
+    with h.en(-.02, D / 2, ZC + .02, -90): lucarna(h)
+def logia(h):
+    """La logia de abajo con sus tres puertas, la terraza de arriba y la cornisa."""
+    a, b, F = -6.8, 7.3, 2.3; xs = (-4.15, 0, 4.15); me = lambda x: (1.95, 3.45) if x == 0 else (1.5, 3.05)
+    h.barrido([(a, 0), (b, 0)], [(.12, -1.2), (.12, P - .34), (.06, P - .26), (.06, P - .14), (.16, P - .10), (.16, P)], BA, False, tapas=False); h.tapa(rect(a, -.16, b, F), P, 'piso_f')
+    h.muro_((a, F), (b, F), P, Z1, LI, [dict(tipo='arco', u=x - a, z=P + .02, w=me(x)[0], h=me(x)[1], prof=.42, an=.24, perfil=MARCO(.24), n=10, repisa=False, hoja=V(3 if x == 0 else 2, 5, zoclo=.9, luz=1)) for x in xs], marco=BL)
+    h.repite(lambda: columna(h, 0, 0, 0, 3.84, .175), [(s * x, .22, P) for s in (-1, 1) for x in (1.75, 2.19, 4.96, 5.40)]); zv = P + 3.84
+    cornisa(h, [(a, -.04), (b, -.04)], zv, .68, .42, cada=.42, d=.12); h.tapa(rect(a, -.04, b, .48), zv, BL, abajo=True); h.muro((b, .48), (a, .48), zv, 5.44, BL); h.tapa(rect(a, .48, b, F), 5.44, 'encalado', abajo=True)
+    for x in xs: h.farolillo(x, 1.25, 4.45, .58, FE); h.tubo([(x, 1.25, 5.0), (x, 1.25, 5.44)], .012, FE, 3, False)
+    for p, q in ((a + .14, -5.70), (-4.66, -2.49), (2.49, 4.66), (5.70, 6.95)): h.balaustrada([(p, .22), (q, .22)], P, BL, .82, .26, 9, .2, r=.068, n=5)
+    h.tapa(rect(a, -.04, b, F), 5.74, 'piso_f'); h.balaustrada([(a + .16, .14), (6.95, .14)], 5.74, BL, .95, .30, 3.45, .26, r=.084, n=5, remate=lambda z: copa(h, 0, 0, z, .62, flor=True))
+    h.muro_((a, F), (b, F), 5.74, Z2, RO, [dict(tipo='rebajado', u=x - a, z=5.80, w=1.35, h=2.95, f=.2, prof=.30, an=.21, perfil=MARCO(.21), n=8, repisa=False, guarda=True, sube=.30, hoja=V(2, 4, zoclo=.5)) for x in xs], marco=BL)
+    with h.cara((a, F), (b, F)):
+        for x in xs:
+            w, t = me(x); u = x - a; h.reja(u - w / 2, u + w / 2, P + .02 + t - .73 * w, P + .02 + t, .36, 'h_latigo', 1); clave(h, u, P + t - .01, .24); cartela(h, u, 9.12, .46, -.03, rizos=False)
+            for e in (-1, 1): h.mensula(u + e * .80, 8.86, .15, .40, .20, BL)
+    for x in (-6.16, -2.08, 2.08, 6.16): h.pilastra((x - .24, F), (x + .24, F), 5.74, Z2, .09, BL, .5, .42, .07)
+    cornisa(h, [(a, F), (b, F)], Z2); h.balaustrada([(a - .1, F + .12), (b, F + .12)], ZC + .02, BL, .82, .34, 3.5, .26, r=.088, n=4)
+    marquesina(h, 0, 4.72, 2.02, 2.05, 10, -.10, .34, 1.75, .14); h.foco(0, -1.2, 4.35, None, .5)
+def escalera(h):
+    """La escalera doble: dos brazos en cuarto de vuelta que se juntan en el descanso; en medio, una fuente de venera."""
+    yc, r0, r1, q = -3.35, 1.25, 2.75, .17; y1 = yc + r0 - .13; h.prisma(rect(-2, yc + r0, 2, -.16), -1.2, P, LI, 'piso_f')
+    for s in (1, -1):
+        with h.en(espejo=s < 0):
+            pt = lambda r, a: (2 + r * cos(radians(a)), yc + r * sin(radians(a))); al = lambda a: P - q * (90 - a) / 9; A = np.linspace(90, 0, 10)
+            for k in range(10): a0, a1 = 90 - 9 * k, 81 - 9 * k; h.prisma([pt(r0, a1), pt(r1, a1), pt(r1, a0), pt(r0, a0)], -1.3, P - q * (k + 1), 'escalon', 'escalon')
+            baranda(h, [(*pt(r1 + .13, a), al(a)) for a in A], muro=LI, fin=.3); baranda(h, [(0, y1, P), (1, y1, P), (1.7, y1, P)] + [(*pt(r0 - .13, a), al(a)) for a in A], muro=LI, ini=0., fin=.3)
+            for r in (r0 - .13, r1 + .13): poste(h, *pt(r, -3), -1.3, al(0) + 1.12)
+            poste(h, 2.0, y1, -1.2, P + 1.0); poste(h, 2.0, -.37, -1.2, P + 1.0, urna=0)
+    with h.en(0, y1 - .12):
+        h.torno([(1.02, -1.2), (1.02, -.02), (1.12, .04), (1.12, .16), (.88, .16), (.86, -.2)], BL, n=14, a=(180, 360)); h.tapa([(.87 * cos(t), .87 * sin(t)) for t in np.linspace(pi, 2 * pi, 13)], .07, 'agua')
+        h.concha(0, .46, .46, BL, 0, 8, .16); cartela(h, 0, 1.10, .34, rizos=False); J.chorros(h, [(x, -.17, .50, x * 2.2, -.42, .07) for x in (-.14, 0, .14)], .02)
+        for e in (-1, 1): feston(h, *sorted((e * .58, e * 1.72)), 1.08, .26)
+def torre(h):
+    """La torre redonda de la esquina: dos pisos de ventanas, balcón corrido, mirador de columnas pareadas y cúpula de escama."""
+    with h.en(9.8, 1.3):
+        O = regular(0, 0, 3., 16); l = hypot(O[1][0] - O[0][0], O[1][1] - O[0][1]); po = lambda r, g, *z: (r * cos(radians(g)), r * sin(radians(g)), *z)
+        for i in range(16):
+            g = 22.5 * (i + 1)
+            if 40 < g < 160: continue
+            vs = [dict(tipo='arco', u=l / 2, z=P + .95, w=.80, h=2.65, prof=.30, an=.15, perfil=MARCO(.15), n=8, hoja=V(2, 4)), dict(tipo='rebajado', u=l / 2, z=Z1 + .17, w=.80, h=2.85, f=.14, prof=.30, an=.15, perfil=MARCO(.15), n=6, repisa=False, guarda=True, sube=.10, hoja=V(2, 4, zoclo=.5))] if g in (225, 270, 315, 360) else []
+            h.muro_(O[i], O[(i + 1) % 16], P - .05, Z2, RO, vs, marco=BL)
+            if vs:
+                with h.cara(O[i], O[(i + 1) % 16]): clave(h, l / 2, P + 3.57, .17, g in (270, 315))
+        zocalo(h, O, True); faja(h, O, True); cornisa(h, O, Z2, cerrado=True, cada=.6)
+        G = np.linspace(205, 384, 13); q = [po(3.72, g) for g in G]; z = Z1 + .04; h.barrido(q, [(-.74, -.72), (-.62, -.50), (-.14, -.24), (.04, -.09), (.04, .05), (0, .10)], BL, False, z); h.tapa(q + [po(2.95, g) for g in G[::-1]], z + .10, 'piso_f'); h.barandal([po(3.56, g) for g in G], z + .10, .98, 'h_latigo', FE, poste=False, panza=.16)
+        z = ZC + .02; h.barrido(regular(0, 0, 2.70, 16), [(0, 0), (0, .42), (.06, .46), (.06, .56), (-.04, .60)], BL, True, z); h.tapa(O, z, 'plomo'); h.tapa(regular(0, 0, 2.67, 16), z + .60, 'piso_f')
+        h.repite(lambda: fuste(h, 0, 0, 0, 2.42, .14), [po(2.46, 22.5 + 45 * k + d, z + .58) for k in range(8) for d in (-5.2, 5.2)])
+        for k in range(8): baranda(h, [po(2.46, g, z + .58) for g in np.linspace(31.5 + 45 * k, 58.5 + 45 * k, 4)], .72, .28, .07, ini=.05, fin=.05, n=4)
+        z += 3.0; E = regular(0, 0, 2.62, 24); h.tapa(E, z, 'encalado', abajo=True); cornisa(h, E, z, .62, .42, True, .6, .13); z += .64
+        h.barrido(regular(0, 0, 2.55, 24), [(0, 0), (0, .28), (.07, .34), (.07, .42), (-.05, .46)], BL, True, z); z += .44; pf = [(2.52, 0), (2.50, .45), (2.32, 1.10), (2.10, 1.52), (1.42, 2.30), (.80, 2.68), (.40, 2.82)]
+        for i, j, m in ((0, 3, ES), (2, 4, EC), (3, 7, ES)): h.torno(pf[i:j], m, 0, 0, z, n=24, filo=180)
+        for k in range(8): h.tubo([po(p * 1.012, 22.5 + 45 * k, z + b) for p, b in pf], .075, BL, 4, False)
+        for g in (225, 270, 315, 360):
+            with h.en(0, 0, z + .72, g + 90): oculo(h, -2.56, 0, .64, .88)
+        h.torno([(.46, 0), (.56, .06), (.56, .16), (.34, .26), (.30, .66), (.44, .78), (.24, .98), (.17, 1.30), (.28, 1.46), (.10, 1.70), (.06, 2.2)], BL, 0, 0, z + 2.74, n=8, filo=30); h.bola(0, 0, z + 4.90, .14, 'oro', 8, 5); aguja(h, 0, 0, z + 5.1, 1.3); h.foco(0, 0, ZC + 1.6, None, 1.4)
+def cuerpo(h):
+    """El cuerpo de atrás: costados, fondo, mansarda con óculos, chimeneas y la puerta del coche con su marquesina."""
+    x0, x1, y0, y1 = -11.8, 12.2, 2.3, 14.2; S = dict(llana=True, n=6); us = (2.1, 5.6, 9.1); f5 = (2.6, 7.2, 12, 16.8, 21.4); M = dict(perfil=MARCO(.18), n=8)
+    ba = lambda us, **k: [dict(tipo='rebajado', u=u, z=P + .85, w=1.2, h=2.7, f=.2, prof=.28, an=.19, hoja=V(2, 4), **k) for u in us]; ta = lambda us, **k: [dict(tipo='rebajado', u=u, z=Z1 + .42, w=1.15, h=2.75, f=.2, prof=.28, an=.18, hoja=V(2, 4), **k) for u in us]
+    a, b = (x1, 3.0), (x1, y1); h.muro_(a, b, -1.2, Z2, RO, ba((2.1, 9.1), **M) + ta(us, guarda=True, sube=.16, **M) + [dict(tipo='arco', u=5.6, z=-.62, w=1.5, h=2.95, prof=.5, an=.2, perfil=MARCO(.2), n=10, repisa=False, hoja=V(2, 3, zoclo=1.0, luz=1))], marco=BL)
+    with h.cara(a, b):
+        for u in us: h.corte(u - .84, u + .84, Z1 + .16, [(0, 0), (.38, .04), (.42, .14), (0, .16)], BL); h.barandal([(u - .78, 0), (u - .74, -.36), (u + .74, -.36), (u + .78, 0)], Z1 + .32, .92, 'h_latigo', FE, poste=False, panza=.12)
+        for u in (2.1, 9.1): clave(h, u, P + 3.53, .19, False)
+        marquesina(h, 5.6, 2.72)
+    h.muro_((x1, y1), (x0, y1), P - .05, Z2, RO, ba(f5, **S) + ta(f5, **S), marco=BL); h.muro_((x0, y1), (x0, 5.6), P - .05, Z2, RO, ba((2.3, 6.1), **S) + ta((2.3, 6.1), **S), marco=BL)
+    for q in ([(x1, 3.0), (x1, 7.65)], [(x1, 9.55), (x1, y1), (x0, y1), (x0, 5.6)]): zocalo(h, q)
+    q = [(x1, 3.0), (x1, y1), (x0, y1), (x0, 5.6)]; faja(h, q); cornisa(h, q, Z2, cada=.6); h.tapa(rect(x0, y0, x1, y1), ZC + .02, 'plomo'); h.balaustrada([(x1 - .12, 3.6), (x1 - .12, y1 - .12)], ZC + .02, BL, .82, .36, 3.5, .26, r=.088, n=4)
+    e = .34; t = rect(x0 + e, y0 + e, x1 - e, y1 - e); h.barrido(t, [(0, 0), (0, .24), (.05, .28), (.05, .38), (-.03, .42)], BL, True, ZC + .02); z = ZC + .42; pf = [(-.03, 0), (-.50, .95), (-.84, 1.85), (-.98, 2.25), (-1.24, 3.2)]
+    for i, m in enumerate((ES, ES, EC, ES)): h.barrido(t, pf[i:i + 2], m, True, z)
+    for sx, x in ((1, x1 - e), (-1, x0 + e)): h.tubo([(x + sx * p, y1 - e + p, z + k) for p, k in pf], .09, BL, 4, False)
+    T = rect(x0 + e + 1.24, y0 + e + 1.24, x1 - e - 1.24, y1 - e - 1.24); zt = z + 3.2; h.barrido(T, [(-.05, -.05), (.10, .02), (.10, .16), (.22, .24), (.22, .34), (.02, .40)], BL, True, zt); h.tapa(T, zt + .40, 'plomo'); cresta(h, T, zt + .40, .62)
+    for x in (-4.15, 4.15):
+        with h.en(x, y0 + e, z + 1.55): oculo(h, 0, 0, .78, 1.06)
+    with h.en(0, y0 + e - .10, z): lucarna(h, 1.9)
+    for y in (7.0, 10.6):
+        with h.en(x1 - e, y, z + 1.55, 90): oculo(h, 0, 0, rizos=False)
+    for x, y, k in ((-3.4, 9.6, 2.6), (5.4, 10.4, 2.4)): chimenea(h, x, y, zt + .3, k)
+def modela(h):
+    h.balaustre = lambda a, r, mat, n=5: balaustre(h, a, r, mat, n)
+    with h.en(-13.4, -1.3): pabellon(h)
+    logia(h); escalera(h); torre(h); cuerpo(h)
+
+def suelo(s): s.tapa(rect(-60, -40, 60, 60), 0, 'pasto')
+
+VISTAS = dict(
+    frente=dict(ojo=(0, -30, 2.), mira=(0, 0, 8.2), f=58, tam=(1500, 1000)),
+    esquina=dict(ojo=(-21, -13, 1.7), mira=(-9.5, 1, 8.2), f=52, tam=(960, 1200)),
+    torre=dict(ojo=(20, -14, 1.7), mira=(8, 1, 8.6), f=60, tam=(1100, 1100)),
+    escalera=dict(ojo=(-4.5, -11.5, 1.6), mira=(0, -1, 2.4), f=60, tam=(1300, 900)),
+    puerta=dict(ojo=(0, -9, 1.5), mira=(0, 1, 3.2), f=55, tam=(960, 1100)),
+    aire=dict(ojo=(24, -32, 28), mira=(0, 4, 7), f=40, tam=(1300, 900)),
+    atras=dict(ojo=(-24, 34, 20), mira=(0, 8, 6), f=42, tam=(1300, 900)))
