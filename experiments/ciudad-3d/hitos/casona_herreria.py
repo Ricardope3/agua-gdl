@@ -2,7 +2,7 @@
 Sin Blender: python3 casona_herreria.py SALIDA.png [azulejos] para verlos."""
 import numpy as np
 from math import pi, sin, cos, radians
-ALCANCE = .05; LADO = 1024   # metros que caben de cada lado de la orilla; pixeles de la hoja
+ALCANCE = .05; LADO = 1024   # metros que caben de cada lado de la orilla; pixeles de ancho de la hoja
 
 def rizo(x, y, l, g=0., v=1.1, s=1, abre=.55, cola=0.):
     """Un rizo de forja: curva que se cierra en espiral en las puntas. l: metros de lado a lado; g: rumbo en grados; v: qué tanto se enrosca; s: 1 en C, -1 en S; cola: parte de una punta que se queda abierta."""
@@ -52,8 +52,37 @@ def lanza():   # reja de ventana: barrotes con nudos y una cenefa de rizos
     w, h = .48, 1.; c = [(recta((x, 0), (x, h)), .009) for x in (.0, .12, .24, .36, .48)] + [(recta((0, q), (w, q)), .010) for q in (.02, .40, .60, .98)] + [(aro(x, .5, .055, .085, 16), .006) for x in (.06, .18, .30, .42)]; return w, h, c, []
 def celosia():   # enrejado de madera en diagonal
     w = h = .24; return w, h, [(recta((0, 0), (w, h)), .012), (recta((0, h), (w, 0)), .012), (recta((0, 0), (w, 0)), .004), (recta((0, 0), (0, h)), .004)], []
+def verja_z():   # la barda de la casa Zuno: rizos entre lanzas
+    w, h = 1.0, 1.75; m = []
+    for i in range(3):
+        x = w * (i + .5) / 3
+        for s in (-1, 1): m += [(rizo(x + s * .072, .47, .62, 90 * s, 1.15), .0085), (rizo(x + s * .068, 1.02, .34, 90 * s, 1.1), .0075)]
+        m += [(aro(x, .47, .030), .009), (aro(x, 1.02, .022, n=12), .008)]
+    return w, h, [(recta((x, .0), (x, 1.52)), .0105) for x in np.linspace(0, w, 4)] + [(recta((x, 1.24), (x, 1.44)), .008) for x in np.linspace(0, w, 7)[1::2]] + [(recta((0, z), (w, z)), .012) for z in (.07, .84, 1.24)] + m, [lanzon(x, 1.47, .28, .040) for x in np.linspace(0, w, 4)] + [lanzon(x, 1.40, .20, .030) for x in np.linspace(0, w, 7)[1::2]]
+def lanzon(x, z, l, a): return np.array([(x - a * .5, z), (x + a * .5, z), (x + a * .32, z + l * .14), (x + a, z + l * .36), (x, z + l), (x - a, z + l * .36), (x - a * .32, z + l * .14)])
+def verja_f():   # a la francesa: barrotes finos, cenefa de aros y puntas de flor de lis
+    w, h = 1.0, 2.05; n = 8; xs = np.linspace(0, w, n + 1); c = [(recta((x, 0), (x, 1.80 if i % 2 == 0 else 1.62)), .0095) for i, x in enumerate(xs)] + [(recta((0, z), (w, z)), .012) for z in (.06, .34, 1.28, 1.52)]
+    for i in range(n): x = w * (i + .5) / n; c += [(aro(x, 1.40, .046, .092, 18), .0065), (aro(x, .20, .046, .11, 18), .0065)]
+    for i in range(n // 2): x = w * (i + .5) / (n / 2); c += [(rizo(x + s * .058, .60, .42, 90 * s, 1.1), .0065) for s in (-1, 1)] + [(aro(x, .60, .02, n=10), .008)]
+    p = []
+    for i, x in enumerate(xs): z = 1.78 if i % 2 == 0 else 1.60; k = 1. if i % 2 == 0 else .72; p += [np.array([(x - .014 * k, z), (x + .014 * k, z), (x + .036 * k, z + .11 * k), (x, z + .25 * k), (x - .036 * k, z + .11 * k)])] + [np.array([(x + s * .010 * k, z + .03 * k), (x + s * .052 * k, z + .06 * k), (x + s * .070 * k, z + .13 * k), (x + s * .042 * k, z + .115 * k)]) for s in (-1, 1)]
+    return w, h, c, p
+def verja_m():   # morisca: arcos lobulados sobre estrellas
+    w, h = 1.0, 1.90; c = [(recta((x, 0), (x, 1.66)), .011) for x in (0, .5, 1.)] + [(recta((0, z), (w, z)), .012) for z in (.06, .62, 1.62)]
+    for x in (.25, .75):
+        for g in (0, pi / 4): c.append((np.array([(x + .205 * cos(g + pi / 4 + k * pi / 2), .34 + .205 * sin(g + pi / 4 + k * pi / 2)) for k in range(5)]), .0085))
+        c.append((aro(x, .34, .062, n=8), .007)); t = np.linspace(0, pi, 90); r = 1 - .21 * (1 - np.abs(np.sin(5 * t)) ** .8); c.append((np.c_[x + .215 * r * np.cos(t), 1.22 + .33 * r * np.sin(t)], .0095))
+        c += [(recta((x + s * .170, .62), (x + s * .170, 1.22)), .009) for s in (-1, 1)] + [(recta((x + s * .085, .62), (x + s * .085, 1.44)), .0075) for s in (-1, 1)] + [(recta((x, .62), (x, 1.50)), .0075), (aro(x, .98, .045, n=8), .0075)]
+    return w, h, c, [lanzon(x, 1.62, .27, .048) for x in (0, .5, 1.)] + [lanzon(x, 1.62, .18, .036) for x in (.25, .75)]
+def verja_t():   # la de la casa Clavigero: barrotes derechos y puntas de lanza
+    w, h = 1.0, 1.70; xs = np.linspace(0, w, 8); return w, h, [(recta((x, 0), (x, 1.46)), .0105) for x in xs] + [(recta((0, z), (w, z)), .013) for z in (.10, .72, 1.30)] + [(aro((a + b) / 2, .72 + .072, .058, n=16), .0055) for a, b in zip(xs, xs[1:])], [lanzon(x, 1.43, .25, .034) for x in xs]
+def traceria():   # ventana morisca: estrellas de ocho en madera
+    w = h = .44; c = []
+    for g in (0, pi / 4): c.append((np.array([(w / 2 + .172 * cos(g + pi / 4 + k * pi / 2), h / 2 + .172 * sin(g + pi / 4 + k * pi / 2)) for k in range(5)]), .010))
+    c += [(aro(w / 2, h / 2, .060, n=8), .009)] + [(recta((w / 2 + .172 * cos(k * pi / 4), h / 2 + .172 * sin(k * pi / 4)), (w / 2 + .22 / max(abs(cos(k * pi / 4)), abs(sin(k * pi / 4))) * cos(k * pi / 4), h / 2 + .22 / max(abs(cos(k * pi / 4)), abs(sin(k * pi / 4))) * sin(k * pi / 4))), .009) for k in range(8)]
+    return w, h, c, []
 # nombre: (dibujo, columna, renglón y celdas de 256 en la hoja)
-DIBUJOS = {'cancel': (cancel, 0, 0, 2), 'corazon': (corazon, 2, 0, 1), 'ovalos': (ovalos, 3, 0, 1), 'latigo': (latigo, 2, 1, 1), 'lazo': (lazo, 3, 1, 1), 'lanza': (lanza, 0, 2, 1), 'celosia': (celosia, 1, 2, 1)}
+DIBUJOS = {'cancel': (cancel, 0, 0, 2), 'corazon': (corazon, 2, 0, 1), 'ovalos': (ovalos, 3, 0, 1), 'latigo': (latigo, 2, 1, 1), 'lazo': (lazo, 3, 1, 1), 'lanza': (lanza, 0, 2, 1), 'celosia': (celosia, 1, 2, 1), 'verja_z': (verja_z, 2, 2, 1), 'verja_f': (verja_f, 3, 2, 1), 'verja_m': (verja_m, 0, 3, 1), 'verja_t': (verja_t, 1, 3, 1), 'traceria': (traceria, 2, 3, 1)}
 
 def distancia(w, h, curvas, llenos, res):
     x, y = np.meshgrid((np.arange(res) + .5) / res * w, (np.arange(res) + .5) / res * h); D = np.full((res, res), 9., np.float32)
@@ -112,10 +141,10 @@ def florero(res=256):
         q = radians(a); X, Y = l * sin(q), .55 + l * cos(q); d = np.abs((x) * cos(q) - (y - .55) * sin(q)); s = x * sin(q) + (y - .55) * cos(q); pon(np.where((s > 0) & (s < l), d - .007, 1.), VER); k = [COB, BAR, AMA, TUR][abs(a) // 12 % 4]; A, R = np.arctan2(y - Y, x - X), np.hypot(x - X, y - Y); pon(R - (.052 + .016 * np.cos(6 * A)), k); pon(R - .02, CRE if k is AMA else AMA)
         for e in (-1, 1): u, v = l * .62 * sin(q) + e * .035 * cos(q), .55 + l * .62 * cos(q) - e * .035 * sin(q); w = q + e * .8; a1, b1 = (x - u) * sin(w) + (y - v) * cos(w), (x - u) * cos(w) - (y - v) * sin(w); pon(np.hypot(a1 / 2.4, b1) - .014, VER)
     g = np.minimum(np.abs((x + .5) * n - np.round((x + .5) * n)), np.abs(y * n - np.round(y * n))) / n; pon(g - .0035, _hex('#c9bfa6')); return im
-AZULEJOS = {'talavera': (talavera, .32), 'zigzag': (zigzag, 1.12), 'estrella': (estrella, .46), 'talavera_v': (lambda r=256: talavera(r, CRE, VER, AMA, BAR), .32)}
+AZULEJOS = {'talavera': (talavera, .32), 'zigzag': (zigzag, 1.12), 'estrella': (estrella, .46), 'talavera_v': (lambda r=256: talavera(r, CRE, VER, AMA, BAR), .32), 'florero': (florero, 1.24)}
 
 if __name__ == '__main__':
     import sys, zlib, struct
-    if len(sys.argv) > 2: im = np.concatenate([np.concatenate([f()[::-1]] * 2, 1) for f, _ in AZULEJOS.values()], 0); f = florero()[::-1]; im = np.concatenate([im, np.pad(f, ((0, len(im) - len(f)), (0, 0), (0, 0)), constant_values=1)], 1); im = (np.clip(im, 0, 1) * 255).astype(np.uint8)
+    if len(sys.argv) > 2: im = np.concatenate([np.concatenate([f()[::-1]] * 2, 1) for n, (f, _) in AZULEJOS.items() if n != 'florero'], 0); f = florero()[::-1]; im = np.concatenate([im, np.pad(f, ((0, len(im) - len(f)), (0, 0), (0, 0)), constant_values=1)], 1); im = (np.clip(im, 0, 1) * 255).astype(np.uint8)
     else: q, d = hoja_herrajes(); print(d); im = np.where(q[..., None] < 128, [40, 60, 80], [240, 236, 226]).astype(np.uint8)
     h, w = im.shape[:2]; ch = lambda t, b: struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b)); open(sys.argv[1], 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(b''.join(b'\0' + r.tobytes() for r in im), 6)) + ch(b'IEND', b''))
