@@ -41,7 +41,7 @@
     const hecho = () => { if (M) return M; M = ["lib_fuente", "lib_chorros", "lib_asta", "lib_hidalgo"].map((n) => monton(n, gl.STATIC_DRAW)); const c = cos(GIRO), s = sin(GIRO); for (const [x, y] of FUENTES) for (const m of [M[0], M[1]]) mete(m, x, y, C.altura(x, y) + .05, 1, c, s, 0, m === M[1] ? 64 : 0); mete(M[2], X, Y, Z + .05, 1, c, s); mete(M[3], ...HIDALGO, C.altura(...HIDALGO) + .05, 1, s, -c); M.forEach(sube); return M; };
     obras.push((ojo) => { if (!cerca2(X, Y, ojo, LEJOS) || !C.seVe(X - 45, Y - 12, X + 72, Y + 36, Z - 1, Z + 27)) return []; const [f, a, p, h] = hecho(); return cerca2(X, Y, ojo, chico ? 170 : 300) ? [f, a, p, h] : [f, p, h]; });
     proyecta.push((ojo) => cerca2(X, Y, ojo, chico ? 200 : 420) ? [hecho()[0], M[2], M[3]] : []);
-    C.solidos.push((x0, y0, x1, y1, pon) => { const c = cos(GIRO), s = sin(GIRO), p = (x, y, a, b, h) => { if (x > x0 && x < x1 && y > y0 && y < y1) pon(x, y, a, b, c, s, h, 1); }; for (const [x, y] of FUENTES) p(x, y, 5.75, 5.75, .8); p(X, Y, 2.8, 2.8, .7); p(...HIDALGO, 2.75, 2.75, 5); });
+    C.solidos.push((x0, y0, x1, y1, pon) => { const c = cos(GIRO), s = sin(GIRO), p = (x, y, a, b, h) => { if (x > x0 && x < x1 && y > y0 && y < y1) pon(x, y, a, b, c, s, h, 0); }; for (const [x, y] of FUENTES) p(x, y, 5.75, 5.75, .8); p(X, Y, 2.8, 2.8, .7); p(...HIDALGO, 2.75, 2.75, 5); });
     return () => ({ liberacion: M ? M.reduce((n, m) => n + m.h.n * m.n / 3, 0) : 0 }); });
 })();
 // ---- las palomas de la plaza: picotean en el piso y cada tanto levantan el vuelo, dan la vuelta y regresan. Copian una foto de Wikimedia Commons; cuántas son, dónde andan y cuándo vuelan es dibujo ----
