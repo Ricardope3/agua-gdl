@@ -7,11 +7,12 @@
   // familia por lugar, altura, área y la vía más grande que tiene enfrente (7 terciaria, 8 secundaria, 9 primaria)
   const familia = (x, y, H, A, s, via) => { const r = suerte(s, 1);
     if (x > 520 && x < 606 && y > 690 && y < 800 && H > 8) return 2;
-    if (viejo(x, y)) return H > 26 ? (r < .55 ? 5 : r < .80 ? 6 : 4) : H > 15 ? (r < .50 ? 3 : r < .75 ? 4 : 5) : r < .66 ? 1 : H < 9 && r < .78 ? 10 : 3;
-    if (A > 900 && H < 15) return via > 7 && r < .35 ? 10 : 7;
+    if (H > 26) return 11; if (viejo(x, y)) return H > 15 ? (r < .50 ? 3 : r < .75 ? 4 : 5) : r < .66 ? 1 : H < 9 && r < .78 ? 10 : 3;
+    if (A > 5200 && (H > 15 || H > 10 && via > 7)) return 11;
+  if (A > 900 && H < 15) return via > 7 && r < .35 ? 10 : 7;
     if (via > 6 && H < 11 && r < (via > 7 ? .62 : .42)) return 10;
-    return H < 7.6 ? 8 : H < 11 ? (r < .50 ? 9 : 3) : H < 26 ? (r < .50 ? 4 : r < .80 ? 3 : 5) : r < .48 ? 4 : r < .78 ? 5 : 6; };
-  const LADO = 125, LISTAS = 11, cuadro = (x, y) => Math.min(15, x / LADO | 0) + 16 * Math.min(15, y / LADO | 0); // las paredes cercanas se juntan por cuadros de la losa y por familia (0, las que colindan)
+    return H < 7.6 ? 8 : H < 11 ? (r < .50 ? 9 : 3) : r < .50 ? 4 : r < .80 ? 3 : r < .94 ? 5 : 6; };
+  const LADO = 125, LISTAS = 12, cuadro = (x, y) => Math.min(15, x / LADO | 0) + 16 * Math.min(15, y / LADO | 0); // las paredes cercanas se juntan por cuadros de la losa y por familia (0, las que colindan)
   // centro y área de cada contorno de una losa, en metros desde su esquina noroeste
   const contornos = ({ pn, xy }, f) => { let s = 0; for (let e = 0; e < pn.length; e++) { const n = pn[e]; let x = 0, y = 0, A = 0; for (let i = 0, j = n - 1; i < n; j = i++) { const a = 2 * (s + i), b = 2 * (s + j); x += xy[a]; y += xy[a + 1]; A += xy[b] * xy[a + 1] - xy[a] * xy[b + 1]; } f(e, s, n, 1000 + x / n / 16, 1000 + y / n / 16, A / 512, revuelve((x | 0) * 31 + (y | 0) | 0), x, y); s += n; } };
 
@@ -47,12 +48,12 @@
       const fila = (cu, x0, y0, x1, y1, z, l, h8, que, pre, fa, q) => { const o = 8 * m; f4[o] = X + x0; f4[o + 1] = Y - y0; f4[o + 2] = X + x1; f4[o + 3] = Y - y1; i2[2 * o + 8] = z; i2[2 * o + 9] = l; u1[4 * o + 20] = h8; u1[4 * o + 21] = que; u1[4 * o + 22] = pre; u1[4 * o + 23] = fa; u4[o + 6] = q; clave[m++] = LISTAS * cu + ((que & 3) === 1 ? 0 : fa); };
       for (let i = 0; i < nc; i++) { const t = d.an[i] * Math.PI / 256, c = Math.cos(t), s = Math.sin(t), a = d.l[i] / 20, b = d.w[i] / 20, x = d.cx[i] / 32, y = d.cy[i] / 32, H = alto[i + 1], A = 4 * a * b, vj = viejo(X + x, Y - y), lejos = H > 8 || A > 300 ? 45 : 14, es = [0, 0, 0, 0];
         const via = reparte(4, (f) => { const q = f & 1 ? -1 : 1, nx = f < 2 ? q * c : -q * s, ny = f < 2 ? -q * s : -q * c, h = f < 2 ? a : b; return mira(i + 1, x + nx * h, y + ny * h, nx, ny, 2 * (f < 2 ? b : a), H, lejos, vj); }, (f, e) => { es[f] = e; });
-        const r = revuelve(d.cx[i] << 16 | d.cy[i]), fa = familia(X + x, Y - y, H, A, r, via), cu = cuadro(x, y), q = (d.t[i] >> 4 << 20) + (r >>> 12) + (revuelve(r) >>> 9) & 0xFFFFFF; fam[i] = fa | es[0] << 4 | es[1] << 6 | es[2] << 8 | es[3] << 10; es.forEach((e, f) => { es[f] = e || (vj || d.t[i] >> f & 1 ? 3 : 1); });
+        const r = revuelve(d.cx[i] << 16 | d.cy[i]), fa = familia(X + x, Y - y, H, A, r, via), cu = cuadro(x, y), q = (d.t[i] >> 4 << 20) + (r >>> 12) + (revuelve(r) >>> 9) & 0xFFFFFF; fam[i] = fa | es[0] << 4 | es[1] << 6 | es[2] << 8 | es[3] << 10; es.forEach((e, f) => { es[f] = e || (vj || H > 20 || d.t[i] >> f & 1 ? 3 : 1); });
         const pre = A < 14 || Math.min(d.l[i], d.w[i]) < 24 ? 0 : H > 24 ? 130 : H > 10 ? 90 : A > 650 ? 50 : 25 + 75 * suerte8(r + 7), P = (p, q) => [x + p * a * c - q * b * s, y - p * a * s - q * b * c];
         for (let f = 0; f < 4; f++) { const [p, o] = f < 2 ? [P(1 - 2 * f, -1), P(1 - 2 * f, 1)] : [P(-1, 5 - 2 * f), P(1, 5 - 2 * f)], v = f < 2 ? [3, 2] : [1, 0]; fila(cu, ...p, ...o, d.z[i], f < 2 ? d.w[i] : d.l[i], d.h[i], es[f] | (f % 3 ? 0 : 4) | (es[v[0]] === 1 ? 0 : 8) | (es[v[1]] === 1 ? 0 : 16), pre, fa, q); } }
       // el lado i va del vértice anterior al i
       if (np) contornos(p, (e, s, n, x, y, A, r, mx, my) => { const H = alto[nc + e + 1], sg = A > 0 ? 1 : -1, vj = viejo(X + x, Y - y), lejos = H > 8 || Math.abs(A) > 300 ? 45 : 14, via = reparte(n, (i) => { const a = 2 * (s + (i || n) - 1), b = 2 * (s + i), dx = (p.xy[b] - p.xy[a]) / 16, dy = (p.xy[b + 1] - p.xy[a + 1]) / 16, l = Math.hypot(dx, dy) || 1; return mira(nc + e + 1, 1000 + (p.xy[a] + p.xy[b]) / 32, 1000 + (p.xy[a + 1] + p.xy[b + 1]) / 32, sg * dy / l, -sg * dx / l, l, H, lejos, vj); }, (i, q) => { lados[s + i] = q << 4; });
-        const f = familia(X + x, Y - y, H, Math.abs(A), r, via), cu = cuadro(x, y), pre = H > 24 ? 130 : H > 10 ? 90 : 60, q = (p.pt[e] & 240 | azar(mx, my) * 16) << 16, v = (i) => s + (i + n) % n, es = [], dx = [], dy = []; for (let i = 0; i < n; i++) { const a = 2 * v(i - 1), b = 2 * v(i); dx.push(p.xy[b] - p.xy[a]); dy.push(p.xy[b + 1] - p.xy[a + 1]); es.push(lados[s + i] >> 4 || (vj || p.xy[a] & 1 ? 3 : 1)); lados[s + i] |= f; }
+        const f = familia(X + x, Y - y, H, Math.abs(A), r, via), cu = cuadro(x, y), pre = H > 24 ? 130 : H > 10 ? 90 : 60, q = (p.pt[e] & 240 | azar(mx, my) * 16) << 16, v = (i) => s + (i + n) % n, es = [], dx = [], dy = []; for (let i = 0; i < n; i++) { const a = 2 * v(i - 1), b = 2 * v(i); dx.push(p.xy[b] - p.xy[a]); dy.push(p.xy[b + 1] - p.xy[a + 1]); es.push(lados[s + i] >> 4 || (vj || H > 20 || p.xy[a] & 1 ? 3 : 1)); lados[s + i] |= f; }
         for (let i = 0; i < n; i++) { const a = 2 * v(i - 1), b = 2 * v(i), l = Math.hypot(dx[i], dy[i]), esquina = (j, k) => (dx[j] * dy[k] - dy[j] * dx[k]) * sg > .3 * Math.hypot(dx[j], dy[j]) * Math.hypot(dx[k], dy[k]), an = (i + n - 1) % n, si = (i + 1) % n;
           fila(cu, 1000 + p.xy[a] / 16, 1000 + p.xy[a + 1] / 16, 1000 + p.xy[b] / 16, 1000 + p.xy[b + 1] / 16, p.z[e], Math.min(32000, l / 1.6), p.ph[e], es[i] | (sg < 0 ? 4 : 0) | (es[an] !== 1 && esquina(an, i) ? 8 : 0) | (es[si] !== 1 && esquina(i, si) ? 16 : 0), pre, f, q); } });
       // ordenadas: por cuadro y, en cada uno, por familia
@@ -63,8 +64,7 @@
   const PIEZAS = `
     // ---- piezas: todo va en el marco de la pared (x a lo largo, y hacia arriba, o hacia afuera, en metros) y se busca con un rayo, primero el de la cámara (gPaso 0) y luego el del sol (gPaso 1) ----
     // lo averiguado del punto: color, sol de frente, cielo que ve, a cuánto está de la pared (menos: hundido), sol que no le tapan y luz propia de noche; el rayo que se sigue (gR en la pared, gQ por metro hacia afuera)
-    const float PI = 3.14159265; int gPaso; vec3 gA, gEm, gSm, gCl; float gNl, gC, gO, gS, gFr, tO; bool gDen; vec2 gP, gK, gKs, gR, gQ, gI, gE; uniform float uF;
-    float raya(float x, float paso, float g, float e) { x = abs(fract(x / paso + .5) - .5) * paso; return mix(cubre(x, g, e), 2. * g / paso, sube(.5, 1., e / paso)); } // rayas de medio grueso g cada paso
+    const float PI = 3.14159265; int gPaso; vec3 gA, gEm, gSm, gCl; float gNl, gC, gO, gS, gFr, tO; bool gDen; vec2 gP, gK, gKs, gR, gQ, gI, gE, gRf;
     float anillo(vec2 p, float r, float t, float e) { return clamp((t - abs(length(p) - r)) / e + .5, 0., 1.); }
     float sobre(float y, float e) { return clamp(y / e + .5, 0., 1.); }
     void pinta(float g, vec3 a) { gA = mix(gA, a, g); }
@@ -230,6 +230,28 @@
       vec3 v = mix(vec3(.20, .30, .34), gCl * vec3(.80, .97, 1.02) * (.84 + .30 * t), clamp(.34 + gFr, 0., .9)); v = mix(v, vec3(.72, .72, .66), te * .35); v = mix(v, mix(cM * .62, gCl, .25), pe * .8); gA = mix(v, cP * .8, b); gC = 1.; gEm = vec3(1., .86, .60) * (1. - b) * (1. - pe) * .6 * step(.45, suerte(w, 28u)); }
     void vidrioB() { bajosB(gFb - .8, 1.4, cP2); if (gR.y > gFb - .4) { pon(vec2(pilar(.1, gBw), (gFb + gT) * .5), vec2(.05, (gT - gFb) * .5), .22, cP2); tira(linea(.05), .06, .08, cP2); if (min(gR.x, gL - gR.x) < 1.) par(gL * .5, gL * .5 - .28, (gFb + gT) * .5, vec2(.28, (gT - gFb) * .5), .16, cP2); } if (cinta(gT - .4, gT + .1, .26)) tira(gT - .16, .17, .26, cP2); }
 
+    // Torre: el dibujo plano es el de torre(), en PLAN; aquí se hunden sus vidrios y salen sus losas, aletas, balcones y marcos
+    void torreA() { cuerpo(gR.x); if (gPaso == 0) { gA = torre(gR, gE, gRf); gEm = vec3(1., .80, .52) * hL * .8; gCl = mix(gCl, hV, .70); gFr = max(gFr, .52); if (hG > .5) gNl = mix(gNl, max(gNl, .30), .5); }
+      if (fBaja) { bajosA(gFb - .9); return; } int T = zT; if (T < 6 && (gR.y > hQ || gR.y < hP)) return; float xm = (zA + zB) * .5, xh = (zB - zA) * .5, b;
+      if (T == 0) { crujias(4.7); b = clamp(floor((gR.x - zA) / zW), 0., zN - 1.); float c = zA + (b + .5) * zW; b = 2. * b + step(c, gR.x); abre(1, vec2(c + (gR.x > c ? .66 : -.66), fYb + fHp * .54), vec2(.44, .80), 0., .20); tHo = 1.; tTr = -.25; tMa = cP2; }
+      else if (T == 1) { crujias(3.1); b = clamp(floor((gR.x - zA) / zW), 0., zN - 1.); if (macizo(b, fIy - 1.)) return; if (hD) { b = floor(b * .5); float a = zA + 2. * b * zW, z = min(a + 2. * zW, zB); abre(1, vec2((a + z) * .5, fYb + fHp * .60), vec2((z - a) * .5 - .06, fHp * .27), 0., .22); } else { b = 0.; abre(1, vec2(xm, fYb + fHp * .60), vec2(xh, fHp * .27), 0., .16); } tM = zW; tHo = 1.; tMa = mix(cP2, hV, .3); }
+      else if (T == 2) { crujias(2.5); b = clamp(floor((gR.x - zA) / zW), 0., zN - 1.); abre(1, vec2(zA + (b + .5) * zW, fYb + fHp * .5), vec2(zW * .5 - .17, fHp * .5), 0., .08); tHo = 1.; tZo = .42; tMa = cG * .62; }
+      else if (T == 4) { crujias(6.8); b = clamp(floor((gR.x - zA) / zW), 0., zN - 1.); abre(1, vec2(zA + (b + .57) * zW, fYb + 1.32), vec2(zW * .43 - .25, 1.16), 0., .12); tHo = 3.; tMa = cP * .7; }
+      else if (T == 5) { crujias(5.2); b = clamp(floor((gR.x - zA) / zW), 0., zN - 1.); float k = floor((gR.y - gFb) / gFh * .5); abre(1, vec2(zA + (b + .5) * zW, gFb + (2. * k + 1.) * gFh), vec2(zW * .5 - .26, gFh - .30), 0., .25); tHo = 2.; tTr = 0.; tMa = cP * .8; }
+      else if (T == 6) { abre(1, vec2(xm, fYb + fHp * .5), vec2(xh - .35, fHp * .5 - .15), 0., .45); b = 0.; tM = tH.x * 2. / max(1., floor(tH.x / .75)); tHo = 1.; tMa = cP; }
+      else return; tW = gSe + uint(int(b + zA)) * 71u + uint(int(fIy)) * 1259u; }
+    void torreB() { bajosB(gFb - .9, 1.6, cP2); if (gR.y < gFb - .6) return; float o = .4; cuerpo(gR.x - gQ.x * o); int T = zT; float xm = (zA + zB) * .5, xh = (zB - zA) * .5, ym = (hP + hQ) * .5, yh = (hQ - hP) * .5, y = gR.y - gQ.y * o, zl = gFb + floor((y - gFb) / gFh + .5) * gFh; bool cu = T < 6 && gR.y < hQ + .6 && gR.y > hP - 1.6;
+      if (cu && T == 1) { crujias(3.1); if (zl > hP - .1 && zl < hQ - .1) pon(vec2(xm, zl + .10 * gFh), vec2(xh, .23 * gFh), .34, cM); pon(vec2(zA + clamp(floor((gR.x - zA) / zW + .5), 0., zN) * zW, ym), vec2(.035, yh), .06, cP2); }
+      else if (cu && T == 2) { crujias(2.5); pon(vec2(zA + clamp(floor((gR.x - gQ.x * o - zA) / zW + .5), 0., zN) * zW, ym), vec2(.15, yh), .55, cP2); }
+      else if (cu && T == 3 && !hD) { crujias(1.55); pon(vec2(zA + clamp(floor((gR.x - zA) / zW + .5), 0., zN) * zW, ym), vec2(.03, yh), .10, mix(cG, vec3(.97, .95, .90), .6)); }
+      else if (cu && T == 4) { zl = gFb + floor((gR.y - gQ.y * 1.2 - gFb) / gFh + .4) * gFh; if (zl > hP - .1 && zl < hQ - .1) { crujias(6.8); float k = floor((zl - gFb) / gFh + .5), bx = clamp(floor((gR.x - gQ.x * 1.2 - zA) / zW - (hD ? .5 * mod(k, 2.) : 0.)), -1., zN), c = zA + (bx + .5 + (hD ? .5 * mod(k, 2.) : 0.)) * zW; placa(vec2(xm, zl), vec2(xh - .06, .13), 0., 1.30, cP2); placa(hD ? vec2(c, zl + .55) : vec2(xm, zl + .55), vec2(hD ? zW * .33 : xh - .06, .47), 1.18, 1.30, cP2); if (hD && gPaso == 0) reja(vec2(xm, zl + .55), vec2(xh - .1, .47), 1.24, 3, cP * .6); uint q = gSe + uint(int(bx + zA + 2.)) * 37u + uint(int(k)) * 401u; if (suerte(q, 3u) < .42) mata(vec2(c + (suerte(q, 4u) - .5) * zW * .4, zl + 1.12), vec2(.75, .26), 1.24, vec3(.42, .57, .29), q); }
+        crujias(6.8); placa(vec2(zA + clamp(floor((gR.x - gQ.x * .9 - zA) / zW + .5), 0., zN) * zW, ym), vec2(.11, yh), 0., 1.12, cP2); }
+      else if (cu && T == 5) { crujias(5.2); pon(vec2(zA + clamp(floor((gR.x - gQ.x * o - zA) / zW + .5), 0., zN) * zW, ym), vec2(.26, yh), .70, cP2); pon(vec2(xm, gFb + floor((y - gFb) / gFh * .5 + .5) * 2. * gFh), vec2(xh, .30), .70, cP2); }
+      else if (T == 6) pon(vec2(xm, zl), vec2(xh - .35, .15), .02, cP2);
+      if (hP > gFb && gR.y < hP + .4 && zT < 6) { float k = floor((gR.y - gQ.y * .1) / .5 + .5) * .5; if (k > gFb && k < hP - .3) pon(vec2(xm, k + .06), vec2(xh - .1, .12), .18, mix(cM, cP, .15)); pon(vec2(gL * .5, hP), vec2(gL * .5, .20), .45, cP2); }
+      if (hQ < gH && gR.y > hQ - 1.) { if (zT < 6 && (gSe >> 9 & 3u) < 2u) { float k = floor((gR.y - gQ.y * .1) / .5 + .5) * .5; if (k > hQ + .3 && k < gH - .3) pon(vec2(xm, k + .06), vec2(xh - .1, .12), .18, mix(cM, cP, .15)); } if (zT < 6) pon(vec2(xm, hQ), vec2(xh, .24), .50, cP2); }
+      if (cinta(gH - .2, gT + .1, .6)) tira(gH + .06, .28, .55, cP2); }
+
     // Comercio de avenida: escaparates de piso a techo y un frente de color con su letrero
     void comercioA() { if (fBaja) bajosA(gFb - 1.25); else { abre(1, vec2(gL * .5, fYb + fHp * .52), vec2(gL * .5 - .5, fHp * .26), 0., .20); tM = (gL - 1.) / gNb; tHo = 2.; } }
     void comercioB() { float al = gFb - 1.25; if (cinta(-.1, gFb + .1, .85)) { pon(vec2(gL * .5, gFb - .55), vec2(gL * .5 - .12, .56), .34, cX); if (fCalle && fHay && fLoc && mod(fIx, 2.) < .5) letrero(vec2(fCx, gFb - .55), vec2(gBw * .42, .36), .44, fW); tira(al + .04, .07, .85, cP2); pon(vec2(pilar(.1, gBw), al * .5), vec2(.15, al * .5), .12, cP2); } if (cinta(gH - .1, gT + .1, .22)) { tira(gH + .02, .10, .22, cP2); tira(gT - .05, .06, .08, cP2); } }
@@ -251,7 +273,7 @@
     void costadoB() { if (gH > 4. && gL > 3.) { float x = gL * (.15 + .7 * suerte(gSe, 49u)); pon(vec2(x, gH * .5), vec2(.055, gH * .5), .11, mix(cM, vec3(.55, .52, .49), .5)); if (fV >= .90) { float t = .55 + .35 * suerte(gSe, 54u); mata(vec2(gL * .35, gH * .32), vec2(min(gL * .33, 3.5), gH * .42 * t), .12, vec3(.40, .55, .29), gSe); } } if (gR.y > gT - .4) tira(gT - .06, .07, .08, mix(cP2, cM, .4)); }
 `;
   // un programa por familia, cada uno con lo suyo: con las diez juntas, cada una cuesta aunque no se use
-  const FAMILIAS = ["costado", "centro", "portal", "moderno", "deptos", "oficina", "vidrio", "nave", "casa", "casa", "comercio"], frente = (k) => `
+  const FAMILIAS = ["costado", "centro", "portal", "moderno", "deptos", "oficina", "vidrio", "nave", "casa", "casa", "comercio", "torre"], frente = (k) => `
     void frente() { fIx = clamp(floor(gR.x / gBw), 0., gNb - 1.); fIy = gR.y < gFb ? 0. : min(1. + floor((gR.y - gFb) / gFh), gNp); fBaja = fIy < .5; fYb = fBaja ? 0. : gFb + (fIy - 1.) * gFh; fHp = fBaja ? gFb : gFh; fW = gSe + uint(fIx) * 71u + uint(fIy) * 1259u; fCx = (fIx + .5) * gBw; fCalle = gCa > .75; fHay = gR.y > 0. && fIy < gNp - .5 && gBw > 1.7 && gL > 2.2; fPor = fLoc = fAb = fEnt = false;
       tV = 0; tO = 0.; tCa = cP2; tX = cX; tMa = cD; tHo = 2.; tTr = 9.; tZo = tM = tFl = 0.; tW = fW;
       ${k}A();
@@ -271,7 +293,7 @@
   const cerca = (R) => `vQ.y * min(sube(.30, .15, px), sube(${R - 40}., ${R - 130}., d))`;
   // en PARED: se sigue el rayo de la cámara y, desde donde pega, el del sol
   const BULTO = `
-          if (cer > 0.) { vec2 T = vQ.x * vec2(-n.y, n.x); vec3 vm = vec3(dot(v.xy, T), v.z, max(dot(v, n), .04)), R = reflect(-v, n); gFr = .10 + .62 * pow(max(1. - vm.z, 0.), 3.); gCl = R.z > 0. ? cielo(R) * vec3(.80, .90, 1.) : mix(cielo(vec3(R.xy, 0.)), vec3(.55, .50, .45), sube(0., -.12, R.z));
+          if (cer > 0.) { vec2 T = vQ.x * vec2(-n.y, n.x); vec3 vm = vec3(dot(v.xy, T), v.z, max(dot(v, n), .04)), R = reflect(-v, n); gFr = .10 + .62 * pow(max(1. - vm.z, 0.), 3.); gRf = R.xy; gCl = R.z > 0. ? cielo(R) * vec3(.80, .90, 1.) : mix(cielo(vec3(R.xy, 0.)), vec3(.55, .50, .45), sube(0., -.12, R.z));
             gSm = vec3(dot(SOL.xy, T), SOL.z, nl); gP = vW; gE = e * 1.1; gK = -vm.xy / vm.z; gK = mix(gK, vec2(1e-4), vec2(lessThan(abs(gK), vec2(1e-4)))); gKs = -gSm.xy / max(gSm.z, .02); gKs = mix(gKs, vec2(1e-4), vec2(lessThan(abs(gKs), vec2(1e-4))));
             gA = cM; gNl = nl; gC = ao; gO = 0.; gS = 1.; gEm = vec3(0.); gDen = false;
             gPaso = 0; gR = gP; gQ = gK; gI = 1. / gQ; frente(); if (nl > 0. && (so = solea(vP, n, 1.)) > 0.) { gPaso = 1; gR = gP + (gKs - gK) * gO; gQ = gKs; gI = 1. / gQ; frente(); } // sin ciclo: con uno, en Mac cuesta el triple
