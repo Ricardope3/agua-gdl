@@ -1,4 +1,6 @@
 // Las casonas de la avenida Vallarta con sus jardines, y el Palacio de Gobierno. Los modela y les hornea la luz experiments/ciudad-3d/hitos/casona_*.py y centro_palacio.py; aquí se pintan sus materiales (cantera, teja, azulejo, ventanas), crecen las plantas y vive la gente.
+// la calle Ramón Corona frente al palacio: asfalto desde los postes de la plaza, la orilla de piedra y la banqueta de losa. Medidas a lo largo de la fachada y hacia adentro (guadalajara-3d-pisos.js)
+{ const FRENTE = { eje: -1.51081, de: [238.2, 693.45] }; (window.__pisos ||= []).push({ eje: -1.51081, de: [230.5, 634.23], t: 8, z: .05, e: [[-106, .8], [-10.3, -1.48], [-10.3, 7.95], [-106, 7.95]] }, { ...FRENTE, t: 7, z: .09, e: [[-46, -3.25], [49.7, -3.25], [49.7, .3], [-46, .3]] }, { ...FRENTE, t: 4, z: .1, e: [[-46, -3.52], [49.7, -3.52], [49.7, -3.22], [-46, -3.22]] }); }
 (window.__vidaMas ||= []).push((V) => {
   const { C } = V, { gl, altura, Q, chico, quieto } = C, DIR = "/capas-3d/casonas/", VER = "?v=2";
   // cada grupo se baja al acercarse a su centro y se suelta al alejarse (metros); de lejos, a más de tantos metros por pixel, basta el bulto
@@ -113,7 +115,7 @@
   const SOLAR = { neocolonial: [[-1805.6, 502.6], [-1770.6, 503.8], [-1771.4, 537.4], [-1806.4, 536.4]], francesa: [[-1766.4, 504], [-1706.2, 506.2], [-1707.2, 540.6], [-1767.2, 538.4]],
     palacio: [[233.7, 725.3], [236.7, 725.5], [238.1, 697.4], [238.1, 694.3], [238.4, 689.2], [239.7, 661.3], [237.7, 661.2], [238, 655], [244.1, 655.3], [244, 657.3], [313.9, 660.3], [310.7, 732.6], [239.6, 729.7], [239.5, 731.9], [233.4, 731.6]] };
   // la banqueta frente a cada portón, donde tampoco va nada, y los faroles que quedaban frente a una fachada: dónde están y cuántos metros se recorren sobre su banqueta
-  const UMBRAL = [[[-1797, 504.6], [-1781.6, 505.1], [-1781.4, 500.5], [-1796.8, 500]], [[-1766.6, 504.2], [-1706, 506.4], [-1705.9, 504], [-1766.5, 501.8]]],
+  const UMBRAL = [[[-1797, 504.6], [-1781.6, 505.1], [-1781.4, 500.5], [-1796.8, 500]], [[-1766.6, 504.2], [-1706, 506.4], [-1705.9, 504], [-1766.5, 501.8]], [[225.4, 739.4], [235.8, 740], [241.3, 644.2], [228.8, 643.6]]],
     CORRE = [[-1782.6, 500.2, 9.4], [-1744.6, 501.6, -7], [-1725.1, 502.4, 5]];
   const lejosDe = (p, x, y) => { let d = false, m = 1e9; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[j], u = p[i][0] - a, v = p[i][1] - b, t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v))); m = Math.min(m, Math.hypot(x - a - t * u, y - b - t * v)); if (b > y !== b + v > y && x < a + u * (y - b) / v) d = !d; } return d ? -m : m; };
   const solares = Object.entries(SOLAR).map(([n, p]) => { const X = p.map((v) => v[0]), Y = p.map((v) => v[1]), m = [Math.min(...X) - 4, Math.min(...Y) - 4, Math.max(...X) + 4, Math.max(...Y) + 4]; return { n, p, m, hecho: new WeakMap(), zona: C.losas.filter((L) => L.x < m[2] && L.x + C.LADO > m[0] && L.y > m[1] && L.y - C.LADO < m[3]) }; });
@@ -170,12 +172,16 @@
       let u = C.usa(P.casa); gl.uniform1i(u.uPat, U.pat); gl.uniform1i(u.uAzu, U.azu); for (const q of ven) { uniformes(u, q); gl.bindVertexArray(q.vao); tramo(q, 0, q.cortes[q.nivel - 1]); }
       gl.disable(gl.CULL_FACE); ms ||= gl.getParameter(gl.SAMPLES) || -1; u = C.usa(P.calado); gl.uniform1i(u.uCal, U.cal); gl.uniform1f(u.uMs, ms); if (ms > 0) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); for (const q of ven) { uniformes(u, q); gl.bindVertexArray(q.vao); tramo(q, q.cortes[2], q.cortes[2 + q.nivel]); } gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.bindVertexArray(null); return tareas.length > 0; } };
-  // lo que detiene a un coche, medido desde cada casa: x, y, medio largo, medio ancho, alto
-  // lo que detiene a un coche: x, y, medio largo, medio ancho, alto, clase y giro; las puertas de las rejas quedan libres
+  // lo que detiene a un coche: x, y, medio largo, medio ancho, alto, clase y giro. Las rejas detienen también en sus puertas
   const SOLIDO = {
     palacio: [[0, 36, 36.6, 36, 13], [-35.7, 5, 2.8, 7.6, 13], [35.7, 5, 2.8, 7.6, 13], [0, -.9, 4.3, 1, 15]],
-    neocolonial: [[0, 7.5, 12, 7.5, 9], [-9.3, -10.2, 7.3, .3, 2], [7.15, -10.2, 5.15, .3, 2], [-16.6, 5.5, .3, 15.7, 2.6], [16.9, 5.5, .3, 15.7, 2.6], [.15, 21.2, 16.7, .3, 2.6]],
-    francesa: [[.2, 7.1, 12, 7.1, 10], [-15.8, -12.15, 12.8, .3, 2], [10.7, -12.15, 7.8, .3, 2], [26.1, -12.15, 2.1, .3, 2], [-28.6, 3.6, .3, 15.7, 2.6], [28.3, 3.6, .3, 15.7, 2.6], [-.15, 19.3, 28.4, .3, 2.6], [16.9, 8.5, .9, 2.4, 1.6, 2, .663]] };
+    neocolonial: [[0, 7.5, 12, 7.5, 9], [.15, -10.2, 16.8, .35, 2.4], [-16.6, 5.5, .3, 15.7, 2.6], [16.9, 5.5, .3, 15.7, 2.6], [.15, 21.2, 16.7, .3, 2.6]],
+    francesa: [[.2, 7.1, 12, 7.1, 10], [-.15, -12.15, 28.5, .35, 2.4], [-28.6, 3.6, .3, 15.7, 2.6], [28.3, 3.6, .3, 15.7, 2.6], [-.15, 19.3, 28.4, .3, 2.6], [16.9, 8.5, .9, 2.4, 1.6, 2, .663]] };
+  // quien está a la puerta del palacio: x, y, hacia dónde ve, talla, quién y qué hace. Con las personas de guadalajara-3d-personas.js; si no han llegado, las figuras sencillas de la calle
+  const PUERTA = [[2.1, -2.75, 172, .97, "senora", "platica"], [2.95, -2.6, 350, 1.04, "senor", "platica"], [-1.5, -2.35, 262, 1.02, "joven", "telefono"], [-5.4, -2.2, 20, .95, "abuela", "espera"], [-6.1, -2.55, 160, .66, "nina", "senala"], [14.9, -2.3, 285, 1.03, "sombrero", "espera"]], RAD = Math.PI / 180;
+  const puestos = () => { const q = lotes.get("palacio"); return q?.lista ? q.gente ||= PUERTA.map(([x, y, r, e, quien, que], i) => { const X = q.x + x * q.cs - y * q.sn, Y = q.y + x * q.sn + y * q.cs; return { x: X, y: Y, z: altura(X, Y) + .1, r: r * RAD, e, quien, que, i }; }) : []; };
+  let elenco = null; (C.personasPide ||= []).push((M) => { elenco = M; });
+  V.extras.push((ojo) => { for (const p of puestos()) { if (Math.hypot(p.x - ojo[0], p.y - ojo[1]) > (chico ? 160 : 320)) break; if (elenco && !p.p) p.p = elenco.pone({ x: p.x, y: p.y, z: p.z, r: p.r, receta: p.quien, hace: p.que }); if (p.p?.fila >= 0 || !V.mov.persona) continue; V.mete(V.mov.persona, p.x, p.y, p.z, p.e, Math.sin(p.r), Math.cos(p.r), p.i * 1.7, V.anda() ? 9 : 0, V.ROPA[(p.i * 5 + 2) % V.ROPA.length], V.PANTALON[(p.i * 3 + 1) % V.PANTALON.length]); } });
   C.solidos.push((x0, y0, x1, y1, pon) => { for (const q of lotes.values()) if (q.lista) for (const [x, y, a, b, h, k = 0, g = 0] of SOLIDO[q.n] || []) { const X = q.x + x * q.cs - y * q.sn, Y = q.y + x * q.sn + y * q.cs, cs = q.cs * Math.cos(g) - q.sn * Math.sin(g), sn = q.sn * Math.cos(g) + q.cs * Math.sin(g), c = Math.abs(cs), s = Math.abs(sn), u = a * c + b * s, v = a * s + b * c; if (X + u > x0 && X - u < x1 && Y + v > y0 && Y - v < y1) pon(X, Y, a, b, cs, sn, h, k); } });
   C.capas.push(capa);
   C.sombrean.push((m) => { const ven = [...lotes.values()].filter((q) => q.lista && C.seVe(...q.caja, m)); if (!ven.length) return; const u = C.usa(P.sombra, m); for (const q of ven) { uniformes(u, q); gl.bindVertexArray(q.vao); tramo(q, 0, q.cortes[1]); } gl.bindVertexArray(null); });
