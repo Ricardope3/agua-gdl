@@ -32,7 +32,7 @@ for (const tipo of tipos) {
 // coche contra coche: se reparten el golpe, no se enciman y no sale velocidad de la nada
 for (const [uno, otro, v, lado] of [["viejo", "nuevo", 60, 0], ["pipa", "vocho", 50, .5], ["chico", "camion", 70, .3], ["moto", "nuevo", 40, .2]]) {
   const J = pista(uno).pon(v), A = J.A, B = J.manejo.nuevo(otro, lado, 14, 0), m = [A.t.m, B.t.m]; B.f.duerme = 0; let u = 0, antes = 0, gana = 0; J.corre(4, { acelera: .3 }, () => { const p = m[0] * Math.hypot(A.f.v[0], A.f.v[1]) ** 2 + m[1] * Math.hypot(B.f.v[0], B.f.v[1]) ** 2; if (A.golpes && !u) u = A.golpes; if (antes && u && p > antes * 1.06 + 2e4) gana = Math.max(gana, p / antes); antes = p; });
-  const s = Math.sin(A.r), c = Math.cos(A.r), d = (B.x - A.x) * s + (B.y - A.y) * c, juntos = A.t.l + B.t.l - Math.abs(d);
+  const s = Math.sin(A.r), c = Math.cos(A.r), d = (B.x - A.x) * s + (B.y - A.y) * c, sumido = [A, B].reduce((h, O) => h + Math.max(0, ...O.abolladuras.map((q) => q[7])), 0), juntos = A.t.l + B.t.l - Math.abs(d) - sumido;
   pide(u > 1.5 && B.golpes > 1.5, `${uno} contra ${otro}: no hubo golpe`); pide(Math.abs(Math.atan2(Math.sin(A.r - B.r), Math.cos(A.r - B.r))) > .35 || juntos < .25 || Math.abs((B.x - A.x) * c - (B.y - A.y) * s) > A.t.w + B.t.w - .25, `${uno} contra ${otro}: quedaron encimados ${f(juntos, 2)} m`); pide(!gana, `${uno} contra ${otro}: la energía creció ${f(gana, 2)} veces`);
   console.log(`${uno} a ${v} km/h contra ${otro} parado: golpe de ${f(u)} m/s, abolladuras ${A.abolladuras.length} y ${B.abolladuras.length}`); }
 
