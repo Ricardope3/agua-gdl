@@ -438,6 +438,18 @@ El modelo ya en la página, junto a los mismos cuadros:
 7. **Techo de lámina** liso, y la calle sin gente ni árboles.
 8. **Piezas que se atravesaban**, contadas con código: un toldo dentro del arco de palma, dos letreros dentro de un toldo, unos faroles de papel dentro de un letrero, una hoja de puerta en el barandal y un atril en el pie de una sombrilla.
 
+### Ronda 3 (24 dic 2026)
+
+La calle en la página, desde abajo, desde arriba y a tamaño completo:
+
+1. **Hojas de papel de medio metro** en los ficus y la enredadera. Las dibuja la página, de dos a seis centímetros y en dos verdes, con las mismas plantas del resto de la ciudad; el modelo solo lleva su sombra de adentro. La buganvilia es de papel doblado, de cuatro a cinco centímetros.
+2. **Arco de flores** con pompones oscuros. Es de varas torcidas, con cempasúchil, buganvilia y racimos crema.
+3. **Arco de palma seca** café: los abanicos le daban la espalda a la calle.
+4. **Muescas negras** donde se cortan las cornisas y un tablero turquesa: las tapas de las molduras veían hacia adentro.
+5. **Un barandal que se leía «10 10 10»**. Ahora son corazones de voluta.
+6. **La gente y los cables encima de los paraguas**, vistos desde arriba: la capa se dibujaba sin guardar su hondura.
+7. **Una nuca frente a la cámara**: quien pasea se da la vuelta seis metros antes.
+
 Lo que se deja así: los paraguas son los de una foto de junio de 2019. En octubre de ese año no colgaba nada; en agosto de 2025, esferas; en agosto de 2026, un tejido de ganchillo, y a mediados de septiembre, solo los cables. El dibujo del crucero junta varias vistas parciales. No están los nombres de las tiendas, los anuncios ni las banderas; los patios y las partes de atrás salen nada más del satélite.
 
 ## La ciudad

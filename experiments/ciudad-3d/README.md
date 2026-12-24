@@ -184,7 +184,8 @@ Drafts, reference photos and uncompressed textures stay in `~/Movies/agua-gdl/ci
 **Andador Independencia, in Tlaquepaque** (`andador.py`, 24 Dec 2026), goes through the same steps but is a street: eleven façades in one model with one atlas, so it counts as a
 single monument in memory. What moves or repeats is in `web/guadalajara-3d-tlaquepaque.js`: the 210 umbrellas, the bulbs, the paving, the walkers, the trees and what stops a car.
 The umbrellas' shade is baked on the walls, so both files must place them alike: `node experiments/ciudad-3d/hitos/andador_prueba.mjs` compares the two lists and
-fails if one moved. The five generic blocks it replaces are in `QUITA`, for the next bake of the city; until then the viewer hides them by their centre (`QUITA` in `web/guadalajara-3d.js`).
+fails if one moved. The leaves of its pots, ball trees and climbers are the page's own shrubs, because baked leaves came out as big folded paper: `matas.py andador` prints their list (`MATAS`)
+and the model keeps only their dark insides. The five generic blocks it replaces are in `QUITA`, for the next bake of the city; until then the viewer hides them by their centre (`QUITA` in `web/guadalajara-3d.js`).
 
 | File | Does |
 |---|---|
