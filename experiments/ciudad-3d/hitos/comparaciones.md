@@ -382,7 +382,7 @@ Se parece: el contorno de los Arcos cae a unos píxeles del de las dos fotos; de
 7. **Gente** que atravesaba las jardineras: ahora camina por dos carriles y se junta donde está libre.
 8. **Por dentro de los troncos** del tejido se veía el dibujo negro a través de los huecos.
 
-Lo que se deja así: los dos lados de la calle siguen con las casas genéricas; sus fachadas son la siguiente pieza. A los Arcos les faltan el escudo ovalado bajo la cornisa del copete y las guirnaldas de los nichos, y a la fuente, sus cabezas de pez.
+Lo que se deja así: los dos lados de la calle siguen con las casas genéricas; sus fachadas son la siguiente pieza. A los Arcos les faltan el escudo ovalado bajo la cornisa del copete y las guirnaldas de los nichos, y a la fuente, sus cabezas de pez. El tejido dibujado mide 9 m de ancho, doce hexágonos de 75 cm; la nota de prensa que cita la página dice 8.5.
 
 ## La ciudad
 

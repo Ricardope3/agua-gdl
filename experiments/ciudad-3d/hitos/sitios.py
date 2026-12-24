@@ -37,6 +37,7 @@ QUITA = [q[0] for k in PLANTAS for q in PLANTAS[k]] + [_circulo(-4024, 452, 27),
     _tira(-12038.5, 1251.5, 14, 6, 12.8), _tira(-12032.7, 1268.6, 14, 6, 12.8), _tira(-12026.2, 1286.7, 14, 6, 12.8), _tira(-12020, 1303.8, 14, 6, 12.8),
     # cajas sueltas en las plazas: quioscos, techos y marquesinas que en 3D salían como casas
     *(_circulo(x, y, 4) for x, y in ((130, 691), (190, 693), (187, 656), (111, 738), (89, 736), (534, 798), (-4521, 5659), (-4501, 5673), (-4465, 5632), (-4516, 5589), (-4527, 5632))),
-    # el Andador 20 de Noviembre de Zapopan: la primera cuadra, de los Arcos a la primera calle, con sus dos lados; y el andador hasta la Plaza de las Américas, solo sus árboles
-    [[-4206.5, 5513], [-4206.5, 5568], [-4190.5, 5627], [-4091, 5614], [-4091, 5543], [-4103, 5497], [-4124, 5494], [-4146, 5500.5], [-4158, 5508], [-4176, 5513], [-4206.5, 5513]],
-    [[-4206.5, 5550], [-4389.5, 5580.5], [-4386.5, 5597.5], [-4206.5, 5567], [-4206.5, 5550]]]
+    # el Andador 20 de Noviembre de Zapopan: sus árboles genéricos, y las cuatro carpas de café que OpenStreetMap cuenta como casas. Las casas de los dos lados se quedan hasta que tengan sus fachadas
+    [[-4206.5, 5550], [-4389.5, 5580.5], [-4386.5, 5597.5], [-4206.5, 5567], [-4206.5, 5550]],
+    [[-4142.8, 5545.6], [-4195, 5554.2], [-4193.6, 5562.8], [-4141.4, 5554.2], [-4142.8, 5545.6]],
+    *(_circulo(x, y, 3) for x, y in ((-4140.3, 5529.6), (-4128.7, 5516.1), (-4125.6, 5512.3), (-4121.3, 5507.1)))]

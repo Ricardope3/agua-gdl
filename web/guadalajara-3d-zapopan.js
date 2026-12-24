@@ -1,5 +1,5 @@
 // El centro de Zapopan en /guadalajara-3d: el Andador 20 de Noviembre con el Cielo Tejido, como estuvo en junio y julio de 2026.
-// Las medidas, los colores y los dibujos del tejido salen de fotos y videos de esas semanas (experiments/ciudad-3d/README.md); lo que no se ve en ellos está dibujado, y la página lo dice.
+// Las medidas, los colores y los dibujos del tejido salen de fotos y videos de esas semanas (experiments/ciudad-3d/hitos/comparaciones.md); lo que no se ve en ellos está dibujado, y la página lo dice.
 (window.__vidaMas ||= []).push((V) => {
   "use strict";
   const { C } = V, { gl, altura } = C, TAU = Math.PI * 2;
@@ -180,7 +180,7 @@
 
   // ---- lo que la ciudad genérica pone aquí y estorba: las carpas que OpenStreetMap cuenta como casas y los árboles que caen a media calle ----
   const CARPAS = [[-4140.31, 5529.56], [-4128.69, 5516.12], [-4125.62, 5512.34], [-4121.34, 5507.12]], MIA = C.losas.find((L) => EX >= L.x && EX < L.x + C.LADO && EY <= L.y && EY > L.y - C.LADO), limpio = { g: null, muros: null, carpas: 0, arboles: 0, gente: 0 };
-  const tala = (g) => { const D = g.plantas; limpio.arboles = 0; for (let i = 0; D && i < g.na; i++) { const [k, q] = kq(MIA.x + D[4 * i], MIA.y + D[4 * i + 1]); if (k < -80 || k > 270 || q < -60 || q > 30 || !enPiso(k, q, 3)) continue; D[4 * i] = 1e6; D[4 * i + 3] = 0; gl.bindBuffer(gl.ARRAY_BUFFER, g.ab); gl.bufferSubData(gl.ARRAY_BUFFER, 16 * i, D, 4 * i, 4); limpio.arboles++; } C.echa(); C.sucia(); };
+  const tala = (g) => { const D = g.plantas; limpio.arboles = 0; for (let i = 0; D && i < g.na; i++) { const [k, q] = kq(MIA.x + D[4 * i], MIA.y + D[4 * i + 1]); if (k < -80 || k > 270 || q < -60 || q > 30 || !enPiso(k, q, 3)) continue; D[4 * i] = 1e6; D[4 * i + 3] = 0; gl.bindBuffer(gl.ARRAY_BUFFER, g.ab); gl.bufferSubData(gl.ARRAY_BUFFER, 16 * i, D, 4 * i, 4); limpio.arboles++; } if (limpio.arboles) C.solidos.olvida?.(-4405, 5480, -4080, 5640); C.echa(); C.sucia(); };
   const limpia = () => { const L = MIA, g = L && L.g, m = L && L.muros;
     if (g && g !== limpio.g) { limpio.g = g; limpio.carpas = 0; const d = g.datos; for (let i = 0; d && i < d.cx.length; i++) if (d.l[i] * d.w[i] < 6000 && CARPAS.some(([x, y]) => Math.hypot(L.x + d.cx[i] / 32 - x, L.y - d.cy[i] / 32 - y) < 1)) { d.l[i] = d.w[i] = d.h[i] = 0; for (const b of [2, 3]) { gl.bindBuffer(gl.ARRAY_BUFFER, g.b[b]); gl.bufferSubData(gl.ARRAY_BUFFER, 2 * i, new Uint8Array(2)); } limpio.carpas++; } const f = g.arboles; if (f) g.arboles = () => { f(); tala(g); }; else if (g.plantas) tala(g); C.echa(); }
     // sus paredes de cerca, que llegan aparte: ocho números por pared, los cuatro primeros sus dos puntas
@@ -193,7 +193,7 @@
   C.sombrean.push((m) => { if (!G || dist > 2600) return; C.usa(PM, m); gl.bindVertexArray(G.firme.va); gl.drawArrays(gl.TRIANGLES, 0, G.firme.n); gl.bindVertexArray(null); });
   // el cielo tejido se dibuja al final, de lo más lejano a lo más cercano, porque deja ver lo que hay atrás
   C.capas.push({ avanza, pinta: ({ ojo }) => { if (!veo(ojo)) return false; const e = lim(Math.round((kq(ojo[0], ojo[1])[0] - K0) / R) + 1, 0, NK), n = NQ * 6; C.usa(PT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-      if (e < NK) { gl.bindVertexArray(G.baja); gl.drawElements(gl.TRIANGLES, (NK - e) * n, gl.UNSIGNED_SHORT, 0); } if (e > 0) { gl.bindVertexArray(G.sube); gl.drawElements(gl.TRIANGLES, e * n, gl.UNSIGNED_SHORT, 0); } gl.disable(gl.BLEND); gl.bindVertexArray(null); return false; } });
+      if (e < NK) { gl.bindVertexArray(G.baja); gl.drawElements(gl.TRIANGLES, (NK - e) * n, gl.UNSIGNED_SHORT, 0); } if (e > 0) { gl.bindVertexArray(G.sube); gl.drawElements(gl.TRIANGLES, e * n, gl.UNSIGNED_SHORT, 0); } gl.disable(gl.BLEND); gl.depthMask(true); gl.bindVertexArray(null); return false; } });
   // contra qué se choca al andar en coche
   C.solidos.push((x0, y0, x1, y1, pon) => { const si = (x, y) => x > x0 && x <= x1 && y > y0 && y <= y1; for (const k of TRONCOS) { const [x, y0_] = xy(k, 0); if (si(x, y0_)) pon(x, y0_, .85, .85, 1, 0, 4, 0); } for (const k of POSTES) for (const l of [1, -1]) { const [x, y0_] = xy(k, l * 5.3); if (si(x, y0_)) pon(x, y0_, .55, .55, UX, UY, 1.05, 0); }
     for (const [k, q, , , , a] of ARBOLES) if (a) { const [x, y0_] = xy(k, q); if (si(x, y0_)) pon(x, y0_, a, a, UX, UY, .47, 0); } for (const [x, y0_, g, a] of SOMBRILLAS) if (si(x, y0_)) { pon(x, y0_, .24, .24, Math.cos(g), Math.sin(g), 3, 1); for (const l of [-1.17, 1.17]) pon(x + l * Math.cos(g), y0_ + l * Math.sin(g), .4, .4, Math.cos(g), Math.sin(g), .75, 1); } for (const [x, y0_, g] of cajones) if (si(x, y0_)) pon(x, y0_, .7, .25, Math.cos(g), Math.sin(g), .5, 0);

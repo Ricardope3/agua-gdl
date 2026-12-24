@@ -114,10 +114,10 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
 - **`Q`** holds how many of each a phone and a desktop draw. With reduced motion everything starts still; «Movimiento» in the «Vida» menu starts it.
 - `window.__ciudad.vuela('chivas' | 'simi' | 'marcha')`, or `#marcha` in the address, opens each scene.
 
-## The ten monuments (`hitos/`)
+## The eleven monuments (`hitos/`)
 
 Catedral, Templo Expiatorio, Basílica de Zapopan, Puente Matute Remus, Hospicio Cabañas, Teatro Degollado, Arcos Vallarta, La Minerva, Estadio
-Akron and Estadio Jalisco. Each is a Python module that models it in code inside Blender 5.3 (run headless), out of measured plans and photos looked at
+Akron, Estadio Jalisco and Arcos de Zapopan. Each is a Python module that models it in code inside Blender 5.3 (run headless), out of measured plans and photos looked at
 side by side; no photo is pasted on anything. `comparaciones.md` keeps the written rounds: what was wrong beside which photo, and what changed.
 
 ```sh
