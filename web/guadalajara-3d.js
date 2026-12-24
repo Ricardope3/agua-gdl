@@ -654,7 +654,7 @@
   for (const k in APARTE) { const b = bCapa(k); b.dataset.t = b.textContent; b.addEventListener("click", () => { const no = encendida === k; enciende(no ? "" : k); if (!no) history.replaceState(null, "", "#" + k); else if (location.hash === "#" + k) history.replaceState(null, "", location.pathname); }); }
 
   // lo que llena la calle: guadalajara-3d-NOMBRE.js. Los que agregan algo se anotan solos en window.__figurasMas y window.__vidaMas (guadalajara-3d-vida.js)
-  const CALLE = ["gente", "vida"];
+  const CALLE = ["gente", "trafico", "vida"];
 
   // ---- arranque ----
   (async () => {
