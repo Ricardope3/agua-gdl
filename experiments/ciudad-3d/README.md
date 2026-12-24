@@ -114,7 +114,8 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 - **In the page**, `C.niveles.piso(x, y, z)` is the floor under a body at height `z`, and `pisa`, `calle` and `estorba` say the nearest floor, the
   height of a street and whether something `n` metres tall fits. The ground isn't painted over an open trench; houses and trees in the way are cut or
   hidden when their tile arrives, and other layers keep off through `C.libres`. Medians are cut before the street layer reads them, which waits for this
-  one five seconds at most; after that they stay as they are until the next visit. The traffic doesn't use these floors yet: it runs at street level.
+  one five seconds at most; after that they stay as they are until the next visit. The traffic asks it for its floor: each street's profile is read every three metres, and both
+  axles rest on it, so cars climb the ramps nose up. A tunnel this layer doesn't have keeps its cars hidden.
 
 ## Trees up close (`web/guadalajara-3d-arboles.js`)
 

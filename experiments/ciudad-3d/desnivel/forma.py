@@ -373,6 +373,13 @@ BAR=[]; pt={}
 for e,l in parj.items():
     c=[(abs(D),f_,D,h_) for f_,D,h_ in l if D<0 and uno[de[e]] and uno[de[f_]] and dirn[e]@dirn[f_]<-.9 and hoja[e]==hoja[f_]]
     if c and de[e]<de[min(c)[1]] and hoja[e] not in MONUMENTO: _,f_,D,h_=min(c); u1,u2=ANCHO[e,:,1].mean(),ANCHO[f_,:,1].mean(); pt[e]=(c0[e]+np.array([dirn[e][1],-dirn[e][0]])*-(u1+(-D-u1-u2)/2),max(.28,(-D-u1-u2)/2))
+# una rampa que corre junto a su avenida también tiene enfrente el otro sentido, pero entre los dos va la avenida: ahí no hay barrera
+def encima(p,e):
+    for j in TT.query_ball_point(p,9):
+        q=p-c0[j]
+        if vivo[j] and de[j]!=de[e] and hoja[j]==hoja[e] and abs(q@dirn[j])<5 and (lambda l: -ANCHO[j,:,1].mean()+.6<l<ANCHO[j,:,0].mean()-.6)(q[0]*dirn[j][1]-q[1]*dirn[j][0]): return True
+    return False
+q_=len(pt); pt={e:v for e,v in pt.items() if not encima(v[0],e)}; print('barreras encima de carriles, fuera',q_-len(pt),'de',q_)
 for e in sorted(pt,key=lambda e:(de[e],e)):
     p,w=pt[e]; zo=piso_de(hoja[e])(p[None])[0]; q=(p[0],p[1],pega(zo[0],zo[1],p[None])[0],w,e)
     if abs(zo[1])<.25: continue
