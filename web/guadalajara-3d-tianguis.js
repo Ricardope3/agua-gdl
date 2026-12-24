@@ -99,7 +99,14 @@
 {
   const EJE = [10669.4, -5078, 10679.95, -5040, 10690.9, -5000, 10693.9, -4989];
   const VENDE = [["tt_playeras", 2], ["tt_blusas", 2], ["tt_lamparas", 1.6], ["tt_jabones", 1.4], ["tt_canastas", 1.6], ["tt_chanclas", 1], ["tt_loza", 1.4], ["tt_vitro", 1.2], ["tt_tazas", 1.2], ["tt_vidrio", 1.4], ["tt_calaveras", 1.2], ["tt_soles", 1]];
-  for (const ve of [1, -1]) window.__puestos.push({ p: EJE, ve, atras: 2.32, clases: VENDE, paso: 3.06, chueco: .03, cierra: 1, desde: ve > 0 ? .4 : 0 });
+  // una hilera a cada lado del eje, a 2.32 m. Cada puesto lleva su lugar y su suerte: el motor reparte por orden de llegada, y los archivos no llegan siempre en el mismo orden
+  const hilera = (p, ve, semilla, desde = 0) => {
+    const PASO = 3.06, sitios = [], d = () => { semilla = Math.imul(semilla ^ semilla >>> 15, 2246822519) + 0x9e3779b9 | 0; return ((semilla ^ semilla >>> 13) >>> 0) / 4294967296; }, todo = VENDE.reduce((s, q) => s + q[1], 0);
+    let s = desde + PASO / 2;
+    for (let i = 0; i + 3 < p.length; i += 2) { const u = p[i + 2] - p[i], v = p[i + 3] - p[i + 1], l = Math.hypot(u, v), c = u / l, e = v / l; for (; s < l; s += PASO) { let t = todo * d(), k = 0; while ((t -= VENDE[k][1]) >= 0 && k < VENDE.length - 1) k++; sitios.push([p[i] + c * s + e * ve * 2.32, p[i + 1] + e * s - c * ve * 2.32, Math.atan2(c * ve, -e * ve) + (d() - .5) * .03, VENDE[k][0], Math.floor(d() * 1e6)]); } s -= l; }
+    return { sitios, cierra: 1 };
+  };
+  for (const ve of [1, -1]) window.__puestos.push(hilera(EJE, ve, 71 + ve, ve > 0 ? .4 : 0));
 const SUELO = [[10665.6, -5078], [10687.2, -5000], [10690.6, -4987.5], [10697.9, -4987.5], [10694.6, -5000], [10684.0, -5040], [10672.6, -5078]];
 (window.__pisos ||= []).push({ t: 4, eje: 1.3007, de: [10690.9, -5000], z: .055, p: SUELO });
 
