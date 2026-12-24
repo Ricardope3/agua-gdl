@@ -7,6 +7,7 @@ import collections, gzip, json, math, sys
 from pathlib import Path
 import numpy as np
 import simis as S
+import campo_akron as CA
 from capas import utm
 K = Path(__file__).resolve().parent; REPO = K.parents[1]; O = np.array(S.I['origen'], float); PASO = .5
 VIDA = Path('~/Movies/agua-gdl/ciudad-3d/osm-vida').expanduser(); OSM = json.loads((VIDA / 'estacionamientos.json').read_text())['elements']
@@ -302,5 +303,5 @@ if __name__ == '__main__':
         o = np.floor(p.min(0)); dm = lambda a: np.round(np.asarray(a) * 10).astype(int).tolist(); gira = lambda a, s: a if ((a[:, 0] * np.roll(a[:, 1], -1) - np.roll(a[:, 0], -1) * a[:, 1]).sum() > 0) == s else a[::-1]
         d.append([int(o[0]), int(o[1]), USO.index(u), su, [dm((gira(p, True) - o).ravel()), *(dm((gira(np.array(q), False) - o).ravel()) for q in [*h, *isl])], [v for (c, g, k, l, w), (a, b) in zip(f, F) for v in (*dm(c - o), *dm(g * (k - 1) * w), k, l, int(a), int(b))], dm((np.array(fa) - o).ravel()) if len(fa) else []])
     dec = lambda q: [round(v, 1) if isinstance(v, float) else v for v in q]
-    b = gzip.compress(json.dumps(dict(lotes=d, plantas=[dec(q) for q in PLANTAS], puestos=[dec(q) for q in PUESTOS], pasos=[[round(v) for q in l for v in q] for l in PASOS]), separators=(',', ':')).encode(), 9, mtime=0); print('autos.gz', len(b))
+    b = gzip.compress(json.dumps(dict(lotes=d, plantas=[dec(q) for q in PLANTAS], puestos=[dec(q) for q in PUESTOS], pasos=[[round(v) for q in l for v in q] for l in PASOS], campo=CA.datos([q[2] for q in R], PUESTOS, PASOS)), separators=(',', ':')).encode(), 9, mtime=0); print('autos.gz', len(b))
     if '--ve' not in sys.argv: (REPO / 'web/capas-3d/autos.gz').write_bytes(b)
