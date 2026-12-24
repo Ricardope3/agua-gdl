@@ -621,9 +621,11 @@
   const subeImagen = async (im, k = 0, m = 32, color = 0) => { await prueba; const { width: w, height: q } = im, h = BL && color >= 0 ? Math.ceil(q / m) * m : q, f = h > q && await createImageBitmap(im, 0, q - 1, w, 1), t = nace(w, h, gl.RGB8); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, im); for (let i = q; i < h; i++) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, i, gl.RGB, gl.UNSIGNED_BYTE, f);
     im.close(); if (f) f.close(); gl.generateMipmap(gl.TEXTURE_2D); t.v = q / h; if (color >= 0 && (BL || k)) { const r = await encoge(t, k, color); gl.deleteTexture(t); return r; } return t; };
   const textura = async (u) => subeImagen(await imagen(u), 0, 32, -1);   // sin comprimir: la que se lee como dato y no como foto
+  // las dos imágenes o ninguna: si una falla, la otra se suelta
+  const ambas = async (q) => { const r = await Promise.allSettled(q), mal = r.find((x) => x.status === "rejected"); if (!mal) return r.map((x) => x.value); for (const x of r) if (x.value) gl.deleteTexture(x.value); throw mal.reason; };
   // las losas del suelo traen dos imágenes en una: el color arriba y la luz abajo (sol, cielo, y agua o calle)
   let Thumedal = null; const humedales = () => textura("/ciudad-humedales.webp").then((t) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); Thumedal = t; });
-  const pareja = async (u, cruda) => { const b = await (await pide(u)).blob(), [c, l] = await Promise.all([0, 512].map(async (y) => subeImagen(await createImageBitmap(b, 0, y, 512, 512), 0, 32, cruda ? -1 : y ? 2 : 1))); return { c, l, cruda }; };
+  const pareja = async (u, cruda) => { const b = await (await pide(u)).blob(), [c, l] = await ambas([0, 512].map(async (y) => subeImagen(await createImageBitmap(b, 0, y, 512, 512), 0, 32, cruda ? -1 : y ? 2 : 1))); return { c, l, cruda }; };
   const sueltaPareja = (t) => { gl.deleteTexture(t.c); gl.deleteTexture(t.l); };
   let IDX, Zd, Tz, Tzf, Tl, densidad, Tbase, Tfuera; const losas = [], lomas = [];
   const cota = (x, y) => { const d = IDX.denso, w = d.w, m = w - 1.001, n = d.h - 1.001; let c = (x - d.x) / d.c, r = (d.y - y) / d.c; c = c < 0 ? 0 : c > m ? m : c; r = r < 0 ? 0 : r > n ? n : r; const i = c | 0, j = r | 0, k = j * w + i, a = Zd[k], b = Zd[k + w]; c -= i; r -= j; const p = a + (Zd[k + 1] - a) * c, q = b + (Zd[k + w + 1] - b) * c; return (p + (q - p) * r) / 10; };
@@ -767,7 +769,7 @@
   // el suelo que se pisa va con sus fotos tal cual: en bloques, una orilla de tierra cambia de tono y de cerca se nota. Al alejarse se comprimen, y al volver se piden otra vez
   // en las losas de las dos presas con plantas, la orilla se pinta con el agua de la imagen de la luz, muy borrosa, y los bloques la corren: ahí se quedan sin comprimir desde más lejos
   const PRESAS = [[6250, -18010, 10500, -13960], [1710, -10540, 3030, -9340]], pisado = (L) => L.pisado ||= PRESAS.some(([a, b, c, d]) => L.x < c && L.x + LADO > a && L.y - LADO < d && L.y > b) ? 3500 : 300, deLosa = (L) => `/ciudad/s${L.i}-${L.j}.webp${V}`;
-  const afina = (L, t) => { const cruda = L.dist < pisado(L) * (t.cruda ? 1.6 : 1); if (!BL || cruda === t.cruda || L.pideF || L.malF > performance.now()) return; L.pideF = true; (cruda ? pareja(deLosa(L), true) : Promise.all([encoge(t.c, 0, 1), encoge(t.l, 0, 2)]).then(([c, l]) => ({ c, l, cruda })))
+  const afina = (L, t) => { const cruda = L.dist < pisado(L) * (t.cruda ? 1.6 : 1); if (!BL || cruda === t.cruda || L.pideF || L.malF > performance.now()) return; L.pideF = true; (cruda ? pareja(deLosa(L), true) : ambas([encoge(t.c, 0, 1), encoge(t.l, 0, 2)]).then(([c, l]) => ({ c, l, cruda })))
     .then((r) => { if (L.t !== t) return sueltaPareja(r); sueltaPareja(t); L.t = r; if (cruda) nSuelo++; }).catch((e) => { L.malF = performance.now() + 30000; console.warn(e.message); }).finally(() => { L.pideF = false; sucio = true; }); };
   const reparte = () => {
     const pend = []; faltan = 0;
