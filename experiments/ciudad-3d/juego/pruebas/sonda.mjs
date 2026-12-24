@@ -1,0 +1,17 @@
+// Lo que la página le pide a la tarjeta, función por función (memoria.mjs y puerta.mjs la meten en la página antes que nada) y lo que ocupa un proceso.
+import { execFile } from "node:child_process";
+
+// cada objeto de la tarjeta recuerda quién lo pidió: las tres funciones de más adentro que no son de esta sonda
+export const sonda = () => { const S = window.__sonda = { tarjeta: 0, tope: 0, de: {}, nace: 0, fuera: () => { for (const [k, o] of viejas) P[k] = o; } }, viejas = [], P = WebGL2RenderingContext.prototype, tam = new Map(), lig = new Map(); Error.stackTraceLimit = 16;
+  const quien = () => { const r = []; for (const l of new Error().stack.split("\n").slice(1)) { const m = l.match(/at (?:async )?(?:Object\.|Array\.)?([\wñ.$]+) \((https?:[^)]+)\)|at (?:async )?(https?:\S+)/); if (!m) continue; const u = (m[2] || m[3]).replace(/:\d+:\d+$/, ""); if (!/^https?:/.test(u)) continue; const n = m[1] || "·"; if (n !== "·" || !r.length) r.push(n); if (r.length > 2) break; } return r.join(" < ") || "?"; };
+  const BPP = { 0x8229: 1, 0x822B: 2, 0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x822E: 4, 0x8051: 4, 0x8D62: 2, 0x881A: 8, 0x8814: 16, 0x1909: 1, 0x1903: 1, 0x8E8C: 1, 0x93B0: 1 };
+  const pesa = (o, b, k) => { if (!o) return; const e = tam.get(o), q = e ? e.q : quien() + " · " + k; const d = b - (e ? e.b : 0); S.tarjeta += d; S.tope = Math.max(S.tope, S.tarjeta); const D = S.de[q] ||= { b: 0, n: 0, tope: 0, en: 0 }; if (!e) { D.n++; tam.set(o, { b, q }); } else e.b = b; D.b += d; if (D.b > D.tope) D.tope = D.b; };
+  const quita = (o) => { const e = o && tam.get(o); if (!e) return; S.tarjeta -= e.b; const D = S.de[e.q]; D.b -= e.b; D.n--; tam.delete(o); };
+  const num = (d, a, b) => typeof d === "number" ? d : d ? (b || (d.length === undefined ? d.byteLength : d.length - (a || 0))) * (d.BYTES_PER_ELEMENT || 1) : 0;
+  const w = (k, f) => { const o = P[k]; viejas.push([k, o]); P[k] = function (...a) { f.apply(this, a); return o.apply(this, a); }; };
+  w("bindBuffer", (t, o) => lig.set(t, o)); w("bindTexture", (t, o) => lig.set(t, o)); w("bindRenderbuffer", (t, o) => lig.set(t, o)); w("deleteBuffer", quita); w("deleteTexture", quita); w("deleteRenderbuffer", quita);
+  w("bufferData", (t, d, u, a, b) => pesa(lig.get(t), num(d, a, b), "datos")); w("texStorage2D", (t, n, i, x, y) => pesa(lig.get(t), x * y * (BPP[i] || 4) * (n > 1 ? 4 / 3 : 1), "tablero")); w("renderbufferStorageMultisample", (t, n, i, x, y) => pesa(lig.get(t), n * x * y * (BPP[i] || 4), "telar")); w("renderbufferStorage", (t, i, x, y) => pesa(lig.get(t), x * y * (BPP[i] || 4), "telar"));
+  w("texImage2D", (t, l, i, ...r) => { if (l) return; const f = r.length > 3, x = f ? r[0] : r[2]?.width || 0, y = f ? r[1] : r[2]?.height || 0; pesa(lig.get(t), x * y * (BPP[i] || 4), "imagen"); }); w("generateMipmap", (t) => { const o = lig.get(t), e = o && tam.get(o); if (e && !e.m) { e.m = 1; pesa(o, e.b * 4 / 3); } });
+};
+// lo que ocupa de verdad un proceso, en MB
+export const huella = (pid) => new Promise((r) => execFile("/usr/bin/footprint", [String(pid)], { maxBuffer: 1 << 24 }, (e, s = "") => { const u = { KB: 1 / 1024, MB: 1, GB: 1024 }, t = s.match(/Footprint: ([\d.]+) (KB|MB|GB)/), f = []; for (const q of s.matchAll(/^\s*([\d.]+) (KB|MB|GB)\s+[\d.]+ (?:B|KB|MB|GB)\s+[\d.]+ (?:B|KB|MB|GB)\s+\d+\s+(.+?)\s*$/gm)) f.push([q[3], q[1] * u[q[2]]]); r({ total: t ? t[1] * u[t[2]] : 0, partes: f.filter(([k]) => k !== "TOTAL").sort((a, b) => b[1] - a[1]).slice(0, 8) }); }));
