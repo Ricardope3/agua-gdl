@@ -46,7 +46,7 @@
       if (g > 0. && f < 1.) w = mix(w, prueba(uS1, r * .5 + .5, uSk.w), g); if (f > 0.) w = mix(w, prueba(uS0, q * .5 + .5, uSk.z), f); return w; }`;
   // luz de los faroles en el piso, de noche: una imagen por cada nivel del tapete
   const FAROL = `
-    uniform sampler2D uF0, uF1, uF2; uniform vec3 uGc[3]; const vec3 KF = vec3(1., .88, .70);
+    uniform sampler2D uF0, uF1, uF2; uniform vec3 uGc[3]; const vec3 KF = vec3(1., .86, .65);
     float farol(vec2 p, float w) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z, t = (p - uGc[2].xy) * uGc[2].z; float f = sube(.5, .46, max(abs(q.x), abs(q.y))), g = sube(.5, .46, max(abs(r.x), abs(r.y))), h = sube(.5, .44, max(abs(t.x), abs(t.y)));
       if (h > 0. && g < 1.) w = mix(w, textureLod(uF2, t + .5, 0.).r, h); if (g > 0. && f < 1.) w = mix(w, textureLod(uF1, r + .5, 0.).r, g); if (f > 0.) w = mix(w, textureLod(uF0, q + .5, 0.).r, f); return w; }`;
   const FIJOS = { uT: 0, uZ: 1, uL: 2, uE: 3, uK: 3, uS0: 4, uS1: 5, uG0: 6, uG1: 7, uG2: 8, uF0: 9, uF1: 10, uF2: 11 };
@@ -204,7 +204,7 @@
             a = mix(a, mix(mix(vec3(.215, .515, .555), vec3(.33, .62, .64), sube(.05, .09, o)), vec3(.53, .76, .74), sube(.19, .23, o)), ag); }
           vec3 s = papel(a, mix(.42, nl, .55), w, mix(l.g, 1., .35));
           s = noche(s);
-          if (uN > 0.) { float den = uF > .5 ? 0. : texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r, s_ = 26. * exp2(ceil(log2(max(px / 7., 1.)))), lejos = den * (.14 + .85 * via + 1.7 * sube(.74, .80, azar(floor(p / s_))) * sube(.42, .12, length(fract(p / s_) - .5))) * mix(.6, 1., sube(3000., 14000., distance(vP, uCam))), fa = uF > .5 ? 0. : farol(p, lejos); s += uN * KF * (fa * (.46 + .5 * a.g)) * (1. - .8 * ag); }
+          if (uN > 0.) { float den = uF > .5 ? 0. : texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r, s_ = 26. * exp2(ceil(log2(max(px / 7., 1.)))), lejos = den * (.14 + .85 * via + 1.7 * sube(.74, .80, azar(floor(p / s_))) * sube(.42, .12, length(fract(p / s_) - .5))) * mix(.6, 1., sube(3000., 14000., distance(vP, uCam))), fa = uF > .5 ? 0. : farol(p, lejos); s *= 1. - uN * min(1., fa) * vec3(.08, .15, .52); s += uN * KF * (fa * (.46 + .5 * a.g)) * (1. - .8 * ag); }
           sale = vec4(bruma(s, vP), 1.); }`),
       // el canto: la ciudad es una losa de papel, y en su orilla se ven las hojas apiladas
       canto: compila(VSUELO + ` out float vF; void main() { int i = gl_VertexID / 2, k = i / 300; float t = float(i % 300) / 299.; vec2 q = k == 0 ? vec2(t, 0.) : k == 1 ? vec2(1., t) : k == 2 ? vec2(1. - t, 1.) : vec2(0., 1. - t); vec2 p = uR.xy + vec2(q.x, -q.y) * uR.zw; float a = z(p); vP = vec3(p, gl_VertexID % 2 == 0 ? a : -2400.); vN = k == 0 ? vec3(0., 1., 0.) : k == 1 ? vec3(1., 0., 0.) : k == 2 ? vec3(0., -1., 0.) : vec3(-1., 0., 0.); vF = a - vP.z; gl_Position = uVP * vec4(vP, 1.); }`, `
