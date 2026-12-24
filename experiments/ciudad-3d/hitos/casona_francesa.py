@@ -299,11 +299,12 @@ def coche(h):
         for sx in (-1, 1): h.bulto(sx * .60, 2.20, .66, .05, .06, .07, 'vino', 8, 4)
 def esquina(r): return [(14.55 + r * cos(k * pi / 16), 1.75 + r * sin(k * pi / 16)) for k in range(9)]   # el pasto redondea su esquina: ahí dan vuelta las ruedas
 def entrada(h, X, F, G='grava_c'):
-    """La entrada del coche: grava con su guarnición oscura, las dos huellas y el coche junto a la puerta de servicio."""
-    J.manto(h, [(18.6, F), (23.9, F), (23.9, 11.4), (12.3, 11.4), (12.3, 5.8), *esquina(4.05)[::-1]], G, .04, den=.3)
+    """La entrada del coche: grava con su guarnición oscura, las dos huellas a ras de la grava y el coche junto a la puerta de servicio."""
     J.orilla(h, [(18.55, F + .5), *esquina(4.), (12.5, 5.75)], 'borde_f', .16, .12, cerrado=False); J.orilla(h, [(12.5, 11.45), (23.95, 11.45), (23.95, F + .5)], 'borde_f', .16, .12, cerrado=False)
-    t = np.linspace(0, 1, 15)[:, None]; a, b, c, d = (np.array(p) for p in ((X, F + .2), (X + .1, F + 11.), (X - .3, 4.6), (16.9, 8.5))); p = (1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d; v = np.gradient(p, axis=0); v /= np.hypot(*v.T)[:, None]; n = np.c_[-v[:, 1], v[:, 0]]
-    for e in (-.74, .74): J.manto(h, J.ruta(p + n * e, .34), 'huella_f', .052, den=.3)
+    t = np.linspace(0, 1, 23)[:, None]; a, b, c, d = (np.array(p) for p in ((X, F + .2), (X + .1, F + 11.), (X - .3, 4.6), (16.9, 8.5))); p = np.r_[(1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d, d + np.outer(np.arange(1, 9) * .75, (-.66, .75))]; v = np.gradient(p, axis=0); v /= np.hypot(*v.T)[:, None]; n = np.c_[-v[:, 1], v[:, 0]]
+    def topa(q, y=11.4): k = int(np.argmax(q[:, 1] > y)); (a, b), (c, d) = q[k - 1], q[k]; return [tuple(map(float, e)) for e in q[:k]] + [(float(a + (c - a) * (y - b) / (d - b)), y)]
+    A, B, C, D = (topa(p + n * e) for e in (.91, .57, -.57, -.91))   # orillas de las huellas, de la calle a la guarnición del fondo: la grava se corta en ellas, no pasa por debajo
+    for m, c in ((G, [(18.6, F + .2), *A, (12.3, 11.4), (12.3, 5.8), *esquina(4.05)[::-1]]), (G, B + C[::-1]), (G, [(18.6, F), (23.9, F), (23.9, 11.4), *D[::-1], C[0], B[0], A[0], (18.6, F + .2)]), ('huella_f', A + B[::-1]), ('huella_f', C + D[::-1])): J.manto(h, c, m, .04, den=.3)
     with h.suelto(16.9, 8.5), h.en(16.9, 8.5, .05, 38): coche(h)
     J.seto(h, rect(13.4, 11.75, 23.6, 12.35), .85); J.cono(h, 12.9, 12.05, .42, 1.75)
 def jardin(h):

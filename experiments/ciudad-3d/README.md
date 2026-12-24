@@ -259,9 +259,9 @@ node experiments/ciudad-3d/trafico_prueba.mjs -4022,452,350 10   # ten minutes o
   python3 experiments/ciudad-3d/hitos/casona_dobles.py                                                          # faces on top of each other: they bake black
   ```
   When a published file changes, raise `VER` (mansions) or the palace's `ver` in the same commit: `/capas-3d/*` is cached for a day. Bake from a copy of `hitos/` if anything else may touch the working tree meanwhile: Blender reads the scripts when its turn comes.
-- **Three levels in one file:** whole; without level 3 when a pixel covers more than 0.14 m; and only level 1 beyond 0.5 m (0.28 m for the palace). `C.segun` brings the changes closer on slower devices once the quality levels exist. Triangles, near and far: red mansion 74,681 and 18,987, French 83,768 and 22,940 (their far shapes still weigh too much), palace 43,326 and 2,989. The mansions load within 1,500 m and are let go beyond 2,600; the palace, 900 and 1,700.
+- **Three levels in one file:** whole; without level 3 when a pixel covers more than 0.14 m; and only level 1 beyond 0.5 m (0.28 m for the palace). `C.segun` brings the changes closer on slower devices once the quality levels exist. Triangles, near and far: red mansion 74,681 and 18,987, French 84,045 and 23,157 (their far shapes still weigh too much), palace 43,326 and 2,989. The mansions load within 1,500 m and are let go beyond 2,600; the palace, 900 and 1,700.
 - **What the page gets from them:** plots in `C.libres`, walls and fences in `C.solidos` (gates closed), lamps in `C.luces`, garden trees in `C.siembran`, people through `C.personasPide` or, without that module, `V.extras`.
-- **Cost of the red mansion** (24 Dec 2026, middle frame, with and without, two rounds): +1.0 and +1.2 ms on a desktop at density 2; on a phone's screen, no difference beyond the noise.
+- **Cost** (24 Dec 2026, middle frame, with and without, two rounds, desktop at density 2): red mansion +1.0 and +1.2 ms, French +1.0 and +0.9, palace +0.7 in the only round that counts (the first one caught the page still loading). On a phone's screen, no difference beyond the noise.
 
 ## The eleven monuments (`hitos/`)
 
