@@ -13,7 +13,7 @@ window.__peatones = (F) => {
       for (const J of F.activos) if (J.K && x > J.caja[0] - hw && x < J.caja[2] + hw && y > J.caja[1] - hw && y < J.caja[3] + hw) for (const K of J.K) { const B = K.caja; if (K.niv < 0 || K.G.D.cerrada || K.F.D.cerrada) continue; if (x < B[0] - hw || x > B[2] + hw || y < B[1] - hw || y > B[3] + hw) continue; const n = K.P.length / 2 - 1; let me = hw, i0 = -1; for (let i = 0; i <= n; i++) { const d = hypot(K.P[2 * i] - x, K.P[2 * i + 1] - y); if (d < me) { me = d; i0 = i; } } if (i0 >= 0) anota(K, i0 * K.L / n, s); } } }
     // junta los tramos que se tocan en un solo cruce de banqueta a banqueta (o a camellón)
     let cerro = false; if (!w.l) for (const [p, l] of toca) if (p.carril && p.D.e.cl < 7 && !p.D.cerrada && l.reduce((s, t) => s + t.wb - t.wa, 0) > (p.D.e.cl < 6 ? 16 : 34)) { const t = l[0]; cerro = true; for (const D of t.p.D.e.D) if (D) F.cierra(D); } if (cerro) return yield* pasos(w, v);
-    w.lo = -1e9; w.hi = 1e9; const l = [...toca.values()].flat().filter((t) => t.wb - t.wa < 34 && !(t.p.carril && t.p.D.cerrada)).sort((a, b) => a.wa - b.wa), Z = []; for (const t of l) { t.wa -= COCHE * .55; t.wb += COCHE * .55; t.ca -= hw; t.cb += hw; const u = Z[Z.length - 1]; const J = t.p.J, K = u && u.t[u.t.length - 1].p.J; if (u && t.wa < u.b + (J && J === K ? 7 : .9)) { u.b = max(u.b, t.wb); u.t.push(t); } else Z.push({ a: t.wa, b: t.wb, t: [t], q: new Set(), J: null, fase: -1 }); }
+    w.lo = -1e9; w.hi = 1e9; const l = [...toca.values()].flat().filter((t) => t.wb - t.wa < 34 && !(t.p.carril && t.p.D.cerrada)).sort((a, b) => a.wa - b.wa), Z = []; for (const t of l) { const m = COCHE * .55 + (t.p.carril ? 0 : .4); t.wa -= m; t.wb += m; t.ca -= hw; t.cb += hw; const u = Z[Z.length - 1]; const J = t.p.J, K = u && u.t[u.t.length - 1].p.J; if (u && t.wa < u.b + (J && J === K ? 7 : .9)) { u.b = max(u.b, t.wb); u.t.push(t); } else Z.push({ a: t.wa, b: t.wb, t: [t], q: new Set(), J: null, fase: -1 }); }
     // donde el camino empieza o acaba a media calle, la gente se queda en la orilla; por un andador no pasan coches
     for (const z of Z) { if (z.a < .5) { w.lo = z.b + .3; z.nada = true; } if (z.b > w.r.largo - .5) { w.hi = z.a - .3; z.nada = true; } } if (w.lo > w.b - 1 || w.hi < w.a + 1 || w.lo > w.hi - 1) { w.t = [[-1e9, 1e9]]; w.zonas = []; w.zv = v; w.lo = -1e9; w.hi = 1e9; return; }
     for (const z of Z) { if (z.nada) continue; let J = null; for (const t of z.t) if (!t.p.carril) { J = t.p.J; break; } if (!J) for (const t of z.t) { const D = t.p.D; if (D.J1 && D.s1 - t.cb < 9) J = D.J1; else if (D.J0 && t.ca - D.s0 < 9) J = D.J0; } if (!J || J.fases < 1 || !J.br.some((B) => B.ctl === 3)) continue;
@@ -33,11 +33,15 @@ window.__peatones = (F) => {
       if (P.carril) { const J = P.D.J0; if (t.ca - P.a < 40 && J && J.K) for (const q of J.ok) if (q.K.G === P && !P.l.includes(q.c) && !ve(t, q.K.L - F.vaEn(q) + t.ca - P.a, q.c)) return false; }
       else for (const q of P.J.ok) if (q.K === P && !P.l.includes(q.c) && !ve(t, t.ca - F.vaEn(q), q.c)) return false; }
     return true; };
-  const cede = (w, p, v) => { const Z = w.zonas; if (!Z) return v; if (p.s < w.lo) { p.g = 1; p.s = w.lo; } else if (p.s > w.hi) { p.g = -1; p.s = w.hi; } const z0 = p.z; if (z0) { if (z0.v !== w.zv || p.s < z0.a - 1 || p.s > z0.b + 1 || (p.g > 0 ? p.s >= z0.b : p.s <= z0.a)) { z0.q.delete(p); z0.fin = F.T; p.z = null; } else return max(v, 1.25); }
+  // a media calle: si un vehículo largo todavía tapa el carril que sigue, lo deja acabar de pasar
+  const tapado = (z, p) => { for (const t of z.t) { const d = p.g > 0 ? t.wa - p.s : p.s - t.wb; if (d < 0 || d > .8) continue; for (const c of t.p.l) { const h = F.sEn(c, t.p); if (h !== null && h > t.ca - .1 && h - c.L < t.cb + .3) return true; } } return false; };
+  const cede = (w, p, v) => { const Z = w.zonas; if (!Z) return v; if (p.s < w.lo) { p.g = 1; p.s = w.lo; } else if (p.s > w.hi) { p.g = -1; p.s = w.hi; } const z0 = p.z; if (z0) { if (z0.v !== w.zv || p.s < z0.a - 1 || p.s > z0.b + 1 || (p.g > 0 ? p.s >= z0.b : p.s <= z0.a)) { z0.q.delete(p); z0.fin = F.T; p.z = null; } else return tapado(z0, p) ? 0 : max(v, 1.25); }
     for (const z of Z) { const d = p.g > 0 ? z.a - p.s : p.s - z.b; if (d < -.05 || d > .35 || z.nada) continue; const n = max(v, 1.25), t = (z.b - z.a) / n; p.esp = (p.esp || 0) + 1;
       if (z.J) { const J = z.J, T = F.T; if (F.estado(J, z.fase, T) || F.estado(J, z.fase, T + t + .5) || !F.estado(J, z.fase, T - 8)) return 0; }
       // si ya pasó mucha gente seguida y hay coches esperando, le toca a los coches
-      if (!z.J) { if (!z.q.size) { if (F.T - (z.fin || 0) > 1) z.desde = F.T; } else if (F.T - z.desde > 9) z.pausa = F.T + 7; if (F.T < (z.pausa || 0)) return 0; }
+      // en los cruces grandes sin semáforo se pasa en grupos, todos los pasos del cruce al mismo tiempo
+      if (!z.J && z.grande === undefined) { const t = z.t.find((t) => t.p.J && (t.p.G.D.e.cl > 7 || t.p.F.D.e.cl > 7)); z.grande = t ? t.p.J.id : -1; } if (!z.J && z.grande >= 0 && (F.T + z.grande * 7) % 36 > 6) return 0;
+      if (!z.J) { if (!z.q.size) { if (F.T - (z.fin || 0) > 1) z.desde = F.T; } else if (F.T - z.desde > 5) z.pausa = F.T + 14; if (F.T < (z.pausa || 0) || z.t.some((t) => t.p.J && F.T - t.p.J.resT < 1 && F.T - (z.fin || 0) < 25)) return 0; }
       if (p.esp % 9 !== 1 || !libre(z, p, n, z.J || p.esp > 420)) return 0; p.esp = 0; z.v = w.zv; z.q.add(p); p.z = z; return n; }
     return v; };
   const reune = (l) => { version.n++; for (const w of l) { const v = w.zt = version.n; F.tareas.push((function* () { if (w.zt !== v) return; yield* pasos(w, v); })()); if (w.zonas) saca(w); } vivas = l; };
@@ -45,6 +49,7 @@ window.__peatones = (F) => {
   // antes de cada paso del tráfico: lo apartado, en los carriles que todavía va a pisar quien cruza
   // los pasos a media cuadra, para que la cola no se pare encima
   let nl = -1, con = []; const libra = () => { nl = hechos.n; for (const p of con) p.limpia = null; con = []; for (const w of vivas) for (const z of w.zonas || []) if (!z.nada) for (const t of z.t) if (t.p.carril && t.p.D.e.cl > 6) { if (!t.p.limpia) { t.p.limpia = []; con.push(t.p); } t.p.limpia.push([t.ca - 1.2, t.cb + 1.2]); } };
-  F.aparte = (mete) => { if (nl !== hechos.n) libra(); for (const w of vivas) if (w.zonas) for (const z of w.zonas) if (z.q.size) { for (const p of z.q) if (p.z !== z || !w.q.includes(p)) z.q.delete(p); for (const t of z.t) for (const p of z.q) if (p.g > 0 ? p.s < t.wb : p.s > t.wa) { mete(t.p, { a: t.ca, b: t.cb, v: 0, pie: true }); break; } } };
+  const LEJOS = 9; // a quien viene más lejos que esto le da tiempo de pasar al coche
+  F.aparte = (mete) => { if (nl !== hechos.n) libra(); for (const w of vivas) if (w.zonas) for (const z of w.zonas) if (z.q.size) { for (const p of z.q) if (p.z !== z || !w.q.includes(p)) z.q.delete(p); for (const t of z.t) for (const p of z.q) if (p.g > 0 ? p.s < t.wb && p.s > t.wa - LEJOS : p.s > t.wa && p.s < t.wb + LEJOS) { mete(t.p, { a: t.ca, b: t.cb, v: 0, pie: true }); break; } } };
   return { cede, reune, hechos, zonas: () => vivas.flatMap((w) => w.zonas || []) };
 };
