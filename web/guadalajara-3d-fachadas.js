@@ -231,7 +231,7 @@
     void vidrioB() { bajosB(gFb - .8, 1.4, cP2); if (gR.y > gFb - .4) { pon(vec2(pilar(.1, gBw), (gFb + gT) * .5), vec2(.05, (gT - gFb) * .5), .22, cP2); tira(linea(.05), .06, .08, cP2); if (min(gR.x, gL - gR.x) < 1.) par(gL * .5, gL * .5 - .28, (gFb + gT) * .5, vec2(.28, (gT - gFb) * .5), .16, cP2); } if (cinta(gT - .4, gT + .1, .26)) tira(gT - .16, .17, .26, cP2); }
 
     // Torre: el dibujo plano es el de torre(), en PLAN; aquí se hunden sus vidrios y salen sus losas, aletas, balcones y marcos
-    void torreA() { cuerpo(gR.x); if (gPaso == 0) { gA = torre(gR, gE, gRf); gEm = vec3(1., .80, .52) * hL * .8; gCl = mix(gCl, hV, .70); gFr = max(gFr, .52); if (hG > .5) gNl = mix(gNl, max(gNl, .30), .5); }
+    void torreA() { cuerpo(gR.x); if (gPaso == 0) { gA = torre(gR, gE, gRf); gEm = hL; gCl = mix(gCl, hV, .70); gFr = max(gFr, .52); if (hG > .5) gNl = mix(gNl, max(gNl, .30), .5); }
       if (fBaja) { bajosA(gFb - .9); return; } int T = zT; if (T < 6 && (gR.y > hQ || gR.y < hP)) return; float xm = (zA + zB) * .5, xh = (zB - zA) * .5, b;
       if (T == 0) { crujias(4.7); b = clamp(floor((gR.x - zA) / zW), 0., zN - 1.); float c = zA + (b + .5) * zW; b = 2. * b + step(c, gR.x); abre(1, vec2(c + (gR.x > c ? .66 : -.66), fYb + fHp * .54), vec2(.44, .80), 0., .20); tHo = 1.; tTr = -.25; tMa = cP2; }
       else if (T == 1) { crujias(3.1); b = clamp(floor((gR.x - zA) / zW), 0., zN - 1.); if (macizo(b, fIy - 1.)) return; if (hD) { b = floor(b * .5); float a = zA + 2. * b * zW, z = min(a + 2. * zW, zB); abre(1, vec2((a + z) * .5, fYb + fHp * .60), vec2((z - a) * .5 - .06, fHp * .27), 0., .22); } else { b = 0.; abre(1, vec2(xm, fYb + fHp * .60), vec2(xh, fHp * .27), 0., .16); } tM = zW; tHo = 1.; tMa = mix(cP2, hV, .3); }

@@ -86,7 +86,7 @@
     int gF; float gH, gT, gL, gBw, gNb, gFb, gFh, gNp, gCa; vec2 gVe, gVc, gBe, gBc; uint gSe; vec3 cM, cP, cP2, cX, cD;
     // ---- torres (más de 26 m): cada cara es un cuerpo grande cortado por una tira, entre un zócalo y un remate; vale igual de lejos y de cerca
     // qué es cada cuerpo: 0 muro con ventanas de a dos, 1 franjas, 2 aletas, 3 vidrio, 4 balcones, 5 retícula de dos pisos, 6 ranura con costillas, 7 celosía, 8 liso, 9 liso de color
-    int hA, hB, zT; float hN, hW, hU, hC, hP, hQ, hG, hL, zA, zB, zW, zN; bool hD, hM, gLa; vec3 cG, hV;
+    int hA, hB, zT; float hN, hW, hU, hC, hP, hQ, hG, zA, zB, zW, zN; bool hD, hM, gLa; vec3 cG, hV, hL;
     void cuerpo(float x) { float k = clamp(floor(x / hW), 0., hN - 1.), f = x - k * hW; if (hM) { zA = k * hW; zB = zA + hW; f = suerte(gSe + uint(int(k)) * 313u, 8u); zT = f < .26 ? 8 : f < .42 ? 7 : f < .62 ? 3 : f < .76 ? 9 : f < .90 ? 2 : 1; return; } float a = (hC - .5 * hU) * hW, b = a + hU * hW, l = b, r = hW; bool im = mod(k, 2.) > .5; if (im) f = hW - f; zT = hA; if (f < a) { l = 0.; r = a; } else if (f < b) { l = a; r = b; zT = hB; } zA = k * hW + (im ? hW - r : l); zB = k * hW + (im ? hW - l : r); }
     void crujias(float b) { zN = max(1., floor((zB - zA) / b + .5)); zW = (zB - zA) / zN; }
     bool macizo(float b, float i) { return hD && suerte(gSe + uint(int(floor(b * .5) + zA)) * 71u + uint(int(i + 3.)) * 1259u, 41u) < .30; } // en las franjas quebradas, el tramo que va tapado
@@ -102,7 +102,7 @@
       if (L < 9.) { w = 0.; if (hA == 0 || hA == 5) hA = 1; } if (gCa < .2) { w = 0.; hA = 8; } hU = min(w / hW, .5); hC = max(d, .5 * hU);
       hM = H < 26.; if (hM) { hN = max(1., floor(L / 24. + .5)); hW = L / hN; }
       hP = gFb + (H > 42. && x < .6 ? floor(2. + 3. * g) * gFh : 0.); hQ = H > 32. ? H - gFh * (n < .5 ? 1. : 2.) : H; }
-    // lo plano de la torre en p, con pixel e y reflejo r; deja cuánto es vidrio en hG, su color en hV y cuánta luz tiene de noche en hL
+    // lo plano de la torre en p, con pixel e y reflejo r; deja cuánto es vidrio en hG, su color en hV y su luz de noche en hL
     vec3 torre(vec2 p, vec2 e, vec2 r) { cuerpo(p.x); int T = zT; float y = p.y - gFb, u = p.x - zA, i = floor(y / gFh), c = y - i * gFh, px = max(e.x, e.y), g = 0., m = 1., n = grano(p * vec2(.030, .055) + r * 2.2 + float(gSe & 127u)) + .35 * grano(p * vec2(.10, .16) + r * 5.); vec3 a = cM;
       hV = mix(cG * .92, mix(cG, vec3(.95, .93, .87), dot(cG, vec3(.6)) - .72), sube(.66, .69 + .02 * px, n)); bool ba = p.y < gFb; uint re = gSe >> 9 & 3u; if (ba) T = 10; else if (T < 6 && p.y < hP) T = 7; else if (T < 6 && p.y > hQ) T = re < 2u ? 7 : re < 3u ? 8 : 3;
       if (T == 0) { crujias(4.7); float q = abs((fract(u / zW) - .5) * zW) - .66, k = sube(1.6, .6, px); g = mix(4. * .44 * .80 / (zW * gFh), cubre(q, .44, e.x) * cubre(c - gFh * .54, .80, e.y), k); a = mix(a, cP2, k * cubre(q, .56, e.x) * cubre(c - gFh * .54, .92, e.y)); a *= 1. - .06 * raya(y, gFh, .03, e.y); hV *= .80; }
@@ -115,7 +115,9 @@
       else if (T == 7) { a = mix(cM, cP, .22) * (1. - .36 * raya(p.y, .50, .13, e.y)); } else if (T == 9) a = cX; else if (T == 10) { g = (1. - raya(p.x, gBw, .24, e.x)) * cubre(p.y - gFb * .5 + .45, gFb * .5 - .45, e.y); a = cP2; hV *= .62; }
       if (T == 8 || T == 9) { a *= 1. - .06 * raya(y, gFh, .025, e.y); if (hM) { vec2 q = p - vec2((zA + zB) * .5, gFb + (gH - gFb) * .56); a = mix(a, T == 8 ? cX : cP2, cubre2(q, vec2(min(3.4, hW * .3), min(1.2, gFh * .4)), e)); } }
       if (zT < 6 && !ba) { float l = max(hP > gFb ? cubre(p.y - hP, .20, e.y) : 0., hQ < gH ? cubre(p.y - hQ, .24, e.y) : 0.); a = mix(a, cP2, l); g *= 1. - l; if (re == 2u) { l = cubre(p.y - hQ - .55, .34, e.y); a = mix(a, cP * .7, l); } } float o = cubre(p.y - gH, .22, e.y); a = mix(a, cP2, o); g *= 1. - o;
-      uint w = gSe + uint(int(u / 5.4 + zA)) * 71u + uint(int(i + 3.)) * 1259u; m = mix(.40, step(.55, suerte(w, 28u) * .75 + .25 * suerte(gSe + uint(int(i + 3.)), 29u)), sube(9., 3., px)); hG = g; hL = g * m; return mix(a, hV, g); }
+      // de noche cada piso va por su lado: unos enteros, muchos a oscuras; más claro junto al techo
+      uint f = gSe + uint(int(i + 3.)) * 1259u, w = f + uint(int(u / (T == 4 ? 6.8 : 4.7) + zA)) * 71u; float z = suerte(f, 29u); z = z < .14 ? .88 : z < .50 ? .36 : .11; m = mix(.17, step(1. - z, suerte(w, 28u)) * (.30 + .70 * suerte(w, 30u)) * mix(.66, 1., cubre(c - gFh * .74, gFh * .26, e.y)), sube(9., 3., px));
+      hG = g; hL = g * m * mix(vec3(1., .78, .47), vec3(1., .95, .82), T == 0 || T == 4 ? .15 : suerte(f, 31u)); return mix(a, hV, g); }
     void plan(int f, float H, float T, float L, float ca, uint s, float q, bool vj) { gH = H; gT = T; gL = L; gCa = ca; gSe = s; float r = suerte(s, 1u), bt = 3.43, fb = 4.2, fh = 3.7;
       gF = f > 0 ? f : vj ? (H > 26. ? 11 : H > 15. ? (r < .5 ? 3 : r < .75 ? 4 : 5) : r < .66 ? 1 : 3) : H < 7.6 ? 8 : H < 11. ? (r < .5 ? 9 : 3) : H < 26. ? (r < .5 ? 4 : r < .8 ? 3 : 5) : 11;
       if (gF == 2) { bt = 3.93; fb = 5.3; fh = 3.9; } else if (gF == 3) { bt = 3.87; fb = 3.9; fh = 3.07; } else if (gF == 4) { bt = 3.57; fb = 3.3; fh = 2.93; } else if (gF == 5) { bt = 3.17; fb = 4.7; fh = 3.47; } else if (gF == 6) { bt = 3.03; fb = 5.1; fh = 3.77; }
@@ -143,7 +145,7 @@
         if (!nave && L > 240. && px < 1.) { vec2 b = vQ / 7.5, c = floor(b); float z = azar(c + floor(q * 91.)), g = sube(1., .4, px); a *= 1. - g * (.05 * z + .10 * max(raya(vQ.x, 7.5, .05, px), raya(vQ.y, 7.5, .05, px))); if (L > 900.) a = mix(a, vec3(.50, .66, .68), g * step(.86, z) * cubre2((b - c - .5) * 7.5, vec2(2.6, .75), e)); } }
       else { gLa = (abs(n.x) > abs(n.y)) == (suerte(s, 77u) < .5) && L > 10. && L < 42.; plan(${fam > 0 ? fam : "cod & 15"}, H, H + vM.x, L, es == 1 ? 0. : es == 2 ? .5 : es == 3 || vj || H > 20. ? 1. : vD.w, s, q, vj); a = cM;
         if (dentro > .5) a = mix(a, vec3(.80, .74, .66), .5);
-        else { float cer = ${cerca};${fam < 1 || fam === 11 ? ` if (gF == 11 && cer < 1.) { a = torre(vW, e, reflect(-v, n).xy); ao = mix(.70, 1., sube(-.5, 5., vW.y)); em = vec3(1., .80, .52) * hL * .8; }` : ""}${fam === 11 ? "" : ` if (gF != 11 && cer < 1.) { // de lejos, los huecos y las cornisas del plan, sin bulto
+        else { float cer = ${cerca};${fam < 1 || fam === 11 ? ` if (gF == 11 && cer < 1.) { a = torre(vW, e, reflect(-v, n).xy); ao = mix(.70, 1., sube(-.5, 5., vW.y)); em = hL; }` : ""}${fam === 11 ? "" : ` if (gF != 11 && cer < 1.) { // de lejos, los huecos y las cornisas del plan, sin bulto
           float z = vW.y, iy = z < gFb ? 0. : min(1. + floor((z - gFb) / gFh), gNp), ix = clamp(floor(vW.x / gBw), 0., gNb - 1.); bool baja = iy < .5, hay = z > 0. && iy < gNp - .5 && gCa > .2 && L > 2.2; uint w = s + uint(ix) * 71u + uint(iy) * 1259u; if (gCa < .2) a = mix(a, vec3(.86, .80, .71), .35);
           vec2 h = baja ? gBe : gVe, p = vec2(vW.x - (ix + .5) * gBw, z - (baja ? 0. : gFb + (iy - 1.) * gFh)) - (baja ? gBc : gVc); float k = sube(.55, .22, px / gBw), vid = hay ? mix(4. * h.x * h.y / (gBw * (baja ? gFb : gFh)), cubre2(p, h, e), k) : 0., on = step(.52, suerte(w, 28u));
           ao = mix(.70, 1., sube(-.5, min(H, 5.), z)); a = mix(a, mix(a * .44, gF == 5 || gF == 6 ? vec3(.27, .37, .42) : vec3(.23, .25, .28), .6) * (1. - .30 * k * cubre(p.y - h.y, .22, e.y)), vid);
@@ -184,11 +186,11 @@
       bool hay = false, casa = h < 34., ti = casa && A > 34. && me > 4.2 && r[3] < .86, es = casa && A > 60. && me > 6. && h > 4.2 && r[4] < .72, te = casa && A > 46. && A < 420. && me > 6.4 && h < 17. && r[5] < .52, gr = A > 240. && me > 9.;
       vec3 pa = r[6] < .34 ? vec3(.90, .885, .85) : r[6] < .56 ? vec3(.80, .56, .44) : r[6] < .80 ? vec3(.74, .725, .69) : vec3(.90, .80, .64), bl = vec3(.95, .94, .91);
       if (P == 0) { hay = ti; c = ct; t = vec3(.58, .58, 1.3); z0 = zt; vC = r[7] < .60 ? vec3(.27, .28, .31) : r[7] < .82 ? vec3(.84, .79, .68) : r[7] < .92 ? vec3(.24, .40, .60) : vec3(.88); }
-      else if (P == 1) { hay = es || h > 34. && me > 9.; c = ce; t = vec3(2.6, 3.2, 2.4); vC = pa; if (h > 34.) { c = sg * m * .05; t = vec3(min(m.x * .42, 12.), min(m.y * .42, 9.), 3.4); vC = mix(pa, bl, .6); } }
+      else if (P == 1) { hay = es || h > 34. && me > 9.; c = ce; t = vec3(2.6, 3.2, 2.4); vC = pa; if (h > 34.) { c = sg * m * .05; t = vec3(min(m.x * .42, 12.), min(m.y * .42, 9.), 3.4); vC = mix(pa, bl, .4) * .97; } }
       else if (P < 5) { float u = float(P - 3); hay = gr && (h > 34. || r[P] < .8); c = vec2(m.x * (.25 * u + .06 * sg.x), sg.y * m.y * .32); t = vec3(2.6, 1.9, 1.5); z0 = .3; vC = vec3(.78, .79, .78); }
       else if (P == 5) { hay = ti && zt > .5; c = ct; t = vec3(1.42, 1.42, zt); vC = r[7] < .4 ? vec3(.74, .47, .36) : pa * .96; }
       else if (P == 6) { hay = es || h > 34. && me > 9.; c = ce; t = vec3(3., 3.6, .16); z0 = 2.4; vC = bl; if (h > 34.) { c = sg * m * .05; t = vec3(min(m.x * .42, 12.) + .5, min(m.y * .42, 9.) + .5, .25); z0 = 3.4; } }
-      else if (P == 7) { hay = es; c = ce + vec2(sg.x * 1.3, .45); t = vec3(.10, .92, 2.02); vC = r[2] < .5 ? vec3(.30, .36, .40) : vec3(.50, .27, .22); }
+      else if (P == 7) { hay = es || h > 34. && me > 9.; c = ce + vec2(sg.x * 1.3, .45); t = vec3(.10, .92, 2.02); vC = r[2] < .5 ? vec3(.30, .36, .40) : vec3(.50, .27, .22); if (h > 34.) { vec2 u = vec2(min(m.x * .42, 12.), min(m.y * .42, 9.)); c = sg * m * .05; t = vec3(u.x * .8, u.y + .12, 1.5); z0 = 1.1; vC = vec3(.52, .54, .56); } }
       else if (P == 8) { hay = ti && h < 17. && r[1] < .8; c = ct - vec2(sg.x * 1.75, 0.); t = vec3(1.25, .56, .56); z0 = .22; vC = r[4] < .7 ? bl : vec3(.62, .66, .68); }
       else if (P < 14) { float u = float(P - 11), ll = min(m.x * .5 - 1.6, 2.7); hay = te && ll > 1.3; c = vec2(0., ti || es ? 0. : m.y * .15); if (P < 11) { c.x = (float(P - 9) * 2. - 1.) * ll; t = vec3(.07, .07, 1.95); vC = vec3(.55, .56, .57); }
         else { float v = float(revuelve(s + uint(P) * 131u) >> 8) / 16777216.; c.x = (u - 1.) * ll * .62 + (v - .5) * .3; t = vec3(.7 + .55 * v, .05, .75 + .5 * fract(v * 7.)); z0 = 1.86 - t.z; v = fract(v * 13.); vC = v < .3 ? bl : v < .45 ? vec3(.86, .45, .44) : v < .60 ? vec3(.36, .58, .68) : v < .72 ? vec3(.92, .74, .38) : v < .86 ? vec3(.30, .38, .52) : vec3(.62, .74, .56); } }
