@@ -29,7 +29,9 @@ window.__recados = (J, H) => {
   const enAuto = function* (...tipos) { const t = tipos.find((n) => J.manejo.TIPOS[n]) || Object.keys(J.manejo.TIPOS)[0], suyo = yo.auto; let A = null; yield H.tapa(() => { const { x, y, r } = yo; if (suyo) { J.manejo.baja(); J.autos.splice(J.autos.indexOf(suyo), 1); } A = presta(J.manejo.nuevo(t, x, y, r)); A.recado = true; J.manejo.sube(A); J.pon(x, y, suyo ? r : undefined); }); A.suyo = suyo; return A; };
   const devuelve = () => { for (const A of TRAE.splice(0)) { const aqui = yo.auto === A, { x, y, r } = A; if (aqui) J.manejo.baja(); const k = J.autos.indexOf(A); if (k >= 0) J.autos.splice(k, 1); if (!A.suyo) continue; const B = A.suyo, planta = (x, y, r) => J.manejo.planta ? J.manejo.planta(B, x, y, r) : Object.assign(B, { x, y, r }); planta(x, y, r); J.autos.push(B); if (aqui) { J.manejo.sube(B); J.pon(x, y, r); } else { const o = J.mundo.calle(x, y); if (o) planta(o.x, o.y, Math.atan2(o.dx, o.dy)); } } };
   // que no se deje tirado el vehículo del recado
-  let solo = 0; const cuida = (dt, A, quien, dice, titulo = "Dejaste sola la camioneta") => { solo = lejos(A, yo) > 45 ? solo + dt : 0; if (solo > 12 && solo - dt <= 12) H.habla(quien, dice); if (solo > 45) throw new Fallo(titulo); };
+  let solo = 0, falta = 0; const cuida = (dt, A, quien, dice, titulo = "Dejaste sola la camioneta") => {
+    falta = J.autos.includes(A) ? 0 : falta + dt; if (falta > 4) throw new Fallo("La camioneta se fue al corralón", "Mi sobrino va por ella. ¡Mínimo que sirva de algo!"); // se la llevó la patrulla: se dice cuando ya se quitó el letrero de la multa
+    solo = lejos(A, yo) > 45 ? solo + dt : 0; if (solo > 12 && solo - dt <= 12) H.habla(quien, dice); if (solo > 45) throw new Fallo(titulo); };
 
   // cosas sueltas en la calle: vuelan, botan, ruedan cuesta abajo y se quedan
   const COSAS = []; const suelta = (que, x, y, z, vx = 0, vy = 0, vz = 0, r = 0) => { const c = { que, x, y, z, vx, vy, vz, r, gira: random() * 6, lx: 0, w: 5 * (random() - .5), t: 0, quieta: false }; COSAS.push(c); return c; }, quita = (c) => { const k = COSAS.indexOf(c); if (k >= 0) COSAS.splice(k, 1); };
