@@ -62,6 +62,7 @@
     const verja = (A, B, k) => { const P = plano(A, B), n = max(1, round(P.L / 3.7)); caja(P, 0, P.L, -1.5, .95, -.22, .22, k, SILLAR); caja(P, 0, P.L, .95, 1.1, -.3, .3, por(k, 1.06)); for (let i = 0; i <= n; i++) { const t = P.L * i / n, [x, y] = P(t, 0, 0); caja(P, t - .27, t + .27, 1.1, 2.75, -.27, .27, k); caja(P, t - .36, t + .36, 2.75, 2.95, -.36, .36, por(k, 1.05)); remate(x, y, 2.95, .75, k); } for (const z of [1.35, 2.55]) caja(P, 0, P.L, z, z + .05, -.03, .03, FIERRO); if (det) for (let t = .2; t < P.L; t += .19) h.cuad(P(t - .014, 1.1), P(t + .014, 1.1), P(t + .014, 2.85), P(t - .014, 2.85), FIERRO); };
     return { h, columna, segmento, balaustre, verja, K, plano, caja, lamina, muro, anillo, recorte, torno, remate, cruz, campana, cornisa, cuerpo, poli, cupula, salomonica, santo, nicho, relieve, puerta, reja, farol, loma, arqueria, fuente };
   };
+  window.__kitCantera = kit; // también arma las universidades
 
   // ---- San Francisco: portada de columnas salomónicas al norte, torre en la esquina de la calle, cúpula blanca y lo que queda del claustro ----
   const francisco = (h, det) => { const G = kit(h, det), { K, plano, caja, muro, anillo, recorte, remate, cornisa } = G, C = -5.95, W = 17.4, Z0 = -1.5;

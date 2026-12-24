@@ -576,3 +576,16 @@ No se hornea: lo arma `web/guadalajara-3d-zapopan-centro.js` en la página. Fuen
 De la Unidad Administrativa, las alturas son a ojo, de esa foto; los lados sur y poniente y la bajada de la rampa (3.15 m) son dibujo. La foto de mayo todavía muestra abierta otra rampa, al sur de la plaza, a media obra: el plano dice «ingreso cancelado hacia estacionamiento», y ahí van los juegos.
 
 Lo que no se sabe: qué vende cada puesto, las mesas del patio y la forma de los juegos son dibujo; la fachada norte y la poniente salen de dos fotos en escorzo y del plano. Contra la versión anterior, por turnos: plaza +0.3 ms, conjunto +0.3, vista aérea +0.4 en la Mac; en tamaño de teléfono, de noche, +1.2 y +0.7. Las rondas 4 y 5, contra la anterior, en cuatro vistas: hasta +0.3 ms en la Mac y hasta +0.8 en tamaño de teléfono, de noche. Sin probar en un teléfono de verdad.
+
+## Las universidades (24 dic 2026)
+
+No se hornean: las arma `web/guadalajara-3d-universidades.js` en la página, con las piezas de cantera de `guadalajara-3d-templos.js`. Una o dos construcciones por campus, las que se reconocen.
+
+**Universidad de Guadalajara: el MUSA (la antigua Rectoría) y la Rectoría General.** Contornos y lugar de OpenStreetMap; fachadas de veinte fotos de Wikimedia Commons; azoteas y plaza, de la foto satelital de Esri. Todo solo para mirar y medir.
+
+- **Ronda 1.** El almohadillado de los muros salía como damero, los relieves del pretil como rombos y los adornos del frontón como arbolitos: ahora son juntas dibujadas, guirnaldas y roleos. La explanada era pasto: va pavimentada, con árboles, bancas y gente, como en la foto. En el prado de la torre sobraban un tabachín y una jacaranda que ninguna foto muestra.
+- **Ronda 2.** Los laureles de la explanada tapaban la fachada oriente: más chicos y separados del muro. El gris de los muros, más claro. De noche, luz cálida en los ventanales del frente.
+
+Las alturas son a ojo, de las fotos. Son dibujo: la cara norte de la torre, el lado poniente del museo y la barda del sur, qué estatuas hay, las plantas, los árboles, las bancas y la gente. El escudo de la torre está simplificado y las celdas solares no se contaron.
+
+Contra la versión anterior, por turnos: en la Mac, de −0.3 a +1.0 ms; en tamaño de teléfono, de noche, de +0.1 a +0.3. La primera vista que se mide siempre sale cara (hasta +6), sea cual sea: se puso una de relleno al principio. Sin probar en un teléfono de verdad.
