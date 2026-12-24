@@ -178,6 +178,7 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop th
 ## Street stalls (`web/guadalajara-3d-puestos.js`, `-vestuario.js`, `-pisos.js`)
 
 - The first corner is three tejuino carts in front of the Cathedral, view `tejuino`. **Copied from photos:** each cart's shape, colours, goods and size, and the clothes people wear. The page's sources name the three Commons photos. **Drawn, and the page says so:** where the carts stand, who sells and who buys. Letters say only «TEJUINO», «CON NIEVE» and «CON NIEVE DE LIMÓN»: the real carts also carry business names and printed ads, left out.
+- Chapultepec's Saturday is `web/guadalajara-3d-chapultepec.js`, view `chapultepec`: 90 stalls of 30 kinds on ten stretches of the median, 42 of them with a canopy, bulbs strung from canopy to canopy, and the walkers' lanes. **From a source:** painters, craftspeople and booksellers keep to their own blocks (guadalajara.cc, linked on the page); goods, canopies and clothes follow a 2026 video walk and older press photos. **Drawn:** which stall stands where, the pictures on sale and the people. `PASEO` in that file is the table of places (metres from each stretch's first end); no stall touches a trunk, and no canopy covers a bench.
 - `C.puestos` is one engine for any row of stalls. Push a class and a row from any layer, before or after it loads:
   ```js
   (window.__puestos ||= []).push({ clase: "mi-puesto", ancho: 3, fondo: 2.4, alto: 3, arma(d, pon) {   // metres; x towards the customer, y along the front
