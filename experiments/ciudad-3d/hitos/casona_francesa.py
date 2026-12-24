@@ -15,7 +15,8 @@ mat('pizarra_c', '#869d99', '#9aafa8', '#5f7672', 'escama', 2., 1.)
 mat('persiana_f', '#5f8a7d', '#527b6f', '#36564c', 'persiana', .8, 1.)
 mat('florero_c', *('#d9cfb8',) * 3, clase='azulejo', capa='florero', paso=(.80, 1.20))
 mat('piso_f', '#e6dfd4', '#c8a597', '#99857a', 'cuadro', 2.4, .5)
-mat('grava_f', '#e4d8c6', '#d3c5b1', '#b8a994', 'grava', 1.5, .5)
+mat('grava_f', '#e4d8c6', '#d3c5b1', '#b8a994', 'grava', 1.5, .5); mat('grava_c', '#d6c6af', '#bba78d', '#8f7d67', 'grava', 1.1, .9); mat('huella_f', '#b9a88f', '#a8967d', '#87765f', 'grava', 2.4, .3); mat('borde_f', '#8a7d6e', '#786c5e', '#574e43', 'veta', 1.2, .3)
+mat('vino', '#7d2b35', '#712530', rel=.05); mat('crema_c', '#efe4cf', '#e6d9c2', rel=.05); mat('cromo', '#c7cccd', '#aeb5b8', rel=.05); mat('llanta', '#2d2c30', '#242327', rel=.1); mat('vidrio_c', '#3a4a52', '#2f3e46', rel=.05); mat('faro_c', '#f6efdc', rel=.05)
 follaje('f_glicina', 'florida', '#4c7a42', '#8fb566', '#9a86d8')
 mat('plomo', '#9ba7ac', '#8a969c', rel=.1)
 mat('vidrio_v', '#a9d2cd', '#8dbdb8', rel=.1)
@@ -272,13 +273,45 @@ def cajon(h, x, y, e=2.6, a=.45):
         h.barrido(rect(x - a, y - a, x + a, y + a), [(0, .05), (0, .74), (.05, .77), (.05, .84), (-.06, .84), (-.06, .76)], BL); h.tapa(rect(x - a + .06, y - a + .06, x + a - .06, y + a - .06), .78, 'tierra')
         for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)): h.bola(x + i * a, y + j * a, .93, .085, BL, 7, 4)
         h.planta('naranjo', x, y, .78, e)
+def coche(h):
+    """Un sedán de los años cuarenta, sin marca: salpicaderas redondas, techo crema, cara blanca en las llantas. La trompa ve hacia -y."""
+    def lomo(filas, mat, base):   # secciones de lado a lado por arriba, de la trompa a la cola: (y, medio ancho, alto)
+        p = ((1., 0), (1.03, .38), (.99, .74), (.84, .94), (.45, 1.), (0, 1.02)); G = [[(sx * w * a, y, base + (z - base) * b) for sx, a, b in [(-1, *q) for q in p] + [(1, *q) for q in p[-2::-1]]] for y, w, z in filas]; h.malla(G, mat); return G
+    with h.nivel(1):
+        G = lomo([(-2.28, .44, .74), (-2.16, .53, .90), (-1.8, .60, .97), (-1.2, .67, 1.02), (-.62, .74, 1.06), (.1, .80, 1.05), (.9, .80, 1.04), (1.45, .75, .99), (1.9, .66, .87), (2.2, .56, .70), (2.32, .46, .52)], 'vino', .28); h.plano(G[0][::-1], 'vino'); h.plano(G[-1], 'vino')
+        lomo([(-.70, .70, 1.03), (-.34, .68, 1.43), (-.12, .66, 1.54), (.4, .66, 1.59), (.9, .64, 1.55), (1.3, .60, 1.38), (1.74, .52, 1.0)], 'crema_c', .98)
+        for sx in (-1, 1):
+            for y, l, a in ((-1.42, .80, .90), (1.42, .74, .86)):   # salpicaderas: media gota encima de cada llanta
+                h.malla([[(sx * .73 + .21 * cos(t) * cos(e), y + l * sin(t) * cos(e) * (1. if sin(t) < 0 else 1.12), .40 + (a - .40) * sin(e)) for t in np.linspace(0, 2 * pi, 15)] for e in np.linspace(0, pi / 2, 5)], 'vino', cerrada=True)
+            h.caja(*sorted((sx * .70, sx * .92))[:1], -.72, .27, max(sx * .70, sx * .92), .80, .33, 'llanta')
+    with h.nivel(2):
+        for sx in (-1, 1):
+            for y in (-1.42, 1.42):
+                with h.en(sx * .79, y, .335, 90 * sx):
+                    o = lambda r, n=18: [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n)) for i in range(n)]; h.losa(o(.335), -.09, .09, 'llanta'); h.disco(0, -.096, 0, .245, 'faro_c', 18); h.disco(0, -.102, 0, .175, 'vino', 18); h.bulto(0, -.10, 0, .10, .045, .10, 'cromo', 10, 4)
+            q = lambda y, z, w=0: (sx * (.012 + np.interp(y, (-.70, -.34, -.12, .4, .9, 1.3, 1.74), (.70, .68, .66, .66, .64, .60, .52)) * np.interp((z - .98) / (np.interp(y, (-.70, -.34, -.12, .4, .9, 1.3, 1.74), (1.03, 1.43, 1.54, 1.59, 1.55, 1.38, 1.0)) - .98), (0, .38, .74, .94, 1.), (1., 1.03, .99, .84, .45))), y, z)   # las ventanas van pegadas al techo
+            for c in (((-.44, 1.09, .712), (.24, 1.09, .712), (.24, 1.45, .683), (-.22, 1.45, .690)), ((.32, 1.09, .712), (.95, 1.09, .700), (.92, 1.42, .665), (.32, 1.45, .683))): h.plano([q(*t) for t in (c if sx > 0 else c[::-1])], 'vidrio_c')
+            h.tubo([(sx * .73, -2.10, .74), (sx * .73, -2.24, .74)], (.13, .115), 'cromo', 10); h.disco(sx * .73, -2.245, .74, .098, 'faro_c', 12); h.tubo([(sx * .815, y, .86) for y in (-.52, .86)], .012, 'cromo', 4); h.tubo([(sx * .835, .06, .93), (sx * .835, .20, .93)], .016, 'cromo', 4)
+        h.plano([(-.56, -.683, 1.10), (.56, -.683, 1.10), (.50, -.385, 1.40), (-.50, -.385, 1.40)], 'vidrio_c'); h.tubo([(0, -.70, 1.09), (0, -.38, 1.42)], .014, 'cromo', 4); h.plano([(.36, 1.62, 1.13), (-.36, 1.62, 1.13), (-.34, 1.36, 1.36), (.34, 1.36, 1.36)], 'vidrio_c')
+        for i in range(6): z = .40 + .075 * i; w = .40 - .012 * abs(i - 2); h.tubo([(-w, -2.24, z), (0, -2.36, z), (w, -2.24, z)], .017, 'cromo', 4)
+        for y, k in ((-2.42, -1), (2.42, 1)): h.tubo([(-.86, y - k * .22, .42), (-.66, y - k * .03, .42), (0, y + k * .03, .42), (.66, y - k * .03, .42), (.86, y - k * .22, .42)], .052, 'cromo', 6)
+        h.tubo([(0, -2.20, .925), (0, -1.6, 1.02), (0, -.74, 1.075)], .014, 'cromo', 4); h.plano([(.2, 2.475, .50), (-.2, 2.475, .50), (-.2, 2.475, .62), (.2, 2.475, .62)], 'faro_c')
+        for sx in (-1, 1): h.bulto(sx * .60, 2.20, .66, .05, .06, .07, 'vino', 8, 4)
+def entrada(h, X, F, G='grava_c'):
+    """La entrada del coche: grava con su guarnición oscura, las dos huellas y el coche junto a la puerta de servicio."""
+    J.manto(h, [(18.6, F), (23.9, F), (23.9, 11.4), (12.3, 11.4), (12.3, 5.8), (18.6, 5.8)], G, .04, den=.3)
+    J.orilla(h, [(18.55, F + .5), (18.55, 5.75), (12.5, 5.75)], 'borde_f', .16, .12, cerrado=False); J.orilla(h, [(12.5, 11.45), (23.95, 11.45), (23.95, F + .5)], 'borde_f', .16, .12, cerrado=False)
+    t = np.linspace(0, 1, 15)[:, None]; a, b, c, d = (np.array(p) for p in ((X, F + .2), (X + .1, F + 11.), (X - .3, 4.6), (16.9, 8.5))); p = (1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d; v = np.gradient(p, axis=0); v /= np.hypot(*v.T)[:, None]; n = np.c_[-v[:, 1], v[:, 0]]
+    for e in (-.74, .74): J.manto(h, J.ruta(p + n * e, .34), 'huella_f', .052, den=.3)
+    with h.suelto(16.9, 8.5), h.en(16.9, 8.5, .05, 38): coche(h)
+    J.seto(h, rect(13.4, 11.75, 23.6, 12.35), .85); J.cono(h, 12.9, 12.05, .42, 1.75)
 def jardin(h):
     """El jardín: portón entre copas, andador a la fuente, cuadros de flor junto a la calle y de boj recortado junto a la casa, el quiosco entre rosales y la entrada del coche."""
     X0, X1, F, B = -28.6, 28.3, -12.15, 19.3; YF = -7.75; G = 'grava_f'
     # suelo
     J.manto(h, [(X0, F - 2.9), (X1 + 2.4, F - 2.9), (X1 + 2.4, B), (X1, B), (X1, F), (X0, F)], 'losa', .035, den=.35)
     for x0, y0, x1, y1 in ((X0, F, 18.6, 5.8), (X0, 5.8, -11.8, B), (-11.8, 14.2, X1, B), (23.9, F, X1, 14.2), (12.2, 11.4, 23.9, 14.2)): J.manto(h, rect(x0, y0, x1, y1), 'pasto', .02, den=.3)
-    J.manto(h, [(18.6, F), (23.9, F), (23.9, 11.4), (12.3, 11.4), (12.3, 5.8), (18.6, 5.8)], G, .04, den=.3)
+    entrada(h, 21.275, F)
     J.manto(h, rect(-6.6, -4.35, 6.6, -.1), G, .045, den=.35); J.manto(h, rect(-16.6, -4.35, -6.6, -2.75), G, .045, den=.35); J.manto(h, rect(6.6, -4.35, 18.6, -2.95), G, .045, den=.35); J.manto(h, rect(-14.2, -8.55, 14.2, -7.0), G, .045, den=.35)
     J.manto(h, circulo(0, YF, 3.35, 28), G, .055, den=.35); J.manto(h, rect(-1.55, F, 1.55, YF - 2.2), 'piso_f', .07); J.manto(h, rect(-1.55, YF + 2.2, 1.55, -3.3), 'piso_f', .07); J.manto(h, rect(-2.0, F - .32, 2.0, F + .32), BL, .085, den=.6)
     for e in (-1, 1): J.orilla(h, [(e * 1.63, F + .3), (e * 1.63, YF - 2.95)], BL, .16, cerrado=False); J.orilla(h, [(e * 1.63, YF + 2.95), (e * 1.63, -3.5)], BL, .16, cerrado=False)
@@ -340,7 +373,7 @@ VISTAS = dict(
     esquina=dict(ojo=(-21, -13, 1.7), mira=(-9.5, 1, 8.2), f=52, tam=(960, 1200)),
     torre=dict(ojo=(20, -14, 1.7), mira=(8, 1, 8.6), f=60, tam=(1100, 1100)),
     escalera=dict(ojo=(-4.5, -11.5, 1.6), mira=(0, -1, 2.4), f=60, tam=(1300, 900)),
-    puerta=dict(ojo=(0, -9, 1.5), mira=(0, 1, 3.2), f=55, tam=(960, 1100)),
+    puerta=dict(ojo=(0, -9, 1.5), mira=(0, 1, 3.2), f=55, tam=(960, 1100)), coche=dict(ojo=(22.4, 2.6, 2.1), mira=(16.9, 8.6, .75), f=42, tam=(1100, 800)), entrada=dict(ojo=(22.5, -19, 4.5), mira=(18.8, 2, 1.2), f=58, tam=(1100, 800)),
     aire=dict(ojo=(20, -40, 30), mira=(0, 1, 4), f=46, tam=(1300, 1000)),
     jardin=dict(ojo=(-10.5, -11.2, 1.75), mira=(3.5, -1, 4.4), f=66, tam=(1300, 900)),
     quiosco=dict(ojo=(-12.8, -8.6, 1.7), mira=(-21.6, -4.4, 1.9), f=60, tam=(1300, 900)),
