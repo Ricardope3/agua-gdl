@@ -384,6 +384,34 @@ Se parece: el contorno de los Arcos cae a unos píxeles del de las dos fotos; de
 
 Lo que se deja así: los dos lados de la calle siguen con las casas genéricas; sus fachadas son la siguiente pieza. A los Arcos les faltan el escudo ovalado bajo la cornisa del copete y las guirnaldas de los nichos, y a la fuente, sus cabezas de pez. El tejido dibujado mide 9 m de ancho, doce hexágonos de 75 cm; la nota de prensa que cita la página dice 8.5.
 
+## Plaza Cihualpilli, Tonalá
+
+La plaza con su kiosco, sus arriates y la estatua, el Santuario del Sagrado Corazón, el palacio municipal, el mercado y dos hileras de casas (calles Benito Juárez y Juan García Parga). Fotos de Wikimedia Commons: `SantuarioSagradoCorazon01`, `Palaciompal tonala`, `SugarCaneVendorTonalá`, `Plaza Cihuapilli Tonala 01` y `02`. Cada cámara se buscó hasta que el dibujo cayó sobre la foto. Las casas de las dos hileras no salen en ninguna foto que tengamos: su lugar se midió en la foto de satélite y su fachada es dibujada.
+
+### Ronda 1 (24 dic 2026)
+
+El Santuario cae casi encima de su foto: torres, campanas, pináculos, la cruz del atrio y las palmas. El palacio tiene los mismos arcos, balcones y reloj. En la vista del kiosco, el mercado, sus bóvedas, la celosía y el triciclo están en su sitio. Lo que estaba mal:
+
+- Cajas de 2.4 a 3.1 m paradas en la plaza y en Hidalgo: son las lonas de un día de tianguis, que el mapa de alturas tomó por casas. Se esconden.
+- Las varas de caña, parejas como lápices, y el triciclo encajado en una banca: varas de distinto largo que se doblan hasta el piso, con hojas secas, y el triciclo en claro.
+- La escalera del kiosco casi vacía; en la foto hay gente sentada en cada tramo.
+- Las flores pintadas de los vitroleros eran cuadros: ahora tienen pétalos y hojas.
+- De noche, la gente y los puestos quedaban negros sobre el piso alumbrado, porque los faroles de la plaza no salen de las calles y el visor no los conocía. Ahora la plaza los anota, y cada puesto trae sus focos.
+- Vidrio de color parejo; el que se vende ahí es claro con la orilla azul cobalto.
+
+### Ronda 2 (24 dic 2026)
+
+El triciclo de caña, junto a su foto, con la misma cámara. Lo que estaba mal y cómo quedó:
+
+- **El mercado se veía más bajo y más lejos** que en la foto: subió 17 % arriba de los 3.3 m. Su costado liso tiene puertas, pilastras, bajantes, manchas y dos franjas pintadas.
+- **Al jardín del sur le faltaba pasto:** el terreno pintado se aparta hasta 38 cm del plano con que se hizo la plaza. Se midió en la página cada 6 m y el modelo lo sigue.
+- **El montón de caña** era un tercio de grueso: ahora son 126 varas, abiertas en las puntas. Quien lo atiende trae mandil azul, como en la foto.
+- **Los setos** tenían las puntas negras y abiertas: van tapados y con hojas sueltas.
+- **Lonas que ya no se dibujan** daban sombra en el piso pintado: `parche.py` se las salta (`sobra` en `tonala.py`).
+- **Un farol de la calle** salía del muro del Palacio: los de la malla de calles que caen dentro de la plaza no se ponen.
+
+Peso: 1.7 MB de día en escritorio y 0.9 MB en teléfono (la meta era 1.5 y 0.7); el Santuario es la tercera parte. Lo que falta: el piso se ve parejo desde arriba (las fotos muestran franjas y juntas), la gente y los puestos quedan oscuros de noche, y el frente del mercado y las casas de Juárez y García Parga son dibujo, no copia.
+
 ## La ciudad
 
 Lo que no es monumento: calles, casas, árboles, agua, cerros y luz. No hay una foto que comparar cuadra por cuadra (los colores, las ventanas y las azoteas son inventados), así que se juzgó contra las fotos aéreas de la Catedral, que enseñan el Centro, y contra los monumentos ya terminados, que traen la luz horneada.

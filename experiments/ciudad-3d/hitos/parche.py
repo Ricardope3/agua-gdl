@@ -44,7 +44,7 @@ for o in osm:
         elif t.get('footway') != 'sidewalk': tira(limpia(p), {'pedestrian': 7., 'steps': 3.4, 'cycleway': 2.}.get(h, 3.), .035 if h != 'cycleway' else .07, 'ciclovia' if h == 'cycleway' else 'plaza')
     if t.get('amenity') == 'fountain' and len(p) == 1: x, y = p[0]; s.torno([(2.6, 0), (2.6, .5), (2.2, .5), (2.2, .25)], 'guarnicion', x, y, 0, n=28); s.tapa(circulo(x, y, 2.2, 28), .25, 'agua')
 if ajuste: ajuste(E_)
-S = objeto(s, (False, True), 'suelo'); cajas, cont, arb = teselas.cerca(PX - R - 30, PY - R - 30, PX + R + 30, PY + R + 30); som = kit.Hito()
+S = objeto(s, (False, True), 'suelo'); cajas, cont, arb = teselas.cerca(PX - R - 30, PY - R - 30, PX + R + 30, PY + R + 30); sobra = next((m.sobra for m in mods if hasattr(m, 'sobra')), lambda x, y: False); cajas = [q for q in cajas if not sobra(*q[:2])]; cont = [q for q in cont if not sobra(*np.mean(q[0], 0))]; arb = [q for q in arb if not sobra(*q[:2])]; som = kit.Hito()
 for x, y, l, w, an, al in cajas:
     with som.en(x - PX, y - PY, 0, an * 180 / pi): som.prisma(rect(-l / 2, -w / 2, l / 2, w / 2), -1, al, 'vecino')
 for p, al in cont: som.prisma(orden([loc(q) for q in p]), -1, al, 'vecino')
@@ -55,7 +55,7 @@ for x, y, al in arb:
 V = objeto(som, (False, True), 'vecinos'); fuera = [V]
 for m, n in zip(mods, MODS):
     h = kit.Hito(); x, y = sitios.HITOS[n]
-    with h.en(x - PX, y - PY): m.modela(h)
+    with h.en(x - PX, y - PY): m.modela(h); getattr(m, 'vecinos', lambda v: None)(h)
     if hasattr(m, 'desnivel'): h.P = [(a_, b_, c_ - m.desnivel(a_ - x + PX, b_ - y + PY)) for a_, b_, c_ in h.P]   # aquí el suelo va plano: el modelo se acomoda a él
     fuera.append(objeto(h, (False, True), n))
 for o in fuera:
