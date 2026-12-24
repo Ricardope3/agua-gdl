@@ -1,10 +1,12 @@
 """Lo que comparten las casonas de la avenida Vallarta: los materiales que dibuja el visor, y piezas de cantera, madera, fierro y teja.
 Encima de kit.py: metros; en una fachada, x va a lo largo, z arriba y lo que sobresale lleva y negativa. Blender solo pone la luz: aquí cada material es un color, un dibujo que se repite (CAPAS) y cuánto relieve tiene; web/guadalajara-3d-casonas.js los pinta."""
 import bpy
+from math import tan
 from kit import *
 from estudio import lee
 import materiales as mt, casona_herreria as he, casona_papel as pa
 CAPAS = ('liso', 'veta', 'sillar', 'mampuesto', 'teja', 'cuadro', 'ladrillo', 'petatillo', 'tabla', 'persiana', 'escama', 'pasto', 'grava', 'surcos', 'seto', 'laja')   # el orden de guadalajara-3d-casonas.js
+RECORTES = (*he.DIBUJOS, *pa.FOLLAJE)   # las capas de lo calado, en este orden
 CLASES = ('piedra', 'azulejo', 'ventana', 'fierro', 'hoja', 'agua', 'lampara'); MATS = {}
 def mat(n, c, c2=None, cj=None, capa='liso', paso=1., rel=.4, clase='piedra', **k):
     """c y c2: los dos tonos del dibujo; cj: la junta; paso: metros que mide el dibujo; rel: relieve."""
@@ -15,7 +17,7 @@ def pintado(n, dibujo): mat(n, *('#d9cfb8',) * 3, clase='azulejo', capa=dibujo, 
 mat('cantera', '#d3c4ab', '#bfae93', '#917f69', 'veta', 1.6, .25); mat('cantera_o', '#ab9b84', '#978770', '#75664f', 'veta', 1.6, .25); mat('sillar', '#d3c4ab', '#c0af94', '#8e7c66', 'sillar', (1.6, 1.68), .8)
 mat('encalado', '#f5ecdb', '#ece0c9', capa='liso', paso=3., rel=.15); mat('madera', '#8a4f2c', '#74411f', '#4a2815', 'tabla', .8, .6); mat('madera_o', '#5b3a28', '#4a2e1f', '#33200f', 'tabla', .8, .6); mat('madera_c', '#b5682f', '#9d5725', '#6d3a16', 'tabla', .8, .6)
 mat('piso_barro', '#c07050', '#aa5e42', '#83493a', 'cuadro', 1.2, .5); mat('ladrillo_piso', '#bd6b4f', '#a85a41', '#8a4a38', 'petatillo', 1.2, .5); mat('barro', '#c8724c', '#b4623f', rel=.1); mat('teja', '#cf6d47', '#b0533a', '#7a3527', 'teja', (.96, 1.36), 1.)
-mat('fierro_a', '#a9bdc2', rel=.1); mat('fierro_n', '#30363a', rel=.1); mat('fierro_v', '#2f5a4a', rel=.1); mat('oro', '#dba844', rel=.1); mat('lampara', '#fbeecb', clase='lampara'); mat('agua', '#7fb9bd', '#a9d3d0', clase='agua', paso=2.); mat('sombra', '#3b2a22', rel=0.)
+mat('fierro_a', '#a9bdc2', rel=.1); mat('fierro_n', '#30363a', rel=.1); mat('fierro_v', '#2f5a4a', rel=.1); mat('oro', '#dba844', rel=.1); mat('cuero', '#a85c34', rel=.1); mat('lampara', '#fbeecb', clase='lampara'); mat('agua', '#7fb9bd', '#a9d3d0', clase='agua', paso=2.); mat('sombra', '#3b2a22', rel=0.)
 mat('pasto', '#7aa54b', '#8fb85a', '#5c8a3b', 'pasto', 2.4, .6); mat('seto', '#5f9140', '#7fae50', '#2f5a2c', 'seto', 1.2, 1.); mat('grava', '#e0d0b1', '#cdb995', '#a8926d', 'grava', 1.5, .5); mat('laja', '#d8c8ae', '#c3b195', '#9b8a6f', 'laja', 3., .6); mat('tierra', '#7a5a3f', '#694b33', rel=.2); mat('tronco', '#8b7156', '#755d45', '#5a4633', 'veta', .7, 1.)
 pintado('talavera', 'talavera'); pintado('talavera_v', 'talavera_v'); pintado('zigzag', 'zigzag'); pintado('estrella', 'estrella'); pintado('florero', 'florero')
 follaje('f_ramita', 'ramita', '#3b7434', '#93c25c'); follaje('f_bugambilia', 'florida', '#3f7a36', '#86b552', '#e0468f'); follaje('f_hiedra', 'hiedra', '#336b33', '#83b455'); follaje('f_geranio', 'rosal', '#3b7434', '#86b552', '#e2503c'); follaje('f_mechon', 'mechon', '#3b7434', '#8fbd58', '#7f6fd0')
@@ -42,8 +44,8 @@ def _en_nivel(n):
     return d
 class Casona(Hito):
     """Además de lo de Hito, cada cara lleva su nivel (1: bulto; 2: marcos, barandales y herrería; 3: labrado) y cada punto, su suelo: 0, va con la casa; 1, sigue el terreno; 2 o más, una pieza a nivel apoyada en anclas[k]."""
-    def __init__(s): super().__init__(); s.L, s.FL, s.piso, s.VA, s.anclas = 1, [], 0, [], [None, None]; s.w, s.VW, s.vent = 0, [], []; s.plantas, s.focos, s.topes = [], [], []
-    def v(s, p, n, c, m, k): i = super().v(p, n, c, m, k); s.VA.append(s.piso); s.VW.append(s.w); return i
+    def __init__(s): super().__init__(); s.L, s.FL, s.piso, s.VA, s.anclas = 1, [], 0, [], [None, None]; s.w, s.VW, s.vent = 0, [], []; s.plantas, s.focos, s.topes, s.O = [], [], [], []
+    def v(s, p, n, c, m, k): i = super().v(p, n, c, m, k); s.VA.append(s.piso); s.VW.append(s.w); s.O.append(i); return i
     def f(s, ix, mat): super().f(ix, mat); s.FL.append(s.L)
     @contextlib.contextmanager
     def nivel(s, n):
@@ -67,7 +69,7 @@ class Casona(Hito):
         v1, f1 = len(s.P), len(s.F); a, b, c, d, tx, ty, tz, k = s.T; o = np.array((tx + a * x + b * y, ty + c * x + d * y, tz + k * z)); P0 = np.array(s.P[v0:v1])
         for x, y, z, q in donde[1:]:
             base = len(s.P) - v0; s.P += [tuple(t) for t in (P0 - o) * (q / e) + (tx + a * x + b * y, ty + c * x + d * y, tz + k * z)]
-            for L in (s.N, s.C, s.M, s.K, s.VA, s.VW): L += L[v0:v1]
+            for L in (s.N, s.C, s.M, s.K, s.VA, s.VW, s.O): L += L[v0:v1]
             s.F += [tuple(j + base for j in t) for t in s.F[f0:f1]]; s.FM += s.FM[f0:f1]; s.FL += s.FL[f0:f1]; s.FR += [True] * (f1 - f0)
     @contextlib.contextmanager
     def cara(s, a, b, z=0):
@@ -87,8 +89,8 @@ class Casona(Hito):
         for a, b, c in tessellate_polygon([P]): g = (P[b] - P[a]).cross(P[c] - P[a]); s.f((ix[a], ix[b], ix[c]) if g.dot(n) > 0 else (ix[a], ix[c], ix[b]), im)
     def reja(s, x0, x1, z0, z1, y, mat, veces=None):
         """Lámina calada de pie; el dibujo se repite entero a lo largo."""
-        w, h, _ = he.celda(MATS[mat]['capa']); k = veces or max(1, round((x1 - x0) / w * h / (z1 - z0)))
-        with s.nivel(2): s.lamina([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], mat, [(0, 0), (k, 0), (k, 1), (0, 1)])
+        w, h, _ = he.celda(MATS[mat]['capa']); q = max(1, round((z1 - z0) / h)) if h < .5 else 1; k = veces or max(1, round((x1 - x0) / w * h * q / (z1 - z0)))
+        with s.nivel(2): s.lamina([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], mat, [(0, 0), (k, 0), (k, q), (0, q)])
     def barandal(s, camino, z, alto, mat, fierro, poste=True, panza=0., cerrado=False):
         """Barandal de herrería sobre una línea (afuera a la derecha): pasamanos, solera, postes con bola y láminas caladas; panza: cuánto se abomba."""
         w, h, _ = he.celda(MATS[mat]['capa']); m = len(camino)
