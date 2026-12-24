@@ -124,6 +124,7 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
 - **Crowds** are in `guadalajara-3d-gente.js`: the Akron's stands, pitch and esplanade (built when the camera comes near), and `puebla`, which fills a 500 m tile with people at
   its bus stops, plazas, parks, markets and universities, one tile a frame, and frees it when the camera leaves. The places come from `gente.gz`: the stops are SETRAN's GTFS, the rest
   OpenStreetMap; who stands there, the shelters and the stalls are invented. No fan gear carries a crest or letters.
+- Inside the outlines of `C.libres` (ground that one layer draws by itself) the promenades plant no tree, bench, pot or lamp and `puebla` stands nobody: its owner does. Whoever walks along a promenade still crosses it.
 - **`Q`** holds how many of each a phone and a desktop draw. With reduced motion everything starts still; «Movimiento» in the «Vida» menu starts it.
 - `window.__ciudad.vuela('chivas' | 'simi' | 'marcha')`, or `#marcha` in the address, opens each scene.
 
@@ -141,6 +142,7 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
 - Each stall goes to `C.solidos` (kind 1), and `C.puestos.hay(x, y, m)` says if one is within `m` metres (12 at most): the crowd of the plazas uses it to keep off.
 - `guadalajara-3d-vestuario.js` is the cast: `P.partes` builds a person from options (age, build, clothes, hair, what each hand holds) and `elenco` lists 27 of them, with a simple twin each. Codes 30–34, 47 and 48 of `hace` are their gestures: drinking, serving, painting, looking at goods, chatting, waiting.
 - `C.pisos` lays real paving over the city's ground (Plaza Guadalajara's slabs, band and walk, measured on satellite and photos); `C.pisos.alto(x, y)` is its height, so nothing stands under it.
+- **Lamps of your own, at night:** `C.luces.push({ c: [[x, y, reach in metres, strength 0–1], …], f: [[x, y, z, bulb radius, r, g, b], …] }); C.alumbra();` from any layer, at any time. `c` adds to the street lamps' light map (`C.FAROL`), so the ground, people, stalls and trees near it light up; `f` is the bulb you see. To change them, edit your object and call `C.alumbra()` again. `guadalajara-3d-pisos.js` draws them: one more pass only when the list or the map changes. `C.faroles` stays for lamps with the street lamps' own pool.
 - Cost of the corner (24 Dec 2026, middle of three runs of 40 frames, against `main`): +0.4 ms on a desktop at density 2 and +0.7 ms on a phone's screen, at 13 and 25 m.
 
 ## Traffic (`web/guadalajara-3d-trafico.js` and `-flujo`, `-peatones`, `-senales`, `-cables`, `-carros`)

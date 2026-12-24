@@ -32,4 +32,19 @@
   fijo.push((ojo) => { let puesto = false; for (const q of PISOS) { const [x0, y0, x1, y1] = q.k, z = C.altura((x0 + x1) / 2, (y0 + y1) / 2), d = Math.hypot(Math.max(x0 - ojo[0], 0, ojo[0] - x1), Math.max(y0 - ojo[1], 0, ojo[1] - y1), ojo[2] - z); if (d > VER) { if (q.va && d > VER * 1.5) suelta(q); continue; } if (!C.seVe(x0, y0, x1, y1, z - 6, z + 6)) continue; if (!q.va) arma(q);
       if (!puesto) { puesto = true; const u = C.usa(PI); gl.uniform3fv(u.uOjo, ojo); gl.uniform1f(u.uVer, VER); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } gl.bindVertexArray(q.va); gl.drawArrays(gl.TRIANGLES, 0, q.n); }
     if (puesto) { gl.disable(gl.BLEND); gl.bindVertexArray(null); } return []; });
+
+  // ---- de noche, las luces que trae cada pieza (C.luces): el foco de un carrito, los faroles de una plaza ----
+  // sus charcos se suman a la imagen de la luz de los faroles (C.FAROL), y así prenden el piso, a la gente y los árboles; los focos se pintan encima, con su resplandor
+  const lista = (n, k) => { const va = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); let o = 0; n.forEach((c, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, k * 4, o * 4); gl.vertexAttribDivisor(i, 1); o += c; }); gl.bindVertexArray(null);
+    return { n: 0, pon(v) { this.n = v.length; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v.flat()), gl.DYNAMIC_DRAW); }, pinta() { gl.bindVertexArray(va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.bindVertexArray(null); } }; };
+  const charcos = lista([4], 4), focos = lista([4, 3], 7), ESQ = "vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;"; let van = 0;
+  const junta = () => { if (van === C.nLuces) return; van = C.nLuces; charcos.pon(C.luces.flatMap((l) => l.c || [])); focos.pon(C.luces.flatMap((l) => l.f || [])); };
+  const PC = C.compila(`layout(location=0) in vec4 i; uniform vec3 uD; out vec3 vU; void main() { ${ESQ} vU = vec3(q, i.w); gl_Position = vec4((i.xy - uD.xy + q * i.z) * uD.z, 0., 1.); }`, `in vec3 vU; out vec4 sale; void main() { float r = max(1. - dot(vU.xy, vU.xy), 0.); sale = vec4(r * r * vU.z); }`);
+  // de lejos un foco nunca mide menos de dos puntos, y se apaga poco a poco
+  const PB = C.compila(`layout(location=0) in vec4 i; layout(location=1) in vec3 c; uniform mat4 uVP; uniform vec3 uOjo, uX, uY; uniform float uPx; out vec2 vU; flat out vec4 vC; void main() { ${ESQ} vec3 r = i.xyz - uOjo; float d = length(r), t = max(i.w, d * uPx * 2.2); vU = q; vC = vec4(c, clamp(i.w / t * 1.4, .25, 1.) * exp(-d / 900.)); r *= 1. - .35 / max(d, 1.); gl_Position = uVP * vec4(r + uOjo + (uX * q.x + uY * q.y) * t, 1.); }`,
+    `uniform float uN; in vec2 vU; flat in vec4 vC; out vec4 sale; void main() { float r = length(vU); if (r > 1.) discard; float h = 1. - r; sale = vec4(vC.rgb * (h * h * h * .55 + .9 * smoothstep(.20, .10, r)) * vC.a * uN, 1.); }`);
+  C.charcos = ({ x, y, s }) => { junta(); if (!charcos.n) return; gl.uniform3f(C.usa(PC).uD, x, y, 2 / s); charcos.pinta(); };
+  C.capas.push({ avanza: () => false, pinta: ({ vp, ojo, noche, pixel }) => { if (!(noche > 0)) return false; junta(); if (!focos.n) return false; const u = C.usa(PB), X = [vp[0], vp[4], vp[8]], Y = [vp[1], vp[5], vp[9]], lx = Math.hypot(...X), ly = Math.hypot(...Y); gl.uniform3fv(u.uOjo, ojo); gl.uniform3f(u.uX, ...X.map((v) => v / lx)); gl.uniform3f(u.uY, ...Y.map((v) => v / ly)); gl.uniform1f(u.uPx, pixel);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE); focos.pinta(); gl.depthMask(true); gl.disable(gl.BLEND); return false; } });
+  if (C.luces?.length) C.alumbra();
 });
