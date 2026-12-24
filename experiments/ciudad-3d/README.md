@@ -146,6 +146,7 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 
 - **From OpenStreetMap:** the round garden, the roadway round it, the kiosk, the fountain, the hut and fifteen benches. **From photos** (KartaView, 2018, CC BY-SA 4.0, sequences 1259063, 1287185, 1287401 and 1288839; one of the painters' stands from 2005 on Wikimedia Commons, CC BY-SA 2.5): the concrete roadway, the yellow kerb, the lawn strip with jacarandas, the paved ring walk, the brick border, the lamps, the bins and the painters' stands. **From the satellite** (looked at, never copied): the crowns that close the circle, the kiosk's white roof, the round garden of hedges and the clearing south of it. **Drawn:** the inner walks, the rest of the kiosk and the fountain, the flowers, the pictures on sale and the people; the page says so.
 - The floor is painted in the ground's texture. `C.rematan` (new in `teje()`) runs after the lane marks, for a floor that must cover the asphalt ring that the traffic module paints; `C.tapizan` runs before them.
+- By night each easel has a clip lamp: a pool of light and a small glow in `C.luces`. The clipped hedges (`ch_boj`) follow the recipe of the Plaza de Armas's.
 - The trees are sown with `C.siembran` (lists `chapalita` and `chapalita baldio`, the empty lot to the south-east, which the satellite shows as bare ground with trees on its edges).
 - The plan's own kiosk and hut are hidden in code until the next bake of `web/ciudad/`.
 
