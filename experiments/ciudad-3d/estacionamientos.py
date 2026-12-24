@@ -3,11 +3,13 @@ Lee web/ciudad (edificios y calles, como los dibuja la página), ~/Movies/agua-g
 Contornos y pasillos son de OpenStreetMap; los subterráneos, los techados y los de varios pisos no se dibujan. A los dos lados de cada pasillo van cajones de 2.5 × 5 m, y donde el contorno no tiene pasillos, filas de 5 + 6 + 5 m. Un cajón sólo se queda si cabe entero en el contorno, sin tocar un edificio, una calle, un pasillo, un poste ni otro cajón.
 Lo que OpenStreetMap no trae del Akron (A_MANO: las filas y los postes de los dos lotes grandes, las palmas, las carpas, el lote chico del sur y la franja de tierra donde se estaciona la gente en día de partido) está medido sobre la imagen de satélite de Esri (World Imagery) y revisado contra dos fotos con su cámara resuelta.
 Qué tan lleno está cada lote es inventado: LLENO, por el uso del lugar, y más lleno cerca de la puerta."""
-import collections, gzip, json, math, sys
+import collections, gzip, json, math, struct, sys
 from pathlib import Path
 import numpy as np
+from scipy import ndimage as nd
 import simis as S
 import campo_akron as CA
+import pensiones as PE
 from capas import utm
 K = Path(__file__).resolve().parent; REPO = K.parents[1]; O = np.array(S.I['origen'], float); PASO = .5
 VIDA = Path('~/Movies/agua-gdl/ciudad-3d/osm-vida').expanduser(); OSM = json.loads((VIDA / 'estacionamientos.json').read_text())['elements']
@@ -121,7 +123,10 @@ def edificios(lo, hi):
     for q in losas(lo, hi):
         if q not in _e: L = S.edificios(*q); _e[q] = (L, np.array([l[0].min(0) for l in L]).reshape(-1, 2), np.array([l[0].max(0) for l in L]).reshape(-1, 2))
         L, a, b = _e[q]
-        for k in np.flatnonzero((a < hi).all(1) & (b > lo).all(1)) if L else []: yield L[k][0], L[k][1]
+        for k in np.flatnonzero((a < hi).all(1) & (b > lo).all(1)) if L else []:
+            if not falso(L[k][0].mean(0)): yield L[k][0], L[k][1]
+_q = [(np.array(q, float), np.min(q, 0), np.max(q, 0)) for q in PE.QUITA]
+def falso(c): return any((c > a).all() and (c < b).all() and S.dentro(c[None], q)[0] for q, a, b in _q)
 def calles(lo, hi):
     for q in losas(lo, hi):
         if q not in _c: _c[q] = S.calles(*q)
@@ -200,7 +205,7 @@ def llena(p, huecos, pas, exacto, mano={}):
     return sal
 
 # ---- para qué es el lugar: de ahí sale qué tan lleno está. Inventado, para un sábado a mediodía con partido en el Akron ----
-LLENO = dict(estadio=.96, compras=.80, hospital=.90, escuela=.62, mercado=.86, trabajo=.70, viaje=.88, evento=.30, casa=.55, corralon=1., vacio=.12, otro=.60)
+LLENO = dict(estadio=.96, compras=.80, hospital=.90, escuela=.62, mercado=.86, trabajo=.70, viaje=.88, evento=.30, casa=.55, corralon=1., vacio=.12, otro=.60, pension=.94)
 _U = [('hospital', 'amenity', ('hospital', 'clinic')), ('hospital', 'building', ('hospital',)), ('viaje', 'aeroway', ('terminal', 'aerodrome')), ('viaje', 'amenity', ('bus_station',)), ('mercado', 'amenity', ('marketplace',)), ('compras', 'shop', ('mall', 'supermarket', 'department_store', 'wholesale', 'doityourself', 'car')), ('compras', 'amenity', ('cinema',)), ('compras', 'building', ('retail', 'supermarket')), ('compras', 'landuse', ('retail',)),
     ('escuela', 'amenity', ('university', 'college', 'school')), ('evento', 'amenity', ('theatre', 'events_venue', 'conference_centre', 'casino')), ('vacio', 'leisure', ('stadium',)), ('evento', 'tourism', ('hotel', 'museum')), ('compras', 'tourism', ('zoo', 'theme_park')), ('otro', 'leisure', ('sports_centre', 'water_park', 'fitness_centre')), ('otro', 'amenity', ('place_of_worship',)), ('trabajo', 'building', ('office', 'industrial', 'warehouse', 'commercial')), ('trabajo', 'landuse', ('industrial', 'commercial'))]
 USOS = []
@@ -244,7 +249,7 @@ def descruza(R):
     cajas = []; de = []; malla = collections.defaultdict(list); fuera = set()
     for a, q in enumerate(R):
         for b, (c, g, k, l, w) in enumerate(q[4]):
-            for i in range(k): malla[tuple(((c + g * i * w) // 7).astype(int))].append(len(de)); de.append((a, b, i)); cajas.append((c + g * i * w, g if abs(l) == 2 else np.array([-g[1], g[0]]), 2.55, .95))
+            for i in range(k): malla[tuple(((c + g * i * w) // 7).astype(int))].append(len(de)); de.append((a, b, i)); cajas.append((c + g * i * w, g if abs(l) == 2 else np.array([-g[1], g[0]]), 2.2 if q[0] in PE.LOTES else 2.55, .95))   # en la pensión van defensa con defensa; el visor pone uno más chico donde no cabe
     def choca(p, q):
         d = q[0] - p[0]
         for e in (p[1], q[1]):
@@ -271,11 +276,125 @@ def descruza(R):
         sal.append((*q[:4], f, F, *q[6:]))
     print('cajones que se encimaban', len(fuera)); return sal
 
+# ---- las pensiones: lo leído en el satélite (pensiones.py), acomodado a los edificios, las calles y los árboles que la página ya dibuja ----
+_a = {}
+def arboles(lo, hi):
+    """Los troncos que la página planta en ese cuadro."""
+    for i, j in losas(lo, hi):
+        if (i, j) not in _a:
+            b = S.lee(S.W / f'e{i}-{j}.gz'); na = struct.unpack_from('<4I', b)[3] if b else 0; a = np.frombuffer(b or b'', 'u1')[len(b or b'') - 3 * na:].reshape(-1, 3).astype(int); m = a[:, 2]; X, Y = S.esquina(i, j)
+            az = lambda c: (lambda v: v - np.floor(v))(np.sin(np.arange(na) * 12.9898 + c * 78.233) * 43758.5453); _a[i, j] = np.stack([X + a[:, 0] * 10 + ((m & 3) + .5) * 2.5 + az(1) * 1.6 - .8, Y - a[:, 1] * 10 - ((m >> 2 & 3) + .5) * 2.5 + az(2) * 1.6 - .8], 1)
+        q = _a[i, j]; yield from q[((q > lo) & (q < hi)).all(1)]
+BANQUETA = lambda k: 1.9 if 4 < k < 11 else .8 if k > 10 else 0.
+def hasta(P, vias, acera=1):
+    """Metros de cada punto a la orilla de la calle más cercana (con su banqueta, si acera); negativo, encima."""
+    P = np.atleast_2d(P)
+    if not len(vias): return np.full(len(P), 1e3)
+    a, d = vias[:, :2], vias[:, 2:4] - vias[:, :2]; w = P[:, None] - a; u = np.clip((w * d).sum(2) / np.maximum((d ** 2).sum(1), 1e-9), 0, 1); return (np.hypot(*(w - u[..., None] * d).transpose(2, 0, 1)) - vias[:, 4] - acera * np.array([BANQUETA(k) for k in vias[:, 5]])).min(1)
+def simple(P, e):
+    """El contorno con las esquinas que hacen falta."""
+    def dp(a):
+        if len(a) < 3: return [a[0]]
+        t = a[-1] - a[0]; L = np.hypot(*t); d = np.abs((a - a[0]) @ np.array([-t[1], t[0]])) / L if L > 1e-6 else np.hypot(*(a - a[0]).T); k = int(d.argmax()); return dp(a[:k + 1]) + dp(a[k:]) if d[k] > e else [a[0]]
+    k = int(np.hypot(*(P - P[0]).T).argmax()); return np.array(dp(P[:k + 1]) + dp(np.concatenate([P[k:], P[:1]])))
+def contorno(p, cajas, casas, vias):
+    """Lo leído más sus cajones, sin los edificios ni las banquetas de la página: el pedazo más grande, con el lote a la izquierda."""
+    q = np.concatenate([p, *cajas]); m = Malla(np.array([q.min(0) - 5, q.max(0) + 5])); m.poligono(p, True); [m.poligono(c, True, .9) for c in cajas]; a = nd.binary_closing(m.m, nd.generate_binary_structure(2, 2), iterations=6); m.m[:] = False
+    for e in casas: m.poligono(e, True, .2)
+    if len(vias): m.raya(vias[:, :2], vias[:, 2:4], vias[:, 4] + [BANQUETA(k) + .15 for k in vias[:, 5]], True)
+    a = nd.binary_opening(a & ~m.m, iterations=2); e, n = nd.label(a); a = nd.binary_fill_holes(e == 1 + np.bincount(e.ravel())[1:].argmax()); b = np.pad(a, 1); sig = collections.defaultdict(list); mejor = []
+    for x, y in zip(*np.nonzero(a)):
+        for falta, u, v in ((b[x + 1, y], (x, y), (x + 1, y)), (b[x + 2, y + 1], (x + 1, y), (x + 1, y + 1)), (b[x + 1, y + 2], (x + 1, y + 1), (x, y + 1)), (b[x, y + 1], (x, y + 1), (x, y))):
+            if not falta: sig[u].append(v)
+    while sig:
+        u = u0 = next(iter(sig)); l = []
+        while u in sig:
+            l.append(u); v = sig[u].pop()
+            if not sig[u]: del sig[u]
+            u = v
+        if len(l) > len(mejor): mejor = l
+    p = simple(np.array(mejor) * PASO + m.o, .7); i = 0
+    while i < len(p) > 4:   # las esquinas que la cuadrícula achaflanó vuelven a ser esquinas
+        a, b, c, d = (p[(i + k) % len(p)] for k in range(4)); u, v = b - a, d - c; det = u[0] * v[1] - u[1] * v[0]; i += 1
+        if np.hypot(*(c - b)) > 3.2 or min(np.hypot(*u), np.hypot(*v)) < 3.2 or abs(det) < .35 * np.hypot(*u) * np.hypot(*v): continue
+        x = a + u * ((c - a)[0] * v[1] - (c - a)[1] * v[0]) / det
+        if np.hypot(*(x - (b + c) / 2)) < 2.6 and (not len(vias) or hasta(x, vias)[0] > .1) and not any(S.dentro(x[None], e)[0] for e in casas): p = np.array([q for k, q in enumerate(p) if k not in (i % len(p), (i + 1) % len(p))] + [x]) if (i + 1) % len(p) < i % len(p) else np.concatenate([p[:i], x[None], p[i + 2:]]); i = 0
+    return p
+def acomoda(id_, p, pas):
+    """Un lote de pensiones.py: sus filas sin lo que choca, su contorno, su barda con la entrada, y sus árboles."""
+    M = PE.LOTES[id_]; q = np.concatenate([p, *[np.array(a[:4], float).reshape(2, 2) for a in M['filas'] + M.get('cordon', [])]]); lo, hi = q.min(0) - 9, q.max(0) + 9; casas = [e for e, _ in edificios(lo, hi)]; V = np.array(list(calles(lo - 12, hi + 12))).reshape(-1, 6); vias, paso = V[V[:, 5] > 4], V[V[:, 5] == 4]; T = np.array(list(arboles(lo, hi))).reshape(-1, 2); filas, cordon, cajas, fuera = [], [], [], collections.Counter()
+    def cabe2(c, u, l, a):   # u: a lo largo del coche
+        n = np.array([-u[1], u[0]]); K = c + (REJA[:, 1:] / 2.34 * l) * u + (REJA[:, :1] / 1.09 * a) * n; d = T - c
+        return not (any(S.dentro(K, e).any() for e in casas) or hasta(K, vias).min() < .4 or len(T) and ((np.abs(d @ u) < l + .5) & (np.abs(d @ n) < a + .45)).any())
+    for a, sal, w in [*((a, filas, ANCHO) for a in M['filas']), *((a, cordon, 6.) for a in M.get('cordon', []))]:
+        A, B = np.array(a[:2], float), np.array(a[2:4], float); L = np.hypot(*(B - A)); t = (B - A) / L; k = round(L / w) + 1; n = np.array([-t[1], t[0]]); ini = 0; f0, f1 = a[5:7] if len(a) > 6 else (M.get('lleno', 94),) * 2; f = lambda i: round(f0 + (f1 - f0) * i / max(1, k - 1))
+        # la calle de la página no siempre cae donde la del satélite: la fila se corre lo menos que haga falta, hasta 2.5 m
+        prueba = lambda e: [cabe2(A + n * e + t * i * w, *((t, 2.3, .95) if w > 5 else (n, 2.34, 1.0))) for i in range(k)]
+        ok = prueba(0); e = 0 if all(ok) else max((0, .5, -.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5), key=lambda e: sum(prueba(e)) - .3 * abs(e)); ok = prueba(e) + [False]; A = A + n * e; fuera['corridas'] += e != 0; fuera['cajones'] += k - sum(ok)
+        for i in range(k + 1):
+            if ok[i]: continue
+            if i - ini > 1: g, h = A + t * ini * w, A + t * (i - 1) * w; sal.append([*g, *h, *([a[4]] if w < 5 else []), f(ini), f(i - 1)]); cajas += [caja(A + t * j * w, t) if w < 5 else caja(A + t * j * w, n) for j in range(ini, i)]
+            ini = i + 1
+    p = contorno(p, cajas, casas, vias); puestos, rampa = [], []; lado = [(a, b, np.hypot(*(b - a)), (b - a) / np.hypot(*(b - a))) for a, b in zip(p, np.roll(p, -1, 0))]; pared = lambda P, r: np.array([any(S.dentro(x[None], e)[0] or lejos(x[None], e)[0] < r for e in casas) for x in np.atleast_2d(P)])
+    if 'barda' in M:
+        # la entrada: donde se vio, o donde el contorno queda más cerca de la calle y sin cajones enfrente
+        mejor = None; centros = np.array([c.mean(0) for c in cajas])
+        for a, b, L, t in lado:
+            n = np.array([-t[1], t[0]])
+            for s in np.arange(4.6, L - 4.5, .5):
+                g = a + t * s; d = centros - g; tapa = ((np.abs(d @ t) < 2.6) & (d @ n > -1) & (d @ n < 8)).sum(); u = np.arange(0, 16, .25); r = hasta(g - n * u[:, None], V[V[:, 5] > 3], 0); r = float(u[r < .1][0]) if (r < .1).any() else 40.; v = (np.hypot(*(g - M['puerta'])) if 'puerta' in M else r) + 3 * tapa + 30 * pared(g + t * np.array([[-3.], [0], [3]]), .5).any()
+                if len(T) and r < 16: e = T - g; v += 12 * ((np.abs(e @ t) < 3) & (e @ n > -r - 1.5) & (e @ n < 7)).any() + 8 * ((np.abs(np.abs(e @ t) - 4.4) < 2.2) & (np.abs(e @ n - 1.2) < 1.8)).sum()
+                if mejor is None or v < mejor[0]: mejor = (v, g, t, n, r)
+        G = None
+        if mejor and mejor[0] < 60:
+            _, g, t, n, r = mejor; G = g; rumbo = math.degrees(math.atan2(t[1], t[0])); est, col, z = M['barda']; q = lambda u, v: (g + t * u + n * v).round(2).tolist()
+            if r < 16: rampa = [*q(0, .3), *q(0, -r - .3), 5.2]
+            s = 1 if not pared([g - t * 4.1 + n * 1.7], 1.3)[0] else -1; puestos += [('garita', *q(-4.0 * s, 1.75), rumbo if s > 0 else rumbo + 180, 1.9, 1.6, 2.5, 'azul' if col == 'azul' else 'rojo'), ('pluma', *q(-2.45 * s, 1.9), rumbo + (0 if s > 0 else 180), .36, .36, 1.05, 'amarillo'), ('letrero', *q(4.9 * s, .05), rumbo, 3.2, .1, z + (1.6 if est in ('pua', 'encalada') else 1.1), 'amarillo')]
+            # quien sale de reversa y quien le echa aguas, donde no toquen un cajón, un árbol ni una casa
+            r0 = [(e, f) for e in (-1., 0, 1.) for f in (-2.5, -1.2, 0, 1.2, 2.5)]
+            for v in (5.2, 4.6, 5.9, 6.6, 7.4):
+                o = g + t * .3 * s + n * v; K = np.array([o + t * e * 1.05 + n * f for e, f in r0])
+                if not any(S.dentro(K, c).any() for c in cajas) and not pared(K, .3).any() and (not len(T) or np.hypot(*(T - o).T).min() > 2.9): ENTRADAS.append((*o.round(2).tolist(), rumbo + 90, 1)); break
+            o = g + t * 1.95 * s + n * .75
+            if not len(T) or np.hypot(*(T - o).T).min() > 1.: ENTRADAS.append((*o.round(2).tolist(), rumbo + 90 + 24 * s, 0))
+            # quien cobra, sentado detrás de la pluma, y quien le paga de pie
+            a, b = g - t * 1.9 * s + n * 3.3, g - t * 1.12 * s + n * 2.6; mira = lambda p, q: math.degrees(math.atan2(*(q - p)[::-1])); K = np.array([c + d for c in (a, b) for d in ((-.35, -.35), (.35, -.35), (.35, .35), (-.35, .35))])
+            if not any(S.dentro(K, c).any() for c in cajas) and not pared(K, .2).any() and (not len(T) or min(np.hypot(*(T - a).T).min(), np.hypot(*(T - b).T).min()) > .9): ENTRADAS.extend([(*a.round(2).tolist(), mira(a, b), 2), (*b.round(2).tolist(), mira(b, a), 3)])
+            if est != 'seto': puestos.append(('porton', *q(5.3 * s, .5), rumbo, 5., .1, 2.2, 'blanco' if est != 'malla' else 'gris'))
+        for a, b, L, t in lado:
+            n = np.array([-t[1], t[0]]); s = np.arange(0, L + .01, min(.5, L)); P = a + t * s[:, None] + n * .12; ok = ~pared(P, .75) & (hasta(P, paso) > .7 if len(paso) else True)
+            if G is not None: d = P - G; ok &= ~((np.abs(d @ mejor[2]) < 2.75) & (np.abs(d @ mejor[3]) < 1.2))
+            if len(T): ok &= np.hypot(*(P[:, None] - T).transpose(2, 0, 1)).min(1) > .45
+            i = 0
+            while i < len(s):
+                if not ok[i]: i += 1; continue
+                j = i
+                while j + 1 < len(s) and ok[j + 1]: j += 1
+                l = s[j] - s[i]; k = max(1, math.ceil(l / 8))
+                if l >= .7: puestos += [(M['barda'][0], *(a + t * (s[i] + l * (e + .5) / k) + n * .12).round(2).tolist(), round(math.degrees(math.atan2(t[1], t[0])), 1), round(l / k, 2), .18, M['barda'][2], M['barda'][1] or 'gris') for e in range(k)]
+                i = j + 1
+    # el lote chico no tiene postes: un reflector sobre la barda cada 22 m
+    if area(p) < 5000 and M.get('barda', ('seto',))[0] != 'seto':
+        luz = []
+        for q in [q for q in puestos if q[0] == M['barda'][0] and q[4] > 2]:
+            r = math.radians(q[3]); c = np.array(q[1:3]) + np.array([-math.sin(r), math.cos(r)]) * .2
+            if all(np.hypot(*(c - e[0])) > 21 for e in luz) and (not len(T) or np.hypot(*(T - c).T).min() > 2.5): luz.append((c, q[3]))
+        puestos += [('reflector', *c.round(2).tolist(), r, .3, .3, 4.6, 'gris') for c, r in luz]
+    plantas = []; ESP = ('laurel', 'jacaranda', 'laurel', 'tabachin', 'laurel', 'rosamorada')
+    for i, (x, y, r, *palma) in enumerate(M.get('arb', [])):
+        c = np.array([x, y], float)
+        if rampa and lejos(c[None], np.array([rampa[:2], rampa[2:4]]))[0] < 3.4 or pared(c, .8)[0] or hasta(c, vias, 0)[0] < .5 or len(T) and np.hypot(*(T - c).T).min() < .75 * r: continue
+        if palma: plantas.append((x, y, round(6.5 + 2.4 * (i * .618 % 1), 1), 'washingtonia', r)); continue
+        plantas.append((x, y, round(1.35 * r + 2.6, 1), ESP[(i + len(plantas)) % 6] if r > 3.2 else ('laurel', 'naranjo')[i % 2], round(.92 * r, 1)))
+    if M.get('barda', '.')[0] == 'seto': S2 = [q for q in puestos if q[0] == 'seto']; puestos = [q for q in puestos if q[0] != 'seto']; plantas += [(round(x + math.cos(math.radians(a)) * u, 1), round(y + math.sin(math.radians(a)) * u, 1), round(1.15 + .25 * (k % 3) / 2, 2), 'arbusto', .8) for _, x, y, a, l, *_ in S2 for k, u in enumerate(np.arange(-l / 2 + .5, l / 2, 1.25))]
+    print(id_, 'filas corridas', fuera['corridas'], 'cajones quitados', fuera['cajones'], 'quedan', len(cajas), 'cajones;', len(puestos), 'piezas,', len(plantas), 'plantas; entrada', None if 'barda' not in M or G is None else G.round(1).tolist(), 'a', None if not rampa else round(mejor[4], 1), 'm de la calle'); return p, dict(M, filas=filas, cordon=cordon, puestos=puestos, plantas=plantas, rampa=rampa)
+
 SUELO = dict(concrete=1, paving_stones=1, sett=1, grass_paver=2, dirt=2, gravel=2, unpaved=2, ground=2, fine_gravel=2, earth=2, compacted=2)
 def haz(a):
-    id_, t, p, h, pas = a; mano = A_MANO.get(id_, {}); f = llena(p, h, pas, True, mano)
+    id_, t, p, h, pas, mano = a; f = [] if id_ in PE.LOTES else llena(p, h, pas, True, mano)
     if 'filas' in mano: f = [(np.array(a[:2]), (np.array(a[2:4]) - a[:2]) / np.hypot(a[2] - a[0], a[3] - a[1]), round(np.hypot(a[2] - a[0], a[3] - a[1]) / ANCHO) + 1, a[4], ANCHO) for a in mano['filas']]
-    f += [(np.array(a[:2]), (np.array(a[2:]) - a[:2]) / np.hypot(a[2] - a[0], a[3] - a[1]), round(np.hypot(a[2] - a[0], a[3] - a[1]) / 6) + 1, 2, 6.) for a in mano.get('cordon', [])]
+    f += [(np.array(a[:2]), (np.array(a[2:4]) - a[:2]) / np.hypot(a[2] - a[0], a[3] - a[1]), round(np.hypot(a[2] - a[0], a[3] - a[1]) / 6) + 1, 2, 6.) for a in mano.get('cordon', [])]
+    if id_ in PE.LOTES: return id_, t, p, h, f, np.array([a[-2:] for a in mano['filas'] + mano['cordon']], int), 'pension', mano['suelo'], [] if any(q[0] == 'reflector' for q in mano['puestos']) else postes(p, f), []
     u = uso(t, p); L = LLENO[u]; e = puerta(p) if u not in ('estadio', 'corralon') else None; F = []
     if f:
         P = np.concatenate([[c, c + g * (k - 1) * w] for c, g, k, l, w in f]); d = np.hypot(*(P - AKRON).T) if u == 'estadio' else lejos(P, e) if e is not None else np.zeros(len(P))
@@ -285,12 +404,17 @@ def haz(a):
 if __name__ == '__main__':
     import time; from multiprocessing import Pool; T0 = time.time()
     L = lotes(); usado = np.zeros(len(PASILLOS), bool); T = []; print(len(L), 'contornos;', len(PASILLOS), 'pasillos')
-    solo = [a for a in sys.argv[1:] if a.isdigit() or a in A_MANO]
+    solo = [a for a in sys.argv[1:] if a.isdigit() or a in A_MANO] + [str(k) for k in PE.LOTES if 'pensiones' in sys.argv]; RAMPAS = []; ENTRADAS = []; DEL_AKRON = list(PUESTOS)
     for id_, t, p, h in L:
         c = np.flatnonzero((PC > p.min(0) - 20).all(1) & (PC < p.max(0) + 20).all(1) & ~usado); mios = [k for k in c if S.dentro(np.concatenate([np.linspace(PASILLOS[k][0], PASILLOS[k][-1], 5)[1:-1], PASILLOS[k]]), p).mean() > .45]; usado[mios] = True; T.append((id_, t, p, h, [PASILLOS[k] for k in mios]))
     T += [(k, {}, np.array(m['p']), [], [np.array(q) for q in m.get('pas', [])]) for k, m in A_MANO.items() if 'p' in m]
     if solo: T = [q for q in T if str(q[0]) in solo or np.hypot(*(q[2].mean(0) - AKRON)) < 760 and 'akron' in sys.argv]
     if 'akron' in sys.argv and not solo: T = [q for q in T if np.hypot(*(q[2].mean(0) - AKRON)) < 760]
+    T += [(k, {}, np.array(m['p'], float), [], []) for k, m in PE.LOTES.items() if 'p' in m and (not solo or k in solo or 'pensiones' in sys.argv)]
+    for i, (id_, t, p, h, pas) in enumerate(T):
+        m = A_MANO.get(id_, {})
+        if id_ in PE.LOTES: p, m = acomoda(id_, p, pas); PUESTOS += m['puestos']; PLANTAS += m['plantas']; RAMPAS += [m['rampa']] * bool(m['rampa'])
+        T[i] = (id_, t, p, h, pas, m)
     T.sort(key=lambda q: -area(q[2]))
     with Pool(min(3, len(T))) as P: R = descruza(P.map(haz, T, 1))
     n = collections.Counter(); m = collections.Counter()
@@ -303,5 +427,5 @@ if __name__ == '__main__':
         o = np.floor(p.min(0)); dm = lambda a: np.round(np.asarray(a) * 10).astype(int).tolist(); gira = lambda a, s: a if ((a[:, 0] * np.roll(a[:, 1], -1) - np.roll(a[:, 0], -1) * a[:, 1]).sum() > 0) == s else a[::-1]
         d.append([int(o[0]), int(o[1]), USO.index(u), su, [dm((gira(p, True) - o).ravel()), *(dm((gira(np.array(q), False) - o).ravel()) for q in [*h, *isl])], [v for (c, g, k, l, w), (a, b) in zip(f, F) for v in (*dm(c - o), *dm(g * (k - 1) * w), k, l, int(a), int(b))], dm((np.array(fa) - o).ravel()) if len(fa) else []])
     dec = lambda q: [round(v, 1) if isinstance(v, float) else v for v in q]
-    b = gzip.compress(json.dumps(dict(lotes=d, plantas=[dec(q) for q in PLANTAS], puestos=[dec(q) for q in PUESTOS], pasos=[[round(v) for q in l for v in q] for l in PASOS], campo=CA.datos([q[2] for q in R], PUESTOS, PASOS)), separators=(',', ':')).encode(), 9, mtime=0); print('autos.gz', len(b))
+    b = gzip.compress(json.dumps(dict(lotes=d, plantas=[dec(q) for q in PLANTAS], puestos=[dec(q) for q in PUESTOS], pasos=[[round(v) for q in l for v in q] for l in PASOS], rampas=[dec(q) for q in RAMPAS], entradas=[dec(q) for q in ENTRADAS], campo=CA.datos([q[2] for q in R], DEL_AKRON, PASOS)), separators=(',', ':')).encode(), 9, mtime=0); print('autos.gz', len(b))
     if '--ve' not in sys.argv: (REPO / 'web/capas-3d/autos.gz').write_bytes(b)
