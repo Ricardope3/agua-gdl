@@ -1,5 +1,6 @@
 // El robot que maneja por toda la ciudad: recorre cada carril de cada avenida a 60 km/h sobre el mundo sólido de web/juego/mundo.js y apunta dónde un coche choca con algo parado en la calle, se cae, brinca o se sale.
 //   node experiments/ciudad-3d/juego/pruebas/mundo.mjs [--lista FALLAS.json] [--tabla FALLAS.md] [--plano PLANO.svg] [--solo NOMBRE] [--paso 1] [--partes 4] [--losas CARPETA] [--anota]
+// Lo que está donde el carril ya se salió del asfalto no cuenta como choque ni como árbol: ese tramo sale en «fuera».
 // Sin navegador: reparte los recorridos entre cuatro procesos y junta lo que encuentran, unos 20 segundos. Termina en error si hay más fallas, o más metros con falla, que en mundo-base.json; --anota lo vuelve a escribir con lo de hoy. Las cuentas salen con cuántos kilómetros se revisaron.
 import { existsSync, readFileSync, writeFileSync } from "node:fs"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { ciudad, corre, carriles, ANCHO, MEDIO } from "./ciudad.mjs";
@@ -27,9 +28,9 @@ else for (const [ir, r] of V.rutas.entries()) { if (SOLO && !nombre(r).includes(
     for (let q = 0; q <= n; q++) { const s = r.largo * q / n; while (i < r.s.length - 1 && r.s[i] < s) i++; const l = r.s[i] - r.s[i - 1] || 1, k = (s - r.s[i - 1]) / l, ex = (r.p[2 * i] - r.p[2 * i - 2]) / l, ey = (r.p[2 * i + 1] - r.p[2 * i - 1]) / l, d = o * sentido, x = r.p[2 * i - 2] + ex * l * k + ey * d, y = r.p[2 * i - 1] + ey * l * k - ex * d, h = r.h ? r.h[i - 1] + (r.h[i] - r.h[i - 1]) * k : 0;
       C.junto(x, y); cuenta.puntos++; if (z === null) z = C.altura(x, y) + h; const p = mundo.piso(x, y, z), dib = C.altura(x, y) + h; if (!Number.isFinite(p)) { apunta("cae", s, x, y, 1e3, 0); continue; }
       if (dib - p > .5) apunta("cae", s, x, y, dib - p, 0); z = p; if (z2 !== null && Math.abs(p - 2 * z1 + z2) > .1 * PASO * PASO) apunta("brinco", s, x, y, Math.abs(p - 2 * z1 + z2), 0); if (z1 !== null && Math.abs(p - z1) > .22 * PASO) apunta("empinada", s, x, y, Math.abs(p - z1) / PASO, 0); z2 = z1; z1 = p;
-      let hondo = 0, alto = 0; mundo.contra(x, y, .92, z + .3, z + 1.3, (T) => { if (T.que !== 1 && T.hondo > hondo) { hondo = T.hondo; alto = T.alto; } }); if (hondo > .05) apunta("choque", s, x, y, hondo, alto);
-      const t = arbol(x, y, ex, ey, .92); if (t) apunta("arbol", s, x, y, t, t);
-      if (h < .5) { const f = Math.max(afuera(x + ey * .92, y - ex * .92), afuera(x - ey * .92, y + ex * .92)); if (f > .25) apunta("fuera", s, x, y, Math.min(f, 99), 0); } }
+      let hondo = 0, alto = 0; mundo.contra(x, y, .92, z + .3, z + 1.3, (T) => { if (T.que !== 1 && T.hondo > hondo) { hondo = T.hondo; alto = T.alto; } }); const f = h < .5 ? Math.max(afuera(x + ey * .92, y - ex * .92), afuera(x - ey * .92, y + ex * .92)) : 0, sobre = f <= .25; if (hondo > .05 && sobre) apunta("choque", s, x, y, hondo, alto);
+      const t = arbol(x, y, ex, ey, .92); if (t && sobre) apunta("arbol", s, x, y, t, t);
+      if (!sobre) apunta("fuera", s, x, y, Math.min(f, 99), 0); }
     cuenta.m += r.largo; }
   // la vuelta más cerrada que da la calle: cuánto cambia el rumbo entre los ocho metros de antes y los ocho de después
   const en = (s) => { s = Math.max(0, Math.min(r.largo, s)); let i = 1; while (i < r.s.length - 1 && r.s[i] < s) i++; const k = (s - r.s[i - 1]) / (r.s[i] - r.s[i - 1] || 1); return [r.p[2 * i - 2] + (r.p[2 * i] - r.p[2 * i - 2]) * k, r.p[2 * i - 1] + (r.p[2 * i + 1] - r.p[2 * i - 1]) * k]; };

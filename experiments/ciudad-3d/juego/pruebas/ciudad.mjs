@@ -14,10 +14,14 @@ export const corre = (f) => runInThisContext(readFileSync(WEB + f, "utf8"), { fi
 export const LADO = 2000, ANCHO = [1.1, .9, 1.2, 2.5, 1.8, 2, 4.4, 3.6, 5.25, 5.4, 5.55, 5.7, 1.6, 1.2, 3, 7], MEDIO = { 7: 3.6, 8: 5.25, 9: 5.4, 10: 5.55, 11: 5.7 };
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), mez = (a, b, t) => a + (b - a) * t, azar = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
 
+// lo que la página quita al leer una losa: los polígonos de SOBRAN, sacados del mismo archivo para que no haya dos listas
+const SOBRAN = (() => { const t = readFileSync(WEB + "guadalajara-3d.js", "utf8"), a = t.indexOf("const SOBRAN = ["), b = t.indexOf("\n  const sobra = ", a); if (a < 0 || b < 0) throw new Error("SOBRAN ya no está en guadalajara-3d.js como antes"); return new Function(t.slice(a, b) + "\nreturn SOBRAN;")().map((q) => ({ q, a: Math.min(...q.filter((_, i) => !(i & 1))), b: Math.max(...q.filter((_, i) => !(i & 1))), c: Math.min(...q.filter((_, i) => i & 1)), d: Math.max(...q.filter((_, i) => i & 1)) })); })();
+const sobra = (x, y) => SOBRAN.some(({ q, a, b, c, d }) => { if (x < a || x > b || y < c || y > d) return false; let si = false; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) if ((q[i + 1] > y) !== (q[j + 1] > y) && x < q[i] + (y - q[i + 1]) * (q[j] - q[i]) / (q[j + 1] - q[i + 1])) si = !si; return si; });
+
 // casas, contornos y árboles de una losa
 const lee = (L, b) => { const [nc, np, nv, na] = new Uint32Array(b, 0, 4), g = { nc, np }; let o = 16; const u16 = (n) => { const r = new Uint16Array(b, o, n); o += 2 * n; return r; }, u8 = (n) => { const r = new Uint8Array(b, o, n); o += n; return r; };
-  const cx = u16(nc), cy = u16(nc), l = u16(nc), w = u16(nc), an = u8(nc), h = u8(nc), t = u8(nc); if (o & 1) o++; if (nc) g.datos = { cx, cy, l, w, an, h, t };
-  if (np) { const pn = u16(np), ph = u8(np), pt = u8(np), xy = new Int16Array(b, o, 2 * nv); o += 4 * nv; g.planos = { pn, ph, pt, xy }; }
+  const cx = u16(nc), cy = u16(nc), l = u16(nc), w = u16(nc), an = u8(nc), h = u8(nc), t = u8(nc); if (o & 1) o++; for (let i = 0; i < nc; i++) if (sobra(L.x + cx[i] / 32, L.y - cy[i] / 32)) l[i] = w[i] = h[i] = 0; if (nc) g.datos = { cx, cy, l, w, an, h, t };
+  if (np) { const pn = u16(np), ph = u8(np), pt = u8(np), xy = new Int16Array(b, o, 2 * nv); o += 4 * nv; g.planos = { pn, ph, pt, xy }; for (let e = 0, s = 0; e < np; s += pn[e++]) { let mx = 0, my = 0; for (let k = s; k < s + pn[e]; k++) { mx += xy[2 * k]; my += xy[2 * k + 1]; } if (sobra(L.x + 1000 + mx / pn[e] / 16, L.y - 1000 - my / pn[e] / 16)) ph[e] = 0; } }
   const a = u8(3 * na); g.na = na; g.arboles = new Float32Array(3 * na);
   for (let i = 0; i < na; i++) { const m = a[3 * i + 2]; g.arboles[3 * i] = L.x + a[3 * i] * 10 + ((m & 3) + .5) * 2.5 + azar(i, 1) * 1.6 - .8; g.arboles[3 * i + 1] = L.y - (a[3 * i + 1] * 10 + ((m >> 2 & 3) + .5) * 2.5) + azar(i, 2) * 1.6 - .8; g.arboles[3 * i + 2] = 4.2 + (m >> 4) * 2 + 1.6 * azar(i, 3); }
   return g; };
@@ -53,5 +57,5 @@ export const ciudad = async ({ guarda = 80, losas: DE = WEB + "ciudad/" } = {}) 
 // los puentes y los túneles de la página, leídos con un gl de mentiras; quedan en C.niveles
 export const niveles = async (C) => { const gl = new Proxy({}, { get: (t, k) => typeof k === "string" && /^[A-Z_0-9]+$/.test(k) ? 1 : () => ({}) }); corre("guadalajara-3d-niveles.js"); return C.niveles = await window.__niveles({ gl, altura: C.altura, abre: C.abre, chico: false, LUZ: "", SOMBRA: "", FAROL: "", GRIS: [.468, .464, .455], compila: () => ({ p: 1, u: {} }), usa: () => ({}), seVe: () => true, echa: () => {}, trae: async () => {}, calles: C.calles, siembran: [], libres: [] }); };
 
-// los carriles de un recorrido, como los reparte web/guadalajara-3d-trafico.js: [metros a la derecha del eje, sentido]
-export const carriles = (r) => { const n = r.carriles; if (r.uno) { const l = Math.min(3.2, (2 * MEDIO[r.clase] - .6) / n); return Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * l, 1]); } const m = Math.max(1, Math.round(n / 2)); return [1, -1].flatMap((s) => Array.from({ length: m }, (_, i) => [i * 3 + 1.7, s])); };
+// los carriles de un recorrido, angostados a lo que mide el asfalto que se dibuja: [metros a la derecha del eje, sentido]
+export const carriles = (r) => { const n = r.carriles; if (r.uno) { const l = Math.min(3.2, (2 * MEDIO[r.clase] - .6) / n); return Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * l, 1]); } const m = Math.max(1, Math.round(n / 2)), l = Math.min(3.2, (MEDIO[r.clase] - .1) / m); return [1, -1].flatMap((s) => Array.from({ length: m }, (_, i) => [(i + .5) * l, s])); };
