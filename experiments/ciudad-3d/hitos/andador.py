@@ -273,7 +273,7 @@ def abanicos(h, x, y):
         a, b = np.array((0., -1., 0.)), np.cross(T[i], (0., -1., 0.))   # hacia la calle y hacia un lado
         for g in ((0,), (-1.15, 1.15), (.3, 2.5))[i % 3]:
             g += .5 * (az.random() - .5); n = a * cos(g) + b * sin(g) + (0, 0, .25); n /= np.linalg.norm(n); o = np.array((0, 0, 1.)) - n * n[2]; o /= np.linalg.norm(o); l = np.cross(o, n); G = 1.2 * (az.random() - .5); u, v = l * cos(G) + o * sin(G), o * cos(G) - l * sin(G); r, k = .36 + .16 * az.random(), 14; q = p + (x, y, 0) + n * (.15 + .05 * az.random()); w = -2.45, 4.9 / k
-            h.malla([[q + (u * sin(w[0] + w[1] * j) + v * cos(w[0] + w[1] * j)) * r * (t if j % 2 or t < .5 else .83) + n * ((.07 if j % 2 else 0) - .02) * t for j in range(k + 1)] for t in (1., .06)], 'abanico2_tq' if az.random() < (.8 if p[2] > 2.6 else .3) else 'abanico_tq', suave=False)
+            h.malla([[q + (u * sin(w[0] + w[1] * j) + v * cos(w[0] + w[1] * j)) * r * (t if j % 2 or t < .5 else .83) + n * ((.07 if j % 2 else 0) - .02) * t for j in range(k + 1)] for t in (.06, 1.)], 'abanico2_tq' if az.random() < (.8 if p[2] > 2.6 else .3) else 'abanico_tq', suave=False)
         if i % 5 == 2: [brota(h, _bugam, 'bugam_tq', (x + p[0] + .11 * c, y - .4, p[2] + .11 * d), (c, -1.5, .4), 1.1) for c, d in ((0, 1), (.9, -.4), (-.9, -.5))]
         if i % 7 == 4: penca(h, x + p[0], y - .3, p[2], .55, 8, .06, 'verde_h_tq', i, .5, .9)
     maceta(h, x + .75, y - .62, 0, .24, .4, 'cal_tq', 'mata', 5); maceta(h, x + 1.45, y - .5, 0, .2, .42, 'barro_tq', 'yuca', 6); maceta(h, x - 1.0, y - .55, 0, .2, .3, 'barro_tq', 'helecho', 7)
@@ -749,8 +749,26 @@ def ventanas(h):
     """De noche, una ventana de cada tres está encendida; las demás apenas brillan."""
     if 'cristal0_tq' not in h.mats: h.mats.append('cristal0_tq')
     a, b = h.mats.index('cristal_tq'), h.mats.index('cristal0_tq'); h.FM[:] = [b if m == a and (h.K[f[0]] * 40503 >> 4) % 3 else m for f, m in zip(h.F, h.FM)]
+def tapas(h):
+    """Las tapas de una moldura abierta: kit.barrido y kit.moldura las ponen viendo hacia adentro y salen negras; aquí ven hacia afuera."""
+    B, M = h.barrido, h.moldura
+    def barrido(C, p, mat, cerrado=True, z=0, tapas=True, **k):
+        B(C, p, mat, cerrado, z, False, **k); q = []
+        if cerrado or not tapas: return
+        for i, (u, v) in enumerate(p):   # el perfil, sin lo que se mete al muro
+            if u >= 0: q.append((u, v))
+            if i + 1 < len(p) and u * p[i + 1][0] < 0: q.append((0., v + (p[i + 1][1] - v) * u / (u - p[i + 1][0])))
+        if len(q) < 3: q = list(p)   # todo del lado de adentro
+        q += [(0., q[-1][1])] * (q[-1][0] > 1e-6) + [(0., q[0][1])] * (q[0][0] > 1e-6)
+        for (x, y), (X, Y), r in ((C[0], C[1], 1), (C[-1], C[-2], -1)): l = r * hypot(X - x, Y - y); h.plano([(x + (Y - y) / l * u, y - (X - x) / l * u, z + v) for u, v in q][::r], mat)
+    def moldura(*a, **k):
+        n = len(h.F); M(*a, **k)
+        if a[4] if len(a) > 4 else k.get('cerrada', False): return
+        for i in range(n, len(h.F)):
+            if h.K[h.F[i][0]] >= len(h.cartas) - 2: h.F[i] = h.F[i][::-1]   # las dos últimas cartas
+    h.barrido, h.moldura = barrido, moldura
 def modela(h):
-    h.lado = 'n'; LUCES.clear()
+    h.lado = 'n'; h.matas = []; LUCES.clear(); tapas(h)
     with NORTE(h): casa_naranja(h); torreon(h); casa_frontis(h); casa_celeste(h); casa_vino(h); calle_norte(h)
     h.lado = 's'
     with SUR(h): casa_blanca(h); casa_reloj(h); casa_azul(h); casa_esquina(h); casa_arco(h); casa_cantera(h); fondos(h); calle_sur(h)
