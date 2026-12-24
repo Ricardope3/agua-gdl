@@ -48,56 +48,78 @@
     float farol(vec2 p, float w) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z, t = (p - uGc[2].xy) * uGc[2].z; float f = sube(.5, .46, max(abs(q.x), abs(q.y))), g = sube(.5, .46, max(abs(r.x), abs(r.y))), h = sube(.5, .44, max(abs(t.x), abs(t.y)));
       if (h > 0. && g < 1.) w = mix(w, textureLod(uF2, t + .5, 0.).r, h); if (g > 0. && f < 1.) w = mix(w, textureLod(uF1, r + .5, 0.).r, g); if (f > 0.) w = mix(w, textureLod(uF0, q + .5, 0.).r, f); return w; }`;
   const FIJOS = { uT: 0, uZ: 1, uL: 2, uE: 3, uK: 3, uS0: 4, uS1: 5, uG0: 6, uG1: 7, uG2: 8, uF0: 9, uF1: 10, uF2: 11 };
-  const compila = (v, f) => {
-    const p = gl.createProgram();
-    for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
-      const o = gl.createShader(t); gl.shaderSource(o, "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n" + s); gl.compileShader(o);
-      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o));
-      gl.attachShader(p, o);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
+  // en dos tiempos, para que un programa largo se haga aparte mientras se sigue dibujando
+  const encarga = (v, f) => { const p = gl.createProgram(), o = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const o = gl.createShader(t); gl.shaderSource(o, "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n" + s); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); return { p, o }; };
+  const acaba = ({ p, o }) => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(o.map((k) => gl.getShaderInfoLog(k)).join("") || gl.getProgramInfoLog(p));
     const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; gl.useProgram(p);
     for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name; u[k] = gl.getUniformLocation(p, k); if (k in FIJOS && (a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_2D_SHADOW)) gl.uniform1i(u[k], FIJOS[k]); }
     return { p, u };
   };
-  // edificios: el volumen es un dato; colores, puertas, ventanas y manchas son un adorno que sale al azar de cada casa
-  const PARED = `
-    ${LUZ} ${SOMBRA} ${FAROL}
-    in vec3 vP; in vec3 vN; in vec2 vW, vQ; flat in vec4 vD; flat in vec2 vM; out vec4 sale; // vD: altura, largo (o área del techo), semilla, qué es (0 medianera, 1 a la calle, 2 techo)
+  const compila = (v, f) => acaba(encarga(v, f));
+  // ---- frentes ----
+  // El plan de cada edificio, igual de lejos y de cerca: familia, crujías, pisos, tamaño del hueco típico y colores. La familia la reparte guadalajara-3d-fachadas.js losa por losa; antes de eso, sale de la altura
+  // 1 centro, 2 portal, 3 moderno, 4 departamentos, 5 oficinas, 6 vidrio, 7 nave, 8 casa, 9 de tres pisos hecha por sus dueños, 10 comercio
+  const PLAN = `
+    uint revuelve(uint x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; return x ^ (x >> 16); }
+    float suerte(uint s, uint i) { return float(revuelve(s + i * 0x9e3779b9u) >> 8) / 16777216.; }
+    float cubre(float x, float m, float e) { return clamp((min(x + .5 * e, m) - max(x - .5 * e, -m)) / e, 0., 1.); }
+    float cubre2(vec2 x, vec2 m, vec2 e) { return cubre(x.x, m.x, e.x) * cubre(x.y, m.y, e.y); }
     vec3 muro(float q, float m, float h) {
       if (h > 26.) return q < .34 ? mix(vec3(.93, .89, .80), vec3(.84, .77, .66), m) : q < .56 ? mix(vec3(.60, .69, .69), vec3(.45, .58, .61), m) : q < .74 ? mix(vec3(.58, .57, .60), vec3(.46, .48, .54), m) : q < .90 ? mix(vec3(.76, .60, .48), vec3(.67, .48, .38), m) : vec3(.36, .42, .50);
       if (q < .34) return mix(vec3(.965, .93, .85), vec3(.91, .86, .755), m); if (q < .50) return mix(vec3(.89, .80, .655), vec3(.82, .71, .555), m); if (q < .60) return mix(vec3(.76, .705, .645), vec3(.655, .605, .565), m);
       if (q < .74) return mix(vec3(.83, .56, .43), vec3(.745, .455, .35), m); if (q < .81) return mix(vec3(.915, .755, .475), vec3(.865, .665, .385), m); if (q < .89) return mix(vec3(.89, .715, .615), vec3(.82, .615, .525), m);
       if (q < .93) return mix(vec3(.56, .70, .69), vec3(.41, .585, .60), m); if (q < .96) return mix(vec3(.70, .735, .55), vec3(.595, .66, .46), m); return mix(vec3(.46, .50, .56), vec3(.62, .33, .28), step(.5, m)); }
+    // colores que van juntos, de cinco en cinco: muro, cantera oscura, cantera clara, acento y madera o fierro
+    const vec3 JC[50] = vec3[50](vec3(.955, .925, .865), vec3(.60, .52, .45), vec3(.83, .76, .66), vec3(.60, .24, .215), vec3(.45, .28, .20), vec3(.945, .87, .72), vec3(.56, .46, .37), vec3(.80, .70, .56), vec3(.68, .43, .29), vec3(.37, .25, .19),
+      vec3(.875, .665, .375), vec3(.78, .69, .56), vec3(.96, .92, .84), vec3(.62, .27, .21), vec3(.26, .38, .32), vec3(.66, .79, .805), vec3(.55, .42, .33), vec3(.82, .72, .60), vec3(.93, .88, .77), vec3(.45, .29, .21),
+      vec3(.935, .74, .595), vec3(.62, .53, .44), vec3(.86, .78, .66), vec3(.72, .35, .25), vec3(.38, .26, .21), vec3(.64, .31, .27), vec3(.86, .79, .69), vec3(.965, .935, .875), vec3(.93, .80, .55), vec3(.93, .90, .83),
+      vec3(.72, .82, .71), vec3(.80, .76, .66), vec3(.965, .94, .88), vec3(.36, .52, .42), vec3(.45, .31, .23), vec3(.915, .71, .65), vec3(.80, .71, .62), vec3(.965, .925, .86), vec3(.60, .28, .28), vec3(.40, .27, .22),
+      vec3(.95, .80, .50), vec3(.63, .53, .43), vec3(.93, .87, .76), vec3(.70, .36, .24), vec3(.30, .37, .33), vec3(.82, .785, .745), vec3(.52, .47, .43), vec3(.73, .67, .60), vec3(.35, .46, .50), vec3(.32, .26, .23));
+    const vec3 JM[40] = vec3[40](vec3(.945, .925, .885), vec3(.44, .42, .42), vec3(.975, .96, .93), vec3(.36, .60, .61), vec3(.27, .27, .29), vec3(.92, .85, .72), vec3(.48, .34, .27), vec3(.97, .93, .85), vec3(.76, .44, .32), vec3(.26, .24, .24),
+      vec3(.66, .73, .64), vec3(.42, .49, .43), vec3(.93, .92, .86), vec3(.90, .63, .53), vec3(.24, .29, .27), vec3(.80, .785, .765), vec3(.46, .46, .48), vec3(.94, .93, .90), vec3(.93, .73, .38), vec3(.28, .29, .32),
+      vec3(.84, .66, .45), vec3(.54, .39, .30), vec3(.95, .88, .77), vec3(.37, .49, .52), vec3(.30, .24, .21), vec3(.90, .69, .59), vec3(.56, .38, .33), vec3(.96, .92, .85), vec3(.44, .59, .56), vec3(.31, .27, .27),
+      vec3(.74, .55, .45), vec3(.42, .33, .29), vec3(.93, .86, .76), vec3(.88, .79, .60), vec3(.25, .25, .27), vec3(.70, .76, .76), vec3(.36, .44, .48), vec3(.95, .945, .91), vec3(.85, .47, .33), vec3(.24, .29, .33));
+    // gH, techo; gT, orilla de la pared; gL, largo; gNb crujías de gBw; planta baja de gFb y pisos de gFh, gNp en total; huecos típicos (medio tamaño y centro) arriba y abajo; gCa, 0 colinda, .5 da a un patio, 1 a la calle
+    int gF; float gH, gT, gL, gBw, gNb, gFb, gFh, gNp, gCa; vec2 gVe, gVc, gBe, gBc; uint gSe; vec3 cM, cP, cP2, cX, cD;
+    void plan(int f, float H, float T, float L, float ca, uint s, float q, bool vj) { gH = H; gT = T; gL = L; gCa = ca; gSe = s; float r = suerte(s, 1u), bt = 3.43, fb = 4.2, fh = 3.7;
+      gF = f > 0 ? f : vj ? (H > 26. ? 5 : H > 15. ? (r < .5 ? 3 : r < .75 ? 4 : 5) : r < .66 ? 1 : 3) : H < 7.6 ? 8 : H < 11. ? (r < .5 ? 9 : 3) : H < 26. ? (r < .5 ? 4 : r < .8 ? 3 : 5) : r < .48 ? 4 : 5;
+      if (gF == 2) { bt = 3.93; fb = 5.3; fh = 3.9; } else if (gF == 3) { bt = 3.87; fb = 3.9; fh = 3.07; } else if (gF == 4) { bt = 3.57; fb = 3.3; fh = 2.93; } else if (gF == 5) { bt = 3.17; fb = 4.7; fh = 3.47; } else if (gF == 6) { bt = 3.03; fb = 5.1; fh = 3.77; }
+      else if (gF == 7) { bt = 6.13; fb = 7.3; fh = 6.1; } else if (gF == 8) { bt = 3.63; fb = 3.1; fh = 2.87; } else if (gF == 9) { bt = 3.33; fb = 3.; fh = 2.83; } else if (gF == 10) { bt = 4.27; fb = 4.4; fh = 3.6; }
+      float np = max(0., floor((H - fb) / fh + .5)), k = H / (fb + np * fh); gFb = fb * k; gFh = fh * k; gNp = np + 1.; gNb = max(1., floor(L / bt + .36)); gBw = L / gNb;
+      if (gF < 3) { int i = 5 * int(suerte(s, 12u) * 10.); cM = JC[i]; cP = JC[i + 1]; cP2 = JC[i + 2]; cX = JC[i + 3]; cD = JC[i + 4]; if (gF == 2) { cM = vec3(.90, .84, .72); cP = vec3(.68, .58, .47); cP2 = vec3(.86, .79, .67); cX = vec3(.93, .78, .47); } }
+      else { int i = 5 * int(suerte(s, 12u) * 8.); cM = JM[i]; cP = JM[i + 1]; cP2 = JM[i + 2]; cX = JM[i + 3]; cD = JM[i + 4]; if (!vj) { cM = muro(q, fract(q * 17.3), H); cP2 = mix(cM, vec3(.98, .955, .90), .72); cP = mix(cM * .5, vec3(.42, .39, .38), .5); } }
+      gVe = vec2(min(.56, gBw * .22), gFh * .36); gVc = vec2(0., gFh * .42); gBe = vec2(min(gBw * .40, 1.45), gFb * .34); gBc = vec2(0., gFb * .35);
+      if (gF == 2) { gVe = vec2(gBw * .36, gFh * .30); gVc.y = gFh * .5; gBe = vec2(gBw * .5 - .45, gFb * .42); gBc.y = gFb * .42; } else if (gF == 3) { gVe = vec2(gBw * .44, gFh * .27); gVc.y = gFh * .56; gBe = vec2(gBw * .5 - .24, gFb * .5 - .48); gBc.y = gBe.y; }
+      else if (gF == 4) { gVe = vec2(gBw * .34, gFh * .34); gVc.y = gFh * .46; gBe = vec2(gBw * .36, gFb * .36); gBc.y = gBe.y; } else if (gF == 5) { gVe = vec2(gBw * .5 - .20, gFh * .37); gVc.y = gFh * .53; gBe = vec2(gBw * .5 - .25, gFb * .40); gBc.y = gBe.y; }
+      else if (gF == 6) { gVe = vec2(gBw * .5 - .05, gFh * .40); gVc.y = gFh * .5; gBe = vec2(gBw * .5 - .10, gFb * .43); gBc.y = gBe.y; } else if (gF == 7) { gVe = vec2(gBw * .30, .5); gVc.y = gFh * .5; gBe = vec2(gBw * .32, min(gFb * .34, 2.2)); gBc.y = gBe.y; }
+      else if (gF > 7) { gVe = vec2(min(.68, gBw * .26), gFh * .24); gVc.y = gFh * .56; gBe = vec2(min(1.15, gBw * .34), gFb * .34); gBc.y = gBe.y; if (gF == 10) { gBe = vec2(gBw * .5 - .25, gFb * .33); gBc.y = gBe.y; } } }`;
+  // edificios: el volumen es un dato; colores, puertas, ventanas y manchas son un adorno que sale al azar de cada casa. De lejos, huecos planos; de cerca, el bulto que trae guadalajara-3d-fachadas.js
+  // fam: el programa de una sola familia (0, las paredes que colindan), con sus piezas; cerca dice cuánto se ve el bulto y, donde se ve todo, lo de lejos ni se calcula
+  const PARED = ({ fam = -1, piezas = "", cerca = "0.", bulto = "" } = {}) => `
+    ${LUZ} ${SOMBRA} ${FAROL} ${PLAN} ${piezas}
+    in vec3 vP; in vec3 vN; in vec2 vW, vQ; flat in vec4 vD; flat in vec2 vM; out vec4 sale; // vD: altura, largo (o área del techo), semilla, qué es (0 medianera, 1 a la calle, 2 techo). vM: del techo, su medio tamaño; de la pared, el alto del pretil y la familia; vQ, en los programas de una familia, hacia dónde corre x y si ya apareció
     bool viejo(vec2 p) { return length(p - vec2(150., 780.)) < 1300.; } // en el centro histórico, un edificio ancho y bajo es de mampostería, no una nave
-    float vano(vec2 p, vec2 c, vec2 m, vec2 e) { vec2 q = clamp((m - abs(p - c)) / e + .5, 0., 1.); return q.x * q.y; }
     void main() {
-      vec3 v = uCam - vP; float d = length(v); v /= d; vec3 n = normalize(vN); bool techo = vD.w > 1.5; float H = vD.x, L = max(vD.y, .5), q = vD.z, m = fract(q * 17.3), dentro = techo ? 0. : step(dot(n, v), 0.); n *= 1. - 2. * dentro;
-      vec2 e = fwidth(techo ? vP.xy : vW) + 1e-4; float px = max(e.x, e.y), vid = 0., ao = 1., on = 0.; vec3 a = muro(q, m, H), lz = vec3(1., .70, .34);
-      bool nave = L > (techo ? 650. : 34.) && H < 15. && !viejo(vP.xy);
-      if (nave) a = mix(a, vec3(.90, .87, .80), .6);
+      vec3 v = uCam - vP; float d = length(v); v /= d; vec3 n = normalize(vN); bool techo = ${fam < 0 ? "vD.w > 1.5" : "false"}, vj = viejo(vP.xy); float H = vD.x, L = max(vD.y, .5), q = vD.z, m = fract(q * 17.3), dentro = techo ? 0. : step(dot(n, v), 0.); n *= 1. - 2. * dentro;
+      vec2 e = fwidth(techo ? vP.xy : vW) + 1e-4; float px = max(e.x, e.y), ao = 1., nl = dot(n, SOL), tapa = 1., so = -1.; vec3 a, em = vec3(0.);
+      bool nave = L > (techo ? 650. : 34.) && H < 15. && !vj; uint s = revuelve(uint(q * 16777216.) + uint(H * 256.) * 977u); int cod = int(vM.y + .5), es = cod >> 4;
       if (techo) { // la tapa: el mismo papel, más claro, con la orilla del corte
+        a = muro(q, m, H); if (nave) a = mix(a, vec3(.90, .87, .80), .6);
         a = mix(a, vec3(.985, .955, .885), .34); if (vM.x > 0.) { vec2 b = vM - abs(vQ); float o = max(min(b.x, b.y), 0.); a *= 1. - .10 * sube(.9 + px, .5, o) * sube(1.2, .3, px); if (nave) { float u = vM.x > vM.y ? vQ.x : vQ.y; a *= 1. - .07 * step(.5, fract(u / 9.)) * sube(5., 1.5, px); } } }
-      else if (dentro > .5) a = mix(a, vec3(.80, .74, .66), .5);
-      else {
-        float z = vW.y, calle = vD.w, est = azar(vec2(q * 77., 9.)), r0 = azar(vec2(q * 311., 5.)); ao = mix(.62, 1., sube(-.5, min(H, 7.), z)); a = calle < .5 && H < 15. ? mix(a, vec3(.86, .80, .71), .35) : a;
-        // ventanas cortadas en el papel: una por crujía y piso; la planta baja que da a la calle lleva puertas
-        bool torre = H > 26., edif = H > 10.5; float pisos = max(1., floor(H / 3. + .35)), fh = H / pisos, nb = max(1., floor(L / (torre ? 3. : edif ? 3.3 : 3.7) + .2)), bw = L / nb, k = torre ? sube(1.9, .7, px) : sube(.95, .35, px), media = .16;
-        vec2 id = floor(vec2(vW.x / bw, z / fh)), p = vec2(vW.x - (id.x + .5) * bw, z - id.y * fh), h = vec2(.62, .62), ce = vec2(0., fh * .52); float r1 = azar(id + q * 517.), r2 = azar(id + q * 911. + 33.); bool puerta = false, hay = calle > .5 || H > 15. || (r0 > .5 && r1 > .7);
-        if (nave) { hay = calle > .5 && id.y < .5 && r1 < .22; h = vec2(1.5, 1.5); ce.y = 1.5; puerta = true; }
-        else if (id.y < .5 && calle > .5) { puerta = r1 < .62; if (puerta) { h = vec2(r1 < .30 ? min(bw * .40, 1.35) : r1 < .44 ? .50 : min(bw * .42, 1.6), r1 < .44 ? 1.12 : 1.2); ce.y = h.y; } }
-        else if (edif) { if (est < .42) { h = vec2(bw * .27, fh * .25); media = .27; } else if (est < .66) { h = vec2(bw * .20, fh * .33); media = .26; } else if (est < .84) { h = vec2(bw * .39, fh * .24); media = .37; } else { h = vec2(bw * .5, fh * .22); media = .44; } }
-        if (id.y > pisos - .5 || z < 0.) hay = false; if (!hay) media = 0.;
-        if (hay) { float g = vano(p, ce, h, e); vec3 v = puerta ? (r2 < .35 ? vec3(.38, .27, .23) : r2 < .6 ? vec3(.63, .36, .27) : r2 < .8 ? vec3(.33, .47, .49) : vec3(.88, .82, .71)) : torre ? mix(a * .50, vec3(.22, .33, .38), .55) : mix(a * .42, vec3(.20, .25, .30), .6);
-          v *= 1. - .35 * sube(ce.y + h.y - .16 - e.y, ce.y + h.y - .16 + e.y, p.y); vid = g * (puerta && r1 < .44 ? 0. : 1.); a = mix(a, v, g * k); vid = mix(media, vid, k); a = mix(a, torre ? mix(a * .5, vec3(.22, .33, .38), .55) : a * .5, media * (1. - k)); }
-        if (torre) a *= 1. - .06 * step(.5, fract(id.y * .5)) * k;
-        on = step(.52, azar(id + q * 131. + 7.)); if (r2 > .86) lz = vec3(1., .88, .62);
-        if (uN > 0. && k < 1.) { float s = 3.2 * exp2(ceil(log2(max(px * .55, .25)))); vec2 c2 = vec2(vW.x, z) / s; on = mix(sube(.70, .72, azar(floor(c2) + q * 57.)) * sube(.46, .14, length(fract(c2) - .5)) * 2.4 * step(.02, media) * step(z, H), on, k); }
-        a = mix(a, a * 1.12 + .03, sube(H + .02, H + .12, z)); }
-      a *= .985 + .03 * grano(techo ? vP.xy * 3.1 : vW * 3.1 + q * 50.); vec3 al = a; float nl = max(dot(n, SOL), 0.), w = nl > 0. ? solea(vP, n, 1.) : 0.; vec3 s = noche(papel(a * (techo ? 1. : .965), nl, w, ao));
-      if (uN > 0.) s += uN * (lz * min(vid, 1.) * on * .85 + KF * al * farol(vP.xy + n.xy * 2., .10) * (techo ? .10 : 1.) * exp(-max(vW.y, 0.) * (techo ? 0. : .2)) * .9);
-      sale = vec4(bruma(s, vP), 1.); }`;
+      else { plan(${fam > 0 ? fam : "cod & 15"}, H, H + vM.x, L, es == 1 ? 0. : es == 2 ? .5 : es == 3 || vj ? 1. : vD.w, s, q, vj); a = cM;
+        if (dentro > .5) a = mix(a, vec3(.80, .74, .66), .5);
+        else { float cer = ${cerca}; if (cer < 1.) { // de lejos, los huecos y las cornisas del plan, sin bulto
+          float z = vW.y, iy = z < gFb ? 0. : min(1. + floor((z - gFb) / gFh), gNp), ix = clamp(floor(vW.x / gBw), 0., gNb - 1.); bool baja = iy < .5, hay = z > 0. && iy < gNp - .5 && gCa > .2 && L > 2.2; uint w = s + uint(ix) * 71u + uint(iy) * 1259u; if (gCa < .2) a = mix(a, vec3(.86, .80, .71), .35);
+          vec2 h = baja ? gBe : gVe, p = vec2(vW.x - (ix + .5) * gBw, z - (baja ? 0. : gFb + (iy - 1.) * gFh)) - (baja ? gBc : gVc); float k = sube(.55, .22, px / gBw), vid = hay ? mix(4. * h.x * h.y / (gBw * (baja ? gFb : gFh)), cubre2(p, h, e), k) : 0., on = step(.52, suerte(w, 28u));
+          ao = mix(.70, 1., sube(-.5, min(H, 5.), z)); a = mix(a, mix(a * .44, gF == 5 || gF == 6 ? vec3(.27, .37, .42) : vec3(.23, .25, .28), .6) * (1. - .30 * k * cubre(p.y - h.y, .22, e.y)), vid);
+          float li = abs(fract((z - gFb) / gFh + .5) - .5) * gFh; if (hay && !baja && gF != 6) a = mix(a, cP2, .75 * cubre(li, .13, e.y)); a = mix(a, cP2, cubre(z - H, .15, e.y)); a *= 1. - .22 * cubre(z - H + .42, .26, e.y); a = mix(a, a * 1.08 + .03, sube(H + .1, H + .3, z));
+          if (uN > 0.) { if (k < 1.) { float t = 3.2 * exp2(ceil(log2(max(px * .55, .25)))); vec2 c2 = vec2(vW.x, z) / t; on = mix(sube(.70, .72, azar(floor(c2) + q * 57.)) * sube(.46, .14, length(fract(c2) - .5)) * 2.4 * step(.02, vid) * step(z, H), on, k); } em = (suerte(w, 29u) > .86 ? vec3(1., .88, .62) : vec3(1., .70, .34)) * vid * on * .8; } }
+          ${bulto}
+        } }
+      a *= .985 + .03 * grano(techo ? vP.xy * 3.1 : vW * 3.1 + q * 50.); nl = max(nl, 0.); float w = nl > 0. ? (so < 0. ? solea(vP, n, 1.) : so) * tapa : 0.; vec3 c = noche(papel(a * (techo ? 1. : .965), nl, w, ao));
+      if (uN > 0.) c += uN * (em + KF * a * farol(vP.xy + n.xy * 2., .10) * (techo ? .10 : 1.) * exp(-max(vW.y, 0.) * (techo ? 0. : .2)) * .9);
+      sale = vec4(bruma(c, vP), 1.); }`;
   const NADA = "void main() {}";
   // caja: una esquina del cubo por vértice; lo demás, por edificio. El pretil hace la pared más alta que el techo
   const VCAJA = `
@@ -105,17 +127,19 @@
     layout(location=6) in float ang; layout(location=7) in float h8; layout(location=8) in float t8; layout(location=9) in float zb;
     uniform mat4 uVP; uniform vec2 uO; uniform float uS; out vec3 vP; out vec3 vN; out vec2 vW, vQ; flat out vec4 vD; flat out vec2 vM;
     float azar(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    uint revuelve(uint x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; return x ^ (x >> 16); }
     vec2 gira(vec2 q) { float a = ang * 3.14159265 / 256., c = cos(a), s = sin(a); return vec2(q.x * c - q.y * s, q.x * s + q.y * c); }`;
   const VCASA = VCAJA + `
-    void main() { float h = h8 * h8 / 256.; vec2 m = vec2(l, w) / 10., p = vec2(cx, cy); float A = m.x * m.y, pre = A < 14. || min(m.x, m.y) < 2.4 ? 0. : h > 24. ? 1.3 : h > 10. ? .9 : A > 650. ? .5 : .25 + .75 * azar(p.yx + 7.);
+    layout(location=10) in float fam; // familia y, por cara, si colinda o da a la calle: guadalajara-3d-fachadas.js
+    void main() { uint r = revuelve(uint(cx) * 65536u + uint(cy)); float h = h8 * h8 / 256.; vec2 m = vec2(l, w) / 10., p = vec2(cx, cy); float A = m.x * m.y, pre = A < 14. || min(m.x, m.y) < 2.4 ? 0. : h > 24. ? 1.3 : h > 10. ? .9 : A > 650. ? .5 : .25 + .75 * float(revuelve(r + 7u) >> 8) / 16777216.;
       bool te = nor.z > .5; float z = esq.z > 0. ? (h + (te ? 0. : pre)) * uS : -5.; int cara = nor.x > .5 ? 0 : nor.x < -.5 ? 1 : nor.y > .5 ? 2 : 3; vec2 q = esq.xy * m;
-      vP = vec3(uO + vec2(cx, -cy) / 32. + gira(q), zb / 10. + z); vN = vec3(gira(nor.xy), nor.z); vQ = q; vM = te ? m * .5 : vec2(0.); float L = nor.x != 0. ? m.y : m.x; vW = vec2((nor.x != 0. ? esq.y : esq.x) * L + L * .5, z);
-      vD = vec4(h, te ? A : L, fract(floor(t8 / 16.) / 16. + azar(p) * .0625 + azar(p + 3.) * .5), te ? 2. : float((int(t8) >> cara) & 1)); gl_Position = uVP * vec4(vP, 1.); }`;
+      vP = vec3(uO + vec2(cx, -cy) / 32. + gira(q), zb / 10. + z); vN = vec3(gira(nor.xy), nor.z); vQ = q; int fa = int(fam); vM = te ? m * .5 : vec2(pre, float(fa & 15 | (fa >> 4 + 2 * cara & 3) << 4)); float L = nor.x != 0. ? m.y : m.x; vW = vec2((nor.x != 0. ? esq.y : esq.x) * L + L * .5, z);
+      vD = vec4(h, te ? A : L, float((uint(t8) / 16u << 20) + (r >> 12) + (revuelve(r) >> 9) & 0xFFFFFFu) / 16777216., te ? 2. : float((int(t8) >> cara) & 1)); gl_Position = uVP * vec4(vP, 1.); }`;
   const VCONTORNO = `
-    layout(location=0) in vec3 pos; layout(location=1) in float lar; layout(location=2) in vec4 dat; layout(location=3) in float av; layout(location=4) in float sem;
+    layout(location=0) in vec3 pos; layout(location=1) in float lar; layout(location=2) in vec4 dat; layout(location=3) in float av; layout(location=4) in float sem; layout(location=5) in float fam;
     uniform mat4 uVP; uniform vec2 uO; uniform float uS; out vec3 vP; out vec3 vN; out vec2 vW, vQ; flat out vec4 vD; flat out vec2 vM;
-    void main() { float h = dat.x * dat.x / 256.; int b = int(dat.y); bool te = (b & 4) > 0; float z = (b & 2) > 0 ? (h + (te ? 0. : h > 24. ? 1.3 : h > 10. ? .9 : .6)) * uS : -5.;
-      vN = te ? vec3(0., 0., 1.) : vec3((dat.zw - 128.) / 127., 0.); vP = vec3(uO + vec2(1000. + pos.x / 16., -1000. - pos.y / 16.), pos.z / 10. + z); vW = vec2(av / 10., z); vQ = vec2(0.); vM = vec2(0.); vD = vec4(h, te ? lar : lar / 10., sem / 256., te ? 2. : float(b & 1)); gl_Position = uVP * vec4(vP, 1.); }`;
+    void main() { float h = dat.x * dat.x / 256.; int b = int(dat.y); bool te = (b & 4) > 0; float pre = h > 24. ? 1.3 : h > 10. ? .9 : .6, z = (b & 2) > 0 ? (h + (te ? 0. : pre)) * uS : -5.;
+      vN = te ? vec3(0., 0., 1.) : vec3((dat.zw - 128.) / 127., 0.); vP = vec3(uO + vec2(1000. + pos.x / 16., -1000. - pos.y / 16.), pos.z / 10. + z); vW = vec2(av / 10., z); vQ = vec2(0.); vM = te ? vec2(0.) : vec2(pre, fam); vD = vec4(h, te ? lar : lar / 10., sem / 256., te ? 2. : float(b & 1)); gl_Position = uVP * vec4(vP, 1.); }`;
   // azotea: tinaco, cuarto de la escalera y aparatos, por edificio (son un adorno). La pieza va en la parte entera de pz
   const VTRASTO = VCAJA + `
     layout(location=10) in float pz; uniform vec3 uCam; uniform float uMax; out vec3 vC;
@@ -146,7 +170,7 @@
   let P;
   try {
     P = {
-      casa: compila(VCASA, PARED), contorno: compila(VCONTORNO, PARED), casaS: compila(VCASA, NADA), contornoS: compila(VCONTORNO, NADA), trastoS: compila(VTRASTO, NADA), arbolS: compila(VARBOL, NADA),
+      casa: compila(VCASA, PARED()), contorno: compila(VCONTORNO, PARED()), casaS: compila(VCASA, NADA), contornoS: compila(VCONTORNO, NADA), trastoS: compila(VTRASTO, NADA), arbolS: compila(VARBOL, NADA),
       trasto: compila(VTRASTO, `
         ${LUZ} ${SOMBRA} in vec3 vP; in vec3 vN; in vec3 vC; out vec4 sale;
         void main() { vec3 n = normalize(vN); float nl = max(dot(n, SOL), 0.); float w = nl > 0. ? solea(vP, n, 1.) : 0.; sale = vec4(bruma(noche(papel(vC * vec3(1.02, .97, .90), nl, w, 1.)), vP), 1.); }`),
@@ -343,9 +367,9 @@
     if (nc) { g.caja = gl.createVertexArray(); gl.bindVertexArray(g.caja); gl.bindBuffer(gl.ARRAY_BUFFER, cubo.v); atr(0, 3, gl.FLOAT, 24, 0); atr(1, 3, gl.FLOAT, 24, 12); g.datos = { cx, cy, l, w, an, h, t, z };
       [cx, cy, l, w].forEach((d, i) => { B(d); atr(2 + i, 1, gl.UNSIGNED_SHORT, 0, 0, 1); }); [an, h, t].forEach((d, i) => { B(d); atr(6 + i, 1, gl.UNSIGNED_BYTE, 0, 0, 1); }); B(z); atr(9, 1, gl.SHORT, 0, 0, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cubo.i); }
     // contornos: por vértice, x, y, z y avance (int16), largo o área (u16), semilla, y altura, qué es (1 da a la calle, 2 arriba, 4 techo) y normal (u8)
-    if (np) { const pn = u16(np), ph = u8(np), pt = u8(np), xy = new Int16Array(b, o, 2 * nv); o += 4 * nv; g.planos = { pn, ph, xy }; const V = new ArrayBuffer(nv * 5 * 16), vi = new Int16Array(V), vu = new Uint16Array(V), vb = new Uint8Array(V), ix = []; let k = 0, s = 0; const corte = [0];
+    if (np) { const pn = u16(np), ph = u8(np), pt = u8(np), xy = new Int16Array(b, o, 2 * nv); o += 4 * nv; g.planos = { pn, ph, pt, xy, z: new Int16Array(np) }; const V = new ArrayBuffer(nv * 5 * 16), vi = new Int16Array(V), vu = new Uint16Array(V), vb = new Uint8Array(V), ix = []; let k = 0, s = 0; const corte = [0];
       for (let e = 0; e < np; e++) { const n = pn[e], p = xy.subarray(2 * s, 2 * (s + n)); let mx = 0, my = 0, A = 0; for (let i = 0, j = n - 1; i < n; j = i++) { mx += p[2 * i]; my += p[2 * i + 1]; A += p[2 * j] * p[2 * i + 1] - p[2 * i] * p[2 * j + 1]; }
-        const zz = altura(L.x + 1000 + mx / n / 16, L.y - 1000 - my / n / 16) * 10, se = pt[e] & 240 | azar(mx, my) * 16;
+        const zz = altura(L.x + 1000 + mx / n / 16, L.y - 1000 - my / n / 16) * 10, se = pt[e] & 240 | azar(mx, my) * 16; g.planos.z[e] = zz;
         const pon = (x, y, q, nx, ny, av, la) => { const i = k * 8, j = k * 16; vi[i] = x; vi[i + 1] = y; vi[i + 2] = zz; vi[i + 3] = av; vu[i + 4] = la; vb[j + 10] = se; vb[j + 12] = ph[e]; vb[j + 13] = q; vb[j + 14] = nx; vb[j + 15] = ny; return k++; };
         for (let i = 0, j = n - 1; i < n; j = i++) { const x0 = p[2 * j], y0 = p[2 * j + 1], x1 = p[2 * i], y1 = p[2 * i + 1], D = Math.hypot(x1 - x0, y1 - y0) || 1, sg = A > 0 ? 1 : -1, nx = 128 + 127 * sg * (y1 - y0) / D, ny = 128 + 127 * sg * (x1 - x0) / D, av = Math.min(32000, D / 1.6), c = x0 & 1;
           const a = pon(x0, y0, c, nx, ny, 0, av), d = pon(x1, y1, c, nx, ny, av, av), f = pon(x1, y1, c | 2, nx, ny, av, av), q = pon(x0, y0, c | 2, nx, ny, 0, av); ix.push(a, d, f, a, f, q); }
@@ -491,10 +515,11 @@
   const talla = (L, ahora) => { const k = quieto.matches ? 1 : lim((ahora - L.g.nace) / 900, 0, 1); if (k < 1) crece = true; else if (!L.g.listo) { L.g.listo = true; nSombra++; } return 1 - (1 - k) ** 3; };
   // según la distancia, solo los edificios más grandes; los demás ya van pintados en el suelo
   const parte = (L) => L.dist < Q.entero ? 1 : lim((Q.entero / L.dist) ** 1.35, .02, 1);
-  const casas = (pc, pt, vis, ahora, m) => { let u = usa(pc, m);
-    for (const L of vis) if (L.g && L.g.caja && L.dist < Q.ver * 1.15) { gl[L.dist > 900 && !(m && m !== vp) ? "enable" : "disable"](gl.CULL_FACE); gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, talla(L, ahora)); gl.bindVertexArray(L.g.caja); gl.drawElementsInstanced(gl.TRIANGLES, 30, gl.UNSIGNED_BYTE, 0, Math.ceil(L.g.nc * parte(L))); }
-    gl.disable(gl.CULL_FACE); u = usa(pt, m);
-    for (const L of vis) if (L.g && L.g.contorno && L.dist < Q.ver * 1.15) { gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, talla(L, ahora)); gl.bindVertexArray(L.g.contorno); gl.drawElements(gl.TRIANGLES, L.g.corte[Math.ceil(L.g.np * parte(L))], gl.UNSIGNED_INT, 0); } };
+  // uQ: los cuadros de la losa cuyas paredes ya dibuja, familia por familia, guadalajara-3d-fachadas.js
+  const casas = (pc, pt, vis, ahora, m) => { let u = usa(pc, m), q = u["uQ[0]"];
+    for (const L of vis) if (L.g && L.g.caja && L.dist < Q.ver * 1.15) { gl[L.dist > 900 && !(m && m !== vp) ? "enable" : "disable"](gl.CULL_FACE); gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, talla(L, ahora)); if (q) gl.uniform4uiv(q, L.celdas); gl.bindVertexArray(L.g.caja); gl.drawElementsInstanced(gl.TRIANGLES, 30, gl.UNSIGNED_BYTE, 0, Math.ceil(L.g.nc * parte(L))); }
+    gl.disable(gl.CULL_FACE); u = usa(pt, m); q = u["uQ[0]"];
+    for (const L of vis) if (L.g && L.g.contorno && L.dist < Q.ver * 1.15) { gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, talla(L, ahora)); if (q) gl.uniform4uiv(q, L.celdas); gl.bindVertexArray(L.g.contorno); gl.drawElements(gl.TRIANGLES, L.g.corte[Math.ceil(L.g.np * parte(L))], gl.UNSIGNED_INT, 0); } };
   // árboles por cuadros de 250 m; los seguidos con el mismo detalle van juntos
   const bosque = (u, L, m, minimo, ahora) => { const g = L.g, q = g.cuadros; gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, talla(L, ahora) * lim((Q.arbol - L.dist) / 500, 0, 1)); let n0 = -1, a = 0, b = 0;
     const saca = () => { if (n0 < 0 || b <= a) return; gl.bindVertexArray(g.arbol[n0]); gl.bindBuffer(gl.ARRAY_BUFFER, g.ab); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, a * 16); if (u.uB) gl.uniform1f(u.uB, n0 ? 0 : 1); gl.drawElementsInstanced(gl.TRIANGLES, copas[n0].n, gl.UNSIGNED_SHORT, 0, b - a); };
@@ -521,7 +546,7 @@
     const conDos = (t, n) => { gl.uniform1f(u.uH, n ? 1 : 0); pon(3, n || t); pon(0, t); };
     u = usa(P.hito); for (const H of hitos) if (H.vista && H.toca && H.g && H.d) { gl.uniform3f(u.uO, H.x, H.y, H.z); gl.uniform1f(u.uEs, .01 * (H.e || 1)); gl.uniform1f(u.uPx, pixel * .6); gl.uniform4fv(u["uK[0]"], H.k); conDos(H.d, H.n); gl.bindVertexArray(H.g.vao); gl.drawElements(gl.TRIANGLES, H.g.n, gl.UNSIGNED_INT, 0); }
     u = usa(P.lejos); for (const H of hitos) if (H.vista && H.lejos && !(H.toca && H.g && H.d)) { gl.uniform3f(u.uO, H.x, H.y, H.z); gl.uniform1f(u.uEs, .01 * (H.e || 1)); gl.bindVertexArray(H.lejos); gl.drawArrays(gl.TRIANGLES, 0, H.ln); }
-    casas(P.casa, P.contorno, vis, ahora); u = usa(P.trasto); trastea(u, vis);
+    const fr = ctx.frentes, cerca = fr && fr.pinta(vp, ojo, ahora) ? vis.filter((L) => L.celdas) : []; if (cerca.length) casas(fr.casa, fr.contorno, cerca, ahora); casas(P.casa, P.contorno, cerca.length ? vis.filter((L) => !L.celdas) : vis, ahora); u = usa(P.trasto); trastea(u, vis);
     let hechos = 0; for (const L of vis) if (L.g && L.g.arboles && L.dist < Q.arbol) { if (hechos++ > 1) { crece = true; break; } L.g.arboles(); nSombra++; }
     u = usa(P.arbol); for (const L of vis) if (L.g && L.g.arbol && L.dist < Q.arbol) bosque(u, L, vp, 0, ahora); if (ctx.arboles) { ctx.arboles.lejos(u, 0); ctx.arboles.pinta(losas, vp, ojo); }
     // el suelo deja su marca y los suelos de los monumentos solo se pintan sobre ella: así no tapan nada de lo que está de pie
@@ -653,7 +678,7 @@
     return [[b.x + c * dx + s * dy, b.y - s * dx + c * dy], b.d, b.r / gr, b.a / gr, b.h, 1]; };
   // solidos: quien pone algo de pie se anota con (x0, y0, x1, y1, pon) y llama pon(x, y, medio largo, medio ancho, coseno, seno, alto, qué es): 0 detiene, 1 se tumba, 2 coche parado, 3 poste o tronco (medio largo es su radio)
   // mando lleva la cámara (coloca), juego(t, dt) corre en cada cuadro en lugar de los vuelos y las teclas, raya pinta los carriles en el tapete cercano (teje), radio dice hasta dónde hay coches y gente
-  const ctx = { arboles: null, copas, bufer, atr, mando: null, juego: null, raya: null, radio: 0, solidos: [], gl, cam, hitos, rotulos, pantalla, compila, LUZ, SOMBRA, FAROL, sombrean: [], siembran: [], echa: () => { nSombra++; sucio = true; }, usa: (...a) => usa(...a), seVe: (...a) => seVe(...a), encendida: (q) => encendida === q, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, losas, repinta: () => { nSuelo++; sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; }, get noche() { return noche; }, get ancho() { return ancho; }, get alto() { return alto; }, LADO, ANCHO, Q, capas, trae: (...a) => trae(...a) };
+  const ctx = { arboles: null, copas, bufer, atr, mando: null, juego: null, raya: null, radio: 0, solidos: [], gl, cam, hitos, rotulos, pantalla, compila, encarga, acaba, LUZ, SOMBRA, FAROL, PARED, VCASA, VCONTORNO, frentes: null, sombrean: [], siembran: [], echa: () => { nSombra++; sucio = true; }, usa: (...a) => usa(...a), seVe: (...a) => seVe(...a), encendida: (q) => encendida === q, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, losas, repinta: () => { nSuelo++; sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; }, get noche() { return noche; }, get ancho() { return ancho; }, get alto() { return alto; }, LADO, ANCHO, Q, capas, trae: (...a) => trae(...a) };
   const APARTE = { transporte: ["/guadalajara-3d-transporte.js", "__transporte"], rios: ["/guadalajara-3d-rios.js", "__rios"], avenidas: ["/guadalajara-3d-avenidas.js", "__avenidas"] }, puestas = {}, bCapa = (k) => $("#b-" + k); let encendida = "", antesNoche = 0;
   const guion = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   const trae = (src) => traidos[src] ||= guion(src).catch((e) => { delete traidos[src]; throw e; }), traidos = {};
@@ -690,7 +715,7 @@
     etiquetas = NOMBRES.map(([k, t, c, lejos]) => { const [x, y] = idx.lugares[k]; return rotula(chico ? t.replace("Potabilizadora", "Planta") : t, c, x, y, altura(x, y) + (c === "sitio" ? 60 : 8), lejos); });
     gl.enable(gl.DEPTH_TEST); const h = enHash(); marca(h); cuenta(h === "marcha"); Object.assign(cam, destino(h === "marcha" ? alLado(h) : h || "inicio"));
     mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro);
-    ctx.insiste = insiste; ctx.viaducto = insiste(() => trae("/guadalajara-3d-tren.js").then(() => window.__tren(ctx))); ctx.viaducto.then((q) => { ctx.tren = q; ctx.sombrean.push(q.sombra); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); ctx.echa(); });
+    ctx.insiste = insiste; insiste(() => trae("/guadalajara-3d-fachadas.js").then(() => window.__fachadas(ctx))).catch((e) => console.warn(e.message)); ctx.viaducto = insiste(() => trae("/guadalajara-3d-tren.js").then(() => window.__tren(ctx))); ctx.viaducto.then((q) => { ctx.tren = q; ctx.sombrean.push(q.sombra); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); ctx.echa(); });
     // los árboles de cerca esperan a que la primera imagen esté completa, seis segundos a lo más: mientras, están las bolas de lejos
     const primera = new Promise((r) => { const t0 = performance.now(), v = setInterval(() => { if ((faltan || !vida) && performance.now() - t0 < 6000) return; clearInterval(v); r(); }, 100); });
     primera.then(() => insiste(() => trae("/guadalajara-3d-arboles.js"))).then(() => window.__arboles(ctx)).then((q) => { ctx.arboles = q; for (const f of ctx.siembran) f(q); ctx.siembran = { push: (f) => f(q) }; ctx.echa(); }).catch((e) => console.warn(e.message));
