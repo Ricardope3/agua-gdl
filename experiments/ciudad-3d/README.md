@@ -169,7 +169,8 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop th
 - **Figures** are built in code (`FIG`); the cars, bench and bush are KayKit City Builder Bits, by Kay Lousberg (CC0). `hace` picks what each one does, from walking to waving a flag; the comment above `VF`'s `main` lists the codes.
 - **Crowds** are in `guadalajara-3d-gente.js`: the Akron's stands, pitch and esplanade (built when the camera comes near), and `puebla`, which fills a 500 m tile with people at
   its bus stops, plazas, parks, markets and universities, one tile a frame, and frees it when the camera leaves. The places come from `gente.gz`: the stops are SETRAN's GTFS, the rest
-  OpenStreetMap; who stands there, the shelters and the stalls are invented. No fan gear carries a crest or letters.
+  OpenStreetMap; who stands there, the shelters and the stalls are invented. No fan gear carries a crest or letters. No place lies within 1.9 m of a pool, a fountain or a wall, and only the ones
+  with 5.9 m clear all round get somebody strolling or running: those walk a circle of up to 5.6 m (`da` in `guadalajara-3d-vida.js`). The fountains drawn by hand are in `AGUA`, in the page's script.
 - Inside the outlines of `C.libres` (ground that one layer draws by itself) the promenades plant no tree, bench, pot or lamp and `puebla` stands nobody: its owner does. Whoever walks along a promenade still crosses it.
 - **`Q`** holds how many of each a phone and a desktop draw. With reduced motion everything starts still; «Movimiento» in the «Vida» menu starts it.
 - `window.__ciudad.vuela('chivas' | 'simi' | 'marcha')`, or `#marcha` in the address, opens each scene.

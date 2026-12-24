@@ -79,8 +79,9 @@ window.__multitud = (V) => {
 
   // ---- la ciudad: paradas, plazas, parques, mercados y universidades ----
   // un cuadro de medio kilómetro: paradas [x, y, rumbo, nivel] y lugares [x, y, tipo, si hay espacio para dar vueltas]
-  // nadie se para dentro de una fuente: centro y radio, con su escalón
-  const AGUA = [[95.95, 787.32, 14.3], [-4025.85, 452.15, 26.8], [748.4, 581.4, 3.6], [771.7, 548.3, 4.5]]; // la última no es agua: ahí se pone la cámara de la vista «Mariachis»
+  // nadie se para dentro de una fuente: centro y radio, con su escalón; en la Minerva tampoco entre sus flores, solo en el andador
+  const AGUA = [[95.95, 787.32, 14.3], [-4024.45, 452.21, 34.9], [748.4, 581.4, 3.6], [771.7, 548.3, 4.5]]; // la última no es agua: ahí se pone la cámara de la vista «Mariachis»
+  const moja = (x, y, m) => AGUA.some((f) => Math.hypot(x - f[0], y - f[1]) < f[2] + m);
   // ni entre la cámara y los carritos de tejuino, en la vista que los enseña (`tejuino` en guadalajara-3d.js)
   const enfrente = (x, y) => { const u = x - 106.6, v = y - 736.6, t = u * .829 + v * .559; return t > -13 && t < 17 && Math.abs(v * .829 - u * .559) < Math.max(2.5, .95 * t + .5); };
   const puebla = (q) => { const p = pila(), globeros = [], d = suerte(((q.x / 500) * 7349 + (q.y / 500) * 9151) | 0), ropa = () => d.de(ROPA), pan = () => d.de(PANTALON);
@@ -88,7 +89,7 @@ window.__multitud = (V) => {
     for (const [x, y, g, nivel] of q.paradas) { const c = Math.cos(g), s = Math.sin(g), z = altura(x, y) + .1, P = (a, l) => [x + c * a - s * l, y + s * a + c * l], casa = nivel > 1; p.pon(casa ? "parada" : "poste", ...(casa ? P(-.35, 0) : P(.7, 0)), z, 1, c, s);
       const n = Math.round([1, 3, 6, 10][nivel] * (.5 + d() * .9) * (chico ? .7 : 1)); for (let i = 0; i < n; i++) { if (casa && i < 2 && d() < .8) { const [X, Y] = P(-1.15, -.9 + i * 1.1); p.pon("sentado", X, Y, z, 1, c, s, 0, 0, ropa(), pan()); continue; } const [X, Y] = P(.1 + d() * .9, (casa ? -3.2 : -1.6) + (i + d() * .7) * (casa ? 6.4 : 3.6) / n), r = quien(X, Y, g + (d() - .5) * 1.3, 9, d() < .1 ? .68 : undefined); if (d() < .25) p.pon("mochila", ...r, ropa()); }
       if (nivel > 1 && d() < .45) { const [X, Y] = P(-.2, 5.2), W = P(-1.3, 5.2); p.pon("carrito", X, Y, z, .95, c, s, 0, 0, d.de(TOLDOS), BLANCO); quien(...W, g); quien(...P(.9, 4.8), g + Math.PI); } }
-    for (const [x, y, k, amplio] of q.lugares) { if (window.__sinGente?.some((f) => f(x, y)) || C.ajeno?.(x, y)) continue; if (chico && d() < .35) continue; const a = d() * D, u = d(), hay = C.puestos?.hay; if (hay?.(x, y, 2.6) || enfrente(x, y) || AGUA.some((f) => Math.hypot(x - f[0], y - f[1]) < f[2])) continue; const c = Math.cos(a), s = Math.sin(a), z = altura(x, y) + .06, solo = !hay?.(x, y, 12);
+    for (const [x, y, k, espacio] of q.lugares) { if (window.__sinGente?.some((f) => f(x, y)) || C.ajeno?.(x, y)) continue; if (chico && d() < .35) continue; const a = d() * D, u = d(), hay = C.puestos?.hay; if (hay?.(x, y, 2.6) || enfrente(x, y) || moja(x, y, 0)) continue; const amplio = espacio && !moja(x, y, 5.9), c = Math.cos(a), s = Math.sin(a), z = altura(x, y) + .06, solo = !hay?.(x, y, 12);
       if (k === 2 && u < .3 && solo) { p.pon("puesto", x, y, z, .95, c, s, 0, 0, d.de(TOLDOS)); quien(x - c * .4, y - s * .4, a); quien(x + c * 2, y + s * 2 + .4, a + Math.PI); if (d() < .6) quien(x + c * 2 - s, y + s * 2 + c, a + Math.PI); }
       else if (u < .34 && amplio && !hay?.(x, y, 7)) { const r = quien(x, y, a, 15); if (k === 3 || d() < .2) p.pon("mochila", ...r, ropa()); if (k === 1 && d() < .3) p.pon("perro", r[0] + .7, r[1] + .3, r[2], .9 + d() * .4, c, s, r[6], 15, d.de(PERROS)); }
       else if (u < .58) { const n = 2 + (d() < .35 ? 1 + Math.floor(d() * 2) : 0), R = .42 + n * .1; for (let i = 0; i < n; i++) { const b = a + D * i / n; quien(x + R * Math.cos(b), y + R * Math.sin(b), b + Math.PI); } }

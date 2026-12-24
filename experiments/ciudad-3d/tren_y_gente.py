@@ -10,9 +10,19 @@ from scipy.spatial import cKDTree
 GTFS = sys.argv.pop(1)   # lo demás lo lee vida.py
 import vida as V
 from vida import osm, linea, pts, largo, densa, dentro, simple
-from acera import A, B, W, I, CP, CT, calle, libre
+from acera import A, B, W, I, CP, CT, calle, edificios, libre
+from campo_akron import S as LOSAS, losa
 RIEL, BRINCO, DAR = 9.6, 15.2, np.random.default_rng(3)
 LUGAR = ['plaza', 'parque', 'mercado', 'universidad']
+# en la página un grupo o un carrito llega a 1.9 m de su lugar, y quien pasea le da la vuelta a 2 a 5.6 m (`da` en guadalajara-3d-vida.js)
+JUNTO, VUELTA = 1.9, 5.9
+def orilla(P, polis, R):   # metros de cada punto al polígono más cercano, negativos adentro; los que quedan a más de R salen en 1e9
+    D = np.full(len(P), 1e9); T = cKDTree(P); ce = np.array([(q.min(0) + q.max(0)) / 2 for q in polis]); r = np.array([np.hypot(*(q.max(0) - q.min(0))) / 2 for q in polis])
+    for q, k in zip(polis, T.query_ball_point(ce, r + R)):
+        if not k: continue
+        d = np.roll(q, -1, 0) - q; p = P[k][:, None]; u = np.clip(((p - q) * d).sum(2) / np.maximum((d ** 2).sum(1), 1e-9), 0, 1); e = np.hypot(*np.moveaxis(p - q - u[..., None] * d, 2, 0)).min(1)
+        m = (q[:, 1] > p[..., 1]) != (q[:, 1] + d[:, 1] > p[..., 1]); x = q[:, 0] + d[:, 0] * (p[..., 1] - q[:, 1]) / np.where(d[:, 1] == 0, 1, d[:, 1]); D[k] = np.minimum(D[k], np.where((m & (p[..., 0] < x)).sum(1) & 1, -e, e))
+    return D
 
 # ---- el eje del viaducto: a la mitad entre las dos vías ----
 riel = osm('riel'); de = lambda *ids: [linea(q) for q in riel if q['id'] in ids]
@@ -94,11 +104,15 @@ for q in osm('plazas') + osm('plazas_rel'):
     a = np.prod(hi - lo) * den.mean(); n = int(min([a / 26, a / 380, a / 40, a / 420][k], [340, 70, 90, 160][k])) + 2; c = c[den]
     if not len(c): continue
     _, e, w = calle(c, 6); c = c[e > w + 1.2][:n * 2]; lug += [(len(cuantos), k, *r) for r in np.round(c * 10).astype(int).tolist()]; cuantos.append(n)
-ok = libre([(x / 10, y / 10) for *_, x, y in lug]); van, sale = collections.Counter(), []
-for si, (i, *r) in zip(ok, lug):
-    if si and van[i] < cuantos[i]: van[i] += 1; sale.append(tuple(r))
+# el agua que dibujan las losas (estanques, fuentes y albercas) y los edificios de por ahí: junto a ellos no se para nadie, y quien pasea da la vuelta entera en seco
+AGUA = [p for a in sorted(LOSAS.W.glob('c*-*.gz')) for c, p in losa(*map(int, a.stem[1:].split('-')))[1] if c in (8, 9)]; E, s, lo, hi = edificios()
+sitio = np.array([(x / 10, y / 10) for *_, x, y in lug]); ok = libre(sitio); clave = lambda q: q[:, 0] * 100003 + q[:, 1]
+cu = (np.unique(np.floor(sitio / 60).astype(int), axis=0)[:, None] + np.array([(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)])).reshape(-1, 2); van = np.isin(clave(np.floor((lo + hi) / 120).astype(int)), clave(cu)) | (np.hypot(*(hi - lo).T) > 110)
+moja, topa = orilla(sitio, AGUA, VUELTA), orilla(sitio, [E[s[k]:s[k + 1]] for k in np.flatnonzero(van)], VUELTA); e = np.minimum(moja, topa); print('en el agua', int((ok & (moja < JUNTO)).sum()), 'pegados a un muro', int((ok & (topa < JUNTO)).sum()), 'de', int(ok.sum())); ok &= e > JUNTO; van, sale = collections.Counter(), []
+for si, h, (i, *r) in zip(ok, (e > VUELTA).tolist(), lug):
+    if si and van[i] < cuantos[i]: van[i] += 1; sale.append((*r, h))
 lug = np.array(sorted(set(sale), key=lambda r: (r[1] // 5000, r[2] // 5000, r)))
-Q = lug[:, 1:] / 10; _, e, w = calle(Q, 6); amplio = e > w + 6.2; i = np.flatnonzero(amplio); amplio[i] = libre(np.concatenate([Q[i] + 6 * np.array([math.cos(g), math.sin(g)]) for g in np.arange(6) * math.pi / 3])).reshape(6, -1).all(0)
+Q = lug[:, 1:3] / 10; _, e, w = calle(Q, 6); amplio = e > w + 6.2; i = np.flatnonzero(amplio); amplio[i] = libre(np.concatenate([Q[i] + 6 * np.array([math.cos(g), math.sin(g)]) for g in np.arange(6) * math.pi / 3])).reshape(6, -1).all(0); amplio &= lug[:, 3] > 0
 
 b = bytearray()
 def v(n):
@@ -109,7 +123,7 @@ zz = lambda n: v(2 * n if n >= 0 else -2 * n - 1)
 paradas = paradas[np.lexsort((paradas[:, 1], paradas[:, 1] // 5000, paradas[:, 0] // 5000))]; v(len(paradas)); a = c = 0
 for x, y, r, n in paradas: zz(x - a); zz(y - c); v(r * 4 + n); a, c = x, y
 v(len(lug)); a = c = 0
-for (k, x, y), f in zip(lug, amplio): zz(x - a); zz(y - c); v(k + 4 * f); a, c = x, y
+for (k, x, y, _), f in zip(lug, amplio): zz(x - a); zz(y - c); v(k + 4 * f); a, c = x, y
 (V.SAL / 'gente.gz').write_bytes(gzip.compress(bytes(b), 9, mtime=0))
 J = dict(columnas=col, eje=[np.round(e, 1).tolist() for e in ejes], estaciones=est, tuneles=tun); J['version'] = hashlib.sha1(bytes(b) + json.dumps(J).encode()).hexdigest()[:10]; (V.SAL / 'tren.json').write_text(json.dumps(J, ensure_ascii=False, separators=(',', ':')))
 print('viaducto, km:', [round(largo(e[:, :2]) / 1000, 2) for e in ejes], 'alto', [(float(e[:, 2].min()), float(e[:, 2].max())) for e in ejes]); print(*est, sep='\n'); print('túneles', collections.Counter(t[0] for t in tun))
