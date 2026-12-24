@@ -15,7 +15,7 @@ window.__flujo = (opciones) => {
   function* lee(b, li, lj, b0) {
     let p = 0; const v = () => { let n = 0, k = 1, c; do { c = b[p++]; n += (c & 127) * k; k *= 128; } while (c > 127); return n; }, z = () => { const n = v(); return n & 1 ? -(n + 1) / 2 : n / 2; };
     const ox = X0 + li * LADO, oy = Y1 - (lj + 1) * LADO, nc = v(), mios = []; let x = 0, y = 0;
-    for (let k = 0; k < nc; k++) { x += z(); y += z(); const J = { id: b0 + k, x: ox + x / 8, y: oy + y / 8, tipo: v(), br: [], ok: [], K: null, prim: null, fases: 1 }; for (let n = v(); n--;) { const d = v() / 4, c = v(), sal = v(); J.br.push({ d, ctl: c >> 3, fase: c & 7, sal, ent: null, sale: null, rod: null }); if (c >> 3 === 3) J.fases = max(J.fases, (c & 7) + 1); } mios.push(J); if (k % 200 === 199) yield; }
+    for (let k = 0; k < nc; k++) { x += z(); y += z(); const J = { id: b0 + k, x: ox + x / 8, y: oy + y / 8, az: suelo(ox + x / 8, oy + y / 8), tipo: v(), br: [], ok: [], K: null, prim: null, fases: 1 }; for (let n = v(); n--;) { const d = v() / 4, c = v(), sal = v(); J.br.push({ d, ctl: c >> 3, fase: c & 7, sal, ent: null, sale: null, rod: null }); if (c >> 3 === 3) J.fases = max(J.fases, (c & 7) + 1); } mios.push(J); if (k % 200 === 199) yield; }
     const nl = v(), noms = new TextDecoder().decode(b.subarray(p, p + nl)).split("\n"); p += nl; const calles = []; let u = 0;
     for (let n = v(), q = 0; q < n; q++) { u += v(); const A = b0 + u, B = A + z(), br = v(), fl = v(), ca = v(), w = v() / 20, vel = v() * 5 / 3.6, nom = noms[v()], e = { id: ids++, A, B, ba: br & 15, bb: br >> 4, cl: (fl & 7) + 5, uno: !!(fl & 8), lig: !!(fl & 16), ring: !!(fl & 32), priv: !!(fl & 64), niv: (fl >> 7 & 3) - 1, w, vel, nom, n: [ca & 7, ca >> 3], fle: [null, null] };
       for (const i of [0, 1]) if (fl & 512 << i) e.fle[i] = Array.from({ length: e.n[i] }, ((m) => (_, k) => m / 2 ** (3 * k) & 7)(v()));
@@ -26,10 +26,12 @@ window.__flujo = (opciones) => {
     let k = 0; for (const e of calles) { liga(e); if (++k % 100 === 0) yield; }
     losas.set(li + "," + lj, { mios, calles });
   }
+  // la suerte de cada calle y de cada cruce sale de dónde está: la misma en cada visita, sin importar en qué orden lleguen las losas
+  function suelo(...v) { return v.reduce((t, q, i) => (t * 31 + abs(Math.round(q * 8)) * (i + 3)) % 99991, 7); }
   // redondea las esquinas del trazo y guarda, por punto, la distancia, la normal a la derecha y la velocidad que aguanta la curva
   function traza(e, P) {
     const Q = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const [a, b, c] = [P[i - 1], P[i], P[i + 1]], u = hypot(b[0] - a[0], b[1] - a[1]), v = hypot(c[0] - b[0], c[1] - b[1]); if (u < .05 || v < .05) continue; const g = abs(giro(atan2(b[1] - a[1], b[0] - a[0]), atan2(c[1] - b[1], c[0] - b[0]))); if (g < .12) { Q.push(b); continue; } const r = min(u * .48, v * .48, 3 + g * 4), p = [b[0] + (a[0] - b[0]) * r / u, b[1] + (a[1] - b[1]) * r / u], q = [b[0] + (c[0] - b[0]) * r / v, b[1] + (c[1] - b[1]) * r / v], m = g > .5 ? 6 : 3; for (let k = 0; k <= m; k++) { const t = k / m, s = 1 - t; Q.push([p[0] * s * s + 2 * b[0] * s * t + q[0] * t * t, p[1] * s * s + 2 * b[1] * s * t + q[1] * t * t]); } }
-    Q.push(P[P.length - 1]); const n = Q.length, X = e.X = new Float32Array(n), Y = e.Y = new Float32Array(n), S = e.S = new Float32Array(n), N = e.N = new Float32Array(2 * n); for (let i = 0; i < n; i++) { X[i] = Q[i][0]; Y[i] = Q[i][1]; if (i) S[i] = S[i - 1] + hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); } e.L = S[n - 1];
+    Q.push(P[P.length - 1]); const n = Q.length, X = e.X = new Float32Array(n), Y = e.Y = new Float32Array(n), S = e.S = new Float32Array(n), N = e.N = new Float32Array(2 * n); for (let i = 0; i < n; i++) { X[i] = Q[i][0]; Y[i] = Q[i][1]; if (i) S[i] = S[i - 1] + hypot(X[i] - X[i - 1], Y[i] - Y[i - 1]); } e.L = S[n - 1]; e.az = suelo(P[0][0], P[0][1], P[P.length - 1][0], P[P.length - 1][1]);
     const rum = []; for (let i = 0; i < n - 1; i++) rum.push(atan2(Y[i + 1] - Y[i], X[i + 1] - X[i])); e.lento = [];
     for (let i = 0; i < n; i++) { const a = rum[max(0, i - 1)], b = rum[min(n - 2, i)], g = giro(a, b), m = a + g / 2, k = (e.cl < 7 && !e.uno ? 1 + min(.17, abs(g) * .5) : 1) / max(.5, cos(g / 2)); N[2 * i] = sin(m) * k; N[2 * i + 1] = -cos(m) * k; if (i && i < n - 1) { const l = max(2.5, (S[i + 1] - S[i - 1]) / 2), v = sqrt(2.3 * l / max(1e-4, abs(g))); if (v < e.vel * 1.2) e.lento.push([S[i], max(2.6, v)]); } }
   }
