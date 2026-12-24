@@ -88,6 +88,7 @@ for p in mapa_colonias promesas publicaciones zonas_json simple_page videos colo
   step "$p.py --check" python3 "pipelines/$p.py" --check
 done
 step "cortes.py --check" python3 experiments/ciudad-3d/cortes.py --check
+step "juego mapa.py --check" python3 experiments/ciudad-3d/juego/mapa.py --check
 step "siapabot gen.py --check" python3 experiments/siapabot/gen.py --check
 step "check_web.mjs" node scripts/check_web.mjs
 step "lint_copy.py" python3 scripts/lint_copy.py
