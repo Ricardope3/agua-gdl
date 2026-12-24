@@ -126,7 +126,7 @@ window.__persona = ({ FIJO, T1, T2 }) => {
 // ---- quiénes son: cada uno es una figura (de cerca, `p_nombre`; más lejos la misma persona con menos triángulos, `p_nombreL`) y se repite con otra ropa ----
 // La ropa, los peinados y lo que traen se copiaron de fotos de gente en el Centro y en puestos de tejuino; nadie es una persona de verdad. talla: qué tan alto, de 1.76 m. hace: su movimiento. m1 y m2: colores para la ropa de arriba y de abajo, si no son los de siempre
 (window.__figurasMas ||= []).push((V) => {
-  const { FIG, hoja, T1, FIJO } = V, P = window.__persona(V), sombra = {}, G = window.__elenco = {};
+  const { FIG, hoja, T1, FIJO } = V, P = window.__persona(V), sombra = {}, G = window.__elenco ||= {};
   const n = (nom, o, { talla = o.nino ? [.66, .74] : o.mujer ? [.89, .96] : [.95, 1.03], hace = 47, m1, m2, luego } = {}) => { for (const fino of [1, 0]) window.__porPartes(FIG, "p_" + nom + (fino ? "" : "L"), function* () { const h = hoja(); yield* P.partes(h, { ...o, fino }); yield; if (luego) yield* luego(h, fino); return h; }); G["p_" + nom] = { talla, hace, m1, m2, sentada: o.asiento ? 1 : 0, nino: o.nino ? 1 : 0 }; };
   const MEZCLILLA = [[.30, .38, .54], [.24, .29, .40], [.46, .56, .68], [.36, .44, .58]], OSCURO = [[.20, .20, .23], [.17, .18, .24], [.27, .26, .27]], CAFE = [.40, .26, .17], BLANCO = [.95, .94, .91], NEGRO = [.16, .15, .17], CREMA = [.93, .88, .78];
   // quien despacha
