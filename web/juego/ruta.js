@@ -67,9 +67,13 @@ self.__red = (indice, trae) => {
   // dónde pararse cerca de un punto: a media cuadra, en el carril de la derecha, con lo que falta hasta la banqueta
   const orilla = async (x, y, m = 400) => { await listas(franja(x, y, x, y, m)); let k = 1e9, b = null; cerca(x, y, m, (e, d, s) => { if (e.priv || e.ring || e.niv || e.cl > 9 || e.L < 40) return; const c = d + (e.cl > 7 ? 12 : 0); if (c < k) { k = c; b = [e, s]; } }); if (!b) return null; const [e, s0] = b, s = min(e.L - 18, max(18, s0)), i = e.n[0] ? 0 : 1, n = e.n[i], medio = e.w * (e.n[0] + e.n[1]) / 2, fuera = medio - e.w / 2, q = []; punto(e, s, 0, q); punto(e, s + 1, 0, q); let dx = q[2] - q[0], dy = q[3] - q[1]; const l = hypot(dx, dy) || 1; dx /= i ? -l : l; dy /= i ? -l : l;
     return { x: q[0] + dy * fuera, y: q[1] - dx * fuera, dx, dy, medio, fuera, nombre: e.nom, clase: e.cl, uno: e.uno, carriles: n }; };
+  // el dibujo de una losa para el mapa grande: sus calles, con puntos y clase, y los nombres con su lugar, su giro y cuánta calle derecha hay para escribirlos
+  const trama = async (i, j) => { const L = await pide(i, j); if (!L) return null; const P = [], n = [], c = [], N = new Map(), r = []; for (const e of L) { if (e.niv < 0) continue; P.push(...e.P); n.push(e.P.length / 2); c.push(e.cl); if (e.nom && !e.ring) { const q = []; punto(e, e.L / 2, 0, q); punto(e, min(e.L, e.L / 2 + 3), 0, q); N.has(e.nom) || N.set(e.nom, []); N.get(e.nom).push([e.L, e.cl, q[0], q[1], atan2(q[3] - q[1], q[2] - q[0])]); } }
+    for (const [nom, es] of N) { const puestos = []; for (const t of es.sort((a, b) => b[0] - a[0])) { if (puestos.length > 4) break; if (puestos.some((q) => hypot(q[2] - t[2], q[3] - t[3]) < 420)) continue; puestos.push(t); let largo = 0; for (const u of es) if (hypot(u[2] - t[2], u[3] - t[3]) < 260 && abs(sin(u[4] - t[4])) < .2) largo += u[0]; r.push([nom, t[2], t[3], t[4], largo, t[1]]); } }
+    return { p: new Float32Array(P), n: new Uint16Array(n), c: new Uint8Array(c), r }; };
   // hacia dónde va cada calle de un solo sentido de una losa: x, y, rumbo y clase, uno por cuadra
   const sentidos = async (i, j) => { const L = await pide(i, j); if (!L) return null; const q = []; for (const e of L) { if (!e.uno || e.ring || e.niv < 0 || e.L < 34) continue; const n = max(1, Math.round(e.L / 130)); for (let k = 0; k < n; k++) { const a = [], u = e.L * (k + .5) / n; punto(e, u, 0, a); punto(e, min(e.L, u + 2), 0, a); q.push(a[0], a[1], atan2(a[2] - a[0], a[3] - a[1]), e.cl); } } return { p: new Float32Array(q) }; };
-  return { ruta, calle, orilla, sentidos, losas, cruces, calles, suelta: () => { if (losas.size < 160) return; for (const m of [cruces, calles, losas, pend]) m.clear(); } };
+  return { ruta, calle, orilla, sentidos, trama, losas, cruces, calles, suelta: () => { if (losas.size < 160) return; for (const m of [cruces, calles, losas, pend]) m.clear(); } };
 };
 
 if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) {
