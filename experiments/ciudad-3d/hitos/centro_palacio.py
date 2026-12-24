@@ -243,17 +243,12 @@ def azotea(s):
     x0, y0, x1, y1 = p2[0] - .6, p2[1] - .6, p2[2] + .6, p2[3] + .6; q = rect(x0, y0, x1, y1); s.prisma(q, AZ - .1, 16.6, 'blanco_p'); v = .5; m = ((x0 + x1) / 2, (y0 + y1) / 2, 20.6); w = [(x0 - v, y0 - v, 16.5), (x1 + v, y0 - v, 16.5), (x1 + v, y1 + v, 16.5), (x0 - v, y1 + v, 16.5)]; [s.plano([w[i], w[(i + 1) % 4], m], 'vidriera') for i in range(4)]; s.tapa([t[:2] for t in w], 16.49, 'blanco_p', abajo=True)
     for a, b, c, d, z in ((-26, 40, -4, 60, 19.5), (-2, 38, 22, 52, 17.2), (24, 40, 33, 66, 16.0)): s.prisma(rect(a, b, c, d), AZ - .1, z, 'blanco_p'); s.nivel_(2, lambda: s.barrido(rect(a, b, c, d), [(0, -.3), (.16, -.2), (.16, .1), (-.2, .3), (-.2, 0)], C, z=z)); s.tapa(rect(a, b, c, d), z, 'azotea')
 
-def bolardo(s):
-    """Los postes de la orilla de la banqueta."""
-    s.torno([(.17, 0), (.17, .10), (.11, .14), (.105, .66), (.145, .72), (.145, .82), (.09, .95), (0, 1.0)], F, n=6, suave=False)
-
 def modela(s):
     with s.fino(1.5): portada(s)
     frente(s)
     with s.fino(1.1): pabellon(s, -1); pabellon(s, 1)
     with s.fino(.45): costados(s)
     with s.fino(.3): azotea(s)
-    with s.nivel(2), s.suelto(): s.repite(lambda: bolardo(s), [(x, -3.35, 0) for x in np.linspace(-31, 31, 21)])
     for x in (-30, -25, -14, -8.4, 8.4, 14, 25, 30): s.foco(x, -1.5, .3, (x, .3, 11), 6, 70)
     for e in (-1, 1): s.foco(e * 2.4, -3.2, .3, (e * 1.6, 0, 9), 9, 60); s.foco(e * 35.4, -4.6, .3, (e * 35.4, -2.4, 9), 6, 70); s.foco(e * 1.6, -2.0, 14.3, (e * .8, 0, 18), 2.2, 100)
     s.foco(0, 3.5, 4.4, None, .9)
