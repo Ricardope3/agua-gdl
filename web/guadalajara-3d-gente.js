@@ -80,7 +80,7 @@ window.__multitud = (V) => {
   // ---- la ciudad: paradas, plazas, parques, mercados y universidades ----
   // un cuadro de medio kilómetro: paradas [x, y, rumbo, nivel] y lugares [x, y, tipo, si hay espacio para dar vueltas]
   // nadie se para dentro de una fuente: centro y radio, con su escalón
-  const AGUA = [[97.4, 785.8, 10.4]];
+  const AGUA = [[97.4, 785.8, 10.4], [-4025.85, 452.15, 26.8]];
   // ni entre la cámara y los carritos de tejuino, en la vista que los enseña (`tejuino` en guadalajara-3d.js)
   const enfrente = (x, y) => { const u = x - 106.6, v = y - 736.6, t = u * .829 + v * .559; return t > -13 && t < 17 && Math.abs(v * .829 - u * .559) < Math.max(2.5, .95 * t + .5); };
   const puebla = (q) => { const p = pila(), globeros = [], d = suerte(((q.x / 500) * 7349 + (q.y / 500) * 9151) | 0), ropa = () => d.de(ROPA), pan = () => d.de(PANTALON);
