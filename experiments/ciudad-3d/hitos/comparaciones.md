@@ -421,7 +421,7 @@ El modelo junto a las fotos y los cuadros de video, casa por casa:
 
 1. **Tiendas** vacías vistas de lado: la mercancía estaba nada más al fondo. Ahora sube por las paredes.
 2. **Comedor** de la casa naranja tapiado y, en la tienda del crucero, un muro rojo donde van dos huecos, uno a cada calle.
-3. **Muros** borrosos: las piezas que se repiten gastaban una textura cada una. Al compartirla, las paredes quedaron a 24 pixeles por metro.
+3. **Muros** borrosos: las piezas que se repiten gastaban una textura cada una. Al compartirla, las paredes quedaron a 22 pixeles por metro.
 4. **De noche** todas las ventanas prendidas, los mostradores quemados y la esquina del jardín a oscuras. Se prende una de cada tres y la esquina recibe la luz del jardín.
 5. **Junto a la puerta de la casa del arco** cuelga en septiembre de 2026 un pulpo rojo que puede ser el emblema de una tienda: no se copia. En su lugar van dos sartas de chile y un sol de barro.
 

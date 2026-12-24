@@ -10,7 +10,7 @@ def mitad(q): q = q[:q.shape[0] // 2 * 2, :q.shape[1] // 2 * 2].astype(np.float3
 def webp(q, sal, cal):
     h, w = q.shape[:2]; im = bpy.data.images.new('w', w, h, alpha=False); im.colorspace_settings.name = 'sRGB'; v = np.ones((h, w, 4), np.float32); v[..., :3] = q[::-1] / 255.; im.pixels.foreach_set(v.ravel()); im.update(); im.file_format = 'WEBP'; im.save(filepath=str(sal), quality=cal); bpy.data.images.remove(im); return sal.stat().st_size // 1024
 CORTES = (.1, .2, .4, .8, 1.6)   # metros: el tamaño de pieza desde el que se corta la malla
-def ordena(b):
+def ordena(b, e=1.):
     """Las piezas sueltas (barrotes, ollas, molduras) van de mayor a menor, para que la página deje de dibujar de lejos las que ya no se ven. El tamaño de una pieza es la raíz de su largo por su ancho: un barrote cuenta como delgado. Regresa la malla, la de teléfono (sin lo menor de CORTES[1]) y cuántos índices quedan en cada corte."""
     nv, ni = struct.unpack_from('<II', b); o = 8; C = []
     for tipo in ('<i2',) * 3 + ('<u2',) * 2 + ('<i2',) * 2 + ('i1',): a = np.frombuffer(b, tipo, nv, o); o += a.nbytes; C.append(np.cumsum(a.astype(np.int64)).astype(tipo))
@@ -19,12 +19,12 @@ def ordena(b):
         m = g[F].min(1); h = g.copy(); [np.minimum.at(h, F[:, k], m) for k in range(3)]; h = h[h]
         if (h == g).all(): break
         g = h
-    q = g[F[:, 0]]; _, q = np.unique(q, return_inverse=True); n = q.max() + 1; lo, hi = np.full((n, 3), 1 << 30), np.full((n, 3), -(1 << 30)); V = P[I]; np.minimum.at(lo, q, V.min(1)); np.maximum.at(hi, q, V.max(1)); d = np.sort(hi - lo, 1) / 100.; s = np.sqrt(d[:, 2] * np.maximum(d[:, 1], .01)); clase = np.searchsorted(CORTES, s, 'right')[q]
+    q = g[F[:, 0]]; _, q = np.unique(q, return_inverse=True); n = q.max() + 1; lo, hi = np.full((n, 3), 1 << 30), np.full((n, 3), -(1 << 30)); V = P[I]; np.minimum.at(lo, q, V.min(1)); np.maximum.at(hi, q, V.max(1)); d = np.sort(hi - lo, 1) / 100. * e; s = np.sqrt(d[:, 2] * np.maximum(d[:, 1], .01)); clase = np.searchsorted(CORTES, s, 'right')[q]
     def arma(J):
         us, pr, inv = np.unique(J.ravel(), return_index=True, return_inverse=True); r = np.argsort(pr); pos = np.empty(len(us), np.int64); pos[r] = np.arange(len(us)); w = us[r]; dif = lambda v, t: np.diff(v.astype(np.int64), prepend=0).astype(t).tobytes(); X = pos[inv]
         return gzip.compress(struct.pack('<II', len(w), len(X)) + b''.join(dif(c[w], c.dtype) for c in C) + dif(X, '<i4'), 9, mtime=0), len(w), len(X)
     J = I[np.argsort(-clase, kind='stable')]; k = [int((clase >= c).sum()) * 3 for c in range(len(CORTES) + 1)]; return arma(J), arma(J[:k[2] // 3]), k
-LIGEROS = {'tonala', 'santuario', 'tonala_mercado', 'tonala_palacio', 'juarez', 'parga', 'parroquia'}   # los que van ordenados y con malla de teléfono
+LIGEROS = {'tonala', 'santuario', 'tonala_mercado', 'tonala_palacio', 'juarez', 'parga', 'parroquia', 'andador'}   # los que van ordenados y con malla de teléfono
 def limpia(P, I, D, N):
     """Donde el volumen sencillo no toca una cara que se vea, el color salió de una escondida, casi negra: se toma el de las caras claras más cercanas que miran hacia el mismo lado."""
     a = P[I].astype(float); c = a.mean(1); n = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; l = (D * np.array([.3, .59, .11])).sum(1); D2, N2 = D.copy(), N.copy(); k = 0
@@ -35,7 +35,7 @@ def limpia(P, I, D, N):
 for n in cuales or [k for k in HITOS if (T / f'{k}.gz').exists()]:
     if (T / f'{n}.gz').exists():
         shutil.copy(T / f'{n}.gz', W / f'{n}.gz')
-        if n in LIGEROS: (a, *_), (c, *_), k = ordena(gzip.decompress((T / f'{n}.gz').read_bytes())); (W / f'{n}.gz').write_bytes(a); (W / f'{n}-m.gz').write_bytes(c); print(n, 'triángulos por corte', [q // 3 for q in k], 'teléfono', len(c) // 1024, 'KB')
+        if n in LIGEROS: (a, *_), (c, *_), k = ordena(gzip.decompress((T / f'{n}.gz').read_bytes()), json.load(open(T / f'{n}.json')).get('escala', 1)); (W / f'{n}.gz').write_bytes(a); (W / f'{n}-m.gz').write_bytes(c); print(n, 'triángulos por corte', [q // 3 for q in k], 'teléfono', len(c) // 1024, 'KB')
         kb = [(W / f'{n}.gz').stat().st_size // 1024]
         for s, x in (('', 'd'), ('-n', 'n')):
             q = ppm(T / f'{n}{s}.ppm'); kb += [webp(q, W / f'{n}-{x}2.webp', 78 if n in LIGEROS else 84), webp(mitad(q), W / f'{n}-{x}1.webp', 74 if n in LIGEROS else 82)]
@@ -48,7 +48,7 @@ for n in cuales or [k for k in HITOS if (T / f'{k}.gz').exists()]:
 L = []; hs = {}
 for n, (x, y) in HITOS.items():
     if not (W / f'{n}.gz').exists(): continue
-    d = np.load(T / f'{n}-l.npz'); P, I = d['P'], d['I']; assert len(P) < 65536; m = json.load(open(T / f'{n}.json')); k = ordena(gzip.decompress((T / f'{n}.gz').read_bytes()))[2] if n in LIGEROS else None; hs[n] = dict(x=x, y=y, v=m['vertices'], i=m['indices'], alto=m['alto'], radio=m['radio'], tramas=m['tramas'], **({'cortes': k} if k else {}), lv=len(P), lt=len(I), **({'e': m['escala']} if m.get('escala', 1) != 1 else {}), **({'s': round(hundido(x, y), 2)} if abs(hundido(x, y)) > .01 else {}))
+    d = np.load(T / f'{n}-l.npz'); P, I = d['P'], d['I']; assert len(P) < 65536; m = json.load(open(T / f'{n}.json')); k = ordena(gzip.decompress((T / f'{n}.gz').read_bytes()), m.get('escala', 1))[2] if n in LIGEROS else None; hs[n] = dict(x=x, y=y, v=m['vertices'], i=m['indices'], alto=m['alto'], radio=m['radio'], tramas=m['tramas'], **({'cortes': k} if k else {}), lv=len(P), lt=len(I), **({'e': m['escala']} if m.get('escala', 1) != 1 else {}), **({'s': round(hundido(x, y), 2)} if abs(hundido(x, y)) > .01 else {}))
     Dl, Nl, k = limpia(P, I, d['D'], d['N']); print(n, 'de lejos:', k, 'caras corregidas de', len(I), flush=True)
     dif = lambda v, t: np.diff(v.astype(int), prepend=0).astype(t).tobytes(); L.append(b''.join(dif(P[:, i], '<i2') for i in range(3)) + dif(I.ravel(), '<u2') + b''.join(dif(c[:, i], 'u1') for c in (Dl, Nl) for i in range(3)))
 (W / 'lejos.gz').write_bytes(gzip.compress(b''.join(L), 9, mtime=0)); ps = {n: dict(zip(('x', 'y', 'l', 'w', 'g'), v)) for n, v in PARCHES.items() if (W / f'{n}-s2.webp').exists()}
