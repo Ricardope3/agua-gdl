@@ -137,7 +137,7 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 
 - `humedales.py` reads the Sentinel-2 windows already in `experiments/satelite/el-salto/cache` (gitignored; it downloads nothing) and writes a 65 KB image for two dams. Red: how much of the six dates each 10 m pixel was not open water. Green: how dry. Blue: how bright. The ground shader reads it only where the map already paints water (`humedal()` in the core; its two boxes, `HUM` and `HUV`, must match what the script prints).
 - **Measured** on six clear dates, 8 Oct to 17 Nov 2026, inside OpenStreetMap's outlines: El Ahogado 555.2 ha, with 6.2 open water, 509.2 plants and 39.8 neither; Las Pintas 34.8 ha, with 19.7, 6.1 and 9.0. Water is band 11 below 0.10 and plants NDVI above 0.4, as in `experiments/satelite/`. Water under plants counts as plants, and nothing here says which plant or how clean the water is.
-- **Drawn:** the greens, the mottling, the wind lines and the strip of mud, reeds and dry grass on the shore.
+- **Drawn:** the greens, the clumps, the wind lines, the darker beds (placed where the satellite sees darker plants), the thin channels (only in pixels that hold some water) and the strip of mud, reeds and dry grass on the shore.
 - Other dams and Lake Chapala stay plain water: nobody has measured them for this map.
 
 ## Trees up close (`web/guadalajara-3d-arboles.js`)

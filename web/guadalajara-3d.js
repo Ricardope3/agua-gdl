@@ -277,7 +277,7 @@
       suelo: compila(VSUELO + ` void main() { vec2 p = uR.xy + vec2(ij.x, -ij.y) * uR.zw; float e = uM.z * .8; vN = vec3(z(p - vec2(e, 0.)) - z(p + vec2(e, 0.)), z(p - vec2(0., e)) - z(p + vec2(0., e)), 2. * e); vP = vec3(p, z(p) - ij.z * uPiso); gl_Position = uVP * vec4(vP, 1.); }`, `
         ${LUZ} ${SOMBRA} ${FAROL} in vec3 vP; in vec3 vN; uniform sampler2D uT, uK, uL, uG0, uG1, uG2, uC, uBa, uHu; uniform vec4 uD, uH; uniform float uF, uTa, uHay; out vec4 sale;
         // las presas que el satélite ve cubiertas de plantas (experiments/ciudad-3d/humedales.py): rojo, cuánto no es agua abierta; verde, qué tan seco; azul, qué tan claro.
-        // Las motas, las líneas del viento y la franja de la orilla son dibujo; dónde hay plantas y dónde agua, no
+        // Las motas, los canales delgados, las líneas del viento y la franja de la orilla son dibujo; dónde hay plantas y dónde agua, no
         const vec4 HUM[2] = vec4[2](vec4(6250., -13960., 4250., 4050.), vec4(1710., -9340., 1320., 1200.)); const vec4 HUV[2] = vec4[2](vec4(0., 0., 1., 405. / 525.), vec4(0., 405. / 525., 132. / 425., 120. / 525.));
         int cual(vec2 p, float m) { for (int i = 0; i < 2; i++) { vec2 q = vec2(p.x - HUM[i].x, HUM[i].y - p.y); if (min(q.x, q.y) > -m && q.x < HUM[i].z + m && q.y < HUM[i].w + m) return i; } return -1; }
         vec3 humedal(vec2 p, float px, vec3 agua) { int i = cual(p, 0.); if (i < 0) return agua; vec2 q = vec2(p.x - HUM[i].x, HUM[i].y - p.y) / HUM[i].zw;
@@ -287,7 +287,10 @@
             vec3 v = mix(mix(vec3(.385, .50, .265), vec3(.56, .655, .345), cl), mix(vec3(.53, .455, .30), vec3(.74, .65, .455), cl), seco);
             // un tapete de menos de un metro: sin sombras de copa ni orillas oscuras. Colonias de dos o tres verdes que se encuentran, el grano de las hojas de cerca y, a trechos, las líneas en que lo junta el viento
             if (med > 0.) { vec2 t = p + 14. * vec2(grano(p / 9. + 61.) - .5, grano(p / 9. + 83.) - .5) + 5. * (grano(p / 2.7) - .5); float A = grano(t / 29. + 57.), B = grano(t / 13. + 19.), u = max(.055, px / 50.);
-              vec3 c = mix(v, v * vec3(1.13, 1.09, .98), sube(.52 - u, .52 + u, A)); c = mix(c, v * vec3(.87, .93, .96), sube(.60 - u, .60 + u, B) * .8); v = mix(v, c, med * .8); }
+              vec3 c = mix(v, v * vec3(1.13, 1.09, .98), sube(.52 - u, .52 + u, A)); c = mix(c, v * vec3(.87, .93, .96), sube(.60 - u, .60 + u, B) * .8); v = mix(v, c, med * .8);
+              // manchones más oscuros donde el satélite ve la planta más oscura, y canales delgados solo donde el pixel trae algo de agua
+              float tu = sube(.46, .26, m.b + .5 * (A - .5) + .22 * (B - .5)) * (1. - .8 * seco), ca = abs(grano((p + 16. * vec2(B, A)) / vec2(30., 21.) + 71.) - .5); v = mix(v, vec3(.30, .405, .245), tu * med * .55);
+              hay *= 1. - sube(.055, .02, ca) * sube(.985, .90, m.r) * sube(9., 3., px) * .9; if (cer > 0.) { float f = grano(p / 4.2 + 41.) * .38 + grano(p / 1.7 + 77.) * .34 + grano(p / .7 + 13.) * .28 - .5; v *= 1. + cer * (.55 + .25 * tu) * f; } }
             if (cer > 0.) { float f = grano(p / 1.5 + 3.) * .5 + grano(p / .62 + 31.) * .5 - .5, l = sube(.54, .74, grano((w + 16. * vec2(0., grano(p / 26. + 5.))) / vec2(26., 2.4) + 17.)) * sube(.50, .70, grano(p / 55. + 29.)); v *= 1. + cer * (.42 * f + .11 * l * (1. - .7 * seco)); }
             v *= mix(.80, 1., sube(.40, .70, k)); return mix(hondo, v, hay); }
         // una hoja de I metros en una ladera pe: sombra de la de arriba, canto y tono
