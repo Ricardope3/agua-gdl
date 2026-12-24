@@ -21,16 +21,16 @@ class Papel:
         s.pega(x, y, f, tono)
         if centro: s.pega(x, y, lambda X, Y: (np.hypot(X, Y) - r * .22, 0.), centro)
 def ramita(res=256):
-    """Racimo de hojas anchas; con él se hacen copas, setos y macetas."""
+    """Racimo apretado de hojas chicas; con él se hacen copas, setos y macetas."""
     p = Papel(.7, .7, res); z = np.random.default_rng(3); c = .35
-    for n, r, l, t in ((13, .135, .20, .16), (10, .085, .20, .34), (7, .03, .19, .50), (3, .0, .15, .56)):
+    for n, r, l, t in ((38, .222, .078, .10), (34, .187, .082, .18), (29, .151, .084, .26), (23, .115, .084, .34), (17, .079, .084, .42), (11, .043, .082, .49), (5, .010, .074, .55)):
         o = z.random() * 360
-        for i in range(n): g = o + 360 * i / n + z.normal() * 9; q = radians(g); p.hoja(c + r * cos(q), c + r * sin(q), l * (.85 + .3 * z.random()), g + z.normal() * 12, .46, t + z.normal() * .04)
+        for i in range(n): g = o + 360 * i / n + z.normal() * 6; q = radians(g); e = r * (1 + .07 * z.normal()); p.hoja(c + e * cos(q), c + e * sin(q), l * (.8 + .4 * z.random()), g + z.normal() * 26, .62, min(.62, t + z.normal() * .055))
     return p
 def florida(res=256, n=34, petalos=3, r=.056):
     """Rama cargada de flor: bugambilia, jacaranda."""
     p = Papel(.7, .7, res); z = np.random.default_rng(8); c = .35
-    for i in range(8): g = 360 * i / 8 + z.normal() * 14; q = radians(g); p.hoja(c + .19 * cos(q), c + .19 * sin(q), .145, g, .44, .25 + z.random() * .3)
+    for i in range(22): g = 360 * i / 22 + z.normal() * 10; q = radians(g); p.hoja(c + .23 * cos(q), c + .23 * sin(q), .092, g + z.normal() * 22, .52, .20 + z.random() * .32)
     for i in range(n): a = i * 2.39996; R = .262 * ((i + .6) / n) ** .5; p.flor(c + R * cos(a) + z.normal() * .01, c + R * sin(a) + z.normal() * .01, r * (.85 + .35 * z.random()), petalos, z.random() * 360, .84 + .13 * z.random())
     return p
 def hiedra(res=256):
@@ -55,9 +55,9 @@ def abanico(res=256):
     return p
 def rosal(res=256):
     p = Papel(.6, .6, res); z = np.random.default_rng(12); c = .3
-    for n, r, l, t in ((12, .10, .17, .16), (9, .05, .17, .36)):
-        for i in range(n): g = 360 * i / n + z.normal() * 9 + r * 100; q = radians(g); p.hoja(c + r * cos(q), c + r * sin(q), l, g, .5, t + z.normal() * .05)
-    for x, y, r in ((.20, .36, .062), (.37, .42, .066), (.42, .25, .060), (.27, .20, .058), (.31, .32, .052)):
+    for n, r, l, t in ((32, .178, .074, .10), (28, .145, .078, .18), (24, .111, .080, .27), (18, .077, .080, .36), (12, .043, .078, .44), (5, .012, .068, .50)):
+        for i in range(n): g = 360 * i / n + z.normal() * 8 + r * 100; q = radians(g); e = r * (1 + .07 * z.normal()); p.hoja(c + e * cos(q), c + e * sin(q), l * (.8 + .4 * z.random()), g + z.normal() * 24, .60, min(.60, t + z.normal() * .05))
+    for x, y, r in ((.17, .37, .044), (.29, .45, .046), (.42, .39, .043), (.46, .25, .042), (.34, .14, .045), (.19, .20, .043), (.31, .31, .048), (.12, .28, .036), (.40, .31, .036), (.25, .27, .034)):
         for k, (e, t) in enumerate(((1, .86), (.72, .95), (.45, .84), (.2, .97))): p.flor(x, y, r * e, 5, 37 * k + x * 900, t, .16)
     return p
 def mechon(res=256):
