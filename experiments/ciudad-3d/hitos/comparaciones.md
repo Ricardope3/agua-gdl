@@ -589,3 +589,15 @@ No se hornean: las arma `web/guadalajara-3d-universidades.js` en la página, con
 Las alturas son a ojo, de las fotos. Son dibujo: la cara norte de la torre, el lado poniente del museo y la barda del sur, qué estatuas hay, las plantas, los árboles, las bancas y la gente. El escudo de la torre está simplificado y las celdas solares no se contaron.
 
 Contra la versión anterior, por turnos: en la Mac, de −0.3 a +1.0 ms; en tamaño de teléfono, de noche, de +0.1 a +0.3. La primera vista que se mide siempre sale cara (hasta +6), sea cual sea: se puso una de relleno al principio. Sin probar en un teléfono de verdad.
+
+**ITESO: la entrada, la biblioteca y la Rectoría (edificio R).** Contornos de OpenStreetMap; la entrada, que no está ahí, se midió en la foto satelital de Esri. Fachadas: dos fotos de Commons (la entrada, de 2013; la biblioteca, de 2008) y dos de Cruce (la Rectoría: una de 1981 y otra de una nota de 2025).
+
+**Tec de Monterrey: el Centro de Emprendimiento (la cuña azul) y el Centro de Congresos.** La cuña, de una foto de Commons de 2007; el Centro de Congresos, de la foto de frente que publica el Tec. Que la foto de 2007 y ese contorno son el mismo edificio es lectura nuestra: coinciden el triángulo y la explanada redonda.
+
+**Universidad Panamericana: el edificio central y los salones blancos.** En Commons no hay fotos del campus: se miraron las de la universidad. El arco de la entrada va en la cara poniente, sobre la plaza.
+
+- **Ronda 1.** Los datos ponían casitas sobre las explanadas del ITESO y del Tec, que en la foto satelital están vacías: fuera, y el piso es el de las fotos (cuadros de piedra oscura, losas con tiras de ladrillo, adoquín rosa). La retícula de la cuña brillaba de más.
+- **Ronda 2.** En la UP el muro recto cruzaba por delante de la entrada curva: ahora la planta lleva su hueco. En la Rectoría del ITESO las vigas acababan en el aire y el coche pasaba la reja.
+- **Ronda 3.** De noche las ventanas prendían en azul verdoso: modo 9 de `guadalajara-3d-vida.js`, vidrio que de día guarda su color y de noche prende cálido. El frente del MUSA, con más luz.
+
+Son dibujo: los lados y las partes de atrás que no salen en fotos (la espalda de la cuña y del Centro de Congresos, el norte y el oriente de la UP, el patio y tres lados de la Rectoría), las alturas, los árboles, las celdas solares y la gente. La entrada peatonal de la UP no se puso porque no se encontró su lugar. El edificio naranja del Tec (EIAD), el auditorio del ITESO y el Poliforum siguen como cajas.
