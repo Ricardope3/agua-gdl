@@ -237,6 +237,12 @@ The umbrellas' shade is baked on the walls, so both files must place them alike:
 fails if one moved. The leaves of its pots, ball trees and climbers are the page's own shrubs, because baked leaves came out as big folded paper: `matas.py andador` prints their list (`MATAS`)
 and the model keeps only their dark insides. The five generic blocks it replaces are in `QUITA`, for the next bake of the city; until then the viewer hides them by their centre (`QUITA` in `web/guadalajara-3d.js`).
 
+**El Parián, in Tlaquepaque** (`parian.py`, 24 Dec 2026): the arcades, the patio and its kiosk are one monument. The front was measured on a photo of 23 December 2013 and the plan on the satellite
+picture; the colours are those of a video of September 2026. The ground climbs 1.3 m from one corner to the other and the page seats a monument at a single height, so the model follows
+the slope at floor level and straightens out below the cornices. The patio's floor belongs to the model, so its evening light is baked: `C.luces` lights the page's own floors, its people and its trees, not a monument.
+The paving to the kerb, the trees, the strings of bulbs, the people and what stops a car are in `web/guadalajara-3d-tlaquepaque.js`; `comensales.py parian` prints who sits on which baked chair, so
+run it again and paste its list if a table moves. The generic building and the city's trees up to the kerb are in `QUITA`, for the next bake of the city; until then `SOBRAN` in `web/guadalajara-3d.js` hides them.
+
 | File | Does |
 |---|---|
 | `sitios.py` | where each monument stands, the painted patches of ground, the generic buildings that go and how much the terrain sinks or rises (`DESNIVELES`: a sunk pitch, a sunk plaza) |
