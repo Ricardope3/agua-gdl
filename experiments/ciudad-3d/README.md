@@ -114,6 +114,22 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
 - **`Q`** holds how many of each a phone and a desktop draw. With reduced motion everything starts still; «Movimiento» in the «Vida» menu starts it.
 - `window.__ciudad.vuela('chivas' | 'simi' | 'marcha')`, or `#marcha` in the address, opens each scene.
 
+## Street stalls (`web/guadalajara-3d-puestos.js`, `-vestuario.js`, `-pisos.js`)
+
+- The first corner is three tejuino carts in front of the Cathedral, view `tejuino`. **Copied from photos:** each cart's shape, colours, goods and size, and the clothes people wear. The page's sources name the three Commons photos. **Drawn, and the page says so:** where the carts stand, who sells and who buys. Letters say only «TEJUINO», «CON NIEVE» and «CON NIEVE DE LIMÓN»: the real carts also carry business names and printed ads, left out.
+- `C.puestos` is one engine for any row of stalls. Push a class and a row from any layer, before or after it loads:
+  ```js
+  (window.__puestos ||= []).push({ clase: "mi-puesto", ancho: 3, fondo: 2.4, alto: 3, arma(d, pon) {   // metres; x towards the customer, y along the front
+    pon("carpa", 0, 0, 0, [.95, .93, .88], undefined, { lejos: 1 });                                  // figure, x, y, turn, two tints; `lejos: 1` keeps it as the far shape
+    pon.quien("sirve", -.9, 0, 0, d.de([[.9, .9, .88], [.3, .4, .6]])); } });                         // a person from the cast; `d` draws from the stall's own seed
+  window.__puestos.push({ sitios: [[x, y, heading, "mi-puesto", seed]] });                            // or { p: line, clases: [[class, weight]], paso, aire: [from, to], salta, … } for a row
+  ```
+- Three levels: whole figures within 140 m (105 on a phone), a simpler twin (`nameL`, or `sencilla()` makes one) to 430 (230), and only the `lejos` pieces to 2,600 (1,300). A stall's instances are freed as the camera moves away; each figure's shape, once built, stays in memory like the rest of `FIG`. Work is cut into steps of about 1 ms a frame; after a jump of more than 90 m it may take 5 ms until the near figures are there. Figures too big for one step are generators with a `yield` between parts (`nueva(name, shadow, function* (h) {…})`).
+- Each stall goes to `C.solidos` (kind 1), and `C.puestos.hay(x, y, m)` says if one is within `m` metres (12 at most): the crowd of the plazas uses it to keep off.
+- `guadalajara-3d-vestuario.js` is the cast: `P.partes` builds a person from options (age, build, clothes, hair, what each hand holds) and `elenco` lists 27 of them, with a simple twin each. Codes 30–34, 47 and 48 of `hace` are their gestures: drinking, serving, painting, looking at goods, chatting, waiting.
+- `C.pisos` lays real paving over the city's ground (Plaza Guadalajara's slabs, band and walk, measured on satellite and photos); `C.pisos.alto(x, y)` is its height, so nothing stands under it.
+- Cost of the corner (24 Dec 2026, middle of three runs of 40 frames, against `main`): +0.4 ms on a desktop at density 2 and +0.7 ms on a phone's screen, at 13 and 25 m.
+
 ## The eleven monuments (`hitos/`)
 
 Catedral, Templo Expiatorio, Basílica de Zapopan, Puente Matute Remus, Hospicio Cabañas, Teatro Degollado, Arcos Vallarta, La Minerva, Estadio
