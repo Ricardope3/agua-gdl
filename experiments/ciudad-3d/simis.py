@@ -63,41 +63,53 @@ def dentro(P, q):   # cuáles puntos caen dentro del polígono
 def orilla(P, S):   # metros de cada punto a la orilla del arroyo más cercano (negativo: va encima), y su clase
     a, d = S[:, :2], S[:, 2:4] - S[:, :2]; u = np.clip(((P[:, None] - a) * d).sum(2) / np.maximum((d ** 2).sum(1), 1e-6), 0, 1); e = np.hypot(*np.moveaxis(P[:, None] - a - d * u[..., None], 2, 0)) - S[:, 4]; k = e.argmin(1); return e[np.arange(len(P)), k], S[k, 5]
 
-def frente(p, n):
-    """La mejor pared para la farmacia del punto p, y dónde se para el Simi."""
+BAILA = 2.6   # metros de banqueta que pide el baile
+TAPADOS = np.array([(5241.6, 2762.5), (5232.5, 2758.7), (-2313.1, -2160.4)])   # lugares vistos en la página con una reja o una barda delante del Simi
+def frente(p, amplia=False):
+    """La mejor pared para la farmacia del punto p, y dónde se para el Simi. Con amplia, solo donde quepa él: además del lugar más cercano al punto prueba a lo largo de cada pared, metro a metro, y con un frente más angosto."""
     E, S = cerca(p, 60); mejor = None
     if not len(S): return None
     for e, (q, h, f) in enumerate(E):
         for k in range(len(q)):
             a, b = q[k], q[(k + 1) % len(q)]; L = float(np.hypot(*(b - a)))
             if L < 4.6 or h < 2.4: continue
-            t = (b - a) / L; m = np.array([t[1], -t[0]]); u = float((p - a) @ t); w = min(L - .3, 8.6); x = min(max(u, w / 2 + .15), L - w / 2 - .15); c = a + t * x; d = float(np.hypot(*(p - c)))
-            if d > 30: continue
-            o = np.arange(-w / 2 + .3, w / 2 - .2, .7); g = [orilla((c + m * r + t * o[:, None]), S) for r in (.05,)][0][0]; acera = float(g.min())
-            if acera < 1.7 or acera > 14: continue
-            # la calle queda enfrente, no a un costado: caminando hacia afuera se llega al arroyo
-            R = c + m * np.arange(.5, acera + 6, .5)[:, None]; fuera = orilla(R, S)[0]
-            if not (fuera < 0).any(): continue
-            llega = .5 + .5 * int((fuera < 0).argmax())
-            if llega > acera + 3: continue
-            Q = (c + m * np.arange(.4, min(llega, 7), .6)[:, None, None] + t * np.arange(-w / 2 + .1, w / 2, .6)[:, None]).reshape(-1, 2)
-            if any(dentro(Q, q2).any() for q2, _, _ in E): continue
-            v = d + 9 * (not f[k]) + 4 * max(0, 3 - acera) + .8 * max(0, acera - 6) + 3 * max(0, 5.4 - w) + 6 * (h < 3)
-            if mejor is None or v < mejor[0]: mejor = (v, c, m, w, h, acera, d, bool(f[k]))
+            t = (b - a) / L; m = np.array([t[1], -t[0]]); u = float((p - a) @ t)
+            for w in sorted({min(L - .3, z) for z in ((8.6, 6.4, 5.4) if amplia else (8.6,))}, reverse=True):
+                for x in [min(max(u, w / 2 + .15), L - w / 2 - .15), *(np.arange(w / 2 + .15, L - w / 2 - .14) if amplia else [])]:
+                    c = a + t * x; d = float(np.hypot(*(p - c)))
+                    if d > 30 or amplia and np.hypot(*(TAPADOS - c).T).min() < 9: continue
+                    o = np.arange(-w / 2 + .3, w / 2 - .2, .7); acera = float(orilla(c + m * .05 + t * o[:, None], S)[0].min())
+                    if acera < (BAILA if amplia else 1.7) or acera > 14: continue
+                    # la calle queda enfrente, no a un costado: caminando hacia afuera se llega al arroyo
+                    R = c + m * np.arange(.5, acera + 6, .5)[:, None]; fuera = orilla(R, S)[0]
+                    if not (fuera < 0).any(): continue
+                    llega = .5 + .5 * int((fuera < 0).argmax())
+                    if llega > acera + 3: continue
+                    Q = (c + m * np.arange(.4, min(llega, 7), .6)[:, None, None] + t * np.arange(-w / 2 + .1, w / 2, .6)[:, None]).reshape(-1, 2)
+                    if any(dentro(Q, q2).any() for q2, _, _ in E): continue
+                    v = d + 9 * (not f[k]) + 4 * max(0, 3 - acera) + .8 * max(0, acera - 6) + 3 * max(0, 5.4 - w) + 6 * (h < 3) + (.3 * (8.6 - w) + 8 * max(0, acera - 3.4) if amplia else 0)   # más adentro, guadalajara-3d-barrio.js pone jardines, rejas y coches entre la pared y la calle
+                    if mejor is None or v < mejor[0]: mejor = (v, c, m, w, h, acera, d, bool(f[k]))
     return mejor
 
 if __name__ == '__main__':
     osm = [e for e in json.loads(Path('~/Movies/agua-gdl/ciudad-3d/osm-vida/calle.json').expanduser().read_text())['elements'] if 'simi' in e.get('tags', {}).get('name', '').lower()]
     G = np.array([(e['lat'], e['lon']) if e['type'] == 'node' else np.mean([(q['lat'], q['lon']) for q in e['geometry'][:-1]], 0) for e in osm]); P = utm(*G.T) - (OX, OY); sal, sin, rep = [], [], 0
+    F, solo = {}, []; choca = lambda c, n: any(np.hypot(*(c - r[1])) < 30 for k, r in F.items() if k != n)
     for n, p in enumerate(P):
-        r = frente(p, n)
-        if not r: sin.append(n); continue
-        v, c, m, w, h, acera, d, da = r
-        if any(np.hypot(c[0] - q[0], c[1] - q[1]) < 30 for q in sal): rep += 1; continue   # otro punto con su frente a menos de 30 m: casi siempre la misma farmacia dos veces en OpenStreetMap
-        s = (n * 2654435761 >> 7) % 1000; lado = 1 if s & 1 else -1; lejos = min(max(acera - 3.6, 1.35), 2.3) if acera > 3.8 else 1.05 if acera >= 2.6 else 0
+        r = frente(p)
+        if not r: solo.append(n)
+        elif choca(r[1], n): rep += 1   # otro punto con su frente a menos de 30 m: casi siempre la misma farmacia dos veces en OpenStreetMap
+        else: F[n] = r
+    # a las de banqueta angosta y a las que no tuvieron pared se les busca otro lugar donde sí quepa el Simi; cada quien guarda su sitio en la lista y las nuevas van al final
+    for n in [k for k in F if F[k][5] < BAILA] + solo:
+        r = frente(P[n], True)
+        if r and not choca(r[1], n): F[n] = r
+        elif n in solo: sin.append(n)
+    for n, (v, c, m, w, h, acera, d, da) in F.items():
+        s = (n * 2654435761 >> 7) % 1000; lado = 1 if s & 1 else -1; lejos = min(max(acera - 3.6, 1.35), 2.3) if acera > 3.8 else 1.05 if acera >= BAILA else 0
         sal.append([*np.round(c, 2).tolist(), round(math.degrees(math.atan2(m[1], m[0])), 1), round(w, 1), round(h, 1), lado, round(lejos, 2), FORMA.get(n, s % 3), s, round(acera, 1), round(d, 1), int(da), n])
     A = np.array(sal, float); print(len(osm), 'farmacias;', len(sal), 'con frente;', len(sin), 'sin pared que sirva', sin, ';', rep, 'repetidas'); print('sin lugar para el Simi', int((A[:, 6] == 0).sum()), 'banqueta', np.percentile(A[:, 9], [0, 10, 50, 90, 100]).round(1), 'ancho', np.percentile(A[:, 3], [0, 10, 50, 90, 100]), 'casa', np.percentile(A[:, 4], [0, 10, 50, 90, 100]), 'del punto a su pared', np.percentile(A[:, 10], [0, 50, 90, 100]), 'a la calle', int(A[:, 11].sum()))
     # la página dice cuántos: si cambian, cambia también su texto
-    n, b = len(sal), int((A[:, 6] > 0).sum()); H = (REPO / 'web/guadalajara-3d.html').read_text(); print('la página dice lo mismo' if f'{n} tienen aquí un frente' in H and f'en {b} baila la botarga' in H else f'OJO: web/guadalajara-3d.html debe decir {n} frentes y {b} botargas')
+    n, b = len(sal), int((A[:, 6] > 0).sum()); H = (REPO / 'web/guadalajara-3d.html').read_text(); print('la página dice lo mismo' if f'{n} tienen aquí un frente' in H and f'en {b if b < n else "todos"} baila la botarga' in H else f'OJO: web/guadalajara-3d.html debe decir {n} frentes y {b if b < n else "todos"} con botarga')
     if '--ve' in sys.argv: Path(sys.argv[-1]).write_text(json.dumps(sal)) if sys.argv[-1].endswith('.json') else None
     else: f = REPO / 'web/capas-3d/vida.json'; J = json.loads(f.read_text()); J['simis'] = [q[:10] for q in sal]; f.write_text(json.dumps(J, ensure_ascii=False, separators=(',', ':')))
