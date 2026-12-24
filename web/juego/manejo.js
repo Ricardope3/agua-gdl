@@ -4,7 +4,7 @@
   "use strict";
   const { C, V, yo, entrada: E } = J, { sin, cos, tan, atan, atan2, hypot, abs, min, max, sign, sqrt, PI } = Math, G = 9.81, H = 1 / 240, lim = (x, a, b) => min(b, max(a, x)), mez = (a, b, k) => a + (b - a) * k, vuelta = (a) => atan2(sin(a), cos(a)), sube01 = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const entre = (P, u) => { if (u <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (u <= P[i][0]) return mez(P[i - 1][1], P[i][1], (u - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P[P.length - 1][1]; };
-  (window.__partes.flota ? Promise.resolve() : C.trae("/juego/flota.js")).then(() => { J.flota ||= window.__partes.flota(J); }, () => {}); // si no llega, se ven las figuras de la calle
+  Promise.all(["flota", "carrocerias"].map((n) => window.__partes[n] || C.trae(`/juego/${n}.js`))).then(() => { J.flota ||= window.__partes.flota(J); }, () => {}); // si no llegan, se ven las figuras de la calle
 
   // Medidas en metros y kilos: m con quien maneja; med: [medio largo, medio ancho, eje de enfrente, eje de atrás, entre llantas, llanta], las de su figura en flota.js; alto; hcg: altura del centro de peso; del: parte del peso adelante
   // hz: qué tan blandos son los resortes, adelante y atrás; amort: qué tanto frenan el rebote; barra: contra la inclinación; pico: ángulo de más agarre; vuelta: lo más que giran las llantas; lado: hasta cuántas g deja dar la vuelta el volante; tira: 0 adelante, 1 atrás; aire: resistencia
