@@ -28,9 +28,14 @@ export const leeTrazos = (L, b) => { const [nl, np, nr, nq] = new Uint32Array(b,
   for (let i = 0; i < nl; i++) { lineas.push({ clase: cl[i], p: pts(x, y, p, cu[i]), es: es.subarray(p, p + cu[i]) }); p += cu[i]; } for (let i = 0; i < nr; i++) { anillos.push({ uso: us[i], p: pts(X, Y, q, cu[nl + i]) }); q += cu[nl + i]; }
   return { lineas, anillos }; };
 
+// las alturas del suelo, en decímetros: el mismo lector que «malla» de guadalajara-3d.js (las empaca empaca.py)
+const alturas = (b, { w, h }) => { const c = new Uint32Array(b, 0, 13), B = new Uint8Array(b), z = new Uint16Array(w * h), R = w + 4, D = new Uint8Array((h + 2) * R), I = [], X = []; let e = 52, o = 52 + 2 * c[0]; for (let k = 3; k < 13; k += 2) { I.push(2 * o); X.push(o += c[k] + 1 >> 1); o += c[k + 1]; }
+  for (let j = 0, q = 0; j < h; j++) for (let i = 0, a = (j + 2) * R + 2, s = 0; i < w; i++, q++, a++) { const n = a - R, t = 2 * D[n] + D[n - 1] + D[n + 1] + D[n - 2] + D[n + 2] + D[n - R], k = t < 11 ? t < 5 ? t < 2 ? 0 : 1 : 2 : t < 24 ? 3 : 4, m = I[k]++; let d = B[m >> 1] >> 4 * (m & 1) & 15;
+    if (d > 14) d = B[X[k]++]; D[a] = d; if (d > 254) { d = B[e] | B[e + 1] << 8; e += 2; } s += d & 1 ? -(d + 1 >> 1) : d >> 1; z[q] = 10 * s + (j ? z[q - w] : 0); }
+  for (let q = c[1] * w, n = q + c[2] * w; q < n; q++) z[q] += B[o++] - 5; return z; };
+
 export const ciudad = async ({ guarda = 80, losas: DE = WEB + "ciudad/" } = {}) => {
-  const idx = JSON.parse(readFileSync(DE + "indice.json")), d = idx.denso, z = new Uint8Array(abre(WEB + "ciudad/relieve.gz")), n = d.w * d.h, v = new Uint16Array(n), Zd = new Float32Array(n);
-  for (let j = 0, k = 0; j < d.h; j++) for (let i = 0; i < d.w; i++, k++) { v[k] = (z[k] | z[n + k] << 8) + (i ? v[k - 1] : j ? v[k - d.w] : 0); Zd[k] = v[k] / 10; }
+  const idx = JSON.parse(readFileSync(DE + "indice.json")), d = idx.denso, Zd = Float32Array.from(alturas(abre(WEB + "ciudad/alturas.gz"), d), (z) => z / 10);
   const cota = (x, y) => { let c = lim((x - d.x) / d.c, 0, d.w - 1.001), r = lim((d.y - y) / d.c, 0, d.h - 1.001); const i = c | 0, j = r | 0; c -= i; r -= j; const k = j * d.w + i; return mez(mez(Zd[k], Zd[k + 1], c), mez(Zd[k + d.w], Zd[k + d.w + 1], c), r); };
   // el suelo que se dibuja: los triángulos de la malla, no el relieve
   const x0 = 645000 - idx.origen[0], y1 = 2303000 - idx.origen[1], altura = (x, y) => { const u = x - x0, v = y1 - y; if (u < 0 || v < 0 || u >= 49000 || v >= 48000) return cota(x, y);

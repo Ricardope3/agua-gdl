@@ -9,7 +9,7 @@ import numpy as np
 K = Path(__file__).resolve().parent; REPO = K.parents[1]; sys.path[:0] = [str(K.parent / 'animacion/terreno-pintado'), str(K / 'hitos')]
 from lugares import LUGARES
 from sitios import DESNIVELES, PARCHES, QUITA
-import calles
+import calles, empaca
 SOLO = '--casas' in sys.argv; a = [x for x in sys.argv[1:] if x != '--casas']; T = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d').expanduser(); M = Path(a[1] if len(a) > 1 else '~/Movies/agua-gdl/mapa-pintado').expanduser()
 FIN, W = REPO / 'web/ciudad', T / 'ciudad-nueva'; OX, OY = 672000, 2286500   # el origen del visor, en UTM 13N
 (T / 'quita.txt').write_text(''.join(f'{len(q)} ' + ' '.join(f'{x + OX:.2f} {y + OY:.2f}' for x, y in q) + '\n' for q in QUITA)); os.environ['QUITA'] = str(T / 'quita.txt')
@@ -50,9 +50,8 @@ if SOLO:
 def fina(l): i, j = l[:2]; c = suelo(f'{i}-{j}', 645000 + i * 2000, 2303000 - j * 2000, 2000 / 512, 512, 512, 3, 0); webp(W / f's{i}-{j}.webp', 30, *c, f='vstack'); [x.unlink() for x in c]
 with ThreadPoolExecutor(3) as ex: list(ex.map(fina, finas))
 for n, a, q in (('base', (645000, 2303000, 49000 / 4096, 4096, 4013, 3, 1), 45), ('fuera', (636000, 2326000, 60, 1400, 1900, 5, 1), 60)): c, l = suelo(n, *a); webp(W / f'{n}.webp', q, c); webp(W / f'{n}-l.webp', 45, l, f='scale=iw/2:-1:flags=area')
-# relieve: dos mallas de alturas en decímetros, como diferencias por renglón; y qué tan construido está, para las luces de noche
+# relieve: dos mallas de alturas en decímetros, y qué tan construido está, para las luces de noche
 z = np.fromfile(M / 'alturas.f32', np.float32).reshape(3800, 2800)
-def dif(m): m = np.round(m * 10).astype(np.uint16); d = m.copy(); d[:, 1:] = m[:, 1:] - m[:, :-1]; d[1:, 0] = m[1:, 0] - m[:-1, 0]; b = d.astype('<u2').tobytes(); return b[::2] + b[1::2]   # bytes bajos y luego altos
 den, fue = z[760:2372, 298:1936].copy(), z[2::4, 2::4]
 # bajo cada monumento y su plaza el terreno es un plano, el que mejor le queda, y se une al de alrededor en unos 130 m
 J, I = np.mgrid[:den.shape[0], :den.shape[1]]; PX, PY = 636000 + 298.5 * 30 - OX + 30. * I, 2326000 - 760.5 * 30 - OY - 30. * J
@@ -62,7 +61,7 @@ for cx, cy, l, w, g in PARCHES.values():
 for cx, cy, l, w, g, baja, orilla in DESNIVELES:
     c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); dx, dy = PX - cx, PY - cy; k = np.clip(1 - np.hypot(np.maximum(np.abs(dx * c + dy * s) - l / 2, 0), np.maximum(np.abs(dy * c - dx * s) - w / 2, 0)) / orilla, 0, 1); den -= (baja * k * k * (3 - 2 * k)).astype(np.float32)
 c = np.fromfile(M / 'ciudad/construido.f32', np.float32).reshape(1600, 1633)[:, :1632].reshape(400, 4, 408, 4).mean((1, 3)); c = (np.clip(c / .5, 0, 1) * 255).astype(np.uint8)
-(W / 'relieve.gz').write_bytes(gzip.compress(dif(den) + dif(fue) + c.tobytes(), 9, mtime=0))
+empaca.alturas(W, np.round(den * 10), np.round(fue * 10), c); empaca.fotos(W)
 # LUGARES pone estos nombres donde caben en los cuadros pintados; aquí se vuela a ellos, así que van en su sitio (OpenStreetMap, 22 dic 2026):
 # la Catedral, la basílica de Zapopan, el jardín Hidalgo de Tlaquepaque, el santuario del Sagrado Corazón de Tonalá, el centro comercial Andares y el puente de Arcediano
 SITIOS = {'Guadalajara': (672182, 2287293), 'Zapopan': (667406, 2292138), 'Tlaquepaque': (675886, 2283184), 'Tonalá': (683081, 2281554), 'Andares': (665415, 2290922), 'Barranca de Huentitán': (677546, 2294462)}

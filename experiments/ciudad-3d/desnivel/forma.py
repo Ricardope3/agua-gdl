@@ -11,8 +11,8 @@ t0=time.time(); R_=str(WEB/'ciudad')+'/'
 Z=np.load(S+'muestras.npz'); xy,A,B,dw,de,en,C,tag,mw,link,clase=[Z[k] for k in 'xy A B dw de en C tag mw link clase'.split()]; o=np.load(S+'o.npy'); techo=np.load(S+'techo.npy'); N=len(xy)
 W=pickle.load(open(S+'cruces.pkl','rb'))['W']
 # ---- el suelo, como lo pinta la página ----
-d=json.load(open(R_+'indice.json'))['denso']; b=np.frombuffer(gzip.open(R_+'relieve.gz').read(),np.uint8); n=d['w']*d['h']; v=(b[:n].astype(np.uint32)|b[n:2*n].astype(np.uint32)<<8).reshape(d['h'],d['w']); v[0,0]&=65535
-v[:,0]=np.cumsum(v[:,0])&65535; v=(np.cumsum(v,1)&65535)/10.; REL=v
+sys.path.append(str(pathlib.Path(__file__).resolve().parent.parent)); from empaca import lee
+d=json.load(open(R_+'indice.json'))['denso']; REL=lee(R_)
 def cota(x,y):
     u=np.clip((x-d['x'])/d['c'],0,d['w']-1.001); w=np.clip((d['y']-y)/d['c'],0,d['h']-1.001); i=u.astype(int); j=w.astype(int); a=u-i; c=w-j; return (REL[j,i]*(1-a)+REL[j,i+1]*a)*(1-c)+(REL[j+1,i]*(1-a)+REL[j+1,i+1]*a)*c
 X0,Y1=645000-672000,2303000-2286500
