@@ -404,7 +404,10 @@
           if (uN > 0.) { float den = uF > .5 ? 0. : texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r, s_ = 26. * exp2(ceil(log2(max(px / 7., 1.)))), lejos = den * (.14 + .85 * via + 1.7 * sube(.74, .80, azar(floor(p / s_))) * sube(.42, .12, length(fract(p / s_) - .5))) * mix(.6, 1., sube(3000., 14000., dc)); vec3 kf = KF;
             // de lejos, en vez de faroles, hilos de luz: ámbar las calles de colonia, más blancas las avenidas
             float hv = hilo * lv; if (cas > 0.) { lejos = mix(lejos, (.06 * den + .90 * luces * sube(.02, .30, den) * (1. - .9 * hilo)) * (1. - .7 * fro) + (.74 + .50 * cru) * hilo, cas); s *= 1. - .38 * uN * cas; } kf = mix(KF, mix(vec3(1.06, .66, .34), vec3(1.08, .80, .47), sube(.1, .8, hilo)), max(cas, hv));
-            float fa = uF > .5 ? 0. : max(mix(farol(p, lejos), lejos, ln), hv * (.74 + .50 * cru)); s *= 1. - uN * min(1., fa) * vec3(.08, .15, .52); s += uN * kf * (fa * (.46 + .5 * a.g)) * (1. - .8 * ag); }
+            float fa = uF > .5 ? 0. : max(mix(farol(p, lejos), lejos, ln), hv * (.74 + .50 * cru)); s *= 1. - uN * min(1., fa) * vec3(.08, .15, .52);
+            // de cerca, el asfalto alumbrado sigue gris: la luz se multiplica por el piso y, donde se juntan varios faroles, ya no suma
+            float os = sube(.64, .52, a.g) * sube(.13, .06, max(a.r, max(a.g, a.b)) - min(a.r, min(a.g, a.b))) * sube(700., 250., dc);
+            s += uN * mix(kf * (fa * (.46 + .5 * a.g)), mix(vec3(1.), kf, .6) * a * (.74 * (1. - exp(-1.9 * fa))), os) * (1. - .8 * ag); }
           sale = vec4(bruma(s, vP), 1.); }`),
       // el canto: la ciudad es una losa de papel, y en su orilla se ven las hojas apiladas
       canto: compila(VSUELO + ` out float vF; void main() { int i = gl_VertexID / 2, k = i / 300; float t = float(i % 300) / 299.; vec2 q = k == 0 ? vec2(t, 0.) : k == 1 ? vec2(1., t) : k == 2 ? vec2(1. - t, 1.) : vec2(0., 1. - t); vec2 p = uR.xy + vec2(q.x, -q.y) * uR.zw; float a = z(p); vP = vec3(p, gl_VertexID % 2 == 0 ? a : -2400.); vN = k == 0 ? vec3(0., 1., 0.) : k == 1 ? vec3(1., 0., 0.) : k == 2 ? vec3(0., -1., 0.) : vec3(-1., 0., 0.); vF = a - vP.z; gl_Position = uVP * vec4(vP, 1.); }`, `
