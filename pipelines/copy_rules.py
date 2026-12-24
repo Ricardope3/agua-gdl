@@ -270,6 +270,13 @@ KNOWN_ERRORS = [
          wrong=r"(?:todavia|aun) no (?:leemos|hemos leido)\b[^.]{0,30}\biniciativa|falta leer la iniciativa|servicio a los usuarios,? que seguiria en manos del siapa",
          msg="the aqueduct bill (INFOLEJ 3772/LXIV, 29 pages without its annexes) was read whole on 23 Dec 2026: the CEA pays (pp. 12, 15), SIAPA's fees are left out of the alternate source and of the state's guarantee, not of the CEA's own (pp. 12, 15, 20), the investor operates, after the handover too (pp. 13, 19), and it doesn't say expressly who would serve the city's users. October's e-mails and requests quote the old cards and stay as sent",
          found="23 Dec 2026 (/promesas, A1 and A2)"),
+    dict(id="secretario-misma-frase",
+         bad='El secretario dijo que la empresa no tendrá «la operación misma» y, en la misma frase, que «se obliga además, a mantener la operación».',
+         good='El secretario dijo que la empresa no tendrá «la operación misma» y, en la misma declaración, que «se obliga además, a mantener la operación».',
+         wrong=r"\b(?:la|una) (?:misma|sola) (?:frase|oracion)\b|\bsame sentence\b", near=r"mantener la operacion",
+         ok=r"\bno (?:\w+ )?en la misma (?:frase|oracion)|not (?:in )?the same sentence",
+         msg="El Informador, 8 Oct 2026, prints the finance secretary's two phrases in separate sentences of one statement, with another between them: «en la misma declaración»",
+         found="23 Dec 2026 (/promesas, opinion)"),
 ]
 
 
