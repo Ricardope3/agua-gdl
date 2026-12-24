@@ -1,9 +1,11 @@
 // El tráfico de /guadalajara-3d: trae la red de calles, corre la simulación (guadalajara-3d-flujo.js) alrededor de la cámara y dibuja coches, semáforos y altos. Lo usa guadalajara-3d-vida.js.
 // Las calles, su sentido, sus carriles y las vueltas salen de OpenStreetMap (experiments/ciudad-3d/trafico.py). Quién circula y los tiempos de los semáforos son inventados, y la página lo dice.
+// las piezas para armar figuras las presta guadalajara-3d-vida.js; aquí se guardan y se dice qué sombra echa cada una
+(window.__figurasMas ||= []).push((H) => { window.__piezas = H; return { semaforo: [.3, .3, .4], semaforo_largo: [.3, .3, .4], alto: [.25, .25, .3] }; });
 window.__trafico = (V) => {
   "use strict";
   const { C, Q, chico, FIG, monton, mete, sube, lim, dado, elige, tinte, COCHES, PINTURA, TAXI } = V, { gl, cam, altura } = C, { min, max, abs, hypot, floor, sin, cos, PI } = Math;
-  let F = null, alfa = 1, mx = 1e9, my = 1e9, mr = 0, vivos = 0; const mov = {}, movil = (n) => mov[n] ||= monton(n, gl.DYNAMIC_DRAW);
+  let F = null, S = null, alfa = 1, mx = 1e9, my = 1e9, mr = 0, vivos = 0; const mov = {}, movil = (n) => mov[n] ||= monton(n, gl.DYNAMIC_DRAW);
 
   // ---- qué coches hay ----
   const M = (window.__carros || (() => ({ TIPOS: { car_sedan: { l: 4.3, a: 1.8, e: 2.6, v: .85, n: 10 } } })))(V).TIPOS, SUMA = Object.values(M).reduce((s, t) => s + t.n, 0);
@@ -11,11 +13,11 @@ window.__trafico = (V) => {
   const reparte = (D, dado) => { let u = dado() * SUMA; for (const k in M) if ((u -= M[k].n) <= 0) { const t = M[k]; return D.e.cl < (t.solo || 0) || t.l > 6 && (D.e.lig || D.s1 - D.s0 < t.l + 3) ? M.sedan || t : t; } return M.sedan || M.car_sedan; };
 
   // ---- la red ----
-  C.abre && (async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version; if (!window.__flujo) await C.trae("/guadalajara-3d-flujo.js");
-    F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); T.F = F; T.estorbos = F.estorbos; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
+  C.abre && (async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version; await C.trae("/guadalajara-3d-senales.js");
+    F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); S = window.__senales({ ...V, ...window.__piezas }, F); T.F = F; T.estorbos = F.estorbos; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
   const alcance = () => C.radio || min(Q.radio * 1.15, max(260, cam.d * 1.35));
   const reune = () => { if (!F) return; const r = alcance(); if (hypot(cam.x - mx, cam.y - my) > 40 || abs(r - mr) > mr * .15) { mx = cam.x; my = cam.y; mr = r; F.centra(mx, my, r); } };
-  const mueve = (dt) => { if (!F) return; reune(); F.da(2); alfa = F.corre(dt); };
+  const mueve = (dt) => { if (!F) return; reune(); if (F.da(2) === 0) S.avanza(1.5); alfa = F.corre(dt); };
 
   // ---- dibujo ----
   // modos de color de cada cara: 0 fijo, 1 y 2 los tintes, 3 faro, 4 calavera (freno), 5 y 6 direccionales izquierda y derecha, 7 vidrio. Partes: 1 llanta de enfrente, 2 de atrás, con su eje en e
@@ -28,7 +30,7 @@ window.__trafico = (V) => {
   const P = C.compila(VC, `${C.LUZ} ${C.SOMBRA} uniform float uT; in vec3 vR; flat in vec3 vC; flat in float vM; flat in vec2 vL; out vec4 sale;
     bool bit(float f, float n) { return mod(floor(f / n), 2.) > .5; }
     void main() { vec3 n = cross(dFdx(vR), dFdy(vR)); if (dot(n, vR) > 0.) n = -n; n = normalize(n + vec3(0., 0., 1e-9)); vec3 a = vC, w = vR + uCam; int m = int(vM + .5); float nl = max(dot(n, SOL), 0.), on = 0.;
-      if (m == 4) { on = bit(vL.x, 1.) ? 1. : .45 * uN; a = mix(a * .8, vec3(1., .16, .10), on); } if (m == 5 || m == 6) { on = bit(vL.x, m == 5 ? 2. : 4.) && fract(uT * 1.5) < .55 ? 1. : 0.; a = mix(a, vec3(1., .62, .12), on); } if (m == 3) on = sube(.35, .8, uN);
+      if (m == 4) { on = bit(vL.x, 1.) ? 1. : .45 * uN; a = mix(a * .8, vec3(1., .16, .10), on); } if (m == 5 || m == 6) { on = bit(vL.x, m == 5 ? 2. : 4.) && fract(uT * 1.5) < .55 ? 1. : 0.; a = mix(a, vec3(1., .62, .12), on); } if (m == 3) on = sube(.35, .8, uN); if (m == 8) on = 1.;
       vec3 s = noche(papel(a, nl, nl > 0. ? solea(w, n, 1.) : 0., .9 + .1 * n.z)); if (m == 7) { vec3 r = reflect(normalize(vR), n); s = mix(s, cielo(normalize(vec3(r.xy, abs(r.z) + .05))), .30); } s = mix(s, a * (m == 3 ? 1.1 : 1.), on); sale = vec4(bruma(s, w), 1.); }`);
   // sombra de papel debajo de cada coche y, de noche, la luz de sus faros en el piso
   const PS = C.compila(`${DA} layout(location=0) in vec2 p; layout(location=3) in vec4 i; layout(location=4) in vec4 k; uniform mat4 uVP; uniform vec4 uTam; out vec2 vU; void main() { vU = p; vec3 w = pon(vec3(p * uTam.xy + vec2(uTam.w, 0.), .07 / i.w), i, k); if (uTam.w == 0.) w.xy += vec2(.60, .54) * uTam.z; gl_Position = uVP * vec4(w, 1.); }`,
@@ -41,6 +43,7 @@ window.__trafico = (V) => {
       mete(movil(fig), x, y, z, e, dx, dy, c.d - (1 - k) * c.v * .05, luz + 16 * (64 + Math.round(gira * 90)), c.k1, c.k2); mov[fig].t = t; vivos++; }
     if (!vivos) return; for (const n in mov) if (mov[n].n) sube(mov[n]);
     let u = C.usa(P); gl.uniform3fv(u.uOjo, ojo); gl.uniform1f(u.uT, quietos ? .9 : F.T); for (const n in mov) { const m = mov[n]; if (!m.n) continue; gl.uniform3f(u.uEje, ...(m.t.ejes || [m.t.e / 2, -m.t.e / 2, .31])); gl.bindVertexArray(m.va); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.h.n, m.n); }
+    if (S?.luces.n) { gl.bindVertexArray(S.luces.va); gl.drawArraysInstanced(gl.TRIANGLES, 0, S.luces.h.n, S.luces.n); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); u = C.usa(PS);
     for (const luz of C.noche > .3 ? [0, 1] : [0]) for (const n in mov) { const m = mov[n], t = m.t; if (!m.n) continue; if (luz) gl.uniform4f(u.uTam, 6.5, 2.6, 0, t.l / 2 + 6); else gl.uniform4f(u.uTam, t.l / 2 + .1, t.a / 2 + .12, .25, 0); gl.bindVertexArray(m.vs); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m.n); }
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); };
@@ -49,6 +52,6 @@ window.__trafico = (V) => {
   const ruido = (de) => { let n = 0; if (F && !C.encendida("transporte")) for (const c of F.coches) n += de([c.x, c.y]) * (.35 + c.v / 12); return n; };
   // el reloj de los semáforos para quien todavía pregunta por la esquina más cercana
   const paso = (x, y, turno, t) => { const f = ((t / 58 + (x + y) / 900) % 1 + 1) % 1; return turno ? f > .5 && f < .9 : f < .4; };
-  const T = { paso, reune, mueve, forma, ruido, estorbos: [], F: null, datos: () => ({ vivos, coches: F ? F.coches.length : 0, cruces: F ? F.activos.size : 0 }) };
+  const T = { paso, reune, mueve, forma, ruido, estorbos: [], F: null, datos: () => ({ ...S?.datos(), vivos, coches: F ? F.coches.length : 0, cruces: F ? F.activos.size : 0 }) };
   return T;
 };
