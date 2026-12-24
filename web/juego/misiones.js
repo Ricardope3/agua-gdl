@@ -36,7 +36,7 @@
     const n = J.ley.nivel; if (+ley.dataset.n !== n) { ley.dataset.n = n; ley.hidden = !n; ley.setAttribute("aria-label", `Te buscan: nivel ${n} de 5`); [...ley.children].forEach((i, k) => i.classList.toggle("si", k < n)); } };
 
   let tc = 0, nombre = ""; const cuadroCalle = (dt) => { if ((tc -= dt) > 0) return; tc = .4; const c = J.mundo.calle(yo.x, yo.y), n = c && c.d < 25 ? c.nombre || "" : ""; if (n === nombre) return; nombre = n; calle.classList.toggle("larga", n.length > 21); calle.classList.remove("voltea"); void calle.offsetWidth; calle.classList.add("voltea"); calle.firstElementChild.textContent = n; };
-  const cuadroVelocidad = (v) => { const t = String(Math.min(999, Math.round(v * 3.6))).padStart(3, " "); for (let i = 0; i < 3; i++) if (azulejos[i].textContent !== t[i]) azulejos[i].textContent = t[i]; };
+  const cuadroVelocidad = (v) => { const t = String(Math.min(999, Math.round(v * 3.6))).padStart(3, " "); for (let i = 0; i < 3; i++) { const n = t[i] === " " ? "" : t[i]; if (azulejos[i].textContent !== n) azulejos[i].textContent = n; } };
   const cuadro = (dt) => { const v = Math.hypot(yo.vx, yo.vy); cuadroMeta(dt); cuadroAvisos(dt); cuadroCuenta(dt, v); cuadroCalle(dt); cuadroVelocidad(v); plano?.cuadro(dt, meta); };
   return { cuadro, dice, nuevo, paga, get meta() { return meta; }, entra: () => { if (!meta) nuevo(); dice(matchMedia("(pointer: coarse)").matches ? "Gas y freno a la derecha, giras a la izquierda. Arrastra para mirar." : "W acelera, S frena, A y D giran. Con Escape ves todas las teclas.", 7); }, sale: () => { pausa.hidden = true; }, datos: () => ({ recado: meta && { calle: meta.calle, x: +meta.x.toFixed(0), y: +meta.y.toFixed(0) }, hechos, dinero: yo.dinero, calle: nombre }) };
 };
