@@ -1,7 +1,7 @@
 /* La ciudad vista de lejos, para guadalajara-3d.js: cuando las casas ya no se dibujan, quedan las manzanas entre sus calles, con los techos que abundan en cada rumbo, el verde de los árboles y las torres más altas, y de noche sus luces.
    Los datos (web/capas-3d/lejos.gz) los hace experiments/ciudad-3d/lejos.mjs con las losas ya horneadas. */
 window.__lejos = async (C) => {
-  const { gl, LUZ } = C, B = new Uint8Array(await C.abre("/capas-3d/lejos.gz?v=1")), [nl, np, nt, ...cl] = new Uint32Array(B.buffer, B.byteOffset, 10); let o = 40;
+  const { gl, LUZ } = C, B = new Uint8Array(await C.insiste(() => C.abre("/capas-3d/lejos.gz?v=2"))), [nl, np, nt, ...cl] = new Uint32Array(B.buffer, B.byteOffset, 10); let o = 40;
   const siete = (n) => { const r = new Int32Array(n); for (let i = 0; i < n; i++) { let v = 0, s = 0, b; do { b = B[o++]; v |= (b & 127) << s; s += 7; } while (b > 127); r[i] = v; } return r; }, zz = (v) => v & 1 ? -(v + 1) / 2 : v / 2;
   const cu = siete(nl), ix = siete(nl), iy = siete(nl), sx = siete(np - nl), sy = siete(np - nl);
   // tramos: dos puntas en cuadros de 6 m y la clase

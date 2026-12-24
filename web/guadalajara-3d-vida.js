@@ -199,7 +199,8 @@ window.__vida = async (C) => {
   // lo que ponen otros archivos (window.__vidaMas). Cada función recibe esto y se anota en: fijo, montones quietos que se quitan con la gente; obras, los que se quedan siempre; extras, lo que se forma en cada cuadro sobre mov;
   // proyecta, montones quietos que hacen sombra sobre la calle (si cambian, C.echa()); paseosMas y r.cierra. Todas reciben ojo. Puede regresar una función con sus cuentas, que salen en datos()
   C.V = { C, J, Q, FIG, chico, monton, mete, sube, borra, mov, fijo, obras, extras, proyecta, paseosMas, traza, azar, tinte, ROPA, PANTALON, PINTURA, TAXI, COCHES, MEDIO, movil, reloj: () => T, anda: () => anda, cerca2, rutas, franjas, en, cuadro, cuadros, paseos: () => paseos, paso, listos: () => listos };
-  const cuentas = (window.__vidaMas || []).map((f) => f(C.V));
+  // una capa que falla no se lleva a las demás
+  const cuentas = (window.__vidaMas || []).map((f) => { try { return f(C.V); } catch (e) { console.error(e); } });
   if (proyecta.length) { const PM = C.compila(VF, "void main() {}"); C.sombrean.push((m, ojo) => { const u = C.usa(PM, m); gl.uniform3fv(u.uOjo, ojo); gl.uniform1f(u.uT, 0); for (const q of proyecta.flatMap((f) => f(ojo))) { gl.bindVertexArray(q.va); gl.drawArraysInstanced(gl.TRIANGLES, 0, q.h.n, q.n); } gl.bindVertexArray(null); }); }
 
   // paradas y lugares: pares de diferencias en decímetros, por cuadros
@@ -222,11 +223,13 @@ window.__vida = async (C) => {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); u = C.usa(PS); for (const m of mont) { if (!SOMBRAS[m.fig]?.[0]) continue; gl.uniform1f(u.uT, m.uso === gl.STATIC_DRAW ? T : 0); gl.uniform3fv(u.uTam, SOMBRAS[m.fig]); gl.bindVertexArray(m.vs); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m.n); }
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); return falta; };
   // ---- sonido: todo se hace aquí mismo, con ruido y osciladores; nada está grabado ----
-  let audio = null, reloj = 0, compas = 0, claxon = 0; const suena = async (si) => { if (!si) { clearInterval(reloj); reloj = 0; await audio?.x.suspend(); return; }
+  let audio = null, reloj = 0, compas = 0, claxon = 0, oyen = false; const toca = async (si) => { if (!si) { clearInterval(reloj); reloj = 0; await audio?.x.suspend(); return; }
     if (!audio) { const x = new (window.AudioContext || window.webkitAudioContext)(), sale = x.createGain(), n = x.sampleRate * 3, b = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0); let a = 0; for (let i = 0; i < n; i++) { a = .96 * a + .04 * (Math.random() * 2 - 1); d[i] = a * 4; } sale.gain.value = .55; const tope = x.createDynamicsCompressor(); sale.connect(tope).connect(x.destination);
       const ruido = (tipo, hz, q) => { const s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = b; s.loop = true; f.type = tipo; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0; s.connect(f).connect(g).connect(sale); s.start(0, Math.random() * 2); return g; };
       const musica = x.createGain(); musica.gain.value = 0; musica.connect(sale); audio = { x, sale, b, motor: ruido("lowpass", 170, .8), llanta: ruido("bandpass", 850, .5), voces: ruido("bandpass", 620, 1.3), voces2: ruido("bandpass", 1350, 1.6), musica }; }
     await audio.x.resume(); compas = audio.x.currentTime + .1; clearInterval(reloj); reloj = setInterval(oye, 120); };
+  // con la pestaña escondida el sonido se detiene del todo y vuelve con ella
+  const suena = (si) => { oyen = si; return toca(si && !document.hidden); }; document.addEventListener("visibilitychange", () => { if (oyen) toca(!document.hidden).catch((e) => console.warn(e.message)); });
   const nota = (hz, t, dura, v, tipo, a) => { const x = audio.x, o = x.createOscillator(), g = x.createGain(), f = x.createBiquadFilter(); o.type = tipo; o.frequency.value = hz; f.type = "lowpass"; f.frequency.value = 1500; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, t + dura * .7); g.gain.linearRampToValueAtTime(0, t + dura); o.connect(f).connect(g).connect(a); o.start(t); o.stop(t + dura + .02); };
   const raspa = (t, dura, v) => { const x = audio.x, s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = audio.b; f.type = "highpass"; f.frequency.value = 3800; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + dura); s.connect(f).connect(g).connect(audio.musica); s.start(t, Math.random() * 2, dura); };
   let vuelta = 0; const BAJO = [110, 165, 131, 165, 98, 147, 123, 147], CANTO = [0, 440, 523, 0, 659, 587, 523, 440, 0, 494, 587, 0, 494, 440, 392, 0];
