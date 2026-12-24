@@ -598,6 +598,8 @@
     [131, 651, 135.2, 588, 158.4, 588, 158.4, 619, 158, 651], [789.5, 563.6, 792.6, 563.6, 792.6, 566.6, 789.5, 566.6], [3924.5, -3448.9, 3996.3, -3451.3, 4000.3, -3448, 4003.2, -3377.5, 4004.5, -3364, 3924.5, -3364], [132.5, -142, 146, -144.3, 140, -187, 122.8, -187.8], [-3048.9, -1588.6, -2988.5, -1617.1, -2988.1, -1630.2, -2981.2, -1665.2, -3018.7, -1665.2, -3019.5, -1658.7, -3038.7, -1658.7, -3044.4, -1646.5], [968.5, 225.5, 996, 221.5, 1016.5, 211, 1004.5, 171, 988.8, 166.8, 971.5, 175, 975.3, 190, 961.8, 194.5], [-1142.3, 3706.9, -1091.7, 3708.1, -1069.3, 3714.2, -1061.1, 3704, -1042.4, 3691.8, -1018.3, 3653.1, -1018.3, 3638.8, -1061.1, 3624.5, -1097.8, 3624.5, -1090.9, 3640.8, -1091.7, 3662.2, -1134.1, 3663.3, -1140.7, 3667.3], [102.1, -79.1, 66.2, -68.6, 61.6, -70.6, 41.8, -119.4, 40.5, -122.5, 90.3, -122.2, 88, -121.5], [-4059.4, 5593, -4046.6, 5599.2, -4019, 5556.2, -3996.8, 5588.6, -4001.6, 5553.2, -4019, 5543.8, -4008.5, 5521.5, -4036.8, 5531.5],
     // tres casitas que el mapa trae paradas en la calle: Pedro Moreno, la lateral del Periférico y Ramón Corona; quien maneja chocaba con ellas
     [10787.8, 1033.8, 10794.6, 1033.8, 10794.6, 1030.8, 10787.8, 1030.8], [7145.7, 3529.2, 7148.2, 3531.8, 7152.4, 3527.7, 7150, 3525.1], [-9743.9, -13376.4, -9739.5, -13377.8, -9742.7, -13387.3, -9747, -13385.9],
+    // San Felipe Neri y San Juan de Dios, que guadalajara-3d-templos3.js vuelve a dibujar
+    [-267.7, 1062, -245, 1061.8, -244.8, 1089.7, -238.8, 1089.8, -238.4, 1124.2, -265.7, 1124.4, -267.6, 1071.6], [774.3, 586.8, 801.9, 578.2, 825.9, 571.6, 818.8, 545.8, 795.1, 550.7, 786.1, 557.1, 767.9, 567.2],
     // el mercado de San Juan de Dios, que guadalajara-3d-mercado.js vuelve a dibujar
     [845.5, 590.5, 866.5, 684.5, 1085.5, 638.5, 1065.5, 543.5],
     // los templos de San Francisco y Aránzazu, que hace guadalajara-3d-templos.js
@@ -1117,7 +1119,7 @@
   for (const k in APARTE) { const b = bCapa(k); b.dataset.t = b.textContent; b.addEventListener("click", () => { const no = encendida === k; enciende(no ? "" : k); if (location.hash.startsWith("#v=")) escribeVista(); else if (!no) history.replaceState(null, "", "#" + k); else if (location.hash === "#" + k) history.replaceState(null, "", location.pathname); }); }
 
   // lo que llena la calle: guadalajara-3d-NOMBRE.js. Los que agregan algo se anotan solos en window.__figurasMas y window.__vidaMas (guadalajara-3d-vida.js)
-  const CALLE = ["gente", "flujo", "carros", "trafico", "frentes", "barrio", "simi", "lotes", "casonas", "personas", "vida", "zapopan", "vestuario", "pisos", "centro", "puestos", "chapultepec", "tejuinos", "cultura", "tonala", "tianguis", "tlaquepaque", "chapalita", "calandrias", "pinata", "danza", "tastoanes", "tortas", "agaves", "liberacion", "navidad", "mercado", "templos2", "templos", "universidades", "zapopan-centro"];
+  const CALLE = ["gente", "flujo", "carros", "trafico", "frentes", "barrio", "simi", "lotes", "casonas", "personas", "vida", "zapopan", "vestuario", "pisos", "centro", "puestos", "chapultepec", "tejuinos", "cultura", "tonala", "tianguis", "tlaquepaque", "chapalita", "calandrias", "pinata", "danza", "tastoanes", "tortas", "agaves", "liberacion", "navidad", "mercado", "templos2", "templos3", "templos", "universidades", "zapopan-centro"];
 
   // ---- el juego: #manejar lo descarga la primera vez y lo abre (juego/juego.js). Espera a que haya calles, coches y gente ----
   let conVida; ctx.calle = new Promise((ok) => { conVida = ok; });

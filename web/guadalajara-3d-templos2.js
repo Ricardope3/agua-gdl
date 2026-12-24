@@ -38,6 +38,8 @@
     return Object.assign(G, { talla, figura, ojo, viga, fronton, pilastra, esquina, urna, pica, tapa, gajos, guirnalda, marco });
   };
 
+  window.__masCantera = { mas, altura }; // también arma los de guadalajara-3d-templos3.js
+
   // ---- San Agustín, junto al Degollado: muro blanco, portada de cantera, remate con medallón y la torre de ocho lados en la esquina ----
   const agustin = (hoja, det) => { const h = altura(hoja, (z) => z < 0 ? z : z * 1.172), G = mas(h, det), { K, plano, caja, muro, anillo, viga, torno, urna, ojo } = G, B = [1, .99, .95], k = [.68, .61, .52], kp = [.64, .58, .52], Z0 = -1.5, w = 12.87, L = 56.6, T = 4, H = 17.5, D = 8.9, c0 = -3, S1 = 1.17, P = plano([-w, 0], [w, 0]), X = (u) => u + w, c = X(c0), LAD = [.80, .47, .35];
     muro([-w, 0], [T, 0], Z0, 8.2, B, ENCALADO, [{ c, w: 4.1, zb: 0, zs: 3.8 }], 1.1); muro([-w, 0], [T, 0], 8.2, H, B, ENCALADO, [{ c, w: 2, zb: 9.6, zs: 12.1, arco: 0, fondo: VIDRIO }], .5);
