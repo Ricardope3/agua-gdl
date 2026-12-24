@@ -78,8 +78,8 @@
   const PT = C.compila(VT, `${C.LUZ} ${C.SOMBRA} ${C.FAROL} ${PANEL} uniform highp sampler2D uT; in vec3 vR, vG, vC; out vec4 sale;
     void main() { vec3 n = cross(dFdx(vR), dFdy(vR)), p = vR + uCam; if (dot(n, vR) > 0.) n = -n; n = normalize(n + vec3(0., 0., 1e-9)); float px = max(length(fwidth(vG.xy)) * .7, 1e-4), nl = max(dot(n, SOL), 0.), al = 1.; vec3 a = vC;
       if (vG.z < 1.5) { vec2 cr; float ro; vec2 h = panel(vG.xy, px, cr, ro); if (vG.z > .5) cr.x = mod(cr.x, 12.); vec4 q = cr.x < 0. || cr.x > 11. || cr.y < 0. ? vec4(0.) : texelFetch(uT, ivec2(cr), 0); a = q.rgb; bool dentro = vG.z > .5 && !gl_FrontFacing;
-        if (q.a > .3 && q.a < .7) a = dentro ? vec3(.93, .70, .16) : ro > .82 ? vec3(.20, .17, .16) : ro > .62 ? vec3(.98, .76, .10) : ro > .46 ? vec3(.10, .31, .72) : ro > .26 ? vec3(.98, .76, .10) : vec3(.80, .11, .15);
-        if (vG.z > .5) { a *= dentro ? .84 : mix(.72, 1., h.x) * mix(.86, 1., h.y); float g = vG.y * ${(TAU / 12 / P).toFixed(5)}; n = normalize(vec3(cos(g), sin(g), n.z * .8)); nl = max(dot(n, SOL), 0.); }
+        if (dentro) a = vec3(.60, .55, .56); else if (q.a > .3 && q.a < .7) a = ro > .82 ? vec3(.20, .17, .16) : ro > .62 ? vec3(.98, .76, .10) : ro > .46 ? vec3(.10, .31, .72) : ro > .26 ? vec3(.98, .76, .10) : vec3(.80, .11, .15);
+        if (vG.z > .5) { if (!dentro) a *= mix(.72, 1., h.x) * mix(.86, 1., h.y); float g = vG.y * ${(TAU / 12 / P).toFixed(5)}; n = normalize(vec3(cos(g), sin(g), n.z * .8)); nl = max(dot(n, SOL), 0.); }
         else { if (q.a < .1) discard; if (q.a < .9) h.y = max(h.y, .94); al = h.x * h.y; if (al < .01) discard; if (vR.z < 0.) al = mix(al, h.x, .55);
           float w = solea(p + SOL * .6, vec3(0., 0., 1.), 1.); vec3 s = a * mix(vec3(.70, .64, .69), vec3(1.06, 1.01, .94), w) * (.90 + .10 * h.y); s = noche(s); s += uN * a * vec3(1., .74, .46) * .52; sale = vec4(bruma(s, p), al); return; } }
       else if (vG.z > 3.5) { vec3 s = noche(a * .96); s += uN * vec3(1., .80, .50); sale = vec4(bruma(s, p), 1.); return; }

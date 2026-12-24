@@ -357,6 +357,33 @@ En la página (23 de diciembre), lo que las comparaciones no habían enseñado:
 
 Corregido, se vio otra vez: de día desde adentro y desde la calle, de noche desde tres lados y en tamaño de teléfono, sin errores ni losas que falten. El terreno que dibuja el visor queda a menos de 40 centímetros del que supone el modelo, menos al pie del lado sur, donde queda 85 centímetros más abajo.
 
+## Los Arcos de Zapopan y su andador
+
+Fotos: una por cara de los Arcos, de Commons («Arcos zapopan», desde el andador, y «Arcos de Zapopan Jalisco 05», desde la fuente), con sus dos cámaras resueltas juntas; el alto, 20.4 m, es el que dice su letrero, y el largo salió de 24.4 m contra 24.2 en OpenStreetMap. Otras 22 de Commons para la fuente, las estatuas y los relieves de cerca, y una de noche. El tejido salió de las fotos de prensa de junio de 2026 (El Informador, La Lista, México Desconocido y El Imparcial) y de videos de recorridos, que sólo se miraron.
+
+### Ronda 1 (23 dic 2026)
+
+Se parece: el contorno de los Arcos cae a unos píxeles del de las dos fotos; del tejido, la orilla del frente, los embudos, los picos de color y la columna. Lo que estaba mal, lado a lado:
+
+1. **La cantera parecía ladrillo:** las juntas iban muy marcadas. Es más clara, con hoyitos.
+2. **Faltaban** los cuatro tableros labrados, las estatuas y el águila.
+3. **Jarrones, ménsulas y cornisa de arriba** con otra proporción.
+4. **La fuente** enterrada en el piso, sin el trigo labrado de la pila y de otro color.
+5. **Troncos del tejido** de 4 m de alto: miden unos 3.4, y la orilla del frente queda más cerca del primero.
+
+### Ronda 2 (24 dic 2026)
+
+1. **Águila** muy baja y ancha, con la cabeza cortada.
+2. **Estatuas y tableros** más oscuros que en las fotos, y las claves de los arcos muy anaranjadas.
+3. **Pliegues** de los relieves demasiado parejos.
+4. **La calle vacía** a los lados del tejido: van sus árboles, puestos sobre una imagen de satélite, las jardineras de concreto y, junto a la fuente, las sombrillas negras con sus mesas y sillas blancas.
+5. **Estorbos:** cuatro carpas de café que el mapa cuenta como casas y veinte árboles en medio del paso.
+6. **Todos los troncos encalados**, también los de los árboles viejos.
+7. **Gente** que atravesaba las jardineras: ahora camina por dos carriles y se junta donde está libre.
+8. **Por dentro de los troncos** del tejido se veía el dibujo negro a través de los huecos.
+
+Lo que se deja así: los dos lados de la calle siguen con las casas genéricas; sus fachadas son la siguiente pieza. A los Arcos les faltan el escudo ovalado bajo la cornisa del copete y las guirnaldas de los nichos, y a la fuente, sus cabezas de pez.
+
 ## La ciudad
 
 Lo que no es monumento: calles, casas, árboles, agua, cerros y luz. No hay una foto que comparar cuadra por cuadra (los colores, las ventanas y las azoteas son inventados), así que se juzgó contra las fotos aéreas de la Catedral, que enseñan el Centro, y contra los monumentos ya terminados, que traen la luz horneada.
