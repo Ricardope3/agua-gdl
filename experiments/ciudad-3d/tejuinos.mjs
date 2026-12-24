@@ -58,8 +58,8 @@ const prueba = (x, y, L) => { probados++; const [d, v] = orilla(x, y); if (d < 1
   return { x: +x.toFixed(2), y: +y.toFixed(2), r: +Math.atan2(fy, fx).toFixed(3), nota: +nota.toFixed(2), d: +d.toFixed(2), sombra: +sombra.toFixed(1), plaza: +plaza, peat: +!!peat, casa, pasto, des: +des.toFixed(2), via: v?.[4] ?? -1 }; };
 
 const DIB = [[122, 747, 260], [-2070, 500, 760]]; // los tres del Centro y el paseo Chapultepec ya tienen quien los cuide
-// otros lugares junto al mismo sitio, por si en la página algo estorba: los mejores que quedan a más de siete metros entre sí
-const reparte = (Q) => { const S = [Q[0]]; for (const q of Q) if (S.length < 9 && S.every((s) => Math.hypot(q.x - s.x, q.y - s.y) > 7)) S.push(q); return S.slice(1); };
+// otros lugares junto al mismo sitio, por si en la página algo estorba: los mejores que quedan a más de cinco metros entre sí
+const reparte = (Q) => { const S = [Q[0]]; for (const q of Q) if (S.length < 25 && S.every((s) => Math.hypot(q.x - s.x, q.y - s.y) > 5)) S.push(q); return S.slice(1); };
 const YA = op("ya"), buenos = YA ? JSON.parse(readFileSync(YA)).buenos : []; let sinLugar = 0; LUGARES.sort((p, q) => p.b[0] - q.b[0]); // --ya: escoge otra vez entre lo que ya encontró
 for (const L of YA ? [] : LUGARES) { const cx = (L.b[0] + L.b[2]) / 2, cy = (L.b[1] + L.b[3]) / 2; if (!C.en(cx, cy) || DIB.some(([x, y, r]) => x < 0 ? Math.abs(cx - x) < 160 && Math.abs(cy - y) < r : Math.hypot(cx - x, cy - y) < r)) continue; C.junto(cx, cy, 200);
   const M = 14, x0 = Math.max(L.b[0] - M, cx - 170), x1 = Math.min(L.b[2] + M, cx + 170), y0 = Math.max(L.b[1] - M, cy - 170), y1 = Math.min(L.b[3] + M, cy + 170), paso = Math.max(1.3, Math.sqrt((x1 - x0) * (y1 - y0) / 9000)); const Q = [];
