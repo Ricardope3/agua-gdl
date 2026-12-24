@@ -106,7 +106,10 @@ python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes
 
 - **Real:** the axis, where it goes underground and the 13 elevated stations, from OpenStreetMap (8.3 and 7.1 km of viaduct; AMF's 2019 slides give 8.65 and 7.45 with the ramps).
 - **Estimated:** every height and width. No engineering source was found, so the rail sits about 9.6 m above the street, judged from photos on Commons, and higher over road bridges.
-  Piers stand about every 32 m, shifted up to 9 m to clear the streets that cross. All the stations share one design, CUCEI's.
+  Piers stand about every 32 m, shifted up to 9 m to clear the streets that cross.
+- **The stations:** one kit (glass tube, dark sleeve with the name, bridges, stairs, forecourt) drawn from photos on Commons and sized one by one in the `FORMA` table: the tube, the sleeve and the arms follow each
+  outline in OpenStreetMap, some arms moved up to 5 m off a road or a house. The rail rises up to 1.9 m near them so the hall fits under the platforms. What stands at their feet is drawn, not surveyed.
+  Central de Autobuses and Tlaquepaque Centro have no stairs in OpenStreetMap, so they have none here.
 - `C.tren.pega(x, y)` gives the axis point and rail height, `bajo(line, x, y)` says if that line is in a tunnel there. Its own trains run on an invented timetable and leave when «Transporte» is on.
 
 ## Bridges, ramps and underpasses (`web/guadalajara-3d-niveles.js`, `desnivel/`)
