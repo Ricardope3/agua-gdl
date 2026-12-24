@@ -180,7 +180,7 @@
         ${LUZ} ${SOMBRA} ${FAROL} in vec3 vP; in vec3 vN; in vec3 vL; flat in vec3 vC; uniform float uB; out vec4 sale;
         void main() { vec3 n = normalize(vN); float px = length(fwidth(vL)), ao = 1.; vec3 a = vC, g = cross(dFdx(vP), dFdy(vP)); if (dot(g, uCam - vP) < 0.) g = -g; n = normalize(mix(n, normalize(g + vec3(0., 0., 1e-9)), .8 * uB * sube(.5, .15, px)));
           if (vL.z < -2.) { a = vec3(.52, .40, .31); n = normalize(vN); } else ao = .45 + .55 * sube(-.9, .5, vL.z);
-          float nl = clamp((dot(n, SOL) + .25) / 1.25, 0., 1.), w = nl > 0. ? solea(vP, n * 2.2, 1.) : 0.; vec3 s = noche(papel(a, nl * .62, w, ao)); if (uN > 0.) s += uN * KF * a * farol(vP.xy, .06) * .55; sale = vec4(bruma(s, vP), 1.); }`),
+          float nl = clamp((dot(n, SOL) + .25) / 1.25, 0., 1.), w = nl > 0. ? solea(vP, n * 2.2, 1.) : 0.; vec3 s = noche(papel(a, nl * .62, w, ao)); if (uN > 0.) s += uN * KF * a * farol(vP.xy, .06) * (.45 + .45 * max(0., n.z)); sale = vec4(bruma(s, vP), 1.); }`),
       // suelo: la rejilla lee su altura de una textura; uF = 1 en el relieve de lejos, que deja el hueco de la ciudad
       suelo: compila(VSUELO + ` void main() { vec2 p = uR.xy + vec2(ij.x, -ij.y) * uR.zw; float e = uM.z * .8; vN = vec3(z(p - vec2(e, 0.)) - z(p + vec2(e, 0.)), z(p - vec2(0., e)) - z(p + vec2(0., e)), 2. * e); vP = vec3(p, z(p) - ij.z * uPiso); gl_Position = uVP * vec4(vP, 1.); }`, `
         ${LUZ} ${SOMBRA} ${FAROL} in vec3 vP; in vec3 vN; uniform sampler2D uT, uK, uL, uG0, uG1, uG2; uniform vec4 uD, uH; uniform float uF; out vec4 sale;
@@ -213,7 +213,7 @@
           sale = vec4(mix(noche(papel(a, max(dot(vN, SOL), 0.), 1., 1.)), cielo(normalize(vP - uCam)), .12), 1.); }`),
       sueloS: compila(VSUELO + ` void main() { vec2 p = uR.xy + vec2(ij.x, -ij.y) * uR.zw; vP = vec3(p, z(p) - ij.z * uPiso - .6); vN = vP; gl_Position = uVP * vec4(vP, 1.); }`, NADA),
       fondo: compila(`uniform vec4 uD, uR; out vec2 vU; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); vU = (vec2(uR.x, uR.y) + vec2(q.x, -q.y) * uR.z - uD.xy) * vec2(1., -1.) / uD.zw; gl_Position = vec4((uR.xy + vec2(q.x, -q.y) * uR.z) * uR.w, 0., 1.); }`,
-        `in vec2 vU; uniform sampler2D uT, uK; out vec4 sale; void main() { sale = vec4(texture(uT, vU).rgb, texture(uK, vU).b); }`),
+        `in vec2 vU; uniform sampler2D uT, uK; uniform float uF; out vec4 sale; void main() { sale = vec4(texture(uT, vU).rgb, min(texture(uK, vU).b, uF)); }`),
       mancha: compila(`layout(location=0) in vec2 pos; uniform vec3 uD; void main() { gl_Position = vec4((pos / 16. + uD.xy) * uD.z, 0., 1.); }`, `uniform vec4 uC; out vec4 sale; void main() { sale = uC; }`),
       franja: compila(VFRANJA, `in vec2 vA; flat in vec4 vD; flat in vec2 vB; flat in int vK; uniform vec4 uC[16]; out vec4 sale; void main() { sale = uC[vK]; }`),
       // rayas de carril y pasos de peatones; no pasan por los cruces
@@ -225,7 +225,7 @@
           if (p0) z = max(z, ray(u - a0 - 1.6, 1.5)); if (p1) z = max(z, ray(L - u - a1 - 1.6, 1.5)); float ini = a0 + (p0 ? 4.4 : 0.), fin = L - a1 - (p1 ? 4.4 : 0.);
           if (vK > 6) { float dentro = step(ini, u) * step(u, fin), g = v + w, k = floor(g / (2. * w / n) + .5); if (k > .5 && k < n - .5) ce = ray(g - k * 2. * w / n, .07) * step(fract(vD.w / 255. + u / 12.), .38); if (vK > 8) ce = max(ce, ray(abs(v) - w + .35, .07)); c = ce * dentro; if (p0) c = max(c, ray(u - ini, .18) * step(abs(v), w - .3)); if (p1) c = max(c, ray(u - fin, .18) * step(abs(v), w - .3)); }
           sale = vec4(.90, .89, .85, max(c * .85, z * b * .9)); }`.replace("float ray(", "float sube_(float a, float b, float x) { x = clamp((x - a) / (b - a), 0., 1.); return x; } float ray(")),
-      charco: compila(`layout(location=0) in vec2 pos; uniform vec3 uD; out vec2 vU; void main() { vU = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; gl_Position = vec4((pos / 16. + vU * 15. + uD.xy) * uD.z, 0., 1.); }`, `in vec2 vU; out vec4 sale; void main() { float r = max(1. - dot(vU, vU), 0.); r *= r; sale = vec4(r * .22 + r * r * r * .30); }`),
+      charco: compila(`layout(location=0) in vec2 pos; uniform vec3 uD; out vec2 vU; void main() { vU = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; gl_Position = vec4((pos / 16. + vU * 13. + uD.xy) * uD.z, 0., 1.); }`, `in vec2 vU; out vec4 sale; void main() { float r = max(1. - dot(vU, vU), 0.); r *= r; sale = vec4(r * .16 + r * r * r * .62); }`),
       foco: compila(VSUELO.replace("in vec3 ij", "in vec2 ij") + ` uniform vec3 uCam; uniform float uPx, uFa; out float vF; void main() { vec2 p = uR.xy + ij / 16.; vP = vec3(p, z(p) + 7.5); vN = vP; float d = distance(vP, uCam), t = .55 / (d * uPx); vF = min(1., t / 1.4 + .16) * smoothstep(1., .75, d / uFa); gl_PointSize = clamp(t * 2.4, 1.8, 9.); gl_Position = uVP * vec4(vP, 1.); }`,
         `in float vF; uniform float uN; out vec4 sale; void main() { vec2 q = gl_PointCoord * 2. - 1.; float r = max(1. - dot(q, q), 0.); sale = vec4(vec3(1., .92, .78) * r * vF * uN, 1.); }`),
       // monumentos: la textura trae la luz y el color medio; las piedras, ladrillos y azulejos (tramas) se dibujan aquí, nítidos a cualquier distancia
@@ -389,13 +389,13 @@
   const ANCHO = [1.1, .9, 1.2, 2.5, 1.8, 2, 4.4, 3.6, 5.25, 5.4, 5.55, 5.7, 1.6, 1.2, 3, 7];
   const leeTrazos = (b) => { const [nl, np, nr, nq] = new Uint32Array(b, 0, 4), D = new Uint8Array(b); let o = 16; const u8 = (n) => D.subarray(o, o += n), par = (n, T, suma) => { const r = new T(n); let s = 0; for (let i = 0; i < n; i++) { const v = D[o + i] | D[o + n + i] << 8; r[i] = suma ? s += v : v; } o += 2 * n; return r; };
     const cl = u8(nl), us = u8(nr), cu = par(nl + nr, Uint16Array), x = par(np, Int16Array, true), y = par(np, Int16Array, true), X = par(nq, Int16Array, true), Y = par(nq, Int16Array, true), es = u8(np), g = { b: [], n: np - nl, v: [] };
-    const S = new ArrayBuffer(12 * g.n), si = new Int16Array(S), sb = new Uint8Array(S), F = []; let k = 0, p = 0;
+    const S = new ArrayBuffer(12 * g.n), si = new Int16Array(S), sb = new Uint8Array(S), F = [], Fd = []; let k = 0, p = 0;
     for (let i = 0; i < nl; i++) { const n = cu[i], c = cl[i], paso = c > 7 ? 19 : 34; let av = 0, luz = paso * azar(i, n), lado = i & 1 ? 1 : -1;
       for (let j = p; j < p + n - 1; j++) { const dx = (x[j + 1] - x[j]) / 16, dy = (y[j + 1] - y[j]) / 16, L = Math.hypot(dx, dy); si.set([x[j], y[j], x[j + 1], y[j + 1]], 6 * k); sb.set([c, es[j], es[j + 1], av / 12 % 1 * 255], 12 * k + 8); k++;
-        if (c > 2 && c < 11 && c !== 4) for (; luz < av + L; luz += paso, lado = -lado) { const t = (luz - av) / L, q = lado * (ANCHO[c] + .9) / L; F.push(x[j] + (dx * t - dy * q) * 16, y[j] + (dy * t + dx * q) * 16); } av += L; } p += n; }
+        if (c > 2 && c < 11 && c !== 4) for (; luz < av + L; luz += paso, lado = -lado) { const t = (luz - av) / L, q = lado * (ANCHO[c] - .9) / L; F.push(x[j] + (dx * t - dy * q) * 16, y[j] + (dy * t + dx * q) * 16); Fd.push(dy * lado / L * 127, -dx * lado / L * 127); } av += L; } p += n; }
     const B = (d, t) => { const q = bufer(d, t); g.b.push(q); return q; }, vao = (f) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); f(); gl.bindVertexArray(null); g.v.push(v); return v; };
     if (k) { const q = B(sb); g.tramos = S; g.calle = franjas.map((f) => vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, f.v); atr(0, 3, gl.FLOAT); gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(1, 4, gl.SHORT, 12, 0, 1); atr(2, 4, gl.UNSIGNED_BYTE, 12, 8, 1); })); }
-    if (F.length) { const q = B(new Int16Array(F)); g.nf = F.length / 2; g.foco = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(0, 2, gl.SHORT); }); g.charco = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(0, 2, gl.SHORT, 0, 0, 1); }); }
+    if (F.length) { const q = B(g.faros = new Int16Array(F)); g.brazos = new Int8Array(Fd); g.nf = F.length / 2; g.foco = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(0, 2, gl.SHORT); }); g.charco = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(0, 2, gl.SHORT, 0, 0, 1); }); }
     // anillos: abanicos de triángulos que el esténcil suma y resta, con los huecos al revés
     if (nr) { const P2 = new Int16Array(2 * nq), ix = []; g.usos = []; for (let i = 0; i < nq; i++) { P2[2 * i] = X[i]; P2[2 * i + 1] = Y[i]; } for (let i = 0, s = 0; i < nr; i++) { const n = cu[nl + i]; if (!i || us[i] !== us[i - 1]) g.usos.push([us[i], ix.length, 0]); for (let j = 1; j < n - 1; j++) ix.push(s, s + j, s + j + 1); s += n; g.usos.at(-1)[2] = ix.length - g.usos.at(-1)[1]; }
       g.anillo = vao(() => { B(P2); atr(0, 2, gl.SHORT); B(new Uint32Array(ix), gl.ELEMENT_ARRAY_BUFFER); }); }
@@ -481,7 +481,7 @@
   const teje = (N, [x, y, s], ahora) => { Object.assign(N, { x, y, s, v: nSuelo, vl: -1, cuando: ahora }); const e = 2 / s, tx = s / Q.tapete, L0 = enCuadro(x, y, s), con = L0.filter((L) => L.c); let u;
     gl.bindFramebuffer(gl.FRAMEBUFFER, telar); gl.viewport(0, 0, Q.tapete, Q.tapete); gl.clearColor(.6, .58, .53, .5); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST);
     u = usa(P.fondo); gl.bindVertexArray(hueco); const x0 = OX0 - IDX.origen[0], y1 = OY1 - IDX.origen[1];
-    for (const L of L0) { const T = L.t || Tbase; pon(0, T.c); pon(3, T.l); if (L.t) gl.uniform4f(u.uD, L.x - x, L.y - y, LADO, LADO); else gl.uniform4f(u.uD, x0 - x, y1 - y, 49000, 4013 * 49000 / 4096); gl.uniform4f(u.uR, L.x - x, L.y - y, LADO, e); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    for (const L of L0) { const T = L.t || Tbase; pon(0, T.c); pon(3, T.l); if (L.t) gl.uniform4f(u.uD, L.x - x, L.y - y, LADO, LADO); else gl.uniform4f(u.uD, x0 - x, y1 - y, 49000, 4013 * 49000 / 4096); gl.uniform4f(u.uR, L.x - x, L.y - y, LADO, e); gl.uniform1f(u.uF, L.c ? .5 : 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } // con sus calles ya trazadas, la mancha borrosa que la losa trae de ellas no es calle
     // parques, canchas, plazas y agua: primero su forma en el esténcil y luego el color
     u = usa(P.mancha); gl.enable(gl.STENCIL_TEST); for (let k = 1; k < 10; k++) { const R = con.filter((L) => L.c.usos && L.c.usos.some((q) => q[0] === k)); if (!R.length) continue;
       gl.colorMask(false, false, false, false); gl.stencilFunc(gl.ALWAYS, 0, 255); gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.INCR_WRAP); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.DECR_WRAP);
