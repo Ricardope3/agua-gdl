@@ -6,7 +6,7 @@
 //   --turno ARCHIVO   si la máquina se comparte: un .mjs con turno({ pesa, solo, que }), que espera su lugar y devuelve cómo soltarlo. Se maneja por tramos de 50 s (--tramo N) y cada uno pide la máquina a solas; entre tramos la página se detiene
 // Sale con 1 si se pasa de los límites (LIMITES). Los tiempos sólo valen con la máquina desocupada. «lento» es el escritorio con el procesador cuatro veces más lento.
 // En el teléfono el tamaño, los dedos y la calidad son de teléfono, pero la tarjeta es la de esta máquina: de ahí sirven las cuentas (dibujos, triángulos, pixeles, memoria) y el JavaScript, no los milisegundos de la tarjeta.
-import { execFile } from "node:child_process"; import { mkdirSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, resolve } from "node:path"; import { pathToFileURL } from "node:url"; import { MODOS, abreChrome, abreJuego, opciones, reposa, z } from "./chrome.mjs"; import { RUTA } from "./ruta.mjs";
+import { execFile } from "node:child_process"; import { mkdirSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, resolve } from "node:path"; import { pathToFileURL } from "node:url"; import { MODOS, abreChrome, abreJuego, cambia, lee, opciones, reposa, z } from "./chrome.mjs"; import { RUTA } from "./ruta.mjs";
 
 const LIMITES = { escritorio: { js: 4, gpu: 8, largo: 25, memoria: 600 }, telefono: { js: 4, gpu: 8, largo: 34, memoria: 300 }, lento: { js: 16, gpu: 8, largo: 34, memoria: 600 } };
 const O = opciones({ base: "http://localhost:7112", modo: "escritorio", carpeta: join(tmpdir(), "ritmo"), tramo: 50 }, ["noche", "sin-perfil", "sin-gpu", "llamadas"]), M = MODOS[O.modo], L = LIMITES[O.modo]; if (!M) { console.error("--modo escritorio, telefono o lento"); process.exit(2); } mkdirSync(O.carpeta, { recursive: true });
@@ -50,7 +50,7 @@ const chofer = (TT, va) => new Promise((ok) => { const J = window.__guia, C = J.
 
 // ---- Chrome ----
 const huella = (pids) => new Promise((r) => execFile("/usr/bin/footprint", pids.map(String), (e, s = "") => { const m = {}; for (const q of s.matchAll(/\[(\d+)\][^\n]*?Footprint: ([\d.]+) (KB|MB|GB)/g)) m[q[1]] = q[2] * { KB: 1 / 1024, MB: 1, GB: 1024 }[q[3]]; r(m); }));
-let sale = 1, X, deja = () => {}; try { deja = await turno({ que: "ritmo" }); X = await abreChrome(M); const { ev, ws, wsB } = X, conPerfil = !O["sin-perfil"];
+let sale = 1, X, deja = () => {}; try { deja = await turno({ que: "ritmo" }); X = await abreChrome(M); await cambia(X, O.base, lee(O.con)); const { ev, ws, wsB } = X, conPerfil = !O["sin-perfil"];
   await ws.q("Page.addScriptToEvaluateOnNewDocument", { source: `(${sonda})(${JSON.stringify({ gpu: !O["sin-gpu"], llamadas: !!O.llamadas })})` }); const abrio = await abreJuego(X, O.base); if (O.noche) await ev("__ciudad.ponNoche(1),1");
   await ev(`__guia.pon(${TT[0]},${TT[1]},${TT[2]},0),1`); if (O.js) await ev(`(()=>{const J=__guia,C=J.C;${O.js}})(),1`); await reposa(X, 2500);
   const pr = ((await wsB.q("SystemInfo.getProcessInfo")).processInfo || []).filter((p) => p.type === "GPU" || p.type === "renderer").map((p) => [p.type, p.id]), huellas = [], perfiles = [], vivos = []; if (conPerfil) { await ws.q("Profiler.enable"); await ws.q("Profiler.setSamplingInterval", { interval: 400 }); }

@@ -1,5 +1,6 @@
-// Un Chrome sin ventana, con la tarjeta de verdad, para las pruebas del juego (ritmo.mjs y costo.mjs).
-import { spawn } from "node:child_process"; import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+// Un Chrome sin ventana, con la tarjeta de verdad, para las pruebas del juego (ritmo.mjs, memoria.mjs, costo.mjs e igual.mjs).
+// Con --con DIR, todas toman de DIR los archivos de web/ que haya ahí en vez de los de la página: así la prueba no cambia si uno sigue editando, y se puede medir la rama de otro.
+import { spawn } from "node:child_process"; import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
 
 export const MODOS = { escritorio: { w: 1440, h: 900, dpr: 1 }, telefono: { w: 390, h: 844, dpr: 3, movil: true }, lento: { w: 1440, h: 900, dpr: 1, lento: 4 } };
 export const z = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -24,6 +25,12 @@ export const abreChrome = async (M) => {
     return { ev, ws, wsB, avisos, termina };
   } catch (e) { await termina(); throw e; }
 };
+const TIPO = { js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", html: "text/html; charset=utf-8", json: "application/json; charset=utf-8" };
+// los archivos de una carpeta, como «guadalajara-3d.js» → sus bytes
+export const lee = (dir) => new Map(dir ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((q) => q.isFile()).map((q) => { const f = join(q.parentPath, q.name); return [f.slice(join(dir, "/").length), readFileSync(f)]; }) : []);
+// contesta esos archivos en vez del servidor (null: no existe)
+export const cambia = async ({ ws }, base, F) => { if (!F.size) return; ws.oyen.push((d) => { if (d.method !== "Fetch.requestPaused") return; const requestId = d.params.requestId, p = decodeURI(new URL(d.params.request.url).pathname).slice(1), f = F.has(p) ? p : p + ".html"; if (!F.has(f)) return ws.q("Fetch.continueRequest", { requestId }); const b = F.get(f); ws.q("Fetch.fulfillRequest", { requestId, responseCode: b ? 200 : 404, responseHeaders: [{ name: "Content-Type", value: TIPO[f.split(".").pop()] || "application/octet-stream" }], body: (b || Buffer.alloc(0)).toString("base64") }); });
+  await ws.q("Fetch.enable", { patterns: [...F.keys()].map((f) => ({ urlPattern: `${base}/${f.replace(/\.html$/, "")}*` })) }); };
 // abre el juego y espera a que se pueda manejar; devuelve los segundos que tardó
 export const abreJuego = async ({ ev, ws }, base) => { const t0 = Date.now(); await ws.q("Page.navigate", { url: base + "/guadalajara-3d#manejar" }); for (let i = 0; i < 900; i++) { await z(100); if (await ev("!!(window.__guia&&__guia.marcha&&__guia.mundo.listo(__guia.yo.x,__guia.yo.y))")) return (Date.now() - t0) / 1000; } throw new Error("el juego no abrió en 90 s"); };
 // espera a que ya no falte nada por bajar
