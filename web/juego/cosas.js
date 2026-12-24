@@ -28,9 +28,12 @@ const SOLAR = 0xf2c84b, COB = 0x1d3f9e, HONDO = 0x142d75, CREMA = 0xfbfaf6, BARR
 const MODELOS = {
   // la rueda del rehilete, parada en el plano x, z
   flor: (t, hojas = SOLAR, filo = COB) => { for (let k = 0; k < 4; k++) t.en({ ly: PI / 4 + k * PI / 2 }, () => t.en({ lx: .16 }, () => t.gajo(petalo(), [0, 78 * E], .085, hojas, filo))); t.en({ lx: PI / 2 }, () => t.torno([[0, -.12], [.1, -.11], [.165, -.06, COB], [.165, -.06, COB], [.185, 0, COB], [.165, .06, COB], [.165, .06], [.1, .11], [0, .12]], 20, CREMA, 1)); },
+  otra: (t) => MODELOS.flor(t, CREMA, COB),
   // su palo, con la raya de los postes de feria, y la maceta de barro donde se para
   palo: (t) => { const n = 40, H = 2.70; t.tubo(Array.from({ length: n }, (_, i) => [0, 0, .3 + (H - .3) * i / (n - 1)]), .045, 12, (i, k) => k % 6 < 3 ? CREMA : COB, .7, .34); t.torno([[.2, 0, BARRO2], [.23, .02, BARRO2], [.27, .16], [.31, .34], [.31, .34], [.345, .35], [.35, .43], [.33, .45], [.33, .45], [.30, .45, BARRO2], [.29, .39, BARRO2], [.29, .39, 0x5a3b28], [0, .41, 0x4a3122]], 24, BARRO, .25);
     for (let k = 0; k < 12; k++) t.en({ r: k * PI / 6 }, () => { const q = petalo(3).map(([x, z]) => [x * .1, z * .1]), y = (z) => -.277 - (z - .16) * .22; for (let i = 1; i + 1 < q.length; i++) { const P = ([x, z]) => [x, y(z + .15) - .004, z + .15]; t.tri(P(q[0]), P(q[i + 1]), P(q[i]), CREMA, .4); } }); },
+  // el garrafón de veinte litros, con su centro en el origen: cuerpo con costillas, hombros redondos y tapa
+  garrafon: (t) => { const A = 0x6fb1dd, B = 0x4f97cb, C = 0x8cc6ea; t.torno([[0, -.245, B], [.112, -.245, B], [.130, -.236, B], [.136, -.215, A], [.136, -.150, A], [.129, -.140, B], [.129, -.128, B], [.136, -.118, A], [.136, -.040, C], [.129, -.030, B], [.129, -.018, B], [.136, -.008, A], [.136, .062, C], [.132, .092, A], [.112, .128, A], [.076, .156, B], [.040, .172, B], [.030, .182, B], [.030, .204, B], [.030, .204, 0x1d3f9e], [.036, .206, 0x1d3f9e], [.036, .240, 0x1d3f9e], [.028, .245, 0x1d3f9e], [0, .245, 0x1d3f9e]], 22, A, .85); },
 };
 M.taller = taller; M.modelos = MODELOS; M.petalo = petalo;
 
