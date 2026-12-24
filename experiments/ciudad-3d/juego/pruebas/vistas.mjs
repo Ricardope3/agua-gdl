@@ -1,0 +1,12 @@
+// Los botones de /guadalajara-3d que llevan a un lugar, uno por uno: dice en cuál salió un aviso en la consola o un error de WebGL. Ninguna otra prueba los recorre todos.
+//   node experiments/ciudad-3d/juego/pruebas/vistas.mjs --base http://localhost:7100 --modo escritorio|telefono
+//   --noche      --parte 1/2   sólo la primera mitad      --solo tejuino:6,simi (seis clics, uno)      --carpeta DIR   deja una foto de cada uno
+import { mkdirSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { abreChrome, MODOS, opciones, z } from "./chrome.mjs";
+const O = opciones({ base: "http://localhost:7100", modo: "escritorio", noche: false, parte: "1/1", solo: "", carpeta: "" }, ["noche"]), X = await abreChrome(MODOS[O.modo]), { ev, ws } = X; let mal = 0; X.tope?.(170);
+try { await ws.q("Page.navigate", { url: O.base + "/guadalajara-3d" }); for (let i = 0; i < 600 && !await ev("!!(window.__ciudad&&__ciudad.estado().vida)"); i++) await z(100); await z(1500); if (O.noche) await ev("__ciudad.ponNoche(1),1"); if (O.carpeta) mkdirSync(O.carpeta, { recursive: true });
+  const [k, n] = O.parte.split("/").map(Number), todas = await ev("[...new Set([...document.querySelectorAll('button[data-vista]')].map((b)=>b.dataset.vista))]"), van = O.solo ? O.solo.split(",") : todas.filter((_, i) => i % n === k - 1); if (!van.length) throw new Error("no hay botones");
+  // el botón de los tejuinos pasa al siguiente carrito en cada clic: la última parte brinca de seis en seis, que es como salió el error de los puestos a medio armar (24 dic 2026)
+  if (!O.solo && k === n) van.push(...Array(8).fill("tejuino:6"));
+  for (const vista of van) { const [v, clics = 1] = vista.split(":"), antes = X.avisos.length, hay = await ev(`(()=>{const b=document.querySelector('button[data-vista="${v}"]');for(let k=0;k<${+clics};k++)b?.click();return !!b})()`); await z(3600); const e = await ev("__ciudad.estado()"), nuevos = [...new Set(X.avisos.slice(antes))]; if (!hay || e.error || nuevos.length) { mal++; console.log("✗", v, hay ? "" : "sin botón", e.error ? "WebGL " + e.error : "", nuevos.slice(0, 2).join(" | ").slice(0, 300)); }
+    if (O.carpeta) writeFileSync(join(O.carpeta, v + ".jpg"), Buffer.from((await ws.q("Page.captureScreenshot", { format: "jpeg", quality: 75 })).data, "base64")); }
+  console.log(`${mal ? "✗" : "✓"} ${van.length} botones, ${mal} con problemas (${O.modo}${O.noche ? ", de noche" : ""})`); } catch (e) { mal++; console.log("✗", e.message); } finally { await X.termina(); } process.exit(mal ? 1 : 0);
