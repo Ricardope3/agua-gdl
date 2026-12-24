@@ -6,7 +6,7 @@
   const viejo = (x, y) => Math.hypot(x - 150, y - 780) < 1300;
   // familia por lugar, altura, área y la vía más grande que tiene enfrente (7 terciaria, 8 secundaria, 9 primaria)
   const familia = (x, y, H, A, s, via) => { const r = suerte(s, 1);
-    if (x > 520 && x < 606 && y > 690 && y < 800 && H > 8) return 2;
+    if (x > 520 && x < 606 && y > 690 && y < 800 && H > 8 || x > 94 && x < 132 && y > 650 && y < 728 && H > 26) return 2; // los portales: al oriente del Degollado y el hotel de la Plaza de Armas
     if (H > 26) return 11; if (viejo(x, y)) return H > 15 ? (r < .50 ? 3 : r < .75 ? 4 : 5) : r < .66 ? 1 : H < 9 && r < .78 ? 10 : 3;
     if (A > 5200 && (H > 15 || H > 10 && via > 7)) return 11;
   if (A > 900 && H < 15) return via > 7 && r < .35 ? 10 : 7;
@@ -75,7 +75,7 @@
   const PIEZAS = `
     // ---- piezas: todo va en el marco de la pared (x a lo largo, y hacia arriba, o hacia afuera, en metros) y se busca con un rayo, primero el de la cámara (gPaso 0) y luego el del sol (gPaso 1) ----
     // lo averiguado del punto: color, sol de frente, cielo que ve, a cuánto está de la pared (menos: hundido), sol que no le tapan y luz propia de noche; el rayo que se sigue (gR en la pared, gQ por metro hacia afuera)
-    const float PI = 3.14159265; int gPaso; vec3 gA, gEm, gSm, gCl; float gNl, gC, gO, gS, gFr, tO; bool gDen; vec2 gP, gK, gKs, gR, gQ, gI, gE, gRf;
+    const float PI = 3.14159265; int gPaso; vec3 gA, gEm, gSm, gCl; float gNl, gC, gO, gS, gFr, tO; bool gDen, tBla; vec2 gP, gK, gKs, gR, gQ, gI, gE, gRf;
     float anillo(vec2 p, float r, float t, float e) { return clamp((t - abs(length(p) - r)) / e + .5, 0., 1.); }
     float sobre(float y, float e) { return clamp(y / e + .5, 0., 1.); }
     void pinta(float g, vec3 a) { gA = mix(gA, a, g); }
@@ -117,9 +117,9 @@
       else c = t.x < t.y ? p * .82 : gK.y > 0. ? vec3(.93, .90, .84) : vec3(.55, .40, .30);
       br = 1.05 - .16 * d; return c; }
     // ventana al fondo de su hueco: bastidor de hojas y travesaño, vidrio con el cielo, cortina o persiana y el cuarto. f desde el centro, h medio hueco, m medio cuarto, zo tablero de abajo
-    void ventana(vec2 f, vec2 h, vec2 m, float D, float w, vec3 mad, uint s, float hojas, float trav, float zo, bool tela) { float br, t = suerte(s, 24u), te = 0., r = suerte(s, 26u), pl = .5 + .5 * sin(f.x * 38. + 3. * r) * sube(.12, .04, gE.x); vec3 c = cuarto(f, m, s, br), v, col = r < .6 ? vec3(.95, .91, .82) : r < .8 ? vec3(.80, .52, .40) : vec3(.55, .66, .66);
-      if (tela) { if (t < .42) te = 1. - cubre(f.x, h.x * (.30 + .40 * suerte(s, 27u)), gE.x); else if (t < .62) { te = sobre(f.y - h.y + 2. * h.y * suerte(s, 27u), gE.y); pl = 1. - .7 * raya(f.y, .09, .012, gE.y); } else if (t < .70) te = 1.; }
-      v = mix(c * br * .42, col * (.62 + .16 * pl), te); v = mix(v, gCl, gFr); vec3 l = mix(c * vec3(1.25, .98, .62) * br, col * vec3(1.1, .82, .5) * (.75 + .2 * pl), te) * step(.52, suerte(s, 28u));
+    void ventana(vec2 f, vec2 h, vec2 m, float D, float w, vec3 mad, uint s, float hojas, float trav, float zo, bool tela) { float br, t = suerte(s, 24u), te = 0., r = suerte(s, 26u), pl = .5 + .5 * sin(f.x * 38. + 3. * r) * sube(.12, .04, gE.x); vec3 c = cuarto(f, m, s, br), v, col = tBla ? vec3(.965, .955, .925) : r < .6 ? vec3(.95, .91, .82) : r < .8 ? vec3(.80, .52, .40) : vec3(.55, .66, .66);
+      if (tBla) t = hojas > 1. ? (t < .72 ? .66 : t * .42) : .5; if (tela) { if (t < .42) te = 1. - cubre(f.x, h.x * (.30 + .40 * suerte(s, 27u)), gE.x); else if (t < .62) { te = sobre(f.y - h.y + 2. * h.y * suerte(s, 27u), gE.y); pl = 1. - .7 * raya(f.y, .09, .012, gE.y); } else if (t < .70) te = 1.; }
+      v = mix(c * br * .42, col * (.62 + .16 * pl), te); v = mix(v, gCl, gFr); vec3 l = mix(c * vec3(1.25, .98, .62) * br, col * vec3(1.1, .82, .5) * (.75 + .2 * pl), te) * step(tBla ? .67 : .52, suerte(s, 28u)); if (tBla && suerte(s, 29u) > .86) l *= vec3(.66, .84, 1.28);
       float b = 1. - cubre2(f, h - .055, gE), p = hojas > 1. ? raya(f.x + (mod(hojas, 2.) < 1. ? 0. : h.x / hojas), 2. * h.x / hojas, .028, gE.x) : 0.; b = max(b, max(p, max(cubre(f.y - trav, .026, gE.y), sobre(zo - h.y - f.y, gE.y))));
       if (zo > .1) mad *= 1. - .20 * cubre2(vec2(abs(f.x) - h.x * .5, f.y + h.y - zo * .5), vec2(h.x * .30, zo * .32), gE);
       fondo(w, mix(v, mad, b), D, .88); gEm = mix(gEm, l * (1. - b) * .85, w); }
@@ -150,7 +150,7 @@
     float pilar(float d, float paso) { return clamp(floor((gR.x - gQ.x * d) / paso + .5) * paso, .16, gL - .16); }
     float crujia(float d) { return clamp(floor((gR.x - gQ.x * d) / gBw), 0., gNb - 1.); }
     void ladrillos(vec3 a, vec3 b, vec3 j) { vec2 u = vec2(gR.x / .26 + .5 * mod(floor(gR.y / .085), 2.), gR.y / .085); gA = mix(a, b, mix(.45, azar(floor(u)), sube(.09, .03, gE.y))); pinta(.8 * max(raya(gR.y, .085, .006, gE.y), raya(gR.x + .13 * mod(floor(gR.y / .085), 2.), .26, .006, gE.x)), j); }
-    void sillares(vec3 a) { float r = floor(gR.y / .44 + .5); gA = a * (.965 + .07 * azar(vec2(floor(gR.x / .84 + .5 * mod(r, 2.)), r))); gA *= 1. - .22 * max(raya(gR.y, .44, .008, gE.y), raya(gR.x + .42 * mod(r, 2.), .84, .008, gE.x)); }
+    void sillares(vec3 a) { float r = floor(gR.y / .44 + .5); gA = a * (.965 + .07 * azar(vec2(floor(gR.x / .84 + .5 * mod(r, 2.)), r))); gA *= 1. - .22 * max(raya(gR.y + .22, .44, .008, gE.y), raya(gR.x + .42 * mod(r, 2.), .84, .008, gE.x)); }
     void clima(vec2 c) { pon(c, vec2(.37, .25), .33, vec3(.87, .86, .83)); if (gPaso == 0 && gO > .32) { vec2 u = gR - gQ * .33 - c; pinta(cubre2(u, vec2(.33, .21), gE) * sobre(.18 - length(u - vec2(.10, 0.)), gE.x) * .5, vec3(.45, .46, .47)); } }
     vec3 lona(uint s) { float r = suerte(s, 34u); return r < .3 ? vec3(.78, .30, .25) : r < .5 ? vec3(.30, .46, .40) : r < .7 ? vec3(.88, .66, .30) : r < .85 ? vec3(.33, .43, .56) : vec3(.93, .88, .78); }
     // letrero sin palabras: un dibujo y dos renglones; de noche se prende
@@ -191,10 +191,23 @@
       if (!fLoc || !cinta(2. * h.y - .6, gFb, 1.05)) ; else if (suerte(s, 30u) < .46) toldo(c.x, h.x + .10, 2. * h.y + .22, 1.05, .52, lona(s), suerte(s, 35u) < .5 ? vec3(.96, .92, .84) : lona(s)); else if (gFb > 3.9) letrero(vec2(c.x, 2. * h.y + .58), vec2(h.x, .27), .10, fW);
       if (cinta(gH - .85, gT + .1, .54)) { float can = st < .5 ? .46 : .24, cx = floor((gR.x - gQ.x * .3) / can); tira(gH - .74, .09, .10, cP2); pon(vec2((cx + .5) * can, gH - .37), vec2(can * .2, .15), .34, cP); tira(gH - .14, .09, .44, cP2); tira(gH + .01, .06, .54, cP2 * 1.03); pretil(suerte(s, 6u), cP2, cP2 * 1.03); } }
 
+    // El hotel del poniente de la Plaza de Armas (fotos de 2013 y 2021): arcada de cantera oscura con faroles, un piso bajo de ventanas cuadradas y, crujía sí y crujía no, una tira de balcones metidos; lajas de tonos revueltos y plantas en la azotea
+    void lajas(vec3 a) { float n = sube(.50, .14, max(gE.x, gE.y)), r = floor(gR.y / .52 + .5), x = gR.x / .86 + .31 * r + .5; vec2 id = vec2(floor(x), r); float z = azar(id); gA = a * mix(1., .90 + .17 * z, n) * (1. - .10 * sube(.45, .8, grano(gR / vec2(7., 3.4) + 3.))); gA = mix(gA, gA * vec3(1.03, .97, .87), n * step(.66, azar(id + 9.1))); gA *= 1. - .20 * n * max(raya(gR.y + .26, .52, .007, gE.y), cubre((fract(x) - .5) * .86 + (fract(x) < .5 ? .43 : -.43), .007, gE.x)); }
+    bool balcon(float ix, float n) { return fCalle && n > 1.5 && n < gNp - .5 && mod(ix, 2.) < .5 && ix < gNb - 1.5; }
+    void hotelA() { float p = gBw * .5 - .46, k = min(p, 1.5); if (gPaso == 0) lajas(gR.y < gFb - .2 ? cP : cM); if (fBaja) { if (fCalle) abre(5, vec2(fCx, gFb * .5 - .45), vec2(p, gFb * .5 - .45), k, .62); tCa = cP; return; }
+      tBla = true; if (balcon(fIx, fIy)) { abre(1, vec2(fCx, fYb + fHp * .43), vec2(min(1.55, gBw * .385), fHp * .42), 0., .70); tHo = 2.; tMa = cD; tCa = cM * .92; } else { abre(1, vec2(fCx, fYb + fHp * .50), vec2(.88, fHp * .215), 0., .16); tHo = 1.; tMa = cX; tCa = cX; } }
+    void hotelB() { float p = gBw * .5 - .46, im = gFb - .90 - min(p, 1.5), xb = pilar(.05, gBw), xf = pilar(.45, gBw), yf = im + .95; vec3 fe = cD;
+      if (fCalle && gR.y < gFb + .6) { pon(vec2(xb, .26), vec2(.52, .26), .10, cP * .90); pon(vec2(xb, im), vec2(.56, .10), .14, cP * 1.10); pon(vec2(xb, im - .17), vec2(.51, .05), .07, cP * .95);
+        if (pasa(vec2(xf - .4, yf - .5), vec2(xf + .4, yf + .7), .70)) { placa(vec2(xf, yf + .47), vec2(.022, .022), 0., .48, fe); placa(vec2(xf, yf + .10), vec2(.02, .16), 0., .05, fe); vec3 lu = mix(vec3(.94, .88, .70), vec3(1., .86, .55), uN); placa(vec2(xf, yf), vec2(.13, .20), .34, .60, lu); if (gPaso == 0 && gO > .33 && gO < .61 && abs(gR.x - gQ.x * gO - xf) < .13 && abs(gR.y - gQ.y * gO - yf) < .20) gEm = vec3(1.2, .86, .46); placa(vec2(xf, yf + .245), vec2(.18, .05), .29, .65, fe); placa(vec2(xf, yf + .33), vec2(.09, .04), .38, .56, fe); placa(vec2(xf, yf - .23), vec2(.10, .035), .37, .57, fe); } }
+      tira(gFb - .16, .07, .20, cP2); if (gR.y > gFb - .3) { float ix = crujia(.18), y = linea(.18), n = floor((y - gFb) / gFh + 1.5), xc = (ix + .5) * gBw, w = min(1.55, gBw * .385);
+        if (balcon(ix, n)) { pon(vec2(xc, y + .01), vec2(w + .16, .10), .42, cP2); reja(vec2(xc, y + .62), vec2(w + .10, .50), .36, 3, fe); }
+        if (fHay && !fBaja && tHo < 1.5) { pon(vec2(tC.x, tC.y - tH.y - .05), vec2(tH.x + .09, .05), .09, cP2); pon(vec2(tC.x, tC.y + tH.y + .035), vec2(tH.x + .05, .035), .05, cX); par(tC.x, tH.x + .03, tC.y, vec2(.03, tH.y), .05, cX); }
+        if (gNb > 10.) { float xk = (floor(gNb * .44) + 1.) * gBw, yk = gH - gFh * .42; pon(vec2(xk, yk), vec2(gBw * .72, gFh * .50), .95, cP2 * .97); if (gPaso == 0 && gO > .94) { vec2 u = gR - gQ * .95 - vec2(xk, yk), h = vec2(gBw * .72, gFh * .50); float f = cubre2(u, h - .16, gE) - cubre2(u, h - .27, gE); gA *= 1. - .12 * raya(u.x, .62, .012, gE.x) * (1. - f); pinta(f, vec3(.98, .94, .85)); gEm = vec3(.30, .21, .12) + vec3(1.0, .80, .50) * f; } } }
+      if (cinta(gH - .2, gT + .1, .4)) { tira(gH + .06, .05, .10, cP2); tira(gT - .08, .08, .17, cP2 * 1.03); float k = floor((gR.x - gQ.x * .22) / .95); uint z = gSe + uint(int(k) + 40) * 131u; if (suerte(z, 3u) < .66) mata(vec2((k + .5) * .95, gT - .12 - .18 * suerte(z, 4u)), vec2(.52, .20 + .20 * suerte(z, 5u)), .22, mix(vec3(.38, .53, .28), vec3(.53, .62, .32), suerte(z, 6u)), z); } }
     // Portal: arcada de cantera con locales a la sombra, un piso de ventanales y remate de ranuras altas con tableros de color
-    void portalA() { float p = gBw * .5 - .44; if (gPaso == 0) sillares(cM); if (fBaja) { if (fCalle) abre(5, vec2(fCx, gFb * .5 - .40), vec2(p, gFb * .5 - .40), min(p, 1.4), .55); return; }
+    void portalA() { if (gH > 20.) { hotelA(); return; } float p = gBw * .5 - .44; if (gPaso == 0) sillares(cM); if (fBaja) { if (fCalle) abre(5, vec2(fCx, gFb * .5 - .40), vec2(p, gFb * .5 - .40), min(p, 1.4), .55); return; }
       fV = suerte(gSe, 40u); if (fIy > gNp - 1.5 && gNp > 2.5 && fV < .55) { float m = gBw / 3.; abre(1, vec2((floor(gR.x / m) + .5) * m, fYb + fHp * .46), vec2(m * .5 - .17, fHp * .36), 0., .42); tHo = 1.; tZo = tH.y * .62; tMa = cX; tW += uint(int(gR.x / m)); } else if (fV > .70) { float m = gBw * .5, w = m * .5 - .42; abre(1, vec2((floor(gR.x / m) + .5) * m, fYb + fHp * .47), vec2(w, fHp * .34), w, .36); tHo = 2.; tTr = tH.y * .42; tW += uint(int(gR.x / m)) * 13u; } else { abre(1, vec2(fCx, fYb + fHp * .48), vec2(gBw * .36, fHp * .30), 0., .34); tHo = 3.; tTr = tH.y * .5; } }
-    void portalB() { float xb = pilar(.05, gBw), im = gFb - .80 - min(gBw * .5 - .44, 1.4); if (fBaja && fCalle) { pon(vec2(xb, .34), vec2(.52, .34), .09, cP); pon(vec2(xb, im), vec2(.53, .10), .10, cP2); pon(vec2(fCx, gFb - .62), vec2(.17, .26), .16, cP2); }
+    void portalB() { if (gH > 20.) { hotelB(); return; } float xb = pilar(.05, gBw), im = gFb - .80 - min(gBw * .5 - .44, 1.4); if (fBaja && fCalle) { pon(vec2(xb, .34), vec2(.52, .34), .09, cP); pon(vec2(xb, im), vec2(.53, .10), .10, cP2); pon(vec2(fCx, gFb - .62), vec2(.17, .26), .16, cP2); }
       tira(gFb - .10, .14, .22, cP2); if (gR.y > gFb) { float zl = linea(.1); if (zl > gFb + 1. && zl < gH - 1.) tira(zl, .16, .18, cP2); if (fHay && tHo > 2.) { pon(vec2(tC.x, tC.y - tH.y - .08), vec2(tH.x + .16, .08), .16, cP2); par(tC.x, tH.x + .09, tC.y, vec2(.09, tH.y), .08, cP); pon(vec2(tC.x, tC.y + tH.y + .10), vec2(tH.x + .18, .10), .12, cP); } }
       if (fHay && !fBaja && fV > .70) { marco(tC, tH, tFl, false, 0., cP, cP2); pon(vec2(tC.x, tC.y - tH.y - .08), vec2(tH.x + .24, .08), .16, cP2); }
       if (cinta(gH - .62, gT + .1, .46)) { if (fV > .4) { float k = floor((gR.x - gQ.x * .2) / .5); pon(vec2((k + .5) * .5, gH - .42), vec2(.11, .16), .30, cP); } tira(gH - (fV > .4 ? .12 : .30), fV > .4 ? .12 : .30, fV > .4 ? .38 : .26, cP2); tira(gH + .05, .07, .46, cP2 * 1.03); pretil(suerte(gSe, 6u), cP2, cP2); } }
@@ -286,7 +299,7 @@
   // un programa por familia, cada uno con lo suyo: con las doce juntas, cada una cuesta aunque no se use
   const FAMILIAS = ["costado", "centro", "portal", "moderno", "deptos", "oficina", "vidrio", "nave", "casa", "casa", "comercio", "torre"], frente = (k) => `
     void frente() { fIx = clamp(floor(gR.x / gBw), 0., gNb - 1.); fIy = gR.y < gFb ? 0. : min(1. + floor((gR.y - gFb) / gFh), gNp); fBaja = fIy < .5; fYb = fBaja ? 0. : gFb + (fIy - 1.) * gFh; fHp = fBaja ? gFb : gFh; fW = gSe + uint(fIx) * 71u + uint(fIy) * 1259u; fCx = (fIx + .5) * gBw; fCalle = gCa > .75; fHay = gR.y > 0. && fIy < gNp - .5 && gBw > 1.7 && gL > 2.2; fPor = fLoc = fAb = fEnt = false;
-      tV = 0; tO = 0.; tCa = cP2; tX = cX; tMa = cD; tHo = 2.; tTr = 9.; tZo = tM = tFl = 0.; tW = fW;
+      tV = 0; tO = 0.; tBla = false; tCa = cP2; tX = cX; tMa = cD; tHo = 2.; tTr = 9.; tZo = tM = tFl = 0.; tW = fW;
       ${k}A();
       if (tV > 0 && fHay) { vec2 f; float g = hueco(tC, tH, tFl, tD, tCa, f);
         if (gPaso == 0 && g > 0.) { vec2 h = tH; float D = tD; int v = tV;
