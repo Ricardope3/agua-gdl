@@ -147,6 +147,8 @@ html:has(#escena.jugando) { overflow: hidden }
 /* acostado: lo que se dice va en medio, y la puerta del coche junto a la palanca */
 @media (max-height: 520px) { .j-hud { grid-template: "izq dice mapa" auto / minmax(0, 250px) minmax(0, 1fr) var(--mapa) } .j-rel { bottom: max(8px, env(safe-area-inset-bottom)) } }
 @media (max-height: 520px), (pointer: coarse) and (orientation: landscape) { .j-fin { left: calc(var(--m) + env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); width: min(400px, 50vw); max-height: calc(100% - 2 * var(--m)); animation-name: j-llega } #juego:has(.j-fin:not([hidden])) .j-dedos :is([data-c="KeyA"], [data-c="KeyD"]) { visibility: hidden } }
+/* acostado cabe entero, sin tener que recorrerlo */
+@media (max-height: 520px) { .j-fin { grid-template-columns: 56px 1fr; gap: 7px 11px; padding: 8px 12px 11px 9px } .j-fin h2 { font-size: 1.3rem } .j-fin .j-dicho { margin-top: 3px !important } .j-fin dl div { padding: 2px 0 } .j-fin dl .j-suma { margin-top: 3px; padding-top: 5px; font-size: 1.25rem } }
 @media (pointer: coarse) and (max-height: 520px) { .j-dedos [data-c="KeyE"] { right: 88px; bottom: 78px } .j-dedos [data-c="Escape"] { left: 164px; bottom: 0 } }
 /* tabletas: lo mismo que en el teléfono, pero del tamaño que se lee a un brazo de distancia */
 @media (pointer: coarse) and (min-width: 700px) and (min-height: 600px) {
