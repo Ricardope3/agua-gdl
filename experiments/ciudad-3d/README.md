@@ -139,8 +139,8 @@ python3 experiments/ciudad-3d/paradas.py ~/Movies/agua-gdl/ciudad-3d/osm-trafico
 node experiments/ciudad-3d/trafico_prueba.mjs -4022,452,350 10   # ten minutes of traffic without a browser: overlaps, red lights run, stuck cars
 ```
 
-- **Real, from OpenStreetMap:** streets, directions, lanes, turn bans, bus stops and 889 of the 1,091 signalled crossings. The rest are ours, where two
-  avenues cross. Nearly all stop signs are inferred from which street is bigger, and every signal time is invented.
+- **Real, from OpenStreetMap:** streets, directions, lanes (guessed from the street's class where the count is missing), turn bans, bus stops and 889 of the 1,091 signalled crossings. The rest are ours, where two
+  avenues cross. Every stop sign is inferred from which street is bigger, and every signal time is invented.
 - **Who goes first:** `flujo.js` holds the rules. A car reserves its path through a junction and doesn't enter unless there is room to leave it. The car that has waited
   longest gets the next turn, except when a walker or a full roundabout is what stops it; otherwise the Minerva locks up.
 - **The safety net:** a car stuck for long is taken off, out of view only. Count those (`atorados`) when you change a rule.

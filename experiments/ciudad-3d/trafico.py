@@ -2,7 +2,7 @@
 python3 trafico.py [CARPETA] [SALIDA]     CARPETA: ~/Movies/agua-gdl/ciudad-3d/osm-trafico (consultas en trafico_baja.sh); SALIDA: web/capas-3d/trafico. No baja nada. Unos tres minutos.
 
 De OpenStreetMap salen el trazo, el sentido, los carriles, las vueltas prohibidas y los semáforos. Lo nuestro: agrupar en un solo cruce las esquinas que se tocan, dónde se para cada quien, las fases
-y, donde OpenStreetMap no lo dice (casi nunca), quién hace alto: la calle menor, o «uno y uno» entre iguales. Dos avenidas que se cruzan sin semáforo en OpenStreetMap llevan uno puesto por nosotros.
+y quién hace alto: la calle menor, o «uno y uno» entre iguales. Dos avenidas que se cruzan sin semáforo en OpenStreetMap llevan uno puesto por nosotros.
 
 t{i}-{j}.gz, varint; metros por ocho desde la esquina de la losa. Primero los cruces: x, y, tipo (1 semáforo, 2 glorieta, 4 el semáforo es nuestro), brazos; por brazo: a qué distancia se para (m por 4), control * 8 + fase,
 qué salidas tiene (bits). Luego los nombres de calle (bytes y texto, uno por renglón) y las calles: cruce donde empieza (diferencia con la anterior), cruce donde acaba (menos el de inicio; el número de cruce es corrido en toda la ciudad, y el indice dice con cuál empieza cada losa),
