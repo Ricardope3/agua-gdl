@@ -7,9 +7,10 @@
 </head>
 <body>
 <canvas id="c"></canvas><p id="dice"></p>
-<!-- Para ver a la gente sin la ciudad: desde la raíz, python3 -m http.server 7127 --bind 127.0.0.1, y abre http://localhost:7127/experiments/ciudad-3d/juego/estudio.html. hoja([...]) pinta una hoja de vistas. -->
+<!-- Para ver a la gente sin la ciudad: desde la raíz, python3 -m http.server 7127 --bind 127.0.0.1, y abre http://localhost:7127/experiments/ciudad-3d/juego/estudio.html. hoja([...]) pinta una hoja de vistas; una celda con receta: "senora" y j: 2 es la señora del elenco con su tercera ropa. -->
 <script src="../../../web/guadalajara-3d-personas.js"></script>
 <script src="../../../web/juego/cuerpo.js"></script>
+<script src="../../../web/guadalajara-3d-elenco.js"></script>
 <script>
 "use strict";
 const lienzo = document.getElementById("c"), gl = lienzo.getContext("webgl2", { antialias: true, stencil: true, preserveDrawingBuffer: true });
@@ -37,7 +38,8 @@ const fondo = (c, i, col, w, h, d, filas) => { const x = (i % col) * w * d, y = 
     const mio = vp.slice(); mio[12] = mio[13] = mio[15] = 0; mio[14] = vp[2] * OJO[0] + vp[6] * OJO[1] + vp[10] * OJO[2] + vp[14]; gl.enable(gl.DEPTH_TEST); gl.useProgram(PISO.p); gl.uniformMatrix4fv(PISO.u.uVP, false, mio); gl.uniform3f(PISO.u.uBase, -OJO[0], -OJO[1], -OJO[2] - .001); gl.uniform3f(PISO.u.uCol, .80, .775, .72); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); gl.bindVertexArray(vaP); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null); gl.disable(gl.STENCIL_TEST); // el suelo deja su marca, como en la página: ahí caen las sombras
     return { vp, r: frente + (c.giro || 0) * Math.PI / 180 }; };
 window.hoja = (celdas, col = 5, w = 260, h = 460) => { const [d, filas] = tamano(celdas.length, col, w, h), tri = [];
-  celdas.forEach((c, i) => { const { vp, r } = fondo(c, i, col, w, h, d, filas), m = cuerpo(c.E || {}, c.fino !== false); tri.push(m.triangulos); const { huesos } = c.huesos ? c : deFrente(c); pintor.postura(0, huesos); pintor.tinte(0, BASE.map((b, j) => c.tintes?.[j] || b)); m.van = 0; pintor.pone(m, OJO, 0, 0, 0, r, 0, 0, 0, c.talla || 1, 0); pintor.pinta([m], { vp, ojo: OJO }); });
+  celdas.forEach((c, i) => { if (c.receta) { const R = typeof c.receta === "string" ? P.ELENCO[c.receta] : c.receta, l = P.lee({ ...R, ...P.varia(R, c.j || 0) }); c = { talla: R.nino ? .72 : R.mujer ? .93 : 1, testa: R.nino ? 1.22 : 1, ...c, partes: P.separa(l.E), tintes: l.tonos, mas: l.mas }; }
+    const { vp, r } = fondo(c, i, col, w, h, d, filas), van = (c.partes || [c.E || {}]).map((E) => cuerpo(E, c.fino !== false)); tri.push(van.reduce((s, m) => s + m.triangulos, 0)); const { huesos } = c.huesos ? c : deFrente(c); pintor.postura(0, huesos); pintor.tinte(0, BASE.map((b, j) => c.tintes?.[j] || b), c.mas); for (const m of van) { m.van = 0; pintor.pone(m, OJO, 0, 0, 0, r, 0, 0, 0, c.talla || 1, 0); } pintor.pinta(van, { vp, ojo: OJO }); });
   gl.disable(gl.SCISSOR_TEST); document.getElementById("dice").textContent = [...new Set(tri)].join(", ") + " triángulos"; return tri; };
 // lo mismo con C.personas, tal como sale en la ciudad: { receta, ropa, hace, brazos, trae, asiento, t (segundos que lleva haciéndolo), v (camina), distancia: 0 la de lejos }
 Object.assign(C, { chico: { matches: false }, altura: () => 0, seVe: () => true, sucia: () => {}, capas: [], V: { franjas: [], anda: () => true, extras: [], cerca2: () => false, Q: { radio: 0 }, mov: {} } });
