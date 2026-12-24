@@ -27,9 +27,13 @@ window.__senales = (V, F) => {
     // en cada punta: raya de alto, cebra y flechas
     for (const d of e.D) if (d && d.J1) { const J = d.J1, B = J.br[d.b1]; if (B.ctl === 0 || B.ctl > 4 || J.br.length < 3) continue; const u = (s) => d.g > 0 ? s : e.L - s, m = d.g * (d.F[0].o + d.F[d.n - 1].o) / 2; if (e.cl > 6 || B.ctl === 3 || B.ctl === 1 && J.br.some((q) => (q.ent || q.sale)?.e.cl > 7)) raya(u(d.s1 + .25), u(d.s1 + .65), m, d.n * e.w / 2 - .1, 0);
       if (e.cl > 6 && J.K) for (const f of d.F) { let x = 0; for (const K of f.sal) x |= K.lado > 0 ? 4 : K.lado < 0 ? 1 : 2; if (x && d.s1 - d.s0 > 16 && (d.n > 1 || x !== 7) && x !== 7) { F.enCalle(d, d.s1 - 7, f.o, A); const h = F.rumbo(d, d.s1 - 7); v.push(A[0], A[1], cos(h), sin(h), 2.1, 1.25, 3, x); } } }
-    for (const [J, k, p] of [[e.JA, e.ba, 0], [e.JB, e.bb, 1]]) { if (!J || J.br.length < 3 || J.tipo & 2 && !(J.tipo & 5)) continue; const sem = J.tipo & 5, M = ANCHO[e.cl]; if (!(sem || e.cl > 7 && J.br.some((q) => (q.ent || q.sale)?.e.cl > 6 && (q.ent || q.sale).e !== e))) continue; const br = J.br[k], ent = br.ent, sal = br.sale;
-      const z = ent ? (ent.g > 0 ? ent.s1 + .95 : e.L - ent.s1 - .95) : sal.g > 0 ? sal.s0 - .3 : e.L - sal.s0 + .3, y = z + (p ? 3 : -3); if (p ? y > e.L - 1 : y < 1) continue; raya(z, y, 0, max(M, W / 2) - .25, 2); }
+    for (const [z, y] of pasos(e)) raya(z, y, 0, max(ANCHO[e.cl], W / 2) - .25, 2);
     return e.pinta = new Float32Array(v); };
+  // los pasos de cebra de una calle: de qué metro a qué metro, en el sentido del trazo
+  const pasos = (e) => { const l = []; for (const [J, k, p] of [[e.JA, e.ba, 0], [e.JB, e.bb, 1]]) { if (!J || J.br.length < 3 || J.tipo & 2 && !(J.tipo & 5)) continue; const sem = J.tipo & 5; if (!(sem || e.cl > 7 && J.br.some((q) => (q.ent || q.sale)?.e.cl > 6 && (q.ent || q.sale).e !== e))) continue; const br = J.br[k], ent = br.ent, sal = br.sale;
+      const z = ent ? (ent.g > 0 ? ent.s1 + .95 : e.L - ent.s1 - .95) : sal.g > 0 ? sal.s0 - .3 : e.L - sal.s0 + .3, y = z + (p ? 3 : -3); if (p ? y > e.L - 1 : y < 1) continue; l.push([z, y]); } return l; };
+  // los que hay en un cuadro: [x, y, ux, uy, medio arroyo de banqueta a banqueta, cuánto mide a lo largo de la calle]; null mientras falten calles por llegar
+  const cebras = (x0, y0, x1, y1) => { const l = [], G = { g: 1, e: null }; let falta = false; F.cercaDe((x0 + x1) / 2, (y0 + y1) / 2, hypot(x1 - x0, y1 - y0) / 2, (e) => { if (!e.D || e.niv < 0) return; if (!lista(e)) { falta = true; return; } G.e = e; for (const [z, y] of pasos(e)) { F.enCalle(G, z, 0, A); F.enCalle(G, y, 0, B); const x = (A[0] + B[0]) / 2, q = (A[1] + B[1]) / 2; if (x < x0 || x > x1 || q < y0 || q > y1) continue; const dx = B[0] - A[0], dy = B[1] - A[1], n = hypot(dx, dy) || 1; l.push([x, q, dx / n, dy / n, max(ANCHO[e.cl], e.w * (e.n[0] + e.n[1]) / 2), n]); } }); return falta || F.tareas.length && !l.length ? null : l; };
   let junta = new Float32Array(8 * 4096);
   const lista = (e) => { for (const J of [e.JA, e.JB]) if (J && F.activos.has(J) && !J.K) return false; return true; };
   C.raya = ({ x, y, s, tx, e }) => { const R = s / 2 + 40; let n = 0; F.cercaDe(x, y, R, (q) => { if (!q.D) return; const P = q.pinta; if (!P) return; if (n + P.length > junta.length) { const g = new Float32Array((n + P.length) * 2); g.set(junta); junta = g; } junta.set(P, n); n += P.length; }); if (!n) return;
@@ -67,5 +71,5 @@ window.__senales = (V, F) => {
   let cola = [], visto = -1, nuevo = false;
   return { avanza(ms) { const t = performance.now(); let n = 0; for (const J of F.activos) if (J.K) n++; const clave = n * 1000 + F.activos.size + F.vias.size * .001;
     if (clave !== visto && !F.tareas.length) { visto = clave; arma(); cola = []; for (const D of F.vias) if (!D.e.pinta && lista(D.e) && !cola.includes(D.e)) cola.push(D.e); }
-    while (cola.length && performance.now() - t < ms) { pinta(cola.pop()); nuevo = true; } if (nuevo && !cola.length) { nuevo = false; C.repinta(); } }, luces, datos: () => ({ semaforos: cabezas.length, postes: postes.length }) };
+    while (cola.length && performance.now() - t < ms) { pinta(cola.pop()); nuevo = true; } if (nuevo && !cola.length) { nuevo = false; C.repinta(); } }, luces, cebras, datos: () => ({ semaforos: cabezas.length, postes: postes.length }) };
 };

@@ -16,10 +16,10 @@ window.__trafico = (V) => {
 
   // ---- la red ----
   C.abre && (async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version; await Promise.all([C.trae("/guadalajara-3d-senales.js"), C.trae("/guadalajara-3d-peatones.js")]);
-    F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); S = window.__senales({ ...V, ...window.__piezas }, F); G = window.__peatones(F); T.F = F; T.G = G; T.cede = G.cede; T.estorbos = F.estorbos; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
+    F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); S = window.__senales({ ...V, ...window.__piezas }, F); G = window.__peatones(F); T.F = F; T.G = G; T.cede = G.cede; T.estorbos = F.estorbos; F.visto = visto; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
   const alcance = () => C.radio || min(Q.radio * 1.15, max(260, cam.d * 1.35));
   const reune = () => { red = -1; }, sigue = () => { const r = alcance(); if (hypot(cam.x - mx, cam.y - my) > 40 || abs(r - mr) > mr * .15) { mx = cam.x; my = cam.y; mr = r; F.centra(mx, my, r); } };
-  const mueve = (dt) => { if (!F) return; sigue(); if (F.da(2) === 0) { S.avanza(1.5); const r = F.activos.size + F.vias.size * 1e4; if (r !== red) { red = r; G.reune(V.paseos()); } } alfa = F.corre(dt); };
+  const mueve = (dt) => { if (!F) return; sigue(); if (F.da(2) === 0) { S.avanza(1.5); const r = F.activos.size + F.vias.size * 1e4; if (r !== red) { red = r; if (cerradas.length) revisa(F.vias); G.reune(V.paseos()); } } alfa = F.corre(dt); };
 
   // ---- dibujo ----
   // modos de color de cada cara: 0 fijo, 1 y 2 los tintes, 3 faro, 4 calavera (freno), 5 y 6 direccionales izquierda y derecha, 7 vidrio, 8 siempre prendido, 9 prendido con el primer tinte. Partes: 1 llanta de enfrente, 2 de atrás, con su eje en e
@@ -54,6 +54,20 @@ window.__trafico = (V) => {
   const ruido = (de) => { let n = 0; if (F && !C.encendida("transporte")) for (const c of F.coches) n += de([c.x, c.y]) * (.35 + c.v / 12); return n; };
   // el reloj de los semáforos para quien todavía pregunta por la esquina más cercana
   const paso = (x, y, turno, t) => { const f = ((t / 58 + (x + y) / 900) % 1 + 1) % 1; return turno ? f > .5 && f < .9 : f < .4; };
-  const T = { paso, reune, mueve, forma, ruido, estorbos: [], F: null, datos: () => ({ ...S?.datos(), vivos, coches: F ? F.coches.length : 0, cruces: F ? F.activos.size : 0 }) };
+  // ---- lo que otros archivos le preguntan al tráfico ----
+  // a un coche atorado no lo quita nadie mientras se vea
+  const visto = (c) => { const z = altura(c.x, c.y); return hypot(c.x - cam.x, c.y - cam.y) < 700 && C.seVe(c.x - 7, c.y - 7, c.x + 7, c.y + 7, z, z + 4); };
+  // cada coche a r metros de (x, y); el objeto se vuelve a usar: quien quiera guardarlo, lo copia
+  const uno = { id: 0, x: 0, y: 0, z: 0, dx: 1, dy: 0, v: 0, largo: 0, ancho: 0, alto: 0, fig: "", tinte: 0, frena: false, pita: false };
+  const carros = (x, y, r, fn) => { if (F) for (const c of F.coches) { const X = mezcla(c.px, c.x, alfa), Y = mezcla(c.py, c.y, alfa); if (hypot(X - x, Y - y) > r) continue; const t = c.m; uno.id = c.id; uno.x = X; uno.y = Y; uno.z = altura(X, Y) + .05; uno.dx = c.dx; uno.dy = c.dy; uno.v = c.v; uno.largo = t.l; uno.ancho = t.a; uno.alto = t.zt || (t.moto ? 1.6 : t.l > 7 ? 3 : 1.5); uno.fig = t.fig; uno.tinte = c.k1 || 0; uno.frena = c.frena; uno.pita = c.quieto > 4 && !!c.estorbo; fn(uno); } };
+  const saca = (id) => { const c = F && F.por.get(id); if (c) F.saca(c); return !!c; };
+  // el carril más cercano que va para donde ve (dx, dy)
+  const halla = (x, y, dx, dy) => { let m = 9, r = null; if (F) F.cercaDe(x, y, 9, (e) => { if (!e.D || e.niv < 0) return; const [, s, l] = F.proyecta(e, x, y); for (const D of e.D) if (D && F.vias.has(D)) { const u = D.g > 0 ? s : e.L - s, h = F.rumbo(D, u), a = cos(h) * dx + sin(h) * dy; if (a < .3) continue; for (const f of D.F) { const d = abs(l * D.g - f.o) + (1 - a) * 6; if (d < m) { m = d; r = { D, f, u, h }; } } } }); return r; };
+  const carril = (x, y, dx, dy) => { const r = halla(x, y, dx, dy); if (!r) return null; const e = r.D.e, q = F.enCalle(r.D, r.u, r.f.o, [0, 0]); return { x: q[0], y: q[1], dx: cos(r.h), dy: sin(r.h), clase: e.cl, nombre: e.nom || "", limite: e.vel, uno: !(e.D[0] && e.D[1]) }; };
+  const luz = (x, y, dx, dy) => { const r = halla(x, y, dx, dy); if (!r || !r.D.J1) return null; const B = r.D.J1.br[r.D.b1]; return B.ctl === 3 ? F.estado(r.D.J1, B.fase) : null; };
+  // calles cerradas: una línea por media calle. Se acuerda de ellas para las que lleguen después
+  const cerradas = []; const revisa = (ds) => { for (const D of ds) { if (D.cerrada) continue; const n = max(2, Math.ceil(D.L / 8)); let k = 0; for (let i = 1; i < n; i++) { const p = F.enCalle(D, D.L * i / n, 0, [0, 0]); if (cerradas.some((L) => { for (let j = 0; j + 3 < L.length; j += 2) { const ux = L[j + 2] - L[j], uy = L[j + 3] - L[j + 1], l = ux * ux + uy * uy || 1, t = lim(((p[0] - L[j]) * ux + (p[1] - L[j + 1]) * uy) / l, 0, 1); if (hypot(p[0] - L[j] - ux * t, p[1] - L[j + 1] - uy * t) < 3) return true; } return false; })) k++; } if (k > (n - 1) * .5 || k > 3) F.cierra(D); } };
+  const cierra = (l) => { cerradas.push(l); if (F) revisa(F.vias); };
+  const T = { carros, saca, luz, carril, cierra, cebras: (...q) => S && S.cebras ? S.cebras(...q) : null, get version() { return red; }, paso, reune, mueve, forma, ruido, estorbos: [], F: null, datos: () => ({ ...S?.datos(), vivos, coches: F ? F.coches.length : 0, cruces: F ? F.activos.size : 0 }) };
   return T;
 };
