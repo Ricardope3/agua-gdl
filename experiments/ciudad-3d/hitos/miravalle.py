@@ -20,9 +20,16 @@ R, AP = 20.2, 20.2 * cos(pi / 8)
 OCT = dict(A1=(594.21, -5634.38), A2=(578.24, -5672.43), B1=(651.16, -5658.07), B2=(635.6, -5695.88), C1=(754.54, -5702.01), C2=(737.75, -5738.5), D1=(670.4, -5904.), D2=(705.51, -5919.76))
 def _v(ojo, mira, f, tam=(1280, 720), **k): return dict(ojo=(ojo[0] - CX, ojo[1] - CY, ojo[2]), mira=(mira[0] - CX, mira[1] - CY, mira[2]), f=f, tam=tam, **k)
 VISTAS = {'casas': _v((585, -5835, 9), (640, -5770, 3), 62), 'dron': _v((523.3, -5705.4, 58.9), (569.5, -5685.2, 26.4), 52., (900, 900), giro=1.2), 'todo': _v((480, -6010, 190), (662, -5775, 0), 62), 'estanques': _v((668, -5776, 21), (730, -5850, 3), 62), 'cerca': _v((556, -5699, 9), (580, -5672, 1), 58)}
+def prado(m, nombre):
+    """Pasto de dos verdes, amarillento a trechos y ralo donde asoma la tierra: se deshacen uno en otro, sin orillas. El reparto es dibujo."""
+    lin = m.lin; r = m.Red(nombre); p = r.pos(); fino = r.ruido(p, 1.6, 5., .7)
+    c = r.mezcla(r.rango(r.ruido(p, .035, 6., .62), .42, .58, 0., 1.), lin('#667642'), lin('#8a8f55'))
+    c = r.mezcla(r.rango(r.ruido(r.escala(p, (-1., 1., 1.)), .075, 7., .68), .54, .68, 0., .9), c, r.mezcla(fino, lin('#a3955f'), lin('#b8a874')))
+    c = r.mezcla(r.rango(r.ruido(r.escala(p, (1., -1., 1.)), .11, 7., .7), .61, .70, 0., .85), c, r.mezcla(fino, lin('#a08a68'), lin('#b8a27d')))
+    return r.fin(r.por(c, r.rango(r.ruido(p, 6., 4.), .3, .7, .80, 1.18)))
 def materiales(m):
     m.liso('concreto_v', '#cdc6b6', '#b9b1a0', sucio=.35, costra=.25); m.liso('muro_v', '#dce3e8', '#b9c6d0', sucio=.5, veta=.45, mancha=.25); m.liso('canal_v', '#b5b9ac', '#9ca294', sucio=.35); m.liso('blanco_v', '#f0efe9', '#e2e0d6', sucio=.25)
-    m.liso('pozo_v', '#8b887c', '#767366', sucio=.35); m.liso('amarillo_v', '#dba52a', '#c98f20', bump=0, sucio=.2); m.liso('rojo_v', '#b0564b', '#a04a41', sucio=.15); m.liso('orilla_v', '#e6e3da', '#d3cfc4', sucio=.3); m.pasto('pasto_v', '#76804c', '#948a5c'); m.losas('piso_v', '#c9b3a6', '#bda698', '#a8958a', 1.2, .6); m.liso('motor_v', '#3d4a9a', '#343f86', bump=0); m.liso('silo_v', '#dfe2e4', '#cfd4d8', sucio=.15)
+    m.liso('pozo_v', '#8b887c', '#767366', sucio=.35); m.liso('amarillo_v', '#dba52a', '#c98f20', bump=0, sucio=.2); m.liso('rojo_v', '#b0564b', '#a04a41', sucio=.15); m.liso('orilla_v', '#e6e3da', '#d3cfc4', sucio=.3); prado(m, 'pasto_v'); m.losas('piso_v', '#c9b3a6', '#bda698', '#a8958a', 1.2, .6); m.liso('motor_v', '#3d4a9a', '#343f86', bump=0); m.liso('silo_v', '#dfe2e4', '#cfd4d8', sucio=.15)
     m.liso('algas_v', '#93a552', '#a9b662', grano=.25, bump=0, sucio=.15); m.liso('tabla_v', '#6f604c', '#574a3a', sucio=.45); m.liso('lamina_v', '#aba9a2', '#98958d', sucio=.2, mancha=.25); m.liso('filtro_v', '#c39a90', '#b0857b', mancha=.3, sucio=.3); m.liso('filtro2_v', '#d6c3b8', '#c7b1a6', mancha=.25); m.liso('tanque_v', '#2a3150', '#353d5f', sucio=.15); m.liso('casa_v', '#e3ddd0', '#d6cfc0', sucio=.3); m.liso('azul_v', '#4f86b8', '#4579a8', sucio=.2); m.liso('ladrillo_v', '#8d5a4a', '#7b4d3f')
     m.viva('agua1_v', 239), m.viva('agua2_v', 239), m.viva('agua3_v', 239), m.viva('claro_v', 239), m.viva('agua4_v', 238), m.viva('sale_v', 238)
     for k, a, b in (('1', '#46534a', '#566558'), ('2', '#4a5649', '#5d6a56'), ('3', '#505a45', '#656d50'), ('4', '#68664d', '#7e7858')): m.agua('agua%s_v' % k, a, b)
@@ -215,7 +222,7 @@ def terreno(s, dx=0, dy=0, llano=False):
     m = lambda q: [(x + dx, y + dy) for x, y in q]; k = lambda q, dz, mat, hu=(): inclina(s, m(q), dz, mat, [m(z) for z in hu], llano)
     k(orden(loc(D['predio'][:-1])), .03, 'pasto_v')
     for i, (x, y, r) in enumerate(((600, -5735, 9), (650, -5812, 7), (725, -5780, 6), (655, -5930, 8), (565, -5745, 7), (770, -5900, 9), (690, -5620, 8), (640, -5865, 7), (735, -5610, 6), (560, -5690, 5), (795, -5740, 7))): k(mancha(x - CX, y - CY, r, i), .04 + .001 * i, 'gastado_v')
-    for i, q in enumerate(VEREDAS): tira(s, m(loc(q)), 1.5, .055 + .001 * i, 'gastado_v', llano)
+    for i, q in enumerate(VEREDAS): tira(s, m(loc(q)), 2.1, .055 + .001 * i, 'gastado_v', llano)
     if llano: detalles(k, lambda q, w, z, mat: tira(s, m(loc(q)), w, z, mat, True))
     for i, c in enumerate(D['calles']): tira(s, m(loc(c)), 6.5, .07 + .01 * (i % 9), 'asfalto_v', llano)
     for i in OCT: k(octo(R + 2.4, OCT[i][0] - CX, OCT[i][1] - CY), .17, 'piso_v')
