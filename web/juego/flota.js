@@ -342,7 +342,7 @@
   // cuánto cabecea y cuánto se ladea cada uno, en radianes por cada m/s²; la moto se acuesta sola
   const VAIVEN = { camion: [.006, .012], suburbano: [.007, .012], pipa: [.008, .014], van: [.010, .013], combi: [.010, .013], suv: [.011, .012], pickup: [.010, .011], pickup2: [.010, .011], redilas: [.010, .011] };
   // cuántos a lo más y hasta cuántos metros, según lo que aguanta la máquina
-  const CUPO = [[0, 0], [8, 30], [16, 46], [26, 60]], cupo = () => CUPO[C.nivel ?? (C.chico ? 1 : 3)], MOCHILA = [[.92, .42, .14], [.10, .62, .52], [.78, .14, .14], [.17, .17, .20]];
+  const CUPO = [[0, 0], [8, 30], [16, 46], [26, 60]], cupo = () => CUPO[min(C.nivel ?? 3, C.chico ? 1 : 3)], MOCHILA = [[.92, .42, .14], [.10, .62, .52], [.78, .14, .14], [.17, .17, .20]];
   const deCalle = [], lejos = []; let radio = 0, falta = false, armada = false, cuantos = 0;
   const nuevo = (c, forma) => { const az = Math.imul(c.id + 7, 2654435761) >>> 0, tinte = color(c.k1 & 0xffffff); return { forma, tinte, tinte2: forma === "moto" ? MOCHILA[az % 4] : forma === "taxi3" || forma === "pipa" ? [.93, .92, .90] : forma === "suburbano" ? [.80, .30, .26] : tinte, ropa: color(c.k2 & 0xffffff), polvo: (c.k1 >>> 24) / 255, solo: c.m.fig === "v_moto", ajeno: true, luces: { ...LU }, va: false, T: 0, g: 0, pie: 0, s: new Float64Array(4),
     pose: { x: 0, y: 0, z: 0, R: new Float64Array(9), llantas: [0, 1, 2, 3].map(() => ({ sube: 0, gira: 0, rueda: 0, cae: 0, pisa: 1 })), volante: 0, plano: [0, 0, 1, 0], borroso: 0, para: 0 } }; };
