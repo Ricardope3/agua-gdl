@@ -320,7 +320,11 @@
   // las losas del suelo traen dos imágenes en una: el color arriba y la luz abajo
   const pareja = async (u) => { const b = await (await pide(u)).blob(), [c, l] = await Promise.all([0, 512].map((y) => createImageBitmap(b, 0, y, 512, 512))); return { c: subeImagen(c), l: subeImagen(l) }; };
   let IDX, Zd, Tz, Tzf, Tl, Tbase, Tfuera; const losas = [];
-  const altura = (x, y) => { const d = IDX.denso; let c = lim((x - d.x) / d.c, 0, d.w - 1.001), r = lim((d.y - y) / d.c, 0, d.h - 1.001); const i = c | 0, j = r | 0; c -= i; r -= j; const k = j * d.w + i; return mez(mez(Zd[k], Zd[k + 1], c), mez(Zd[k + d.w], Zd[k + d.w + 1], c), r); };
+  const cota = (x, y) => { const d = IDX.denso; let c = lim((x - d.x) / d.c, 0, d.w - 1.001), r = lim((d.y - y) / d.c, 0, d.h - 1.001); const i = c | 0, j = r | 0; c -= i; r -= j; const k = j * d.w + i; return mez(mez(Zd[k], Zd[k + 1], c), mez(Zd[k + d.w], Zd[k + d.w + 1], c), r); };
+  // el suelo que se ve son los triángulos de RJ, más anchos que el relieve: la altura se lee sobre el triángulo, para que nada flote ni se hunda
+  const altura = (x, y) => { const x0 = OX0 - IDX.origen[0], y1 = OY1 - IDX.origen[1], u = x - x0, v = y1 - y; if (u < 0 || v < 0 || u >= 49000 || v >= 48000) return cota(x, y);
+    const w = (u < 48000 ? LADO : 1000) / 64, h = LADO / 64, a = Math.floor(u / w), b = Math.floor(v / h), i = u / w - a, j = v / h - b, X = x0 + a * w, Y = y1 - b * h, p = cota(X + w, Y), q = cota(X, Y - h);
+    if (i + j < 1) { const o = cota(X, Y); return o + (p - o) * i + (q - o) * j; } const o = cota(X + w, Y - h); return o + (q - o) * (1 - i) + (p - o) * (1 - j); };
 
   // triangula un contorno por orejas; devuelve índices de sus vértices
   const orejas = (p, n) => { const id = [], sal = []; let A = 0; for (let i = 0, j = n - 1; i < n; j = i++) A += p[2 * j] * p[2 * i + 1] - p[2 * i] * p[2 * j + 1]; for (let i = 0; i < n; i++) id.push(A > 0 ? i : n - 1 - i);
