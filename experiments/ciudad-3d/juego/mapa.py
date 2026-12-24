@@ -3,8 +3,9 @@ Lee lo que la página ya publica: web/ciudad (parques y agua), web/capas-3d/traf
 Escribe web/juego/mapa.gz y web/juego/calles.gz. Números en varint; los que llevan signo, en zigzag; metros del mapa entre 2.
 mapa.gz: anillos por clase (0 parque, 1 panteón o campo de golf, 2 agua): cuántos y, por anillo, puntos y diferencias; el exterior y sus huecos giran al revés (relleno «nonzero»). Líneas de agua (0 canal, 1 río), igual.
   Colonias: largo del texto y nombres, uno por renglón; por colonia x, y (diferencias), radio / 10 m y sus zonas como bits (bit 0: zona 1).
-calles.gz: largo del texto y nombres; por nombre, cuántos lugares y, por lugar, x, y (diferencias), clase de la calle - 5 y colonia + 1 (0: ninguna)."""
-import collections, gzip, json, math, struct, sys
+  Los nombres de las colonias vienen sin acentos y en mayúsculas: aquí se escriben con los acentos que esas palabras llevan en los nombres de las calles.
+calles.gz: largo del texto y nombres; por nombre, cuántos lugares y, por lugar, colonia + 1 (0: ninguna) y x, y en metros entre 8, contados desde esa colonia."""
+import collections, gzip, json, math, re, struct, sys, unicodedata
 from array import array
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[3]; WEB = RAIZ / 'web'; X0, Y1, LS = 645000 - 672000, 2303000 - 2286500, 2000
@@ -128,8 +129,30 @@ def calles(cols):
         s.append((nom, ls))
     return s
 
+MENORES = set('a al con de del e el en la las los o y'.split()); SIGLAS = set('CTM CNOP CROC CTC IMSS INFONAVIT ISSSTE FOVISSSTE SUTAJ UDG FM CFE STASE STUAG'.split()); ABREVIA = {'lic': 'Lic.', 'fracc': 'Fracc.', 'secc': 'Sección', 'pblo': 'Pueblo', 'gral': 'Gral.', 'ing': 'Ing.', 'prof': 'Prof.', 'dr': 'Dr.', 'no': 'No.', 'cd': 'Ciudad', 'col': 'Col.', 'unid': 'Unidad', 'hab': 'Habitacional'}
+llano = lambda t: ''.join(c for c in unicodedata.normalize('NFD', t.lower().replace('ñ', '\1')) if not unicodedata.combining(c)).replace('\1', 'ñ')
+def acentos(nombres):
+    """Cómo se escribe cada palabra: la forma más frecuente en los nombres de las calles."""
+    C = collections.defaultdict(collections.Counter)
+    for n in nombres:
+        for p in re.findall(r"[^\W\d_]+", n): C[llano(p)][p.lower()] += 1
+    return {k: c.most_common(1)[0][0] for k, c in C.items()}
+def escribe(n, A):
+    s = []
+    for i, p in enumerate(re.findall(r"[^\W\d_]+|\d+(?:era|er|da|ra|ta|ro|a|o)?\b|\s+|.", re.sub(r'\(\s+', '(', n.strip()), flags=re.I)):
+        q = llano(p); antes = ''.join(s).rstrip(); inicio = not antes or antes[-1] == '('
+        if re.fullmatch(r'\d+(era|er|da|ra|ta|a)', q): s.append(re.match(r'\d+', q)[0] + '.ª')
+        elif re.fullmatch(r'\d+(ro|o)', q): s.append(re.match(r'\d+', q)[0] + '.º')
+        elif not q[:1].isalpha(): s.append(p)
+        elif len(q) == 1 and n.strip()[sum(map(len, s)) + 1:][:1].isdigit(): s.append(p.upper())
+        elif p.upper() in SIGLAS or re.fullmatch(r'[ivx]+', q) and not inicio: s.append(p.upper())
+        elif q in ABREVIA and not (q == 'no' and inicio): s.append(ABREVIA[q])
+        elif q in MENORES and not inicio: s.append(q)
+        else: r = A.get(q) or re.sub('([cs])ion$', r'\1ión', {'juridico': 'jurídico'}.get(q, p.lower())); s.append(r[:1].upper() + r[1:])
+    return ''.join(s)
+
 def main():
-    cols = sorted(colonias(), key=lambda c: (c[0], c[3])); AN, LI = {0: [], 1: [], 2: []}, {0: [], 1: []}; idx = json.loads((WEB / 'ciudad/indice.json').read_text())
+    cols = sorted(colonias(), key=lambda c: (c[0], c[3])); cs = calles(cols); A = acentos([c[0] for c in cs]); AN, LI = {0: [], 1: [], 2: []}, {0: [], 1: []}; idx = json.loads((WEB / 'ciudad/indice.json').read_text())
     for f in sorted((WEB / 'ciudad').glob('c*.gz')):
         i, j = map(int, f.name[1:-3].split('-')); cx, cy = X0 + i * LS + 1000, Y1 - j * LS - 1000; L, R = trazos(f)
         for u, r in R:
@@ -147,12 +170,12 @@ def main():
         for k in sorted(g):
             s.v(len(g[k]))
             for p in sorted(g[k]): camino(p)
-    s.v(len(cols)); s.texto([c[0] for c in cols]); x = y = 0
+    s.v(len(cols)); s.texto([escribe(c[0], A) for c in cols]); x = y = 0
     for _, z, _, (cx, cy), r in cols: a, b = round(cx / 2), round(cy / 2); s.z(a - x); s.z(b - y); x, y = a, b; s.v(min(99, round(r / 10))); s.v(sum(1 << int(q) - 1 for q in z.split(',') if q))
-    t = Sale(); cs = calles(cols); t.v(len(cs)); t.texto([c[0] for c in cs])
+    t = Sale(); t.v(len(cs)); t.texto([c[0] for c in cs])
     for _, ls in cs:
-        t.v(len(ls)); x = y = 0
-        for a, b, cl, k, _ in ls: a, b = round(a / 2), round(b / 2); t.z(a - x); t.z(b - y); x, y = a, b; t.v(cl - 5); t.v(k)
+        t.v(len(ls))
+        for a, b, _, k, _ in ls: ox, oy = (2 * round(v / 2) for v in cols[k - 1][3]) if k else (0, 0); t.v(k); t.z(round((a - ox) / 8)); t.z(round((b - oy) / 8))
     print({k: (len(v), sum(map(len, v))) for k, v in AN.items()}, {k: (len(v), sum(map(len, v))) for k, v in LI.items()}, len(cols), 'colonias,', len(cs), 'nombres de calle en', sum(len(l) for _, l in cs), 'lugares')
     mal = 0
     for n, b in (('mapa.gz', s), ('calles.gz', t)):
