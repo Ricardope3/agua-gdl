@@ -4,7 +4,7 @@
 window.__flujo = (opciones) => {
   "use strict"; const { trae, indice, dado = Math.random, tope = 600, elige: vehiculo } = opciones;
   const { min, max, abs, hypot, sqrt, floor, ceil, sin, cos, atan2, tan, PI } = Math, lim = (x, a, b) => x < a ? a : x > b ? b : x, X0 = indice.x0, Y1 = indice.y1, LADO = indice.lado;
-  const PASO = .05, HOLGURA = 2.2, HOLGURA_LARGA = 3.1, CADA = { 5: 420, 6: 210, 7: 130, 8: 95, 9: 78, 10: 75, 11: 62 }, base = new Map(indice.losas.map(([i, j, b]) => [i + "," + j, b]));
+  const PASO = .05, HOLGURA = 2.2, HOLGURA_LARGA = 3.1, CADA = { 5: 420, 6: 210, 7: 100, 8: 62, 9: 50, 10: 46, 11: 44 }, base = new Map(indice.losas.map(([i, j, b]) => [i + "," + j, b]));
   const cruces = new Map(), pend = new Map(), losas = new Map(), tareas = [], reja = new Map(), CEL = 60; let T = 0, turno = 0, ids = 0, coches = [], activos = new Set(), vias = new Set(), cx = 0, cy = 0, R = 0, factor = 1;
   const por = new Map(); // id -> coche
   const giro = (a, b) => { let g = (b - a) % (2 * PI); return g > PI ? g - 2 * PI : g < -PI ? g + 2 * PI : g; };

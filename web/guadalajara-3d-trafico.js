@@ -5,6 +5,8 @@
 window.__trafico = (V) => {
   "use strict";
   const { C, Q, chico, FIG, monton, mete, sube, lim, dado, elige, tinte, COCHES, PINTURA, TAXI } = V, { gl, cam, altura } = C, { min, max, abs, hypot, floor, sin, cos, PI } = Math;
+  // los colores, en la proporción contada en 105 coches de 42 fotos de avenida Vallarta (2018 a 2025): 38 de cada 100 blancos, 21 plata, 13 oscuros, 12 rojos, 7 grises
+  const COLORES = [[10, .95, .94, .91], [6, .74, .75, .76], [2, .17, .18, .20], [2, .24, .26, .30], [2, .70, .16, .14], [1, .56, .13, .13], [2, .47, .48, .49], [1, .36, .50, .44], [1, .82, .74, .60], [1, .25, .40, .58]].flatMap(([n, ...c]) => Array(n).fill(tinte(c)));
   let F = null, S = null, G = null, red = -1, alfa = 1, mx = 1e9, my = 1e9, mr = 0, vivos = 0; const mov = {}, movil = (n) => mov[n] ||= monton(n, gl.DYNAMIC_DRAW);
 
   // ---- qué coches hay ----
@@ -19,7 +21,7 @@ window.__trafico = (V) => {
     F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); S = window.__senales({ ...V, ...window.__piezas }, F); G = window.__peatones(F); T.F = F; T.G = G; T.cede = G.cede; T.estorbos = F.estorbos; F.visto = visto; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
   const alcance = () => C.radio || min(Q.radio * 1.15, max(260, cam.d * 1.35));
   const reune = () => { red = -1; }, sigue = () => { const r = alcance(); if (hypot(cam.x - mx, cam.y - my) > 40 || abs(r - mr) > mr * .15) { mx = cam.x; my = cam.y; mr = r; F.centra(mx, my, r); } };
-  const mueve = (dt) => { if (!F) return; sigue(); if (F.da(2) === 0) { S.avanza(1.5); const r = F.activos.size + F.vias.size * 1e4; if (r !== red) { red = r; if (cerradas.length) revisa(F.vias); G.reune(V.paseos()); } } alfa = F.corre(dt); };
+  const mueve = (dt) => { if (!F) return; sigue(); if (F.da(2) === 0) { S.avanza(1.5, G); const r = F.activos.size + F.vias.size * 1e4; if (r !== red) { red = r; if (cerradas.length) revisa(F.vias); G.reune(V.paseos()); } } alfa = F.corre(dt); };
 
   // ---- dibujo ----
   // modos de color de cada cara: 0 fijo, 1 y 2 los tintes, 3 faro, 4 calavera (freno), 5 y 6 direccionales izquierda y derecha, 7 vidrio, 8 siempre prendido, 9 prendido con el primer tinte. Partes: 1 llanta de enfrente, 2 de atrás, con su eje en e
@@ -40,7 +42,7 @@ window.__trafico = (V) => {
   const mezcla = (a, b, k) => a + (b - a) * k;
   const forma = (ojo, quietos) => { vivos = 0; for (const n in mov) mov[n].n = 0; if (!F || C.encendida("transporte")) return; const k = quietos ? 1 : alfa, lejos = Q.cerca * .8, medio = Q.cerca * .32;
     for (const c of F.coches) { const x = mezcla(c.px, c.x, k), y = mezcla(c.py, c.y, k), z = altura(x, y) + .05, d = hypot(x - ojo[0], y - ojo[1], z - ojo[2]); if (!C.seVe(x - 7, y - 7, x + 7, y + 7, z, z + 4)) continue; const pz = c.r[c.r.length - 1].p; if ((pz.carril ? pz.D.e.niv : pz.niv) < 0) continue;
-      let dx = mezcla(c.pdx, c.dx, k), dy = mezcla(c.pdy, c.dy, k); const l = hypot(dx, dy) || 1; dx /= l; dy /= l; const t = c.m; c.k1 ??= ((t.pinta ? tinte(elige(t.pinta)) : elige(PINTURA)) & 0xffffff | (dado() < .3 ? 40 + dado() * 110 : dado() * 20) << 24) >>> 0; c.k2 ??= (tinte(elige(CAMISA)) & 0xffffff | min(255, t.a * 100 | 0) << 24) >>> 0;
+      let dx = mezcla(c.pdx, c.dx, k), dy = mezcla(c.pdy, c.dy, k); const l = hypot(dx, dy) || 1; dx /= l; dy /= l; const t = c.m; c.k1 ??= ((t.pinta ? tinte(elige(t.pinta)) : elige(COLORES)) & 0xffffff | (dado() < .3 ? 40 + dado() * 110 : dado() * 20) << 24) >>> 0; c.k2 ??= (tinte(elige(CAMISA)) & 0xffffff | min(255, t.a * 100 | 0) << 24) >>> 0;
       const luz = (c.frena ? 1 : 0) + (c.dir > 0 ? 2 : c.dir < 0 ? 4 : 0), gira = lim(c.gira || 0, -.6, .6), e = quietos ? 1 : lim((F.T - c.nace) * 2, .2, 1), fig = d > lejos && t.lejos ? t.lejos : d > medio && t.medio ? t.medio : t.fig;
       mete(movil(fig), x, y, z, e, dx, dy, c.d - (1 - k) * c.v * .05, luz + 16 * (64 + Math.round(gira * 90)), c.k1, c.k2); mov[fig].t = t; vivos++; }
     if (!vivos) return; for (const n in mov) if (mov[n].n) sube(mov[n]);

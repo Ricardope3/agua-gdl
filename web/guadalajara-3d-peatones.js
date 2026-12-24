@@ -1,7 +1,7 @@
 // La gente que cruza la calle en /guadalajara-3d: dónde corta cada camino a los carriles, cuándo se baja de la banqueta y qué coches se paran por ella. Lo usa guadalajara-3d-trafico.js; no dibuja nada.
 // Quien cruza aparta el paso completo: solo se baja si cada coche que viene ya pasó, alcanza a parar o llega después; los coches ven ese paso como algo parado enfrente (est) y se quedan antes.
 window.__peatones = (F) => {
-  "use strict"; const { max, min, abs, hypot, ceil } = Math, COCHE = 1.05, version = { n: 0 };
+  "use strict"; const { max, min, abs, hypot, ceil } = Math, COCHE = 1.05, version = { n: 0 }, hechos = { n: 0 };
   const punto = (r, s, q) => { const S = r.s; let i = q[4] || 1; if (i >= S.length || S[i - 1] > s) i = 1; while (i < S.length - 1 && S[i] < s) i++; const k = max(0, min(1, (s - S[i - 1]) / (S[i] - S[i - 1] || 1))), a = 2 * i - 2, p = r.p, dx = p[a + 2] - p[a], dy = p[a + 3] - p[a + 1], l = hypot(dx, dy) || 1; q[0] = p[a] + dx * k; q[1] = p[a + 1] + dy * k; q[2] = dx / l; q[3] = dy / l; q[4] = i; return q; };
   // los pasos de un camino w: tramos en que pisa carriles o caminos de un cruce, y con cada uno dónde estorba a los coches (ca, cb) y dónde está quien camina (wa, wb)
   function* pasos(w, v) {
@@ -20,7 +20,9 @@ window.__peatones = (F) => {
       // cruza el brazo del que salen o al que entran más de estos caminos
       const n = new Map(); for (const t of z.t) if (!t.p.carril) { for (const j of [t.p.j, t.p.o]) n.set(j, (n.get(j) || 0) + 1); } else { const j = t.p.D.J1 === J ? t.p.D.b1 : t.p.D.b0; n.set(j, (n.get(j) || 0) + 9); } const j = [...n].sort((a, b) => b[1] - a[1])[0][0], B = J.br[j]; if (B.ent && B.ctl === 3) { z.J = J; z.fase = B.fase; } else { const K = J.K && J.K.find((K) => K.o === j && !K.lado && J.br[K.j].ctl === 3); if (K) { z.J = J; z.fase = J.br[K.j].fase; } } }
     if (w.lo > 0) w.a = max(w.a, w.lo - .25); if (w.hi < 1e8) w.b = min(w.b, w.hi + .25); for (const z of Z) if (!z.nada) { if (w.a > z.a - .1 && w.a < z.b) w.a = z.b + .1; if (w.b > z.a && w.b < z.b + .1) w.b = z.a - .1; }
-    w.zonas = Z; w.zv = v; saca(w);
+    // por dónde pisa la calle, para pintarle su paso de cebra
+    for (const z of Z) { if (z.nada) continue; const o = w.l * w.o; punto(w.r, z.a, q); const x = q[0] - q[3] * o, y = q[1] + q[2] * o; punto(w.r, z.b, q); z.g = [x, y, q[0] - q[3] * o, q[1] + q[2] * o, an]; }
+    w.zonas = Z; w.zv = v; hechos.n++; saca(w);
   }
   // quien ya cruzaba sigue apartando el paso; quien apareció a media calle se va a la orilla
   const saca = (w) => { for (const p of w.q || []) { const s = max(w.a, min(w.b, max(w.lo, min(w.hi, p.s)))), z = w.zonas.find((z) => !z.nada && s > z.a && s < z.b); if (z && p.z) { if (p.z !== z) p.z.q.delete(p); p.z = z; z.v = w.zv; z.q.add(p); } else { p.z = null; p.s = z ? s - z.a < z.b - s && z.a - .3 > w.a || z.b + .3 > w.b ? z.a - .3 : z.b + .3 : s; } } };
@@ -42,5 +44,5 @@ window.__peatones = (F) => {
   let vivas = [];
   // antes de cada paso del tráfico: lo apartado, en los carriles que todavía va a pisar quien cruza
   F.aparte = (mete) => { for (const w of vivas) if (w.zonas) for (const z of w.zonas) if (z.q.size) { for (const p of z.q) if (p.z !== z || !w.q.includes(p)) z.q.delete(p); for (const t of z.t) for (const p of z.q) if (p.g > 0 ? p.s < t.wb : p.s > t.wa) { mete(t.p, { a: t.ca, b: t.cb, v: 0, pie: true }); break; } } };
-  return { cede, reune, zonas: () => vivas.flatMap((w) => w.zonas || []) };
+  return { cede, reune, hechos, zonas: () => vivas.flatMap((w) => w.zonas || []) };
 };

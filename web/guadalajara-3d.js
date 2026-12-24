@@ -192,7 +192,7 @@
             if (h > 0. && g < 1.) b = mix(b, textureGrad(uG2, t + .5, dx * uGc[2].z, dy * uGc[2].z), h); if (g > 0. && f < 1.) b = mix(b, textureGrad(uG1, r + .5, dx * uGc[1].z, dy * uGc[1].z), g); if (f > 0.) b = mix(b, textureGrad(uG0, q + .5, dx * uGc[0].z, dy * uGc[0].z), f); }
           float ag = sube(.34, .14, b.a), via = sube(.62, .92, b.a), ve = sube(.012, .06, b.g - max(b.r, b.b)) * (1. - ag), lu = dot(b.rgb, vec3(.30, .59, .11));
           vec3 a = mix(mix(vec3(.875, .775, .635), vec3(.965, .925, .83), sube(.30, .62, lu)), b.rgb * vec3(1.12, 1.02, .90) + .10, .14); a = mix(a, mix(vec3(.44, .60, .27), vec3(.69, .80, .42), sube(.20, .56, lu)), ve);
-          a = mix(a, mix(vec3(.655, .585, .525), vec3(.965, .93, .85), sube(.56, .80, lu)), via);
+          a = mix(a, mix(vec3(.655, .585, .525), vec3(.965, .93, .85), sube(.56, .80, lu)), via); a = mix(a, b.rgb, via * sube(.09, .20, max(b.r, max(b.g, b.b)) - min(b.r, min(b.g, b.b)))); // lo pintado de color en la calle: adoquín rojo, amarillo
           // el relieve, en capas: cada tantos metros de altura una hoja más, con su canto claro y la sombra que echa sobre la de abajo
           vec3 n = normalize(vN); float pe = length(n.xy) / max(n.z, .05), ni = clamp(log2(max(px * max(.55, min(pe, 1.) * 1.7), .01)), 0., 5.), I = 5. * exp2(floor(ni)), k = sube(.010, .035, pe) * sube(.10, .8, px) * (1. - ag), so = .45 + .55 * sube(-.5, .6, dot(normalize(-n.xy + 1e-5), SOL.xy));
           if (k > 0.) { vec3 c1 = capa(vP.z, pe, I, px), c2 = capa(vP.z, pe, I * 2., px), q = mix(c1, c2, fract(ni)); a *= 1. + k * (.05 * q.z - .30 * so * q.x * (1. - .5 * via)); a = mix(a, vec3(.985, .955, .885), k * .55 * q.y * (1. - via)); }
