@@ -186,7 +186,7 @@
 })());
 
 // ---- los tianguis: cada uno, sus calles (ejes), qué vende y qué día se pone. Otro archivo planta el suyo con (window.__tianguis ||= []).push({ … }), antes o después de que cargue éste ----
-// ejes: [[x, y, x, y…]…] por en medio del pasillo; a: metros del eje al centro de cada puesto (2.32 Tonalá, 2.75 en calle); vende: [[clase, peso]…]
+// ejes: [[x, y, x, y…]…] por en medio del pasillo; a: metros del eje al centro de cada puesto (2.32 Tonalá, 2.75 en calle); vende: [[clase, peso]…]; por: cuánta gente pasa
 {
   const TONALA = [["tt_playeras", 2], ["tt_blusas", 2], ["tt_lamparas", 1.6], ["tt_jabones", 1.4], ["tt_canastas", 1.6], ["tt_chanclas", 1], ["tt_loza", 1.4], ["tt_vitro", 1.2], ["tt_tazas", 1.2], ["tt_vidrio", 1.4], ["tt_calaveras", 1.2], ["tt_soles", 1]];
   const USADO = [["tb_monton", 2.6], ["tb_ganchos", 2.6], ["tb_fierros", 2.4], ["tb_libros", 1.2], ["tb_fruta", 1.4], ["tb_botanas", 1.1], ["tb_doblada", 1.5], ["tb_comida", 1.3], ["tb_tenis", 1.6], ["tb_juguetes", 1.6], ["tt_chanclas", .5]];

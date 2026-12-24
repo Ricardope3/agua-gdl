@@ -241,6 +241,7 @@ and the model keeps only their dark insides. The five generic blocks it replaces
 | `materiales.py` | the materials, drawn with nodes |
 | `estudio.py` | the scene and the light, shared by the next two |
 | `hornear.py`, `parche.py`, `publica.py` | bake a monument, bake a patch of ground, and turn both into what the page loads |
+| `aprieta.py` | `publica.py`'s last step: `web/hitos/lejos.gz` with 128 colours a monument and its faces reordered, same format (427 to 279 KB on 24 Dec 2026). Run it alone after a merge that brings an older `lejos.gz` |
 | `noche.py` | cleans the speckle off a monument's baked night, once, between `hornear.py` and `publica.py` (`b noche andador`); a module's `APAGA` dims the pale pieces that would shine like gold |
 | `calados.py` | gothic tracery, painted |
 | `relieve.py`, `fronton_d.py`, `friso_d.py` | low reliefs modelled by hand as height fields: the Degollado's pediment and the bronze frieze behind it |
