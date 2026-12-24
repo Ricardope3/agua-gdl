@@ -242,10 +242,13 @@ window.__flujo = (opciones) => {
   }
 
   // ---- qué parte de la ciudad está viva ----
-  let espera = 0, restos = 0, atorados = 0, hecho = true, borde = [];
+  let espera = 0, restos = 0, atorados = 0, hecho = true, borde = [], fallo = 0;
   const cola = (g) => tareas.push(g), da = (ms) => { const t = performance.now(); while (tareas.length) { if (tareas[0].next().done) tareas.shift(); if (performance.now() - t > ms) break; } return tareas.length; };
-  const pide = (i, j) => { const k = i + "," + j; if (losas.has(k) || !base.has(k)) return; losas.set(k, null); trae(i, j).then((b) => { cola(lee(b, i, j, base.get(k))); cola((function* () { hecho = false; })()); }, () => losas.delete(k)); };
-  function centra(x, y, r) { cx = x; cy = y; R = r; for (let i = floor((x - r - X0) / LADO); i <= floor((x + r - X0) / LADO); i++) for (let j = floor((Y1 - y - r) / LADO); j <= floor((Y1 - y + r) / LADO); j++) pide(i, j); hecho = false; }
+  const pide = (i, j) => { const k = i + "," + j; if (losas.has(k) || !base.has(k)) return; losas.set(k, null); trae(i, j).then((b) => { cola(lee(b, i, j, base.get(k))); cola((function* () { hecho = false; })()); }, () => { losas.delete(k); fallo = performance.now(); }); };
+  // las losas que tocan un círculo; faltan dice cuántas de ésas siguen en camino
+  const cadaLosa = (x, y, r, fn) => { for (let i = floor((x - r - X0) / LADO); i <= floor((x + r - X0) / LADO); i++) for (let j = floor((Y1 - y - r) / LADO); j <= floor((Y1 - y + r) / LADO); j++) fn(i, j); };
+  const adelanta = (x, y, r) => cadaLosa(x, y, r, pide), faltan = (x, y, r) => { let n = 0; cadaLosa(x, y, r, (i, j) => { const k = i + "," + j; if (base.has(k) && !losas.get(k)) n++; }); return n; };
+  function centra(x, y, r) { cx = x; cy = y; R = r; fallo = 0; adelanta(x, y, r); hecho = false; }
   const mide = (D) => D.cerrada ? 0 : (D.s1 - D.s0) * D.n / cada(D.e.cl) * (D.e.priv ? .3 : 1);
   function reune() {
     hecho = true; const A = new Set(), V = new Set(); for (const l of losas.values()) if (l) for (const J of l.mios) { const d = hypot(J.x - cx, J.y - cy); if (d < R || activos.has(J) && d < R + 50) A.add(J); }
@@ -273,5 +276,5 @@ window.__flujo = (opciones) => {
     if (aparte) aparte(mete);
   }
   function corre(dt) { if (abs(hora() - hora0) > .2) { hora0 = hora(); hecho = false; } if (!hecho) reune(); restos = min(restos + dt, PASO * 4); while (restos >= PASO) { restos -= PASO; T += PASO; estorba(); entra(); for (const c of coches) anda(c); formados(); for (const c of coches) avanza(c); let n = 0; for (const c of coches) if (c.fin) borraCoche(c); else coches[n++] = c; coches.length = n; } return restos / PASO; }
-  return { get atorados() { return atorados; }, mira1: (c) => { anda(c); return { hueco, vl, tope0 }; }, verdeHace, cruces, losas, tareas, da, centra, corre, estorbos, estado, ciclo, arma, enCalle, enPaso, rumbo, proyecta, cercaDe, por, vaEn, sEn, cierra, set aparte(f) { aparte = f; }, set visto(f) { visto = f; }, saca: (c) => { c.fin = true; }, get T() { return T; }, get coches() { return coches; }, get activos() { return activos; }, get vias() { return vias; }, get factor() { return factor; } };
+  return { adelanta, faltan, get hecho() { return hecho; }, get fallo() { return fallo; }, get atorados() { return atorados; }, mira1: (c) => { anda(c); return { hueco, vl, tope0 }; }, verdeHace, cruces, losas, tareas, da, centra, corre, estorbos, estado, ciclo, arma, enCalle, enPaso, rumbo, proyecta, cercaDe, por, vaEn, sEn, cierra, set aparte(f) { aparte = f; }, set visto(f) { visto = f; }, saca: (c) => { c.fin = true; }, get T() { return T; }, get coches() { return coches; }, get activos() { return activos; }, get vias() { return vias; }, get factor() { return factor; } };
 };
