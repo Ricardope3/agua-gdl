@@ -30,7 +30,10 @@ mod.modela(h); casa = len(h.F)
 if '--casa' not in a and hasattr(mod, 'jardin'): mod.jardin(h)
 FM, FR, FL = np.array(h.FM), np.array(h.FR, bool), np.array(h.FL); nt = np.array([len(f) - 2 for f in h.F])
 dice(nombre, len(h.P), 'vértices,', nt.sum(), 'triángulos: casa', nt[:casa].sum(), 'y jardín', nt[casa:].sum(), '; por nivel', *(int(nt[FL == k].sum()) for k in (1, 2, 3)), ';', len(h.cartas), 'cartas,', len(h.vent), 'ventanas,', len(h.plantas), 'plantas,', len(h.focos), 'focos')
-if '--cuenta' in a: print(*(f'{v:6d} {k}' for k, v in cu.most_common(44)), sep='\n'); sys.stdout.flush(); os._exit(0)
+if '--cuenta' in a:   # --nivel 1: solo lo que se ve de lejos
+    k = int(op('--nivel', 0)); cu = collections.Counter()
+    for i, c in lin.items(): cu[c.split()[0]] += int(nt[i]) if k in (0, FL[i]) else 0
+    print(*(f'{v:6d} {c}' for c, v in cu.most_common(44) if v), sep='\n'); sys.stdout.flush(); os._exit(0)
 if '--revisa' in a:   # de cada cara opaca salen rayos por los dos lados: si por atrás se llega al cielo y por el frente no, está volteada
     from mathutils.bvhtree import BVHTree
     opaca = np.array([ck.MATS[m]['clase'] not in ('fierro', 'hoja') for m in h.mats])[FM]; PV = [Vector(p) for p in h.P]; sel = np.where(opaca)[0]; ar = BVHTree.FromPolygons(PV, [h.F[f] for f in sel], epsilon=0.); az = np.random.default_rng(4); D = az.normal(size=(14, 3)); D /= np.linalg.norm(D, axis=1, keepdims=True); D = [Vector(d) for d in D]; malas = collections.Counter(); quien = {}
