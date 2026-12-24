@@ -10,7 +10,8 @@
 (window.__figurasMas ||= []).push((V) => {
   "use strict";
   const { hoja, FIG, PIEL, PELO, FIJO, T1, T2, LUZ } = V, U = [1, 1, 1], PAJA = [.90, .80, .56], CINTA = [.45, .26, .18];
-  const nueva = (n, fn) => { FIG[n] = () => { const h = hoja(); fn(h); return h; }; };
+  // por partes, como las de los puestos: así el motor puede volver a armar la suya aunque ésta ya se haya empacado
+  const nueva = (n, fn) => window.__porPartes(FIG, n, function* () { const h = hoja(); fn(h); return h; });
   // sentado con el asiento en z = 0, viendo hacia x
   const sienta = (h, falda) => {
     if (falda) { h.prisma([[-.14, -.19], [.42, -.17], [.42, .17], [-.14, .19]], [[-.12, -.17], [.40, -.15], [.40, .15], [-.12, .17]], 0, .15, U, T2); h.prisma([[.33, -.17], [.47, -.17], [.47, .17], [.33, .17]], [[.31, -.16], [.42, -.16], [.42, .16], [.31, .16]], -.32, .1, U, T2); }
