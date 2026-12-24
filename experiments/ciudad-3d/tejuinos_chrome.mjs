@@ -1,0 +1,17 @@
+// Abre un Chrome sin ventana y con la tarjeta de video, para tejuinos_pagina.mjs y tejuinos_fotos.mjs.
+import { spawn } from "node:child_process"; import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+const z = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// M: { w, h, dpr, movil }. Devuelve { ev, ws, avisos, termina }: ev corre algo en la página y trae el resultado, ws.q manda una orden a Chrome, avisos junta los errores de la página y termina lo cierra.
+export const abreChrome = async (M) => {
+  const perfil = mkdtempSync(join(tmpdir(), "tejuinos-")), avisos = [], espera = new Map(); let id = 0;
+  const c = spawn(process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=0", "--no-first-run", "--hide-scrollbars", "--use-angle=metal", "--enable-gpu", "--mute-audio", "--user-data-dir=" + perfil, `--window-size=${M.w},${M.h}`, "about:blank"], { stdio: "ignore" });
+  const cierra = () => { c.kill("SIGKILL"); try { rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); } catch { /* queda en la carpeta temporal */ } }; process.once("exit", cierra); setTimeout(() => { console.error("✗ el navegador llevaba 6 minutos abierto y se cerró: parte la prueba"); process.exit(1); }, 36e4).unref(); for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(s, () => process.exit(130));
+  const f = join(perfil, "DevToolsActivePort"); for (let i = 0; !existsSync(f) || !readFileSync(f, "utf8").includes("\n"); i++) { if (i > 200) throw new Error("Chrome no abrió"); await z(100); }
+  const hojas = await (await fetch(`http://127.0.0.1:${readFileSync(f, "utf8").split("\n")[0]}/json`)).json(), ws = new WebSocket(hojas.find((q) => q.type === "page").webSocketDebuggerUrl); await new Promise((r, no) => { ws.onopen = r; ws.onerror = no; });
+  ws.onclose = () => { for (const r of espera.values()) r({}); espera.clear(); }; ws.q = (method, params = {}) => new Promise((r) => { if (ws.readyState !== 1) return r({}); espera.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+  ws.onmessage = (e) => { const d = JSON.parse(e.data), p = d.params; if (d.id) { espera.get(d.id)?.(d.result || { error: d.error }); espera.delete(d.id); } else if (d.method === "Runtime.exceptionThrown") avisos.push((p.exceptionDetails.exception?.description || p.exceptionDetails.text).slice(0, 300)); else if (d.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(p.type)) avisos.push(p.args.map((q) => q.value || q.description).join(" ").slice(0, 300)); else if (d.method === "Log.entryAdded" && ["error", "warning"].includes(p.entry.level)) avisos.push(p.entry.text.slice(0, 300)); };
+  for (const q of ["Page.enable", "Runtime.enable", "Log.enable"]) await ws.q(q); await ws.q("Emulation.setDeviceMetricsOverride", { width: M.w, height: M.h, deviceScaleFactor: M.dpr, mobile: !!M.movil }); if (M.movil) await ws.q("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const ev = async (x) => { const r = await ws.q("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true }); if (!r?.result) throw new Error("Chrome cerró la página"); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 500)); return r.result.value; };
+  return { ev, ws, avisos, termina: async () => { ws.close(); cierra(); await z(300); } };
+};
