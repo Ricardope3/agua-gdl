@@ -1,5 +1,6 @@
 // La ciudad de /guadalajara-3d sin navegador: relieve, casas, trazos y recorridos, para probar en Node las partes del juego (web/juego/*.js) tal como se publican.
-//   import { ciudad, corre, WEB } from "./ciudad.mjs"; const { C, V } = await ciudad();
+//   import { ciudad, corre, WEB } from "./ciudad.mjs"; const { C, V } = await ciudad({ guarda, losas });
+//   guarda: cuántas losas de 2 km quedan en memoria; losas: otra carpeta con e*.gz y c*.gz, para probar un horneado antes de publicarlo.
 // Los decodificadores son los de web/guadalajara-3d.js («lee», «leeTrazos», «malla»): si allá cambia un formato, aquí también.
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -27,15 +28,19 @@ export const leeTrazos = (L, b) => { const [nl, np, nr, nq] = new Uint32Array(b,
   for (let i = 0; i < nl; i++) { lineas.push({ clase: cl[i], p: pts(x, y, p, cu[i]), es: es.subarray(p, p + cu[i]) }); p += cu[i]; } for (let i = 0; i < nr; i++) { anillos.push({ uso: us[i], p: pts(X, Y, q, cu[nl + i]) }); q += cu[nl + i]; }
   return { lineas, anillos }; };
 
-export const ciudad = async ({ guarda = 80 } = {}) => {
-  const idx = JSON.parse(readFileSync(WEB + "ciudad/indice.json")), d = idx.denso, z = new Uint8Array(abre(WEB + "ciudad/relieve.gz")), n = d.w * d.h, v = new Uint16Array(n), Zd = new Float32Array(n);
+export const ciudad = async ({ guarda = 80, losas: DE = WEB + "ciudad/" } = {}) => {
+  const idx = JSON.parse(readFileSync(DE + "indice.json")), d = idx.denso, z = new Uint8Array(abre(WEB + "ciudad/relieve.gz")), n = d.w * d.h, v = new Uint16Array(n), Zd = new Float32Array(n);
   for (let j = 0, k = 0; j < d.h; j++) for (let i = 0; i < d.w; i++, k++) { v[k] = (z[k] | z[n + k] << 8) + (i ? v[k - 1] : j ? v[k - d.w] : 0); Zd[k] = v[k] / 10; }
-  const altura = (x, y) => { let c = lim((x - d.x) / d.c, 0, d.w - 1.001), r = lim((d.y - y) / d.c, 0, d.h - 1.001); const i = c | 0, j = r | 0; c -= i; r -= j; const k = j * d.w + i; return mez(mez(Zd[k], Zd[k + 1], c), mez(Zd[k + d.w], Zd[k + d.w + 1], c), r); };
+  const cota = (x, y) => { let c = lim((x - d.x) / d.c, 0, d.w - 1.001), r = lim((d.y - y) / d.c, 0, d.h - 1.001); const i = c | 0, j = r | 0; c -= i; r -= j; const k = j * d.w + i; return mez(mez(Zd[k], Zd[k + 1], c), mez(Zd[k + d.w], Zd[k + d.w + 1], c), r); };
+  // el suelo que se dibuja: los triángulos de la malla, no el relieve
+  const x0 = 645000 - idx.origen[0], y1 = 2303000 - idx.origen[1], altura = (x, y) => { const u = x - x0, v = y1 - y; if (u < 0 || v < 0 || u >= 49000 || v >= 48000) return cota(x, y);
+    const w = (u < 48000 ? LADO : 1000) / 64, h = LADO / 64, a = Math.floor(u / w), b = Math.floor(v / h), i = u / w - a, j = v / h - b, X = x0 + a * w, Y = y1 - b * h, p = cota(X + w, Y), q = cota(X, Y - h);
+    if (i + j < 1) { const o = cota(X, Y); return o + (p - o) * i + (q - o) * j; } const o = cota(X + w, Y - h); return o + (q - o) * (1 - i) + (p - o) * (1 - j); };
   const hay = new Map(idx.losas.map((l) => [l[0] + "-" + l[1], l])), losas = []; for (let j = 0; j < 24; j++) for (let i = 0; i < 25; i++) { const l = hay.get(i + "-" + j); losas.push({ i, j, x: 645000 + i * LADO - idx.origen[0], y: 2303000 - j * LADO - idx.origen[1], n: l ? l[2] : 0, conC: l ? l[4] : 0, g: null, c: null }); }
   const C = { LADO, ANCHO, altura, losas, solidos: [], hitos: [], idx, pide: async (f) => ({ json: async () => JSON.parse(readFileSync(WEB + f.split("?")[0])) }), abre: async (f) => abre(WEB + f.split("?")[0]) };
   // las losas se leen cuando alguien se acerca y se sueltan las que llevan más tiempo sin usarse
   const vivas = new Set(), en = (x, y) => { const i = Math.floor((x - losas[0].x) / LADO), j = Math.floor((losas[0].y - y) / LADO); return i < 0 || j < 0 || i > 24 || j > 23 ? null : losas[j * 25 + i]; };
-  C.trae1 = (L) => { if (!L) return L; if (vivas.delete(L)) { vivas.add(L); return L; } const f = `${WEB}ciudad/e${L.i}-${L.j}.gz`, c = `${WEB}ciudad/c${L.i}-${L.j}.gz`; L.g = L.n && existsSync(f) ? lee(L, abre(f)) : null; L.c = L.conC && existsSync(c) ? leeTrazos(L, abre(c)) : null; vivas.add(L); for (const q of vivas) { if (vivas.size <= guarda) break; q.g = q.c = q.trazo = null; vivas.delete(q); } return L; };
+  C.trae1 = (L) => { if (!L) return L; if (vivas.delete(L)) { vivas.add(L); return L; } const f = `${DE}e${L.i}-${L.j}.gz`, c = `${DE}c${L.i}-${L.j}.gz`; L.g = L.n && existsSync(f) ? lee(L, abre(f)) : null; L.c = L.conC && existsSync(c) ? leeTrazos(L, abre(c)) : null; vivas.add(L); for (const q of vivas) { if (vivas.size <= guarda) break; q.g = q.c = q.trazo = null; vivas.delete(q); } return L; };
   C.junto = (x, y, m = 130) => { for (const [a, b] of [[-m, -m], [m, -m], [-m, m], [m, m]]) C.trae1(en(x + a, y + b)); return en(x, y); }; C.en = en;
   corre("guadalajara-3d-avenidas.js"); const { J, rutas, franjas } = await window.__calles(C);
   return { C, V: { C, J, rutas, franjas, MEDIO, extras: [], mov: {}, PINTURA: [[.5, .5, .5]] }, idx }; };

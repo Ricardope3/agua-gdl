@@ -11,19 +11,22 @@ python3 experiments/ciudad-3d/simis.py    # then this: the pharmacy fronts go on
 node experiments/ciudad-3d/lejos.mjs      # and this: the city seen from far away, read from the new tiles
 ```
 
-It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
+It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`), which Postgres.app and Homebrew carry;
+`GEOS=/folder` if it's somewhere else.
 
 | File | Does |
 |---|---|
 | `formas.py` | Overture's outlines to UTM 13N, outer ring only |
-| `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street |
+| `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street, and plants each tree where the viewer will put it: off the roadway and out of the houses |
+| `recorta.h` | takes the roadway and its pavement out of every building, before `losas.c` turns it into a box or an outline (below) |
 | `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
 | `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
 | `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
 | `vida.py`, `vida_baja.sh` | `web/capas-3d/` too: avenues, street and restaurant names, medians and cars (below) |
 | `simis.py` | the key `simis` of `web/capas-3d/vida.json`: which wall gets each pharmacy's front, its size, and how far from it Dr. Simi dances (0: no room, no Simi). Run it after every bake (`hornea.py` doesn't), since walls move; it prints the counts that `web/guadalajara-3d.html` states |
+| `niveles.py` | `niveles.json`: which streets run in a tunnel, so that `calles.py` doesn't paint them on the surface |
+| `vias.py` | which buildings cover 40 m or more of an avenue (light rail stations, mostly), for `losas.c` to drop; `hornea.py` runs it |
 | `lejos.mjs` | `web/capas-3d/lejos.gz`, read from the published tiles, so run it after every bake (`hornea.py` doesn't): the streets as few lines, the 500 tallest buildings, how much the trees cover per 48 m and a guess of which roofs abound per 120 m (industrial sheds white, old quarters tile, dense small houses grey: an ornament, nobody counted them). `web/guadalajara-3d-lejos.js` paints them where the houses stop being drawn. Raise its `?v=` when the file's format changes: the file is cached for a day |
-| `vias.py` | which trees stand on an avenue and which buildings cover one, for `losas.c`; `hornea.py` runs it |
 | `hornea.py` | runs all of them, packs them and writes `indice.json`, with the places' points. Its last lines give the building counts the page quotes |
 
 - **Scale is real**, 1:1, unlike the painted stills (buildings ×2 to ×6 there). One exception, which the page states: from more than about
@@ -33,6 +36,10 @@ It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
   come from each street's class, not from a measurement.
 - **The look is cut paper**, inspired by Paper, by Alex Michael (https://paper.alexmichael.net): flat two-tone faces, terrain in stacked layers with a
   cut edge, banded water, ball trees. It lives in the viewer's shaders; the bake knows nothing of it. The strip «Hora» sets the hour.
+- **Nothing stands in a street.** 221,292 of the 1.56 million outlines reached over the painted asphalt, because the outlines come from
+  aerial pictures and the widths from each street's class. `recorta.h` cuts the street with its pavement (1.5 m) out of them: 374,000 are trimmed,
+  about 36,000 go whole (57 % are under 20 m²: sheds, stalls, cars seen from above). A street of houses gets its 8.8 m unless its own walls leave less:
+  then 4 m, which is also what the viewer paints there. Service lanes (`service`, class 4) only take small bites, so some buildings still cover one.
 - **Heights were checked** against the 9,657 OpenStreetMap buildings that carry theirs in metres: half are within 1.2 m, nine of ten within 3.2 m, and the tall ones
   come out low. No correction we tried did better on buildings left out of the fit, so they stay as Google gives them.
 - **One light for everything:** the monuments have it baked in (`hitos/estudio.py`: sun at 228°, 40° high, and `tinta`), and
@@ -114,7 +121,7 @@ zsh experiments/ciudad-3d/vida_baja.sh         # OpenStreetMap (Overpass) and Ka
 python3 experiments/ciudad-3d/vida.py          # half a minute; writes calles.gz, vida.json and modelos.gz. It also needs scipy
 ```
 
-Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep trees off the asphalt and to drop the buildings that cover 40 m or more of an avenue
+Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop the buildings that cover 40 m or more of an avenue
 (26, nearly all light-rail stations that OpenStreetMap draws as buildings).
 
 - **Real:** the avenues, their direction and lanes, the street and restaurant names, the footbridges, and where the pharmacies with «Simi» in their name are, all from OpenStreetMap.

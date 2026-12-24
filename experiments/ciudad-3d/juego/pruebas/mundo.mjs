@@ -1,10 +1,11 @@
 // El robot que maneja por toda la ciudad: recorre cada carril de cada avenida a 60 km/h sobre el mundo sólido de web/juego/mundo.js y apunta dónde un coche choca con algo parado en la calle, se cae, brinca o se sale.
-//   node experiments/ciudad-3d/juego/pruebas/mundo.mjs [--lista FALLAS.json] [--tabla FALLAS.md] [--plano PLANO.svg] [--solo NOMBRE] [--paso 1]
-// Sin navegador, un minuto. Termina en error si queda una falla. Las cuentas salen con cuántos kilómetros se revisaron.
-import { writeFileSync } from "node:fs";
+//   node experiments/ciudad-3d/juego/pruebas/mundo.mjs [--lista FALLAS.json] [--tabla FALLAS.md] [--plano PLANO.svg] [--solo NOMBRE] [--paso 1] [--partes 4] [--losas CARPETA]
+// Sin navegador: reparte los recorridos entre cuatro procesos y junta lo que encuentran, unos 20 segundos. Termina en error si queda una falla. Las cuentas salen con cuántos kilómetros se revisaron.
+import { writeFileSync } from "node:fs"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { ciudad, corre, carriles, ANCHO, MEDIO } from "./ciudad.mjs";
 const a = process.argv.slice(2), op = (n, d) => { const i = a.indexOf("--" + n); return i < 0 ? d : a[i + 1]; }, PASO = +op("paso", 1), SOLO = op("solo"), V60 = 60 / 3.6, t0 = performance.now();
-const { C, V } = await ciudad(); corre("juego/mundo.js"); const J = { C, V, cuerpos: [] }, mundo = J.mundo = window.__partes.mundo(J), nombre = (r) => V.J.nombres[r.nombre];
+const PARTE = op("parte"), PARTES = +op("partes", SOLO ? 1 : 4), MIA = PARTE ? +PARTE : -1; // con --parte trabaja uno de los procesos y habla con el que lo abrió
+const { C, V } = await ciudad({ guarda: PARTE ? 24 : 80, losas: op("losas") }); corre("juego/mundo.js"); const J = { C, V, cuerpos: [] }, mundo = J.mundo = window.__partes.mundo(J), nombre = (r) => V.J.nombres[r.nombre];
 
 // lo que está dibujado: el asfalto (trazos de clase 4 a 11) y los árboles, por cuadros de 32 m
 const G = 32, NG = 64, rejilla = (L) => { if (L.trazo) return L.trazo; const seg = [], cel = Array.from({ length: NG * NG }, () => []), arb = Array.from({ length: NG * NG }, () => []), ij = (v, o) => Math.max(0, Math.min(NG - 1, (v - o) / G | 0));
@@ -14,9 +15,13 @@ const G = 32, NG = 64, rejilla = (L) => { if (L.trazo) return L.trazo; const seg
 const afuera = (x, y) => { const L = C.en(x, y); if (!L) return 99; const R = rejilla(L); let m = 99; for (const k of R.cel[Math.min(NG - 1, (L.y - y) / G | 0) * NG + Math.min(NG - 1, (x - L.x) / G | 0)]) { const s = R.seg[k], ex = s[2] - s[0], ey = s[3] - s[1], t = Math.max(0, Math.min(1, ((x - s[0]) * ex + (y - s[1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(x - s[0] - ex * t, y - s[1] - ey * t) - s[4]; if (d < m) m = d; } return m; };
 const arbol = (x, y, dx, dy, w) => { const L = C.en(x, y); if (!L) return 0; const R = rejilla(L); for (const i of R.arb[Math.min(NG - 1, (L.y - y) / G | 0) * NG + Math.min(NG - 1, (x - L.x) / G | 0)]) { const u = R.A[i] - x, v = R.A[i + 1] - y, r = (.1 + R.A[i + 2] * .016) * 1.35; if (Math.abs(u * dx + v * dy) < PASO && Math.abs(u * dy - v * dx) < w + r) return R.A[i + 2]; } return 0; };
 
-const fallas = [], cuenta = { m: 0, puntos: 0 };
+let fallas = [], cuenta = { m: 0, puntos: 0 };
 const CLASES = { choque: "algo parado en el carril", arbol: "un árbol en el carril", fuera: "el carril se sale del asfalto dibujado", brinco: "el piso brinca", empinada: "cuesta de más de 22 %", cae: "el coche se cae", vuelta: "vuelta que a 60 km/h no se toma" };
-for (const [ir, r] of V.rutas.entries()) { if (SOLO && !nombre(r).includes(SOLO)) continue; const eventos = [];
+// cada proceso lleva los recorridos de una franja de la ciudad, para no abrir las losas de todos; las franjas miden lo mismo en kilómetros
+const turno = (() => { const o = [...V.rutas.keys()].sort((a, b) => V.rutas[a].p[0] - V.rutas[b].p[0]), de = new Uint8Array(o.length); let s = 0; const T = V.rutas.reduce((s, r) => s + r.largo * carriles(r).length, 0); for (const i of o) { de[i] = Math.min(PARTES - 1, s * PARTES / T | 0); s += V.rutas[i].largo * carriles(V.rutas[i]).length; } return de; })();
+const reparte = () => Promise.all(Array.from({ length: PARTES }, (_, i) => new Promise((r, mal) => { const p = spawn(process.execPath, [fileURLToPath(import.meta.url), ...a, "--parte", i, "--partes", PARTES], { stdio: ["ignore", "inherit", "inherit", "ipc"] }); let ya = null; p.on("message", (m) => { ya = m; }); p.on("exit", (c) => ya ? r(ya) : mal(new Error(`la parte ${i} no terminó (${c})`))); })));
+if (!PARTE && PARTES > 1) { const T = await reparte(); fallas = T.flatMap((t) => t.fallas).sort((a, b) => a.ruta - b.ruta); for (const t of T) { cuenta.m += t.cuenta.m; cuenta.puntos += t.cuenta.puntos; } }
+else for (const [ir, r] of V.rutas.entries()) { if (SOLO && !nombre(r).includes(SOLO) || PARTE && turno[ir] !== MIA) continue; const eventos = [];
   for (const [o, sentido] of carriles(r)) { let abierta = {}, z = null, z1 = null, z2 = null; const n = Math.max(2, Math.ceil(r.largo / PASO)); let i = 1;
     const apunta = (que, s, x, y, cuanto, alto) => { const e = abierta[que]; if (e && s - e.s1 < 6) { e.s1 = s; if (cuanto > e.cuanto) { e.cuanto = cuanto; e.x = x; e.y = y; e.alto = alto; } } else { abierta[que] = { que, s0: s, s1: s, x, y, cuanto, alto, o, sentido }; eventos.push(abierta[que]); } };
     for (let q = 0; q <= n; q++) { const s = r.largo * q / n; while (i < r.s.length - 1 && r.s[i] < s) i++; const l = r.s[i] - r.s[i - 1] || 1, k = (s - r.s[i - 1]) / l, ex = (r.p[2 * i] - r.p[2 * i - 2]) / l, ey = (r.p[2 * i + 1] - r.p[2 * i - 1]) / l, d = o * sentido, x = r.p[2 * i - 2] + ex * l * k + ey * d, y = r.p[2 * i - 1] + ey * l * k - ex * d, h = r.h ? r.h[i - 1] + (r.h[i] - r.h[i - 1]) * k : 0;
@@ -32,6 +37,7 @@ for (const [ir, r] of V.rutas.entries()) { if (SOLO && !nombre(r).includes(SOLO)
   // lo mismo visto desde varios carriles es un solo lugar
   eventos.sort((a, b) => a.que < b.que ? -1 : a.que > b.que ? 1 : a.s0 - b.s0); let g = null; for (const e of eventos) { if (e.sentido < 0 && 0) continue; if (g && g.que === e.que && e.s0 - g.s1 < 20) { g.s1 = Math.max(g.s1, e.s1); g.carriles.add(e.sentido * e.o); if (e.que === "vuelta" ? e.cuanto < g.cuanto : e.cuanto > g.cuanto) { g.cuanto = e.cuanto; g.x = e.x; g.y = e.y; g.alto = e.alto; } } else fallas.push(g = { ...e, ruta: ir, nombre: nombre(r), clase: r.clase, carriles: new Set([e.sentido * e.o]) }); } }
 
+if (PARTE) { await new Promise((r) => process.send({ cuenta, fallas: fallas.map((f) => ({ ...f, carriles: [...f.carriles] })) }, r)); process.exit(0); }
 const LISTA = fallas.map((f) => ({ que: f.que, nombre: f.nombre, clase: f.clase, x: Math.round(f.x * 10) / 10, y: Math.round(f.y * 10) / 10, metros: Math.round(f.s1 - f.s0), cuanto: Math.round(f.cuanto * 100) / 100, alto: Math.round(f.alto * 10) / 10, carriles: [...f.carriles].map((o) => Math.round(o * 10) / 10), ruta: f.ruta, s: Math.round(f.s0) }));
 const por = {}; for (const f of LISTA) { const p = por[f.que] ||= { lugares: 0, metros: 0 }; p.lugares++; p.metros += f.metros + PASO; }
 console.log(`${Math.round(cuenta.m / 1000)} km de carril de ${V.rutas.length} recorridos, un punto cada ${PASO} m (${cuenta.puntos}), en ${Math.round((performance.now() - t0) / 1000)} s`); for (const q in CLASES) console.log(q.padEnd(9), String(por[q]?.lugares || 0).padStart(5), "lugares", String(por[q]?.metros || 0).padStart(7), "m ", CLASES[q]);
