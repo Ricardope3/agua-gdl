@@ -1,0 +1,30 @@
+{
+ "fecha": "2026-12-24",
+ "km": 5712,
+ "fallas": {
+  "choque": {
+   "lugares": 71,
+   "metros": 1006
+  },
+  "arbol": {
+   "lugares": 162,
+   "metros": 1461
+  },
+  "fuera": {
+   "lugares": 364,
+   "metros": 120381
+  },
+  "brinco": {
+   "lugares": 340,
+   "metros": 2110
+  },
+  "empinada": {
+   "lugares": 140,
+   "metros": 3882
+  },
+  "cae": {
+   "lugares": 0,
+   "metros": 0
+  }
+ }
+}
