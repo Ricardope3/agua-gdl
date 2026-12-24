@@ -1,5 +1,6 @@
-"""Los frentes de farmacia de /guadalajara-3d y el lugar del Dr. Simi delante de cada uno.  python3 simis.py [--ve]
-Las farmacias son de OpenStreetMap (~/Movies/agua-gdl/ciudad-3d/osm-vida/calle.json). El frente va en una pared a la calle, de las que dibuja la página (web/ciudad): de las que quedan a menos de 30 m del punto, la que mejor cumple en cercanía, ancho, altura y banqueta. Por eso hay que volver a correrlo cada vez que se hornea la ciudad.
+"""python3 simis.py [--ve]: lee las farmacias (osm-vida/calle.json) y las paredes de web/ciudad, y escribe la lista simis de web/capas-3d/vida.json. Va otra vez después de cada hornada.
+Son los frentes de farmacia de /guadalajara-3d y el lugar del Dr. Simi delante de cada uno.
+Las farmacias son de OpenStreetMap (~/Movies/agua-gdl/ciudad-3d/osm-vida/calle.json). El frente va en una pared a la calle, de las que dibuja la página (web/ciudad): de las que quedan a menos de 30 m del punto, la que mejor cumple en cercanía, ancho, altura y banqueta.
 Escribe la lista simis de web/capas-3d/vida.json (vida.py la conserva): [x, y, rumbo, ancho, alto de la casa, lado del Simi, qué tan lejos de la pared baila (0: la banqueta es angosta y no hay Simi), forma, semilla, ancho de la banqueta] por farmacia; x, y es el centro del frente al pie de la pared y el rumbo, hacia donde mira. Sin una pared que sirva a menos de 30 m de su punto, no hay ni frente ni Simi. --ve cuenta sin escribir."""
 import gzip, json, math, struct, sys
 from pathlib import Path

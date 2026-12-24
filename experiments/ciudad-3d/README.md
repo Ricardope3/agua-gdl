@@ -127,6 +127,7 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
 - Inside the outlines of `C.libres` (ground that one layer draws by itself) the promenades plant no tree, bench, pot or lamp and `puebla` stands nobody: its owner does. Whoever walks along a promenade still crosses it.
 - **`Q`** holds how many of each a phone and a desktop draw. With reduced motion everything starts still; «Movimiento» in the «Vida» menu starts it.
 - `window.__ciudad.vuela('chivas' | 'simi' | 'marcha')`, or `#marcha` in the address, opens each scene.
+- `ctx.simis.cerca(x, y, r = 5)` says whether something planted at x, y would hide a Dr. Simi from someone across the street: r metres to each side of him, up to 13.5 m from the wall. The files that plant posts, signs and stalls don't ask it yet.
 
 ## Street stalls (`web/guadalajara-3d-puestos.js`, `-vestuario.js`, `-pisos.js`)
 
