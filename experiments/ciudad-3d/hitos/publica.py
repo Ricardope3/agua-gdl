@@ -3,7 +3,7 @@
 import bpy, gzip, hashlib, json, os, shutil, struct, sys
 from pathlib import Path
 import numpy as np
-K = Path(__file__).resolve().parent; sys.path.insert(0, str(K)); from sitios import HITOS, PARCHES, hundido
+K = Path(__file__).resolve().parent; sys.path.insert(0, str(K)); from sitios import HITOS, PARCHES, hundido; from aligera import aligera
 W = K.parents[2] / 'web/hitos'; T = Path('~/Movies/agua-gdl/ciudad-3d/hitos').expanduser(); W.mkdir(exist_ok=True); cuales = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def ppm(p): b = p.read_bytes(); w, h = map(int, b.split(b'\n', 2)[1].split()); return np.frombuffer(b[-w * h * 3:], np.uint8).reshape(h, w, 3)
 def mitad(q): q = q[:q.shape[0] // 2 * 2, :q.shape[1] // 2 * 2].astype(np.float32); return ((q[::2, ::2] + q[1::2, ::2] + q[::2, 1::2] + q[1::2, 1::2]) / 4 + .5).astype(np.uint8)
@@ -25,6 +25,12 @@ def ordena(b, e=1.):
         return gzip.compress(struct.pack('<II', len(w), len(X)) + b''.join(dif(c[w], c.dtype) for c in C) + dif(X, '<i4'), 9, mtime=0), len(w), len(X)
     J = I[np.argsort(-clase, kind='stable')]; k = [int((clase >= c).sum()) * 3 for c in range(len(CORTES) + 1)]; return arma(J), arma(J[:k[2] // 3]), k
 LIGEROS = {'tonala', 'santuario', 'tonala_mercado', 'tonala_palacio', 'juarez', 'parga', 'parroquia', 'andador', 'centro_quiosco'}   # los que van ordenados y con malla de teléfono
+TELEFONO = {'centro_quiosco': 15000}   # los de mucha talla menuda: en el teléfono, cuando más, estos triángulos (aligera.py), con sus propios cortes («cortesm»)
+def cortada(n):
+    """La malla ordenada, la de teléfono y los cortes de cada una (los de teléfono, solo si va aligerada)."""
+    e = json.load(open(T / f'{n}.json')).get('escala', 1); (a, *_), (c, *_), k = ordena(gzip.decompress((T / f'{n}.gz').read_bytes()), e)
+    if n not in TELEFONO: return a, c, k, None
+    (c, *_), _, m = ordena(aligera(gzip.decompress(c), TELEFONO[n], e), e); return a, c, k, m
 def limpia(P, I, D, N):
     """Donde el volumen sencillo no toca una cara que se vea, el color salió de una escondida, casi negra: se toma el de las caras claras más cercanas que miran hacia el mismo lado."""
     a = P[I].astype(float); c = a.mean(1); n = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; l = (D * np.array([.3, .59, .11])).sum(1); D2, N2 = D.copy(), N.copy(); k = 0
@@ -35,7 +41,7 @@ def limpia(P, I, D, N):
 for n in cuales or [k for k in HITOS if (T / f'{k}.gz').exists()]:
     if (T / f'{n}.gz').exists():
         shutil.copy(T / f'{n}.gz', W / f'{n}.gz')
-        if n in LIGEROS: (a, *_), (c, *_), k = ordena(gzip.decompress((T / f'{n}.gz').read_bytes()), json.load(open(T / f'{n}.json')).get('escala', 1)); (W / f'{n}.gz').write_bytes(a); (W / f'{n}-m.gz').write_bytes(c); print(n, 'triángulos por corte', [q // 3 for q in k], 'teléfono', len(c) // 1024, 'KB')
+        if n in LIGEROS: a, c, k, m = cortada(n); (W / f'{n}.gz').write_bytes(a); (W / f'{n}-m.gz').write_bytes(c); print(n, 'triángulos por corte', [q // 3 for q in k], 'teléfono', [q // 3 for q in m or k[2:]], len(c) // 1024, 'KB')
         kb = [(W / f'{n}.gz').stat().st_size // 1024]
         for s, x in (('', 'd'), ('-n', 'n')):
             q = ppm(T / f'{n}{s}.ppm'); kb += [webp(q, W / f'{n}-{x}2.webp', 78 if n in LIGEROS else 84), webp(mitad(q), W / f'{n}-{x}1.webp', 74 if n in LIGEROS else 82)]
@@ -48,7 +54,7 @@ for n in cuales or [k for k in HITOS if (T / f'{k}.gz').exists()]:
 L = []; hs = {}
 for n, (x, y) in HITOS.items():
     if not (W / f'{n}.gz').exists(): continue
-    d = np.load(T / f'{n}-l.npz'); P, I = d['P'], d['I']; assert len(P) < 65536; m = json.load(open(T / f'{n}.json')); k = ordena(gzip.decompress((T / f'{n}.gz').read_bytes()), m.get('escala', 1))[2] if n in LIGEROS else None; hs[n] = dict(x=x, y=y, v=m['vertices'], i=m['indices'], alto=m['alto'], radio=m['radio'], tramas=m['tramas'], **({'cortes': k} if k else {}), lv=len(P), lt=len(I), **({'e': m['escala']} if m.get('escala', 1) != 1 else {}), **({'s': round(hundido(x, y), 2)} if abs(hundido(x, y)) > .01 else {}))
+    d = np.load(T / f'{n}-l.npz'); P, I = d['P'], d['I']; assert len(P) < 65536; m = json.load(open(T / f'{n}.json')); k, km = cortada(n)[2:] if n in LIGEROS else (None, None); hs[n] = dict(x=x, y=y, v=m['vertices'], i=m['indices'], alto=m['alto'], radio=m['radio'], tramas=m['tramas'], **({'cortes': k} if k else {}), **({'cortesm': km} if km else {}), lv=len(P), lt=len(I), **({'e': m['escala']} if m.get('escala', 1) != 1 else {}), **({'s': round(hundido(x, y), 2)} if abs(hundido(x, y)) > .01 else {}))
     Dl, Nl, k = limpia(P, I, d['D'], d['N']); print(n, 'de lejos:', k, 'caras corregidas de', len(I), flush=True)
     dif = lambda v, t: np.diff(v.astype(int), prepend=0).astype(t).tobytes(); L.append(b''.join(dif(P[:, i], '<i2') for i in range(3)) + dif(I.ravel(), '<u2') + b''.join(dif(c[:, i], 'u1') for c in (Dl, Nl) for i in range(3)))
 (W / 'lejos.gz').write_bytes(gzip.compress(b''.join(L), 9, mtime=0)); ps = {n: dict(zip(('x', 'y', 'l', 'w', 'g'), v)) for n, v in PARCHES.items() if (W / f'{n}-s2.webp').exists()}
