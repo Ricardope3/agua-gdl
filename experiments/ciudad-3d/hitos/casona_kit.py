@@ -52,6 +52,9 @@ class Casona(Hito):
         v = s.L; s.L = max(v, n)
         try: yield s
         finally: s.L = v
+    def nivel_(s, n, fn):
+        with s.nivel(n): return fn()
+    def placa_(s, *q, **k): return s.nivel_(2, lambda: s.placa(*q, **k))
     @contextlib.contextmanager
     def suelto(s, x=None, y=None):
         """Lo de adentro sigue el terreno; con (x, y), queda a nivel, apoyado en ese punto."""
