@@ -42,13 +42,14 @@
     for (let i = 0; i < 26; i++) { const t = TAU * i / 26; h.bola(.62 * cos(t), .42 * sin(t), .045, .045, .045, .035, 0, i % 3 ? [.97, .56, .10] : [.95, .93, .88], FIJO); } for (const [x, y, k, r] of [[.38, .12, [.94, .52, .12], .05], [.44, .02, [.94, .52, .12], .05], [.36, -.08, [.72, .14, .14], .045], [-.38, .10, [.95, .84, .66], .07], [-.32, -.12, [.92, .74, .16], .05]]) h.bola(x, y, .02 + r * .9, r * 1.2, r, r, 0, k, FIJO); return h; };
   return { dz_huehuetl: [.24, .24, 0] };
 });
-{ const P = window.__puestos ||= [], PI = Math.PI, C = [[.86, .14, .12], [.10, .52, .72], [.96, .62, .10], [.12, .56, .30], [.82, .16, .48], [.93, .93, .90]], TELA = [[.16, .24, .62], [.72, .12, .14], [.10, .46, .42], [.42, .14, .46], [.92, .56, .10], [.12, .12, .14]];
+{ const [X, Y] = [-4491.4, 5612.4], P = window.__puestos ||= [], PI = Math.PI, C = [[.86, .14, .12], [.10, .52, .72], [.96, .62, .10], [.12, .56, .30], [.82, .16, .48], [.93, .93, .90]], TELA = [[.16, .24, .62], [.72, .12, .14], [.10, .46, .42], [.42, .14, .46], [.92, .56, .10], [.12, .12, .14]];
   P.push({ clase: "danza", ancho: 15, fondo: 15, alto: 3, arma(d, pon) {
     [[0, .95], [0, -.95]].forEach(([x, y], i) => { pon("dz_huehuetl", x + .1, y); pon("p_tamborero", x - .52, y, 0, 0, [[.92, .90, .86], [.20, .22, .30]][i], { hace: 58, fase: 0 }); }); pon("dz_ofrenda", 1.5, 0, PI / 2);
     // once en rueda, viendo hacia los tambores, todos al mismo paso
     for (let i = 0; i < 11; i++) { const t = i / 11 * 2 * PI + .16, r = 4.5, m = i % 3 === 1; pon(m ? "p_danzanta" : "p_danzante", r * Math.cos(t), r * Math.sin(t), t + PI, C[(i * 5) % 6], TELA[(i * 7 + 1) % 6], { hace: m ? 41 : 40, fase: 0, e: (m ? .90 : .97) + .05 * d(), lejos: 1 }); }
     for (const [n, g] of [["larga", 136], ["nino", 145], ["cuadros", 154], ["flores", -154], ["cano", -145], ["nina", -136], ["polo", 80], ["abuela", 126], ["mochila", 114], ["lentes", -122], ["rayas", -110], ["huarache", 98], ["chavito", -96]]) { const t = g * PI / 180, r = 6.7 + .5 * d(); pon.quien(n, r * Math.cos(t), r * Math.sin(t), t + PI); }
   } });
-  P.push({ sitios: [[-4490.3, 5618.2, PI - .17, "danza", 4]] }); }
+  (window.__ruedas ||= []).push([X, Y, 7.4]); // un círculo apartado: guadalajara-3d-zapopan-centro.js no pone gente ahí
+  P.push({ sitios: [[X, Y, PI - .17, "danza", 4]] }); }
 // de noche, la brasa del sahumador y una luz suave sobre la rueda
-(window.__vidaMas ||= []).push((V) => { const { C } = V, X = -4490.3, Y = 5618.2; if (!C.luces) return () => ({}); const z = C.altura(X, Y); C.luces.push({ c: [[X, Y, 7, .24], [X + 3, Y + 3, 6, .14], [X + 3, Y - 3, 6, .14], [X - 3, Y, 6, .14]], f: [[X - 1.48, Y + .25, z + .27, .16, 1, .46, .14]] }); C.alumbra(); return () => ({ danza: 1 }); });
+(window.__vidaMas ||= []).push((V) => { const { C } = V, X = -4491.4, Y = 5612.4; if (!C.luces) return () => ({}); const z = C.altura(X, Y); C.luces.push({ c: [[X, Y, 7, .24], [X + 3, Y + 3, 6, .14], [X + 3, Y - 3, 6, .14], [X - 3, Y, 6, .14]], f: [[X - 1.48, Y + .25, z + .27, .16, 1, .46, .14]] }); C.alumbra(); return () => ({ danza: 1 }); });
