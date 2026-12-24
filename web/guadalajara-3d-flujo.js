@@ -176,8 +176,8 @@ window.__flujo = (opciones) => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < e.X.length; i++) { x0 = min(x0, e.X[i]); x1 = max(x1, e.X[i]); y0 = min(y0, e.Y[i]); y1 = max(y1, e.Y[i]); }
     for (let i = floor((x0 - 14) / 200); i <= floor((x1 + 14) / 200); i++) for (let j = floor((y0 - 14) / 200); j <= floor((y1 + 14) / 200); j++) for (const k of PAR.get(i + "," + j) || []) { const [m, s, o] = proyecta(e, paradas[k], paradas[k + 1]); if (m > 14 || o * D.g < 1 || s <= 0 || s >= e.L) continue; const u = D.g > 0 ? s : e.L - s; if (u > D.s0 + 14 && !l.some((q) => abs(q.s - u) < 18)) l.push({ s: min(u, D.s1 - 3), t: paradas[k + 2] }); } return l.sort((a, b) => a.s - b.s); };
   // el camión se para en su parada, tapa el carril y sigue
-  function sube(c, F, s) { for (const q of paradasDe(F.D)) { if (c.hizo === q || q.s < s - .5) continue; if (q.s - s < .8 && c.v < .15) { c.baja = (c.baja || 0) + PASO; c.quieto = 0; if (c.baja > 9 + c.id % 10) { c.hizo = q; c.baja = 0; continue; } } return cerca(q.s - s, 0, .1); } }
-  function anda(c) { c.estorbo = false;
+  function sube(c, F, s) { for (const q of paradasDe(F.D)) { if (c.hizo === q || q.s < s - .5) continue; if (q.s - s < .8 && c.v < .15) { if (c.en !== q) { c.en = q; c.llego = T; } if (T - c.llego > 9 + c.id % 10) { c.hizo = q; continue; } c.baja = true; c.quieto = 0; } return cerca(q.s - s, 0, .1); } }
+  function anda(c) { c.estorbo = c.baja = false;
     const cur = c.r[c.r.length - 1], p = cur.p, s = c.d - cur.o; let vm; hueco = 1e9; vl = 0; tope0 = 1; const mira = c.v * c.v / 4 + c.v * 1.6 + 12;
     const lista = (q, s0) => { // el de adelante en una pieza que empieza a s0 metros de mi defensa
       const l = q.l, i = l.indexOf(c); if (i > 0) { const g = l[i - 1]; cerca(sEn(g, q) - g.L - s, g.v, c.gq); return true; } if (i < 0 && l.length) { const g = l[l.length - 1]; cerca(s0 + sEn(g, q) - g.L - (q.carril ? q.a : 0), g.v, c.gq); return true; } return false; };
