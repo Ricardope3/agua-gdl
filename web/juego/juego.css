@@ -1,7 +1,7 @@
 /* El juego de /guadalajara-3d: lo que va encima de la ciudad mientras se maneja, hecho de loza: crema, cobalto y un solo amarillo, que siempre quiere decir «para allá vas». */
 html:has(#escena.jugando) { overflow: hidden }
 #escena.jugando { position: fixed; inset: 0; height: 100dvh; min-height: 0; z-index: 100 }
-#escena.jugando :is(.titulo, .lado, .barra, .leyenda, #rotulos), #escena.jugando:not(.espera) #estado { display: none }
+#escena.jugando :is(.titulo, .lado, .barra, .leyenda, .explorar, #rotulos), #escena.jugando:not(.espera) #estado { display: none }
 #escena.espera #estado { left: 50%; top: 40%; bottom: auto; transform: translate(-50%, -50%); padding: 9px 16px; font-size: .95rem; z-index: 9 }
 #escena.jugando #lienzo { outline: none }
 #escena.jugando .credito { left: 0; right: auto; font-size: .66rem; padding: 1px 6px; border-radius: 0 4px 0 0; background: rgb(251 250 246 / .7) }
