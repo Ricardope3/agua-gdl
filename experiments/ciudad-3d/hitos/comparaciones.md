@@ -560,3 +560,13 @@ Los diez y la vista de inicio, de día y de noche, en computadora y en teléfono
 - Al terminar un vuelo, a veces la ciudad se quedaba borrosa: el último cuadro no pedía las losas de la vista final. Corregido.
 - En Safari de iPhone (simulador), toda la ciudad salía a la sombra y los nombres dejaban rayas al moverse. Corregidas las dos cosas: el Degollado de día, puesto junto al de Chrome, tiene la misma luz.
 - En teléfonos chicos, el letrero de arriba tapaba el nombre de la Catedral, del Expiatorio y de los Arcos: al empezar a moverse se queda en el puro título.
+
+## Centro de Zapopan: la Plaza de las Américas y Centro Zapopan (24 dic 2026)
+
+No se hornea: lo arma `web/guadalajara-3d-zapopan-centro.js` en la página. Fuentes, solo para mirar y medir: el plano de obra del municipio (PL-AME-ARQ-01), registrado al mapa con las cuatro fuentes y el quiosco (error de 0.4 a 1.3 m); una foto aérea de la entrega, de mayo de 2026 (Siker); las plantas, el alzado y las doce fotos de los arquitectos de Centro Zapopan (BAQ 2024); 98 fotos de Wikimedia Commons, y la foto bz7 para el quiosco.
+
+- **Ronda 1.** Las fachadas del conjunto salían volteadas hacia adentro. El quiosco se veía doble: el modelo de la Basílica trae otro, y también faroles; el módulo junta esos vértices en un punto en vez de volver a hornear la Basílica. La tierra de las jardineras, demasiado anaranjada.
+- **Ronda 2.** La esquina sureste vuela sin columnas sobre un plafón de madera con luz: se quitaron cuatro. La lámina del museo es de gajos cóncavos con filo, no de pliegues en diente. El quiosco lleva media naranja lisa y tendida, color bronce, sobre base de ocho lados.
+- **Ronda 3, de noche.** La luz de la calle subía hasta la azotea: ahora se apaga con la altura. El piso de la plaza estaba casi negro. El terreno del mapa baja 4.5 m bajo el conjunto y el del plano 1.4: la planta baja queda pareja, el patio sigue al terreno en su mitad poniente y los escalones del oriente se llevan la diferencia.
+
+Lo que no se sabe: qué vende cada puesto, las mesas del patio y la forma de los juegos son dibujo; la fachada norte y la poniente salen de dos fotos en escorzo y del plano. Contra la versión anterior, por turnos: plaza +0.3 ms, conjunto +0.3, vista aérea +0.4 en la Mac; en tamaño de teléfono, de noche, +1.2 y +0.7. Sin probar en un teléfono de verdad.
