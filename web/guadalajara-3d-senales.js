@@ -39,11 +39,11 @@ window.__senales = (V, F) => {
   const { hoja } = V, BL = [.90, .90, .87], GR = [.42, .46, .50], NE = [.13, .14, .15], VE = [.10, .45, .33], RO = [.80, .13, .12];
   // hacia +x va el tráfico, +y es el lado de la calle: el poste queda a la derecha y las luces ven a -x
   const semaforo = (largo) => () => { const h = hoja(), z = 5.35; h.tubo(0, 0, 0, 2.3, .11, .11, 6, GR); h.tubo(0, 0, 2.3, 6.1, .10, .09, 6, BL); for (const q of [z, z + .52]) h.caja(0, largo / 2, q, .09, largo, .09, BL); for (let y = 1.4; y < largo - 1.6; y += 1.5) h.caja(0, y, z, .07, .08, .55, BL); h.caja(0, largo, z, .09, .09, .61, BL);
-    h.caja(-.06, largo - .85, z + .08, .22, 1.56, .44, NE); for (let i = 0; i < 4; i++) h.tubo(0, 0, 0, 0, 0, 0, 3, NE); if (largo > 4) { h.caja(-.05, largo - 2.75, z + .07, .04, 1.9, .44, VE); h.caja(-.075, largo - 2.75, z + .24, .01, 1.5, .10, BL); }
+    h.caja(-.06, largo - .85, z + .04, .22, 1.62, .52, NE); for (let i = 0; i < 4; i++) h.caja(-.27, largo - 1.40 + i * .37, z + .48, .22, .34, .03, NE); for (let i = 0; i < 4; i++) h.tubo(0, 0, 0, 0, 0, 0, 3, NE); if (largo > 4) { h.caja(-.05, largo - 2.75, z + .07, .04, 1.9, .44, VE); h.caja(-.075, largo - 2.75, z + .24, .01, 1.5, .10, BL); }
     h.caja(-.14, .1, 2.45, .2, .28, .55, NE); h.caja(0, 0, 0, .34, .34, .12, GR); return h; };
   FIG.semaforo = semaforo(3.6); FIG.semaforo_largo = semaforo(6.2);
   const foco = (h, x, y, z, r, m) => { const n = 8, P = Array.from({ length: n }, (_, i) => [x, y + r * cos(2 * PI * i / n), z + r * sin(2 * PI * i / n)]); for (let i = 2; i < n; i++) h.tri(P[0], P[i - 1], P[i], [1, 1, 1], m); };
-  FIG.foco = () => { const h = hoja(); foco(h, 0, 0, 0, .155, 8); h.v.forEach((q) => { q[3] = [1, 1, 1]; }); return h; };
+  FIG.foco = () => { const h = hoja(); foco(h, -.02, 0, 0, .178, 9); h.v.forEach((q) => { q[3] = [1, 1, 1]; }); return h; };
   FIG.apagados = () => { const h = hoja(); for (let i = 0; i < 4; i++) foco(h, 0, i * .37, 0, .14, 0); h.v.forEach((q, i) => { q[3] = [[.12, .25, .20], [.22, .20, .14], [.28, .23, .12], [.30, .13, .12]][floor(i / 18)]; }); return h; };
   FIG.alto = () => { const h = hoja(), R = (r) => Array.from({ length: 8 }, (_, i) => [r * cos(PI / 8 + PI / 4 * i), 2.35 + r * sin(PI / 8 + PI / 4 * i)]), cara = (r, x, k) => { const p = R(r); for (let i = 2; i < 8; i++) h.tri([x, ...p[0]], [x, ...p[i - 1]], [x, ...p[i]], k); }, t = (y, z, a, b) => h.cuad([-.075, -y, z], [-.075, -y - a, z], [-.075, -y - a, z + b], [-.075, -y, z + b], BL);
     h.caja(0, 0, 0, .06, .06, 2.7, GR); cara(.38, -.045, [.94, .93, .90]); cara(.345, -.06, RO); cara(.38, -.04, [.62, .63, .64]);
