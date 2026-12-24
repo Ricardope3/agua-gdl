@@ -49,6 +49,6 @@ html:has(#escena.jugando) { overflow: hidden }
 @media (pointer: coarse), (max-width: 640px), (max-height: 520px) {
   .j-tablero { top: 14px; bottom: auto; width: 128px; padding: 5px } .j-calle { display: none } .j-rel { grid-column: 1 / -1; text-align: right }
   .j-recado { width: min(230px, calc(100% - 170px)); padding: 7px 10px 8px; font-size: .84rem } .j-recado h2 { font-size: .92rem }
-  .j-avisos { left: 50%; top: 150px; transform: translateX(-50%); font-size: .88rem }
+  .j-avisos { left: 50%; top: 184px; transform: translateX(-50%); font-size: .88rem }
 }
 @media (max-height: 520px) { .j-avisos { left: 258px; top: 14px; transform: none; max-width: calc(100% - 414px) } }
