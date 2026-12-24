@@ -247,6 +247,22 @@ node experiments/ciudad-3d/trafico_prueba.mjs -4022,452,350 10   # ten minutes o
 - **The safety net:** a car stuck for long is taken off, out of view only. Count those (`atorados`) when you change a rule.
 - **Any change to a rule** needs the test above at Chapultepec (-2063,485), Unión (-2583,459), the Minerva and the Centro (160,780), with several seeds: one good run proves nothing.
 
+## Mansions of Avenida Vallarta and the Palacio de Gobierno (`web/guadalajara-3d-casonas.js`)
+
+- **What there is:** two mansions with their gardens on the avenue's north side (views `casonas` and `francesa`) and the palace on the Plaza de Armas (view `palacio`). **Measured on photos:** the palace's front, on two Commons photos over OpenStreetMap's outline. **Modelled after photos, not measured:** the red mansion's carved door (Casa Zuno). **Drawn, and the page says so:** both mansions, their gardens and where they stand, the palace's sides, patios and roof, and everybody in them.
+- **Models:** `hitos/casona_neocolonial.py`, `casona_francesa.py` and `centro_palacio.py`, built with `casona_kit.py` (materials and pieces), `casona_jardin.py`, `casona_herreria.py` (ironwork and tiles as distance to the edge) and `casona_papel.py` (cut-out leaves). `casona_lugares.py` says where each one stands and which buildings and trees make way.
+- **Blender only gives the light.** The file holds a colour, a pattern and a window number for each point, and the page draws the stone, tiles, wood, ironwork and lit rooms in its shader, so they stay sharp at arm's length. One grey image holds the four baked lights: sky, sun's shade, bounce and lamps.
+  ```sh
+  blender -b --factory-startup -t 4 -P experiments/ciudad-3d/hitos/casona_hornea.py -- francesa --vista frente  # a test picture; the file's first lines list the other options
+  blender -b --factory-startup -t 4 -P experiments/ciudad-3d/hitos/casona_hornea.py -- francesa --cpu           # bakes and writes NAME.gz and NAME.webp in web/capas-3d/
+  python3 experiments/ciudad-3d/hitos/casona_luz.py francesa 46                                                 # encodes the light again at another quality, in a second
+  python3 experiments/ciudad-3d/hitos/casona_dobles.py                                                          # faces on top of each other: they bake black
+  ```
+  When a published file changes, raise `VER` (mansions) or the palace's `ver` in the same commit: `/capas-3d/*` is cached for a day. Bake from a copy of `hitos/` if anything else may touch the working tree meanwhile: Blender reads the scripts when its turn comes.
+- **Three levels in one file:** whole; without level 3 when a pixel covers more than 0.14 m; and only level 1 beyond 0.5 m (0.28 m for the palace). `C.segun` brings the changes closer on slower devices once the quality levels exist. Triangles, near and far: red mansion 74,681 and 18,987, French 83,768 and 22,940 (their far shapes still weigh too much), palace 43,326 and 2,989. The mansions load within 1,500 m and are let go beyond 2,600; the palace, 900 and 1,700.
+- **What the page gets from them:** plots in `C.libres`, walls and fences in `C.solidos` (gates closed), lamps in `C.luces`, garden trees in `C.siembran`, people through `C.personasPide` or, without that module, `V.extras`.
+- **Cost of the red mansion** (24 Dec 2026, middle frame, with and without, two rounds): +1.0 and +1.2 ms on a desktop at density 2; on a phone's screen, no difference beyond the noise.
+
 ## The eleven monuments (`hitos/`)
 
 Catedral, Templo Expiatorio, Basílica de Zapopan, Puente Matute Remus, Hospicio Cabañas, Teatro Degollado, Arcos Vallarta, La Minerva, Estadio
