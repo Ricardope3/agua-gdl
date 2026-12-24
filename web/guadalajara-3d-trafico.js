@@ -5,7 +5,7 @@
 window.__trafico = (V) => {
   "use strict";
   const { C, Q, chico, FIG, monton, mete, sube, lim, dado, elige, tinte, COCHES, PINTURA, TAXI } = V, { gl, cam, altura } = C, { min, max, abs, hypot, floor, sin, cos, PI } = Math;
-  let F = null, S = null, alfa = 1, mx = 1e9, my = 1e9, mr = 0, vivos = 0; const mov = {}, movil = (n) => mov[n] ||= monton(n, gl.DYNAMIC_DRAW);
+  let F = null, S = null, G = null, red = -1, alfa = 1, mx = 1e9, my = 1e9, mr = 0, vivos = 0; const mov = {}, movil = (n) => mov[n] ||= monton(n, gl.DYNAMIC_DRAW);
 
   // ---- qué coches hay ----
   const M = (window.__carros || (() => ({ TIPOS: { car_sedan: { l: 4.3, a: 1.8, e: 2.6, v: .85, n: 10 } } })))(V).TIPOS, SUMA = Object.values(M).reduce((s, t) => s + t.n, 0);
@@ -13,11 +13,11 @@ window.__trafico = (V) => {
   const reparte = (D, dado) => { let u = dado() * SUMA; for (const k in M) if ((u -= M[k].n) <= 0) { const t = M[k]; return D.e.cl < (t.solo || 0) || t.l > 6 && (D.e.lig || D.s1 - D.s0 < t.l + 3) ? M.sedan || t : t; } return M.sedan || M.car_sedan; };
 
   // ---- la red ----
-  C.abre && (async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version; await C.trae("/guadalajara-3d-senales.js");
-    F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); S = window.__senales({ ...V, ...window.__piezas }, F); T.F = F; T.estorbos = F.estorbos; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
+  C.abre && (async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version; await Promise.all([C.trae("/guadalajara-3d-senales.js"), C.trae("/guadalajara-3d-peatones.js")]);
+    F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); S = window.__senales({ ...V, ...window.__piezas }, F); G = window.__peatones(F); T.F = F; T.G = G; T.cede = G.cede; T.estorbos = F.estorbos; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
   const alcance = () => C.radio || min(Q.radio * 1.15, max(260, cam.d * 1.35));
-  const reune = () => { if (!F) return; const r = alcance(); if (hypot(cam.x - mx, cam.y - my) > 40 || abs(r - mr) > mr * .15) { mx = cam.x; my = cam.y; mr = r; F.centra(mx, my, r); } };
-  const mueve = (dt) => { if (!F) return; reune(); if (F.da(2) === 0) S.avanza(1.5); alfa = F.corre(dt); };
+  const reune = () => { red = -1; }, sigue = () => { const r = alcance(); if (hypot(cam.x - mx, cam.y - my) > 40 || abs(r - mr) > mr * .15) { mx = cam.x; my = cam.y; mr = r; F.centra(mx, my, r); } };
+  const mueve = (dt) => { if (!F) return; sigue(); if (F.da(2) === 0) { S.avanza(1.5); const r = F.activos.size + F.vias.size * 1e4; if (r !== red) { red = r; G.reune(V.paseos()); } } alfa = F.corre(dt); };
 
   // ---- dibujo ----
   // modos de color de cada cara: 0 fijo, 1 y 2 los tintes, 3 faro, 4 calavera (freno), 5 y 6 direccionales izquierda y derecha, 7 vidrio. Partes: 1 llanta de enfrente, 2 de atrás, con su eje en e
@@ -37,7 +37,7 @@ window.__trafico = (V) => {
     `uniform float uN; uniform vec4 uTam; in vec2 vU; out vec4 sale; void main() { if (uTam.w == 0.) { float d = pow(pow(abs(vU.x), 4.) + pow(abs(vU.y), 4.), .25); sale = vec4(.16, .12, .17, (1. - smoothstep(.80, 1., d)) * mix(.38, .24, uN)); } else { float u = vU.x * .5 + .5, y = vU.y / (.35 + .65 * u); sale = vec4(1., .90, .66, uN * .34 * smoothstep(0., .12, u) * pow(1. - u, 1.3) * (1. - smoothstep(.35, 1., abs(y)))); } }`);
   const mezcla = (a, b, k) => a + (b - a) * k;
   const forma = (ojo, quietos) => { vivos = 0; for (const n in mov) mov[n].n = 0; if (!F || C.encendida("transporte")) return; const k = quietos ? 1 : alfa, lejos = Q.cerca * .8, medio = Q.cerca * .32;
-    for (const c of F.coches) { const x = mezcla(c.px, c.x, k), y = mezcla(c.py, c.y, k), z = altura(x, y) + .05, d = hypot(x - ojo[0], y - ojo[1], z - ojo[2]); if (!C.seVe(x - 7, y - 7, x + 7, y + 7, z, z + 4)) continue; if (c.r[c.r.length - 1].p.D?.e.niv < 0) continue;
+    for (const c of F.coches) { const x = mezcla(c.px, c.x, k), y = mezcla(c.py, c.y, k), z = altura(x, y) + .05, d = hypot(x - ojo[0], y - ojo[1], z - ojo[2]); if (!C.seVe(x - 7, y - 7, x + 7, y + 7, z, z + 4)) continue; const pz = c.r[c.r.length - 1].p; if ((pz.carril ? pz.D.e.niv : pz.niv) < 0) continue;
       let dx = mezcla(c.pdx, c.dx, k), dy = mezcla(c.pdy, c.dy, k); const l = hypot(dx, dy) || 1; dx /= l; dy /= l; const t = c.m; c.k1 ??= t.pinta ? tinte(elige(t.pinta)) : elige(PINTURA); c.k2 ??= (t.dos ? tinte(elige(t.dos)) : 0xffffff) & 0xffffff | min(255, t.a * 100 | 0) << 24;
       const luz = (c.frena ? 1 : 0) + (c.dir > 0 ? 2 : c.dir < 0 ? 4 : 0), gira = lim(c.gira || 0, -.6, .6), e = quietos ? 1 : lim((F.T - c.nace) * 2, .2, 1), fig = d > lejos && t.lejos ? t.lejos : d > medio && t.medio ? t.medio : t.fig;
       mete(movil(fig), x, y, z, e, dx, dy, c.d - (1 - k) * c.v * .05, luz + 16 * (64 + Math.round(gira * 90)), c.k1, c.k2); mov[fig].t = t; vivos++; }
