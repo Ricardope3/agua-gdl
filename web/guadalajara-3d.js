@@ -31,6 +31,8 @@
     vec3 recorte(vec3 c) { float f = sube(-.01, .05, c.b - c.r), l; c = pow(max(c, 0.), vec3(.62)) * .97 + .02; l = dot(c, vec3(.30, .59, .11)); c = mix(vec3(l), c, 1.22) * vec3(1.05, 1., .92); return clamp(mix(c, mix(vec3(.13, .42, .47), vec3(.72, .88, .86), l), f * .75), 0., 1.); }
     vec3 hora(vec3 dia, vec3 osc) { const vec3 T = vec3(1., .80, .70); return uN < .5 ? dia * mix(vec3(1.), T, uN * 2.) : mix(dia * T, osc, uN * 2. - 1.); }
     vec3 noche(vec3 c) { return hora(c, c * vec3(.27, .29, .47)); }
+    // los reflectores: lo que el horneado dejó alumbrado de noche brilla en ámbar, como en las fotos; lo oscuro sigue oscuro. t: lo más frío que puede quedar
+    vec3 foco(vec3 n, float t) { return mix(n, 1.06 * (1. - exp(-n * mix(vec3(2.7), vec3(3.9, 2.45, 1.05), max(t, sube(.0, .09, n.r - n.b))))), sube(.03, .27, dot(n, vec3(.35, .5, .15)))); }
     float azar(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float grano(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1., 0.)), f.x), mix(azar(i + vec2(0., 1.)), azar(i + 1.), f.x), f.y); }`;
   // sombras: dos mapas de profundidad vistos desde el sol, uno cerca de la cámara y otro alrededor
@@ -252,7 +254,7 @@
             k *= 1. - .12 * smoothstep(.09 * a.y + .01, 0., min(d.x, d.y)) * step(px, a.y * .2);
           }
           return mix(vec3(1.), mix(k, kj, j), f); }
-        void main() { vec3 c = texture(uT, vU, 1.6).rgb; vec3 n = uH > .5 ? texture(uE, vU, 1.).rgb : noche(c); c = hora(recorte(c), n); if (vT > 0 && vT < 200) c *= mix(vec3(1.), trama(vM), .4); 
+        void main() { vec3 c = texture(uT, vU, 1.6).rgb; vec3 n = uH > .5 ? foco(texture(uE, vU, 1.).rgb, 0.) : noche(c); c = hora(recorte(c), n); if (vT > 0 && vT < 200) c *= mix(vec3(1.), trama(vM), .4); 
           float px = length(fwidth(vL)), g = clamp(1.3 - px * 9., 0., 1.); vec3 cn = cross(dFdx(vP), dFdy(vP));
           if (vT == 240) { // follaje: de cerca se rompe en hojas, sobre todo donde la copa se ve de canto
             float q = clamp(1.7 - px * 7., 0., 1.); if (q > 0.) { float e = abs(dot(normalize(cn), normalize(uCam - vP))), a = ruido(vL * 7.), b = ruido(vL * 19.); if (a * .55 + b * .45 > .34 + e * 1.3 + (1. - q)) discard; c *= 1. + ((b - .5) * 1.1 + (a - .5) * .7) * q; } }
@@ -271,12 +273,12 @@
           sale = vec4(bruma(mix(vec3(.93, .96, 1.), vec3(.50, .38, .92), uN), vP), a); }`),
       lejos: compila(`
         layout(location=0) in vec3 pos; layout(location=1) in vec3 dia; layout(location=2) in vec3 osc; uniform mat4 uVP; uniform vec3 uO; uniform float uEs; out vec3 vP; out vec3 vC, vO; uniform float uN;
-        void main() { vP = uO + pos * uEs; vC = pow(dia, vec3(.42)) * vec3(1., .95, .87); vO = osc; gl_Position = uVP * vec4(vP, 1.); }`, `${LUZ} in vec3 vP; in vec3 vC, vO; out vec4 sale; void main() { sale = vec4(bruma(hora(vC, vO), vP), 1.); }`),
+        void main() { vP = uO + pos * uEs; vC = pow(dia, vec3(.42)) * vec3(1., .95, .87); vO = osc; gl_Position = uVP * vec4(vP, 1.); }`, `${LUZ} in vec3 vP; in vec3 vC, vO; out vec4 sale; void main() { sale = vec4(bruma(hora(vC, foco(vO, 0.)), vP), 1.); }`),
       // el suelo pintado a detalle alrededor de cada monumento; se desvanece en la orilla
       parche: compila(`
         layout(location=0) in vec3 pos; uniform mat4 uVP; uniform vec4 uD; out vec3 vP; out vec2 vU; void main() { vP = pos; vec2 d = pos.xy - uD.xy; vU = vec2(d.x * uD.z + d.y * uD.w, d.y * uD.z - d.x * uD.w); gl_Position = uVP * vec4(pos, 1.); }`, `
         ${LUZ} in vec3 vP; in vec2 vU; uniform sampler2D uT, uE; uniform float uH, uA; uniform vec2 uL; out vec4 sale;
-        void main() { vec2 u = vU / uL + .5; vec3 c = texture(uT, vec2(u.x, 1. - u.y), .8).rgb, n = uH > .5 ? texture(uE, vec2(u.x, 1. - u.y)).rgb : noche(c); vec2 b = uL * .5 - abs(vU); sale = vec4(bruma(hora(recorte(c), n), vP), uA * smoothstep(0., 16., min(b.x, b.y))); }`),
+        void main() { vec2 u = vU / uL + .5; vec3 c = texture(uT, vec2(u.x, 1. - u.y), .8).rgb, n = uH > .5 ? foco(texture(uE, vec2(u.x, 1. - u.y)).rgb, .7) : noche(c); vec2 b = uL * .5 - abs(vU); sale = vec4(bruma(hora(recorte(c), n), vP), uA * smoothstep(0., 16., min(b.x, b.y))); }`),
       // cielo: nubes altas y delgadas de día; estrellas de noche
       cielo: compila(`out vec2 v; void main() { v = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1.; gl_Position = vec4(v, .99999, 1.); }`, `
         ${LUZ} in vec2 v; uniform mat3 uB; out vec4 sale;
