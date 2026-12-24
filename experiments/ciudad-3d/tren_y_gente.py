@@ -4,13 +4,13 @@ python3 tren_y_gente.py GTFS.zip [CARPETA] [SALIDA]     CARPETA: ~/Movies/agua-g
 tren.json: «eje» del viaducto (x, y y metros del riel sobre la calle), estaciones elevadas y túneles de las tres líneas. OpenStreetMap dice qué tramo va en puente o en túnel y dibuja cada estación;
 las alturas NO vienen de ninguna medición: son nuestras, a ojo de fotos (RIEL), y más altas donde el viaducto brinca otro puente.
 gente.gz, varint: 1) paradas: x, y en decímetros (diferencia con la anterior), rumbo a la calle en grados / 2, viajes por día en el archivo de SETRAN, por tamaño (0 a 3). 2) lugares: x, y (igual), tipo (LUGAR), más 4 si alrededor cabe quien da vueltas."""
-import collections, csv, gzip, hashlib, io, json, math, struct, sys, zipfile
-from pathlib import Path
-import duckdb, numpy as np
+import collections, csv, gzip, hashlib, io, json, math, sys, zipfile
+import numpy as np
 from scipy.spatial import cKDTree
 GTFS = sys.argv.pop(1)   # lo demás lo lee vida.py
 import vida as V
-from vida import osm, linea, pts, largo, densa, dentro, simple, CLASE, partes, MAPA
+from vida import osm, linea, pts, largo, densa, dentro, simple
+from acera import A, B, W, I, CP, CT, calle, libre
 RIEL, BRINCO, DAR = 9.6, 15.2, np.random.default_rng(3)
 LUGAR = ['plaza', 'parque', 'mercado', 'universidad']
 
@@ -52,37 +52,6 @@ tun = []
 for q in riel:
     t = q['tags']; m = [i for i, k in enumerate(('1', '2', '3')) if f'ínea {k} ' in t.get('name', '') or f'inea {k} ' in t.get('name', '')]
     if m and (t.get('tunnel') == 'yes' or str(t.get('layer', '0')).startswith('-')) and not t.get('service'): tun.append([m[0], *np.round(simple(linea(q), 1)).astype(int).ravel().tolist()])
-
-# ---- calles y edificios, para no parar a nadie en el arroyo ni dentro de una casa ----
-A, B, W = [], [], []
-for c, gg in duckdb.connect().execute(f"select class, g from '{MAPA}/calles.parquet'").fetchall():
-    k = CLASE.get(c, 0)
-    if not 4 < k < 12: continue
-    t, ps = partes(bytes(gg))
-    for l in ps:
-        if t == 2: l = pts(l[:, 0], l[:, 1]); A.append(l[:-1]); B.append(l[1:]); W.append(np.full(len(l) - 1, [3, 3.6, 3.6, 5.25, 5.4, 5.55, 5.7][k - 5]))
-A, B, W = map(np.concatenate, (A, B, W)); n = np.maximum(1, (np.hypot(*(B - A).T) / 6).astype(int)); I = np.repeat(np.arange(len(A)), n); f = np.concatenate([(np.arange(k) + .5) / k for k in n]); CP = A[I] + (B - A)[I] * f[:, None]; CT = cKDTree(CP)
-def calle(P, k=14):   # la calle más pegada a su orilla: punto del eje, distancia y medio ancho
-    j = I[CT.query(P, k)[1]]; D = (B - A)[j]; u = np.clip(((P[:, None] - A[j]) * D).sum(2) / np.maximum((D ** 2).sum(2), 1e-6), 0, 1); q = A[j] + D * u[..., None]; e = np.hypot(*np.moveaxis(P[:, None] - q, 2, 0)); m = (e - W[j]).argmin(1); r = np.arange(len(P)); return q[r, m], e[r, m], W[j][r, m]
-def libre(P):   # falso si cae dentro de un edificio
-    P = np.asarray(P, float); C = collections.defaultdict(list); ok = np.ones(len(P), bool); L = 100
-    for i, (x, y) in enumerate(P.tolist()): C[int(x // L), int(y // L)].append(i)
-    cerca = {(a + i, b + j) for a, b in C for i in (-1, 0, 1) for j in (-1, 0, 1)}; d = Path('~/Movies/agua-gdl/ciudad-3d/edificios.bin').expanduser().read_bytes(); i = 0; ox, oy = V.O.tolist()
-    while i < len(d):
-        m = struct.unpack_from('<I', d, i + 8)[0]; i += 12; x, y = struct.unpack_from('<2d', d, i)
-        if (int((x - ox) // L), int((y - oy) // L)) in cerca:
-            p = struct.unpack_from(f'<{2 * m}d', d, i); xs, ys = p[::2], p[1::2]; x0, x1, y0, y1 = min(xs) - ox, max(xs) - ox, min(ys) - oy, max(ys) - oy
-            for a in range(int(x0 // L), int(x1 // L) + 1):
-                for b in range(int(y0 // L), int(y1 // L) + 1):
-                    for k in C.get((a, b), ()):
-                        u, w = P[k]
-                        if x0 < u < x1 and y0 < w < y1 and ok[k]:
-                            u += ox; w += oy; den = False
-                            for q in range(m):
-                                if (ys[q] > w) != (ys[q - 1] > w) and u < (xs[q - 1] - xs[q]) * (w - ys[q]) / (ys[q - 1] - ys[q]) + xs[q]: den = not den
-                            if den: ok[k] = False
-        i += 16 * m
-    return ok
 
 # ---- las columnas del viaducto: cada 32 m más o menos, corridas hasta 9 m para no caer en una calle que cruza ----
 def columnas(e):
