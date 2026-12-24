@@ -182,6 +182,17 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 - The trees are sown with `C.siembran` (lists `chapalita` and `chapalita baldio`, the empty lot to the south-east, which the satellite shows as bare ground with trees on its edges).
 - The plan's own kiosk and hut are hidden in code until the next bake of `web/ciudad/`.
 
+## Place names (`web/guadalajara-3d-lugares.js`, `web/capas-3d/lugares.json`)
+
+Parks, hospitals, museums, markets, temples, monuments, sports grounds, cemeteries and colonias, from OpenStreetMap: `lugares_baja.sh` downloads (one query at a time, about five minutes, into `~/Movies/agua-gdl/ciudad-3d/osm-lugares`), then `lugares.py` writes the data in a second and prints what a listed name no longer finds (`--ve` prints every name).
+
+- **Rank** 1 to 4 says from how far a name shows (`LIM` in the module). `FIJO` in `lugares.py` lists by hand the places everyone looks for; the rest get a rank from their kind and size (`clase`). A place missing or too quiet: add it to `FIJO`. A name the map already puts on a monument goes in `YA`, so it does not show twice.
+- **Left out:** names over 44 characters that `FIJO` does not shorten (`--ve` lists them) and the schools of one bulk import (nodes 3799000000–3803000000), several of them kilometres from the same campus drawn in OpenStreetMap.
+- **Points.** A big place carries several points inside its outline: when the middle is off screen or taken, the name moves to the point nearest to what the camera looks at.
+- **Order.** `guadalajara-3d-avenidas.js` calls the module twice: first the names that matter at this distance, then the streets, then the smaller names, then the restaurants. Nothing overlaps: every name reserves its box. A name already showing is preferred, so they don't trade places as the camera moves.
+- With Cortes, Transporte or Ríos on, only ranks 1 and 2 show, without colonias. Quality level 0 draws 60 % of them.
+- Cost measured on 24 Dec 2026: 0.2–0.3 ms a frame (worst of 360: 1.1 ms). `__ciudad.ctx.lugaresPuestos()` says what is showing and the last cost.
+
 ## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-gente.js`, `web/guadalajara-3d-avenidas.js`)
 
 ```sh
