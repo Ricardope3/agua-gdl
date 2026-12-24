@@ -3,7 +3,7 @@
 window.__vida = async (C) => {
   "use strict";
   const { gl, cam, altura, quieto, chico } = C, { J, rutas, franjas } = await window.__calles(C);
-  const Q = chico ? { ver: 1300, tira: 1500, traste: 420, coches: 80, gente: 260, radio: 360, cerca: 90, porra: 7000, marcha: 260, verPorra: 700 } : { ver: 2300, tira: 3000, traste: 950, coches: 330, gente: 1500, radio: 760, cerca: 210, porra: 26000, marcha: 850, verPorra: 1400 };
+  const Q = chico ? { ver: 1300, tira: 1500, traste: 420, coches: 80, gente: 260, radio: 360, cerca: 90, porra: 7000, marcha: 260, verPorra: 700 } : { ver: 2300, tira: 3000, traste: 950, coches: 330, gente: 1500, radio: 760, cerca: 210, porra: 26000, marcha: 850, verPorra: 1400 }; C.nivela(Q, { gente: [.3, .5, .8, 1], traste: [.4, .6, .8, 1] });
   const lim = (x, a, b) => Math.min(b, Math.max(a, x)), azar = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }, TAU = Math.PI * 2;
   let semilla = 7; const dado = () => azar(semilla++), elige = (l) => l[Math.floor(dado() * l.length)];
 
