@@ -1,8 +1,8 @@
 # Guadalajara en 3D, con el Simi bailando
 
-Video de 67.5 s (1920×1080, 60 cuadros) del mapa de `/guadalajara-3d`, a partir de la página misma: nada está vuelto a dibujar. El Simi baila al compás de la cumbia y lleva los cortes. Pasa por el Centro, el tejuino frente a la Catedral, el jarabe junto a la Rotonda, Tlaquepaque, Zapopan, las casonas, la avenida Vallarta en un vocho y la avenida Chapultepec, donde anochece.
+Video de 72.5 s (1920×1080, 60 cuadros) del mapa de `/guadalajara-3d`, a partir de la página misma: nada está vuelto a dibujar. El Simi baila al compás de un mariachi y lleva los cortes. Pasa por el Centro, el tejuino frente a la Catedral, el jarabe junto a la Rotonda, Tlaquepaque, Zapopan, los campos de agave, las casonas, la avenida Vallarta en un vocho y la avenida Chapultepec, donde anochece.
 
-Lo pidió Ricardo el 24 de diciembre de 2026. El coche sale manejado; del juego no sale nada más (ni misiones, ni patrullas, ni marcador).
+Lo pidió Ricardo el 24 de diciembre de 2026. El coche sale manejado; del juego no sale nada más (ni misiones, ni patrullas, ni marcador). Ese mismo día pidió cambiar la cumbia por mariachi y agregar los agaves; la versión con cumbia es el commit `1bf56cfe`.
 
 El video y las tomas no están en el repo: `~/Movies/agua-gdl/ciudad-3d-video/`.
 
@@ -26,11 +26,14 @@ node monta.mjs                        # une todo; con --rapido, una prueba chica
 | `captura.mjs`, `letras.mjs`, `sonido.py`, `monta.mjs` | tomas, letreros, sonido y unión |
 | `fotos.mjs` | fotos sueltas para buscar encuadres |
 
-Un compás son 2.5 s (150 cuadros). Todo cae en un compás: al mover una toma se mueven también su letrero y su sonido.
+Un compás del video son 2.5 s (150 cuadros): tres compases del jarabe, seis golpes. Todo cae en un compás: al mover una toma se mueven también su letrero y su sonido.
 
 ## Lo que hay que saber
 
-- **El baile va a 96 por minuto**; en la página va a 93.75. `chrome.mjs` cambia el pulso de .32 a .3125 s y escoge los pasos (`BAILE`).
+- **La música es una grabación de la calle y el tempo se mueve.** `sonido.py` tiene la lista de en qué segundo de la grabación cae cada compás del video y la estira apenas (4 %), sin cambiar el tono. Medido, los golpes caen a 10 ms o menos de los cortes. Las tres uniones van donde la pieza cierra una frase o calla.
+- **`afftdn` atrasa el sonido 25 ms**; `sonido.py` se los quita. Cualquier filtro nuevo hay que medirlo contra el original.
+- **El baile sigue al jarabe**: `chrome.mjs` cambia el pulso de .32 a 5/12 s y escoge los pasos (`BAILE`); cada paso dura ocho golpes.
+- **Los campos de agave** son los que registra OpenStreetMap; las matas, los surcos y los jimadores son dibujo.
 - **Los Simis son los del mapa.** Que haya una farmacia ahí sale de OpenStreetMap; que tenga botarga es dibujo. El letrero no dice cuántos son, porque el mapa sigue sumando; `tomas.js` los llama por su lugar en la lista de `vida.json`.
 - **Las casonas son dibujo**, inspiradas en las de la avenida Vallarta. Por eso el letrero dice «Casonas como las de antes» y no da nombre ni dirección.
 - **Chrome puede perder la tarjeta de video** sin avisar y entrega cuadros negros. `captura.mjs` lo revisa cada 50 cuadros, tira la toma y la repite en un Chrome nuevo.
@@ -41,5 +44,5 @@ Un compás son 2.5 s (150 cuadros). Todo cae en un compás: al mover una toma se
 ## Créditos
 
 - Mapa: © OpenStreetMap, Overture Maps, Google, Microsoft, INEGI, Setran, Meta y WRI.
-- Música: "No Frills Cumbia" Kevin MacLeod (incompetech.com). Licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Se usan los compases 8 a 25 y del 72 al final, con efectos encima; al publicarlo hay que poner este crédito.
+- Música: «Jarabe Tapatío / Mariachi», grabado por Lenguaverde en una calle de Oakland, California, el 20 de agosto de 2011: https://freesound.org/people/Lenguaverde/sounds/177304/ (CC0; no obliga a dar crédito, pero el video lo da). Se usa la copia de escucha que Freesound deja abierta (MP3); el archivo original pide cuenta.
 - Los efectos de sonido están hechos en `sonido.py`.

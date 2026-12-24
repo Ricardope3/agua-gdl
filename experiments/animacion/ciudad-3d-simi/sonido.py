@@ -1,16 +1,33 @@
 #!/usr/bin/python3
-"""La pista y los sonidos del video. Uso: sonido.py CARPETA (con musica/no-frills-cumbia-96.mp3); deja CARPETA/sonido.wav.
-La pista va a 96 por minuto: un compás son 2.5 s y empieza 0.02 s después. Compases 8 a 25 de la pista y luego del 72 al final, con una sola unión (compás 18 del video)."""
+"""La música y los sonidos del video. Uso: sonido.py CARPETA (con musica/jarabe-tapatio-mariachi-177304.mp3); deja CARPETA/sonido.wav.
+Es un mariachi de verdad, grabado en la calle: el tempo se mueve. GOLPES dice en qué segundo de la grabación cae cada compás del video (2.5 s, seis golpes del jarabe)
+y la pista se estira apenas, sin cambiar de tono, para que cada corte caiga en su golpe. Las uniones van donde la pieza cierra una frase o calla."""
 import subprocess, sys, json, numpy as np
-D, SR, B, DUR = sys.argv[1], 48000, 2.5, 67.5
-def lee(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], stdout=subprocess.PIPE, check=True).stdout, np.float32).reshape(-1, 2)
-X = lee(D + '/musica/no-frills-cumbia-96.mp3'); N = int(DUR * SR); M = np.zeros((N, 2)); F = np.zeros((N, 2)); rng = np.random.default_rng(7)
-def pega(a, b, c, x=.012):
-    """compases a..b de la pista en el compás c del video, con un cruce corto en cada orilla"""
-    i, n, k, p = int((.02 + B * a) * SR), int(B * (b - a) * SR), int(B * c * SR), int(x * SR); y = X[max(0, i - p):i + n].copy().astype(float); y[:p] *= np.linspace(0, 1, p)[:, None] ** .5
-    if c == 0: y = y[p:]; k += p
-    y[-p:] *= np.linspace(1, 0, p)[:, None] ** .5; k -= p; y = y[:N - k]; M[k:k + len(y)] += y
-pega(8, 26, 0); pega(72, 84, 18)
+D, SR, B, DUR = sys.argv[1], 48000, 2.5, 72.5
+def lee(f, af='anull'): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', af, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], stdout=subprocess.PIPE, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
+# la calle: fuera el retumbo, menos soplido y menos caja, un poco más de aire
+X = lee(D + '/musica/jarabe-tapatio-mariachi-177304.mp3', 'highpass=f=65,afftdn=nr=7:nf=-38,equalizer=f=320:t=q:w=1:g=-2.5,equalizer=f=2900:t=q:w=1.2:g=-1.5,equalizer=f=95:t=q:w=.9:g=2.5,highshelf=f=7500:g=2.5')[1200:]   # afftdn atrasa 25 ms
+N = int(DUR * SR); M = np.zeros((N, 2)); F = np.zeros((N, 2)); rng = np.random.default_rng(7)
+def estira(puntos, w=.075, busca=.011):
+    """[(segundo del video, segundo de la grabación)...] -> la grabación acomodada a esos puntos (WSOLA: pedazos traslapados, cada uno donde mejor empalma con el anterior)"""
+    v, g = map(np.array, zip(*puntos)); n = int(w * SR) // 2 * 2; h = n // 2; b = int(busca * SR); L = int((v[-1] - v[0]) * SR); W = np.hanning(n + 1)[:n, None]; y = np.zeros((L + 2 * n, 2)); mono = X.mean(1); sigue = None
+    d = np.gradient(g, v) if len(v) > 2 else np.full(2, (g[1] - g[0]) / (v[1] - v[0]))
+    def mapa(t): i = min(max(np.searchsorted(v, t) - 1, 0), len(v) - 2); l = v[i + 1] - v[i]; q = (t - v[i]) / l; return (2*q**3 - 3*q*q + 1) * g[i] + (q**3 - 2*q*q + q) * l * d[i] + (3*q*q - 2*q**3) * g[i + 1] + (q**3 - q*q) * l * d[i + 1]
+    for k in range(-h, L + h, h):
+        a = int(mapa(v[0] + (k + h) / SR) * SR) - h; a = min(max(a, b), len(X) - n - b - 1)
+        if sigue is not None and sigue + n < len(X):
+            r = mono[sigue:sigue + n:2]; z = mono[a - b:a + b + n]; q = np.array([r @ z[o:o + n:2] / (np.linalg.norm(z[o:o + n:2]) + 1e-9) for o in range(0, 2 * b, 6)]); a += int(q.argmax()) * 6 - b
+        y[k + h:k + h + n] += X[a:a + n] * W; sigue = a + h
+    return y[h:h + L]
+def pega(y, t, entra=.012, sale=.03):
+    k = int(t * SR); y = y[:N - k].copy(); e, s = int(entra * SR), int(sale * SR); y[:e] *= np.linspace(0, 1, e)[:, None] ** .5; y[-s:] *= np.linspace(1, 0, s)[:, None] ** .5; M[k:k + len(y)] += y
+# segundo de la grabación en cada compás del video
+G1 = [5.89, 8.46, 11.08, 13.70, 16.28, 18.93, 21.52, 24.00, 26.53, 29.09, 31.74, 34.39, 37.01, 39.48, 42.00]   # 0 a 14: el llamado de trompetas, el tema y los violines
+G2 = [79.88, 82.46, 85.08, 87.66, 90.31, 92.89, 95.47, 98.12, 100.65, 103.20, 105.74]                          # 14 a 24: el violín al atardecer y todos al prenderse la noche
+pega(estira([(k * B, g) for k, g in enumerate(G1)] + [(14 * B + .03, G1[-1] + .03)]), 0)
+pega(estira([(14 * B, G2[0])] + [((14 + k) * B, g) for k, g in enumerate(G2) if k] + [(24 * B + .03, G2[-1] + .03)]), 14 * B)
+pega(estira([(24 * B, 123.02), (25 * B, 125.50)]), 24 * B, .012, .05)                                          # otra vez el llamado, y el silencio que le sigue
+pega(estira([(25 * B, 137.72), (DUR, 137.72 + 4 * B)]), 25 * B)                                                # la última frase, a su paso, con su final
 def banda(x, f0, f1, q=1.1):
     """ruido por una banda que se mueve de f0 a f1 (Hz), en pedazos traslapados"""
     n, h = 2048, 512; w = np.hanning(n); y = np.zeros(len(x) + n); fr = np.fft.rfftfreq(n, 1 / SR) + 1
@@ -27,16 +44,18 @@ def golpe(t, g, f=52, d=.9):
 def brillo(t, g, d=1.6):
     n = int(d * SR); u = np.arange(n) / SR; y = sum(np.sin(2 * np.pi * h * u) * np.exp(-u * k) for h, k in ((2349.3, 4), (3520, 5), (4698.6, 7), (7040, 9))); pon(y / np.abs(y).max() * np.minimum(1, u / .004), t, g, -.3, .3)
 c = lambda b: b * B
-golpe(0, .5); [aire(c(1 + k / 4) - .11, .24, .5, 1500, 4200, .10, -.5 + .33 * k, .5 - .33 * k) for k in range(4)]
-aire(c(2) + .1, 2.9, .42, 240, 1700, .34, -.3, .3); golpe(c(4), .42)                              # la grúa y la llegada a la Catedral
-for b in (5, 7, 9, 12, 14): aire(c(b) - .34, .62, .56, 420, 2600, .15, -.6 if b % 2 else .6, .6 if b % 2 else -.6)
-aire(c(9) + 1.35, 1.1, .5, 700, 260, .20); aire(c(11) + 1.9, .85, .7, 500, 3800, .2, .5, -.5)      # bajo los Arcos; la vuelta del Simi
-aire(c(14) + .1, 4.8, .5, 190, 330, .15, .4, -.4)                                                  # el vocho
-brillo(c(16) + 2.55, .035); aire(c(18) - 1.9, 1.95, .97, 300, 5200, .30); golpe(c(18), .62); brillo(c(18), .05)   # se prende la noche: aquí se unen las dos partes de la pista
-for b in (19, 19.5, 20, 20.5, 21): golpe(c(b), .2, 60, .4); aire(c(b) - .1, .24, .5, 1300, 3600, .09, -.5, .5)
-[aire(c(22 + k / 4) - .11, .24, .5, 1500, 4200, .10, .5 - .33 * k, -.5 + .33 * k) for k in range(4)]
-aire(c(23) + .2, 6.2, .38, 200, 1500, .36, .3, -.3); golpe(c(25), .4); brillo(c(25), .05, 2.2)
-S = M * .80 + F * .62; k = int(.35 * SR); S[-k:] *= np.linspace(1, 0, k)[:, None] ** 2; S[:96] *= np.linspace(0, 1, 96)[:, None]
+golpe(0, .5); [aire(c(1 + k / 3) - .11, .24, .5, 1500, 4200, .09, -.5 + .5 * k, .5 - .5 * k) for k in range(3)]
+aire(c(2) + .1, 2.9, .42, 240, 1700, .30, -.3, .3); golpe(c(4), .34)                              # la grúa y la llegada a la Catedral
+for b in (5, 7, 9, 11, 14, 16): aire(c(b) - .34, .62, .56, 420, 2600, .13, -.6 if b % 2 else .6, .6 if b % 2 else -.6)
+aire(c(9) + 1.35, 1.1, .5, 700, 260, .18); aire(c(12) + .05, 2.2, .3, 260, 1300, .20, -.2, .3)     # bajo los Arcos; el vuelo sobre el agave
+aire(c(16) + .1, 4.8, .5, 190, 330, .15, .4, -.4)                                                  # el vocho
+brillo(c(18) + 2.55, .035); aire(c(20) - 1.5, 1.55, .97, 300, 5200, .22); golpe(c(20), .5); brillo(c(20), .05)   # se prende la noche y entran todos
+for b in (21, 21.5, 22, 22.5, 23): golpe(c(b), .16, 60, .4); aire(c(b) - .1, .24, .5, 1300, 3600, .08, -.5, .5)
+[aire(c(24 + k / 3) - .11, .24, .5, 1500, 4200, .09, .5 - .5 * k, -.5 + .5 * k) for k in range(3)]
+aire(c(25) + .2, 6.2, .38, 200, 1500, .28, .3, -.3); golpe(c(25) + 5.38, .4); brillo(c(25) + 5.38, .05, 2.2)   # la subida; el último acorde trae el título
+# la calle no suena pareja: donde tocan quedito, se sube despacio (nunca más de 6 dB)
+e = np.sqrt(np.convolve((M ** 2).mean(1)[::48], np.ones(1500) / 1500, 'same')); u = np.arange(len(e)) / 1000; ref = np.percentile(e, 80); g = np.clip((ref / (e + 1e-6)) ** .6, .8, 2.0); g = np.convolve(np.pad(g, 400, 'edge'), np.hanning(801) / np.hanning(801).sum(), 'valid'); g = np.where(u > 71, np.minimum(g, g[70500]), g); M *= np.interp(np.arange(N) / SR, u, g)[:, None]
+S = M * .80 + F * .62; k = int(1.2 * SR); S[-k:] *= np.linspace(1, 0, k)[:, None] ** 2; S[:96] *= np.linspace(0, 1, 96)[:, None]
 def guarda(x, f): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s24le', f], input=x.astype(np.float32).tobytes(), check=True)
 def mide(f, af=''):
     r = subprocess.run(['ffmpeg', '-hide_banner', '-i', f, '-af', af + 'loudnorm=I=-14.5:TP=-1.6:LRA=11:print_format=json', '-f', 'null', '-'], stderr=subprocess.PIPE, universal_newlines=True).stderr; return json.loads(r[r.rindex('{'):r.rindex('}') + 1])

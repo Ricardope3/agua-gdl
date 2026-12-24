@@ -1,4 +1,4 @@
-// Las tomas. Un compás de la pista son 2.5 s: 150 cuadros. c: compás donde entra; n: cuántos dura; noche: 0 de día, 1 de noche; cam(u), u de 0 a 1.
+// Las tomas. Un compás del video son 2.5 s, 150 cuadros: tres compases del jarabe, seis golpes de .4167 s. c: compás donde entra; n: cuántos dura; noche: 0 de día, 1 de noche; cam(u), u de 0 a 1.
 // Corre dentro de la página. Las cámaras están en metros del mapa: x al este, y al norte, alturas sobre el suelo.
 window.__TOMAS = (() => {
   const C = window.__ciudad, mez = (a, b, t) => a + (b - a) * t, S = (t) => t * t * (3 - 2 * t), sale = (t, k = 3) => 1 - (1 - t) ** k, lim = (t) => Math.min(1, Math.max(0, t));
@@ -11,14 +11,14 @@ window.__TOMAS = (() => {
   const simi = (i, a, b, e = (t) => t) => (u) => { const o = { simi: i }; for (const k of Object.keys(a)) o[k] = mez(a[k], b?.[k] ?? a[k], e(u)); return o; };
   // el encuadre que se repite de esquina en esquina: el Simi queda en el mismo lugar y cambia la ciudad
   const F = { dist: 4.4, lado: -12, alto: 1.15, mira: 1.02, fov: 36 }, F2 = { dist: 3.9, lado: -4, alto: 1.05, mira: 1.04, fov: 36 };
-  // los pasos, uno por compás de la película
-  const BAILE = ["manos", "brinco", "vuelta", "saluda", "cadera", "cadera", "cadera", "cadera", "cadera", "cadera", "cadera", "trompo", "cadera", "cadera", "cadera", "cadera", "cadera", "cadera", "cadera", "cadera", "cadera", "patadas", "brinco", "saluda", "aplaude", "saluda", "saluda"];
+  // los pasos: cada uno dura ocho golpes del jarabe (3.33 s) y empieza a contar en el cuadro cero
+  const BAILE = ["manos", "brinco", "vuelta", "saluda", "cadera", "cadera", "cadera", "cadera", "cadera", "vuelta", "trompo", "cadera", "cadera", "cadera", "cadera", "cadera", "cadera", "patadas", "brinco", "saluda", "aplaude", "saluda"];
   // Arcos de Zapopan: del lado de la fuente (v positiva) al andador
   const G = -120.8 * Math.PI / 180, arco = (u, v, h) => P(-4131.4 + u * Math.cos(G) - v * Math.sin(G), 5534.6 + u * Math.sin(G) + v * Math.cos(G), h);
-  const corte = (c, k, i, noche, n = .25) => ({ n: `${c}-${k}-simi${i}`, c: c + k * n, l: n, noche, cam: (u) => simi(i, F, F2)((k + u) * n) });
+  const corte = (c, k, i, noche, n = 1 / 3) => ({ n: `${c}-${k}-simi${i}`, c: c + k * n, l: n, noche, cam: (u) => simi(i, F, F2)((k + u) * n) });
   const T = [
     { n: "00-simi", c: 0, l: 1, cam: simi(6, { ...F, dist: 3.5, lado: -20 }, { ...F, dist: 4.4, lado: -12 }, (t) => sale(t, 2)) },
-    ...[10, 11, 50, 86].map((i, k) => corte(1, k, i, 0)),
+    ...[10, 11, 50].map((i, k) => corte(1, k, i, 0)),
     { n: "02-grua", c: 2, l: 2, sub: 10, cam: null },
     { n: "04-catedral", c: 4, l: 1, cam: orb({ x: 118, y: 787.5, d: 96, r: 74, a: 3, h: 27 }, { x: 130, y: 787.5, d: 84, r: 92, a: 5, h: 27 }) },
     { n: "05-tejuino", c: 5, l: 1, cam: orb({ x: 122.2, y: 743.6, d: 15, r: 40, a: 6, h: 1.7 }, { x: 123.6, y: 741.6, d: 8, r: 58, a: 5, h: 1.45 }, (t) => sale(t, 1.5)) },
@@ -28,25 +28,28 @@ window.__TOMAS = (() => {
     { n: "09-arcos", c: 9, l: 1, sub: 3, cam: va([[0, arco(5, 46, 7), arco(0, 0, 7), 50], [.55, arco(.4, 16, 3.4), arco(0, -30, 4.5), 54], [1, arco(0, -22, 3.4), arco(3, -90, 5), 54]], (t) => t * t * .45 + t * .55) },
     { n: "10-plaza", c: 10, l: .5, cam: orb({ x: -4343, y: 5600, d: 42, r: 12, a: 11, h: 7 }, { x: -4343, y: 5601, d: 35, r: 21, a: 9, h: 6.5 }) },
     { n: "10-basilica", c: 10.5, l: .5, cam: orb({ x: -4585, y: 5633, d: 100, r: -74, a: 2, h: 16.5 }, { x: -4585, y: 5633, d: 106, r: -85, a: 6, h: 16 }) },
-    { n: "11-simi", c: 11, l: 1, cam: simi(58, { ...F, lado: -16, dist: 4.6 }, { ...F, lado: 6, dist: 4 }) },
-    { n: "12-roja", c: 12, l: 1, noche: (u) => .0, cam: va([[0, P(-1779, 494, 3.4), P(-1789, 517, 6), 50], [1, P(-1784, 503.5, 2.6), P(-1789, 519, 5), 50]], (t) => sale(t, 1.6)) },
-    { n: "13-francesa", c: 13, l: 1, cam: orb({ x: -1738, y: 517, d: 40, r: 26, a: 6, h: 7 }, { x: -1735, y: 517, d: 34, r: -6, a: 4, h: 7.5 }) },
+    // el campo de agave: primero entre las matas, con los jimadores; luego desde arriba, con la ciudad detrás
+    { n: "11-agave", c: 11, l: 1, cam: orb({ x: -8752, y: 7562, d: 13.5, r: 34, a: 5, h: 1.3, fov: 46 }, { x: -8752, y: 7562, d: 11, r: 8, a: 6.5, h: 1.2, fov: 46 }) },
+    { n: "12-agave-campo", c: 12, l: 1, cam: orb({ x: -8752, y: 7560, d: 34, r: 12, a: 11, h: 2 }, { x: -8750, y: 7545, d: 92, r: 24, a: 15, h: 3 }, (t) => sale(t, 1.6)) },
+    { n: "13-simi", c: 13, l: 1, cam: simi(58, { ...F, lado: -16, dist: 4.6 }, { ...F, lado: 6, dist: 4 }) },
+    { n: "14-roja", c: 14, l: 1, noche: (u) => .0, cam: va([[0, P(-1779, 494, 3.4), P(-1789, 517, 6), 50], [1, P(-1784, 503.5, 2.6), P(-1789, 519, 5), 50]], (t) => sale(t, 1.6)) },
+    { n: "15-francesa", c: 15, l: 1, cam: orb({ x: -1738, y: 517, d: 40, r: 26, a: 6, h: 7 }, { x: -1735, y: 517, d: 34, r: -6, a: 4, h: 7.5 }) },
     // el vocho va por Vallarta hacia Chapultepec; la cámara va con él y al fondo pasan las casonas
-    { n: "14-coche", c: 14, l: 2, noche: (u) => .34 * S(u), coche: { tipo: "vocho", x: -1700, y: 499.1, r: -92.1, v: 14 }, cam: (u, A) => { const q = A || { x: -1700, y: 499.1, z: C.altura(-1700, 499.1) }, a = mez(128, 62, S(u)) * Math.PI / 180, d = mez(6.2, 8, S(u)), g = -92.1 * Math.PI / 180, h = g - a, m = mez(1.2, -.6, S(u)); return { ojo: [q.x + Math.sin(h) * d, q.y + Math.cos(h) * d, q.z + 1.25], mira: [q.x + Math.sin(g) * m, q.y + Math.cos(g) * m, q.z + 1.35], fov: 52 }; } },
-    { n: "16-chapultepec", c: 16, l: 2, noche: (u) => .36 + .64 * S(lim(u * 1.15)), cam: va([[0, P(-2059.2, 30, 5.4), P(-2059.6, 0, 3.2), 52], [.5, P(-2059.3, 16, 2.5), P(-2059.9, -14, 2.4), 50], [1, P(-2059.9, 3, 1.9), P(-2060.2, -30, 2.3), 48]]) },
-    { n: "18-chapultepec-noche", c: 18, l: 1, noche: 1, cam: orb({ x: -2059.9, y: 9, d: 7.6, r: 158, a: 6, h: 1.7 }, { x: -2059.9, y: 5, d: 9, r: 182, a: 7, h: 1.8 }) },
-    { n: "19-catedral-noche", c: 19, l: .5, noche: 1, cam: orb({ x: 118, y: 787.5, d: 92, r: 96, a: 4, h: 27 }, { x: 122, y: 787.5, d: 86, r: 89, a: 5, h: 27 }) },
-    { n: "19-basilica-noche", c: 19.5, l: .5, noche: 1, cam: orb({ x: -4585, y: 5633, d: 105, r: -92, a: 6, h: 16 }, { x: -4585, y: 5633, d: 99, r: -84, a: 5, h: 16 }) },
-    { n: "20-parian-noche", c: 20, l: .5, noche: 1, cam: orb({ x: 3967.4, y: -3415.8, d: 12.5, r: 42, a: 6, h: 2.2 }, { x: 3967.4, y: -3415.8, d: 11, r: 33, a: 5, h: 2.1 }) },
-    { n: "20-francesa-noche", c: 20.5, l: .5, noche: 1, cam: orb({ x: -1738, y: 517, d: 38, r: -14, a: 4, h: 7 }, { x: -1737, y: 517, d: 34, r: -4, a: 4, h: 7 }) },
-    { n: "21-simi-noche", c: 21, l: 1, noche: 1, cam: simi(6, { ...F, dist: 3.6, lado: 14 }, { ...F, dist: 4.4, lado: -12 }, (t) => sale(t, 2)) },
-    ...[13, 63, 72, 79].map((i, k) => corte(22, k, i, 1)),
-    { n: "23-final", c: 23, l: 4, sub: 5, noche: 1, cam: null },
+    { n: "16-coche", c: 16, l: 2, noche: (u) => .34 * S(u), coche: { tipo: "vocho", x: -1700, y: 499.1, r: -92.1, v: 14 }, cam: (u, A) => { const q = A || { x: -1700, y: 499.1, z: C.altura(-1700, 499.1) }, a = mez(128, 62, S(u)) * Math.PI / 180, d = mez(6.2, 8, S(u)), g = -92.1 * Math.PI / 180, h = g - a, m = mez(1.2, -.6, S(u)); return { ojo: [q.x + Math.sin(h) * d, q.y + Math.cos(h) * d, q.z + 1.25], mira: [q.x + Math.sin(g) * m, q.y + Math.cos(g) * m, q.z + 1.35], fov: 52 }; } },
+    { n: "18-chapultepec", c: 18, l: 2, noche: (u) => .36 + .64 * S(lim(u * 1.15)), cam: va([[0, P(-2059.2, 30, 5.4), P(-2059.6, 0, 3.2), 52], [.5, P(-2059.3, 16, 2.5), P(-2059.9, -14, 2.4), 50], [1, P(-2059.9, 3, 1.9), P(-2060.2, -30, 2.3), 48]]) },
+    { n: "20-chapultepec-noche", c: 20, l: 1, noche: 1, cam: orb({ x: -2059.9, y: 9, d: 7.6, r: 158, a: 6, h: 1.7 }, { x: -2059.9, y: 5, d: 9, r: 182, a: 7, h: 1.8 }) },
+    { n: "21-catedral-noche", c: 21, l: .5, noche: 1, cam: orb({ x: 118, y: 787.5, d: 92, r: 96, a: 4, h: 27 }, { x: 122, y: 787.5, d: 86, r: 89, a: 5, h: 27 }) },
+    { n: "21-basilica-noche", c: 21.5, l: .5, noche: 1, cam: orb({ x: -4585, y: 5633, d: 105, r: -92, a: 6, h: 16 }, { x: -4585, y: 5633, d: 99, r: -84, a: 5, h: 16 }) },
+    { n: "22-parian-noche", c: 22, l: .5, noche: 1, cam: orb({ x: 3967.4, y: -3415.8, d: 12.5, r: 42, a: 6, h: 2.2 }, { x: 3967.4, y: -3415.8, d: 11, r: 33, a: 5, h: 2.1 }) },
+    { n: "22-francesa-noche", c: 22.5, l: .5, noche: 1, cam: orb({ x: -1738, y: 517, d: 38, r: -14, a: 4, h: 7 }, { x: -1737, y: 517, d: 34, r: -4, a: 4, h: 7 }) },
+    { n: "23-simi-noche", c: 23, l: 1, noche: 1, cam: simi(6, { ...F, dist: 3.6, lado: 14 }, { ...F, dist: 4.4, lado: -12 }, (t) => sale(t, 2)) },
+    ...[13, 63, 72].map((i, k) => corte(24, k, i, 1)),
+    { n: "25-final", c: 25, l: 4, sub: 5, noche: 1, cam: null },
   ];
   // la grúa: sale de los pies del Simi del Centro y sube hasta ver la Catedral
   const sube = (A, K, e) => (u) => { const a = window.__toma.frente({ simi: 79, ...A }); return va([[0, a.ojo, a.mira, A.fov], ...K], e)(u); };
   T.find((t) => t.n === "02-grua").cam = sube(F2, [[.2, P(479, 592, 2.2), P(474, 600, 2.6), 42], [.55, P(500, 560, 58), P(330, 700, 22), 50], [1, P(420, 560, 105), P(165, 790, 30), 46]], (t) => t * t * (1.9 - .9 * t));
-  T.find((t) => t.n === "23-final").cam = sube(F2, [[.12, P(480, 592, 2), P(475.5, 600, 2.2), 42], [.4, P(560, 480, 90), P(420, 680, 20), 48], [.75, P(900, -500, 900), P(100, 900, 0), 48], [1, P(900, -1500, 1900), P(-300, 1500, 0), 48]], (t) => S(lim(t / .72)) ** .9);
+  T.find((t) => t.n === "25-final").cam = sube(F2, [[.12, P(480, 592, 2), P(475.5, 600, 2.2), 42], [.4, P(560, 480, 90), P(420, 680, 20), 48], [.75, P(900, -500, 900), P(100, 900, 0), 48], [1, P(900, -1500, 1900), P(-300, 1500, 0), 48]], (t) => S(lim(t / .72)) ** .9);
   for (const t of T) { const n = t.noche; t.no = typeof n === "function" ? n : () => n || 0; }
   return { T, BAILE, COMPAS: 2.5 };
 })();
