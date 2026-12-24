@@ -16,6 +16,9 @@
   // lo que declaran los demás en C.solidos, también por cuadros de 64 m
   const otros = new Map(), cuadra = (i, j) => { const k = i * 4096 + j; let a = otros.get(k); if (!a) { a = []; for (const f of C.solidos) f(i * K, j * K, i * K + K, j * K + K, (x, y, l, w, co, s, h, que) => a.push({ x, y, l, w, co, s, h, que })); if (otros.size > 300) otros.clear(); otros.set(k, a); } return a; };
 
+  // quien mueve o agrega algo de pie avisa aquí, y esos cuadros se vuelven a preguntar
+  C.solidos.olvida = (x0, y0, x1, y1) => { for (let i = Math.floor(x0 / K); i <= Math.floor(x1 / K); i++) for (let j = Math.floor(y0 / K); j <= Math.floor(y1 / K); j++) otros.delete(i * 4096 + j); };
+
   // contra(x, y, radio, z0, z1, fn): fn recibe cada cosa que toca el círculo, con la normal hacia afuera, cuánto se encimó y qué es (0 detiene, 1 se tumba, 2 coche parado, 3 poste, 4 coche de la ciudad en marcha). El objeto se reusa
   const T = { nx: 0, ny: 0, hondo: 0, que: 0, alto: 0, cosa: null };
   const caja = (x, y, R, bx, by, l, w, co, s, fn) => { const dx = x - bx, dy = y - by, u = dx * co + dy * s, v = dy * co - dx * s, au = Math.abs(u) - l, av = Math.abs(v) - w; if (au > R || av > R) return; let nu = 0, nv = 0, h;
