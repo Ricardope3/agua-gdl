@@ -1,9 +1,11 @@
 """Casona neocolonial de tezontle y cantera, con portada labrada, torre-mirador de azulejo, portal y patio. La portada sigue la de la casa Zuno (fotos de Wikimedia Commons); lo demás es inventado.
 Metros; el origen es el centro de la fachada, al ras del suelo; la calle queda hacia -y."""
 from casona_kit import *
+from math import asin
+import casona_jardin as J
 P, Z1, Z2 = 1.09, 5.49, 9.05   # piso de la planta baja, de la alta y pie de la cornisa
 FE, CA, TE = 'fierro_a', 'cantera', 'tezontle'
-mat('tezontle', '#8f4538', '#572b2a', '#8a6455', 'mampuesto', .95, .8); mat('piedra_n', '#575050', '#393335', '#8d8175', 'mampuesto', 1.2, .7); calado('h_cancel', 'cancel', '#8fa3a9'); calado('h_corazon', 'corazon', '#a9bdc2'); calado('h_ovalos', 'ovalos', '#a9bdc2'); calado('h_lanza', 'lanza', '#a9bdc2'); calado('celosia', 'celosia', '#b5682f')
+mat('tezontle', '#87443a', '#53292b', '#8d6759', 'mampuesto', 1.05, .8); mat('piedra_n', '#575050', '#393335', '#8d8175', 'mampuesto', 1.2, .7); calado('h_cancel', 'cancel', '#8fa3a9'); calado('h_corazon', 'corazon', '#a9bdc2'); calado('h_ovalos', 'ovalos', '#a9bdc2'); calado('h_lanza', 'lanza', '#a9bdc2'); calado('celosia', 'celosia', '#b5682f'); mat('ropa_a', '#8fb7cf', rel=0.); mat('ropa_r', '#d9675b', rel=0.); mat('ropa_v', '#e7c265', rel=0.)
 
 def anillo(h, R, r, z, y, n, alto=.03):
     """Los tableros labrados de una arquivolta: rosetas y aspas de hojas, separados por filetes."""
@@ -206,7 +208,53 @@ def cuerpo(h):
     h.tapa(rect(-2.95, -.45, 2.95, 2.2), Z1 + .05, 'ladrillo_piso'); h.balaustrada([(-2.8, 2.05), (2.8, 2.05)], Z1 + .05, CA, .85, .28, 2.8, .24, r=.07, n=6)
     h.cuatro_aguas(3.37, .82, 12, 15, e, .36, orla=(0, 3, 0, 0)); h.cuatro_aguas(-12, 4.3, -3, 15, e, .36, orla=(3, 0, 0, 3)); h.agua([(-3.0, 10.08), (2.95, 10.08), (2.95, 15), (-3.0, 15)], zb - .02, .24, 'teja', 0); h.tapa(rect(-3, 10.08, 2.95, 10.5), zb - .05, 'madera_o', abajo=True); h.tapa(rect(2.95, .36, 12, .42), e, 'cantera_o')
     for x, y in ((7.2, 11.6), (-8.4, 9.2)): h.caja(x - .45, y - .32, e + .6, x + .45, y + .32, e + 2.7, TE); h.barrido(rect(x - .45, y - .32, x + .45, y + .32), [(0, 0), (.08, .04), (.08, .14), (0, .16)], CA, True, e + 2.6); h.tapa(rect(x - .45, y - .32, x + .45, y + .32), e + 2.76, 'sombra'); [h.torno([(.12, 0), (.15, .30), (.11, .32)], 'barro', x + q, y, e + 2.76, n=8) for q in (-.2, .2)]
+def jardin(h):
+    """El jardín de enfrente: andador de barro a la escalinata, cuadros de rosales alrededor de una fuente de azulejo, prado con magueyes, la entrada del coche y el patio de atrás con su tendedero."""
+    X0, X1, F, B = -16.6, 16.9, -10.2, 21.2; V = 'v_z'; N = 'fierro_n'; calado(V, 'verja_z', '#30363a')
+    # suelo: banqueta propia, prado, andador, glorieta y entrada del coche
+    J.manto(h, [(X0 - 2.0, F - 2.5), (X1 + .5, F - 2.5), (X1 + .5, F), (X0, F), (X0, B), (X0 - 2.0, B)], 'losa', .035, den=.35)
+    J.manto(h, [(X0, F), (12.6, F), (12.6, 15.2), (X0, 15.2)], 'pasto', .02, den=.3); J.manto(h, [(X0, 15.2), (X1, 15.2), (X1, B), (X0, B)], 'pasto', .02, den=.3); J.manto(h, [(12.6, F), (X1, F), (X1, 15.2), (12.6, 15.2)], 'grava', .03, den=.3)
+    J.manto(h, [(-1.5, F), (1.5, F), (1.5, -2.6), (-1.5, -2.6)], 'piso_barro', .06); J.manto(h, [(5.0 * cos(a), -.95 + 4.75 * sin(a)) for a in np.linspace(pi, 2 * pi, 19)], 'piso_barro', .055, den=.4)
+    for e in (-1, 1): J.orilla(h, [(e * 1.58, F + .3), (e * 1.58, -5.40)], an=.16, cerrado=False)
+    g = np.linspace(pi + .16, 1.5 * pi - .32, 9); [J.orilla(h, [(e * -5.08 * cos(a), -.95 + 4.83 * sin(a)) for a in g], an=.16, cerrado=False) for e in (-1, 1)]
+    for i in range(5):
+        with h.suelto(0, F + .75 + i * 1.0), h.nivel(2): y = F + .75 + i * 1.0; h.plano([(-.34, y, .075), (0, y - .34, .075), (.34, y, .075), (0, y + .34, .075)], 'talavera')
+    # la fuente y sus cuatro cuadros
+    cx, cy, R = -8.7, -5.5, 2.75; J.manto(h, circulo(cx, cy, R + .1, 28), 'grava', .05, den=.35); J.manto(h, rect(cx - 4.2, cy - .6, cx + 7.2, cy + .6), 'grava', .045, den=.35); J.manto(h, rect(cx - .6, cy - 4.2, cx + .6, cy + 4.6), 'grava', .045, den=.35); J.fuente8(h, cx, cy, 1.30, .54)
+    for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        a0 = asin(.72 / R); c = [(4.05, .72), (4.05, 4.1), (.72, 4.1)] + [(R * sin(a), R * cos(a)) for a in np.linspace(a0, pi / 2 - a0, 7)]; c = [(cx + sx * x, cy + sy * y) for x, y in c][::sx * sy]; J.cuadro(h, c, ['f_rosa', 'f_geranio', 'f_blanca'] if k % 2 == 0 else ['f_blanca', 'f_rosa', 'f_mechon'], paso=.60, w=.70, semilla=k + 2); J.bola(h, cx + sx * 3.75, cy + sy * 3.8, .40, .1)
+    # a los lados del andador: bojes y agapantos
+    for e in (-1, 1):
+        for i, y in enumerate((-9.35, -8.15, -6.95)): J.bola(h, e * 2.25, y, .42)
+        J.flores(h, rect(*sorted((e * 1.80, e * 2.75))[:1], -9.7, max(e * 1.80, e * 2.75), -6.3), 'f_mechon', paso=.55, w=.62, semilla=7 + e); J.cono(h, e * 4.35, -6.35, .52, 2.3); J.farol(h, e * 2.35, -5.75, 2.7)
+    # el prado de la derecha
+    J.seto(h, ruta_(3.0, 12.2, F + .75, .55), .75); J.manto(h, circulo(7.6, -5.2, 1.7, 20), 'grava', .05, den=.35); J.orilla(h, circulo(7.6, -5.2, 1.72, 20), an=.14); J.maguey(h, 7.6, -5.2, .95, 19); [J.maguey(h, 7.6 + 1.15 * cos(a), -5.2 + 1.15 * sin(a), .42, 11) for a in (.4, 1.7, 2.9, 4.2, 5.4)]
+    J.banca(h, 10.9, -5.2, -90); J.banca(h, 4.6, -3.9, 128, 1.6)
+    # al pie de la casa
+    J.cuadro(h, rect(3.95, -1.35, 11.9, -.18), ['f_mechon', 'f_geranio', 'f_mechon'], .24, .22, paso=.52, w=.62, semilla=4); J.cuadro(h, rect(-7.4, -1.05, -5.35, -.16), ['f_geranio'], .24, .20, paso=.5, w=.58, semilla=5); J.cuadro(h, rect(-14.0, -.55, -12.15, 3.7), ['f_geranio', 'f_blanca'], .24, .22, paso=.55, w=.62, semilla=6)
+    J.follaje_en(h, (2.95, 0), (12, 0), [(8.95, .9, .7), (8.9, 2.0, .75), (8.75, 3.1, .8), (8.95, 4.2, .8), (8.6, 5.1, .95), (7.9, 5.6, .8), (8.95, 6.2, .75), (9.0, 7.3, .7), (8.8, 8.3, .8), (8.1, 8.9, .7)], 'f_bugambilia', semilla=11)
+    J.follaje_en(h, (12, 0), (12, 15), [(.2, 1.4, .7), (.3, 2.8, .8), (.5, 4.2, .9), (1.0, 5.3, .9), (.3, 6.6, .8), (.2, 8.0, .8)], 'f_bugambilia', semilla=12)
+    J.follaje_en(h, (-12, 3.8), (-12, -.6), [(.4, .8, .8), (.4, 2.0, .9), (.5, 3.3, .9), (.8, 4.6, .9), (.5, 6.0, .8), (.4, 7.4, .7)], 'f_hiedra', semilla=13); h.mata(-6.9, .3, Z1 + .62, 1.5, 'f_bugambilia', 4, 1.0); h.mata(-3.6, .3, Z1 + .62, 1.5, 'f_bugambilia', 4, 1.0)
+    # verja, portones y bardas
+    pil = lambda x, y, i: J.pilar(h, x, y, 2.20, .50)
+    J.verja(h, (X0, F), (-2.02, F), 5, V, N, pil, (True, False)); J.verja(h, (2.02, F), (12.3, F), 4, V, N, pil, (False, False)); J.verja(h, (X0, 4.6), (X0, F), 5, V, N, pil, (True, False))
+    for e in (-1, 1): J.pilar(h, e * 2.02, F, 2.95, .82, 'cantera', 'farol', dado=TE)
+    for x in (12.55, X1): J.pilar(h, x, F, 2.5, .60, 'cantera', 'maceta')
+    J.hojas(h, 0, F, 3.2, 2.25, V, N, 74); J.copete(h, 0, F, 3.2, 2.75, .85, N); J.hojas(h, (12.55 + X1) / 2, F, X1 - 12.55 - .6, 2.0, V, N, 82, arco_=.2)
+    J.barda(h, [(X0, B), (X0, 4.6)], 2.5, 'encalado', 'teja'); J.barda(h, [(X1, B), (X0, B)], 2.5, 'encalado', 'teja'); J.barda(h, [(X1, F + .4), (X1, B)], 2.5, 'encalado', 'teja')
+    J.follaje_en(h, (X1 + .15, B), (X1 + .15, F), [(x, 2.3 - .3 * (i % 2), .95) for i, x in enumerate((2, 6.5, 7.6, 13, 18.2, 19.3, 25.4, 26.5))], 'f_bugambilia', semilla=14); J.follaje_en(h, (X0, B), (X1, B), [(x, 1.5 + .5 * (i % 3), 1.0) for i, x in enumerate(np.arange(1, 32, 1.7))], 'f_hiedra', semilla=15, nivel=3)
+    # el patio de atrás: tendedero, lavadero y macetones
+    for x in (-8.5, -2.5):
+        with h.suelto(x, 18.2): h.tubo([(x, 18.2, -.1), (x, 18.2, 1.95)], .04, N, 5); h.tubo([(x, 17.7, 1.9), (x, 18.7, 1.9)], .025, N, 4)
+    for y in (17.75, 18.2, 18.65):
+        with h.suelto(-5.5, 18.2): h.tubo([(-8.5 + 6 * t, y, 1.9 - .14 * 4 * t * (1 - t)) for t in np.linspace(0, 1, 6)], .006, 'encalado', 3, False)
+    for y, x, w, al, m in ((17.75, -7.9, 1.5, 1.2, 'encalado'), (17.75, -5.9, 1.3, 1.1, 'ropa_a'), (18.2, -7.3, .7, .8, 'ropa_r'), (18.2, -6.3, .7, .75, 'encalado'), (18.2, -4.9, 1.6, 1.25, 'ropa_v'), (18.65, -6.9, 1.5, 1.15, 'encalado')):
+        with h.suelto(-5.5, 18.2), h.nivel(2): z = 1.80; c = [(x, y, z - al), (x + w, y + .03, z - al), (x + w, y, z), (x, y, z)]; h.plano(c, m); h.plano(c[::-1], m)
+    for x, y, f in ((-3.4, 15.9, 'f_bugambilia'), (3.2, 15.9, 'f_geranio'), (11.2, 15.9, 'f_bugambilia'), (-11.2, 15.9, 'f_geranio')): J.macetón(h, x, y, flor=f)
+    # árboles: palmas a los lados, para que la fachada se vea entera
+    for q in (('washingtonia', -14.7, -7.9, 0, 13.5), ('washingtonia', -15.0, -2.6, 0, 11.5), ('datilera', 14.2, 12.6, 0, 8.5), ('naranjo', 11.2, -8.1, 0, 3.6), ('naranjo', 3.9, -8.2, 0, 3.3), ('jacaranda', 8.6, 18.4, 0, 9.5), ('laurel', -13.6, 17.9, 0, 8.5), ('naranjo', 2.2, 18.6, 0, 3.8), ('bugambilia', -15.6, 1.6, 0, 3.0)): h.planta(*q[:4], q[4])
+def ruta_(x0, x1, y, an): return rect(x0, y - an / 2, x1, y + an / 2)
 def modela(h):
     portada(h); portal(h); ala(h); torre(h); cuerpo(h)
 def suelo(s): s.tapa(rect(-60, -40, 60, 60), 0, 'pasto')
-VISTAS = dict(zuno=dict(ojo=(.25, -9.6, 1.25), mira=(-.05, -.9, 4.15), f=48, tam=(960, 1280), giro=-1.5), portada=dict(ojo=(3.6, -7.6, 2.2), mira=(0, -.5, 4.2), f=58, tam=(960, 1100)), frente=dict(ojo=(0, -26, 2.2), mira=(0, 0, 6.2), f=62, tam=(1500, 900)), izq=dict(ojo=(-14, -15, 1.7), mira=(-5, 0, 5.6), f=66, tam=(1300, 900)), der=dict(ojo=(15, -14, 1.7), mira=(5.5, 0, 5.2), f=66, tam=(1300, 900)), aire=dict(ojo=(20, -26, 26), mira=(0, 5, 4), f=42, tam=(1300, 900)), atras=dict(ojo=(-22, 34, 20), mira=(0, 8, 4), f=42, tam=(1300, 900)))
+VISTAS = dict(jardin=dict(ojo=(-17.5, -14.5, 4.4), mira=(-5.5, -3.5, 1.2), f=62, tam=(1300, 900)), calle=dict(ojo=(2.5, -27, 1.6), mira=(0, 0, 4.6), f=72, tam=(1500, 860)), reja=dict(ojo=(4.6, -14.2, 1.6), mira=(-2.5, -6, 2.0), f=66, tam=(1300, 900)), prado=dict(ojo=(17, -13.5, 3.6), mira=(6, -3, 1.4), f=58, tam=(1300, 900)), zuno=dict(ojo=(.25, -9.6, 1.25), mira=(-.05, -.9, 4.15), f=48, tam=(960, 1280), giro=-1.5), portada=dict(ojo=(3.6, -7.6, 2.2), mira=(0, -.5, 4.2), f=58, tam=(960, 1100)), frente=dict(ojo=(0, -26, 2.2), mira=(0, 0, 6.2), f=62, tam=(1500, 900)), izq=dict(ojo=(-14, -15, 1.7), mira=(-5, 0, 5.6), f=66, tam=(1300, 900)), der=dict(ojo=(15, -14, 1.7), mira=(5.5, 0, 5.2), f=66, tam=(1300, 900)), aire=dict(ojo=(20, -26, 26), mira=(0, 5, 4), f=42, tam=(1300, 900)), atras=dict(ojo=(-22, 34, 20), mira=(0, 8, 4), f=42, tam=(1300, 900)))
