@@ -1,0 +1,30 @@
+// Un Chrome sin ventana, con la tarjeta de verdad, para las pruebas del juego (ritmo.mjs y costo.mjs).
+import { spawn } from "node:child_process"; import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+
+export const MODOS = { escritorio: { w: 1440, h: 900, dpr: 1 }, telefono: { w: 390, h: 844, dpr: 3, movil: true }, lento: { w: 1440, h: 900, dpr: 1, lento: 4 } };
+export const z = (ms) => new Promise((r) => setTimeout(r, ms));
+export const opciones = (O, banderas) => { const B = new Set(banderas), a = process.argv.slice(2); for (let i = 0; i < a.length; i++) { const k = a[i].replace(/^--/, ""); O[k] = B.has(k) ? true : a[++i]; } return O; };
+
+const conecta = async (url) => { const s = new WebSocket(url); await new Promise((r, no) => { s.onopen = r; s.onerror = no; }); let id = 0; const espera = new Map();
+  s.q = (method, params = {}) => new Promise((r) => { if (s.readyState !== 1) return r({}); espera.set(++id, r); s.send(JSON.stringify({ id, method, params })); }); s.onclose = () => { for (const r of espera.values()) r({}); espera.clear(); };
+  s.onmessage = (e) => { const d = JSON.parse(e.data); if (d.id) { espera.get(d.id)?.(d.result || { error: d.error }); espera.delete(d.id); } else for (const f of s.oyen) f(d); }; s.oyen = []; return s; };
+
+// M: un MODO. Devuelve { ev, ws, wsB, avisos, termina }: ev corre algo en la página, avisos junta sus errores y termina cierra todo
+export const abreChrome = async (M) => {
+  const perfil = mkdtempSync(join(tmpdir(), "juego-")), avisos = []; let ws, wsB;
+  const c = spawn(process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=0", "--no-first-run", "--hide-scrollbars", "--use-angle=metal", "--enable-gpu", "--mute-audio", "--enable-precise-memory-info", "--autoplay-policy=no-user-gesture-required", "--user-data-dir=" + perfil, `--window-size=${M.w},${M.h}`, "about:blank"], { stdio: "ignore" });
+  const termina = async () => { try { ws?.close(); wsB?.close(); } catch { /* ya cerró */ } c.kill(); await z(500); try { rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); } catch { /* lo borra el sistema */ } };
+  try {
+    const f = join(perfil, "DevToolsActivePort"); for (let i = 0; !existsSync(f) || !readFileSync(f, "utf8").includes("\n"); i++) { if (i > 200) throw new Error("Chrome no abrió"); await z(100); } const puerto = readFileSync(f, "utf8").split("\n")[0], pide = async (r) => (await fetch(`http://127.0.0.1:${puerto}/json${r}`)).json();
+    ws = await conecta((await pide("")).find((q) => q.type === "page").webSocketDebuggerUrl); wsB = await conecta((await pide("/version")).webSocketDebuggerUrl);
+    ws.oyen.push((d) => { if (d.method === "Runtime.exceptionThrown") avisos.push("excepción: " + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 400)); else if (d.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(d.params.type)) avisos.push("consola: " + d.params.args.map((a) => a.value || a.description).join(" ").slice(0, 300)); });
+    const ev = async (x) => { const r = await ws.q("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true }); if (r?.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 500)); return r?.result?.value; };
+    await ws.q("Page.enable"); await ws.q("Runtime.enable"); await ws.q("Emulation.setDeviceMetricsOverride", { width: M.w, height: M.h, deviceScaleFactor: M.dpr, mobile: !!M.movil }); if (M.movil) await ws.q("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    if (M.lento) await ws.q("Emulation.setCPUThrottlingRate", { rate: M.lento });
+    return { ev, ws, wsB, avisos, termina };
+  } catch (e) { await termina(); throw e; }
+};
+// abre el juego y espera a que se pueda manejar; devuelve los segundos que tardó
+export const abreJuego = async ({ ev, ws }, base) => { const t0 = Date.now(); await ws.q("Page.navigate", { url: base + "/guadalajara-3d#manejar" }); for (let i = 0; i < 900; i++) { await z(100); if (await ev("!!(window.__guia&&__guia.marcha&&__guia.mundo.listo(__guia.yo.x,__guia.yo.y))")) return (Date.now() - t0) / 1000; } throw new Error("el juego no abrió en 90 s"); };
+// espera a que ya no falte nada por bajar
+export const reposa = async ({ ev }, ms = 2000) => { for (let i = 0, k = 0; i < 300 && k < 8; i++) { await z(150); k = await ev("__ciudad.estado().faltan") ? 0 : k + 1; } await z(ms); };
