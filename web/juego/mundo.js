@@ -13,11 +13,15 @@
     for (let k = 0; k < nb + np; k++) { marco(k); for (let j = c[1]; j <= c[3]; j++) for (let i = c[0]; i <= c[2]; i++) q[va[j * N + i]++] = k; }
     return { D, P, nb, ini, m, q, visto: new Uint32Array(nb + np), turno: 0 }; };
 
-  // lo que declaran los demás en C.solidos, también por cuadros de 64 m
-  const otros = new Map(), cuadra = (i, j) => { const k = i * 4096 + j; let a = otros.get(k); if (!a) { a = []; for (const f of C.solidos) f(i * K, j * K, i * K + K, j * K + K, (x, y, l, w, co, s, h, que) => a.push({ x, y, l, w, co, s, h, que })); if (otros.size > 300) otros.clear(); otros.set(k, a); } return a; };
+  // lo que declaran los demás en C.solidos, también por cuadros de 64 m. Cada cosa vive en el cuadro de su centro (suyos); lo largo, que se sale más de 6 m, se apunta además en los cuadros vecinos que pisa (otros), y visto evita tocarlo dos veces
+  const suyos = new Map(), otros = new Map(); let turno = 0;
+  const propios = (i, j) => { const k = i * 4096 + j; let a = suyos.get(k); if (!a) { a = []; for (const f of C.solidos) f(i * K, j * K, i * K + K, j * K + K, (x, y, l, w, co, s, h, que) => a.push({ x, y, l, w, co, s, h, que, visto: 0 })); if (suyos.size > 600) suyos.clear(); suyos.set(k, a); } return a; };
+  const cuadra = (i, j) => { const k = i * 4096 + j; let a = otros.get(k); if (!a) { a = propios(i, j); let mas = null;
+    for (let e = -1; e < 2; e++) for (let f = -1; f < 2; f++) if (e || f) for (const q of propios(i + e, j + f)) { if (q.que === 3 || q.l < 6 && q.w < 6) continue; const dx = Math.abs(q.co) * q.l + Math.abs(q.s) * q.w, dy = Math.abs(q.s) * q.l + Math.abs(q.co) * q.w; if (q.x + dx > i * K && q.x - dx < i * K + K && q.y + dy > j * K && q.y - dy < j * K + K) (mas ||= []).push(q); }
+    if (mas) a = a.concat(mas); if (otros.size > 300) otros.clear(); otros.set(k, a); } return a; };
 
   // quien mueve o agrega algo de pie avisa aquí, y esos cuadros se vuelven a preguntar
-  C.solidos.olvida = (x0, y0, x1, y1) => { for (let i = Math.floor(x0 / K); i <= Math.floor(x1 / K); i++) for (let j = Math.floor(y0 / K); j <= Math.floor(y1 / K); j++) otros.delete(i * 4096 + j); };
+  C.solidos.olvida = (x0, y0, x1, y1) => { for (let i = Math.floor(x0 / K); i <= Math.floor(x1 / K); i++) for (let j = Math.floor(y0 / K); j <= Math.floor(y1 / K); j++) { suyos.delete(i * 4096 + j); for (let e = -1; e < 2; e++) for (let f = -1; f < 2; f++) otros.delete((i + e) * 4096 + j + f); } };
 
   // contra(x, y, radio, z0, z1, fn): fn recibe cada cosa que toca el círculo, con la normal hacia afuera, cuánto se encimó y qué es (0 detiene, 1 se tumba, 2 coche parado, 3 poste, 4 coche de la ciudad en marcha). El objeto se reusa
   const T = { nx: 0, ny: 0, hondo: 0, que: 0, alto: 0, cosa: null };
@@ -30,7 +34,7 @@
     for (const L of new Set([losaEn(x - R, y - R), losaEn(x + R, y - R), losaEn(x - R, y + R), losaEn(x + R, y + R)])) { if (!L || !L.g) continue; const I = L.g.solido ||= indice(L.g), n = ++I.turno, X = x - L.x, Y = L.y - y, i1 = lim((X + R) / K | 0, 0, N - 1), j1 = lim((Y + R) / K | 0, 0, N - 1);
       for (let j = lim((Y - R) / K | 0, 0, N - 1); j <= j1; j++) for (let i = lim((X - R) / K | 0, 0, N - 1); i <= i1; i++) for (let e = I.m[j * N + i]; e < I.m[j * N + i + 1]; e++) { const k = I.q[e]; if (I.visto[k] === n) continue; I.visto[k] = n; const h8 = k < I.nb ? I.D.h[k] : I.P.ph[k - I.nb], h = h8 * h8 / 256; if (z0 > suelo + h) continue; T.que = 0; T.alto = h; T.cosa = null;
         if (k < I.nb) { const D = I.D, a = D.an[k] * Math.PI / 256; caja(x, y, R, L.x + D.cx[k] / 32, L.y - D.cy[k] / 32, D.l[k] / 20, D.w[k] / 20, Math.cos(a), Math.sin(a), fn); } else contorno(x, y, R, I.P.xy, I.ini[k - I.nb], I.ini[k - I.nb + 1], L.x + 1000, L.y - 1000, fn); } }
-    if (C.solidos.length) for (let i = Math.floor((x - R - 6) / K); i <= Math.floor((x + R + 6) / K); i++) for (let j = Math.floor((y - R - 6) / K); j <= Math.floor((y + R + 6) / K); j++) for (const q of cuadra(i, j)) { if (q.caido || z0 > suelo + q.h) continue; T.que = q.que; T.alto = q.h; T.cosa = q; q.que === 3 ? caja(x, y, R + q.l, q.x, q.y, 0, 0, 1, 0, fn) : caja(x, y, R, q.x, q.y, q.l, q.w, q.co, q.s, fn); }
+    const vez = ++turno; if (C.solidos.length) for (let i = Math.floor((x - R - 6) / K); i <= Math.floor((x + R + 6) / K); i++) for (let j = Math.floor((y - R - 6) / K); j <= Math.floor((y + R + 6) / K); j++) for (const q of cuadra(i, j)) { if (q.visto === vez) continue; q.visto = vez; if (q.caido || z0 > suelo + q.h) continue; T.que = q.que; T.alto = q.h; T.cosa = q; q.que === 3 ? caja(x, y, R + q.l, q.x, q.y, 0, 0, 1, 0, fn) : caja(x, y, R, q.x, q.y, q.l, q.w, q.co, q.s, fn); }
     for (const q of J.cuerpos) { if (q.z > z1 || q.z + 1.4 < z0) continue; T.que = 4; T.alto = 1.4; T.cosa = q; caja(x, y, R, q.x, q.y, q.l, q.w, q.co, q.s, fn); } };
 
   // piso(x, y, z): a qué altura está el suelo para quien viene a la altura z. Los puentes cuentan sólo si ya se va sobre ellos
