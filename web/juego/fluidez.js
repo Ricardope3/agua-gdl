@@ -1,4 +1,4 @@
-// Que no se trabe: mide cada cuadro y dice cuánto tarda. Aquí irán los niveles de calidad.
+// Que no se trabe: mide cada cuadro y dice cuánto tarda. Los niveles de calidad los escoge el mapa (C.nivel).
 (window.__partes ||= {}).fluidez = (J) => {
   "use strict";
   const N = 600, d = new Float32Array(N); let n = 0, antes = 0;
