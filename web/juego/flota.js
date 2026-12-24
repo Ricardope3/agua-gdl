@@ -339,6 +339,7 @@
   // ---- para el tránsito del mapa, visto de cerca ----
   // cuál de estos coches le toca a cada figura de la calle; las que no están las sigue dibujando el tránsito
   const TIPO = { v_viejo: "viejo", v_sedan: "nuevo", v_chico: "chico", v_suv: "suv", v_pickup: "pickup2", v_redilas: "redilas", v_van: "combi", v_vocho: "vocho", v_pipa: "pipa", v_camion: "camion", v_moto: "moto", v_motorep: "moto", v_taxi: "taxi", v_taxi2: "taxi3" };
+  const tipoDe = (fig, k1) => fig === "v_camion" && (k1 >> 8 & 255) > 170 ? "suburbano" : TIPO[fig];
   // cuánto cabecea y cuánto se ladea cada uno, en radianes por cada m/s²; la moto se acuesta sola
   const VAIVEN = { camion: [.006, .012], suburbano: [.007, .012], pipa: [.008, .014], van: [.010, .013], combi: [.010, .013], suv: [.011, .012], pickup: [.010, .011], pickup2: [.010, .011], redilas: [.010, .011] };
   // cuántos a lo más y hasta cuántos metros, según lo que aguanta la máquina
@@ -349,7 +350,7 @@
   const resorte = (s, i, meta, w, z, dt) => { const n = ceil(dt * 120) || 1, h = dt / n; for (let j = 0; j < n; j++) { s[i + 1] += (w * w * (meta - s[i]) - 2 * z * w * s[i + 1]) * h; s[i] += s[i + 1] * h; } };
   // el tránsito puede preguntar por cada coche que va a dibujar: dónde va, hacia dónde ve, a qué distancia está, sus luces (1 freno, 2 izquierda, 4 derecha), sus llantas y su reloj. Si aquí se toma, él nada más pone lo que alumbra en el piso
   const toma = (c, x, y, z, dx, dy, d, luz, gira, fase, T) => {
-    const forma = c.m.fig === "v_camion" && (c.k1 >> 8 & 255) > 170 ? "suburbano" : TIPO[c.m.fig]; let e = c.flota; if (!forma || d > cupo()[1] * 1.1) { if (e) e.va = false; return false; }
+    const forma = tipoDe(c.m.fig, c.k1); let e = c.flota; if (!forma || d > cupo()[1] * 1.1) { if (e) e.va = false; return false; }
     lejos.push(d); if (d > radio * (e?.va ? 1.1 : 1)) { if (e) e.va = false; return false; }
     if (!letras || !mallas[forma + "~"] && armada) { falta = true; C.sucia(); return false; } if (!mallas[forma + "~"]) armada = true; // una forma nueva por cuadro
     const t = malla(forma, 1).t, w = t.via / 2, base = z - C.altura(x, y), piso = (a, b) => C.altura(x + dx * a - dy * b, y + dy * a + dx * b) + base, g0 = piso(t.xf, w), g1 = w ? piso(t.xf, -w) : g0, g2 = piso(t.xr, w), g3 = w ? piso(t.xr, -w) : g2, pf = (g0 + g1) / 2, pr = (g2 + g3) / 2, sube = (pf - pr) / (t.xf - t.xr), lado = w ? (g0 + g2 - g1 - g3) / 4 / w : 0, zo = mez(pr, pf, -t.xr / (t.xf - t.xr));
@@ -404,5 +405,5 @@
     if (van.length) { gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE); u = C.usa(P.halo); gl.uniformMatrix4fv(u.uMv, false, vista); gl.bindVertexArray(marcas.vao); for (const A of van) { const p = A.pose, R = p.R, L = A.luces || LU, on = prende(A) * C.noche * A.ve, d = hypot(p.x - ojo[0], p.y - ojo[1], p.z - ojo[2]); for (const [n, q] of Object.entries(A.malla.foco)) { const s = n === "faro" ? 1 : -1, r = s > 0 ? .75 * on : on * mez(.30, .85, L.freno); gl.uniform3f(u.uEx, s * R[0], s * R[1], s * R[2]); gl.uniform1f(u.uLe, (s > 0 ? .66 : .38) * (1 + d * .014)); gl.uniform3f(u.uCo, r, r * (s > 0 ? .97 : .13), r * (s > 0 ? .92 : .08)); for (const k of q[1] ? [1, -1] : [0]) { const y = k * q[1]; gl.uniform3f(u.uO, p.x - ojo[0] + R[0] * q[0] + R[3] * y + R[6] * q[2], p.y - ojo[1] + R[1] * q[0] + R[4] * y + R[7] * q[2], p.z - ojo[2] + R[2] * q[0] + R[5] * y + R[8] * q[2]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } } } gl.disable(gl.BLEND); gl.depthMask(true); }
     gl.depthFunc(gl.LESS); gl.bindVertexArray(null); return false; } };
   C.capas.push(capa); if (J.autos) pidelos(Object.keys(FUENTES));
-  return C.flota = { con: (q) => { if (q.autos) { J = q; pidelos(Object.keys(FUENTES)); } }, toma, malla, raya, salta, mueve: mueveSobras, sobras, FORMA, forma: nivel, TIPO, coloca: (A, M) => { mats = pila[0]; coloca(A, M, [0, 0, 0]); return mats; }, datos: () => ({ calle: cuantos, radio: Math.round(radio), enteras, tris }) };
+  return C.flota = { con: (q) => { if (q.autos) { J = q; pidelos(Object.keys(FUENTES)); } }, toma, malla, raya, salta, mueve: mueveSobras, sobras, FORMA, forma: nivel, tipoDe, coloca: (A, M) => { mats = pila[0]; coloca(A, M, [0, 0, 0]); return mats; }, datos: () => ({ calle: cuantos, radio: Math.round(radio), enteras, tris }) };
 };

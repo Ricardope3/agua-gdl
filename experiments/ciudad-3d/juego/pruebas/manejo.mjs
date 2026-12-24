@@ -42,4 +42,18 @@ for (const [uno, otro, v, lado] of [["viejo", "nuevo", 60, 0], ["pipa", "vocho",
 { const J = pista("viejo"), A = J.A, B = J.manejo.nuevo("van", .4, A.t.l * 2 - .8, .1); B.f.duerme = 0; let v = 0; J.corre(2, { mano: 1 }, () => { v = Math.max(v, Math.hypot(A.f.v[0], A.f.v[1]), Math.hypot(B.f.v[0], B.f.v[1])); }); const d = Math.hypot(B.x - A.x, B.y - A.y); pide(d > A.t.l + B.t.l - .15 && v < 2, `encimados: quedaron a ${f(d, 2)} m entre centros (${f(A.t.l + B.t.l, 2)} si apenas se tocan), a ${f(v, 1)} m/s`); }
 
 { const J = pista("viejo").pon(40); J.corre(1); J.A.f.v[0] = NaN; J.corre(1, { acelera: 1 }); pide([J.yo.x, J.yo.y, J.yo.z, J.yo.r].every(Number.isFinite), "un número que se dispara dejó el coche en la nada"); }
+// contra los coches de la ciudad, con la caja del juego y un tráfico que tarda tres cuadros en borrar al que le sacan, como el de verdad
+const CAJA = readFileSync(new URL("../../../../web/juego/mundo.js", import.meta.url), "utf8").match(/const caja = [\s\S]+?fn\(T\); };/)[0];
+const calle = (fig) => { const T = {}, caja = new Function("T", CAJA + " return caja;")(T), gente = new Set(); let J, falta = 0;
+  const trafico = { sacados: 0, estorbos: [], lista: [{ id: 7, x: 0, y: 16, z: 0, dx: 0, dy: 1, v: 0, largo: 4.4, ancho: 1.8, fig, tinte: 0x808080 }], carros: (x, y, r, fn) => { for (const c of trafico.lista) if (Math.hypot(c.x - x, c.y - y) < r) fn(c); }, saca: (id) => { const esta = trafico.lista.some((c) => c.id === id); if (esta) { trafico.sacados++; falta ||= 3; } return esta; } };
+  J = pista("viejo", { contra: (x, y, R, z0, z1, fn) => { for (const q of J.cuerpos) { T.que = 4; T.cosa = q; caja(x, y, R, q.x, q.y, q.l, q.w, q.co, q.s, fn); } } });
+  J.C.trafico = trafico; J.C.personas = { pone: (o) => { const p = { ...o, quita: () => gente.delete(p) }; gente.add(p); return p; } }; J.flota.tipoDe = (f) => ({ v_sedan: "nuevo", v_moto: "moto" })[f];
+  J.pon(50).corre(6, { frena: .2 }, () => { if (falta && !--falta) trafico.lista = []; }); return Object.assign(J, { trafico, gente }); };
+{ const J = calle("v_sedan"), B = J.autos[1]; pide(J.trafico.sacados === 1 && J.autos.length === 2, `al coche de la ciudad se le tomó ${J.trafico.sacados} veces y quedaron ${J.autos.length} coches (una y 2)`); pide(J.gente.size === 1, "su dueño no se bajó");
+  J.manejo.baja(); J.manejo.sube(B); J.manejo.sale(); const y = J.yo.y; J.corre(3, { acelera: 1 }); pide(J.autos.includes(B) && J.yo.y - y > 5, `al volver al juego, el coche ajeno que uno trae avanzó ${f(J.yo.y - y)} m (más de 5)`);
+  pide(J.autos.length === 2, "al salir se perdió el coche propio"); }
+{ const J = calle("v_sedan"), B = J.autos[1]; J.manejo.baja(); J.manejo.sube(B); J.corre(1); pide(J.gente.size === 1, "el dueño desapareció al llevarse uno su coche"); Object.assign(J.yo, { x: 300, y: 300 }); J.corre(.5); pide(J.gente.size === 0 && J.autos.includes(B), "lejos, el dueño se quedó o se borró el coche que uno trae"); }
+for (const fig of ["v_sedan", "v_moto"]) { const J = calle(fig), antes = J.autos.length; Object.assign(J.yo, { x: 300, y: 300 }); J.corre(.5); pide(antes === 2 && J.autos.length === 1 && !J.gente.size, `${fig}: a 300 m del choque quedan ${J.autos.length} coches (1)`); }
+{ const J = calle("v_cajita"); pide(!J.trafico.sacados && J.autos.length === 1 && J.A.golpes > 1.5, "a un vehículo sin modelo se le cambió por otro"); }
+
 console.log(malas ? `FALLA: ${malas} de ${vistas} pruebas` : `BIEN: ${vistas} pruebas, ${tipos.length} de ${TODOS.length} vehículos`); process.exit(malas || !vistas ? 1 : 0);
