@@ -1052,7 +1052,7 @@
   $("#norte").addEventListener("click", () => { detiene(); cam.r = 0; sucio = true; });
   bPaseo.addEventListener("click", () => { if (paseo >= 0) { detiene(); return; } paseo = 0; bPaseo.setAttribute("aria-pressed", "true"); sigue(); });
   // la vista elegida queda en la dirección, para poder compartirla
-  for (const b of botones) b.addEventListener("click", () => { const v = b.dataset.vista, m = menus.find((q) => q.contains(b)); detiene(); if (m) m.firstElementChild.focus({ preventScroll: true }); cierra(); marca(v); cuenta(v === "marcha"); if (v === "marcha") relato.querySelector(".cuerpo").focus({ preventScroll: true }); vuela(v === "marcha" ? alLado(v) : v); history.replaceState(null, "", "#" + v); });
+  for (const b of botones) b.addEventListener("click", () => { const v = b.dataset.vista, m = menus.find((q) => q.contains(b)); if (v !== "marcha" && !Object.hasOwn(VISTAS, v)) { cierra(); avisa("Este lugar es nuevo y tu mapa todavía es el anterior. Recarga la página en unos minutos.", 7); return; } detiene(); if (m) m.firstElementChild.focus({ preventScroll: true }); cierra(); marca(v); cuenta(v === "marcha"); if (v === "marcha") relato.querySelector(".cuerpo").focus({ preventScroll: true }); vuela(v === "marcha" ? alLado(v) : v); history.replaceState(null, "", "#" + v); });
   for (const m of menus) m.addEventListener("toggle", () => { if (m.open) cierra(m); });
   addEventListener("pointerdown", (e) => cierra(menus.find((m) => m.contains(e.target))), true);
   addEventListener("keydown", (e) => { const m = e.key === "Escape" && menus.find((q) => q.open); if (m) { m.open = false; m.firstElementChild.focus(); } });
