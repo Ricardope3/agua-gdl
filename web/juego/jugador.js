@@ -18,17 +18,15 @@
     if (pulsa.has("pausa")) pon(!J.pausa); if (J.pausa) return; if (pulsa.has("usa")) usa(); if (pulsa.has("camara")) cual = (cual + 1) % 3; if (pulsa.has("endereza")) J.pon(yo.x, yo.y, undefined, 0, yo.z); };
   const pon = (si) => { if (J.pausa === si) return; J.pausa = si; teclas.clear(); J.avisa("pausa", si); };
 
-  // el suelo que se pisa: el del mundo y, encima, las banquetas anchas y los camellones (altura con que se dibujan)
-  const ALTO = { 0: .20, 1: .22, 2: .24, 3: .26, 5: .07 }; let cerca = [], cx = 1e9, cy = 1e9;
-  const suelo = (x, y, z = 1e4) => { if (Math.abs(x - cx) > 12 || Math.abs(y - cy) > 12) { cx = x; cy = y; cerca = V.franjas.filter((f) => f.tipo in ALTO && x > f.caja[0] - 24 && x < f.caja[2] + 24 && y > f.caja[1] - 24 && y < f.caja[3] + 24); }
-    let p = J.mundo.piso(x, y, z), alto = 0; for (const f of cerca) { if (ALTO[f.tipo] <= alto) continue; const q = f.p; for (let i = 0; i + 3 < q.length; i += 2) { const ex = q[i + 2] - q[i], ey = q[i + 3] - q[i + 1], l = ex * ex + ey * ey || 1, k = ((x - q[i]) * ex + (y - q[i + 1]) * ey) / l; if (k < 0 || k > 1) continue; const n = i / 2, an = f.an[n] + (f.an[n + 1] - f.an[n]) * k; if (Math.hypot(x - q[i] - ex * k, y - q[i + 1] - ey * k) < an) { alto = ALTO[f.tipo]; break; } } } return p + alto; };
+  // el suelo que se pisa: el del mundo, con sus puentes, y encima los paseos y camellones (guadalajara-3d-personas.js, piso)
+  let paseos = null; const suelo = (x, y, z = 1e4) => { const p = J.mundo.piso(x, y, z); return paseos ? Math.max(p, paseos(x, y)) : p; };
 
   // el cuerpo: una persona como las de la ciudad (guadalajara-3d-personas.js) con sus propios pasos (cuerpo.js). Se descarga aparte y mientras llega no se dibuja
-  let cuerpo = null, yoPinto = null, malla = null; const pide = { v: 0, r: 0 }, base = [0, 0, 0, 0]; let piso = [0, 0, 1, 0];
+  let cuerpo = null, yoPinto = null, malla = null, fila = 0, tinte = 0; const pide = { v: 0, r: 0 }, base = [0, 0, 0, 0]; let piso = [0, 0, 1, 0];
   const TRAJE = { E: {}, tonos: [[.70, .48, .34], [.15, .11, .09], [.16, .40, .62], [.93, .90, .83], [.23, .30, .44], [.80, .30, .22], [.93, .92, .88], [.20, .22, .28]] };
-  const viste = (t) => { malla = yoPinto.crea(t.E, true, 1); yoPinto.tinte(0, t.tonos); C.sucia(); };
-  C.trae("/guadalajara-3d-personas.js").then(() => C.trae("/juego/cuerpo.js")).then(() => { cuerpo = window.__cuerpo.nuevo(suelo); yoPinto = window.__personas.pintor(C); viste(TRAJE); cuerpo.pon(yo);
-    C.capas.push({ avanza: () => false, pinta: (q) => { if (!J.marcha || yo.auto) return; yoPinto.postura(0, cuerpo.huesos); malla.van = 0; yoPinto.pone(malla, q.ojo, ...base, 0, 0, 0, 1, 0, ...piso); yoPinto.pinta([malla], q); } }); C.sucia(); }).catch((e) => console.warn(e.message));
+  const viste = (t) => { malla?.quita(); malla = yoPinto.crea(t.E, true, 1); yoPinto.tinte(tinte, t.tonos); C.sucia(); };
+  C.trae("/guadalajara-3d-personas.js").then(() => C.trae("/juego/cuerpo.js")).then(() => { paseos = window.__personas.piso(C); if (!yo.auto) yo.z = suelo(yo.x, yo.y, yo.z + 1); cuerpo = window.__cuerpo.nuevo(suelo); yoPinto = window.__personas.comun(C); [fila, tinte] = yoPinto.aparta(1, 1); viste(TRAJE); cuerpo.pon(yo);
+    C.capas.push({ avanza: () => false, pinta: (q) => { if (!J.marcha || yo.auto) return; yoPinto.postura(fila, cuerpo.huesos); malla.van = 0; yoPinto.pone(malla, q.ojo, ...base, fila, fila, 0, 1, tinte, ...piso); yoPinto.pinta([malla], q); } }); C.sucia(); return C.calle; }).then(() => window.__personas.abre(C)).catch((e) => console.warn(e.message));
 
   // subirse al coche más cercano o bajarse por la puerta de la izquierda, si cabe
   const usa = () => { if (yo.auto) { if (Math.hypot(yo.vx, yo.vy) > 4) return; for (const l of [-1, 1]) { const x = yo.x + Math.cos(yo.r) * 1.7 * l, y = yo.y - Math.sin(yo.r) * 1.7 * l; let libre = true; J.mundo.contra(x, y, .3, yo.z + .3, yo.z + 1.6, () => { libre = false; }); if (libre) { J.manejo.baja(); yo.x = x; yo.y = y; yo.z = suelo(x, y, yo.z); cuerpo?.pon(yo); return; } } return; }
