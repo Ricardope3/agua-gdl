@@ -134,19 +134,20 @@ html:has(#escena.jugando) { overflow: hidden }
   .j-cuenta { flex-direction: row-reverse; justify-content: flex-end } .j-dinero { font-size: 1.12rem; padding: 2px 9px 3px 28px } .j-dinero::after { right: auto; left: calc(100% + 9px); top: 50%; margin-top: -17px; font-size: 1.3rem; white-space: nowrap } .j-dinero::before { left: 6px; width: 15px; height: 15px; top: calc(50% - 7.5px) } .j-ley i { width: 22px; height: 22px }
   #escena.jugando .credito { font-size: 9px; padding: 0 4px; background: rgb(251 250 246 / .6) }
   .j-avisos { padding: 7px 14px 8px } .j-avisos.voz { grid-template-columns: 44px 1fr; gap: 11px; padding: 6px 16px 6px 6px } .j-avisos b { font-size: .92rem }
-  .j-fin { left: 50%; top: calc(52px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(430px, calc(100% - 2 * var(--m))); grid-template-columns: 66px 1fr; gap: 10px 12px; padding: 10px 14px 14px 10px; max-height: 58%; animation-name: j-llega-chica } .j-fin h2 { font-size: 1.45rem } .j-fin dl .j-suma { font-size: 1.45rem }
-  #juego:has(.j-fin:not([hidden])) :is(.j-rel, .j-dedos :is([data-c="KeyE"], [data-c="Space"], [data-c="Escape"])) { visibility: hidden }
+  /* de pie, el final sube desde abajo y tapa los pedales: arriba queda a la vista quien recibió */
+  .j-fin { left: 50%; top: auto; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(430px, calc(100% - 2 * var(--m))); grid-template-columns: 66px 1fr; gap: 10px 12px; padding: 10px 14px 14px 10px; max-height: 58%; animation-name: j-llega-chica } .j-fin h2 { font-size: 1.45rem } .j-fin dl .j-suma { font-size: 1.45rem }
+  #juego:has(.j-fin:not([hidden])) :is(.j-rel, .j-dedos button) { visibility: hidden }
   .j-esquina:nth-of-type(n + 4) { display: none } .j-sena { gap: 9px; padding: 4px 12px 4px 4px } .j-sena svg { width: 44px; height: 44px } .j-sena small { font-size: .88rem } .j-sena b { font-size: 1.1rem }
   .j-rel { bottom: calc(18px + env(safe-area-inset-bottom)) } .j-rel i { width: 30px; height: 40px; font-size: 33px } .j-rel small { width: 32px; font-size: .8rem }
 }
 @media (pointer: coarse) and (max-width: 560px) { .j-rel { bottom: calc(106px + env(safe-area-inset-bottom)) } }   /* de pie, entre la pausa y el freno: más abajo no cabe entre los pulgares */
-@keyframes j-llega-chica { from { opacity: 0; transform: translate(-50%, -20px) scale(.97) } }
+@keyframes j-llega-chica { from { opacity: 0; transform: translate(-50%, 40px) } }
 /* los más angostos */
 @media (max-width: 370px) { #juego { --mapa: 112px } .j-dias td:is(:not(.si), .si)::before { width: 18px } .j-dias button { font-size: .9rem } .j-dias tbody small { display: none } .j-dedos { bottom: calc(32px + env(safe-area-inset-bottom)) } #juego .j-rel { bottom: calc(114px + env(safe-area-inset-bottom)) } .j-recado:has(.j-reloj:not([hidden])) h2 small { display: none }
   .j-recado.varias { grid-template-columns: 1fr } .varias .j-cara { display: none } .j-donde { white-space: nowrap } }
 /* acostado: lo que se dice va en medio, y la puerta del coche junto a la palanca */
 @media (max-height: 520px) { .j-hud { grid-template: "izq dice mapa" auto / minmax(0, 250px) minmax(0, 1fr) var(--mapa) } .j-rel { bottom: max(8px, env(safe-area-inset-bottom)) } }
-@media (max-height: 520px), (pointer: coarse) and (orientation: landscape) { .j-fin { left: calc(var(--m) + env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); width: min(400px, 50vw); max-height: calc(100% - 2 * var(--m)); animation-name: j-llega } #juego:has(.j-fin:not([hidden])) .j-dedos :is([data-c="KeyA"], [data-c="KeyD"]) { visibility: hidden } }
+@media (max-height: 520px), (pointer: coarse) and (orientation: landscape) { .j-fin { left: calc(var(--m) + env(safe-area-inset-left)); top: 50%; bottom: auto; transform: translateY(-50%); width: min(400px, 50vw); max-height: calc(100% - 2 * var(--m)); animation-name: j-llega } #juego:has(.j-fin:not([hidden])) .j-dedos :is([data-c="KeyW"], [data-c="KeyS"]) { visibility: visible } }
 /* acostado cabe entero, sin tener que recorrerlo */
 @media (max-height: 520px) { .j-fin { grid-template-columns: 56px 1fr; gap: 7px 11px; padding: 8px 12px 11px 9px } .j-fin h2 { font-size: 1.3rem } .j-fin .j-dicho { margin-top: 3px !important } .j-fin dl div { padding: 2px 0 } .j-fin dl .j-suma { margin-top: 3px; padding-top: 5px; font-size: 1.25rem } }
 @media (pointer: coarse) and (max-height: 520px) { .j-dedos [data-c="KeyE"] { right: 88px; bottom: 78px } .j-dedos [data-c="Escape"] { left: 164px; bottom: 0 } }
