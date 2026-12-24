@@ -34,7 +34,10 @@ PLANTAS = [(-12301.9, 1478.8, 17.7, 'washingtonia', 2.2), (-12304.8, 1473.1, 19.
 PUESTOS = [('caja', -12132.6, 1315.4, 0, 5.2, 5.2, 7.8, 'rojo'), ('marco', -12134.6, 1274.4, 0, 6, 5, 8.1, 'rojo'), ('caja', -12119.3, 1407, 0, 5, 4, 3.4, 'azul'), ('caja', -12117.3, 1447.4, 0, 4, 3, 2.9, 'azul'), ('caja', -12119, 1435.2, 0, 4, 3, 2.9, 'azul'), ('tarima', -12127.7, 1277.7, 90, 29.2, 6, 3.6, 'blanco'),
     *(('caseta', -12125.9, y, 0, 5.6, 5.6, 2.5, 'negro') for y in (1242.4, 1229.3, 1218, 1206.6)), ('caseta', -12125.9, 1251.3, 0, 3.4, 3.4, 2.4, 'negro'), *(('pico', -12117.3, y, 0, 5.7, 5.7, 2.6, 'blanco') for y in (1260, 1247.5, 1234.9, 1223.7, 1211.9)),
     *(('pico', -12108.3, y, 0, 6.2, 5.6, 2.7, 'blanco') for y in (1282.1, 1276.3)), *(('pico', x, 1205.7, 0, 5.2, 6, 2.7, 'blanco') for x in (-12090.7, -12085.3)), ('lona', -12117.7, 1188.6, 0, 11.6, 17, 3.4, 'amarillo'), ('pico', -12127, 1198, 0, 5.8, 5, 2.6, 'blanco'), ('caja', -12126.7, 1189.4, 90, 11, 5.6, 2.7, 'gris'), ('caja', -12122.2, 1173.3, 90, 14.7, 3.4, 3.3, 'gris'),
-    *(('sombrilla', -12131.4 + .9 * (k % 2), 1254 + 2.6 * k, 0, 2.2, 2.2, 2.4, 'rojo') for k in range(4)), ('lona', -11915.2, 1021.5, -16.4, 15.2, 3, 2.9, 'blanco')]
+    *(('sombrilla', -12131.4 + .9 * (k % 2), 1254 + 2.6 * k, 0, 2.2, 2.2, 2.4, 'rojo') for k in range(4)), ('lona', -11915.2, 1021.5, -16.4, 15.2, 3, 2.9, 'blanco'),
+    # estos no salen en el satélite: su lugar se calculó con la cámara de una foto desde un dron (Getty, publicada el 9 de junio de 2026), a unos 3 m
+    ('pantalla', -12133, 1411, 0, 3.2, 17, 8.4, 'azul'), ('playera', -12110.6, 1374.8, 0, .7, 4.4, 5, 'rojo'), *(('caseta', -12122, y, 0, 3.4, 3.6, 2.4, 'negro') for y in (1351.5, 1343.5, 1335.5)),
+    *(('parasol', -12109 + .5 * (k % 2), 1361 + 4.1 * k, 90, 2.7, 2.7, 2.5, 'blanco') for k in range(8) if k != 3), ('lona', -12078, 1293, -2.8, 5, 59.6, 3.2, 'blanco'), *(('tendedero', -12100.4, y, 0, .6, 2.6, 2.15, 'rojo') for y in (1398, 1366, 1338))]
 
 # por dónde camina la gente del Akron: del pasillo al carril que cruza, por la orilla oriente del lote y a la explanada; del lote del norte, por el cruce de concreto. Las puertas de la reja, donde el satélite deja ver el paso
 _E = {1425.5: [(-12118, 1425), (-12104.5, 1412), (-12104, 1326), (-12086, 1304), (-12048, 1282)], 1309: [(-12120, 1309), (-12104, 1302), (-12078, 1294), (-12046, 1272)], 1190: [(-12138, 1193), (-12137.5, 1296), (-12119, 1301), (-12102, 1297), (-12078, 1288), (-12044, 1262)]}
@@ -233,6 +236,38 @@ def postes(p, f):
             if all(np.hypot(*(q - s)) > 29 for s in sal) and S.dentro(np.array([q + d for d in ((.3, 0), (-.3, 0), (0, .3), (0, -.3))]), p).all(): sal.append(q)
     return sal
 
+def descruza(R):
+    """Quita los cajones donde un coche se encimaría con el de otra fila, un puesto o un tronco, y parte ahí la fila."""
+    cajas = []; de = []; malla = collections.defaultdict(list); fuera = set()
+    for a, q in enumerate(R):
+        for b, (c, g, k, l, w) in enumerate(q[4]):
+            for i in range(k): malla[tuple(((c + g * i * w) // 7).astype(int))].append(len(de)); de.append((a, b, i)); cajas.append((c + g * i * w, g if abs(l) == 2 else np.array([-g[1], g[0]]), 2.55, .95))
+    def choca(p, q):
+        d = q[0] - p[0]
+        for e in (p[1], q[1]):
+            for u in (e, np.array([-e[1], e[0]])):
+                if abs(d @ u) > sum(z[2] * abs(z[1] @ u) + z[3] * abs(z[1][0] * u[1] - z[1][1] * u[0]) for z in (p, q)) - .04: return False
+        return True
+    vecinos = lambda p, r=1: [j for x in range(-r, r + 1) for y in range(-r, r + 1) for j in malla.get((int(p[0] // 7) + x, int(p[1] // 7) + y), ())]
+    for i, p in enumerate(cajas):
+        for j in vecinos(p[0]):
+            if j > i and de[j][:2] != de[i][:2] and i not in fuera and j not in fuera and choca(p, cajas[j]): fuera.add(min((i, j), key=lambda z: (R[de[z][0]][4][de[z][1]][2], -z)))
+    for t, x, y, a, l, w, *_ in [*PUESTOS, ('', -12145.5, 1411, 0, 18, 20)]:   # el último: donde se para la gente a ver la pantalla
+        if t in ('lona', 'pico'): continue
+        p = (np.array([x, y]), np.array([math.cos(math.radians(a)), math.sin(math.radians(a))]), l / 2 + .3, w / 2 + .3); fuera.update(j for j in vecinos(p[0], 2) if choca(p, cajas[j]))
+    for x, y, *_ in PLANTAS: p = (np.array([x, y]), np.array([1., 0.]), .7, .7); fuera.update(j for j in vecinos(p[0]) if choca(p, cajas[j]))
+    mal = collections.defaultdict(set); [mal[de[j][:2]].add(de[j][2]) for j in fuera]; sal = []
+    for a, q in enumerate(R):
+        f, F = [], []
+        for b, (c, g, k, l, w) in enumerate(q[4]):
+            lle = lambda i: q[5][b][0] + (q[5][b][1] - q[5][b][0]) * i / max(1, k - 1); ini = 0
+            for i in range(k + 1):
+                if i < k and i not in mal[a, b]: continue
+                if i - ini > 1: f.append((c + g * ini * w, g, i - ini, l, w)); F.append((lle(ini), lle(i - 1)))
+                ini = i + 1
+        sal.append((*q[:4], f, F, *q[6:]))
+    print('cajones que se encimaban', len(fuera)); return sal
+
 SUELO = dict(concrete=1, paving_stones=1, sett=1, grass_paver=2, dirt=2, gravel=2, unpaved=2, ground=2, fine_gravel=2, earth=2, compacted=2)
 def haz(a):
     id_, t, p, h, pas = a; mano = A_MANO.get(id_, {}); f = llena(p, h, pas, True, mano)
@@ -254,7 +289,7 @@ if __name__ == '__main__':
     if solo: T = [q for q in T if str(q[0]) in solo or np.hypot(*(q[2].mean(0) - AKRON)) < 760 and 'akron' in sys.argv]
     if 'akron' in sys.argv and not solo: T = [q for q in T if np.hypot(*(q[2].mean(0) - AKRON)) < 760]
     T.sort(key=lambda q: -area(q[2]))
-    with Pool(min(3, len(T))) as P: R = P.map(haz, T, 1)
+    with Pool(min(3, len(T))) as P: R = descruza(P.map(haz, T, 1))
     n = collections.Counter(); m = collections.Counter()
     for q in R: n[q[6]] += sum(x[2] for x in q[4]); m[q[6]] += 1
     print('cajones', sum(n.values()), 'filas', sum(len(q[4]) for q in R), 'postes', sum(len(q[8]) for q in R), f'{time.time() - T0:.0f} s'); print({k: (m[k], n[k]) for k in m}); print('sin cajones', sum(1 for q in R if not q[4]))
