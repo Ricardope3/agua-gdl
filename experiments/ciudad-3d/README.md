@@ -26,7 +26,7 @@ It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`)
 | `jardines.txt` | gardens and paving OpenStreetMap lacks, measured on Esri's satellite picture; `calles.py` paints them |
 | `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
 | `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
-| `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
+| `transporte.py`, `aguas.py`, `cortes.py` | `web/capas-3d/`, the layers with a legend (below) |
 | `vida.py`, `vida_baja.sh` | `web/capas-3d/` too: avenues, street and restaurant names, medians and cars (below) |
 | `simis.py` | the key `simis` of `web/capas-3d/vida.json`: which wall gets each pharmacy's front, its size, and how far from it Dr. Simi dances (0: no room, no Simi). Run it after every bake (`hornea.py` doesn't), since walls move; it prints the counts that `web/guadalajara-3d.html` states |
 | `niveles.py` | `niveles.json`: which streets run in a tunnel, so that `calles.py` doesn't paint them on the surface |
@@ -79,7 +79,7 @@ It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`)
 
 ## Transport and rivers (`web/capas-3d/`)
 
-Two layers that open with their buttons (or `#transporte` and `#rios`), one at a time, each with its legend. The page downloads nothing of theirs until then.
+Layers that open with their buttons (or `#transporte`, `#rios`, `#avenidas` and `#cortes`), one at a time, each with its legend. The page downloads nothing of theirs until then.
 
 ```sh
 python3 -I experiments/ciudad-3d/transporte.py GTFS_FOLDER web/capas-3d   # 20 seconds; the feed, unpacked
@@ -93,6 +93,7 @@ python3 experiments/ciudad-3d/aguas.py                                     # rio
 - **What the feed gets wrong:** some T16B-C03 stops come out of order, so `salteadas` skips them; T16B-C07 to Ceibas and T16B-C08 to Mesitas are left out (their hours give 2 to 3 km/h);
   MP-T04 and the airport's T01-A don't run in the current calendar. The feed states no licence.
 - **Trains** of lines 1 to 3 aren't drawn where they run underground (only the label and a faint trail); Line 3 rides its viaduct. Vehicle sizes are approximate.
+- **Cuts** (`web/guadalajara-3d-cortes.js`, `#cortes`): SIAPA's seven zones and the colonia search. `python3 experiments/ciudad-3d/cortes.py` writes `cortes.gz`, `cortes-colonias.gz` (outlines, fetched when a colonia is picked) and `cortes.json` from `web/colonias_siapa.topo.json`; standard library, two seconds; `--check` says if they are stale. The days are never baked: the page reads `/zones.json`. Each zone is a prism drawn only into the stencil: a pixel is inside when an odd number of its faces lie behind it, so the colour follows the outline over roofs and streets at any distance. Bit 1 is the ground's, bits 2 to 128 are the zones', and bit 2 is cleared and reused for the numbers and the chosen colonia.
 - **Rivers** (`web/guadalajara-3d-rios.js`): the type is INEGI's (Red Hidrográfica: perennial, intermittent, canal) and OpenStreetMap's where only it has the line.
   Piped stretches are only the ones tagged as a tunnel in OpenStreetMap; others are missing.
 - `window.__ciudad.puestas.transporte.datos()` has `ponHora(seconds)`, `elige`, `sel` and the lists, for tests.

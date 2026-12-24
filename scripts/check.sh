@@ -87,6 +87,7 @@ step "python unittest" python3 -m unittest discover -s pipelines -p 'test_*.py'
 for p in mapa_colonias promesas publicaciones zonas_json simple_page videos colonia_pages sitemap cisternas fotos inicio secciones_escribe zapopan_reportes siapabot_reportes cruces documentos descuento; do
   step "$p.py --check" python3 "pipelines/$p.py" --check
 done
+step "cortes.py --check" python3 experiments/ciudad-3d/cortes.py --check
 step "siapabot gen.py --check" python3 experiments/siapabot/gen.py --check
 step "check_web.mjs" node scripts/check_web.mjs
 step "lint_copy.py" python3 scripts/lint_copy.py
