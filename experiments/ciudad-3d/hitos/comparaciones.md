@@ -498,6 +498,14 @@ Desde el aire, media pantalla era una sola plancha color crema. Junto a la image
 4. **La teja**, muy roja en la primera toma: más suave.
 5. **Una raya negra** en cada arco del norte: el toldo colgaba justo del arco que se hornea y los demás copian. Se movió.
 
+Segunda vuelta de la azotea, ya en la página y ampliando cada toma:
+
+6. **Puntos y rayitas negras en las juntas de cal.** Unas juntas tenían vértices a media orilla y otras se cruzaban en un cuadrito de 10 centímetros que se descartaba por chico. Van partidas igual que los tableros.
+7. **Manchas en las lonas.** La tela y su forro se cruzaban: el forro lleva ahora la misma diagonal, y en los toldos del patio va a 10 centímetros, porque de lejos la malla ligera los volvía a cruzar.
+8. **Rayitas en los muros amarillos**, arriba de cada arco: el techo del portal acababa justo en el paño y se le veía la orilla. Acaba dentro del muro.
+9. **Una cuña negra bajo el florón** de las esquinas con remate, donde la cornisa y el remate no se tocaban. Se cerró.
+10. **El petatillo, muy durazno al sol:** 13 % menos saturado.
+
 Lo que se deja así: dónde está cada mesa y quién se sienta en ella es dibujo, igual que cuántos faroles de papel hay. Los letreros no copian el nombre de ningún negocio. Falta la escultura de bronce de los músicos que se ve en el video; por el satélite, quizá va afuera de la esquina del sureste.
 
 ## La ciudad

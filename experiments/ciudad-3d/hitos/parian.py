@@ -68,7 +68,7 @@ def materiales(mt):
     # papel de china: de día, su color; de noche, la vela de adentro (el visor empuja la noche al ámbar, así que la luz va corrida al azul)
     for n, a, b in (('r', '#e0528a', '#a93ad0'), ('v', '#5fa84a', '#577a8c'), ('n', '#ef8d2f', '#c04838'), ('a', '#3a86c4', '#4a54e4'), ('m', '#f1c13f', '#c8784c')): mt.vidrio(f'papel_{n}_pn', a, b, 1.)
     # la azotea: petatillo con lechada en tres tonos, tableros encalados, láminas, teja, tinacos y tragaluces
-    for n, a, b, c_ in (('', '#cf9a74', '#c28963', '#e2cfb3'), ('2', '#d9ae8a', '#cf9f7a', '#e8d8bf'), ('3', '#bd9478', '#b1886d', '#d6c5ac')): mt.losas(f'petatillo{n}_pn', a, b, c_, .28, .14, .014, .16)
+    for n, a, b, c_ in (('', '#ca9c7a', '#bc8b6a', '#e2cfb3'), ('2', '#d5af90', '#caa080', '#e8d8bf'), ('3', '#b9957d', '#ad8972', '#d6c5ac')): mt.losas(f'petatillo{n}_pn', a, b, c_, .28, .14, .014, .16)
     L('cal_pn', '#eadcc3', '#ddcdb0', mancha=.1, sucio=.2, veta=0, bump=0, grano=.04); L('tablero_pn', '#e6d8bd', '#dac9aa', mancha=.14, sucio=.35, veta=0, bump=0, grano=.05); L('tablero2_pn', '#d9c9ab', '#cdba99', mancha=.14, sucio=.35, veta=0, bump=0, grano=.05); L('canal_pn', '#a5775b', '#94694f', mancha=.15, sucio=.3, veta=0, bump=0)
     L('lamina_pn', '#8f5d45', '#81513b', mancha=.12, sucio=.2, veta=0, bump=0); L('lamina2_pn', '#a06f4e', '#8b5d40', mancha=.25, sucio=.25, veta=0, bump=0); L('lamina3_pn', '#a7aaa6', '#969a97', mancha=.12, sucio=.2, veta=0, bump=0); L('teja_pn', '#c9754f', '#bb6844', mancha=.12, sucio=.3, veta=0, bump=0); L('teja2_pn', '#d99a76', '#cd8c69', mancha=.12, sucio=.3, veta=0, bump=0); L('teja3_pn', '#b56140', '#a75638', mancha=.12, sucio=.3, veta=0, bump=0)
     L('tinaco_pn', '#303239', '#282a31', bump=0, sucio=.15); L('tinaco2_pn', '#4a4d56', '#41444d', bump=0, sucio=.1); L('gas_pn', '#dfe0dc', '#d2d3cf', bump=0, sucio=.2); L('cobre_pn', '#b5784f', '#a56a44', bump=0, sucio=.1); L('toldo_a_pn', '#2f66a8', '#285a98', mancha=.1, bump=0, sucio=.15); L('sombra_pn', '#4c7a5c', '#426e52', mancha=.12, bump=0, sucio=.15); L('servicio_pn', '#9aa08f', '#8b9282', mancha=.18, sucio=.35, veta=0, bump=0); mt.vidrio('tragaluz_pn', '#5f8580', '#ffc877', 1.1)
@@ -148,6 +148,9 @@ def cornisas(h, remates):
         k = cortes[(j + 1) % len(cortes)]; C = [E[(i + 1 + t) % 8] for t in range((k - i - 1) % 8 + 1)]
         h.barrido(C, [(0, 5.03), (0, Z0 + .02)], 'amar_pn', False, tapas=False)
         with h.fino(.55): h.barrido(C, perfil, 'blanco_pn', False)
+    for q in [t for i in cortes for t in (i, (i + 1) % 8)]:   # la cuña que queda en la esquina entre la cornisa y el remate, bajo el florón
+        a, b, c = (np.array(E[(q + t) % 8]) for t in (-1, 0, 1)); u, v = (b - a) / hypot(*(b - a)), (c - b) / hypot(*(c - b)); nu, nv = np.array((u[1], -u[0])), np.array((v[1], -v[0])); d = (nu + nv) / (1 + nu @ nv)
+        h.malla([[(*(b + n * o), z) for n in (nu, d, nv)] for o, z in [(.003, Z0)] + perfil[1:-2] + [(.003, ALTO)]], 'blanco_pn', suave=False)
 
 def corredor(h, x0, x1, y, n, vano):
     """El muro del fondo, en n paños de x0 a x1: puertas de medio punto con su abanico y ventanas, el guardapolvo de azulejo y su remate de madera. vano(k): ancho, alto y si es puerta."""
@@ -165,9 +168,9 @@ def colgantes(h, P):   # los faroles que cuelgan del techo de los corredores, de
     for x, y in P: A.linterna(h, x, y, 3.02, 1.35); barra(h, (x, y, 3.62), (x, y, CLARO), .012)
 def portales(h):
     """Lo que hay detrás de los arcos: el piso de barro, el muro amarillo con su guardapolvo de azulejo, las puertas y el techo."""
-    h.lado = 'portal'; I, J = adentro(.0), adentro(4.9); patio = rect(PX[0], PY[0], PX[1], PY[1])
+    h.lado = 'portal'; I, J = adentro(.2), adentro(4.9); patio = rect(PX[0], PY[0], PX[1], PY[1])
     h.barrido(adentro(-.12), [(0, -.3), (0, PISO)], 'cantera_pn'); O = adentro(-.12); m = 4.3; R = [(PX[0] - m, PY[0] - m), (PX[1] + m, PY[0] - m), (PX[1] + m, PY[1] + m), (PX[0] - m, PY[1] + m)]
-    pisos = [([O[i], O[(i + 1) % 8], J[(i + 1) % 8], J[i]], [I[i], I[(i + 1) % 8], J[(i + 1) % 8], J[i]]) for i in range(8)] + [([R[i], R[(i + 1) % 4], patio[(i + 1) % 4], patio[i]],) * 2 for i in range(4)]   # sólo lo que se ve: el portal, el salón y los cuatro pasos de las esquinas
+    pisos = [([O[i], O[(i + 1) % 8], J[(i + 1) % 8], J[i]], [I[i], I[(i + 1) % 8], J[(i + 1) % 8], J[i]]) for i in range(8)] + [tuple([R[i], R[(i + 1) % 4], q[(i + 1) % 4], q[i]] for q in (patio, rect(PX[0] - .2, PY[0] - .2, PX[1] + .2, PY[1] + .2))) for i in range(4)]   # sólo lo que se ve: el portal, el salón y los cuatro pasos de las esquinas; el techo acaba dentro del muro, que en el paño se le veía la orilla
     corta = lambda p, q, e, v: tuple(p[k] + (q[k] - p[k]) * (v - p[e]) / (q[e] - p[e]) for k in (0, 1))   # dónde cruza la orilla p-q la recta x = v o y = v
     for i, (sx, sy) in ((1, (0, 0)), (3, (1, 0)), (5, (1, 1)), (7, (0, 1))):
         x, y = PX[sx], PY[sy]; dx, dy = 2 * sx - 1, 2 * sy - 1; ax, ay = x - dx * 5.2, y - dy * 5.2; e = (J[i], J[i + 1]) if i < 7 else (J[7], J[0]); w = [(J[i - 1], J[i]), (e[1], J[(i + 2) % 8])]; a, b = ((corta(*w[0], 0, ax), corta(*w[1], 1, ay)) if i in (3, 7) else (corta(*w[0], 1, ay), corta(*w[1], 0, ax)))
@@ -191,7 +194,7 @@ def recorta(P, e, lo, hi):   # el polígono convexo P entre dos rectas del eje e
             if a >= 0: Q.append(p)
             if a * b < 0: t = a / (a - b); Q.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
         P = Q
-        if len(P) < 3 or abs(sum(p[0] * q[1] - p[1] * q[0] for p, q in zip(P, P[1:] + P[:1]))) < .02: return []
+        if len(P) < 3 or abs(sum(p[0] * q[1] - p[1] * q[0] for p, q in zip(P, P[1:] + P[:1]))) < .002: return []
     return P
 def tableros(h, P, z, e, n, mat, filas=1, j=.1, d=.35):
     """El techo P colado en n tableros a lo largo del eje e, y en «filas» a lo ancho, con sus juntas de cal al mismo nivel. mat(k, f): el papel de cada tablero."""
@@ -199,8 +202,10 @@ def tableros(h, P, z, e, n, mat, filas=1, j=.1, d=.35):
     with h.fino(d):
         for k in range(n):
             T = recorta(P, e, c[k] + (j / 2 if k else -1), c[k + 1] - (j / 2 if k < n - 1 else -1))
-            for f in range(filas): pon(recorta(T, 1 - e, r[f] + (j / 2 if f else -1), r[f + 1] - (j / 2 if f < filas - 1 else -1)) if T else T, mat(k, f)); f and T and pon(recorta(T, 1 - e, r[f] - j / 2, r[f] + j / 2), 'cal_pn')
-            if k: pon(recorta(P, e, c[k] - j / 2, c[k] + j / 2), 'cal_pn')
+            U = recorta(P, e, c[k] - j / 2, c[k] + j / 2) if k else []   # la junta también va partida por filas: con vértices a media orilla se abrían rendijas negras
+            for f in range(filas):
+                a, b = r[f] + (j / 2 if f else -1), r[f + 1] - (j / 2 if f < filas - 1 else -1); pon(T and recorta(T, 1 - e, a, b), mat(k, f)); pon(U and recorta(U, 1 - e, a, b), 'cal_pn')
+                if f: pon(T and recorta(T, 1 - e, r[f] - j / 2, r[f] + j / 2), 'cal_pn'); pon(U and recorta(U, 1 - e, r[f] - j / 2, r[f] + j / 2), 'cal_pn')
 def faldon(h, P, z0, zf, mat):   # los muros bajo un techo inclinado: zf(x, y) es la altura del techo
     with h.fino(.4):
         for (a, b), (c, d) in zip(P, P[1:] + P[:1]): h.plano([(a, b, z0), (c, d, z0), (c, d, zf(c, d)), (a, b, zf(a, b))], mat)
@@ -267,7 +272,7 @@ def azotea(h):
     tendedero(h, 23.6, 1.2, 7.4, ('mantel_r_pn', 'mantel_a_pn', 'mantel_r_pn', 'mantel_r_pn', 'mantel_a_pn')); tendedero(h, 25.4, 1.2, 7.4, ('mantel_a_pn', 'mantel_r_pn', 'mantel_a_pn', 'mantel_r_pn', 'mantel_a_pn'))
     for m, (x0, y0, x1, y1), za, zb in (('sombra_pn', (22.6, 9.6, 27.2, 15.4), 7., 6.75), ('toldo_a_pn', (-28., -19., -26.1, -10.6), 6.35, 6.7)):   # la malla del patio de servicio y la lona azul
         z = lambda x, y: za + (zb - za) * (x - x0) / (x1 - x0) - .22 * sin(pi * (x - x0) / (x1 - x0)) * sin(pi * (y - y0) / (y1 - y0)); R = [[(x, y, z(x, y)) for x in np.linspace(x0, x1, 5)] for y in np.linspace(y0, y1, 6)]
-        with h.fino(.5): h.malla(R, m); h.malla([[(x, y, q - .02) for x, y, q in r[::-1]] for r in R], m); [h.tubo([(x, y, T1), (x, y, z(x, y))], .04, 'caoba_pn', 5) for x in (x0 + .1, x1 - .1) for y in (y0 + .1, y1 - .1)]
+        with h.fino(.5): h.malla(R, m); h.malla([[(x, y, q - .025) for x, y, q in c] for c in zip(*R)], m); [h.tubo([(x, y, T1), (x, y, z(x, y))], .04, 'caoba_pn', 5) for x in (x0 + .1, x1 - .1) for y in (y0 + .1, y1 - .1)]
     for k, (x, y, z) in enumerate(((23.2, 11., 0), (23.2, 11.5, 0), (23.2, 11., .3), (23.7, 11.2, 0), (23.2, 11.5, .3), (23.2, 11., .6), (26.5, 13.9, 0), (26.5, 14.4, 0), (26.5, 13.9, .3))): copia(h, ('caja', k * 5 % 4), lambda: h.caja(-.21, -.21, 0, .21, .21, .28, ('rojo_tq', 'amar_tq', 'azul_tq', 'verde_h_tq')[k * 5 % 4]), x, y, T1 + z, k * 11 % 9 - 4)
     h.caja(25., 14.2, T1, 26., 15., T1 + .85, 'cantera_pn'); h.caja(22.9, 13.4, T1, 23.7, 15., T1 + .75, 'caoba_pn'); antena(h, 19.6, 27.6, 25); h.caja(-1.9, 28.1, T1, -.8, 29.2, T1 + .4, 'blanco_pn'); h.caja(-2., 28., T1 + .4, -.7, 29.3, T1 + .47, 'lamina3_pn')
     for q in ([(-12., -28.6), (-12., -24.4), (-3.4, -24.4)], [(-5.8, -28.6), (-5.8, -24.4)], [(-24.1, 18.), (-22., 18.), (-22., 23.)], [(-25., -4.), (-22.2, -4.), (-22.2, 1.)]): h.tubo([(x, y, T1 + .07) for x, y in q], .045, 'cobre_pn', 4)
@@ -294,7 +299,7 @@ def concha(h, s, v, z, H, mat='lona_pn', m=12):
     """Toldo de media luna: la lona, su raya y su dobladillo claros, y por dentro el color de la tela con el sol detrás."""
     fila = lambda t: [(s * cos(pi - pi * j / m) * cos(pi / 2 * t) ** .7, -v * sin(pi * j / m) ** .75 * cos(pi / 2 * t), z + H * sin(pi / 2 * t)) for j in range(m + 1)]; fin = [(s * .12 * cos(pi - pi * j / m), 0, z + H) for j in range(m + 1)]
     for t, q in (((0, .07), mat), ((.07, .13), 'crema_tq'), ((.13, .36, .58, .8), mat)): h.malla([fila(u) for u in t] + ([fin] if t[0] == .13 else []), q)
-    h.malla([[(x * .985, y * .985, q - .02) for x, y, q in f[::-1]] for f in [fila(t) for t in (0, .2, .45, .75)] + [fin]], 'lona_d_pn')
+    h.malla([[(x * .93, y * .93, q - .1) for x, y, q in c] for c in zip(*[fila(t) for t in (0, .07, .13, .36, .58, .8)], fin)], 'lona_d_pn')   # a un palmo de la lona, que de lejos la malla ligera las cruzaba
     P = fila(0); pico = lambda j: z - .21 + .05 * (j % 2); h.malla([[(x, y - .004, pico(j) + .055) for j, (x, y, _) in enumerate(P)], [(x, y - .004, z) for x, y, _ in P]], mat, suave=False); h.malla([[(x, y - .006, pico(j)) for j, (x, y, _) in enumerate(P)], [(x, y - .006, pico(j) + .058) for j, (x, y, _) in enumerate(P)]], 'crema_tq', suave=False)
     h.malla([[(x, y + .01, pico(j)) for j, (x, y, _) in reversed(list(enumerate(P)))], [(x, y + .01, z) for x, y, _ in P[::-1]]], 'lona_d_pn', suave=False)
 def quiosco(h):
