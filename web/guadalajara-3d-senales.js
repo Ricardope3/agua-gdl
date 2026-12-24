@@ -91,6 +91,8 @@ window.__senales = (V, F) => {
   FIG.bolardo_acero = () => { const h = hoja(), k = [.70, .71, .70]; h.tubo(0, 0, 0, .92, .057, .057, 8, k); h.tubo(0, 0, .92, .95, .057, .03, 8, [.82, .83, .82]); return h; };
   const ROJO = tinte([1, .16, .12]), AMBAR = tinte([1, .72, .15]), VERDE = tinte([.12, .95, .55]);
   let puestos = null, cabezas = [], postes = []; const luces = monton("foco", gl.DYNAMIC_DRAW);
+  // C.libres: los terrenos y pasos donde sólo dibuja su dueño
+  const ajeno = (x, y) => (C.libres || []).some((p) => { let d = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) d = !d; return d; });
   const arma = () => { const m = {}, pon = (f, ...r) => mete(m[f] ||= monton(f, gl.STATIC_DRAW), ...r); cabezas = []; postes = []; const tabs = [];
     for (const J of F.activos) if (J.K) J.br.forEach((B, j) => { const D = B.ent; if (!D || D.e.niv < 0) return; const M = max(ANCHO[D.e.cl], D.e.w * (D.e.n[0] + D.e.n[1]) / 2);
       if (B.ctl === 3) { let K = null; for (const k of J.K) if (k.j === j && k.lado === 0 && k.G.D.e.niv === 0) K = k; const h = F.rumbo(D, D.s1); let q; if (K && abs(K.giro) < .5) { const E = K.G.D, w = max(ANCHO[E.e.cl], E.e.w * (E.e.n[0] + E.e.n[1]) / 2); q = F.enCalle(E, E.s0 + .2, w + .75, [0, 0]); } else q = F.enCalle(D, D.s1 + .3, M + .75, [0, 0]);
@@ -98,7 +100,7 @@ window.__senales = (V, F) => {
         const hx = q[0] - s * (largo - 1.40) - c * .185, hy = q[1] + c * (largo - 1.40) - s * .185; pon("apagados", hx, hy, z + 5.65, 1, c, s); cabezas.push({ J, fase: B.fase, x: hx, y: hy, z: z + 5.65, c, s }); }
       else if (B.ctl === 1 && D.e.cl < 9) { const q = F.enCalle(D, D.s1 + .1, M + .55, [0, 0]), h = F.rumbo(D, D.s1); pon("alto", q[0], q[1], altura(q[0], q[1]), 1, cos(h), sin(h)); postes.push([q[0], q[1], .05, 2.7]); } });
     // bolardos junto a las cebras de los cruces grandes, sin tapar el paso; y las señales de no estacionarse
-    const G = { g: 1, e: null }, vistas = new Set(); for (const D of F.vias) { const e = D.e; if (vistas.has(e) || e.niv < 0 || e.cl < 7) continue; vistas.add(e); G.e = e; const M = max(ANCHO[e.cl], e.w * (e.n[0] + e.n[1]) / 2), pone = (f, s, o, giro = 0) => { F.enCalle(G, s, o, A); const h = F.rumbo(G, s) + giro; pon(f, A[0], A[1], altura(A[0], A[1]) + .02, 1, cos(h), sin(h)); postes.push([A[0], A[1], .06, f === "noe" ? 2.8 : .9]); };
+    const G = { g: 1, e: null }, vistas = new Set(); for (const D of F.vias) { const e = D.e; if (vistas.has(e) || e.niv < 0 || e.cl < 7) continue; vistas.add(e); G.e = e; const M = max(ANCHO[e.cl], e.w * (e.n[0] + e.n[1]) / 2), pone = (f, s, o, giro = 0) => { F.enCalle(G, s, o, A); if (ajeno(A[0], A[1])) return; const h = F.rumbo(G, s) + giro; pon(f, A[0], A[1], altura(A[0], A[1]) + .02, 1, cos(h), sin(h)); postes.push([A[0], A[1], .06, f === "noe" ? 2.8 : .9]); };
       if (lista(e)) for (const [z, y] of pasos(e)) { const g = Math.sign(y - z); for (const o of [1, -1]) for (const d of [1, 2.5, 4]) { const s = z - g * d; if (s > 2 && s < e.L - 2) pone(roja(e) ? "bolardo_acero" : "bolardo", s, o * (M + .45)); } }
       if (e.cl > 7) for (const Q of e.D) if (Q) for (let u = 26 + azarDe(e.id) * 14; u < e.L - 18; u += 58) pone("noe", Q.g > 0 ? u : e.L - u, Q.g * (M + .6), Q.g > 0 ? 0 : PI); }
     V.cables?.rehaz(postes, tabs); const l = Object.values(m); l.forEach(sube); puestos?.forEach(borra); puestos = l; };
