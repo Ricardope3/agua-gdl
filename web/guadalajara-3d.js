@@ -341,6 +341,13 @@
           float vacio = lo.r + .13 * (olas(vW / 9.) - .5); if (lo.g > .5) { if (r > W - 4. || lo.r < .16) c = patio(vW, uX.z); } else if (vacio < .17 || r > W - 6. * olas(vW / 7. + 3.)) c = baldio(vW, uX.z);
           sale = vec4(c, .42); }`),
       mancha: compila(`layout(location=0) in vec2 pos; uniform vec3 uD; void main() { gl_Position = vec4((pos / 16. + uD.xy) * uD.z, 0., 1.); }`, `uniform vec4 uC; out vec4 sale; void main() { sale = uC; }`),
+      // el pasto del plano, con su color ya final: 0 podado, 1 su orilla gastada, 2 la tierra de una jardinera, 3 su guarnición
+      prado: compila(`layout(location=0) in vec2 pos; uniform vec3 uD; void main() { gl_Position = vec4((pos / 16. + uD.xy) * uD.z, 0., 1.); }`, `uniform vec4 uSu; uniform float uQ; out vec4 sale; ${LOTE}
+        void main() { float tx = uSu.z / uSu.w, v = clamp(1.5 - tx, 0., 1.); vec2 p = (gl_FragCoord.xy / uSu.w - .5) * uSu.z + uSu.xy, q = mat2(.8, .6, -.6, .8) * p; vec3 c;
+          if (uQ > 2.5) c = clase(0, .9); else if (uQ > 1.5) c = mix(clase(4, .5 * olas(q / .8)) * .92, clase(1, .5 * olas(q / .6 + 3.)), sube(.38, .52, olas(q / 1.7)));
+          else if (uQ > .5) c = mix(clase(4, .35), clase(3, .3), olas(q / 2.3));
+          else { c = clase(1, .10 + .50 * olas(q / 31.) + .34 * olas(q / 8.3 + 5.)) * (1. + .03 * v * (step(.5, fract(q.x / 4.4)) - .5)); c = mix(c, clase(3, .35), .55 * sube(.68, .86, olas(q / 13. + 31.))); }
+          sale = vec4(c, .42); }`),
       franja: compila(VFRANJA, `in vec2 vA; flat in vec4 vD; flat in vec2 vB; flat in int vK; uniform vec4 uC[16]; uniform vec3 uX; out vec4 sale; void main() { sale = uC[vK]; if (uX.z < .2 && vK > 4 && vK < 11 && uX.y < .5) { float s = (vA.x + vD.w * .047) / 1.8, m = floor(s), l = (s - m) * 1.8, v = abs(vA.y) - vB.y + .95; m = fract(sin(m * 12.9898 + vB.x) * 43758.5453); sale.rgb *= .97 + .045 * m - .10 * clamp((.012 - min(min(l, 1.8 - l), abs(v))) / uX.y + .5, 0., 1.) * clamp(2. - uX.y * 5., 0., 1.); } }`),
       // rayas de carril y pasos de peatones; no pasan por los cruces
       rayas: compila(VFRANJA, `
@@ -538,7 +545,8 @@
     if (k) { const q = g.lin.q = B(sb); g.tramos = S; g.calle = franjas.map((f) => vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, f.v); atr(0, 3, gl.FLOAT); gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(1, 4, gl.SHORT, 12, 0, 1); atr(2, 4, gl.UNSIGNED_BYTE, 12, 8, 1); })); }
     if (F.length) { const q = g.lin.f = B(g.lin.F); g.faros = g.lin.F.map((v, i) => { const c = cl[de[i >> 1]]; return c > 4 && c < 7 ? 32767 : v; }); g.brazos = new Int8Array(Fd); g.nf = F.length / 2; g.foco = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(0, 2, gl.SHORT); }); g.charco = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(0, 2, gl.SHORT, 0, 0, 1); }); }
     // anillos: abanicos de triángulos que el esténcil suma y resta, con los huecos al revés
-    if (nr) { const P2 = new Int16Array(2 * nq), ix = []; g.usos = []; for (let i = 0; i < nq; i++) { P2[2 * i] = X[i]; P2[2 * i + 1] = Y[i]; } for (let i = 0, s = 0; i < nr; i++) { const n = cu[nl + i]; if (!i || us[i] !== us[i - 1]) g.usos.push([us[i], ix.length, 0]); for (let j = 1; j < n - 1; j++) ix.push(s, s + j, s + j + 1); s += n; g.usos.at(-1)[2] = ix.length - g.usos.at(-1)[1]; }
+    if (nr) { const P2 = new Int16Array(2 * nq), ix = []; g.usos = []; for (let i = 0; i < nq; i++) { P2[2 * i] = X[i]; P2[2 * i + 1] = Y[i]; } const ini = [], cl = []; for (let i = 0, s = 0; i < nr; s += cu[nl + i++]) { ini.push(s); const n = cu[nl + i]; let a = 0; for (let j = s, k = s + n - 1; j < s + n; k = j++) a += X[k] * Y[j] - X[j] * Y[k]; cl.push(us[i] < 4 && a > 0 && a < 9e4 ? 10 : us[i]); } // un pasto de menos de 180 m2 es una jardinera
+      for (const i of cl.map((_, i) => i).sort((a, b) => cl[a] - cl[b] || a - b)) { const s = ini[i]; if (g.usos.at(-1)?.[0] !== cl[i]) g.usos.push([cl[i], ix.length, 0]); for (let j = 1; j < cu[nl + i] - 1; j++) ix.push(s, s + j, s + j + 1); g.usos.at(-1)[2] = ix.length - g.usos.at(-1)[1]; }
       g.anillo = vao(() => { B(P2); atr(0, 2, gl.SHORT); B(new Uint32Array(ix), gl.ELEMENT_ARRAY_BUFFER); }); }
     return g; };
   const sueltaTrazos = (g) => { g.v.forEach((v) => gl.deleteVertexArray(v)); g.b.forEach((b) => gl.deleteBuffer(b)); };
@@ -608,6 +616,7 @@
   const relleno = (() => { const v = gl.createVertexArray(); gl.bindVertexArray(v); bufer(new Int16Array([-32000, -32000, 32000, -32000, -32000, 32000, 32000, 32000])); atr(0, 2, gl.SHORT); gl.bindVertexArray(null); return v; })();
   const hueco = gl.createVertexArray(), Tcasas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, Tcasas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 1, 1, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array([255, 0, 0, 0])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); // mientras no llegan las casas de una losa
   // colores del suelo (sRGB) y, en el cuarto dato, qué es: 0 agua, .5 lo demás, 1 calle
+  const ORILLA = [[.16, .16], [-.16, .16], [.16, -.16], [-.16, -.16]];
   const USOS = [null, [.52, .53, .33], [.48, .52, .29], [.45, .57, .30], [.76, .68, .52], [.73, .70, .64], [.45, .54, .34], [.64, .41, .32], [.22, .38, .45], [.38, .63, .69]].map((c, i) => c && [...c, i > 7 ? 0 : .5]);
   const VIAS = [[.68, .61, .50, .5], [.70, .68, .63, .5], [.55, .60, .55, .5], [.71, .68, .62, .5], [.485, .478, .465, .42], [.47, .465, .455, .42], [.47, .465, .455, .42], [.505, .505, .50, 1], [.48, .48, .48, 1], [.475, .475, .475, 1], [.46, .46, .465, 1], [.45, .45, .455, 1], [.50, .47, .43, .5], [.36, .43, .38, .1], [.24, .39, .45, 0], [.25, .39, .43, 0]];
   const tabla = (f) => new Float32Array(16).map((_, c) => f(c)), color = (f) => new Float32Array(Array.from({ length: 16 }, (_, c) => f(c)).flat());
@@ -636,10 +645,13 @@
     // los lotes, antes que los parques: lo que no sea lote los tapa
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); if (ctx.libres.length) aparta(x, y, e); u = usa(P.lotes); ciudad(); gl.uniform1fv(u["uW[0]"], HONDO); gl.uniform1fv(u["uA[0]"], ANCHOS); gl.uniform3f(u.uX, 0, 0, tx); for (const L of con) if (L.c.calle) { pon(1, L.g ? L.g.lote : Tcasas); gl.uniform3f(u.uD, L.x + 1000 - x, L.y - 1000 - y, e); gl.uniform3f(u.uO, L.x + 1000, L.y - 1000, 0); gl.bindVertexArray(L.c.calle[2]); gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 4, L.c.n); } gl.disable(gl.DEPTH_TEST);
     // parques, canchas, plazas y agua: primero su forma en el esténcil y luego el color
-    u = usa(P.mancha); gl.enable(gl.STENCIL_TEST); for (let k = 1; k < 10; k++) { const R = con.filter((L) => L.c.usos && L.c.usos.some((q) => q[0] === k)); if (!R.length) continue;
+    u = usa(P.mancha); gl.enable(gl.STENCIL_TEST); for (let k = 1; k < 11; k++) { const pasto = k < 4 || k > 9, orilla = pasto && tx < .35, R = con.filter((L) => L.c.usos && L.c.usos.some((q) => q[0] === k)); if (!R.length) continue;
       gl.colorMask(false, false, false, false); gl.stencilFunc(gl.ALWAYS, 0, 255); gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.INCR_WRAP); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.DECR_WRAP);
-      for (const L of R) { gl.uniform3f(u.uD, L.x + 1000 - x, L.y - 1000 - y, e); gl.bindVertexArray(L.c.anillo); for (const [q, a, n] of L.c.usos) if (q === k) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, a * 4); }
-      gl.colorMask(true, true, true, true); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO); gl.uniform3f(u.uD, 0, 0, .001); gl.uniform4fv(u.uC, USOS[k]); gl.bindVertexArray(relleno); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      for (const L of R) { gl.bindVertexArray(L.c.anillo); for (const [dx, dy] of orilla ? ORILLA : [[0, 0]]) { gl.uniform3f(u.uD, L.x + 1000 - x + dx, L.y - 1000 - y + dy, e); for (const [q, a, n] of L.c.usos) if (q === k) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, a * 4); } }
+      gl.colorMask(true, true, true, true); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.bindVertexArray(relleno); if (pasto) { u = usa(P.prado); gl.uniform4f(u.uSu, x, y, s, Q.tapete); } gl.uniform3f(u.uD, 0, 0, .001);
+      // el pasto se dibuja cuatro veces, corrido un poco a cada lado: donde caen las cuatro es pasto y donde faltan, su orilla
+      if (orilla) { gl.stencilOp(gl.INCR, gl.KEEP, gl.KEEP); gl.uniform1f(u.uQ, k > 9 ? 3 : 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.stencilFunc(gl.EQUAL, 0, 3); }
+      gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO); if (pasto) gl.uniform1f(u.uQ, k > 9 ? 2 : 0); else gl.uniform4fv(u.uC, USOS[k]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (pasto) u = usa(P.mancha); }
     gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     const m = s > 1100 ? 1 : 0, calles = (n) => { for (const L of con) if (L.c.calle) { gl.uniform3f(u.uD, L.x + 1000 - x, L.y - 1000 - y, e); gl.bindVertexArray(L.c.calle[n]); gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, franjas[n].n, L.c.n); } };
     u = usa(P.franja); PASOS.forEach(([w, c], i) => { if (i === 1 && tx > .6) return; gl.uniform1fv(u["uW[0]"], w); gl.uniform4fv(u["uC[0]"], c); gl.uniform3f(u.uX, 0, i ? 0 : tx, .1 + i * .2); calles(m); });
