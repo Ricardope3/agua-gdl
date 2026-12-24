@@ -27,6 +27,8 @@ for (const tipo of tipos) {
   const P = pista(tipo); P.corre(8); pide(Math.hypot(P.yo.x, P.yo.y) < .05 && [P.yo.z, P.A.f.p[2]].every(Number.isFinite), `${tipo}: parado se movió ${f(Math.hypot(P.yo.x, P.yo.y) * 100)} cm en 8 s (menos de 5)`);
   // contra una pared a cien: ni la cruza ni se dispara
   const muro = Math.max(6, de * .6), M = pista(tipo, { contra: (x, y, R, z0, z1, fn) => { if (y + R > muro) fn({ nx: 0, ny: -1, hondo: y + R - muro, que: 0, alto: 6, cosa: null }); } }).pon(de); M.corre(4, { acelera: 1 }); pide(M.yo.y < muro + .3 && [M.yo.x, M.yo.y, M.yo.z, M.yo.r].every(Number.isFinite) && M.A.golpes > 3, `${tipo}: contra la pared quedó en ${f(M.yo.y)} m de ${f(muro, 0)}, golpes ${f(M.A.golpes)}`);
+  // una banqueta de 15 cm y, un metro después, una barda de 60: el brinco no la salva
+  const Q = pista(tipo, { piso: (x, y) => y > muro - 1 ? .15 : 0, contra: (x, y, R, z0, z1, fn) => { if (z0 < .75 && y + R > muro) fn({ nx: 0, ny: -1, hondo: y + R - muro, que: 0, alto: .75, cosa: null }); } }).pon(de); Q.corre(4, { acelera: 1 }); pide(Q.yo.y < muro + .3 && Q.A.golpes > 3, `${tipo}: brincó la barda de 60 cm, quedó en ${f(Q.yo.y)} m de ${f(muro, 0)}`);
   console.log(`${tipo}: 0–100 en ${cien ? f(cien) + " s" : "no llega"}, tope ${f(tope, 0)} km/h, de ${f(de, 0)} a 0 en ${f(frena)} m, de lado ${f(ay, 2)} g; ${f(lado)} cm en 200 m; 30/60/144: ${f(aparta, 2)} m`); }
 
 // coche contra coche: se reparten el golpe, no se enciman y no sale velocidad de la nada
