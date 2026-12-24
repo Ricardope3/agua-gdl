@@ -1,6 +1,6 @@
 // La Glorieta Chapalita de cerca: el jardín redondo con su kiosco, su fuente, sus caminos y los cuadros que se venden bajo los árboles.
 // Dónde queda cada cosa lo dice OpenStreetMap (el círculo, el arroyo, el kiosco, la fuente, la caseta y quince bancas); cómo se ve, fotos de la calle de 2018 (KartaView, CC BY-SA 4.0) y una de los pintores de 2005 (Wikimedia Commons, CC BY-SA 2.5).
-// Los caminos de adentro, las flores, los cuadros y la gente son inventados. Todo va en metros desde el centro del arroyo: x al este, y al norte
+// Los caminos de adentro, la caseta por fuera, las flores, los cuadros con sus lámparas y la gente son inventados. Todo va en metros desde el centro del arroyo: x al este, y al norte
 (() => {
   const X = -5614.35, Y = -462.12, TAU = Math.PI * 2, G = Math.PI / 180, KIOSCO = [-15.75, .87], FUENTE = [47.25, .97], CASETA = [20.35, 32.12], PLAZUELA = [4.6, -30.5], SETOS = [17.5, -17];
   // el arroyo va de 59.9 a 70.7; luego, hacia adentro: guarnición, franja de pasto con jacarandas, andador, bordo de ladrillo y el jardín
@@ -202,7 +202,7 @@
     extras.push((ojo) => { const lejos_ = chico ? 150 : 260; if (!cerca2(X, Y, ojo, lejos_ + 60)) return; for (const p of GENTE) { const D = Math.hypot(p.x - ojo[0], p.y - ojo[1], p.z - ojo[2]); if (D > lejos_) continue; const n = p.n + (D < (chico ? 14 : 30) ? "" : "L"); mete(mov[n] ||= monton(n, gl.DYNAMIC_DRAW), p.x, p.y, p.z, p.e, Math.cos(p.g), Math.sin(p.g), p.f, p.hace, p.a, p.b); mete(mov.sombrita ||= monton("sombrita", gl.DYNAMIC_DRAW), p.x, p.y, p.z, p.e, Math.cos(p.g), Math.sin(p.g)); } });
 
     // ---- de noche: los faroles, los foquitos y el foco del kiosco ----
-    C.luces?.push({ c: [...FAR.map(([x, y], i) => [X + x, Y + y, i < 23 ? 8.5 : 7, .62]), [X + KIOSCO[0], Y + KIOSCO[1], 9, .8], [X + FUENTE[0], Y + FUENTE[1], 8, .5], ...LAMP.map(([x, y]) => [X + x * 1.012, Y + y * 1.012, 6.5, .95])], f: LAMP.map(([x, y, g]) => [X + x + .27 * Math.cos(g * G) - .02 * Math.sin(g * G), Y + y + .27 * Math.sin(g * G) + .02 * Math.cos(g * G), Z(x, y) + 1.93, .20, .90, .64, .36]) }); C.alumbra?.();
+    C.luces?.push({ c: [...FAR.map(([x, y], i) => i < 22 ? [X + x, Y + y, 6, .4] : [X + x, Y + y, 7, .62]), [X + KIOSCO[0], Y + KIOSCO[1], 9, .8], [X + FUENTE[0], Y + FUENTE[1], 8, .5], ...LAMP.map(([x, y, g]) => [X + x + .4 * Math.cos(g * G), Y + y + .4 * Math.sin(g * G), 1.3, .8])], f: LAMP.map(([x, y, g]) => [X + x + .27 * Math.cos(g * G) - .02 * Math.sin(g * G), Y + y + .27 * Math.sin(g * G) + .02 * Math.cos(g * G), Z(x, y) + 1.93, .20, .90, .64, .36]) }); C.alumbra?.();
     C.solidos.push((x0, y0, x1, y1, p) => { if (x1 < X - 62 || x0 > X + 62 || y1 < Y - 62 || y0 > Y + 62) return; for (const s of SOL) if (s[0] + s[2] > x0 && s[0] - s[2] < x1 && s[1] + s[3] > y0 && s[1] - s[3] < y1) p(...s); });
     return () => ({ chapalita: { arboles: ARB.length, puestos: n, gente: GENTE.length, faroles: FAR.length } });
   }
