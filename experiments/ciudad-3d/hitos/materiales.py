@@ -103,7 +103,7 @@ def basicos():
     hojas('follaje', '#3f6b34', '#6c9444', '#86a94f'); hojas('follaje2', '#4d7440', '#7f9c4a', '#a2b257'); hojas('follaje3', '#355c33', '#557f3c', '#6f9347'); liso('tronco', '#6b5846', '#57473a'); agua()
     piedra('gris_e', '#b5b0a6', '#8f8a82', '#7d7872', .13, 3.4, .01, .2, .1, .4, .1, .1); liso('gris_o', '#6d7076', '#5c5f66', sucio=.4)
     liso('cantera_f', '#b9a68c', '#a8957c', sucio=.45); liso('farol', '#f0ead8', '#e9e0c8', bump=0, sucio=.1, luz='#ffd28a', brillo=1.6)
-    losas('plaza', '#d9c9ae', '#cdbb9d', '#b7a58a', 1.2, .6); losas('banqueta', '#d6cbb8', '#cbbfaa', '#b9ad98', 1.5); losas('calle', '#9a9690', '#918d88', '#969289', 40, 40, 0, .16); losas('adoquin', '#b3a591', '#a4957f', '#8c7f6c', .5, .25, .03); liso('raya', '#ece6d8', mancha=.3); losas('tierra', '#cdb48c', '#c3a87f', '#c8ae86', 30, 30, 0); pasto('pasto'); pasto('jardin', '#4f7d38', '#739a48'); losas('guarnicion', '#e4dccb', '#dad0bd', '#c9bfac', 1., .5)
+    losas('plaza', '#d9c9ae', '#cdbb9d', '#b7a58a', 1.2, .6); losas('banqueta', '#d6cbb8', '#cbbfaa', '#b9ad98', 1.5); losas('calle', '#62605c', '#5b5956', '#5f5d59', 40, 40, 0, .16); losas('adoquin', '#b3a591', '#a4957f', '#8c7f6c', .5, .25, .03); liso('raya', '#ece6d8', mancha=.3); losas('tierra', '#cdb48c', '#c3a87f', '#c8ae86', 30, 30, 0); pasto('pasto'); pasto('jardin', '#4f7d38', '#739a48'); losas('guarnicion', '#e4dccb', '#dad0bd', '#c9bfac', 1., .5)
     liso('flor_roja', '#c2453a', '#d9774a', grano=.4, bump=0); liso('flor_amarilla', '#e0b43c', '#efd070', grano=.4, bump=0)
     liso('flores', '#b8504a', '#d58a4e', grano=.35); liso('vecino', '#d8c9ae', sucio=0, mancha=.1, bump=0)
 def suelos():

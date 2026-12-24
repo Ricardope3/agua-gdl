@@ -249,11 +249,15 @@ window.__flujo = (opciones) => {
   const cadaLosa = (x, y, r, fn) => { for (let i = floor((x - r - X0) / LADO); i <= floor((x + r - X0) / LADO); i++) for (let j = floor((Y1 - y - r) / LADO); j <= floor((Y1 - y + r) / LADO); j++) fn(i, j); };
   const adelanta = (x, y, r) => cadaLosa(x, y, r, pide), faltan = (x, y, r) => { let n = 0; cadaLosa(x, y, r, (i, j) => { const k = i + "," + j; if (base.has(k) && !losas.get(k)) n++; }); return n; };
   function centra(x, y, r) { cx = x; cy = y; R = r; fallo = 0; adelanta(x, y, r); hecho = false; }
+  // las glorietas: su centro, de su centro a la orilla de adentro del arroyo (r) y a la de afuera (R)
+  let rondas = []; const redondea = () => { const de = new Map(), ya = new Set(); rondas = []; for (const D of vias) if (D.e.ring) for (const J of [D.J0, D.J1]) if (J) (de.get(J) || de.set(J, []).get(J)).push(D.e);
+    for (const D of vias) if (D.e.ring && !ya.has(D.e)) { const l = [D.e]; ya.add(D.e); for (let i = 0; i < l.length; i++) for (const J of [l[i].JA, l[i].JB]) for (const e of de.get(J) || []) if (!ya.has(e)) { ya.add(e); l.push(e); } let n = 0, x = 0, y = 0, r = 1e9, R = 0; for (const e of l) for (let i = 0; i < e.S.length - 1; i++) { const m = e.S[i + 1] - e.S[i]; n += m; x += m * (e.X[i] + e.X[i + 1]) / 2; y += m * (e.Y[i] + e.Y[i + 1]) / 2; } x /= n; y /= n; for (const e of l) { const w = e.w * (e.n[0] + e.n[1]) / 2; for (let i = 0; i < e.S.length; i++) { const d = hypot(e.X[i] - x, e.Y[i] - y); r = min(r, d - w); R = max(R, d + w); } } if (r > 3 && n > 5 * r) rondas.push({ x, y, r, R, e: l[0].id }); } };
+  const dentro = (x, y, m = 0) => rondas.some((q) => hypot(x - q.x, y - q.y) < q.R + m);
   const mide = (D) => D.cerrada ? 0 : (D.s1 - D.s0) * D.n / cada(D.e.cl) * (D.e.priv ? .3 : 1);
   function reune() {
     hecho = true; const A = new Set(), V = new Set(); for (const l of losas.values()) if (l) for (const J of l.mios) { const d = hypot(J.x - cx, J.y - cy); if (d < R || activos.has(J) && d < R + 50) A.add(J); }
     for (const J of A) for (const B of J.br) { if (B.ent) V.add(B.ent); if (B.sale) V.add(B.sale); } let t = 0; for (const D of V) t += mide(D); factor = min(1, tope / max(1, t)); espera = t * factor;
-    activos = A; const nuevas = [...V].filter((D) => !vias.has(D)), viejas = vias; vias = V; for (const D of viejas) if (!V.has(D)) D.vivo = false;
+    activos = A; const nuevas = [...V].filter((D) => !vias.has(D)), viejas = vias; vias = V; for (const D of viejas) if (!V.has(D)) D.vivo = false; redondea();
     for (const c of coches) { const p = c.r[c.r.length - 1].p; if (p.carril ? !V.has(p.D) : !A.has(p.J)) c.fin = true; }
     const q = [...A].filter((J) => !J.K && !J.armando).sort((a, b) => hypot(a.x - cx, a.y - cy) - hypot(b.x - cx, b.y - cy)); for (const J of q) { J.armando = true; cola(arma(J)); } cola(puebla(nuevas)); borde = [...V].filter((D) => !D.J0 || !A.has(D.J0));
   }
@@ -276,5 +280,5 @@ window.__flujo = (opciones) => {
     if (aparte) aparte(mete);
   }
   function corre(dt) { if (abs(hora() - hora0) > .2) { hora0 = hora(); hecho = false; } if (!hecho) reune(); restos = min(restos + dt, PASO * 4); while (restos >= PASO) { restos -= PASO; T += PASO; estorba(); entra(); for (const c of coches) anda(c); formados(); for (const c of coches) avanza(c); let n = 0; for (const c of coches) if (c.fin) borraCoche(c); else coches[n++] = c; coches.length = n; } return restos / PASO; }
-  return { adelanta, faltan, get hecho() { return hecho; }, get fallo() { return fallo; }, get atorados() { return atorados; }, mira1: (c) => { anda(c); return { hueco, vl, tope0 }; }, verdeHace, cruces, losas, tareas, da, centra, corre, estorbos, estado, ciclo, arma, enCalle, enPaso, rumbo, proyecta, cercaDe, por, vaEn, sEn, cierra, set aparte(f) { aparte = f; }, set visto(f) { visto = f; }, saca: (c) => { c.fin = true; }, get T() { return T; }, get coches() { return coches; }, get activos() { return activos; }, get vias() { return vias; }, get factor() { return factor; } };
+  return { get rondas() { return rondas; }, dentro, adelanta, faltan, get hecho() { return hecho; }, get fallo() { return fallo; }, get atorados() { return atorados; }, mira1: (c) => { anda(c); return { hueco, vl, tope0 }; }, verdeHace, cruces, losas, tareas, da, centra, corre, estorbos, estado, ciclo, arma, enCalle, enPaso, rumbo, proyecta, cercaDe, por, vaEn, sEn, cierra, set aparte(f) { aparte = f; }, set visto(f) { visto = f; }, saca: (c) => { c.fin = true; }, get T() { return T; }, get coches() { return coches; }, get activos() { return activos; }, get vias() { return vias; }, get factor() { return factor; } };
 };
