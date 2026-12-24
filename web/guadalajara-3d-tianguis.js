@@ -186,7 +186,7 @@
 })());
 
 // ---- los tianguis: cada uno, sus calles (ejes), qué vende y qué día se pone. Otro archivo planta el suyo con (window.__tianguis ||= []).push({ … }), antes o después de que cargue éste ----
-// ejes: [[x, y, x, y…]…] por en medio del pasillo; a: metros del eje al centro de cada puesto (2.32 Tonalá, 2.75 en calle); vende: [[clase, peso]…]; dia: 0 domingo … 6 sábado, o nada si sale siempre; vista: su botón, que también lo pone; por: cuánta gente pasa; piso: contorno de losas, si no es la calle
+// ejes: [[x, y, x, y…]…] por en medio del pasillo; a: metros del eje al centro de cada puesto (2.32 Tonalá, 2.75 en calle); vende: [[clase, peso]…]
 {
   const TONALA = [["tt_playeras", 2], ["tt_blusas", 2], ["tt_lamparas", 1.6], ["tt_jabones", 1.4], ["tt_canastas", 1.6], ["tt_chanclas", 1], ["tt_loza", 1.4], ["tt_vitro", 1.2], ["tt_tazas", 1.2], ["tt_vidrio", 1.4], ["tt_calaveras", 1.2], ["tt_soles", 1]];
   const USADO = [["tb_monton", 2.6], ["tb_ganchos", 2.6], ["tb_fierros", 2.4], ["tb_libros", 1.2], ["tb_fruta", 1.4], ["tb_botanas", 1.1], ["tb_doblada", 1.5], ["tb_comida", 1.3], ["tb_tenis", 1.6], ["tb_juguetes", 1.6], ["tt_chanclas", .5]];
@@ -196,10 +196,10 @@
   (window.__pisos ||= []).push({ t: 4, eje: 1.3007, de: [10690.9, -5000], z: .055, p: SUELO });
   const LISTA = [{ ejes: [[10669.4, -5078, 10679.95, -5040, 10690.9, -5000, 10693.9, -4989]], a: 2.32, vende: TONALA, semilla: 71, por: 260, libre: [SUELO] },
     // tres cuadras de Juan R. Zavala, donde el mapa del Ayuntamiento pone dos hileras encontradas. cruces: el centro de cada bocacalle y hacia dónde corre
-    { ejes: [[2924.3, 1014.4, 2956.7, 1119.6], [2960.2, 1131.1, 2991.6, 1234.5], [2994.5, 1244.0, 3010, 1293.7]], cruces: [[2958.45, 1125.3, 2.841], [2993.0, 1239.2, -.300]], a: 2.75, vende: USADO, semilla: 311, por: 420, dia: 0, vista: "baratillo" },
+    { ejes: [[2924.3, 1014.4, 2956.7, 1119.6], [2960.2, 1131.1, 2991.6, 1234.5], [2994.5, 1244.0, 3010, 1293.7]], cruces: [[2958.45, 1125.3, 2.841], [2993.0, 1239.2, -.300]], a: 2.75, vende: USADO, semilla: 311, por: 420 },
     // y dos de colonia, del mismo mapa: Andrés Terán, en Santa Teresita, y Hacienda La Purísima, en Talpita
-    { ejes: [[-2032.9, 1559.5, -2030.9, 1626.4], [-2030.6, 1637.4, -2028.5, 1704.5]], a: 2.75, vende: COLONIA, semilla: 523, por: 300, dia: 0, vista: "teresita" },
-    { ejes: [[4777.3, 2757.2, 4939.6, 2827.6]], a: 2.75, vende: COLONIA, semilla: 787, por: 260, dia: 2, vista: "talpita" }];
+    { ejes: [[-2032.9, 1559.5, -2030.9, 1626.4], [-2030.6, 1637.4, -2028.5, 1704.5]], a: 2.75, vende: COLONIA, semilla: 523, por: 300 },
+    { ejes: [[4777.3, 2757.2, 4939.6, 2827.6]], a: 2.75, vende: COLONIA, semilla: 787, por: 260 }];
 
   // una hilera a cada lado del eje. Cada puesto lleva su lugar y su suerte: el motor reparte por orden de llegada, y los archivos no llegan siempre en el mismo orden
   const hilera = (M, p, ve, semilla, desde = 0) => {
@@ -219,9 +219,6 @@
     for (const p of M.ejes) C.trafico?.cierra?.(p); const L = M.ejes.flat(), X = L.filter((_, i) => !(i & 1)), Y = L.filter((_, i) => i & 1); M.x = (Math.min(...X) + Math.max(...X)) / 2; M.y = (Math.min(...Y) + Math.max(...Y)) / 2; M.r = Math.hypot(Math.max(...X) - M.x, Math.max(...Y) - M.y);
     // quienes van de paso, por en medio y para los dos lados: los reparte el motor de las banquetas y aquí se dibujan con el elenco. t los tapa allá para que no salgan dos veces
     M.pasillo = [M.ejes.flat()].map((p) => ({ k: "tianguis-" + abiertos.length, r: V.traza(p), an: .5 + (M.a - 2.32), por: M.por || 260, t: [[-1, 1e9]] })); abiertos.push(M); };
-  // se pone en su día, con la hora de Guadalajara, o cuando alguien abre su vista
-  const hoy = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Date().toLocaleDateString("en-US", { timeZone: "America/Mexico_City", weekday: "short" }));
-  const llega = (M) => { const suya = () => location.hash === "#" + M.vista; if (M.dia == null || M.dia === hoy || suya()) return abre(M); if (!M.vista) return; document.querySelector(`[data-vista="${M.vista}"]`)?.addEventListener("click", () => abre(M)); addEventListener("hashchange", () => suya() && abre(M)); };
   V.paseosMas.push(() => abiertos.flatMap((M) => M.pasillo));
   V.extras.push((ojo, anda) => { if (C.noche > .55) return; for (const w of V.paseos()) if (w.k.startsWith("tianguis-")) for (const p of w.q) { if (p.quien === undefined) { p.quien = van++ % PASAN.length; const G = PASAN[p.quien][1]; p.e = (G.talla[0] + G.talla[1]) / 2; } V.en(aqui, p.s, w.r); const lado = p.l * w.an + p.g * .22, x = aqui[0] - aqui[3] * lado, y = aqui[1] + aqui[2] * lado, d = Math.hypot(x - ojo[0], y - ojo[1]); if (d > V.Q.radio || d < 2.8 && ojo[2] - C.altura(x, y) < 3) continue; // nadie encima de la cámara
       const n = PASAN[p.quien][0]; mete(V.movil(d > 45 ? "persona" : d > 14 ? n + "L" : n), x, y, C.altura(x, y) + .06, p.e, aqui[2] * p.g, aqui[3] * p.g, p.f, !anda || p.v0 === 0 ? 0 : d > 45 ? 1 : 45, p.a, p.b); } });
@@ -230,6 +227,7 @@
   // la gente no hace sombra aquí, pero gasta la misma suerte que en el motor
   const arma = (M) => { const m = {}; for (const q of C.puestos.sitios()) { if (q.f.mercado !== M) continue; const d = suerte(q.n * 101 + 7), pon = (fig, dx = 0, dy = 0, g = 0, a, b, { e = 1, z = 0, fase = d() * 40 } = {}) => { const c = Math.cos(g), s = Math.sin(g); mete(m[fig] ||= monton(fig, C.gl.STATIC_DRAW), q.X + q.c * dx - q.s * dy, q.Y + q.s * dx + q.c * dy, q.z + z, e, q.c * c - q.s * s, q.s * c + q.c * s, fase * 0, 0, 0xffffffff, 0xffffffff); }; pon.trae = () => {}; pon.quien = (nom, dx, dy, g, a, b, o = {}) => { for (let i = (o.e ? 4 : 5) + !a + !b; i--;) d(); }; q.k.arma(d, pon, q.f); } const l = Object.values(m); l.forEach(sube); return l; };
   const VE = chico ? 160 : 380; proyecta.push((ojo) => C.noche > .55 ? [] : abiertos.flatMap((M) => cerca2(M.x, M.y, ojo, VE + M.r) ? M.sombras ||= arma(M) : []));
-  LISTA.forEach(llega); const antes = window.__tianguis || []; window.__tianguis = { push: llega }; antes.forEach(llega);
+  // el mapa los tiene puestos todos los días; cuál es el suyo lo dice la página. Otro archivo pone el suyo con (window.__tianguis ||= []).push({ ejes, a, vende, semilla, por })
+  LISTA.forEach(abre); const antes = window.__tianguis || []; window.__tianguis = { push: abre }; antes.forEach(abre);
 });
 }
