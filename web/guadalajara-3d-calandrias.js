@@ -88,6 +88,7 @@
     vara(h, [.10, .42, .10], [.10, .42, -.24], .05, [.30, .17, .12]); h.caja(.15, .42, -.32, .24, .08, .08, [.30, .17, .12], FIJO); };
   const chaparreras = (h, fino) => { for (const s of [1, -1]) { funda(h, [[-.02, s * .06, .54, .10, .10], [.12, s * .27, .42, .10, .10], [.20, s * .36, .24, .085, .090], [.10, s * .38, -.02, .070, .075], [.03, s * .38, -.22, .055, .060]], fino ? 9 : 5, UNO, T2); h.caja(.08, s * .38, -.30, .27, .09, .09, [.30, .18, .12], FIJO); } };
   const gala = (nom, o, monta, x, mas) => { for (const fino of [1, 0]) window.__porPartes(FIG, "p_" + nom + (fino ? "" : "L"), function* () { const h = hoja(); yield* P.partes(h, { manga: 2, cuello: 1, zapato: [.40, .27, .18], suela: [.22, .17, .14], fuera: 0, ...o, asiento: monta ? 1 : 0, fino }); yield; if (monta) sinPiernas(h); mas(h, fino); const c0 = h.v.length, ho = hoja(); window.__sombrero(ho, [.95, .92, .83], [.90, .86, .76], [.80, .66, .36], fino, .12); for (const q of ho.v) { if (monta) { q[2] += .54 - .865; if (q[6]) q[6] += .54 - .865; } h.v.push(q); } return h; }); G["p_" + nom] = { talla: [1, 1], hace: 0, ...x }; };
+  window.__monta = { vara, sinPiernas, chaparreras }; // para quien monta en otros archivos
   gala("escaramuza", { mujer: 1, abajo: "pantalon", pelo: "atado", amarra: [.86, .16, .20], piel: 1, brazos: [SUELTA, SUELTA] }, 1, { sentada: 1 }, falda);
   gala("charro1", { bigote: 1, piel: 2, pelo: "corto", panza: .3, cinto: 1, brazos: [SUELTA, "cuelga"] }, 1, { sentada: 1 }, chaparreras);
   // el que florea: la reata gira arriba de él
