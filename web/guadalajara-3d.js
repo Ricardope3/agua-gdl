@@ -1049,14 +1049,14 @@
   // ---- arranque ----
   (async () => {
     IDX = null; const idx = await (await pide("/ciudad/indice.json", { cache: "no-cache" })).json(); V = "?v=" + idx.version; const [rel, tb, tl, tf, tfl] = await Promise.all([abre("/ciudad/relieve.gz" + V), ...["base", "base-l", "fuera", "fuera-l"].map(async (n) => subeImagen(await imagen(`/ciudad/${n}.webp${V}`), 0, 0))]);
-    Tbase = { c: tb, l: tl }; Tfuera = { c: tf, l: tfl }; const b = new Uint8Array(rel); let o = 0;
+    Tbase = { c: tb, l: tl }; Tfuera = { c: tf, l: tfl }; let b = new Uint8Array(rel), o = 0;
     const malla = ({ w, h }) => { const n = w * h, z = new Uint16Array(n); for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) z[k] = (b[o + k] | b[o + n + k] << 8) + (i ? z[k - 1] : j ? z[k - w] : 0); o += 2 * n; return z; }; // en decímetros
     const sube = (d, w, h) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, w, h, 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, d); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST); return t; };
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); Zd = malla(idx.denso); allana(Zd, idx.denso); Tz = sube(Zd, idx.denso.w, idx.denso.h); const F = idx.fuera, Zf = malla(F); Tzf = sube(Zf, F.w, F.h);
     // las lomas de lejos van en trozos de 25 cuadros de 240 m, cada uno con su altura menor y mayor, para dibujar solo los que se ven; los que caen enteros bajo la ciudad no hacen falta
     for (let j = 0; j < 19; j++) for (let i = 0; i < 14; i++) { const x = 636000 - idx.origen[0] + i * 6000, y = 2326000 - idx.origen[1] - j * 6000, X = OX0 - idx.origen[0], Y = OY1 - idx.origen[1]; if (x >= X && x + 6000 <= X + 49000 && y <= Y && y - 6000 >= Y - 48000) continue;
       let a = 1e9, z = 0; for (let r = Math.max(0, j * 50 - 1); r < Math.min(F.h, j * 50 + 52); r++) for (let c = Math.max(0, i * 50 - 1); c < Math.min(F.w, i * 50 + 52); c++) { const q = Zf[r * F.w + c]; if (q < a) a = q; if (q > z) z = q; } lomas.push([x, y - 6000, x + 6000, y, a / 10, z / 10]); }
-    densidad = b.slice(o); Tl = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, Tl); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 408, 400, 0, gl.RED, gl.UNSIGNED_BYTE, densidad); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
+    densidad = b.slice(o); Tl = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, Tl); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 408, 400, 0, gl.RED, gl.UNSIGNED_BYTE, densidad); b = null; for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
     idx.lugares["Tratadora El Ahogado"] = [9790, -17850]; // el índice publicado la pone 340 m al suroeste; lugares.py ya está corregido, quitar esto cuando se vuelva a hornear
     IDX = idx; const hay = new Map(idx.losas.map((l) => [l[0] + "-" + l[1], l]));
     for (let j = 0; j < 24; j++) for (let i = 0; i < 25; i++) { const l = hay.get(i + "-" + j), x = OX0 + i * LADO - idx.origen[0], y = OY1 - j * LADO - idx.origen[1], an = i === 24 ? 1000 : LADO; losas.push({ i, j, x, y, ancho: an, z: altura(x + 1000, y - 1000), n: l ? l[2] : 0, fino: l ? l[3] : 0, conC: l ? l[4] : 0, dist: 1e9 }); }
