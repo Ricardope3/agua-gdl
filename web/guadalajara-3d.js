@@ -772,7 +772,7 @@
   // ---- vuelos ----
   // lugar o [x, y], distancia, rumbo y altura en grados, metros sobre el suelo, y cuánto más lejos en una pantalla vertical
   const VISTAS = { inicio: [[330, 775], 520, 72, 17, 10, 1], ciudad: [[-1000, -6500], 33000, 180, 33], centro: ["Guadalajara", 1500, 25, 26], catedral: [[163, 789], 175, 68, 13, 24], degollado: [[398, 782], 130, 83, 9, 9], cabanas: [[1120, 770], 260, 49, 24, 8], expiatorio: [[-1048, 385], 145, 27, 11, 21],
-    basilica: [[-4560, 5629], 135, -78, 13, 13, 1.35], puente: [[-4677, -618], 170, 12, 12, 14, 1.4], arcos: [[-3759, 454], 70, 90, 8, 8], minerva: [[-4022, 452], 75, 63, 18, 5], chivas: [[-11864, 1182], 150, 117, 38, 2, 1.25], linea3: [[-649, 3232], 112, 60, 18, 8, 1.25], tianguis: [[10680.6, -5039], 6.5, 15, 3, 1.5, 1], tejuino: [[120.6, 746], 17, 56, 8, 1.6, 1.75], simi: [[2275.6, 1482], 13.2, 123, 8, 1.6, 1], tonala: [[11118, -4948], 78, -74, 12, 7, 1.3], marcha: [[-3540, 1596], 50, -24, 17, 2], akron: [[-11876, 1188], 420, 117, 15, 18], jalisco: [[2113, 3899], 400, 115, 24, 10], andares: ["Andares", 1500, 60, 22], tlaquepaque: [[3823, -3358], 25, 268, 3, 2.6, 1], colomos: ["Los Colomos", 1700, -70, 26], barranca: ["Barranca de Huentitán", 4700, -140, 24],
+    basilica: [[-4560, 5629], 135, -78, 13, 13, 1.35], puente: [[-4677, -618], 170, 12, 12, 14, 1.4], arcos: [[-3759, 454], 70, 90, 8, 8], minerva: [[-4022, 452], 75, 63, 18, 5], chivas: [[-11864, 1182], 150, 117, 38, 2, 1.25], linea3: [[-649, 3232], 112, 60, 18, 8, 1.25], plaza: [[100, 787.5], 87, 86.8, 6.5, 26.6, [50, 86.8, -.8, 16.6]], tianguis: [[10680.6, -5039], 6.5, 15, 3, 1.5, 1], tejuino: [[120.6, 746], 17, 56, 8, 1.6, 1.75], simi: [[2275.6, 1482], 13.2, 123, 8, 1.6, 1], tonala: [[11118, -4948], 78, -74, 12, 7, 1.3], marcha: [[-3540, 1596], 50, -24, 17, 2], akron: [[-11876, 1188], 420, 117, 15, 18], jalisco: [[2113, 3899], 400, 115, 24, 10], andares: ["Andares", 1500, 60, 22], tlaquepaque: [[3823, -3358], 25, 268, 3, 2.6, 1], colomos: ["Los Colomos", 1700, -70, 26], barranca: ["Barranca de Huentitán", 4700, -140, 24],
     zapopan: [[-4148, 5542], 82, -81, 14, 8, 1.25],
     casonas: [[-1787, 513], 40, 22, 12, 5, 1.55],
     ahogado: ["Presa El Ahogado", 4200, 165, 22], pintas: ["Presa de las Pintas", 2300, -20, 26], pp1: ["Potabilizadora 1, Miravalle", 1100, -30, 32], pp2: ["Potabilizadora 2, Las Huertas", 1100, 20, 32], pp3: ["Potabilizadora 3, San Gaspar", 1300, 60, 28], pp4: ["Potabilizadora 4, Toluquilla", 1100, 160, 32] };
@@ -781,7 +781,7 @@
   // la marcha se explica al ir a verla; se quita al ir a otro lugar o al prender una capa
   let relato = null; const cuenta = (si) => { if (si && encendida) enciende(""); if (si && !relato) { relato = panel("marcha", "Marcha por el agua, 11 de octubre"); relato.querySelector(".cuerpo").innerHTML = $("#relato").innerHTML; Object.assign(relato.dataset, { abre: "Qué pasó", cierra: "Ocultar" }); relato.querySelector(".cuerpo").tabIndex = -1; relato.setAttribute("aria-label", "Marcha del 11 de octubre"); despliega(relato, ancho > 620); } if (relato) { relato.hidden = !si; topes(); } };
   let vuelo = null, paseo = -1; const gr = Math.PI / 180;
-  const destino = (v) => { const [l, d, r, a, h = 0, k = 1.15] = Array.isArray(v) ? v : VISTAS[v], p = typeof l === "string" ? IDX.lugares[l] : l; return { x: p[0], y: p[1], d: d * (alto > ancho ? k : 1), r: r * gr, a: a * gr, h }; };
+  const destino = (v) => { let [l, d, r, a, h = 0, k = 1.15] = Array.isArray(v) ? v : VISTAS[v]; const p = typeof l === "string" ? IDX.lugares[l] : l; if (alto > ancho) { if (k.length) [d, r, a, h] = k; else d *= k; } return { x: p[0], y: p[1], d, r: r * gr, a: a * gr, h }; };
   const vuela = (v, s) => { const b = destino(v), a = { ...cam }; b.r = a.r + Math.atan2(Math.sin(b.r - a.r), Math.cos(b.r - a.r)); if (quieto.matches) { Object.assign(cam, b); vuelo = null; pausa = performance.now() + 6500; sucio = true; return; }
     const D = Math.hypot(b.x - a.x, b.y - a.y); vuelo = { a, b, t0: performance.now(), s: s || lim(1600 + D * .22, 1800, 5200), alto: Math.max(0, D * .55 - Math.max(a.d, b.d) * .5) }; sucio = true; };
   const botones = [...document.querySelectorAll("[data-vista]")], menus = [...document.querySelectorAll(".barra details")];
@@ -870,7 +870,7 @@
   for (const k in APARTE) { const b = bCapa(k); b.dataset.t = b.textContent; b.addEventListener("click", () => { const no = encendida === k; enciende(no ? "" : k); if (!no) history.replaceState(null, "", "#" + k); else if (location.hash === "#" + k) history.replaceState(null, "", location.pathname); }); }
 
   // lo que llena la calle: guadalajara-3d-NOMBRE.js. Los que agregan algo se anotan solos en window.__figurasMas y window.__vidaMas (guadalajara-3d-vida.js)
-  const CALLE = ["gente", "flujo", "carros", "trafico", "barrio", "simi", "casonas", "vida", "zapopan", "vestuario", "pisos", "puestos", "tonala", "tianguis", "tlaquepaque"];
+  const CALLE = ["gente", "flujo", "carros", "trafico", "barrio", "simi", "casonas", "vida", "zapopan", "vestuario", "pisos", "centro", "puestos", "tonala", "tianguis", "tlaquepaque"];
 
   // ---- el juego: #manejar lo descarga la primera vez y lo abre (juego/juego.js). Espera a que haya calles, coches y gente ----
   let conVida; ctx.calle = new Promise((ok) => { conVida = ok; });
