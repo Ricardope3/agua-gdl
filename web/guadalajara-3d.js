@@ -509,7 +509,7 @@
 
   // ---- dibujo ----
   const pon = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); if (n) gl.activeTexture(gl.TEXTURE0); };
-  const usa = (q, m = vp) => { const u = q.u; gl.useProgram(q.p); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, m); if (u.uN) gl.uniform1f(u.uN, noche); if (u.uCam) gl.uniform3fv(u.uCam, ojo); if (u.uOj) gl.uniform3fv(u.uOj, ojo); if (u.uV) gl.uniform1f(u.uV, ctx.arboles ? ctx.arboles.R : 0);
+  const usa = (q, m = vp) => { const u = q.u; gl.useProgram(q.p); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, m); if (u.uN) gl.uniform1f(u.uN, noche); if (u.uCam) gl.uniform3fv(u.uCam, ojo); if (u.uOj) gl.uniform3fv(u.uOj, ojo); if (u.uV) gl.uniform1f(u.uV, ctx.arboles ? q === P.arbolS ? ctx.arboles.R : ctx.arboles.V : 0);
     if (u.uM0) { const [a, b] = sombras; gl.uniformMatrix4fv(u.uM0, false, a.m); gl.uniformMatrix4fv(u.uM1, false, b.m); gl.uniform4f(u.uSk, a.h / Q.sombra * 3.2, b.h / Q.sombra * 3.2, 1 / Q.sombra, 1 / Q.sombra); } if (u["uGc[0]"]) gl.uniform3fv(u["uGc[0]"], niveles.flatMap((N) => N.s ? [N.x, N.y, 1 / N.s] : [0, 0, 1e9])); return u; };
   let crece = false; // algo sigue en movimiento o quedó para el siguiente cuadro
   const talla = (L, ahora) => { const k = quieto.matches ? 1 : lim((ahora - L.g.nace) / 900, 0, 1); if (k < 1) crece = true; else if (!L.g.listo) { L.g.listo = true; nSombra++; } return 1 - (1 - k) ** 3; };
@@ -521,9 +521,9 @@
     gl.disable(gl.CULL_FACE); u = usa(pt, m); q = u["uQ[0]"];
     for (const L of vis) if (L.g && L.g.contorno && L.dist < Q.ver * 1.15) { gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, talla(L, ahora)); if (q) gl.uniform4uiv(q, L.celdas); gl.bindVertexArray(L.g.contorno); gl.drawElements(gl.TRIANGLES, L.g.corte[Math.ceil(L.g.np * parte(L))], gl.UNSIGNED_INT, 0); } };
   // árboles por cuadros de 250 m; los seguidos con el mismo detalle van juntos
-  const bosque = (u, L, m, minimo, ahora) => { const g = L.g, q = g.cuadros; gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, talla(L, ahora) * lim((Q.arbol - L.dist) / 500, 0, 1)); let n0 = -1, a = 0, b = 0;
+  const bosque = (u, L, m, minimo, ahora) => { const g = L.g, q = g.cuadros, dentro = m === vp && ctx.arboles ? ctx.arboles.V * .84 : 0; gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, talla(L, ahora) * lim((Q.arbol - L.dist) / 500, 0, 1)); let n0 = -1, a = 0, b = 0;
     const saca = () => { if (n0 < 0 || b <= a) return; gl.bindVertexArray(g.arbol[n0]); gl.bindBuffer(gl.ARRAY_BUFFER, g.ab); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, a * 16); if (u.uB) gl.uniform1f(u.uB, n0 ? 0 : 1); gl.drawElementsInstanced(gl.TRIANGLES, copas[n0].n, gl.UNSIGNED_SHORT, 0, b - a); };
-    for (let k = 0; k < 64; k++) { if (q[k] === q[k + 1]) continue; const x = L.x + (k & 7) * 250, y = L.y - (k >> 3) * 250, d = Math.hypot(Math.max(0, x - ojo[0], ojo[0] - x - 250), Math.max(0, y - 250 - ojo[1], ojo[1] - y), Math.max(0, ojo[2] - L.z - 60)); let n = d < Q.hoja ? 0 : d < Q.copa ? 1 : 2; n = Math.max(n, minimo); if (!seVe(x - 6, y - 256, x + 256, y + 6, L.z - 120, L.z + 160, m)) n = -1;
+    for (let k = 0; k < 64; k++) { if (q[k] === q[k + 1]) continue; const x = L.x + (k & 7) * 250, y = L.y - (k >> 3) * 250, d = Math.hypot(Math.max(0, x - ojo[0], ojo[0] - x - 250), Math.max(0, y - 250 - ojo[1], ojo[1] - y), Math.max(0, ojo[2] - L.z - 60)); let n = d < Q.hoja ? 0 : d < Q.copa ? 1 : 2; n = Math.max(n, minimo); if (!seVe(x - 6, y - 256, x + 256, y + 6, L.z - 120, L.z + 160, m) || dentro && Math.hypot(Math.max(Math.abs(x - ojo[0]), Math.abs(x + 250 - ojo[0])), Math.max(Math.abs(y - ojo[1]), Math.abs(y - 250 - ojo[1])), Math.abs(ojo[2] - altura(x + 125, y - 125)) + 160) < dentro) n = -1;
       if (n !== n0 || q[k] !== b) { saca(); n0 = n; a = q[k]; } b = q[k + 1]; } saca(); };
   // tinacos y cuartos de azotea: solo de los edificios cercanos, que se vuelven a juntar cuando la cámara avanza
   let junto = [1e9, 0, 0, 0];
