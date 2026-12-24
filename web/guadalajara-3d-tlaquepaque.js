@@ -1,0 +1,105 @@
+// Andador Independencia, en el centro de Tlaquepaque: el empedrado, los paraguas de 2019 y los focos, con sus cables. Las fachadas son un monumento (experiments/ciudad-3d/hitos/andador.py).
+// La cuenta de `paraguas` está repetida allá, porque la sombra que dan en los muros va horneada: si cambia una, cambia la otra (hitos/andador_prueba.mjs las compara)
+window.__paraguas = () => {
+  let s = 2019; const r = () => (s = s * 16807 % 2147483647) / 2147483647, L = [], R = 35, C = 6;
+  // cuántas veces sale cada color: casi la mitad, rosas
+  const bolsa = [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 8, 9];
+  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
+    const x = 3809.9 + i * 1.06 + (r() - .5) * .34, u = (j + .5 + (i % 2 ? .22 : -.22) + (r() - .5) * .24) / C, y = -3355.05 - 6.95 * u, v = (-3353.6 - y) / 8.8;
+    const z = 7.3 - 1.15 * v - 2 * v * (1 - v) + (r() - .5) * .16; let c = 0; for (let k = 0; k < 6; k++) { c = bolsa[Math.floor(r() * 24)]; if (!L.some((p) => p[7] === c && Math.hypot(p[0] - x, p[1] - y) < 1.75)) break; }
+    L.push([x, y, z, .98 + r() * .16, r() * 6.2832, (r() - .5) * .3, (r() - .5) * .3, c, i]);
+  }
+  return L;
+};
+(window.__vidaMas ||= []).push((V) => {
+  "use strict";
+  const { C } = V, { gl, cam, altura } = C, X = 3802, Y = -3358, Z = altura(X, Y), TELA = [[.87, .24, .50], [.91, .52, .64], [.97, .82, .36], [.94, .60, .20], [.20, .54, .53], [.62, .79, .85], [.23, .42, .68], [.52, .36, .62], [.44, .66, .36], [.84, .28, .24]];
+  const P = window.__paraguas(), F32 = (a) => new Float32Array(a);
+
+  // ---- un paraguas: ocho gajos de tela con la orilla en ondas, varillas y mango; cuelga de la punta, que es su origen ----
+  const tela = [], fierro = [], g8 = Math.PI / 8, pt = (k, d, z) => [Math.cos(k * g8) * d, Math.sin(k * g8) * d, z];
+  const t3 = (L, a, b, c, p) => { for (const q of [a, b, c]) L.push(q[0], q[1], q[2], p, q[3] ?? 0, q[4] ?? 0); };
+  for (let k = 0; k < 16; k += 2) {
+    const o = [0, 0, 0, 1, 0], a = [...pt(k, .29, -.072), 1, .58], m = [...pt(k + 1, .268, -.094), 0, .58], b = [...pt(k + 2, .29, -.072), 1, .58], A = [...pt(k, .5, -.262), 1, 1], M = [...pt(k + 1, .435, -.232), 0, 1], B = [...pt(k + 2, .5, -.262), 1, 1];
+    t3(tela, o, a, m, 0); t3(tela, [0, 0, 0, 1, 0], m, b, 0); t3(tela, a, A, M, 0); t3(tela, a, M, m, 0); t3(tela, m, M, B, 0); t3(tela, m, B, b, 0);
+    // la varilla que abre el gajo, del casquillo a media tela
+    const c = pt(k, .012, -.36), d = pt(k, .3, -.085), n = pt(k + 4, .0035, 0), e = (p, s) => [p[0] + n[0] * s, p[1] + n[1] * s, p[2]]; t3(fierro, e(c, 1), e(d, 1), e(d, -1), 1); t3(fierro, e(c, 1), e(d, -1), e(c, -1), 1);
+  }
+  const curva = (pp, r, p) => { for (let i = 1; i < pp.length; i++) for (let k = 0; k < 4; k++) { const q = (o, j) => [o[0] + Math.cos(j * Math.PI / 2) * o[3], o[1] + Math.sin(j * Math.PI / 2) * o[3] * (o[4] ?? 1), o[2] + Math.cos(j * Math.PI / 2) * o[3] * (o[5] ?? 0)], [a, b] = [pp[i - 1], pp[i]]; t3(fierro, q(a, k), q(b, k), q(b, k + 1), p); t3(fierro, q(a, k), q(b, k + 1), q(a, k + 1), p); } };
+  curva([[0, 0, .07, .004], [0, 0, -.62, .006]], 0, 1); curva([[0, 0, -.6, .011], [0, 0, -.74, .012], [.012, 0, -.785, .012, 1, .5], [.045, 0, -.805, .012, 1, 1], [.078, 0, -.785, .012, 1, .5], [.088, 0, -.745, .01]], 0, 2);
+
+  // ---- cables: uno por hilera de paraguas y, entre ellas, los de los focos ----
+  const cable = (v) => 7.3 - 1.15 * v - 2 * v * (1 - v), foco = (v) => 6.75 - .75 * v - 3 * v * (1 - v), hilos = [], focos = [];
+  const tiende = (x0, x1, f, n = 10) => { for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n; hilos.push(x0 + (x1 - x0) * a, -3353.6 - 8.8 * a, Z + f(a) + .02, x0 + (x1 - x0) * b, -3353.6 - 8.8 * b, Z + f(b) + .02); } };
+  for (let i = 0; i < 35; i++) tiende(3809.9 + i * 1.06, 3809.9 + i * 1.06, cable);
+  for (let i = 0; i < 9; i++) { const a = 3811 + i * 4.2, b = a + (i % 2 ? -1.1 : 1.1); tiende(a, b, foco); for (let k = 1; k < 12; k++) focos.push([a + (b - a) * k / 12, -3353.6 - 8.8 * k / 12, Z + foco(k / 12) - .09]); }
+  // luces que dan en el piso y en la tela: los focos, juntados de cuatro en cuatro, y las de los muros
+  const LUCES = []; for (let i = 0; i < 9; i++) LUCES.push([3811 + i * 4.2, -3356, Z + 5.6, 1], [3811 + i * 4.2, -3360, Z + 5.4, 1]);
+
+  // ---- programas ----
+  const NL = 18, KL = "const vec3 KL = vec3(1., .67, .34);", LAMP = `uniform vec4 uL[${NL}]; float lampara(vec3 p, float a) { float f = 0.; for (int i = 0; i < ${NL}; i++) { vec3 d = (uL[i].xyz - p) / a; float q = 1. + dot(d, d); f += uL[i].w / (q * q); } return f; }`;
+  const cuelga = `layout(location=0) in vec4 q; layout(location=1) in vec2 e; layout(location=2) in vec4 a; layout(location=3) in vec4 b; layout(location=4) in vec3 c; uniform mat4 uVP; uniform vec2 uT;
+    vec3 cuelga(vec3 p) { float t = uT.y * sin(uT.x * 1.1 + b.w), s = uT.y * sin(uT.x * .83 + b.w * 1.7); p *= a.w; float x = cos(b.x), y = sin(b.x); p.xy = vec2(p.x * x - p.y * y, p.x * y + p.y * x); x = cos(b.y + t); y = sin(b.y + t); p.yz = vec2(p.y * x - p.z * y, p.y * y + p.z * x); x = cos(b.z + s); y = sin(b.z + s); p.xz = vec2(p.x * x + p.z * y, p.z * x - p.x * y); return p; }`;
+  const PP = C.compila(`${cuelga} uniform vec3 uCam; uniform float uN; ${LAMP} out vec3 w, r, n; out vec2 k; flat out vec3 col; flat out float pz; out float lz;
+    void main() { vec3 p = cuelga(q.xyz); w = a.xyz + p; r = (a.xyz - uCam) + p; n = cuelga(vec3(q.xy, .3)); k = e; col = c; pz = q.w; lz = uN > 0. ? lampara(w, 1.5) : 0.; gl_Position = uVP * vec4(w, 1.); }`,
+    `${C.LUZ} ${C.SOMBRA} ${KL} in vec3 w, r, n; in vec2 k; flat in vec3 col; flat in float pz; in float lz; out vec4 sale;
+    void main() { vec3 N = normalize(cross(dFdx(r), dFdy(r))), s; if (dot(N, n) < 0.) N = -N; bool dentro = dot(r, N) > 0.; float nl = dot(N, SOL);
+      if (pz > .5) { vec3 m = pz < 1.5 ? vec3(.36, .35, .38) : vec3(.20, .15, .14); s = noche(papel(m, abs(nl), .35, 1.)) + uN * KL * m * lz * .8; }
+      else { float luz = solea(w, N, 1.), t = sube(.0, .55, nl) * luz, d = (1. - abs(k.x)) * k.y * .207, px = fwidth(d) + 1e-5, h = (1. - k.y) * .5;
+        // por dentro, la luz atraviesa la tela y la enciende; donde otro paraguas la tapa, se queda honda
+        s = dentro ? pow(col, vec3(1.25)) * mix(vec3(.74, .64, .72), vec3(1.30, 1.17, 1.02), t) : papel(col, nl, luz, 1.);
+        s *= 1. - (dentro ? .42 : .16) * (1. - sube(.003, .003 + px * 1.4, d)) * (1. - sube(.008, .03, px)); s *= 1. - .14 * (1. - sube(.010, .010 + px, h)) * (1. - sube(.008, .03, px));
+        s = noche(s) + uN * KL * col * lz * (dentro ? 1.15 : .3); }
+      sale = vec4(bruma(s, w), 1.); }`);
+  const PS = C.compila(`${cuelga} void main() { gl_Position = uVP * vec4(a.xyz + cuelga(q.xyz), 1.) + 0. * vec4(e, c.xy); }`, "void main() {}");
+  const PH = C.compila(`layout(location=0) in vec2 q; layout(location=1) in vec3 a; layout(location=2) in vec3 b; uniform mat4 uVP; uniform vec3 uR; out float f; out vec3 w; void main() { w = mix(a, b, q.x); vec4 A = uVP * vec4(a, 1.), B = uVP * vec4(b, 1.), P = q.x < .5 ? A : B; if (A.w < .05 || B.w < .05) { gl_Position = vec4(2., 2., 2., 1.); return; }
+      vec2 d = (B.xy / B.w - A.xy / A.w) * uR.xy; float l = length(d), g = .007 * uR.z / P.w; d = l > .01 ? d / l : vec2(1., 0.); f = clamp(g, .28, 1.); P.xy += vec2(-d.y, d.x) * q.y * max(g, 1.) * .5 / uR.xy * 2. * P.w * .5; gl_Position = P; }`,
+    `${C.LUZ} in float f; in vec3 w; out vec4 sale; void main() { sale = vec4(bruma(noche(vec3(.24, .22, .25)), w), 1.) * f; }`);
+  const PF = C.compila(`layout(location=0) in vec2 q; layout(location=1) in vec3 a; uniform mat4 uVP; uniform vec3 uR; uniform float uH; out vec2 k; out float f; void main() { vec4 p = uVP * vec4(a, 1.); float g = uH * uR.z / p.w, m = max(g, uH > .1 ? 3. : 1.2); f = min(1., g * g / (m * m) * 2.); p.xy += q * m / uR.xy * p.w; gl_Position = p; k = q; }`,
+    `uniform float uN, uH; in vec2 k; in float f; out vec4 sale; void main() { float d = length(k); if (d > 1.) discard; if (uH > .1) { float h = (1. - d) * (1. - d); sale = vec4(vec3(1., .67, .34) * h * f * uN * .5, 0.); } else { vec3 c = mix(vec3(.93, .90, .80) * (1. - .25 * d), vec3(1., .90, .66), uN); sale = vec4(c, 1.) * max(f, .3); } }`);
+
+  // el piso: franjas a lo ancho que se repiten cada 5.8 m (abanicos, sillares, adoquín chico), una hilera de losas a cada lado y adoquín hasta los muros
+  const PV = C.compila(`layout(location=0) in vec2 q; uniform mat4 uVP; uniform vec3 uO; out vec3 w; out vec2 p; void main() { p = q; w = vec3(uO.xy + q, uO.z); gl_Position = uVP * vec4(w, 1.); }`,
+    `${C.LUZ} ${C.SOMBRA} ${C.FAROL} ${LAMP} uniform sampler2D uTela; in vec3 w; in vec2 p; out vec4 sale; vec2 px;
+    // hiladas de piedra de t.x por t.y con junta j: x, cuánto es piedra; y, el número de la piedra. De lejos se funden
+    vec2 hilada(vec2 q, vec2 t, float j, float corre, vec2 e) { float f = floor(q.y / t.y); q.x += t.x * corre * (.5 * mod(f, 2.) + .4 * azar(vec2(f, 7.))); vec2 c = vec2(floor(q.x / t.x), f), d = .5 * t - abs(q - (c + .5) * t), m = vec2(sube(j * .5 - e.x * .6, j * .5 + e.x * .6 + .008, d.x), sube(j * .5 - e.y * .6, j * .5 + e.y * .6 + .008, d.y));
+      m = mix(m, 1. - j / t, vec2(sube(.25, .8, e.x / t.x), sube(.25, .8, e.y / t.y))); return vec2(m.x * m.y, azar(c + vec2(t.x * 91., 3.))); }
+    void main() { px = fwidth(p); vec2 g = vec2(mod(p.x + .35, 5.8), p.y); float ay = abs(p.y), lejos = max(px.x, px.y), T = 0.; vec2 h; vec3 A = vec3(.665, .545, .485), B = vec3(.585, .535, .535), D = vec3(.725, .645, .55), a;
+      if (ay > 3.45) { h = hilada(p, vec2(.15, .13), .018, 1., px); a = mix(B, D, .35); }
+      else if (ay > 2.95) { h = hilada(p, vec2(.62, .5), .022, 0., px); a = vec3(.655, .625, .60); }
+      else if (g.x < 1.7) { vec2 q = vec2(g.x - .85, mod(p.y + 1.1, 2.2) - 1.1); float r = length(q), e = max(px.x, px.y); if (r < .82) { float n = floor(r / .165), m = max(5., floor(6.2832 * (n + .5) * .165 / .2)); vec2 z = vec2(atan(q.y, q.x) / 6.2832 * m, r / .165); if (n < .5) { h = vec2(sube(0., .02 + e, .15 - r), .5); } else h = hilada(vec2(z.x * .2, r), vec2(.2, .165), .02, 0., vec2(e)); a = mod(n, 2.) < .5 ? A : B; h.x *= sube(0., .012 + e, abs(r - .82)); } else { h = hilada(vec2(p.y, g.x), vec2(.42, .283), .02, 1., px.yx); a = D; } }
+      else if (g.x < 2.72) { h = hilada(vec2(p.y, g.x - 1.7), vec2(.46, .34), .02, 1., px.yx); a = A; }
+      else if (g.x < 4.36) { h = hilada(vec2(p.y, g.x - 2.72), vec2(.126, .126), .017, .0, px.yx); a = B; }
+      else { h = hilada(vec2(p.y, g.x - 4.36), vec2(.46, .36), .02, 1., px.yx); a = mix(A, D, .3); }
+      float u = 1. - sube(.05, .22, lejos); a *= 1. + (h.y - .5) * .20 * u; a = mix(a, vec3(.80, .755, .685), (1. - h.x) * .85); a *= .97 + .06 * grano(w.xy * .35);
+      // la sombra de los muros en la orilla, la del sol y el color que deja pasar la tela
+      float ao = mix(.35, 1., sube(-.1, 1.5, 4.42 - ay)), luz = solea(w, vec3(0., 0., 1.), 1.); vec3 s = papel(a, SOL.z, luz, ao); vec2 c = (w.xy + SOL.xy / SOL.z * 6. - vec2(3809.37, -3355.05)) / vec2(37.1, -6.95); float d = sube(-.02, .02, c.x) * sube(1.02, .98, c.x) * sube(-.05, .05, c.y) * sube(1.05, .95, c.y);
+      vec3 t = textureLod(uTela, c, 0.).rgb; s = mix(s, s * mix(vec3(1.), t * 1.55, .62), d * (1. - luz)); s = noche(s); if (uN > 0.) s += uN * KF * a * (farol(w.xy, .05) * .55 + lampara(w, 2.6) * 2.4) * mix(.6, 1., ao); sale = vec4(bruma(s, w), 1.); }`);
+
+  // ---- a la tarjeta: se arma al acercarse y se suelta al irse ----
+  let G = null; const LEJOS = 1100, atr = (i, n, paso, de, div) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, paso, de); if (div) gl.vertexAttribDivisor(i, 1); };
+  const arma = () => { const B = [], V = [], buf = (d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, F32(d), gl.STATIC_DRAW); B.push(b); return b; }, vao = (f) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); f(); gl.bindVertexArray(null); V.push(v); return v; };
+    const inst = buf(P.flatMap(([x, y, z, t, ...g]) => [x, y, Z + z, t, g[0], g[1], g[2], x * 3.1 + y, ...TELA[g[3]]])), de = (geo) => vao(() => { buf(geo); atr(0, 4, 24, 0); atr(1, 2, 24, 16); gl.bindBuffer(gl.ARRAY_BUFFER, inst); atr(2, 4, 44, 0, 1); atr(3, 4, 44, 16, 1); atr(4, 3, 44, 32, 1); });
+    const T = gl.createTexture(); { const h = 35, d = new Uint8Array(h * 6 * 4); P.forEach((p, i) => d.set([...TELA[p[7]].map((v) => v * 255), 255], (i % 6 * h + p[8]) * 4)); gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_2D, T); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, h, 6, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0); }
+    const piso = [[-45, -4.6, -6.2, 4.6], [6.6, -5.4, 44, 4.6]].flatMap(([a, b, c, d]) => [a, b, c, b, c, d, a, b, c, d, a, d]);
+    return { B, V, T, tela: de(tela), fierro: de(fierro), piso: vao(() => { buf(piso); atr(0, 2, 0, 0); }), np: piso.length / 2, hilos: vao(() => { buf([0, -1, 1, -1, 0, 1, 1, 1]); atr(0, 2, 0, 0); buf(hilos); atr(1, 3, 24, 0, 1); atr(2, 3, 24, 12, 1); }), nh: hilos.length / 6, focos: vao(() => { buf([-1, -1, 1, -1, -1, 1, 1, 1]); atr(0, 2, 0, 0); buf(focos.flat()); atr(1, 3, 0, 0, 1); }), nf: focos.length }; };
+  const suelta = () => { G.B.forEach((b) => gl.deleteBuffer(b)); G.V.forEach((v) => gl.deleteVertexArray(v)); gl.deleteTexture(G.T); G = null; };
+
+  const aqui = (m) => C.seVe(X - 45, Y - 6, X + 45, Y + 6, Z - 1, Z + 9, m), L4 = F32(LUCES.flat()); let dist = 1e9, bien = false;
+  const capa = {
+    avanza: () => {
+      // el piso va antes que la gente: esta capa se pone hasta delante cuando vida ya está en la lista
+      if (!bien && C.capas.length > 1 && C.capas.includes(capa)) { bien = C.capas[0] === capa; if (!bien) queueMicrotask(() => { C.capas.splice(C.capas.indexOf(capa), 1); C.capas.unshift(capa); }); }
+      return false; },
+    pinta: ({ vp, ojo, noche }) => {
+      dist = Math.hypot(ojo[0] - X, ojo[1] - Y, ojo[2] - Z); if (dist > LEJOS) { if (G && dist > LEJOS * 1.6) { suelta(); C.echa(); } return false; } if (!G) { G = arma(); C.echa(); } if (!aqui()) return false;
+      const cerca = Math.max(0, Math.hypot(Math.max(0, Math.abs(ojo[0] - X) - 42), Math.max(0, Math.abs(ojo[1] - Y) - 5), Math.max(0, ojo[2] - Z - 7))), mueve = V.anda() && cerca < 60 ? .045 : 0, alto = C.lienzo.height, m = [C.lienzo.width / 2, alto / 2, vp && alto / 2 * Math.hypot(vp[1], vp[5], vp[9])];
+      gl.disable(gl.CULL_FACE); let u = C.usa(PV); gl.uniform3f(u.uO, X, Y, Z + .035); gl.uniform4fv(u["uL[0]"], L4); gl.uniform1i(u.uTela, 12); gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_2D, G.T); gl.activeTexture(gl.TEXTURE0); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -3); gl.bindVertexArray(G.piso); gl.drawArrays(gl.TRIANGLES, 0, G.np); gl.disable(gl.POLYGON_OFFSET_FILL);
+      u = C.usa(PP); gl.uniform2f(u.uT, V.reloj(), mueve); if (u["uL[0]"]) gl.uniform4fv(u["uL[0]"], L4); gl.bindVertexArray(G.tela); gl.drawArraysInstanced(gl.TRIANGLES, 0, tela.length / 6, P.length); if (cerca < 70) { gl.bindVertexArray(G.fierro); gl.drawArraysInstanced(gl.TRIANGLES, 0, fierro.length / 6, P.length); }
+      if (cerca < 260) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); u = C.usa(PH); gl.uniform3f(u.uR, ...m); gl.bindVertexArray(G.hilos); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, G.nh);
+        u = C.usa(PF); gl.uniform3f(u.uR, ...m); gl.bindVertexArray(G.focos); if (noche > .02) { gl.uniform1f(u.uH, .5); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, G.nf); } gl.uniform1f(u.uH, .032); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, G.nf); gl.disable(gl.BLEND); gl.depthMask(true); }
+      gl.bindVertexArray(null); return false; } };
+  C.sombrean.push((m) => { if (!G || !aqui(m)) return; const u = C.usa(PS, m); gl.uniform2f(u.uT, 0, 0); gl.bindVertexArray(G.tela); gl.drawArraysInstanced(gl.TRIANGLES, 0, tela.length / 6, P.length); gl.bindVertexArray(null); });
+  C.capas.push(capa); C.echa();
+  return () => ({ paraguas: P.length });
+});
