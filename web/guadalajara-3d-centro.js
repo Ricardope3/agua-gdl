@@ -1,11 +1,18 @@
 // Las piezas del Centro de /guadalajara-3d que se bajan aparte, cada una en su archivo de capas-3d/centro/, cuando la cámara se acerca.
 // Cada renglón: [nombre, x, y, a cuántos metros se baja, versión]. El archivo se anota en window.__centro[nombre] y recibe lo mismo que los demás de la calle (guadalajara-3d-vida.js)
+// 57: el chorro de una fuente. Cada hilo es una parábola que siempre da la cara a la cámara y avanza por pedazos (v.y dice en cuál punto del pedazo va y v.x de qué lado); de la parte 200 en adelante, las ondas que se abren en el agua
+(window.__gestos ||= []).push(`if (m == 57) { if (b == 0) v.z *= 1. + .14 * sin(f * 3.1 + v.x * 23.); else if (b < 200) { float q = float((b - 1) / 4), a = q * 2.39996, w = q / 31., R = mix(.10, 1.05, w) + .14 * fract(q * .618), H = mix(2.30, 1.05, w) * (.90 + .20 * fract(q * .37)), u = clamp((float((b - 1) % 4) + fract(f / (.85 * sqrt(H)) + q * .381)) * .3125 - .25 + v.y, 0., 1.); vec3 c = vec3(cos(a) * (.04 + R * u), sin(a) * (.04 + R * u), 4. * H * u * (1. - u)), o = i.xyz - uOjo; o = vec3(k.x * o.x + k.y * o.y, k.x * o.y - k.y * o.x, o.z) + c * i.w; v = c + normalize(cross(o, vec3(cos(a) * R, sin(a) * R, 4. * H * (1. - 2. * u))) + vec3(0., 0., 1e-4)) * v.x * max(1., length(o) * .055); } else if (b < 210) { float q = float(b - 200), p = fract(f * .09 + q * .3333); v = vec3(v.xy * (.50 + 1.6 * p + v.z * .09 * (1. - p) * max(1., length(i.xyz - uOjo) * .12)), .012 + .001 * q - .05 * smoothstep(.70, .76, p)); } else { float q = float(b - 210) * 3., a = q * 2.39996, R = .14 + .95 * q / 31. + .14 * fract(q * .618), p = fract(f * .42 + q * .29); v = vec3(vec2(cos(a), sin(a)) * R + v.xy * (.03 + .24 * p + v.z * .035 * (1. - p)), .010); } }`);
+// con qué se recortan las figuras, y el taxi del tránsito antes de que se vuelva puros números: los guardan para las piezas que se bajan después
+(window.__figurasMas ||= []).push((V) => { window.__papel = V; });
 (window.__vidaMas = window.__vidaMas || []).push((V) => {
-  const PIEZAS = [["plaza-guadalajara", 95.95, 787.32, 900, 1], ["plaza-de-armas", 189.8, 692.9, 900, 3]], { C } = V, puestas = new Set();
+  window.__papel.taxis = ["v_taxi", "v_taxi_m", "v_taxi2", "v_taxi2_m"].map((n) => V.FIG[n]);
+  const PIEZAS = [["plaza-guadalajara", 95.95, 787.32, 900, 1], ["plaza-de-armas", 189.8, 692.9, 900, 3], ["calles", 440, 680, 1150, 1]], { C } = V, puestas = new Set();
   // el suelo lo dibujan sus piezas: las demás capas no ponen ahí árboles, faroles, bancas ni gente (C.libres). La Plaza Guadalajara y el andador hasta la Catedral:
   const g = 3.19 * Math.PI / 180, c = Math.cos(g), s = Math.sin(g);
   (C.libres ||= []).push([[-46.5, -57], [23.6, -57], [23.6, -66], [41, -66], [41, -46], [52, -46], [52, 28], [52.4, 41.4], [21.2, 41.4], [21.2, 48.5], [-46.5, 48.5]].map(([e, n]) => [95.95 + e * c - n * s, 787.32 + e * s + n * c]));
   // la Plaza de Armas y su tramo del Paseo Alcalde
+  // el sitio de taxis junto a la plaza de San Juan de Dios: ahí no se estaciona nadie más
+  C.libres.push([[846.1, 671], [848.9, 671], [837.4, 618], [834.6, 618]]);
   C.libres.push([[130.4, 645.6], [153.8, 644.8], [227.3, 649.5], [223.6, 739.6], [194.3, 738.2], [146.2, 736.4], [131.6, 736], [126.2, 725]]);
   const acerca = (ojo) => { for (const [n, x, y, r, v] of PIEZAS) if (!puestas.has(n) && Math.hypot(ojo[0] - x, ojo[1] - y, ojo[2] - C.altura(x, y)) < r) { puestas.add(n); C.trae(`/capas-3d/centro/${n}.js?v=${v}`).then(() => { window.__centro[n](V); C.sucia(); }).catch((e) => { console.warn(e.message); setTimeout(() => puestas.delete(n), 8000); }); } };
   C.capas.push({ avanza: () => false, pinta: ({ ojo }) => { if (puestas.size < PIEZAS.length) acerca(ojo); return false; } });
