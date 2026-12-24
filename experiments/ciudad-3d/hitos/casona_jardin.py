@@ -85,7 +85,7 @@ def flores(h, c, mats, paso=.55, w=.62, alto=None, z=.04, semilla=1, orden=False
             x = min(X) + (i + .5 * (j % 2)) * paso + (0 if orden else az.normal() * paso * .14); y = min(Y) + (j + .5) * paso + (0 if orden else az.normal() * paso * .14)
             if not dentro((x, y), c): continue
             m = mats[int((sin(x * .9 + semilla) + sin(y * 1.1 + semilla * 2.) + 2) / 4 * len(mats) * .999)] if not orden else mats[(i + j) % len(mats)]; q = w * (.82 + .36 * az.random())
-            with h.suelto(x, y): h.mata(x, y, z, q, m, 2, (alto or w) * (.85 + .3 * az.random()))
+            with h.suelto(round(x / 1.5) * 1.5, round(y / 1.5) * 1.5): h.mata(x, y, z, q, m, 2, (alto or w) * (.85 + .3 * az.random()))
             k += 1
     return k
 def cuadro(h, c, mats, seto_=.32, an=.30, **k):
