@@ -33,7 +33,7 @@ def cancel():   # la reja del zaguán: barrotes y rombos de rizos abajo, abanico
         for i in range(5): c.append((rizo(x, .52 + i * .335, .32, 80 if s else 100, 1.1, -1), .008))
     for r, e in ((.17, .012), (.90, .012), (1.18, .014)): t = np.linspace(0, pi, 40); c.append((np.c_[w / 2 + r * np.cos(t), z + r * np.sin(t)], e))
     for i in range(21): a = pi * i / 20; c.append((recta((w / 2 + .17 * cos(a), z + .17 * sin(a)), (w / 2 + .90 * cos(a), z + .90 * sin(a))), .007 if i % 2 else .009))
-    for i in range(13): a = pi * (i + .5) / 13; c.append((rizo(w / 2 + 1.04 * cos(a), z + 1.04 * sin(a), .27, a * 180 / pi + 100, 1.1, -1), .008))
+    for i in range(15): a = pi * (i + .5) / 15; c.append((aro(w / 2 + 1.04 * cos(a), z + 1.04 * sin(a), .102, n=16), .009))
     for i in range(7): a = pi * (i + .5) / 7; [c.append((rizo(w / 2 + .66 * cos(a) - s * .055 * sin(a), z + .66 * sin(a) + s * .055 * cos(a), .32, a * 180 / pi + (180 if s > 0 else 0), 1.1), .008)) for s in (-1, 1)]
     return w, h, c, []
 def latigo():   # tallos de art nouveau que nacen abajo y se enroscan

@@ -14,7 +14,7 @@ def mat(n, c, c2=None, cj=None, capa='liso', paso=1., rel=.4, clase='piedra', **
 def calado(n, dibujo, c, **k): mat(n, c, clase='fierro', capa=dibujo, **k)   # fierro o madera calada: UV en repeticiones del dibujo
 def follaje(n, dibujo, c, c2, cj=None): mat(n, c, c2, cj or c2, clase='hoja', capa=dibujo)
 def pintado(n, dibujo): mat(n, *('#d9cfb8',) * 3, clase='azulejo', capa=dibujo, paso=(he.AZULEJOS[dibujo][1], he.AZULEJOS[dibujo][1] * (1.5 if dibujo == 'florero' else 1.)))
-mat('cantera', '#d3c4ab', '#bfae93', '#917f69', 'veta', 1.6, .25); mat('cantera_o', '#ab9b84', '#978770', '#75664f', 'veta', 1.6, .25); mat('sillar', '#d3c4ab', '#c0af94', '#8e7c66', 'sillar', (1.6, 1.68), .8)
+mat('cantera', '#cfc2ab', '#beb098', '#8f806c', 'veta', 1.6, .25); mat('cantera_o', '#ab9b84', '#978770', '#75664f', 'veta', 1.6, .25); mat('sillar', '#cfc2ab', '#beb098', '#8f806c', 'sillar', (1.6, 1.68), .8)
 mat('encalado', '#f5ecdb', '#ece0c9', capa='liso', paso=3., rel=.15); mat('madera', '#8a4f2c', '#74411f', '#4a2815', 'tabla', .8, .6); mat('madera_o', '#5b3a28', '#4a2e1f', '#33200f', 'tabla', .8, .6); mat('madera_c', '#b5682f', '#9d5725', '#6d3a16', 'tabla', .8, .6)
 mat('piso_barro', '#c07050', '#aa5e42', '#83493a', 'cuadro', 1.2, .5); mat('ladrillo_piso', '#bd6b4f', '#a85a41', '#8a4a38', 'petatillo', 1.2, .5); mat('barro', '#c8724c', '#b4623f', rel=.1); mat('teja', '#cf6d47', '#b0533a', '#7a3527', 'teja', (.96, 1.36), 1.)
 mat('fierro_a', '#a9bdc2', rel=.1); mat('fierro_n', '#30363a', rel=.1); mat('fierro_v', '#2f5a4a', rel=.1); mat('oro', '#dba844', rel=.1); mat('cuero', '#a85c34', rel=.1); mat('lampara', '#fbeecb', clase='lampara'); mat('agua', '#7fb9bd', '#a9d3d0', clase='agua', paso=2.); mat('sombra', '#3b2a22', rel=0.)
@@ -78,6 +78,21 @@ class Casona(Hito):
     def mundo(s, x, y, z=0): T = s.T; return T[4] + T[0] * x + T[1] * y, T[5] + T[2] * x + T[3] * y, T[6] + T[7] * z
     def planta(s, especie, x, y, z=0, e=1., g=None): s.plantas.append((especie, *s.mundo(x, y, z), e * s.T[7], g if g is not None else (len(s.plantas) * 137.5) % 360, s.piso))
     def foco(s, x, y, z, hacia=None, fuerza=1., ancho=80, r=.1): s.focos.append((s.mundo(x, y, z), s.mundo(*hacia) if hacia else None, fuerza, ancho, r))
+
+    # lo chico va solo en el nivel 2: de lejos no se ve
+    def torno(s, perfil, mat, *a, **k):
+        with s.nivel(2 if max(q[0] for q in perfil) * s.T[7] < .45 else 1): super().torno(perfil, mat, *a, **k)
+    def barrido(s, camino, perfil, mat, cerrado=True, z=0, tapas=True, filo=True):   # las tapas de kit.py miran hacia adentro
+        with s.nivel(2 if max(q[1] for q in perfil) - min(q[1] for q in perfil) < .37 else 1):
+            super().barrido(camino, perfil, mat, cerrado, z, False, filo)
+            if cerrado or not tapas: return
+            for (x, y), (i, j), r in ((camino[0], camino[:2], 1), (camino[-1], camino[-2:], -1)): l = hypot(j[0] - i[0], j[1] - i[1]); o = (j[1] - i[1]) / l, (i[0] - j[0]) / l; q = [(x + o[0] * u, y + o[1] * u, z + v) for u, v in [(0, perfil[0][1])] * (abs(perfil[0][0]) > 1e-6) + list(perfil) + [(0, perfil[-1][1])] * (abs(perfil[-1][0]) > 1e-6)]; s.plano(q[::r], mat)
+    def moldura(s, *a, **k):
+        with s.nivel(2): super().moldura(*a, **k)
+    def tubo(s, pts, rs, *a, **k):
+        with s.nivel(2 if (max(rs) if hasattr(rs, '__len__') else rs) < .14 else 1): super().tubo(pts, rs, *a, **k)
+    def caja(s, x0, y0, z0, x1, y1, z1, *a, **k):
+        with s.nivel(2 if sorted((abs(x1 - x0), abs(y1 - y0), abs(z1 - z0)))[1] < .5 else 1): super().caja(x0, y0, z0, x1, y1, z1, *a, **k)
 
     # ---- láminas ----
     def lamina(s, pts, mat, m, den=.35):
@@ -149,21 +164,21 @@ class Casona(Hito):
     def cadena(s, x0, x1, z0, z1, mat, sale=.05, alto=.42, corto=.28, y=0., lado=1):
         """Sillares de esquina, largo y corto; lado: hacia dónde queda la esquina (1, derecha)."""
         n = max(1, round((z1 - z0) / alto)); h = (z1 - z0) / n
-        for i in range(n): w = (x1 - x0) if i % 2 == 0 else (x1 - x0) - corto; a, b = (x1 - w, x1) if lado > 0 else (x0, x0 + w); s.corte(a, b, z0 + i * h, [(-.012, .006), (0, .025), (0, h - .025), (-.012, h - .006)], mat, v0=sale - y, cerca=y)
+        for i in range(n): w = (x1 - x0) if i % 2 == 0 else (x1 - x0) - corto; a, b = (x1 - w, x1) if lado > 0 else (x0, x0 + w); s.corte(a, b, z0 + i * h, [(0, .012), (0, h - .012)], mat, v0=sale - y, cerca=y)
     @_en_nivel(2)
     def tablero(s, x0, z0, x1, z1, mat, y=0., hondo=.03, an=.05, fondo=None):
         """Recuadro hundido con su filo."""
         a, b = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], [(x0 + an, z0 + an), (x1 - an, z0 + an), (x1 - an, z1 - an), (x0 + an, z1 - an)]
         for i in range(4): j = (i + 1) % 4; s.plano([(a[i][0], y, a[i][1]), (a[j][0], y, a[j][1]), (b[j][0], y - hondo, b[j][1]), (b[i][0], y - hondo, b[i][1])], mat)
         s.plano([(x, y - hondo, z) for x, z in b], fondo or mat)
-    def salomonica(s, x, y, z0, z1, r, mat, liso=.33, n=14, vueltas=.8, orden='toscano'):
+    def salomonica(s, x, y, z0, z1, r, mat, liso=.33, n=14, vueltas=.8, m=9):
         """Columna con el tercio bajo estriado y lo demás torcido, como las de la casa Zuno."""
-        H = z1 - z0; p = .34 * r
+        H = z1 - z0; k = max(8, n)
         with s.en(x, y, z0):
-            s.caja(-1.4 * r, -1.4 * r, 0, 1.4 * r, 1.4 * r, .4 * r, mat); s.torno([(1.36 * r, .4 * r), (1.38 * r, .55 * r), (1.2 * r, .72 * r), (1.12 * r, .8 * r), (1.22 * r, .95 * r), (1.04 * r, 1.12 * r)], mat, n=16); a, b, c = 1.12 * r, H * liso, H - 1.15 * r
+            s.caja(-1.4 * r, -1.4 * r, 0, 1.4 * r, 1.4 * r, .4 * r, mat); s.torno([(1.36 * r, .4 * r), (1.38 * r, .55 * r), (1.2 * r, .72 * r), (1.12 * r, .8 * r), (1.22 * r, .95 * r), (1.04 * r, 1.12 * r)][::1 if n > 9 else 2] + ([] if n > 9 else [(1.04 * r, 1.12 * r)]), mat, n=k); a, b, c = 1.12 * r, H * liso, H - 1.15 * r
             t = [pi * k / n for k in range(2 * n + 1)]; F = lambda z, e, g: [((e if k % 2 else e - .13 * r) * cos(q + g), (e if k % 2 else e - .13 * r) * sin(q + g), z) for k, q in enumerate(t)]
-            s.malla([F(a, 1.02 * r, 0), F(b - .12 * r, r, 0)], mat, cerrada=True, suave=False); s.torno([(1.0 * r, b - .12 * r), (1.1 * r, b - .08 * r), (1.1 * r, b + .08 * r), (1.0 * r, b + .12 * r)], mat, n=16); m = 9; s.malla([F(b + .12 * r + (c - b - .12 * r) * i / m, r * (1 - .12 * i / m), 2 * pi * vueltas * i / m) for i in range(m + 1)], mat, cerrada=True, suave=False)
-            s.torno([(.88 * r, c), (1.02 * r, c + .06 * r), (1.02 * r, c + .16 * r), (.88 * r, c + .22 * r), (.9 * r, c + .5 * r), (1.12 * r, c + .62 * r), (1.26 * r, c + .82 * r)], mat, n=16, filo=30); q = 1.34 * r; s.caja(-q, -q, H - .33 * r, q, q, H, mat, base=mat)
+            s.malla([F(a, 1.02 * r, 0), F(b - .12 * r, r, 0)], mat, cerrada=True, suave=False); s.torno([(1.0 * r, b - .12 * r), (1.1 * r, b - .08 * r), (1.1 * r, b + .08 * r), (1.0 * r, b + .12 * r)], mat, n=k); s.malla([F(b + .12 * r + (c - b - .12 * r) * i / m, r * (1 - .12 * i / m), 2 * pi * vueltas * i / m) for i in range(m + 1)], mat, cerrada=True, suave=False)
+            s.torno([(.88 * r, c), (1.02 * r, c + .06 * r), (1.02 * r, c + .16 * r), (.88 * r, c + .22 * r), (.9 * r, c + .5 * r), (1.12 * r, c + .62 * r), (1.26 * r, c + .82 * r)][::1 if n > 9 else 2], mat, n=k, filo=30); q = 1.34 * r; s.caja(-q, -q, H - .33 * r, q, q, H, mat, base=mat)
     def enredada(s, x, y, z0, z1, r, mat, n=10, vueltas=2.6, hojas=16):
         """Columna con una guía tallada que le sube, de racimos y hojas, y capitel de acanto."""
         H = z1 - z0
@@ -178,7 +193,7 @@ class Casona(Hito):
     def mensula(s, x, z, w, h, sale, mat, y=0., hoja=True):
         """Ménsula en ese: dos rollos y una hoja al frente. z: su pie."""
         t = np.linspace(0, 1, 7); q = [(y - sale * (.16 + .74 * k ** 1.9 + .10 * sin(2 * pi * k) * (k < .5)), z + h * k) for k in t]; L = [(y, z), *q, (y, z + h)]
-        s.malla([[(x - w / 2, a, b), (x + w / 2, a, b)] for a, b in q], mat, suave=False); s.plano([(x + w / 2, a, b) for a, b in L][::1], mat); s.plano([(x - w / 2, a, b) for a, b in L][::-1], mat); s.plano([(x - w / 2, y, z), (x + w / 2, y, z), (x + w / 2, q[0][0], z), (x - w / 2, q[0][0], z)][::-1], mat)
+        s.malla([[(x - w / 2, a, b), (x + w / 2, a, b)] for a, b in q], mat, suave=False); s.plano([(x + w / 2, a, b) for a, b in L][::-1], mat); s.plano([(x - w / 2, a, b) for a, b in L], mat); s.plano([(x - w / 2, y, z), (x + w / 2, y, z), (x + w / 2, q[0][0], z), (x - w / 2, q[0][0], z)], mat)
         for a, b, r in ((q[0][0] - .02 * sale, z + .10 * h, .10 * h), (q[-1][0] + .10 * h, z + h - .13 * h, .13 * h)): s.tubo([(x - w * .56, a, b), (x + w * .56, a, b)], r, mat, 8)
         if hoja: s.malla([[(x + e * w * .30 * m, a - .012 * (1 + 2 * (e == 0)), b) for e in (-1, 0, 1)] for (a, b), m in zip(q[1:6], (.35, .9, 1., .8, .3))], mat, suave=False)
     def albardilla(s, pts, y0, y1, mat, grueso=.13, vuelo=.09):
@@ -187,7 +202,7 @@ class Casona(Hito):
         for i in range(n):
             t = [(P[i + 1] - P[i]).normalized() if i < n - 1 else None, (P[i] - P[i - 1]).normalized() if i else None]; o = [Vector((-q.z, 0, q.x)) for q in t if q is not None]; N.append((o[0] + o[1]) / max(.35, 1 + o[0].dot(o[1])) if len(o) == 2 else o[0])
         v, g = vuelo, grueso; f = [(0, y0), (0, y0 - v * .5), (g * .3, y0 - v * .6), (g * .42, y0 - v), (g * .85, y0 - v), (g, y0 - v * .8), (g * 1.12, (y0 + y1) / 2), (g, y1 + v * .8), (g * .85, y1 + v), (g * .42, y1 + v), (g * .3, y1 + v * .6), (0, y1 + v * .5), (0, y1)]; F = [[tuple(p + m * o + Vector((0, y, 0))) for p, m in zip(P, N)] for o, y in f]
-        s.malla(F, mat, suave=False); s.plano([r[0] for r in F][::-1], mat); s.plano([r[-1] for r in F], mat)
+        s.malla(F, mat, suave=False); s.plano([r[0] for r in F], mat); s.plano([r[-1] for r in F][::-1], mat)
     def pretil(s, pts, z0, y0, y1, mat, piedra='cantera', **k):
         """Muro de remate de perfil mixtilíneo con su albardilla. pts: la orilla de arriba, de izquierda a derecha."""
         s.losa([(pts[0][0], z0), (pts[-1][0], z0), *pts[::-1]], y0, y1, mat); s.albardilla(pts, y0, y1, piedra, **k)
@@ -206,13 +221,13 @@ class Casona(Hito):
         s.vent[-1] = [w / 2, h, zs - z, zc - z, r, e, hojas, cols, filas, zoclo, marco, az.integers(0, 4) if cortina is None else cortina, float(az.random() < .62) if luz is None else float(luz), round(float(az.random()), 3)]
         c = vano(tipo, u, z, w, h, n, f); v = s.w; s.w = i; s.lamina([(x, y, q) for x, q in c], mat if s.vent[-1][12] else mat + '_', [(x - u, q - z) for x, q in c], .5); s.w = v
     def ventana(s, a, b, q, marco='cantera'):
-        """Un vano ya abierto en el muro a-b se viste: ventana, marco de cantera con su perfil, repisa, guardapolvo y clave. q: el dict del vano, con sus opciones."""
+        """Un vano ya abierto en el muro a-b se viste: ventana, marco de cantera con su perfil, repisa, guardapolvo y clave. q: el dict del vano, con sus opciones; llana: con un marco sencillo, para los fondos."""
         u, z, w, h, p, t, an, f = q['u'], q['z'], q['w'], q['h'], q.get('prof', .28), q['tipo'], q.get('an', .2), q.get('f', 0); k = q.get('marco_', marco)
         with s.cara(a, b):
             if q.get('hoja', {}) is not None: s.cristal(t, u, z, w, h, p, f, q.get('n', 12), **q.get('hoja', {}))
             if k:
                 c = vano(t, u, z, w, h, q.get('n', 12), f); c = c[1:] + c[:1]
-                with s.nivel(2): s.moldura([(x, 0, zz) for x, zz in c], (0, -1, 0), q.get('perfil') or [(0, -.02), (0, .05), (an * .3, .05), (an * .36, .025), (an * .7, .025), (an * .8, .075), (an, .075), (an, 0)], k)
+                with s.nivel(2): s.moldura([(x, 0, zz) for x, zz in c], (0, -1, 0), q.get('perfil') or ([(0, -.02), (0, .05), (an, .05), (an, 0)] if q.get('llana') else [(0, -.02), (0, .05), (an * .3, .05), (an * .36, .025), (an * .7, .025), (an * .8, .075), (an, .075), (an, 0)]), k)
                 if q.get('repisa', not q.get('hoja', {}).get('zoclo')): s.repisa(u - w / 2 - an * 1.15, u + w / 2 + an * 1.15, z, k)
                 if q.get('guarda'): s.guarda(u - w / 2 - an * 1.05, u + w / 2 + an * 1.05, z + h + an + q.get('sube', .06), k)
                 if q.get('clave'): s.clave(u, z + h - .03, an * 1.35, an + .16, k, .13)
@@ -236,21 +251,21 @@ class Casona(Hito):
             with s.nivel(orla), s.fino(.6):
                 im = s._m(mat); c = s.carta()
                 for i in range(int(L / paso)):
-                    F = [[O + u3 * (paso * (i + .5 - .46 * cos(t))) + n * (alto * sin(t) + .004) + w * y for t in np.linspace(0, pi, 5)] for y in (-.05, .34)]
-                    for j in range(4): z = [F[0][j], F[0][j + 1], F[1][j + 1], F[1][j]]; g = (z[1] - z[0]).cross(z[3] - z[0]).normalized(); s.f([s.v(p, g, ((p - O).dot(u3), (p - O).dot(w)), ((p - O).dot(u3), (p - O).dot(w)), c) for p in z], im)
-                    s.f([s.v(p, -w, ((p - O).dot(u3), 0), (0, .02), c) for p in F[0]], im)
+                    F = [[O + u3 * (paso * (i + .5 - .46 * cos(t))) + n * (alto * sin(t) + .004) + w * y for t in np.linspace(0, pi, 4)] for y in (-.05, .34)]
+                    for j in range(3): z = [F[0][j], F[0][j + 1], F[1][j + 1], F[1][j]]; g = (z[1] - z[0]).cross(z[3] - z[0]).normalized(); s.f([s.v(p, g, ((p - O).dot(u3), (p - O).dot(w)), ((p - O).dot(u3), (p - O).dot(w)), c) for p in z], im)
+                    s.f([s.v(p, -w, ((p - O).dot(u3), 0), (.12, .06), c) for p in F[0][::-1]], im)
         return alza
-    def cuatro_aguas(s, x0, y0, x1, y1, e, pend, vuelo=.42, mat='teja', orla=(3, 3, 3, 3), sofito='madera_o'):
+    def cuatro_aguas(s, x0, y0, x1, y1, e, pend, vuelo=.42, mat='teja', orla=(3, 3, 3, 3), sofito='madera', alero='barro'):
         """Techo de cuatro aguas sobre un rectángulo, con su alero; orla: sur, este, norte y poniente."""
         a, b, c, d = x0 - vuelo, y0 - vuelo, x1 + vuelo, y1 + vuelo; m = min(c - a, d - b) / 2; p, q = ((a + m, (b + d) / 2), (c - m, (b + d) / 2)) if c - a > d - b else (((a + c) / 2, b + m), ((a + c) / 2, d - m)); ancho = c - a > d - b; f = [((a, b), (c, b), q if ancho else p, p), ((c, b), (c, d), q, q if ancho else p), ((c, d), (a, d), p if ancho else q, q), ((a, d), (a, b), p, p if ancho else q)]
         for i, t in enumerate(f): t = [v for k, v in enumerate(t) if v not in t[:k]]; z = s.agua(t, e, pend, mat, orla[i]); s.caballete((*t[0], e), z(t[-1])); s.caballete(z(p), z(q)) if i == 0 and p != q else None
-        if sofito: s.tapa([(a, b), (c, b), (c, d), (a, d)], e - .02, sofito, [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], abajo=True); s.barrido([(a, b), (c, b), (c, d), (a, d)], [(0, -.10), (0, 0)], sofito, True, e, tapas=False)
+        if sofito: s.tapa([(a, b), (c, b), (c, d), (a, d)], e - .02, sofito, [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], abajo=True); s.barrido([(a, b), (c, b), (c, d), (a, d)], [(0, -.09), (.012, 0)], alero, True, e, tapas=False)
         return e + pend * m
     def caballete(s, a, b, mat='teja', r=.13):
         """Tejas de lomo sobre una cumbrera o una limatesa."""
         a, b = Vector(a), Vector(b); L = (b - a).length; n = max(1, round(L / .45)); d = (b - a) / L; w = d.cross(Vector((0, 0, 1))).normalized(); u = w.cross(d)
         with s.nivel(2), s.fino(.6):
-            for i in range(n): p, q = a + d * (L * i / n), a + d * (L * (i + 1) / n + .02); s.malla([[tuple(o + w * (-e * cos(t)) + u * (e * sin(t) - .05)) for t in np.linspace(0, pi, 4)] for o, e in ((p, r * 1.1), (q, r * .9))][::-1], mat, suave=False)
+            for i in range(n): p, q = a + d * (L * i / n), a + d * (L * (i + 1) / n + .02); s.malla([[tuple(o + w * (-e * cos(t)) + u * (e * sin(t) - .05)) for t in np.linspace(0, pi, 4)] for o, e in ((p, r * 1.1), (q, r * .9))], mat, suave=False, m=lambda f, j, _, k=i: (.12 + .24 * (k % 3) + .012 * (j - 1.5), .34 * (k * 7 % 4) + .05 + .20 * f))
 
     # ---- plantas de maceta y de muro ----
     def maceta(s, x, y, z, r=.16, h=.26, mat='barro', flor='f_geranio', e=1.):

@@ -3,7 +3,7 @@ Metros; el origen es el centro de la fachada, al ras del suelo; la calle queda h
 from casona_kit import *
 P, Z1, Z2 = 1.09, 5.49, 9.05   # piso de la planta baja, de la alta y pie de la cornisa
 FE, CA, TE = 'fierro_a', 'cantera', 'tezontle'
-mat('tezontle', '#a5503f', '#8a3f34', '#d3b7a0', 'mampuesto', 1.5, .9); mat('piedra_n', '#5a5150', '#474040', '#c2b3a0', 'mampuesto', 1.9, .8); calado('h_cancel', 'cancel', '#8fa3a9'); calado('h_corazon', 'corazon', '#a9bdc2'); calado('h_ovalos', 'ovalos', '#a9bdc2'); calado('h_lanza', 'lanza', '#a9bdc2'); calado('celosia', 'celosia', '#b5682f')
+mat('tezontle', '#8f4538', '#572b2a', '#8a6455', 'mampuesto', .95, .8); mat('piedra_n', '#575050', '#393335', '#8d8175', 'mampuesto', 1.2, .7); calado('h_cancel', 'cancel', '#8fa3a9'); calado('h_corazon', 'corazon', '#a9bdc2'); calado('h_ovalos', 'ovalos', '#a9bdc2'); calado('h_lanza', 'lanza', '#a9bdc2'); calado('celosia', 'celosia', '#b5682f')
 
 def anillo(h, R, r, z, y, n, alto=.03):
     """Los tableros labrados de una arquivolta: rosetas y aspas de hojas, separados por filetes."""
@@ -32,13 +32,13 @@ def portada(h):
         for e in (-1, 1):
             x = e * 2.25
             with h.en(0, 0): h.pilastra((x - .27, 0), (x + .27, 0), P, 4.69, .11, CA, .3, .26, .05); h.tablero(x - .16, P + .75, x + .16, 4.25, CA, -.112, .03, .035)
-            r = rect(x - .36, -.88, x + .36, -.06); h.barrido(r, [(.05, 0), (.05, P + .10), (0, P + .15), (0, P + .36), (.03, P + .38), (.06, P + .42), (.06, P + .48), (0, P + .485)], CA); h.tapa(r, P + .485, CA); h.salomonica(x, -.48, P + .48, 4.69, .205, CA, .34, 12, .9)
+            r = rect(x - .36, -.88, x + .36, -.06); h.barrido(r, [(.05, 0), (.05, P + .10), (0, P + .15), (0, P + .36), (.03, P + .38), (.06, P + .42), (.06, P + .48), (0, P + .485)], CA); h.tapa(r, P + .485, CA); h.salomonica(x, -.48, P + .48, 4.69, .205, CA, .34, 11, .9, 9)
         # entablamento con resaltos sobre las columnas
         m = [(-2.95, .02), (-2.95, 0), (-2.62, 0), (-2.62, -.78), (-1.88, -.78), (-1.88, 0), (1.88, 0), (1.88, -.78), (2.62, -.78), (2.62, 0), (2.95, 0), (2.95, .02)]; h.cornisa(m, 4.69, .80, .27, CA, False, .075); h.tapa(m, 5.50, CA)
         for e in (-1, 1): a = rect(e * 2.25 - .37, -.78, e * 2.25 + .37, 0); h.tapa(a, 4.69, CA, abajo=True)
         # escalinata
-        q = [(-1.92 * cos(pi * i / 20), -1.75 * sin(pi * i / 20)) for i in range(21)]; al, hu = P / 7, .29; f = []
-        for i in range(7, 0, -1): f += [(i * hu, P - i * al), (i * hu, P - (i - 1) * al - .05), (i * hu + .03, P - (i - 1) * al - .04), (i * hu + .03, P - (i - 1) * al - .008), (i * hu + .02, P - (i - 1) * al)]
+        q = [(-1.92 * cos(pi * i / 16), -1.75 * sin(pi * i / 16)) for i in range(17)]; al, hu = P / 7, .29; f = []
+        for i in range(7, 0, -1): f += [(i * hu, P - i * al), (i * hu, P - (i - 1) * al - .05), (i * hu + .03, P - (i - 1) * al - .04), (i * hu + .03, P - (i - 1) * al)]
         h.barrido(q, f + [(0, P)], CA, False, tapas=False); h.tapa(q, P, 'piso_barro')
         # zaguán: reja, farol y cancel de madera
         h.reja(-W, W, P - .02, P - .02 + 3.5 * W / 1.2, .30, 'h_cancel', 1)
@@ -121,7 +121,7 @@ def cajon(h, u, z, w, alto, sale, y=0.):
     with h.cara((a, f), (b, f), z):
         for i in range(n): x0, x1 = w * i / n, w * (i + 1) / n; h.tablero(x0 + .07, .15, x1 - .07, .86, M, .02, .03, .05); h.roseta((x0 + x1) / 2, .50, .13, M, -.01, 4, .045); h.reja(x0 + .04, x1 - .04, 1.05, alto - .22, .05, 'celosia')
         for x in np.linspace(.03, w - .03, n + 1): h.torno([(.045, 1.05), (.05, 1.18), (.028, 1.26), (.045, 1.6), (.028, 1.95), (.05, 2.02), (.045, alto - .2)], M, x, .03, 0, n=6)
-        for i in range(n): u0 = w * (i + .5) / n; h.losa([(u0 - w / n / 2 + .05, alto - .22), *arco(u0, alto - .42, w / n / 2 - .07, pi, 0, 6)[0:0], (u0 - w / n / 2 + .05, alto - .42), *[(u0 + (w / n / 2 - .05) * -cos(q), alto - .42 + .16 * sin(q)) for q in np.linspace(.2, pi - .2, 6)], (u0 + w / n / 2 - .05, alto - .42), (u0 + w / n / 2 - .05, alto - .22)][::-1], .01, .04, M, atras=False)
+        for i in range(n): u0 = w * (i + .5) / n; h.losa([(u0 - w / n / 2 + .05, alto - .22), *arco(u0, alto - .42, w / n / 2 - .07, pi, 0, 6)[0:0], (u0 - w / n / 2 + .05, alto - .42), *[(u0 + (w / n / 2 - .05) * -cos(q), alto - .42 + .16 * sin(q)) for q in np.linspace(.2, pi - .2, 6)], (u0 + w / n / 2 - .05, alto - .42), (u0 + w / n / 2 - .05, alto - .22)], .01, .04, M, atras=False)
     for p, q in (((a, y), (a, f)), ((b, f), (b, y))):
         with h.cara(p, q, z): h.tablero(.07, .15, sale - .07, .86, M, .02, .03, .05); h.reja(.04, sale - .04, 1.05, alto - .22, .05, 'celosia')
     h.plano([(a, y - .02, z + 1.0), (b, y - .02, z + 1.0), (b, y - .02, z + alto), (a, y - .02, z + alto)], 'sombra')
@@ -162,8 +162,8 @@ def torre(h):
         with h.cara(a, b):
             if k in (0, 3):
                 jaula(h, L / 2, P + .62, 1.62, 2.05, .34)
-                for e in (-1, 1): u = L / 2 + e * .54; h.moldura([(x, 0, z) for x, z in arco(u, Z1 + 2.12, .43, 0, pi, 12)], (0, -1, 0), [(0, -.02), (0, .05), (.05, .07), (.05, .03), (.11, .03), (.11, .07)], CA); h.placa(rect(L / 2 + e * 1.02 - .06, Z1 + .3, L / 2 + e * 1.02 + .06, Z1 + 2.12), .05, CA)
-                h.salomonica(L / 2, -.02, Z1 + .3, Z1 + 2.12, .075, CA, .3, 8, 1.); h.roseta(L / 2, Z1 + 2.62, .17, CA, 0, 8, .07); m = [(L / 2 - 1.22, Z1 + .3), (L / 2 + 1.22, Z1 + .3), (L / 2 + 1.22, Z1 + 3.0), (L / 2 - 1.22, Z1 + 3.0)]; h.moldura([(x, 0, z) for x, z in m[1:] + m[:1]], (0, -1, 0), [(0, 0), (0, .06), (.06, .08), (.12, .05), (.12, 0)], CA)
+                for e in (-1, 1): u = L / 2 + e * .54; h.moldura([(x, 0, z) for x, z in arco(u, Z1 + 2.12, .43, 0, pi, 12)], (0, -1, 0), [(0, -.02), (0, .05), (.05, .07), (.05, .03), (.11, .03), (.11, .07), (.13, .07), (.13, 0)], CA); h.placa(rect(L / 2 + e * 1.02 - .06, Z1 + .3, L / 2 + e * 1.02 + .06, Z1 + 2.12), .05, CA)
+                h.salomonica(L / 2, -.02, Z1 + .3, Z1 + 2.12, .075, CA, .3, 6, 1., 7); h.roseta(L / 2, Z1 + 2.62, .17, CA, 0, 8, .07); m = [(L / 2 - 1.22, Z1 + .3), (L / 2 + 1.22, Z1 + .3), (L / 2 + 1.22, Z1 + 3.0), (L / 2 - 1.22, Z1 + 3.0)]; h.moldura([(x, 0, z) for x, z in m[1:] + m[:1]], (0, -1, 0), [(0, 0), (0, .06), (.06, .08), (.12, .05), (.12, 0)], CA)
                 b_ = [(L / 2 - 1.35, 0), (L / 2 - 1.35, -.62), (L / 2 + 1.35, -.62), (L / 2 + 1.35, 0)]; h.barrido(b_, [(-.10, -.14), (-.02, -.10), (-.02, -.05), (.04, -.03), (.04, .04), (0, .06)], CA, False, Z1 + .24, tapas=False); h.tapa(b_, Z1 + .30, CA); h.tapa([(x, y * .84) for x, y in b_], Z1 + .10, CA, abajo=True); [h.mensula(L / 2 + q, Z1 - .52, .18, .62, .52, CA, 0, hoja=False) for q in (-1.05, -.35, .35, 1.05)]
                 h.barandal([(L / 2 - 1.30, 0), (L / 2 - 1.30, -.57), (L / 2 + 1.30, -.57), (L / 2 + 1.30, 0)], Z1 + .30, .92, 'h_corazon', FE)
             z0 = P if k in (0, 3) else 5.6; h.cadena(0, .58, z0, Z2, CA, .05, lado=-1); h.cadena(L - .58, L, z0, Z2, CA, .05)
@@ -175,8 +175,8 @@ def torre(h):
         for k in range(4):
             with h.cara(q[k], q[(k + 1) % 4]):
                 W = 2 * s; zs = H - .28 - r; u = (.50 + r, W - .50 - r); c = [(0, 0), (.50, 0), (.50, zs)] + arco(u[0], zs, r, pi, 0, 12)[1:-1] + [(.50 + 2 * r, zs), (W - .50 - 2 * r, zs)] + arco(u[1], zs, r, pi, 0, 12)[1:-1] + [(W - .50, zs), (W - .50, 0), (W, 0), (W, H), (0, H)]; h.losa(c, 0, .28, TE, canto=CA)
-                for x in u: h.moldura([(a, 0, b) for a, b in arco(x, zs, r, 0, pi, 12)], (0, -1, 0), [(0, -.02), (0, .05), (.05, .07), (.05, .03), (.12, .03), (.12, .07)], CA)
-                h.salomonica(W / 2, .14, .0, zs, .085, CA, .32, 8, 1.); h.corte(0, .50, zs - .14, [(0, 0), (.05, .03), (.05, .14)], CA); h.corte(W - .50, W, zs - .14, [(0, 0), (.05, .03), (.05, .14)], CA); h.punta(W / 2, H - .24, .20, .20, 'talavera', 0, .05)
+                for x in u: h.moldura([(a, 0, b) for a, b in arco(x, zs, r, 0, pi, 12)], (0, -1, 0), [(0, -.02), (0, .05), (.05, .07), (.05, .03), (.12, .03), (.12, .07), (.14, .07), (.14, 0)], CA)
+                h.salomonica(W / 2, .14, .0, zs, .085, CA, .32, 6, 1., 6); h.corte(0, .50, zs - .14, [(0, 0), (.05, .03), (.05, .14)], CA); h.corte(W - .50, W, zs - .14, [(0, 0), (.05, .03), (.05, .14)], CA); h.punta(W / 2, H - .24, .20, .20, 'talavera', 0, .05)
                 for a, b in ((.50, W / 2 - .09), (W / 2 + .09, W - .50)): h.barandal([(a, .12), (b, .12)], 0, .78, 'h_corazon', FE, poste=False)
         h.tapa(q, H - .02, 'encalado', abajo=True); h.farolillo(0, 0, H - .85, .55); h.cornisa(q, H, .42, .30, CA, True, .08); h.tapa(q, H + .43, CA)
         for x, y in q: h.remate(x * .90, y * .90, H + .42, .38, .95, CA)
@@ -190,21 +190,21 @@ def torre(h):
         h.bola(0, 0, z + 3.62, .10, 'oro', 8, 6); h.tubo([(0, 0, z + 3.7), (0, 0, z + 4.75)], [.02, .008], 'fierro_n', 5); h.caja(-.32, -.008, z + 4.2, .32, .008, z + 4.225, 'fierro_n', base='fierro_n'); h.losa([(-.30, z + 4.32), (.02, z + 4.36), (.26, z + 4.30), (.14, z + 4.44), (.26, z + 4.58), (.02, z + 4.52), (-.16, z + 4.55)], -.006, .006, 'oro')
 def cuerpo(h):
     """Los costados, el fondo, el patio con su fuente y los tejados."""
-    baja = lambda us, w=1.1, **k: [dict(tipo='rebajado', u=u, z=P + .75, w=w, h=2.3, f=.2, prof=.28, an=.17, guarda=True, sube=.05, hoja=dict(cols=2, filas=4), **k) for u in us]; alta = lambda us: [dict(tipo='arco', u=u, z=Z1 + .75, w=1.0, h=1.9, prof=.28, an=.15, hoja=dict(cols=2, filas=3)) for u in us]
-    patio = lambda us, w=1.1, h0=2.4, h1=2.4: [dict(tipo='arco', u=u, z=z, w=w, h=q, prof=.3, an=.14, repisa=False, hoja=dict(cols=2, filas=3, zoclo=.6)) for u in us for z, q in ((.16, h0 + .6), (Z1 + .1, h1)) if q]
+    baja = lambda us, w=1.1, **k: [dict(tipo='rebajado', u=u, z=P + .75, w=w, h=2.3, f=.2, prof=.28, an=.17, guarda=not k.get('llana'), sube=.05, hoja=dict(cols=2, filas=4), **k) for u in us]; alta = lambda us, **k: [dict(tipo='arco', u=u, z=Z1 + .75, w=1.0, h=1.9, prof=.28, an=.15, hoja=dict(cols=2, filas=3), **k) for u in us]; S = dict(llana=True, n=6)
+    patio = lambda us, w=1.1, h0=2.4, h1=2.4: [dict(tipo='arco', u=u, z=z, w=w, h=q, prof=.3, an=.14, repisa=False, llana=True, n=6, hoja=dict(cols=2, filas=3, zoclo=.6)) for u in us for z, q in ((.16, h0 + .6), (Z1 + .1, h1)) if q]
     e, zb = Z2 + .30, 7.62
     h.muro_((12, 0), (12, 15), P, Z2, TE, baja((2.6, 6.2, 9.8, 13.0)) + alta((2.6, 6.2, 9.8, 13.0))); faja(h, [(12, 0), (12, 15)], Z1); h.cornisa([(12, 0), (12, 15)], Z2, .30, .22, CA, False)
     with h.cara((12, 0), (12, 15)): h.cadena(0, .62, P, Z2, CA, .05, lado=-1); h.cadena(14.4, 15, P, Z2, CA, .05); h.pretil([(0, Z2 + 1.70), (.45, Z2 + 1.70), (.78, Z2 + 1.02), (.80, Z2 + 1.02)], Z2 + .30, .02, .30, TE)
     for u in (4.4, 8.0, 11.4): h.tubo([(12.07, u, Z2 + .1), (12.07, u, .2)], .05, 'barro', 6, False)
-    h.muro_((12, 15), (2.95, 15), 0, e, TE, baja((2.2, 6.8)) + alta((2.2, 6.8))); h.muro_((-3, 15), (-12, 15), 0, e, TE, baja((2.2, 6.8)) + alta((2.2, 6.8))); h.muro_((2.95, 15), (-3, 15), 0, zb + 1.2, TE, baja((1.5, 4.45)))
-    h.muro_((-12, 15), (-12, 3.8), 0, e, TE, baja((2.4, 5.6, 8.8)) + alta((2.4, 5.6, 8.8))); faja(h, [(-12, 15), (-12, 3.8)], Z1)
+    h.muro_((12, 15), (2.95, 15), 0, e, TE, baja((2.2, 6.8), **S) + alta((2.2, 6.8), **S)); h.muro_((-3, 15), (-12, 15), 0, e, TE, baja((2.2, 6.8), **S) + alta((2.2, 6.8), **S)); h.muro_((2.95, 15), (-3, 15), 0, zb + 1.2, TE, baja((1.5, 4.45), **S))
+    h.muro_((-12, 15), (-12, 3.8), 0, e, TE, baja((2.4, 5.6, 8.8)) + alta((2.4, 5.6, 8.8))); faja(h, [(-12, 15), (-12, 3.8)], Z1); zocalo(h, [(12, 15), (2.95, 15), (-3, 15), (-12, 15), (-12, 3.8)])
     # el patio
     h.muro_((2.95, 10.5), (2.95, 2.2), 0, e, 'encalado', patio((1.6, 4.1, 6.7))); h.muro((2.95, 2.2), (2.95, 0), Z1, e, 'encalado'); h.muro_((-3, 4.3), (-3, 10.5), 0, e, 'encalado', patio((1.6, 4.5))); h.muro((-3, 2.2), (-3, 4.3), 0, Z1 + .06, 'encalado'); h.muro_((2.95, 2.2), (-3, 2.2), 0, Z1 + .06, 'encalado', patio((1.4, 4.5), 1.3, 2.6, 0))
-    h.muro_((-3, 10.5), (2.95, 10.5), 0, zb, 'encalado', patio((1.05, 2.98, 4.9), 1.25, 2.4, 1.75)); h.muro_((-7.6, 4.3), (-3, 4.3), Z1, e, TE, [dict(tipo='arco', u=u, z=Z1 + .05, w=1.05, h=2.45, prof=.3, an=.17, clave=True, repisa=False, hoja=dict(cols=2, filas=4, zoclo=.5)) for u in (1.15, 3.45)]); h.muro((-7.6, 3.8), (-7.6, 4.3), Z1, Z2, TE)
+    h.muro_((-3, 10.5), (2.95, 10.5), 0, zb, 'encalado', patio((1.05, 2.98, 4.9), 1.25, 2.4, 1.75)); h.muro_((-7.6, 4.3), (-3, 4.3), Z1, e, TE, [dict(tipo='arco', u=u, z=Z1 + .05, w=1.05, h=2.45, prof=.3, an=.17, llana=True, n=8, repisa=False, hoja=dict(cols=2, filas=4, zoclo=.5)) for u in (1.15, 3.45)]); h.muro((-7.6, 3.8), (-7.6, 4.3), Z1, Z2, TE)
     h.tapa(rect(-3, 2.2, 2.95, 10.5), .16, 'piso_barro'); h.fuente(0, 6.3, 1.0, .16, .5, CA, 16, 1, ((.55, 1.15),)); [h.maceta(x, y, .16, .26, .42, flor=f, e=1.2) for x, y, f in ((-2.4, 3.0, 'f_bugambilia'), (2.4, 3.0, 'f_geranio'), (-2.4, 9.8, 'f_geranio'), (2.4, 9.8, 'f_bugambilia'))]
     # azoteas y tejados
     h.tapa(rect(-2.95, -.45, 2.95, 2.2), Z1 + .05, 'ladrillo_piso'); h.balaustrada([(-2.8, 2.05), (2.8, 2.05)], Z1 + .05, CA, .85, .28, 2.8, .24, r=.07, n=6)
-    h.cuatro_aguas(2.95, .82, 12, 15, e, .36, orla=(0, 2, 3, 3)); h.cuatro_aguas(-12, 4.3, -3, 15, e, .36, orla=(3, 3, 3, 2)); h.agua([(-3.0, 10.08), (2.95, 10.08), (2.95, 15), (-3.0, 15)], zb - .02, .24, 'teja', 3); h.tapa(rect(-3, 10.08, 2.95, 10.5), zb - .05, 'madera_o', abajo=True); h.tapa(rect(2.95, .36, 12, .42), e, 'cantera_o')
+    h.cuatro_aguas(3.37, .82, 12, 15, e, .36, orla=(0, 3, 0, 0)); h.cuatro_aguas(-12, 4.3, -3, 15, e, .36, orla=(3, 0, 0, 3)); h.agua([(-3.0, 10.08), (2.95, 10.08), (2.95, 15), (-3.0, 15)], zb - .02, .24, 'teja', 0); h.tapa(rect(-3, 10.08, 2.95, 10.5), zb - .05, 'madera_o', abajo=True); h.tapa(rect(2.95, .36, 12, .42), e, 'cantera_o')
     for x, y in ((7.2, 11.6), (-8.4, 9.2)): h.caja(x - .45, y - .32, e + .6, x + .45, y + .32, e + 2.7, TE); h.barrido(rect(x - .45, y - .32, x + .45, y + .32), [(0, 0), (.08, .04), (.08, .14), (0, .16)], CA, True, e + 2.6); h.tapa(rect(x - .45, y - .32, x + .45, y + .32), e + 2.76, 'sombra'); [h.torno([(.12, 0), (.15, .30), (.11, .32)], 'barro', x + q, y, e + 2.76, n=8) for q in (-.2, .2)]
 def modela(h):
     portada(h); portal(h); ala(h); torre(h); cuerpo(h)

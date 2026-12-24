@@ -1,6 +1,7 @@
 """Modela, alumbra y hornea una casona con su jardín.  blender -b --factory-startup -P casona_hornea.py -- NOMBRE [opciones]
   --vista X,Y   solo dibuja esas vistas del módulo en ~/Movies/agua-gdl/ciudad-3d/casonas/NOMBRE-X.jpg; --nublado, --sol RUMBO,ALTURA, --escala N, --recorte x,y,w,h y --muestras N, como en hornear.py
   --caras       en rojo las caras que miran hacia adentro;  --cuenta  triángulos por función;  --casa  sin el jardín
+  --revisa      cuenta, por renglón, las caras volteadas (se ven por atrás y no por el frente) y lo que flota
   --malla       escribe la malla con la luz de la vez pasada, si nada cambió de lugar en el atlas
 Con NOMBRE = comun, las hojas que comparten todas: recortes.webp (herrería y follaje) y azulejos.webp.
 Sin opciones hornea cuatro luces (cielo, rebote, sol y noche) y escribe web/capas-3d/casonas/NOMBRE.gz y NOMBRE.webp."""
@@ -21,15 +22,27 @@ if nombre == 'comun':
     guarda_webp(q, WEB / 'recortes.webp', op('--calidad-imagen', 88)); az = np.concatenate([(np.clip(f(256), 0, 1)[::-1] * 255 + .5).astype(np.uint8) for f, _ in ck.he.AZULEJOS.values()], 0); guarda_webp(az, WEB / 'azulejos.webp', op('--calidad-imagen', 88)); sys.stdout.flush(); os._exit(0)
 mod = importlib.import_module('casona_' + nombre); L = lu.LOTES[nombre]
 ambiente(); sol = sys.modules['estudio'].sol; h = ck.Casona(); h.lote = L
-if '--cuenta' in a:   # en qué función se van los triángulos
-    cu = collections.Counter(); f0 = ck.Casona.f; suyos = {mod.__file__, str(Path(__file__).resolve().parent / 'casona_jardin.py')}
-    def f(s, ix, m, f0=f0): n = sys._getframe(1); [n := n.f_back for _ in range(14) if n.f_code.co_filename not in suyos and n.f_back]; cu[f'{n.f_code.co_name}:{n.f_lineno}'] += len(ix) - 2; return f0(s, ix, m)
+if '--cuenta' in a or '--revisa' in a:   # en qué función se van los triángulos
+    cu = collections.Counter(); lin = {}; f0 = ck.Casona.f; suyos = {mod.__file__, str(Path(__file__).resolve().parent / 'casona_jardin.py')}
+    def f(s, ix, m, f0=f0): n = sys._getframe(1); [n := n.f_back for _ in range(14) if n.f_code.co_filename not in suyos and n.f_back]; q = f'{n.f_code.co_name}:{n.f_lineno}'; cu[q] += len(ix) - 2; k = sys._getframe(1); [k := k.f_back for _ in range(5) if k.f_code.co_name in ('f', 'plano', 'malla', 'tapa', 'g')]; lin[len(s.F)] = q + ' ' + k.f_code.co_name; return f0(s, ix, m)
     ck.Casona.f = f
 mod.modela(h); casa = len(h.F)
 if '--casa' not in a and hasattr(mod, 'jardin'): mod.jardin(h)
 FM, FR, FL = np.array(h.FM), np.array(h.FR, bool), np.array(h.FL); nt = np.array([len(f) - 2 for f in h.F])
 dice(nombre, len(h.P), 'vértices,', nt.sum(), 'triángulos: casa', nt[:casa].sum(), 'y jardín', nt[casa:].sum(), '; por nivel', *(int(nt[FL == k].sum()) for k in (1, 2, 3)), ';', len(h.cartas), 'cartas,', len(h.vent), 'ventanas,', len(h.plantas), 'plantas,', len(h.focos), 'focos')
 if '--cuenta' in a: print(*(f'{v:6d} {k}' for k, v in cu.most_common(44)), sep='\n'); sys.stdout.flush(); os._exit(0)
+if '--revisa' in a:   # de cada cara opaca salen rayos por los dos lados: si por atrás se llega al cielo y por el frente no, está volteada
+    from mathutils.bvhtree import BVHTree
+    opaca = np.array([ck.MATS[m]['clase'] not in ('fierro', 'hoja') for m in h.mats])[FM]; PV = [Vector(p) for p in h.P]; sel = np.where(opaca)[0]; ar = BVHTree.FromPolygons(PV, [h.F[f] for f in sel], epsilon=0.); az = np.random.default_rng(4); D = az.normal(size=(14, 3)); D /= np.linalg.norm(D, axis=1, keepdims=True); D = [Vector(d) for d in D]; malas = collections.Counter(); quien = {}
+    for f in sel:
+        if FR[f] or f not in lin: continue
+        q = h.F[f]; c = sum((PV[i] for i in q), Vector()) / len(q); g = (PV[q[1]] - PV[q[0]]).cross(PV[q[2]] - PV[q[0]])
+        if g.length < 2e-4: continue
+        g.normalize(); s = [0, 0]
+        for d in D:
+            for k, e in enumerate((1, -1)): r = (d if d.dot(g) * e > 0 else -d); s[k] += c.z + r.z * 40 > 0 and ar.ray_cast(c + g * e * .004, r, 60)[0] is None
+        if s[1] > 2 and s[1] > 1.6 * s[0]: malas[lin[f]] += 1; quien.setdefault(lin[f], []).append((*(round(float(t), 2) for t in c), '>', *(round(float(t), 1) for t in g), h.mats[FM[f]]))
+    print('volteadas:', sum(malas.values()), 'de', len(sel)); print(*(f'{v:5d} {k} ' + ' | '.join(' '.join(map(str, t)) for t in quien[k][::max(1, len(quien[k]) // 3)][:4]) for k, v in malas.most_common(40)), sep='\n'); sys.stdout.flush(); os._exit(0)
 if (falta := [m for m in h.mats if m not in ck.MATS]): raise SystemExit(f'falta el material {falta}')
 ck.arma(h.mats + ['pasto', 'laja'])
 
