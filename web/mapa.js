@@ -26,7 +26,7 @@ window.aguaMapa = (() => {
   const joinES = (items) => items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " y " + items[items.length - 1];
   const zonesOf = (s) => s ? s.split(",").map(Number) : [];
 
-  // zones(props) reads z and p: all the colonia's zones by share of its area, the ones it is
+  // zones(props) reads z and p: all the colonia's zones by share of its area inside them, the ones it is
   // really in (main), the ones it only borders, and whether it is split between zones.
   function zones(props) {
     const zs = zonesOf(props.z);
@@ -59,12 +59,17 @@ window.aguaMapa = (() => {
   function describe(props) {
     const z = zones(props);
     if (z.all.length < 2) return null;
+    // f: the percent of this outline outside every zone; p splits only the rest. A colonia can be
+    // drawn in several outlines (EL TAPATIO), so the sentence speaks of the one marked on the map
+    const out = Number(props.f) || 0;
+    const real = (zone) => out ? Math.max(1, Math.round(z.shares.get(zone) * (100 - out) / 100)) : Math.round(z.shares.get(zone));
+    const gap = out ? ` Cerca del ${out} % de la superficie marcada en el mapa queda fuera de las zonas que dibuja el SIAPA. Si tu calle queda fuera, confírmalo con el SIAPA.` : "";
     if (z.split) {
-      const pct = z.shares.size ? ` (más o menos ${joinES(z.main.map((zone) => `${Math.round(z.shares.get(zone))} %`))} de su superficie)` : "";
+      const pct = z.shares.size ? ` (más o menos ${joinES(z.main.map((zone) => `${real(zone)} %`))} de su superficie)` : "";
       return `Esta colonia queda repartida entre las ${zoneWord(z.main)}${pct}. Mira en el mapa de qué lado del límite entre zonas queda tu casa, o usa tu ubicación.`
-        + (z.border.length ? ` También toca el límite de ${theZones(z.border)}.` : "");
+        + (z.border.length ? ` También toca el límite de ${theZones(z.border)}.` : "") + gap;
     }
-    return `Esta colonia está en ${theZones(z.main)}, ${borderWord(z.border)}. Si vives junto a ese límite, revisa también los días de ${z.border.length > 1 ? "esas zonas" : `la zona ${z.border[0]}`}.`;
+    return `Esta colonia está en ${theZones(z.main)}, ${borderWord(z.border)}. Si vives junto a ese límite, revisa también los días de ${z.border.length > 1 ? "esas zonas" : `la zona ${z.border[0]}`}.` + gap;
   }
 
   // TopoJSON → GeoJSON. Arcs are delta-encoded and quantized; a negative index is the arc

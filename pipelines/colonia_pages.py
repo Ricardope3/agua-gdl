@@ -72,6 +72,24 @@ def shares():
     return by_key
 
 
+def areas():
+    """For the colonias partly outside every zone SIAPA draws: the percent of the whole area
+    inside each zone, and the percent outside them all (f on the map; a piece the map gives no
+    zone counts whole)."""
+    topo = json.loads(mapa_colonias.SRC.read_bytes())
+    arcs = mapa_colonias.decode_arcs(topo)
+    by_key, out, whole = defaultdict(lambda: defaultdict(float)), defaultdict(float), defaultdict(float)
+    for g in topo["objects"]["colonias"]["geometries"]:
+        p = g["properties"]
+        k, a, f = (p["n"], p["m"], p.get("cp", "")), mapa_colonias.area(g, arcs), p.get("f", 0) if p.get("z") else 100
+        whole[k] += a
+        out[k] += a * f
+        for z, s in mapa_colonias.zone_shares(g, arcs).items():
+            by_key[k][z] += s * (100 - f) / 100
+    pct = lambda x: int(x + .5)  # as Math.round in web/mapa.js, which states the same shares
+    return {k: ({z: pct(s / a) or int(s > 0) for z, s in by_key[k].items()}, pct(out[k] / a)) for k, a in whole.items() if a and out[k]}
+
+
 def slugs(rows):
     groups = defaultdict(list)
     for n, m, cp, _ in rows:
@@ -124,7 +142,7 @@ def page(title, desc, canonical, body, noindex=False, trail=None):
 def build():
     rows = json.loads(COLONIAS.read_bytes())
     rot = json.loads(ROTATION.read_bytes())
-    area = shares()
+    area, real = shares(), areas()
     names = slugs(rows)
     key = lambda n, m: (mapa_colonias.fold(n), mapa_colonias.fold(m).removeprefix("SAN PEDRO "))
     listed = {key(c["name"], c["municipio"]): c["zones"] for c in json.loads(LIST.read_bytes())}
@@ -134,16 +152,20 @@ def build():
         s = names[(n, m, cp)]
         a = area[(n, m, cp)]
         total = sum(a.values()) or 1
+        inside, outside = real.get((n, m, cp), ({}, 0))
         zones = []
         for z in (int(x) for x in zs.split(",") if x):
-            zones.append({"zone": z, "share": round(100 * a.get(z, 0) / total),
+            zones.append({"zone": z, "share": inside.get(z, 0) if outside else round(100 * a.get(z, 0) / total),
                           "days": [DAYS[d] for d in rot["zones"][str(z)]],
                           "calendar": f"{ORIGIN}/calendario/zona-{z}.ics",
                           "telegram": f"https://t.me/AvisoAguaGDLbot?start=z{z}"})
         lz = listed.get(key(n, m))
+        # «al límite» weighs the zones against each other, as web/mapa.js does
+        edge = {z["zone"] for z in zones if len(zones) > 1 and round(100 * a.get(z["zone"], 0) / total) < BORDER}
+        gap = outside if len(zones) > 1 else 0  # the page gives percents only for a split colonia
         differs = lz is not None and sorted(lz) != sorted(z["zone"] for z in zones)
         q = urlencode({"q": n, "m": m, "cp": cp})
-        data = {"name": n, "municipio": m, "cp": cp, "zones": zones, **({"list_zones": lz, "list_differs": True} if differs else {}), "rotation_end": end,
+        data = {"name": n, "municipio": m, "cp": cp, "zones": zones, **({"outside_share": outside} if outside and zones else {}), **({"list_zones": lz, "list_differs": True} if differs else {}), "rotation_end": end,
                 "rotation_end_note": "Proyección de Agua GDL: el SIAPA dice «hasta marzo de 2027» sin fecha exacta.",
                 "checked": checked, "source": source, "unofficial": True, "note": NOTE + ("" if all(z["days"] for z in zones) else NO_DAYS),
                 "page": f"{ORIGIN}/colonia/{s}", "map": f"{ORIGIN}/avisos?{q}"}
@@ -155,7 +177,7 @@ def build():
         else:
             items = "<ul>" + "".join(
                 f'<li><strong>Zona {z["zone"]}</strong>' + (f' ({z["share"]} % del área)' if len(zones) > 1 else "")
-                + (" · al límite" if len(zones) > 1 and z["share"] < BORDER else "")
+                + (" · al límite" if z["zone"] in edge else "")
                 + (f': días de corte {", ".join(z["days"])}.' if z["days"] else
                    ': <strong>sin días de corte programados</strong> en el calendario del SIAPA; eso no confirma que haya agua todos los días.')
                 + f' <a href="/calendario/zona-{z["zone"]}.ics">Calendario</a> · '
@@ -163,6 +185,9 @@ def build():
                 for z in zones) + "</ul>"
             if len(zones) > 1:
                 items += "<p>La colonia está repartida entre zonas: <strong>tu zona depende de tu calle</strong>. Revísalo en el mapa.</p>"
+            if gap:
+                items += (f"<p>Cerca del {gap} % del área queda <strong>fuera de las zonas que dibuja el SIAPA</strong>, aunque su mapa anota la colonia en "
+                          f"las zonas {y(sorted(z['zone'] for z in zones))}. Si tu calle queda fuera, confírmalo con el SIAPA.</p>")
         if differs:
             items += (f"<p>Para esta colonia, <strong>el mapa del SIAPA y su lista de colonias no coinciden</strong>: la lista le da "
                       f"{'la zona' if len(lz) == 1 else 'las zonas'} {y(lz)} a «{e(n)}» de {e(m)}. Confírmalo en el mapa o con el SIAPA.</p>")
@@ -176,7 +201,7 @@ def build():
                 f'<p class="acciones"><a href="/avisos?{e(q)}">Ver en el mapa y próximas fechas</a> · <a href="/reportes?{e(q)}">¿Hay agua? Reporta</a> · '
                 f'<a href="/pipas">¿Sin agua? Pide una pipa</a> · <a href="/colonia/{s}.json">Datos (JSON)</a></p>')
         if any(z["days"] for z in zones):
-            zt = "; ".join(f"zona {z['zone']}" + (" (al límite)" if len(zones) > 1 and z["share"] < BORDER else "")
+            zt = "; ".join(f"zona {z['zone']}" + (" (al límite)" if z["zone"] in edge else "")
                            + (f", corte {y(z['days'])}" if z["days"] else ", sin días de corte programados") for z in zones)
             desc = f"El mapa y el calendario del tandeo del SIAPA marcan estos días de corte de agua en {where}: {zt}."
         elif zones:

@@ -113,7 +113,7 @@ var statusNotes = map[string]string{
 type mapOutline struct {
 	CP          string      `json:"cp"`
 	Zones       []int       `json:"zones"`
-	Shares      map[int]int `json:"shares,omitempty"`     // percent of its area per zone
+	Shares      map[int]int `json:"shares,omitempty"`     // how its area inside the zones splits, in percent; what is outside them isn't counted
 	ListZones   []int       `json:"list_zones,omitempty"` // what SIAPA's PDF list says, when it differs
 	ListDiffers bool        `json:"list_differs,omitempty"`
 }

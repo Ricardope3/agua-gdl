@@ -277,6 +277,11 @@ KNOWN_ERRORS = [
          ok=r"\bno (?:\w+ )?en la misma (?:frase|oracion)|not (?:in )?the same sentence",
          msg="El Informador, 8 Oct 2026, prints the finance secretary's two phrases in separate sentences of one statement, with another between them: «en la misma declaración»",
          found="23 Dec 2026 (/promesas, opinion)"),
+    dict(id="chapalita-63-del-area",
+         bad='Chapalita: Zona 6 (63 % del área) y Zona 5 (37 % del área).', good='Chapalita: Zona 6 (13 % del área), Zona 5 (8 % del área) y cerca del 79 % fuera de las zonas.',
+         wrong=r"\b(?:63|37) ?% (?:del area|de su (?:area|superficie))|\b63 y 37 ?%", near=r"chapalita",
+         msg="those shares left out the 79 % of Chapalita outside every zone SIAPA draws: of the whole colonia, 13 % is in zone 6 and 8 % in zone 5 (f in colonias_siapa.topo.json; same error on 13 more split colonias)",
+         found="24 Dec 2026 (/colonia, /avisos)"),
 ]
 
 

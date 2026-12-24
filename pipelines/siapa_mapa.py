@@ -14,9 +14,11 @@ admins, which the page applies over the file). Without --input/--ajustes both ar
 The output keeps the TopoJSON arcs and the colonias and zonas objects. Each colonia keeps
 n (name), m (municipio), cp and z (the map's zones, "1,5" when several), gets l when SIAPA's
 PDF list (api/data/colonias.json) gives that name and municipio other zones, and, when z has
-several zones, p: the share of the colonia's area inside each zone, in percent ("5:93,6:7",
-estimated on a grid of sample points), so the pages can tell a colonia split between zones
-from one that merely touches a border. /mapa and /avisos decode the file in the browser.
+several zones, p: how the part of its area inside those zones splits between them, in percent
+("5:93,6:7", adding to 100, estimated on a grid of sample points), so the pages can tell a
+colonia split between zones from one that merely touches a border. f is the percent of the
+area outside every zone SIAPA draws, left out under 3 %: a share of the whole colonia is
+p × (100 − f) / 100, never p alone. /mapa and /avisos decode the file in the browser.
 Days per zone are not copied: the pages read them from the API, i.e. api/data/rotation.json.
 When ajustes gives other days this prints a warning, since someone must check SIAPA's
 calendar before changing rotation.json; colonia overrides in ajustes are reported, not
@@ -44,6 +46,8 @@ PREFIXES = ("COLONIA ", "COL ", "FRACCIONAMIENTO ", "FRACC ", "FRAC ")
 MUNICIPIO_ALIAS = {"SAN PEDRO TLAQUEPAQUE": "TLAQUEPAQUE", "GDL": "GUADALAJARA"}
 DAY_KEYS = {"lunes": "mon", "martes": "tue", "miercoles": "wed", "jueves": "thu", "viernes": "fri", "sabado": "sat", "domingo": "sun"}
 SAMPLES = 900  # grid points per colonia when estimating the share of its area in each zone
+OUTSIDE = 3  # under this percent outside every zone, the gap is the outlines' own imprecision
+OUTSIDE_SAMPLES = 2500  # a finer grid, since pages state this figure on its own
 BORDER = 15  # under this share in a zone, a colonia only touches it (web/mapa.js BORDER)
 
 
@@ -134,25 +138,37 @@ def inside(pt, polys, boxes=None):
     return False
 
 
-def zone_shares(colonia_polys, zone_polys, zone_boxes):
-    """Percent of the colonia's area in each zone, from a grid of sample points inside it."""
+def samples(colonia_polys, n=SAMPLES):
+    """A grid of sample points inside the colonia."""
     x0, y0, x1, y1 = bbox(colonia_polys)
-    step = math.sqrt((x1 - x0) * (y1 - y0) / SAMPLES) or 1e-6
-    counts = {}
-    total = 0
+    step = math.sqrt((x1 - x0) * (y1 - y0) / n) or 1e-6
     y = y0 + step / 2
     while y < y1:
         x = x0 + step / 2
         while x < x1:
-            pt = (x, y)
-            if inside(pt, colonia_polys):
-                for z, polys in zone_polys.items():
-                    if inside(pt, polys, zone_boxes[z]):
-                        counts[z] = counts.get(z, 0) + 1
-                        total += 1
-                        break
+            if inside((x, y), colonia_polys):
+                yield x, y
             x += step
         y += step
+
+
+def outside_share(colonia_polys, zone_polys, zone_boxes):
+    """Percent of the colonia's area outside every zone."""
+    out = [not any(inside(pt, polys, zone_boxes[z]) for z, polys in zone_polys.items()) for pt in samples(colonia_polys, OUTSIDE_SAMPLES)]
+    return 100 * sum(out) / len(out) if out else 0
+
+
+def zone_shares(colonia_polys, zone_polys, zone_boxes):
+    """How the colonia's area inside the zones splits between them, in percent: what falls
+    outside all of them is left out (outside_share)."""
+    counts = {}
+    total = 0
+    for pt in samples(colonia_polys):
+        for z, polys in zone_polys.items():
+            if inside(pt, polys, zone_boxes[z]):
+                counts[z] = counts.get(z, 0) + 1
+                total += 1
+                break
     if not total:
         return {}
     return {z: 100 * n / total for z, n in counts.items()}
@@ -231,6 +247,8 @@ def main():
                     border += 1
                 elif len(shares) == len(z):
                     split += 1
+        if z and (out := round(outside_share(polygons(g, arcs), zone_polys, zone_boxes))) >= OUTSIDE:
+            props["f"] = out
         colonias.append({"type": g["type"], "arcs": g["arcs"], "properties": props})
     zonas_out = [{"type": g["type"], "arcs": g["arcs"], "properties": {"z": int(g["properties"]["z"]), "nombre": g["properties"].get("nombre", "")}} for g in zonas]
 
