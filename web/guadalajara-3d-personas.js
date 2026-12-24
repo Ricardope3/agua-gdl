@@ -419,12 +419,14 @@ window.__personas = (() => {
       tocados.forEach(V.sube); s.n = m.n; s.x = F[0]; s.y = F[1]; quietas.set(m, s); return s; };
     const vuelta = (g, T) => { const a = g.f * 9 + g.d * T * g.v / g.R, p = g.p, c = cos(a), s = sin(a); p.x = g.x + g.R * c; p.y = g.y + g.R * s; p.z = suelo(p.x, p.y); p.r = atan2(-g.d * s, g.d * c); };
     const despierta = (g, T) => { const c = g.corro?.length > 1 ? { caras: g.corro.map((o) => o.cara), i: g.corro.indexOf(g), s: suerte(g.corro[0].x, g.corro[0].y, 7) } : null; g.p = pone({ n: g.n, receta: { ...ELENCO[g.n], ...g.ropa }, x: g.x, y: g.y, r: g.r, talla: g.talla, az: suerte(g.x, g.y, 2), hace: g.hace, trae: g.trae, asiento: g.asiento || 0, corro: c, lejos: false, quieta: g, v: g.v || 0 }); if (g.R) vuelta(g, T); prestadas.add(g); };
+    // lo quieto que puso cada archivo, tal como salió al pintar esta hoja. No se les vuelve a preguntar: con cada pregunta los puestos avanzan su trabajo y borran montones que vida.js ya tiene en la mano
+    const oye = (f, i) => { if (f.oida) return; const g = V.fijo[i] = (ojo) => { g.hoja = cuadro; return g.lista = f(ojo); }; g.oida = true; };
     const cuida = (ojo) => { const T = V.reloj();
       for (const g of prestadas) if (!vale(g) || hypot(g.x - ojo[0], g.y - ojo[1]) > CERCA * 1.35 + g.R) { quita(g.p); g.p = null; prestadas.delete(g); } else if (g.R) vuelta(g, T);
       for (const q of V.listos()) if (q.gg && q.vistas !== q.gg) { q.vistas = q.gg; for (const m of q.gg) if (QUIETA[m.fig] && m.f && m.n) prepara(m, q.gg, q); }
       if (hypot(ojo[0] - buscado[0], ojo[1] - buscado[1]) < 1 && cuadro - buscado[2] < 20) return; buscado = [ojo[0], ojo[1], cuadro];
       const lista = (l, q) => { for (const m of l) if (QUIETA[m.fig] && m.f && m.n) { let s = quietas.get(m); if (!s || s.n !== m.n || s.x !== m.f[0] || s.y !== m.f[1]) s = prepara(m, l, q); for (const g of s) if (!g.p && hypot(g.x - ojo[0], g.y - ojo[1]) < CERCA * 1.1 + g.R) despierta(g, T); } };
-      for (let i = Math.floor((ojo[0] - 40) / 500); i <= Math.floor((ojo[0] + 40) / 500); i++) for (let j = Math.floor((ojo[1] - 40) / 500); j <= Math.floor((ojo[1] + 40) / 500); j++) { const q = V.cuadros.get(i + "," + j); if (q?.gg) lista(q.gg, q); } for (const f of V.fijo) lista(f(ojo), null); };
+      for (let i = Math.floor((ojo[0] - 40) / 500); i <= Math.floor((ojo[0] + 40) / 500); i++) for (let j = Math.floor((ojo[1] - 40) / 500); j <= Math.floor((ojo[1] + 40) / 500); j++) { const q = V.cuadros.get(i + "," + j); if (q?.gg) lista(q.gg, q); } V.fijo.forEach(oye); for (const f of V.fijo) if (f.hoja === cuadro) lista(f.lista, null); };
 
     // los que todavía van lejos, con la figurita de siempre
     V.extras.push((ojo) => { calle = cuadro; cuida(ojo); for (const p of todas) if (p.fila < 0 && !p.paseo && p.lejos !== false && V.cerca2(p.x, p.y, ojo, V.Q.radio)) V.mete(V.mov.persona, p.x, p.y, p.z - (p.asiento ? .35 * p.talla : 0), p.talla * .98, sin(p.r), cos(p.r), p.az * 6, 0, V.tinte(p.lejano[0]), V.tinte(p.lejano[1])); });
