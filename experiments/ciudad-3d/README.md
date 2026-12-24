@@ -141,6 +141,13 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 - **Which way is north:** in the tiles, boxes and outlined buildings store y pointing south, and street lines and land uses pointing north.
 - **Cost** (24 Dec 2026, middle frame at density 2, with and without, before the traffic of the same night): +1.1 to 1.9 ms in Jardín Real, +0.5 to 0.7 ms on a phone-sized screen. The module weighs 34 KB packed.
 
+## Glorieta Chapalita (`web/guadalajara-3d-chapalita.js`)
+
+- **From OpenStreetMap:** the round garden, the roadway round it, the kiosk, the fountain, the hut and fifteen benches. **From photos** (KartaView, 2018, CC BY-SA 4.0, sequences 1259063, 1287185, 1287401 and 1288839; one of the painters' stands from 2005 on Wikimedia Commons, CC BY-SA 2.5): the concrete roadway, the yellow kerb, the lawn strip with jacarandas, the paved ring walk, the brick border, the lamps, the bins and the painters' stands. **From the satellite** (looked at, never copied): the crowns that close the circle, the kiosk's white roof, the round garden of hedges and the clearing south of it. **Drawn:** the inner walks, the rest of the kiosk and the fountain, the flowers, the pictures on sale and the people; the page says so.
+- The floor is painted in the ground's texture. `C.rematan` (new in `teje()`) runs after the lane marks, for a floor that must cover the asphalt ring that the traffic module paints; `C.tapizan` runs before them.
+- The trees are sown with `C.siembran` (lists `chapalita` and `chapalita baldio`, the empty lot to the south-east, which the satellite shows as bare ground with trees on its edges).
+- The plan's own kiosk and hut are hidden in code until the next bake of `web/ciudad/`.
+
 ## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-gente.js`, `web/guadalajara-3d-avenidas.js`)
 
 ```sh
