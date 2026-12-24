@@ -80,6 +80,6 @@ self.__red = (indice, trae) => {
 
 if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) {
   const abre = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); let b = await r.arrayBuffer(); const c = new Uint8Array(b, 0, 2); if (c[0] === 31 && c[1] === 139) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); return new Uint8Array(b); };
-  const red = fetch("/capas-3d/trafico/indice.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status + " red de calles"); return r.json(); }).then((I) => self.__red(I, (i, j) => abre(`/capas-3d/trafico/t${i}-${j}.gz?v=${I.version}`)));
-  self.onmessage = async ({ data: { n, que, a } }) => { let r = null; try { const R = await red; R.suelta(); r = await R[que](...a); } catch (e) { r = null; } self.postMessage({ n, r }, r?.p ? [r.p.buffer, ...(r.s ? [r.s.buffer] : [])] : []); };
+  let red = null; const trae = () => { red ||= fetch("/capas-3d/trafico/indice.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status + " red de calles"); return r.json(); }).then((I) => self.__red(I, (i, j) => abre(`/capas-3d/trafico/t${i}-${j}.gz?v=${I.version}`))); red.catch(() => { red = null; }); return red; }; trae().catch(() => {}); // si falla la señal, se vuelve a pedir con la siguiente pregunta
+  self.onmessage = async ({ data: { n, que, a } }) => { let r = null; try { const R = await trae(); R.suelta(); r = await R[que](...a); } catch (e) { r = null; } self.postMessage({ n, r }, r?.p ? [r.p.buffer, ...(r.s ? [r.s.buffer] : [])] : []); };
 }
