@@ -277,24 +277,25 @@
         // una hoja de I metros en una ladera pe: sombra de la de arriba, canto y tono
         vec3 capa(float z, float pe, float I, float px) { float f = z / I, i = floor(f), g = max(pe, .004); f -= i; float ar = (1. - f) * I / g, ab = f * I / g; return vec3(sube(1., .0, ar / max(I * .45, px * 4.5)), sube(1., .4, ab / (px * 1.6)), mod(i, 2.) * 2. - 1.); }
         void main() { if (uF > .5 && vP.x > uH.x && vP.x < uH.z && vP.y > uH.y && vP.y < uH.w) discard;
-          vec2 p = vP.xy, uv = vec2(p.x - uD.x, uD.y - p.y) / uD.zw, dx = dFdx(p), dy = dFdy(p); vec3 l = texture(uK, uv).rgb; vec4 b = vec4(texture(uT, uv).rgb, l.b); float px = max(length(dx), length(dy)), ma = 0.;
-          if (uF < .5) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z, t = (p - uGc[2].xy) * uGc[2].z; float f = sube(.5, .47, max(abs(q.x), abs(q.y))), g = sube(.5, .47, max(abs(r.x), abs(r.y))), h = sube(.5, .44, max(abs(t.x), abs(t.y))); ma = max(f, max(g, h));
+          vec2 p = vP.xy, uv = vec2(p.x - uD.x, uD.y - p.y) / uD.zw, dx = dFdx(p), dy = dFdy(p); vec3 l = texture(uK, uv).rgb; vec4 b = vec4(texture(uT, uv).rgb, l.b); float px = max(length(dx), length(dy)), ma = 0., dc = distance(vP, uCam), en = uTa > 0. ? uTa : 4500., ce = uTa > 0. ? sube(en * 1.6, en * 1.1, dc) : 1.; vec3 r_ = b.rgb;
+          if (uF < .5) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z, t = (p - uGc[2].xy) * uGc[2].z; float f = sube(.5, .47, max(abs(q.x), abs(q.y))), g = sube(.5, .47, max(abs(r.x), abs(r.y))), h = ce * sube(.5, .44, max(abs(t.x), abs(t.y))); f *= ce; g *= ce; ma = max(f, max(g, h));
             if (h > 0. && g < 1.) b = mix(b, textureGrad(uG2, t + .5, dx * uGc[2].z, dy * uGc[2].z), h); if (g > 0. && f < 1.) b = mix(b, textureGrad(uG1, r + .5, dx * uGc[1].z, dy * uGc[1].z), g); if (f > 0.) b = mix(b, textureGrad(uG0, q + .5, dx * uGc[0].z, dy * uGc[0].z), f); }
           float ag = sube(.34, .14, b.a), via = sube(.62, .92, b.a), ve = sube(.012, .06, b.g - max(b.r, b.b)) * (1. - ag), lu = dot(b.rgb, vec3(.30, .59, .11));
           vec3 a = mix(mix(vec3(.875, .775, .635), vec3(.965, .925, .83), sube(.30, .62, lu)), b.rgb * vec3(1.12, 1.02, .90) + .10, .14);
           a = mix(a, mix(vec3(.44, .60, .27), vec3(.69, .80, .42), sube(.20, .56, lu)), ve);
           // de lejos, lo que ya no se dibuja sale de lo pintado, con los colores del papel: los techos entre sus calles, los árboles (guadalajara-3d-lejos.js) y, afuera, los campos
-          float dc = distance(vP, uCam), le = sube(2500., 7000., dc) * (1. - ma), hilo = 0., fro = 0., luces = 0., cas = 0.;
-          if (le > 0.) { vec3 r = b.rgb, md = textureLod(uT, uv, 5.).rgb; float urb = 0., gr = sube(-.05, .02, r.g - max(r.r, r.b)), k = 1. / (1. + .45 * log2(max(px / 10., 1.))), dl = lu - dot(md, vec3(.30, .59, .11)), dt = r.r - r.g - md.r + md.g; vec2 cl = vec2(0.); vec4 L = vec4(0., .45, .42, .38);
+          float lj = sube(en * .55, en * 1.55, dc), ln = uTa > 0. ? sube(en * .45, en, dc) : 0., le = lj * (1. - ma), hilo = 0., fro = 0., luces = 0., cas = 0.; vec3 fo = a;
+          if (max(lj, ln * uN) > 0.) { vec3 r = r_, md = textureLod(uT, uv, 5.).rgb; float urb = 0., gr = sube(-.05, .02, r.g - max(r.r, r.b)), k = 1. / (1. + .45 * log2(max(px / 10., 1.))), lb = dot(r, vec3(.30, .59, .11)), dl = lb - dot(md, vec3(.30, .59, .11)), dt = r.r - r.g - md.r + md.g; vec2 cl = vec2(0.); vec4 L = vec4(0., .45, .42, .38);
             if (uF < .5) { vec2 g = vec2(p.x - uH.x, uH.w - p.y); vec4 e = texture(uL, g / vec2(48960., 48000.)); if (uTa > 0.) { L = e; cl = texture(uC, g / vec2(49000., 48007.)).rg; } urb = sube(.05, .30, e.r) * (1. - ag); }
-            fro = sube(.16, .60, cl.g * (1.1 - 2.6 * min(dl, .0)) + .30 * (gr - .32)) * (1. - ag); float av = sube(.46, .86, cl.r), w = (.09 - .13 * L.b) * k, t = (.05 - .06 * L.g) * k, g = (-.09 + .10 * L.a) * k, az = sube(.62, .9, L.b); hilo = av * le; cas = urb * le * uTa;
+            fro = sube(.16, .60, cl.g * (1.1 - 2.6 * min(dl, .0)) + .30 * (gr - .32)) * (1. - ag); float av = sube(.46, .86, cl.r), w = (.09 - .13 * L.b) * k, t = (.05 - .06 * L.g) * k, g = (-.09 + .10 * L.a) * k, az = sube(.62, .9, L.b); hilo = av * ln; cas = uTa > 0. ? urb * ln : 0.;
             if (uN > 0. && uF < .5) { float l = log2(max(px, 4.) * 2.6), f = floor(l); luces = mix(grano(p / exp2(f)), grano(p / exp2(f + 1.)), l - f); hilo *= .62 + .62 * sube(.3, .7, luces); luces = sube(.05, .40, cl.r) * (.20 + 1.75 * sube(.44, .76, luces)) + .8 * textureLod(uC, vec2(p.x - uH.x, uH.w - p.y) / vec2(49000., 48007.), 5.).r; }
             vec3 te = mix(vec3(.915, .84, .74), mix(vec3(.72, .68, .65), vec3(.70, .77, .82), az), sube(g + .02 * k, g - .02 * k, dl)); te = mix(te, mix(vec3(.84, .54, .42), vec3(.87, .66, .54), sube(8., 30., px)), sube(t - .008 * k, t + .012 * k, dt)); te = mix(te, mix(vec3(.995, .975, .93), vec3(.96, .975, .98), az), sube(w - .015 * k, w + .025 * k, dl)); te *= 1. + (md - vec3(.62, .583, .514)) * 1.4;
-            te = mix(te, vec3(.70, .65, .60), .75 * sube(.08, .45, cl.r)); vec3 fo = mix(vec3(.37, .515, .25), vec3(.60, .715, .37), sube(.36, .62, lu)); te = mix(te, fo, fro); te = mix(te, vec3(${GRIS}) * 1.08, av * (1. - .5 * sube(.25, .7, cl.g)));
-            a = mix(a, mix(mix(mix(a, clamp(r * 1.34 + .06, 0., 1.), .42 * (1. - ve)), fo, fro * (1. - ve)), te, urb), le); via *= 1. - le * uTa * urb; }
+            te = mix(te, vec3(.70, .65, .60), .75 * sube(.08, .45, cl.r)); fo = mix(vec3(.37, .515, .25), vec3(.60, .715, .37), sube(.36, .62, lb)); te = mix(te, fo, fro); te = mix(te, vec3(${GRIS}) * 1.08, av * (1. - .5 * sube(.25, .7, cl.g)));
+            a = mix(a, mix(mix(mix(a, clamp(r * 1.34 + .06, 0., 1.), .42 * (1. - ve)), fo, fro * (1. - ve)), te, urb), le); if (uTa > 0.) via *= 1. - le * urb; }
           // el asfalto: lo más oscuro que se le pinta son huellas y aceite, lo más claro la pintura; la de color sale con su color
           a = mix(a, mix(vec3(${GRIS}) * mix(.5, 1., clamp((lu - .20) / .275, 0., 1.)), vec3(.965, .93, .85), sube(.50, .80, lu)), via); a = mix(a, b.rgb, via * sube(.09, .20, max(b.r, max(b.g, b.b)) - min(b.r, min(b.g, b.b))));
           a = mix(a, b.rgb, ma * sube(.34, .40, b.a) * sube(.47, .44, b.a)); // banquetas y lotes: el tapete los pinta ya con su color
+          a = mix(a, fo, .85 * fro * ma * lj * (1. - via)); // sus árboles, donde ya no se dibujan
           // el relieve, en capas: cada tantos metros de altura una hoja más, con su canto claro y la sombra que echa sobre la de abajo
           vec3 n = normalize(vN); float pe = length(n.xy) / max(n.z, .05), ni = clamp(log2(max(px * max(.55, min(pe, 1.) * 1.7), .01)), 0., 5.), I = 5. * exp2(floor(ni)), k = sube(.010, .035, pe) * sube(.10, .8, px) * (1. - ag), so = .45 + .55 * sube(-.5, .6, dot(normalize(-n.xy + 1e-5), SOL.xy));
           if (k > 0.) { vec3 c1 = capa(vP.z, pe, I, px), c2 = capa(vP.z, pe, I * 2., px), q = mix(c1, c2, fract(ni)); a *= 1. + k * (.05 * q.z - .30 * so * q.x * (1. - .5 * via)); a = mix(a, vec3(.985, .955, .885), k * .55 * q.y * (1. - via)); }
@@ -306,9 +307,9 @@
           vec3 s = papel(a, mix(.42, nl, .55), w, mix(l.g, 1., .35));
           s = noche(s);
           if (uN > 0.) { float den = uF > .5 ? 0. : texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r, s_ = 26. * exp2(ceil(log2(max(px / 7., 1.)))), lejos = den * (.14 + .85 * via + 1.7 * sube(.74, .80, azar(floor(p / s_))) * sube(.42, .12, length(fract(p / s_) - .5))) * mix(.6, 1., sube(3000., 14000., dc)); vec3 kf = KF;
-            // de lejos, las calles son hilos de luz: ámbar las de colonia, más blancas las avenidas
+            // de lejos, en vez de faroles, hilos de luz: ámbar las calles de colonia, más blancas las avenidas
             if (cas > 0.) { lejos = mix(lejos, (.06 * den + .85 * luces * sube(.05, .4, den)) * (1. - .7 * fro) + 1.15 * hilo, cas); kf = mix(KF, mix(vec3(1.06, .66, .34), vec3(1.06, .88, .62), sube(.1, .8, hilo)), cas); s *= 1. - .38 * uN * cas; }
-            float fa = uF > .5 ? 0. : farol(p, lejos); s *= 1. - uN * min(1., fa) * vec3(.08, .15, .52); s += uN * kf * (fa * (.46 + .5 * a.g)) * (1. - .8 * ag); }
+            float fa = uF > .5 ? 0. : mix(farol(p, lejos), lejos, ln); s *= 1. - uN * min(1., fa) * vec3(.08, .15, .52); s += uN * kf * (fa * (.46 + .5 * a.g)) * (1. - .8 * ag); }
           sale = vec4(bruma(s, vP), 1.); }`),
       // el canto: la ciudad es una losa de papel, y en su orilla se ven las hojas apiladas
       canto: compila(VSUELO + ` out float vF; void main() { int i = gl_VertexID / 2, k = i / 300; float t = float(i % 300) / 299.; vec2 q = k == 0 ? vec2(t, 0.) : k == 1 ? vec2(1., t) : k == 2 ? vec2(1. - t, 1.) : vec2(0., 1. - t); vec2 p = uR.xy + vec2(q.x, -q.y) * uR.zw; float a = z(p); vP = vec3(p, gl_VertexID % 2 == 0 ? a : -2400.); vN = k == 0 ? vec3(0., 1., 0.) : k == 1 ? vec3(1., 0., 0.) : k == 2 ? vec3(0., -1., 0.) : vec3(-1., 0., 0.); vF = a - vP.z; gl_Position = uVP * vec4(vP, 1.); }`, `
@@ -710,7 +711,7 @@
     u = usa(P.arbol); for (const L of vis) if (L.g && L.g.arbol && L.dist < Q.arbol) bosque(u, L, vp, 0, ahora); if (ctx.arboles) { ctx.arboles.lejos(u, 0); ctx.arboles.pinta(losas, vp, ojo); }
     // el suelo deja su marca y los suelos de los monumentos solo se pintan sobre ella: así no tapan nada de lo que está de pie
     gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-    u = usa(P.suelo); relieve(u); gl.uniform1f(u.uTa, ctx.tapiz ? 1 : 0); if (ctx.tapiz) pon(15, ctx.tapiz); const x0 = OX0 - IDX.origen[0], y1 = OY1 - IDX.origen[1], f = IDX.fuera; gl.uniform4f(u.uH, x0, y1 - 48000, x0 + 49000, y1); gl.uniform1f(u.uF, 0); let puesta = null;
+    u = usa(P.suelo); relieve(u); gl.uniform1f(u.uTa, ctx.tapiz ? Q.entero : 0); if (ctx.tapiz) pon(15, ctx.tapiz); const x0 = OX0 - IDX.origen[0], y1 = OY1 - IDX.origen[1], f = IDX.fuera; gl.uniform4f(u.uH, x0, y1 - 48000, x0 + 49000, y1); gl.uniform1f(u.uF, 0); let puesta = null;
     for (const L of vis) { const t = L.t || Tbase; if (t !== puesta) { puesta = t; pon(3, t.l); pon(0, t.c); if (L.t) gl.uniform4f(u.uD, L.x, L.y, LADO, LADO); else gl.uniform4f(u.uD, x0, y1, 49000, 4013 * 49000 / 4096); }
       gl.uniform4f(u.uR, L.x, L.y, L.ancho / 64, LADO / 64); const [o, n] = RJ.n[L.dist < 5000 ? 0 : L.dist < 12000 ? 1 : L.dist < 26000 ? 2 : 3]; gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, o); }
     pon(1, Tzf); pon(3, Tfuera.l); pon(0, Tfuera.c); gl.uniform1f(u.uF, 1); gl.uniform4f(u.uM, f.x, f.y, f.c, 0); gl.uniform4f(u.uD, 636000 - IDX.origen[0], 2326000 - IDX.origen[1], 84000, 114000); gl.uniform4f(u.uR, 636000 - IDX.origen[0], 2326000 - IDX.origen[1], 240, 240); gl.uniform1f(u.uPiso, 0);
