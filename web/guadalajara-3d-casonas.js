@@ -3,7 +3,7 @@
 { const eje = -1.51081, F = { eje, de: [238.2, 693.45] }; (window.__pisos ||= []).push({ eje, de: [230.5, 634.23], t: 8, z: .05, e: [[-106, .8], [-10.3, -1.48], [-10.3, 3.9], [-106, 5.4]] }, { ...F, t: 7, z: .09, e: [[-46.6, -6.16], [49.6, -7.61], [49.6, .3], [-46.6, .3]] },
   { ...F, t: 4, z: .1, e: [[-46.6, -6.42], [49.6, -7.87], [49.6, -7.57], [-46.6, -6.12]] }, { ...F, t: 4, z: .1, e: [[-46.2, -10.62], [49.6, -12.86], [49.6, -12.56], [-46.2, -10.34]] }); }
 (window.__vidaMas ||= []).push((V) => {
-  const { C } = V, { gl, altura, Q, chico, quieto } = C, DIR = "/capas-3d/casonas/", VER = "?v=2";
+  const { C } = V, { gl, altura, Q, chico, quieto } = C, DIR = "/capas-3d/casonas/", VER = "?v=3";
   // cada grupo se baja al acercarse a su centro y se suelta al alejarse (metros); de lejos, a más de tantos metros por pixel, basta el bulto
   const GRUPOS = [{ lotes: ["neocolonial", "francesa"], dir: DIR, ver: VER, c: [-1755, 497], trae: 1500, suelta: 2600, bulto: .5 }, { lotes: ["palacio"], dir: "/capas-3d/centro/", ver: "?v=1", c: [238, 693], trae: 900, suelta: 1700, bulto: .28 }];
   const PASO = [[1.6, 1.6], [1.6, 1.6], [1.6, 1.68], [1.5, 1.5], [.96, 1.36], [1.2, 1.2], [1, .7], [1.2, 1.2], [.8, .8], [.8, .8], [1.2, 1.2], [2.4, 2.4], [1.5, 1.5], [1.6, 1.68], [1.2, 1.2], [3, 3]];
