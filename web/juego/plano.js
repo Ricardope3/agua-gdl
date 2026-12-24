@@ -6,7 +6,7 @@ M.tintas = [{ papel: "#fbfaf6", parque: "#d8e5cb", panteon: "#e4ebd8", agua: "#9
 // lo que va debajo de las calles: parques, panteones, agua y colonias. El formato está en experiments/ciudad-3d/juego/mapa.py
 let carta; M.carta = (C) => carta ||= C.abre("/juego/mapa.gz").then((b) => { const B = new Uint8Array(b); let o = 0, x = 0, y = 0; const v = () => { let n = 0, k = 1, c; do { c = B[o++]; n += (c & 127) * k; k *= 128; } while (c > 127); return n; }, z = () => { const n = v(); return n & 1 ? -(n + 1) / 2 : n / 2; };
   const trazos = () => Array.from({ length: v() }, () => { const n = v(), p = new Float32Array(2 * n), c = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) { x += z(); y += z(); p[2 * i] = 2 * x; p[2 * i + 1] = 2 * y; c[0] = Math.min(c[0], 2 * x); c[1] = Math.min(c[1], 2 * y); c[2] = Math.max(c[2], 2 * x); c[3] = Math.max(c[3], 2 * y); } return { p, c }; });
-  const R = { parque: trazos(), panteon: trazos(), agua: trazos(), canal: trazos(), rio: trazos() }, n = v(), l = v(), nombres = new TextDecoder().decode(B.subarray(o, o += l)).split("\n"); x = y = 0; R.colonias = Array.from({ length: n }, (_, i) => { x += z(); y += z(); return { nombre: nombres[i], x: 2 * x, y: 2 * y, radio: 10 * v(), zonas: v() }; }); return R; });
+  const R = { parque: trazos(), panteon: trazos(), agua: trazos(), canal: trazos(), rio: trazos() }, n = v(), l = v(), nombres = new TextDecoder().decode(B.subarray(o, o += l)).split("\n"); x = y = 0; R.colonias = Array.from({ length: n }, (_, i) => { x += z(); y += z(); return { nombre: nombres[i], x: 2 * x, y: 2 * y, radio: 10 * v(), zonas: v() }; }); return R; }).catch((e) => { carta = null; throw e; });
 
 M.plano = (J, caja, sentidos) => {
   "use strict";

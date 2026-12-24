@@ -1,4 +1,4 @@
-// Los recados: qué pasa en cada uno, paso por paso. Aquí no se dibuja nada: H (misiones.js) lo enseña, y las pruebas ponen otro H y los juegan sin pantalla.
+// Los recados: qué pasa en cada uno, paso por paso. Aquí no se dibuja nada: H (misiones.js) lo enseña.
 // Cada recado es una función que se detiene en cada cuadro («yield») y sigue en el otro con los segundos que pasaron; si se le da una promesa, espera a que llegue.
 // Lo que diga del agua sale del calendario del SIAPA (zones.json) o trae su fuente. Ninguno dice que en una colonia de verdad hoy no hay agua.
 window.__recados = (J, H) => {
@@ -20,7 +20,7 @@ window.__recados = (J, H) => {
   const presta = (A) => { TRAE.push(A); return A; };
   // cambia el coche de quien juega por el del recado; al terminar se lo regresa ahí donde quedó
   const enAuto = function* (...tipos) { const t = tipos.find((n) => J.manejo.TIPOS[n]) || Object.keys(J.manejo.TIPOS)[0], suyo = yo.auto; let A = null; yield H.tapa(() => { const { x, y, r } = yo; if (suyo) { J.manejo.baja(); J.autos.splice(J.autos.indexOf(suyo), 1); } A = presta(J.manejo.nuevo(t, x, y, r)); A.recado = true; J.manejo.sube(A); J.pon(x, y, suyo ? r : undefined); }); A.suyo = suyo; return A; };
-  const devuelve = () => { for (const A of TRAE.splice(0)) { const aqui = yo.auto === A, { x, y, r } = A; if (aqui) J.manejo.baja(); const k = J.autos.indexOf(A); if (k >= 0) J.autos.splice(k, 1); if (!A.suyo) continue; const B = A.suyo; Object.assign(B, { x, y, r }); J.autos.push(B); if (aqui) { J.manejo.sube(B); J.pon(x, y, r); } else { const o = J.mundo.calle(x, y); if (o) Object.assign(B, { x: o.x, y: o.y, r: Math.atan2(o.dx, o.dy) }); } } };
+  const devuelve = () => { for (const A of TRAE.splice(0)) { const aqui = yo.auto === A, { x, y, r } = A; if (aqui) J.manejo.baja(); const k = J.autos.indexOf(A); if (k >= 0) J.autos.splice(k, 1); if (!A.suyo) continue; const B = A.suyo, planta = (x, y, r) => J.manejo.planta ? J.manejo.planta(B, x, y, r) : Object.assign(B, { x, y, r }); planta(x, y, r); J.autos.push(B); if (aqui) { J.manejo.sube(B); J.pon(x, y, r); } else { const o = J.mundo.calle(x, y); if (o) planta(o.x, o.y, Math.atan2(o.dx, o.dy)); } } };
   // que no se deje tirado el vehículo del recado
   let solo = 0; const cuida = (dt, A, quien, dice, titulo = "Dejaste sola la camioneta") => { solo = lejos(A, yo) > 45 ? solo + dt : 0; if (solo > 12 && solo - dt <= 12) H.habla(quien, dice); if (solo > 45) throw new Fallo(titulo); };
 
@@ -65,6 +65,6 @@ window.__recados = (J, H) => {
   let ahora = null, hace = null, aguarda = null; const limpia = () => { devuelve(); COSAS.length = LUGARES.length = 0; choca = null; solo = 0; hace = aguarda = null; ahora = null; H.limpia(); };
   const acaba = (m, bien, r) => { const f = { id: m.id, nombre: m.nombre, cara: m.cara, bien, ...r }; J.avisa("mision", { id: m.id, estado: bien ? "ganada" : "perdida" }); H.fin(f); };
   const avanza = (v) => { const m = ahora; try { const q = hace.next(v); if (q.done) { hace = null; acaba(m, true, q.value); } else if (q.value?.then) { const e = aguarda = {}; q.value.then((r) => { e.r = r; e.ya = true; }, () => { e.ya = true; }); } } catch (e) { hace = null; if (!(e instanceof Fallo)) console.warn(e); acaba(m, false, { titulo: e instanceof Fallo ? e.message : "Algo se descompuso", dice: e.dice || m.ni }); } };
-  return { LISTA, COSAS, Fallo, despeja, get ahora() { return ahora; }, get corre() { return !!hace; }, empieza: (id) => { if (ahora) limpia(); ahora = LISTA.find((m) => m.id === id); hace = juega(ahora); J.avisa("mision", { id, estado: "empieza" }); avanza(); }, deja: () => { if (ahora) { J.avisa("mision", { id: ahora.id, estado: "dejada" }); limpia(); } }, limpia,
+  return { LISTA, COSAS, Fallo, DIAS, junta, despeja, get ahora() { return ahora; }, get corre() { return !!hace; }, empieza: (id) => { if (ahora) limpia(); ahora = LISTA.find((m) => m.id === id); hace = juega(ahora); J.avisa("mision", { id, estado: "empieza" }); avanza(); }, deja: () => { if (ahora) { J.avisa("mision", { id: ahora.id, estado: "dejada" }); limpia(); } }, limpia,
     cuadro: (dt) => { if (COSAS.length) mueveCosas(min(.05, dt)); if (!hace) return; let movio = false; for (const p of LUGARES) if (despeja(p)) movio = true; if (movio) H.marcas(); if (aguarda) { if (!aguarda.ya) return; const r = aguarda.r; aguarda = null; avanza(r); return; } if (dt > 0) avanza(dt); } };
 };
