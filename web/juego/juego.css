@@ -81,7 +81,7 @@ html:has(#escena.jugando) { overflow: hidden }
 .j-marco { display: grid; grid-template: "tabs salidas" auto "tira tira" 12px "hojas hojas" minmax(0, 1fr) / minmax(0, 1fr) auto; width: min(1180px, 100%); height: min(780px, 100%); overflow: hidden }
 .j-tabs { grid-area: tabs; display: flex; gap: 24px; align-items: end; padding: 12px 22px 9px; overflow-x: auto; scrollbar-width: none } .j-tabs::-webkit-scrollbar { display: none }
 .j-tabs button { flex: none; padding: 4px 1px 6px; border: 0; background: none; box-shadow: inset 0 0 0 transparent; color: var(--tenue); font: italic 400 1.35rem/1.15 var(--serif); cursor: pointer } .j-tabs [aria-selected="true"] { color: var(--hondo); box-shadow: inset 0 -2px var(--cob) }
-.j-salidas { grid-area: salidas; display: flex; gap: 8px; align-items: center; padding: 9px 12px 9px 0 } .j-tira { grid-area: tira; background: var(--tile) center / 12px 12px repeat-x } .de-noche .j-tira { background-color: var(--cob) }
+.j-salidas { grid-area: salidas; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px 12px 9px 0 } .j-salidas .button { justify-content: center; text-align: center } @media not (pointer: coarse) { #juego .j-solo { display: none } } .j-tira { grid-area: tira; background: var(--tile) center / 12px 12px repeat-x } .de-noche .j-tira { background-color: var(--cob) }
 .j-hojas { grid-area: hojas; position: relative } .j-hoja { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 28px } .j-hoja[hidden] { display: none }
 .j-pausa h3 { margin: 0; font: italic 400 1.4rem/1.15 var(--serif); color: var(--hondo) } .j-pausa h4 { margin: 0; font: 400 1.14rem/1.2 var(--serif) } .j-pausa ul { margin: 0; padding: 0; list-style: none }
 #juego :is(button, input, a, canvas):focus-visible { outline: 3px solid var(--cob); outline-offset: 2px }
@@ -116,7 +116,7 @@ html:has(#escena.jugando) { overflow: hidden }
 @media (max-width: 1180px) { .j-arriba { left: calc(330px + 2 * var(--m)); right: calc(104px + 2 * var(--m)); width: auto; transform: none } }
 
 /* pantallas chicas: arriba el recado y el mapa, luego lo que se dice; abajo, entre los pulgares, la velocidad */
-@media (pointer: coarse), (max-width: 640px), (max-height: 520px) {
+@media (pointer: coarse), (max-width: 900px), (max-height: 520px) {
   #juego { --m: 10px; --mapa: 124px }
   .j-hud { display: grid; grid-template: "izq mapa" auto "dice dice" auto / minmax(0, 1fr) var(--mapa); align-content: start; gap: 8px var(--m); padding: max(var(--m), env(safe-area-inset-top)) max(var(--m), env(safe-area-inset-right)) 0 max(var(--m), env(safe-area-inset-left)) }
   .j-izq { grid-area: izq; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0 } .j-izq > *, .j-arriba, .j-tablero { position: relative; inset: auto; transform: none } .j-arriba { grid-area: dice; width: auto; align-content: start }
@@ -158,6 +158,7 @@ html:has(#escena.jugando) { overflow: hidden }
 }
 /* la pausa a pantalla completa: parado, los botones van abajo, donde está el pulgar; acostado, en la misma fila que las pestañas */
 @media (max-width: 760px), (max-height: 520px) { .j-pausa { padding: 0 } .j-marco { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left) } .j-tabs { gap: 20px; padding: 7px 14px 6px } .j-tabs button { font-size: 1.2rem; min-height: 40px } .j-hoja { padding: 14px 16px 22px } .j-de-mapa { padding: 0 } .j-busca { left: 10px; top: 10px; width: min(340px, calc(100% - 20px - 54px)) } .j-lupa { right: 10px; top: 10px } .j-ficha { left: 10px; bottom: 28px; width: min(350px, calc(100% - 20px)) } .j-dos { grid-template-columns: 1fr; gap: 26px } .j-de-teclas dl { columns: 1 } }
-@media (max-width: 760px) and (min-height: 521px) { .j-marco { grid-template: "tabs" auto "tira" 12px "hojas" minmax(0, 1fr) "salidas" auto / minmax(0, 1fr) } .j-salidas { gap: 10px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hilo) } .j-salidas .button { flex: 1; min-height: 48px } }
-@media (max-height: 520px) { .j-salidas { padding: 5px 10px 5px 0 } .j-salidas .button { padding: 8px 14px } .j-tabs button { font-size: 1.1rem; min-height: 36px } .j-tabs { padding-block: 4px 3px } }
+@media (max-width: 760px) and (min-height: 521px), (pointer: coarse) and (min-height: 521px) { .j-marco { grid-template: "tabs" auto "tira" 12px "hojas" minmax(0, 1fr) "salidas" auto / minmax(0, 1fr) } .j-salidas { gap: 10px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hilo) } .j-salidas .button { flex: 1 1 40%; min-height: 48px; padding-inline: 8px } }
+@media (pointer: coarse) and (min-width: 761px) and (min-height: 521px) { .j-salidas .button { flex-basis: 0 } }
+@media (max-height: 520px) { .j-salidas { flex-wrap: nowrap; padding: 5px 10px 5px 0 } .j-salidas .button { min-height: 44px; padding: 4px 10px; font-size: .9rem; line-height: 1.1 } @media (pointer: coarse) { .j-salidas .button { width: min-content; box-sizing: content-box; min-height: 34px } } .j-tabs button { font-size: 1.1rem; min-height: 36px } .j-tabs { padding-block: 4px 3px } }
 @media (prefers-reduced-motion: reduce) { .j-calle.voltea, .j-dinero.cambia::after, .j-fin, .j-avisos.sale.suena .j-cara { animation: none } .j-medidor .si { transform: none !important } .j-dinero.cambia::after { opacity: 0 } .j-recado, .j-avisos, .j-ley i, .j-dinero { transition: none } }
