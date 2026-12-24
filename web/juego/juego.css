@@ -1,0 +1,50 @@
+/* El juego de /guadalajara-3d: lo que va encima de la ciudad mientras se maneja. Los colores salen de #escena. */
+html:has(#escena.jugando) { overflow: hidden }
+#escena.jugando { position: fixed; inset: 0; height: 100dvh; min-height: 0; z-index: 100 }
+#escena.jugando :is(.titulo, .lado, .barra, .leyenda, #rotulos, #estado) { display: none }
+#juego { position: absolute; inset: 0; z-index: 8; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; font-size: .95rem; line-height: 1.35 }
+#juego p, #juego h2, #juego dl, #juego dd { margin: 0 }
+.j-hud { position: absolute; inset: 0; pointer-events: none }
+.j-recado, .j-tablero, .j-pausa { position: absolute; background: var(--surface); border: 1px solid var(--line); border-top: 3px double var(--brand); border-radius: 4px }
+.j-recado { left: max(14px, env(safe-area-inset-left)); top: 14px; width: min(320px, calc(100% - 28px)); padding: 10px 14px 12px }
+.j-recado h2 { font-size: 1.08rem; line-height: 1.2; letter-spacing: -.01em }
+.j-donde { color: var(--muted); margin-top: 4px !important }
+.j-cuenta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px !important; min-height: 20px; font-variant-numeric: tabular-nums }
+.j-ley { display: flex; gap: 7px; padding-right: 4px }
+.j-ley i { width: 13px; height: 13px; transform: rotate(45deg); border: 1.5px solid var(--brand); background: var(--surface) }
+.j-ley i.si { background: var(--brand); box-shadow: inset 0 0 0 2px var(--surface) }
+.j-tablero { right: max(14px, env(safe-area-inset-right)); bottom: 34px; width: 216px; padding: 7px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 8px }
+.j-calle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; padding-left: 3px }
+.j-rel { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; padding-right: 3px }
+.j-rel b { font-size: 1.35rem; color: var(--fg) }
+.j-mapa { grid-column: 1 / -1; width: 100%; aspect-ratio: 1; display: block; border: 1px solid var(--line); border-radius: 2px }
+.j-marca { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform }
+.j-marca i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); background: #c2410c; border: 2px solid #fff }
+.j-marca span { position: absolute; top: 15px; transform: translateX(-50%); padding: 1px 7px; border-radius: 4px; background: var(--surface); font-size: .8rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums }
+.j-avisos { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); max-width: min(440px, calc(100% - 28px)); padding: 9px 16px; border-radius: 4px; background: var(--brand-deep); color: #fff; text-align: center }
+.j-avisos:empty { display: none }
+.j-pausa { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow-y: auto; padding: 16px 20px 20px; pointer-events: auto; touch-action: auto }
+.j-pausa h2 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -.02em }
+.j-pausa dl { display: grid; gap: 1px; margin: 12px 0 18px !important }
+.j-pausa dl div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-bottom: 1px solid var(--line) }
+.j-pausa dt { font-weight: 600 }
+.j-pausa dd { color: var(--muted); text-align: right }
+.j-pausa p { display: flex; gap: 8px }
+.j-pausa .button { background: var(--brand-deep); color: #fff; border-radius: 4px }
+.j-pausa .button.alt { background: var(--surface); color: var(--brand-deep); border-color: var(--brand-deep) }
+.j-dedos { display: none }
+@media (pointer: coarse) {
+  .j-dedos { position: absolute; inset: auto 0 calc(26px + env(safe-area-inset-bottom)); height: 160px; display: block; pointer-events: none; z-index: 1 }
+  .j-dedos button { position: absolute; width: 68px; height: 68px; padding: 0; font: 600 1rem/1 var(--font); color: var(--brand-deep); background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1.5px solid var(--brand); border-radius: 4px; pointer-events: auto; touch-action: none }
+  .j-dedos button:active { background: var(--brand-deep); color: #fff }
+  .j-dedos [data-c="KeyA"] { left: 14px; bottom: 0; font-size: 2rem } .j-dedos [data-c="KeyD"] { left: 90px; bottom: 0; font-size: 2rem }
+  .j-dedos [data-c="KeyW"] { right: 14px; bottom: 0; height: 100px } .j-dedos [data-c="KeyS"] { right: 90px; bottom: 0 }
+  .j-dedos [data-c="KeyE"] { right: 90px; bottom: 76px; width: 48px; height: 48px } .j-dedos [data-c="Space"] { right: 14px; bottom: 108px; width: 68px; height: 48px }
+  .j-pausa dl { display: none }
+}
+@media (pointer: coarse), (max-width: 640px), (max-height: 520px) {
+  .j-tablero { top: 14px; bottom: auto; width: 128px; padding: 5px } .j-calle { display: none } .j-rel { grid-column: 1 / -1; text-align: right }
+  .j-recado { width: min(230px, calc(100% - 170px)); padding: 7px 10px 8px; font-size: .84rem } .j-recado h2 { font-size: .92rem }
+  .j-avisos { top: 150px; font-size: .88rem }
+}
+@media (max-height: 520px) { .j-avisos { top: 14px } }

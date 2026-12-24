@@ -634,7 +634,7 @@
   addEventListener("pointerdown", (e) => cierra(menus.find((m) => m.contains(e.target))), true);
   addEventListener("keydown", (e) => { const m = e.key === "Escape" && menus.find((q) => q.open); if (m) { m.open = false; m.firstElementChild.focus(); } });
   const enHash = () => { let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* mal escrita: se abre la vista de inicio */ } return Object.hasOwn(VISTAS, h) ? h : ""; };
-  addEventListener("hashchange", () => { const h = enHash(), c = location.hash.slice(1); if (IDX && Object.hasOwn(APARTE, c) && c !== encendida) enciende(c); if (IDX && h) { detiene(); marca(h); cuenta(h === "marcha"); vuela(h === "marcha" ? alLado(h) : h); } });
+  addEventListener("hashchange", () => { const h = enHash(), c = location.hash.slice(1); if (IDX && Object.hasOwn(APARTE, c) && c !== encendida) enciende(c); if (IDX && c === "manejar") maneja(); if (IDX && h) { detiene(); marca(h); cuenta(h === "marcha"); vuela(h === "marcha" ? alLado(h) : h); } });
   lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); vida?.suena(false); falla("El dibujo se detuvo. Recarga la página para volver a verlo."); });
   new ResizeObserver(mide).observe(escena); document.addEventListener("visibilitychange", () => { sucio = true; antes = performance.now(); });
 
@@ -661,6 +661,10 @@
   // lo que llena la calle: guadalajara-3d-NOMBRE.js. Los que agregan algo se anotan solos en window.__figurasMas y window.__vidaMas (guadalajara-3d-vida.js)
   const CALLE = ["gente", "trafico", "vida"];
 
+  // ---- el juego: #manejar lo descarga la primera vez y lo abre (juego/juego.js). Espera a que haya calles, coches y gente ----
+  let conVida; ctx.calle = new Promise((ok) => { conVida = ok; });
+  const maneja = () => trae("/juego/juego.js").then(() => window.__guia || window.__juego(ctx)).then((J) => J.entra()).catch((e) => { console.warn(e.message); });
+
   // ---- arranque ----
   (async () => {
     IDX = null; const idx = await (await pide("/ciudad/indice.json", { cache: "no-cache" })).json(); V = "?v=" + idx.version; const [rel, tb, tl, tf, tfl] = await Promise.all([abre("/ciudad/relieve.gz" + V), ...["base", "base-l", "fuera", "fuera-l"].map((n) => textura(`/ciudad/${n}.webp${V}`))]);
@@ -681,7 +685,7 @@
     gl.enable(gl.DEPTH_TEST); const h = enHash(); marca(h); cuenta(h === "marcha"); Object.assign(cam, destino(h === "marcha" ? alLado(h) : h || "inicio"));
     mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro);
     ctx.insiste = insiste; ctx.viaducto = insiste(() => trae("/guadalajara-3d-tren.js").then(() => window.__tren(ctx))); ctx.viaducto.then((q) => { ctx.tren = q; ctx.sombrean.push(q.sombra); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); ctx.echa(); });
-    insiste(() => trae("/guadalajara-3d-avenidas.js").then(() => window.__letreros(ctx))).then((f) => { letreros = f; sucio = true; return insiste(() => Promise.all(CALLE.map((n) => trae(`/guadalajara-3d-${n}.js`))).then(() => window.__vida(ctx))); }).then((q) => { vida = q; q.prende($("#gente").getAttribute("aria-pressed") === "true"); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); $("#sonido").disabled = false; sucio = true; }); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); }
+    insiste(() => trae("/guadalajara-3d-avenidas.js").then(() => window.__letreros(ctx))).then((f) => { letreros = f; sucio = true; return insiste(() => Promise.all(CALLE.map((n) => trae(`/guadalajara-3d-${n}.js`))).then(() => window.__vida(ctx))); }).then((q) => { vida = ctx.vida = q; conVida(q); q.prende($("#gente").getAttribute("aria-pressed") === "true"); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); $("#sonido").disabled = false; sucio = true; }); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); } if (cual === "manejar") { Object.assign(cam, destino([[-2064.5, 300], 60, 8, 17])); maneja(); }
     // para revisar la página: scripts y capturas
     window.__ciudad = { ctx, cam, puestas, enciende, hitos, parches, altura, vuela, ponNoche, pinta: () => { sucio = true; }, dibuja: (t) => pinta(t), estado: () => ({ vida: vida && vida.datos(), tren: ctx.tren && ctx.tren.datos(), faltan, vivos, losas: losas.filter((L) => L.g).length, suelos: losas.filter((L) => L.t).length, trazos: losas.filter((L) => L.c).length, crece, lento, DPR, error: gl.getError(), cam: { ...cam } }) };
   })().catch((e) => { console.error(e); falla("No se pudo cargar la ciudad. Revisa tu conexión y recarga la página."); });
