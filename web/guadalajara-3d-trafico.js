@@ -16,8 +16,8 @@ window.__trafico = (V) => {
 
   const CAMISA = [[.93, .92, .88], [.28, .40, .58], [.62, .22, .22], [.24, .26, .30], [.38, .52, .42], [.80, .62, .34], [.55, .62, .68], [.52, .36, .50]];
 
-  // delante de una farmacia no se plantan postes, salvo el alto y el semáforo que no quepan en otro lado: tapa(x, y) dice si ahí estorba a quien la ve
-  const frentes = (J.simis || []).map(([x, y, r, w]) => [x, y, cos(r * PI / 180), sin(r * PI / 180), max(5, w / 2 + 1.5)]), tapa = (x, y) => frentes.some(([X, Y, c, s, m]) => { const a = x - X, b = y - Y, u = c * a + s * b; return u > -1 && u < 16 && abs(c * b - s * a) < m; });
+  // en un predio que dibuja otra capa y delante de una farmacia no se plantan postes, salvo el alto y el semáforo que no quepan en otro lado: tapa(x, y) dice si ahí estorba a quien la ve
+  const frentes = (J.simis || []).map(([x, y, r, w]) => [x, y, cos(r * PI / 180), sin(r * PI / 180), max(5, w / 2 + 1.5)]), tapa = (x, y) => !!C.ajeno?.(x, y) || frentes.some(([X, Y, c, s, m]) => { const a = x - X, b = y - Y, u = c * a + s * b; return u > -1 && u < 16 && abs(c * b - s * a) < m; });
 
   // ---- la red ----
   C.abre && C.insiste(async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version, pa = new Int16Array(await (await C.pide("/capas-3d/trafico/paradas.bin" + v)).arrayBuffer()); await Promise.all([C.trae("/guadalajara-3d-senales.js"), C.trae("/guadalajara-3d-peatones.js"), C.trae("/guadalajara-3d-cables.js")]); return [idx, v, pa]; }).then(([idx, v, pa]) => {
