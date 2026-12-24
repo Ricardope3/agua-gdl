@@ -251,7 +251,8 @@ and the model keeps only their dark insides. The five generic blocks it replaces
 picture; the colours are those of a video of September 2026. The ground climbs 1.3 m from one corner to the other and the page seats a monument at a single height, so the model follows
 the slope at floor level and straightens out below the cornices. The patio's floor belongs to the model, so its evening light is baked: `C.luces` lights the page's own floors, its people and its trees, not a monument.
 The paving to the kerb, the trees, the strings of bulbs, the people and what stops a car are in `web/guadalajara-3d-tlaquepaque.js`; `comensales.py parian` prints who sits on which baked chair, so
-run it again and paste its list if a table moves. The generic building and the city's trees up to the kerb are in `QUITA`, for the next bake of the city; until then `SOBRAN` in `web/guadalajara-3d.js` hides them.
+run it again and paste its list if a table moves. On the roof (`azotea`), the sheet roofs, skylights, tanks and the tiled one stand where the satellite picture shows them; the rest is drawn.
+`h.repite` bakes the middle copy and lends its light to the others, so nothing may hang over that one: an awning there left a black line on every arch of the north side (`TOLDOS`). The generic building and the city's trees up to the kerb are in `QUITA`, for the next bake of the city; until then `SOBRAN` in `web/guadalajara-3d.js` hides them.
 
 | File | Does |
 |---|---|

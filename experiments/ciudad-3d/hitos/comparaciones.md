@@ -488,6 +488,16 @@ El modelo ya en la página:
 5. **Una jacaranda de la ciudad** tapaba el remate del noreste. Los árboles de la ciudad se quitan hasta la banqueta y la jacaranda va a un lado.
 6. **Una franja negra** en un pilar de la esquina: el recuadro salía 5 milímetros del muro y asomaba la parte tapada. Sale un centímetro más y lo tapado lleva el color de junto.
 
+### La azotea (24 dic 2026)
+
+Desde el aire, media pantalla era una sola plancha color crema. Junto a la imagen de satélite de Esri:
+
+1. **Un solo nivel.** El satélite enseña tres anillos: el techo de los portales, el de los cuartos, un poco más alto, y el del corredor del patio. Los cuartos quedaron un escalón arriba, con su pretil blanco.
+2. **Sin material.** Los portales y el corredor llevan petatillo en tres tonos, con juntas de cal cada 2.6 metros y una canal al pie del pretil; los cuartos, tableros encalados.
+3. **Sin nada encima.** Van en su lugar los cuatro techos de lámina, los tres tragaluces, el tejado con su esquina cortada, los diez tinacos y la lona azul. Los tiros de cocina, el gas, los climas, las macetas y los manteles tendidos en el patio de servicio son dibujo: ahí la imagen sólo enseña bultos.
+4. **La teja**, muy roja en la primera toma: más suave.
+5. **Una raya negra** en cada arco del norte: el toldo colgaba justo del arco que se hornea y los demás copian. Se movió.
+
 Lo que se deja así: dónde está cada mesa y quién se sienta en ella es dibujo, igual que cuántos faroles de papel hay. Los letreros no copian el nombre de ningún negocio. Falta la escultura de bronce de los músicos que se ve en el video; por el satélite, quizá va afuera de la esquina del sureste.
 
 ## La ciudad

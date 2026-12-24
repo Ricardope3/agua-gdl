@@ -148,12 +148,15 @@ function parian(V) {
   const E = [[-33.4, 28], [-32, -27.5], [-25, -35.3], [21.9, -36.9], [29.9, -29.6], [33.2, 25.8], [26.5, 34.3], [-25.7, 35.3]], K = [[-56, -42.1], [28.5, -44.5], [34.7, -41], [38.2, 30.5], [38.9, 47], [-56, 50.7]];
   const lados = (P) => P.map(([x, y], i) => { const [u, w] = P[(i + 1) % P.length], l = hypot(u - x, w - y), a = (w - y) / l, b = (x - u) / l; return `vec3(${a.toFixed(4)}, ${b.toFixed(4)}, ${(a * x + b * y).toFixed(3)})`; }).join(", ");
 
+  // los claros de cada lado: dónde empieza el primero y cuánto mide; en las esquinas cortadas, el centro y medio frente
+  const claros = E.map(([x, y], i) => { const [u, w] = E[(i + 1) % 8], l = hypot(u - x, w - y), s = (x * (u - x) + y * (w - y)) / l, n = [12, 0, 10, 0, 12, 0, 11, 0][i]; return `vec3(${(n ? s + .5 : s + l / 2).toFixed(3)}, ${(n ? (l - 1) / n : (l - 1) / 2).toFixed(3)}, ${n ? "0." : "1."})`; }).join(", ");
+
   // ---- el piso: losa clara con franjas de adoquín, un cinturón de piedra al pie del muro, guarnición, y las dos calles peatonales en adoquín rojizo ----
   const PQ = C.compila(`layout(location=0) in vec3 q; uniform mat4 uVP; uniform vec3 uO; out vec3 w; out vec2 p; void main() { p = q.xy; w = uO + q; gl_Position = uVP * vec4(w, 1.); }`,
-    `${C.LUZ} ${C.SOMBRA} ${C.FAROL} ${KL} ${HILADA} in vec3 w; in vec2 p; out vec4 sale; const vec3 E[8] = vec3[8](${lados(E)}), K[6] = vec3[6](${lados(K)});
-    void main() { vec2 px = fwidth(p), r = vec2(-1e3, 0.), g = vec2(1e3, 0.), h; float e = max(px.x, px.y), cabo = 1e3; vec3 A = vec3(.665, .545, .485), B = vec3(.585, .535, .535), D = vec3(.725, .645, .55), L = vec3(.70, .66, .62), a;
+    `${C.LUZ} ${C.SOMBRA} ${C.FAROL} ${KL} ${HILADA} in vec3 w; in vec2 p; out vec4 sale; const vec3 E[8] = vec3[8](${lados(E)}), K[6] = vec3[6](${lados(K)}), V[8] = vec3[8](${claros});
+    void main() { vec2 px = fwidth(p), r = vec2(-1e3, 0.), g = vec2(1e3, 0.), h; float e = max(px.x, px.y), cabo = 1e3; int l = 0; vec3 A = vec3(.665, .545, .485), B = vec3(.585, .535, .535), D = vec3(.725, .645, .55), L = vec3(.70, .66, .62), a;
       // r: a qué distancia del muro y a lo largo de él; g: lo mismo desde la guarnición
-      for (int i = 0; i < 8; i++) { float d = dot(p, E[i].xy) - E[i].z; if (d > r.x) r = vec2(d, dot(p, vec2(-E[i].y, E[i].x))); }
+      for (int i = 0; i < 8; i++) { float d = dot(p, E[i].xy) - E[i].z; if (d > r.x) { r = vec2(d, dot(p, vec2(-E[i].y, E[i].x))); l = i; } }
       for (int i = 0; i < 6; i++) { float d = K[i].z - dot(p, K[i].xy); cabo = min(cabo, d); if (i < 4 && d < g.x) g = vec2(d, dot(p, vec2(-K[i].y, K[i].x))); }
       if (r.x < -.5 || cabo < 0.) discard;
       vec2 u = vec2(p.x + 45.85 + .0267 * (p.y - 2.), p.y), v = vec2(p.y - 48. + .0337 * (p.x + 47.2), p.x), c = abs(u.x) < abs(v.x) ? u : v; float ac = abs(c.x), m = mod(c.y + .3, 5.8), n = mod(r.y, 4.6);
@@ -164,9 +167,10 @@ function parian(V) {
       else if (n < .38) { h = hilada(vec2(r.x, n), vec2(.19, .19), .018, 0., vec2(e)); a = mix(A, B, .35); }
       else { h = hilada(vec2(r.x - .46, n - .38), vec2(.62, 1.055), .016, 0., vec2(e)); a = L; }
       a *= 1. + (h.y - .5) * .17 * (1. - sube(.05, .3, e)); a = mix(a, vec3(.80, .755, .685), (1. - h.x) * .8); a *= .965 + .07 * grano(w.xy * .3);
-      // la sombra del muro en la orilla, la del sol, y de noche la luz que sale de cada arco
+      // la sombra del muro en la orilla, la del sol, y de noche la luz que sale de cada arco, abierta en abanico entre las sombras de los pilares, con un charco al pie de cada farol
       float ao = mix(.42, 1., sube(-.2, 1.5, r.x)), luz = solea(w, vec3(0., 0., 1.), 1.); vec3 s = noche(papel(a, SOL.z, luz, ao));
-      if (uN > 0.) s += uN * a * (KF * farol(w.xy, .05) * .5 + KL * 1.2 * exp(-max(r.x, 0.) * .36) * (.72 + .28 * cos(r.y * 1.366))) * mix(.6, 1., ao); sale = vec4(bruma(s, w), 1.); }`);
+      if (uN > 0.) { vec3 j = V[l]; float b = r.y - j.x, d = max(r.x, 0.), q = j.z > .5 ? min(abs(abs(b) - 2.17), abs(abs(b) - j.y)) : abs(mod(b + j.y * .5, j.y) - j.y * .5), t = j.z > .5 ? step(abs(b), 3.4) : mod(floor(b / j.y + .5), 2.);
+        s += uN * a * (KF * farol(w.xy, .05) * .4 + KL * (1.5 * mix(sube(.2, 1.3, q), 1., sube(0., 3.6, d)) * exp(-d * .27) * sube(13., 5., d) + t * .6 * exp(-(q * q + (d - .8) * (d - .8)) * .4))) * mix(.7, 1., ao); } sale = vec4(bruma(s, w), 1.); }`);
 
   // ---- los hilos de focos, del techo del quiosco a los arcos ----
   const hilos = [], focos = [];
@@ -195,7 +199,7 @@ function parian(V) {
   C.siembran.push((q) => q.siembra("parian-matas", lista("3092,-1951,27,88,45,0.0 3173,-591,33,88,45,1.7 3254,769,27,88,45,3.4 3335,2129,33,88,45,5.1 -3024,-3005,52,51,34,0.5 -2734,-3328,52,51,34,2.2 2456,-3500,52,51,34,3.9 2777,-3208,52,51,34,5.6 3150,2859,52,51,34,1.0 2881,3200,52,51,34,2.7 -2824,3343,52,51,34,4.4 -3139,3044,52,51,34,6.1 568,235,39,125,66,1.6 568,235,89,84,55,3.6 -235,568,39,125,66,3.3 -235,568,89,84,55,5.3 -235,-568,39,125,66,5.0 -235,-568,89,84,55,0.7 568,-235,39,125,66,0.4 568,-235,89,84,55,2.4 -181,-542,213,25,19,2.1 -90,-542,213,25,19,3.8 0,-542,213,25,19,5.5 90,-542,213,25,19,0.9 181,-542,213,25,19,2.6 256,-511,213,25,19,4.3 319,-447,213,25,19,6.0 383,-383,213,25,19,1.4 447,-319,213,25,19,3.1 511,-256,213,25,19,4.8 542,-181,213,25,19,0.2 542,-90,213,25,19,1.9 542,0,213,25,19,3.6 542,90,213,25,19,5.3 542,181,213,25,19,0.8 511,256,213,25,19,2.5 447,319,213,25,19,4.2 383,383,213,25,19,5.9 319,447,213,25,19,1.3 256,511,213,25,19,3.0 181,542,213,25,19,4.7 90,542,213,25,19,0.1 0,542,213,25,19,1.8 -90,542,213,25,19,3.5 -181,542,213,25,19,5.2 -256,511,213,25,19,0.6 -319,447,213,25,19,2.3 -383,383,213,25,19,4.0 -447,319,213,25,19,5.7 -511,256,213,25,19,1.1 -511,-256,213,25,19,2.8 -447,-319,213,25,19,4.5 -383,-383,213,25,19,6.2 -319,-447,213,25,19,1.7 -256,-511,213,25,19,3.4").map(([x, y, z, h, r, g]) => [X + x / 100, Y + y / 100, alto(x / 100, y / 100, z / 100), h / 100, "arbusto", r / 100, g])));
 
   // ---- de noche: la luz de los arcos y del quiosco en la gente, las hojas y la calle, y los globos prendidos ----
-  { const c = [], f = []; E.forEach(([x, y], i) => { const [u, w] = E[(i + 1) % 8], n = Math.max(1, round(hypot(u - x, w - y) / 9)); for (let j = 0; j < n; j++) { const t = (j + .5) / n; c.push([X + x + (u - x) * t, Y + y + (w - y) * t, 6.5, .5]); } });
+  { const c = [], f = []; E.forEach(([x, y], i) => { const [u, w] = E[(i + 1) % 8], l = hypot(u - x, w - y), n = Math.max(1, round(l / 9)); for (let j = 0; j < n; j++) { const t = (j + .5) / n; c.push([X + x + (u - x) * t + (w - y) / l * 2.5, Y + y + (w - y) * t - (u - x) / l * 2.5, 12, .7]); } });   // llega a quien pasa por la banqueta
     for (let k = 0; k < 8; k++) { const t = PI * (k + .5) / 4, x = cos(t), y = sin(t); c.push([X + 10.5 * x, Y + 10.5 * y, 7.5, .65]); f.push([X + 6 * x, Y + 6 * y, alto(6 * x, 6 * y, 3.98), .4, 1, .80, .50]); } (C.luces ||= []).push({ c, f }); C.alumbra?.(); }
 
   // ---- la gente: 4 de cada 10 sillas (la lista sale de hitos/comensales.py: x, y, z en cm y hacia dónde ven), meseros, el mariachi, una familia que sale y una pareja que oye ----
