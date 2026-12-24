@@ -185,7 +185,7 @@
     { clase: "tb_comida", ancho: 3.06, fondo: 2.5, alto: 2.4, arma(d, p0) { const pon = alumbra(p0); armazon(d, pon, LONA2, ["t_vela", "t_vela2"]); pon("t_comida"); let k = Math.floor(d() * 119), n = 0; const ropa = () => { k += 5; return [ARRIBA[k % 17], ABAJO[k % 7]]; }; pon.quien("fieltro", -.18, d.entre(-.9, .1), 0, ...ropa()); for (const y of [-1.05, -.35, .35, 1.05]) if (d() < .7) pon.quien(n++ % 2 ? "banca4" : "banca1", 1.18, y, PI, ...ropa(), { asiento: .47 }); } }];
 })());
 
-// ---- los tianguis: cada uno, sus calles (ejes), qué vende y qué día se pone. Otro archivo planta el suyo con (window.__tianguis ||= []).push({ … }), antes o después de que cargue éste ----
+// ---- los tianguis: cada uno, sus calles (ejes) y qué vende. Otro archivo planta el suyo con (window.__tianguis ||= []).push({ … }), antes o después de que cargue éste ----
 // ejes: [[x, y, x, y…]…] por en medio del pasillo; a: metros del eje al centro de cada puesto (2.32 Tonalá, 2.75 en calle); vende: [[clase, peso]…]; por: cuánta gente pasa
 {
   const TONALA = [["tt_playeras", 2], ["tt_blusas", 2], ["tt_lamparas", 1.6], ["tt_jabones", 1.4], ["tt_canastas", 1.6], ["tt_chanclas", 1], ["tt_loza", 1.4], ["tt_vitro", 1.2], ["tt_tazas", 1.2], ["tt_vidrio", 1.4], ["tt_calaveras", 1.2], ["tt_soles", 1]];

@@ -47,14 +47,16 @@ def renumera(P, I):
     u, pr, inv = np.unique(I.ravel(), return_index=True, return_inverse=True)
     if len(u) != len(P): return P, I
     r = np.argsort(pr); k = np.empty(len(u), int); k[r] = np.arange(len(u)); return P[u[r]], k[inv.ravel()].reshape(-1, 3)
+def caras(P, I, C):   # las mismas caras, con el mismo derecho y el mismo color, en el orden que sea
+    v = P[I].astype(int) @ np.array([1, 1 << 17, 1 << 34]); m = v.argmin(1)[:, None]; return sorted(map(tuple, np.c_[np.take_along_axis(v, (m + np.arange(3)) % 3, 1), C].tolist()))
 def aprieta(W):
     M = lee(W); antes = (W / 'lejos.gz').stat().st_size; L = []
     for n, (P, I, C) in M.items():
         c, q = paleta(C); k = lugar(c)[q]; C2 = c[q]; s = np.argsort(k, kind='stable'); f, T = vecinas(I.tolist(), [g.tolist() for g in np.split(s, np.flatnonzero(np.diff(k[s])) + 1)]); x = P[I].mean(1); e = np.lexsort((x[:, 2], x[:, 0] // 400, x[:, 1] // 400, k))
-        ops = [empaca(P, I, C2), empaca(P, T, C2[f]), empaca(*renumera(P, T), C2[f]), empaca(*renumera(P, I[e]), C2[e])]; b = min(ops, key=z); L.append(b)
-        caras = lambda P, I, C: sorted(map(tuple, np.c_[np.sort(P[I].astype(int) @ np.array([1, 1 << 17, 1 << 34]), 1), C].tolist())); assert caras(P, T, C2[f]) == caras(P, I, C2), n
+        ops = [(P, I, C2), (P, T, C2[f]), (*renumera(P, T), C2[f]), (*renumera(P, I[e]), C2[e])]
+        i = min(range(4), key=lambda i: z(empaca(*ops[i]))); b = empaca(*ops[i]); L.append(b); assert caras(*ops[i]) == caras(P, I, C2), n
         print(f'{n:16} {z(empaca(P, I, C)) // 1024:4} -> {z(b) // 1024} KB, color más lejano {np.abs(C2.astype(int) - C.astype(int)).max()}', flush=True)
     b = gzip.compress(b''.join(L), 9, mtime=0)
-    if len(b) < antes: (W / 'lejos.gz').write_bytes(b)
-    j = json.load(open(W / 'hitos.json')); j['version'] = hashlib.sha1(b''.join(f.read_bytes() for f in sorted(W.iterdir()) if f.name != 'hitos.json')).hexdigest()[:8]; json.dump(j, open(W / 'hitos.json', 'w'), separators=(',', ':')); print('lejos', antes // 1024, '->', (W / 'lejos.gz').stat().st_size // 1024, 'KB')
+    if len(b) > antes * .99: return print('lejos', antes // 1024, 'KB: ya estaba apretado')
+    (W / 'lejos.gz').write_bytes(b); j = json.load(open(W / 'hitos.json')); j['version'] = hashlib.sha1(b''.join(f.read_bytes() for f in sorted(W.iterdir()) if f.name != 'hitos.json')).hexdigest()[:8]; json.dump(j, open(W / 'hitos.json', 'w'), separators=(',', ':')); print('lejos', antes // 1024, '->', (W / 'lejos.gz').stat().st_size // 1024, 'KB')
 if __name__ == '__main__': aprieta(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[3] / 'web/hitos')
