@@ -91,6 +91,19 @@ python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes
 - The `recorte()` look turns a colour teal when its blue reaches its red: keep greens with more red than blue.
 - Cost (24 Dec 2026, middle frame at 1300 × 800, density 2, 200 frames with and without): +0.6 ms on Vallarta and Chapultepec, nothing for the whole city. Orange trees +0.2 to 0.3 ms, shrubs up to +0.2.
 
+## Residential streets (`web/guadalajara-3d-barrio.js`)
+
+- **No data file.** Everything is worked out from the tiles already in memory: street lines, footprints, the fronts' plan and the trees. All of it is invented from street photos (KartaView, CC BY-SA 4.0: sequences 1219887, 1179143 and 1273539 in Jardín Real, and others in the east and round the Centro), and the page says so; only where the streets and houses stand is real.
+- **`estudia(L)`** goes over a tile within 3 km (1.5 on a phone): which side of each house faces a street of class 5 or 6, how deep its front is, which style it gets (open garden, railing, or right on the pavement), where the driveway, gate and path go. It follows the doors and garages that `guadalajara-3d-fachadas.js` planned for that wall, so it waits up to three seconds for them. From that come the lots, the empty lots, the parked cars, the medians and the trees. About 35 ms a tile, in steps of 2 ms or less; it takes 9 ms a frame while the camera is still and 2 while it moves.
+- **`arma()`** writes the tile's buffers and **`celda()`** the things seen up close (walls, railings, gates, hedges, pots, posts), in 100 m cells out to 330 m (170 on a phone), freed as the camera leaves.
+- **The ground is painted, not modelled.** `teje()` in the core paints, bottom to top: the ground between buildings (`P.fondo`), the lots on both sides of each street (`P.lotes`; `LOTE` holds the four kinds: concrete, lawn, brick, dry grass), parks, pavements, kerbs and roads; then `C.tapizan` adds front yards, medians and each street's own paving (asphalt, concrete slabs, paving stones, cobbles). In that texture an alpha of .42 means «this is the final colour»: without it the ground's shader treats the texel as asphalt or as satellite tint. At eye level the finest level is 64 m wide: 3 cm a texel on a desktop, 6 on a phone.
+- **Medians.** Where two parallel roadways run less than 16 m apart, the strip between them is grass with one kind of tree per stretch, sown one list per 500 m square: the trees module picks one level of detail for a whole list. `V.franjas` (the avenues' medians, in `guadalajara-3d-vida.js`) come first: over Chapultepec's and the pedestrian avenues' nothing is added, over Chapalita's and López Mateos's only grass, over the rest only the trees.
+- **Trees.** `g.vivero` gives the tile's own trees and `g.planta(d, q)` replants them: those that fell on a roadway or a driveway are left out, those that fell on a house move to the nearest yard at least 3.6 m wide (or are left out if there is none), and pavement, garden and empty-lot trees join them.
+- **Asphalt.** `GRIS` in the core (`C.GRIS`) is the one tone for sunlit asphalt, on avenues and residential streets: 114 of 255 on screen, where the street photos gave 111 to 121. Marks painted darker than it are wear, lighter ones paint.
+- **Lamp posts.** `g.faros` holds the avenues' lamps, whose posts `guadalajara-3d-cables.js` plants; on classes 5 and 6 this module plants them, because it moves a lamp out of a driveway (`g.lin.F` has them all; the core lights them from there).
+- **Which way is north:** in the tiles, boxes and outlined buildings store y pointing south, and street lines and land uses pointing north.
+- **Cost** (24 Dec 2026, middle frame at density 2, with and without, before the traffic of the same night): +1.1 to 1.9 ms in Jardín Real, +0.5 to 0.7 ms on a phone-sized screen. The module weighs 34 KB packed.
+
 ## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-gente.js`, `web/guadalajara-3d-avenidas.js`)
 
 ```sh
