@@ -16,7 +16,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 AQUI = Path(__file__).resolve().parent; REPO = AQUI.parents[1]; sys.path[:0] = [str(AQUI), str(REPO / 'experiments/animacion/terreno-pintado')]
 from calles import utm
-from eje import corre_al_eje
+from eje import corre_lo_que_estorba
 a = sys.argv[1:]; ORI = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/osm-trafico').expanduser(); SAL = Path(a[1]) if len(a) > 1 else REPO / 'web/capas-3d/trafico'
 IDX = json.load(open(REPO / 'web/ciudad/indice.json')); O = np.array(IDX['origen']); T0 = time.time()
 di = lambda *x: print(f'{time.time() - T0:5.0f} s', *x, flush=True)
@@ -112,7 +112,7 @@ for _ in range(6):
 di('con salida', len(T), collections.Counter(t.cl for t in T), 'km', round(sum(largo(t.n) for t in T) / 1000), 'privadas', sum(t.priv for t in T))
 
 # ---- al eje pintado: el visor dibuja las calles de Overture y ésta es una copia más nueva de OpenStreetMap; donde una avenida cambió de trazo (el Periférico, casi 6 metros) los coches iban por el pasto ----
-corre_al_eje(P, T, di)
+for t, p in corre_lo_que_estorba(P, T, di): q = P[t.n]; di('  ', t.nom[0][1] if t.nom else '(sin nombre)', t.cl, np.round(q[len(q) // 2]).astype(int).tolist(), 'se corre', round(float(np.hypot(*(q - p).T).max()), 1), 'm')
 
 # ---- carriles: cuántos y de qué ancho, sin pasarse de lo pintado ni invadir la calle de junto ----
 def densa(p, paso):

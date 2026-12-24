@@ -255,6 +255,8 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop th
 zsh experiments/ciudad-3d/trafico_baja.sh      # OpenStreetMap's streets, signals and turn bans, to ~/Movies/agua-gdl/ciudad-3d/osm-trafico
 python3 experiments/ciudad-3d/trafico.py       # about 3 minutes; writes web/capas-3d/trafico/, whose format is at the top of the script
 node experiments/ciudad-3d/camellones.mjs --escribe   # after it: cuts the raised medians off the lanes, in calles.gz. trafico.py calls trazos.mjs (node, and web/ciudad/) to move the avenues onto the painted streets
+node experiments/ciudad-3d/camellones.mjs --solo 4230,-8130,260 --angosta .3 --escribe   # instead, when only a few streets moved: just the medians within 260 m, kept down to 0.6 m wide
+python3 experiments/ciudad-3d/juego/mapa.py   # after it too: the game's street search is read from the traffic tiles; check.sh fails if it's stale
 python3 experiments/ciudad-3d/paradas.py ~/Movies/agua-gdl/ciudad-3d/osm-trafico/nodos.json web/capas-3d/trafico/paradas.bin
 node experiments/ciudad-3d/trafico_prueba.mjs -4022,452,350 10   # ten minutes of traffic without a browser: overlaps, red lights run, stuck cars
 ```

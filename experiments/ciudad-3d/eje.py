@@ -1,16 +1,20 @@
 """Pone las avenidas de OpenStreetMap sobre la calle que pinta el visor: él dibuja las de Overture y las nuestras son una copia más nueva; donde una avenida cambió de trazo (el Periférico, casi 6 metros) los coches iban por el pasto.
 La usan trafico.py (la red de los coches) y vida.py (los recorridos). P: los puntos, en metros de la escena, que se corren aquí mismo. T: los tramos, cada uno con n (sus puntos en P), cl (clase del visor), niv, ring y uno.
 Con sentido=True una calle de un solo sentido busca nada más líneas pintadas que van para su lado: la de junto, al revés, no le sirve aunque esté más cerca. Donde a 9.5 metros no hay ninguna, la busca hasta 14, y ésa tiene que ser de su misma clase y seguir el corrimiento de la muestra de junto; si tampoco, se queda donde está y sale en la lista."""
-import collections, subprocess, tempfile
+import collections, functools, subprocess, tempfile
 from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 AQUI = Path(__file__).resolve().parent
 
+@functools.lru_cache
+def pintadas():   # las líneas que pinta el visor: de dónde a dónde y su clase, su rumbo y su largo
+    tmp = Path(tempfile.mkdtemp()) / 'trazos.f32'; subprocess.run(['node', str(AQUI / 'trazos.mjs'), str(tmp)], check=True); g = np.fromfile(tmp, '<f4').reshape(-1, 5); tmp.unlink(); tmp.parent.rmdir()
+    d = g[:, 2:4] - g[:, :2]; l = np.hypot(*d.T); k = l > .3; return g[k], d[k], l[k]
+
 def corre_al_eje(P, T, di=print, sentido=False):
     largo = lambda n: float(np.hypot(*np.diff(P[n], axis=0).T).sum())
-    tmp = Path(tempfile.mkdtemp()) / 'trazos.f32'; subprocess.run(['node', str(AQUI / 'trazos.mjs'), str(tmp)], check=True); g = np.fromfile(tmp, '<f4').reshape(-1, 5); tmp.unlink(); tmp.parent.rmdir()
-    d = g[:, 2:4] - g[:, :2]; l = np.hypot(*d.T); k = l > .3; g, d, l = g[k], d[k], l[k]; m = np.ceil(l / 3).astype(int) + 1; j = np.repeat(np.arange(len(g)), m); u = np.concatenate([np.linspace(0, 1, q) for q in m])
+    g, d, l = pintadas(); m = np.ceil(l / 3).astype(int) + 1; j = np.repeat(np.arange(len(g)), m); u = np.concatenate([np.linspace(0, 1, q) for q in m])
     Q, R, K = g[j, :2] + d[j] * u[:, None], (d / l[:, None])[j], g[j, 4].astype(int); ar = cKDTree(Q); mueve, fijos, km, sin, quieta = collections.defaultdict(list), set(), 0., [], collections.defaultdict(list)
     def cuanto(t, q, e, N, solo, alcance=9.5):   # a cuántos metros de cada muestra queda la línea pintada
         o = np.full(len(q), np.nan)
@@ -54,3 +58,34 @@ def corre_al_eje(P, T, di=print, sentido=False):
     for n, v in D.items(): P[n] += v
     di('al eje pintado', round(km, 1), 'km,', len(D), 'puntos, el que más', round(max(np.hypot(*v) for v in D.values()), 1), 'm')
     return D, sin
+
+def corre_lo_que_estorba(P, T, di=print, gana=3.):
+    """Como corre_al_eje, y además pone en su carril la calle de un solo sentido que quedó sobre la de junto: sólo si con eso gana tres metros en promedio, con las que llegan a ella, y sin que ninguna quede peor que antes. Lo demás no se mueve."""
+    P0 = P.copy(); corre_al_eje(P, T, di); hoy = P.copy(); P[:] = P0; corre_al_eje(P, T, di, True); nue = P.copy(); P[:] = hoy; mv = np.hypot(*(nue - hoy).T); g, d, l = pintadas()
+    m = np.ceil(l).astype(int) + 1; j = np.repeat(np.arange(len(g)), m); Q = g[j, :2] + d[j] * np.concatenate([np.linspace(0, 1, q) for q in m])[:, None]; R = (d / l[:, None])[j]; ar = cKDTree(Q)
+    def lejos(t, X):   # de cada muestra a la línea pintada que va para su lado
+        p = X[t.n]; c = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; s = np.linspace(0, c[-1], int(c[-1] / 6) + 2); q = np.c_[np.interp(s, c, p[:, 0]), np.interp(s, c, p[:, 1])]; e = np.gradient(q, axis=0); e /= np.maximum(np.hypot(*e.T), 1e-6)[:, None]; o = np.full(len(q), 25.)
+        for i, v in enumerate(ar.query_ball_point(q, 25)):
+            v = np.array(v, int); c = R[v] @ e[i] if len(v) else v; v = v[(c if t.uno else abs(c)) > .9]
+            if len(v): o[i] = np.hypot(*(Q[v] - q[i]).T).min()
+        return o
+    de = collections.defaultdict(list)
+    for i, t in enumerate(T):
+        if mv[t.n].max() > .02:
+            for n in t.n: de[n].append(i)
+    todas = {i for l in de.values() for i in l}; grupo = {i for i in todas if T[i].cl > 6 and mv[T[i].n].max() > 2 and len(lejos(T[i], hoy)) > 8 and lejos(T[i], nue).mean() < lejos(T[i], hoy).mean() - gana}; primeras = len(grupo); fila = list(grupo); veto = set()
+    while fila:
+        for n in T[fila.pop()].n:
+            for i in de[n] if mv[n] > .5 else ():
+                if i not in grupo: grupo.add(i); fila.append(i)
+    while True:
+        P[:] = hoy
+        for i in grupo - veto: P[T[i].n] = nue[T[i].n]
+        for i in veto: P[T[i].n] = hoy[T[i].n]
+        mal = set()
+        for i in {i for k in grupo for n in T[k].n for i in de[n]} - veto:
+            if T[i].cl > 6 and np.hypot(*(P[T[i].n] - hoy[T[i].n]).T).max() > .05: x, y = lejos(T[i], hoy), lejos(T[i], P); mal |= {i} if y.mean() > x.mean() + .05 or y.max() > x.max() + .5 else set()
+        if not mal: break
+        veto |= mal
+    r = [i for i in todas if np.hypot(*(P[T[i].n] - hoy[T[i].n]).T).max() > .05]; di('a su carril', primeras, 'calles y', len(r) - primeras, 'que llegan a ellas; se quedaron', len(veto))
+    return [(T[i], hoy[T[i].n]) for i in r]
