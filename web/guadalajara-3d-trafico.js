@@ -1,26 +1,54 @@
-// El tráfico de /guadalajara-3d: por dónde van los coches, cuándo se paran y cómo se dibujan. Lo usa guadalajara-3d-vida.js.
-// Los recorridos salen de OpenStreetMap (experiments/ciudad-3d/vida.py). Los coches y los tiempos de los semáforos son inventados, y la página lo dice.
+// El tráfico de /guadalajara-3d: trae la red de calles, corre la simulación (guadalajara-3d-flujo.js) alrededor de la cámara y dibuja coches, semáforos y altos. Lo usa guadalajara-3d-vida.js.
+// Las calles, su sentido, sus carriles y las vueltas salen de OpenStreetMap (experiments/ciudad-3d/trafico.py). Quién circula y los tiempos de los semáforos son inventados, y la página lo dice.
 window.__trafico = (V) => {
   "use strict";
-  const { C, Q, mete, movil, lim, dado, elige, tinte, en, MEDIO, COCHES, PINTURA, TAXI, rutas } = V, { altura } = C, CADA = { 7: 95, 8: 58, 9: 40, 10: 42, 11: 44 }, VEL = { 7: 9, 8: 11, 9: 13, 10: 16, 11: 18 }; for (const n of ["car_sedan", "car_hatchback", "car_stationwagon", "car_taxi", "cochito", "camion"]) movil(n);
-  // de cada recorrido: sus carriles, con sentido y a cuánto del centro van
-  for (const r of rutas) { const n = r.carriles, l = r.uno ? Math.min(3.2, (2 * MEDIO[r.clase] - .6) / n) : 0; r.filas = r.uno ? Array.from({ length: n }, (_, i) => [1, (i - (n - 1) / 2) * l]) : Array.from({ length: Math.max(1, Math.round(n / 2)) }, (_, i) => i * 3 + 1.7).flatMap((o) => [[1, o], [-1, o]]); r.filas = r.filas.map(([g, o], i) => ({ r, g, o, i, cr: g > 0 ? r.cruces : r.cruces.map(([s, t]) => [r.largo - s, t]).reverse(), l: [], a: 0, b: 0, va: 0 })); }
-  const CICLO = 34, paso = (x, y, turno, T) => { let f = (T / CICLO + (x + y) / 900) % 1; if (f < 0) f++; return turno ? f > .5 && f < .9 : f < .4; }, aqui = [], alla = []; let activas = [], vivos = 0;
-  const CAMION = [[.16, .46, .36], [.16, .46, .36], [.86, .86, .84], [.20, .38, .60]].map(tinte), coche = (F, s) => { const taxi = dado() < .06, bus = !taxi && F.r.clase > 7 && F.r.clase < 11 && F.i >= F.r.filas.length - (F.r.uno ? 1 : 2) && dado() < .16; return { s, v: VEL[F.r.clase] * (.5 + dado() * .4), m: VEL[F.r.clase] * (.82 + dado() * .3), t: bus ? "camion" : taxi ? "car_taxi" : elige(COCHES), k: bus ? elige(CAMION) : taxi ? TAXI : elige(PINTURA), i: 1, e: 0, j: (dado() - .5) * .4 }; };
-  // donde un puesto cierra la calle (r.cierra: tramos [de, a] en metros) los coches se desvanecen antes de llegar
-  const tapon = (r, s) => { let k = 1; for (const [a, b] of r.cierra || []) k = Math.min(k, lim(Math.max(a - s, s - b) / 5, 0, 1)); return k; };
-  // cerca: los recorridos que quedan alrededor de la cámara, cada uno con el pedazo [de, a] que le toca
-  const reune = (cerca) => { const antes = new Set(activas); activas = [];
-    for (const [r, p] of cerca) for (const F of r.filas) { const a = F.g > 0 ? p[0] : r.largo - p[1], b = F.g > 0 ? p[1] : r.largo - p[0], nuevo = !antes.has(F); F.l = nuevo ? [] : F.l.filter((c) => c.s > a - 30 && c.s < b); if (nuevo || a < F.a - 40 || b > F.b + 40) { const D = CADA[r.clase]; for (let s = b - dado() * D; s > a; s -= D * (.35 + dado() * 1.3)) if (nuevo || s > F.b || s < F.a) F.l.push(coche(F, s)); F.l.sort((x, y) => y.s - x.s); } F.a = a; F.b = b; activas.push(F); }
-    let n = 0; for (const F of activas.sort((a, b) => a.r.lejos - b.r.lejos)) { if (n > Q.coches) F.l.length = 0; F.l.length = Math.min(F.l.length, Math.max(0, Q.coches - n)); n += F.l.length; F.lleno = n >= Q.coches; } };
-  // cada coche sigue al de adelante y se para en rojo; al llegar a la orilla de lo que se ve, sale, y entra otro atrás
-  const mueve = (dt, T) => { for (const F of activas) { const L = F.l; let del = null; for (let j = 0; j < L.length; j++) { const c = L[j]; let hueco = del ? del.s - c.s - 5.6 - (del.t === "camion" ? 3.6 : 0) - (c.t === "camion" ? 3.6 : 0) : 99; for (const [s, t] of F.cr) if (s - 11 > c.s - 1.5) { if (s - 11 - c.s < 45) { en(aqui, F.g > 0 ? s : F.r.largo - s, F.r); if (!paso(aqui[0], aqui[1], t, T)) hueco = Math.min(hueco, s - 11 - c.s); } break; }
-        const quiere = lim((hueco - .6) * .7, 0, c.m); c.v += lim(quiere - c.v, -9 * dt, 2.6 * dt); if (hueco < .4) c.v = 0; c.s += c.v * dt; c.e = Math.min(1, c.e + dt * 1.6); del = c; }
-      while (L.length && L[0].s > F.b - 1) L.shift(); const u = L[L.length - 1]; if (!F.lleno && (!u || u.s > F.a + CADA[F.r.clase] * (F.va || (F.va = .4 + dado() * 1.2)))) { F.va = 0; L.push(coche(F, F.a + .5)); } } };
-  const forma = (ojo, quietos) => { vivos = 0; if (C.encendida("transporte")) return;
-    for (const F of activas) for (const c of F.l) { const r = F.r, s = F.g > 0 ? c.s : r.largo - c.s; en(aqui, lim(s + F.g * 1.4, 0, r.largo), r, c.i); en(alla, lim(s - F.g * 1.4, 0, r.largo), r, Math.max(1, aqui[4] - 2)); c.i = Math.max(1, Math.min(aqui[4], alla[4]) - 1); let dx = aqui[0] - alla[0], dy = aqui[1] - alla[1]; const l = Math.hypot(dx, dy); if (l < .1) { dx = aqui[2] * F.g; dy = aqui[3] * F.g; } else { dx /= l; dy /= l; }
-      const o = F.o + c.j, x = (aqui[0] + alla[0]) / 2 + dy * o, y = (aqui[1] + alla[1]) / 2 - dx * o, z = altura(x, y) + (r.h ? r.h[aqui[4] - 1] + (r.h[aqui[4]] - r.h[aqui[4] - 1]) * aqui[5] : 0) + .05, d = Math.hypot(x - ojo[0], y - ojo[1], z - ojo[2]), fin = tapon(r, s) * (quietos ? 1 : Math.min(c.e, lim((r.largo - (F.g > 0 ? s : r.largo - s)) / 5, 0, 1))); if (fin < .05) continue; mete(movil(d > Q.cerca && c.t !== "camion" ? "cochito" : c.t), x, y, z, fin, dx, dy, 0, 0, c.k); vivos++; } };
+  const { C, Q, chico, FIG, monton, mete, sube, lim, dado, elige, tinte, COCHES, PINTURA, TAXI } = V, { gl, cam, altura } = C, { min, max, abs, hypot, floor, sin, cos, PI } = Math;
+  let F = null, alfa = 1, mx = 1e9, my = 1e9, mr = 0, vivos = 0; const mov = {}, movil = (n) => mov[n] ||= monton(n, gl.DYNAMIC_DRAW);
+
+  // ---- qué coches hay ----
+  const M = (window.__carros || (() => ({ TIPOS: { car_sedan: { l: 4.3, a: 1.8, e: 2.6, v: .85, n: 10 } } })))(V).TIPOS, SUMA = Object.values(M).reduce((s, t) => s + t.n, 0);
+  for (const k in M) M[k].fig = k;
+  const reparte = (D, dado) => { let u = dado() * SUMA; for (const k in M) if ((u -= M[k].n) <= 0) { const t = M[k]; return D.e.cl < (t.solo || 0) || t.l > 6 && (D.e.lig || D.s1 - D.s0 < t.l + 3) ? M.sedan || t : t; } return M.sedan || M.car_sedan; };
+
+  // ---- la red ----
+  C.abre && (async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version; if (!window.__flujo) await C.trae("/guadalajara-3d-flujo.js");
+    F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); T.F = F; T.estorbos = F.estorbos; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
+  const alcance = () => C.radio || min(Q.radio * 1.15, max(260, cam.d * 1.35));
+  const reune = () => { if (!F) return; const r = alcance(); if (hypot(cam.x - mx, cam.y - my) > 40 || abs(r - mr) > mr * .15) { mx = cam.x; my = cam.y; mr = r; F.centra(mx, my, r); } };
+  const mueve = (dt) => { if (!F) return; reune(); F.da(2); alfa = F.corre(dt); };
+
+  // ---- dibujo ----
+  // modos de color de cada cara: 0 fijo, 1 y 2 los tintes, 3 faro, 4 calavera (freno), 5 y 6 direccionales izquierda y derecha, 7 vidrio. Partes: 1 llanta de enfrente, 2 de atrás, con su eje en e
+  const DA = `vec3 pon(vec3 v, vec4 i, vec4 k) { v *= i.w; return i.xyz + vec3(k.x * v.x - k.y * v.y, k.y * v.x + k.x * v.y, v.z); }`;
+  const VC = `${DA} layout(location=0) in vec3 p; layout(location=1) in vec4 c; layout(location=2) in vec4 q; layout(location=3) in vec4 i; layout(location=4) in vec4 k; layout(location=5) in vec4 t1; layout(location=6) in vec4 t2;
+    uniform mat4 uVP; uniform vec3 uOjo, uEje; out vec3 vR; flat out vec3 vC; flat out float vM; flat out vec2 vL;
+    void main() { vec3 v = p; int b = int(q.y + .5); float g = floor(k.w / 16.), f = k.w - g * 16., d = (g - 64.) / 90.;
+      if (b > 0) { float x = b == 1 ? uEje.x : uEje.y, r = uEje.z, a = -k.z / r, s = sin(a), h = cos(a); v.xz = vec2(v.x - x, v.z - r); v.xz = vec2(h * v.x + s * v.z, h * v.z - s * v.x); if (b == 1) { float y = sign(v.y) * t2.a * 1.2; v.y -= y; s = sin(d); h = cos(d); v.xy = vec2(h * v.x - s * v.y, s * v.x + h * v.y); v.y += y; } v.x += x; v.z += r; }
+      vec3 w = pon(v, i, k); vR = w - uOjo; vM = q.x; vL = vec2(f, 0.); vC = c.rgb * (q.x > .5 && q.x < 1.5 ? t1.rgb : q.x > 1.5 && q.x < 2.5 ? t2.rgb : vec3(1.)); gl_Position = uVP * vec4(w, 1.); }`;
+  const P = C.compila(VC, `${C.LUZ} ${C.SOMBRA} uniform float uT; in vec3 vR; flat in vec3 vC; flat in float vM; flat in vec2 vL; out vec4 sale;
+    bool bit(float f, float n) { return mod(floor(f / n), 2.) > .5; }
+    void main() { vec3 n = cross(dFdx(vR), dFdy(vR)); if (dot(n, vR) > 0.) n = -n; n = normalize(n + vec3(0., 0., 1e-9)); vec3 a = vC, w = vR + uCam; int m = int(vM + .5); float nl = max(dot(n, SOL), 0.), on = 0.;
+      if (m == 4) { on = bit(vL.x, 1.) ? 1. : .45 * uN; a = mix(a * .8, vec3(1., .16, .10), on); } if (m == 5 || m == 6) { on = bit(vL.x, m == 5 ? 2. : 4.) && fract(uT * 1.5) < .55 ? 1. : 0.; a = mix(a, vec3(1., .62, .12), on); } if (m == 3) on = sube(.35, .8, uN);
+      vec3 s = noche(papel(a, nl, nl > 0. ? solea(w, n, 1.) : 0., .9 + .1 * n.z)); if (m == 7) { vec3 r = reflect(normalize(vR), n); s = mix(s, cielo(normalize(vec3(r.xy, abs(r.z) + .05))), .30); } s = mix(s, a * (m == 3 ? 1.1 : 1.), on); sale = vec4(bruma(s, w), 1.); }`);
+  // sombra de papel debajo de cada coche y, de noche, la luz de sus faros en el piso
+  const PS = C.compila(`${DA} layout(location=0) in vec2 p; layout(location=3) in vec4 i; layout(location=4) in vec4 k; uniform mat4 uVP; uniform vec4 uTam; out vec2 vU; void main() { vU = p; vec3 w = pon(vec3(p * uTam.xy + vec2(uTam.w, 0.), .07 / i.w), i, k); if (uTam.w == 0.) w.xy += vec2(.60, .54) * uTam.z; gl_Position = uVP * vec4(w, 1.); }`,
+    `uniform float uN; uniform vec4 uTam; in vec2 vU; out vec4 sale; void main() { if (uTam.w == 0.) { float d = pow(pow(abs(vU.x), 4.) + pow(abs(vU.y), 4.), .25); sale = vec4(.16, .12, .17, (1. - smoothstep(.80, 1., d)) * mix(.38, .24, uN)); } else { float u = vU.x * .5 + .5, y = vU.y / (.35 + .65 * u); sale = vec4(1., .90, .66, uN * .34 * smoothstep(0., .12, u) * pow(1. - u, 1.3) * (1. - smoothstep(.35, 1., abs(y)))); } }`);
+  const mezcla = (a, b, k) => a + (b - a) * k;
+  const forma = (ojo, quietos) => { vivos = 0; for (const n in mov) mov[n].n = 0; if (!F || C.encendida("transporte")) return; const k = quietos ? 1 : alfa, lejos = Q.cerca * .8, medio = Q.cerca * .32;
+    for (const c of F.coches) { const x = mezcla(c.px, c.x, k), y = mezcla(c.py, c.y, k), z = altura(x, y) + .05, d = hypot(x - ojo[0], y - ojo[1], z - ojo[2]); if (!C.seVe(x - 7, y - 7, x + 7, y + 7, z, z + 4)) continue; if (c.r[c.r.length - 1].p.D?.e.niv < 0) continue;
+      let dx = mezcla(c.pdx, c.dx, k), dy = mezcla(c.pdy, c.dy, k); const l = hypot(dx, dy) || 1; dx /= l; dy /= l; const t = c.m; c.k1 ??= t.pinta ? tinte(elige(t.pinta)) : elige(PINTURA); c.k2 ??= (t.dos ? tinte(elige(t.dos)) : 0xffffff) & 0xffffff | min(255, t.a * 100 | 0) << 24;
+      const luz = (c.frena ? 1 : 0) + (c.dir > 0 ? 2 : c.dir < 0 ? 4 : 0), gira = lim(c.gira || 0, -.6, .6), e = quietos ? 1 : lim((F.T - c.nace) * 2, .2, 1), fig = d > lejos && t.lejos ? t.lejos : d > medio && t.medio ? t.medio : t.fig;
+      mete(movil(fig), x, y, z, e, dx, dy, c.d - (1 - k) * c.v * .05, luz + 16 * (64 + Math.round(gira * 90)), c.k1, c.k2); mov[fig].t = t; vivos++; }
+    if (!vivos) return; for (const n in mov) if (mov[n].n) sube(mov[n]);
+    let u = C.usa(P); gl.uniform3fv(u.uOjo, ojo); gl.uniform1f(u.uT, quietos ? .9 : F.T); for (const n in mov) { const m = mov[n]; if (!m.n) continue; gl.uniform3f(u.uEje, ...(m.t.ejes || [m.t.e / 2, -m.t.e / 2, .31])); gl.bindVertexArray(m.va); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.h.n, m.n); }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); u = C.usa(PS);
+    for (const luz of C.noche > .3 ? [0, 1] : [0]) for (const n in mov) { const m = mov[n], t = m.t; if (!m.n) continue; if (luz) gl.uniform4f(u.uTam, 6.5, 2.6, 0, t.l / 2 + 6); else gl.uniform4f(u.uTam, t.l / 2 + .1, t.a / 2 + .12, .25, 0); gl.bindVertexArray(m.vs); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m.n); }
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); };
+
   // cuánto se oyen: de(punto) dice qué tan cerca está de la cámara, de 0 a 1
-  const ruido = (de) => { let n = 0; if (!C.encendida("transporte")) for (const F of activas) for (const c of F.l) { en(aqui, F.g > 0 ? c.s : F.r.largo - c.s, F.r); n += de(aqui) * (.35 + c.v / 12); } return n; };
-  return { paso, reune, mueve, forma, ruido, datos: () => ({ vivos, activas: activas.length }) };
+  const ruido = (de) => { let n = 0; if (F && !C.encendida("transporte")) for (const c of F.coches) n += de([c.x, c.y]) * (.35 + c.v / 12); return n; };
+  // el reloj de los semáforos para quien todavía pregunta por la esquina más cercana
+  const paso = (x, y, turno, t) => { const f = ((t / 58 + (x + y) / 900) % 1 + 1) % 1; return turno ? f > .5 && f < .9 : f < .4; };
+  const T = { paso, reune, mueve, forma, ruido, estorbos: [], F: null, datos: () => ({ vivos, coches: F ? F.coches.length : 0, cruces: F ? F.activos.size : 0 }) };
+  return T;
 };
