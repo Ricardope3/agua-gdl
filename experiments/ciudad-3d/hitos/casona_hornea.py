@@ -20,7 +20,7 @@ if nombre == 'comun':
         c = d[n]; x, y, z = (0, 1408, 512) if n == 'cancel' else (i % 4 * 256, i // 4 * 256, 256); q[y:y + z, x:x + z] = im[c['y']:c['y'] + c['l'], c['x']:c['x'] + c['l']]
         if 'tx' in c: k = i - len(ck.he.DIBUJOS); q[1280:1408, k * 128:k * 128 + 128] = im[c['ty']:c['ty'] + 128, c['tx']:c['tx'] + 128]
     guarda_webp(q, WEB / 'recortes.webp', op('--calidad-imagen', 88)); az = np.concatenate([(np.clip(f(256), 0, 1)[::-1] * 255 + .5).astype(np.uint8) for f, _ in ck.he.AZULEJOS.values()], 0); guarda_webp(az, WEB / 'azulejos.webp', op('--calidad-imagen', 88)); sys.stdout.flush(); os._exit(0)
-mod = importlib.import_module('casona_' + nombre); L = lu.LOTES[nombre]
+mod = importlib.import_module(('centro_' if nombre in lu.CENTRO else 'casona_') + nombre); L = lu.LOTES[nombre]; WEB = WEB.parent / 'centro' if nombre in lu.CENTRO else WEB; WEB.mkdir(exist_ok=True)
 ambiente(); sol = sys.modules['estudio'].sol; h = ck.Casona(); h.lote = L
 if '--cuenta' in a or '--revisa' in a:   # en qué función se van los triángulos
     cu = collections.Counter(); lin = {}; f0 = ck.Casona.f; suyos = {mod.__file__, str(Path(__file__).resolve().parent / 'casona_jardin.py')}
