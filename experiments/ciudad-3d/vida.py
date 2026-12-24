@@ -1,6 +1,6 @@
 """Lo que se mueve y lo que se lee en las calles de /guadalajara-3d: coches, gente, nombres de avenidas, restaurantes, camellones y puentes peatonales.
 python3 vida.py [CARPETA] [SALIDA]     CARPETA: ~/Movies/agua-gdl/ciudad-3d/osm-vida (consultas en vida_baja.sh); SALIDA: web/capas-3d. No baja nada, pero ocupa node y web/ciudad/ (eje.py). Minuto y medio.
---lista deja en SALIDA/corridas.json lo que se movió al eje pintado (eje.py). --rutas cambia nada más los recorridos: las franjas de calles.gz se quedan como están publicadas, cada una con su número y sus plantas.
+--lista deja en SALIDA/corridas.json lo que se movió al eje pintado (eje.py). --rutas cambia nada más los recorridos: las franjas de calles.gz se quedan como están publicadas, cada una con su número y sus plantas. --nombres cambia nada más cómo se leen los restaurantes, en un segundo.
 
 calles.gz, varint, metros por diez: 1) recorridos de coches: clase, un sentido (1), carriles, gente, avenida + 1, nombre, puntos y (dx, dy); si trae alturas, los decímetros sobre el suelo;
 los cruces, (cuántos decímetros después del anterior * 2 + turno del semáforo). 2) franjas: tipo, puntos y (dx, dy, medio ancho). Tipos en TIPOS.
@@ -13,7 +13,8 @@ from scipy.spatial import cKDTree
 AQUI = Path(__file__).resolve().parent; REPO = AQUI.parents[1]; sys.path[:0] = [str(AQUI), str(AQUI / 'hitos'), str(REPO / 'experiments/animacion/terreno-pintado')]
 from calles import CLASE, partes, utm
 from eje import corre_al_eje
-RUTAS = '--rutas' in sys.argv; a = [q for q in sys.argv[1:] if q not in ('--rutas', '--lista')]; ORI = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/osm-vida').expanduser(); SAL = Path(a[1]) if len(a) > 1 else REPO / 'web/capas-3d'; MAPA = Path('~/Movies/agua-gdl/mapa-pintado/ciudad').expanduser()
+from nombres import restaurante
+RUTAS = '--rutas' in sys.argv; a = [q for q in sys.argv[1:] if q not in ('--rutas', '--lista', '--nombres')]; ORI = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/osm-vida').expanduser(); SAL = Path(a[1]) if len(a) > 1 else REPO / 'web/capas-3d'; MAPA = Path('~/Movies/agua-gdl/mapa-pintado/ciudad').expanduser()
 IDX = json.load(open(REPO / 'web/ciudad/indice.json')); O = np.array(IDX['origen']); d = IDX['denso']; X0, X1, Y0, Y1 = d['x'] + 40, d['x'] + d['w'] * d['c'] - 40, d['y'] - d['h'] * d['c'] + 40, d['y'] - 40
 MEDIO = {'motorway': 5.7, 'trunk': 5.55, 'primary': 5.4, 'secondary': 5.25, 'tertiary': 3.6}   # medio ancho con que el visor pinta la calle («ANCHO»)
 def pts(lon, lat): return np.asarray(utm(np.asarray(lat, float), np.asarray(lon, float))) - O
@@ -44,6 +45,14 @@ def letrero(n):   # como lo pondría un mapa
 # ---- restaurantes y farmacias ----
 def puntos(l): l = sorted({(n, *np.round(p).astype(int).tolist()) for n, p in l}); return [c for c in l if dentro(np.array(c[1:]))]
 comida = puntos((re.sub(r'\s+', ' ', q['tags']['name']).strip(), uno(q)) for q in osm('comida')); comida = [c for c in comida if len(c[0]) < 34]; Tc = cKDTree(np.array([c[1:] for c in comida]))
+# lo que se lee: escritos parejo, sin claves de sucursal y sin el mismo dos veces en la misma puerta
+letras = []
+for n, x, y in comida:
+    n = restaurante(n)
+    if not re.search(r'\bsuc\b.*\d', n, re.I) and n.lower() not in ('restaurante', 'fonda', 'taquería', 'cenaduría', 'dulcería') and not any(m.lower() == n.lower() and math.hypot(x - u, y - v) < 25 for m, u, v in letras): letras.append((n, x, y))
+if '--nombres' in sys.argv:
+    J = json.loads((SAL / 'vida.json').read_text()); J['comida'] = letras; J['version'] = hashlib.sha1(json.dumps(J).encode()).hexdigest()[:10]
+    (SAL / 'vida.json').write_text(json.dumps(J, ensure_ascii=False, separators=(',', ':'))); print('restaurantes', len(letras), 'versión', J['version']); sys.exit()
 simis = json.loads((SAL / 'vida.json').read_text())['simis']   # los pone simis.py, que se corre después de hornear la ciudad
 
 # ---- recorridos: los tramos seguidos de la misma avenida se unen, para que los coches no aparezcan ni se borren en cada esquina ----
@@ -259,9 +268,9 @@ if __name__ == '__main__':
     # la orilla del techo del Akron, por juntas: x, y y hacia dónde queda la cancha, para sentar a la afición
     import akron as K
     orilla = [K._r(K.P(j, 0)) for j in range(64)]; dentro_ = [K._r(K.P(j, 10)) for j in range(64)]; akron = [[round(p[0] + K.CENTRO[0], 1), round(p[1] + K.CENTRO[1], 1), round((q[0] - p[0]) / 10, 3), round((q[1] - p[1]) / 10, 3)] for p, q in zip(orilla, dentro_)]
-    J = dict(avenidas=ley, nombres=nombres, comida=comida, simis=simis, akron=akron, modelos=mods); J['version'] = hashlib.sha1((SAL / 'calles.gz').read_bytes() + (SAL / 'modelos.gz').read_bytes() + json.dumps(J).encode()).hexdigest()[:10]
+    J = dict(avenidas=ley, nombres=nombres, comida=letras, simis=simis, akron=akron, modelos=mods); J['version'] = hashlib.sha1((SAL / 'calles.gz').read_bytes() + (SAL / 'modelos.gz').read_bytes() + json.dumps(J).encode()).hexdigest()[:10]
     (SAL / 'vida.json').write_text(json.dumps(J, ensure_ascii=False, separators=(',', ':')))
     print('recorridos', len(rec), 'km', round(sum(largo(r[5]) for r in rec) / 1000), 'con altura', sum(r[6] is not None for r in rec), 'cruces', sum(map(len, cruces)))
     print('franjas', {TIPOS[t]: (n, round(sum(largo(f[:, :2]) for a, f in franjas if a == t) / 1000, 1)) for t, n in sorted(collections.Counter(t for t, _ in franjas).items())})
-    print('nombres', len(nombres), 'restaurantes', len(comida), 'simis', len(simis), 'modelos', mods); print([(n, m) for _, l in ley for n, _, _, _, m, _ in l])
+    print('nombres', len(nombres), 'restaurantes', len(letras), 'simis', len(simis), 'modelos', mods); print([(n, m) for _, l in ley for n, _, _, _, m, _ in l])
     print({f: (SAL / f).stat().st_size for f in ('calles.gz', 'modelos.gz', 'vida.json')})

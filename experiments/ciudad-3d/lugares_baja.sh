@@ -15,3 +15,5 @@ q orillas "(wr[leisure~'^(park|nature_reserve|golf_course)\$'][name]($B);wr[boun
 q orillas2 "(wr[leisure~'^(stadium|sports_centre)\$'][name]($B);wr[amenity~'^(university|college|hospital)\$'][name]($B););out geom;"
 q sueltos "nwr[name~'(Expo Guadalajara|Expo Ganadera|Arena (Guadalajara|VFG|Coliseo)|Casa Jalisco|Congreso del Estado|Palacio (Legislativo|Federal)|Mercado (de Abastos|del Mar|Corona|Alcalde)|Plaza Tapat|Parque (Revoluc|Rojo|Metropol|Trasloma)|Selva M.gica|Cosmopol|Glorieta|Rotonda|Biblioteca P.blica|Planetario|Consulado|Cruz (Roja|Verde)|Mirador|Barranca|Club Atlas|Plaza de Toros|Lienzo Charro|Exhacienda|Ex Hacienda|Hacienda|Centro Cultural|Casa de la Cultura)',i][!highway][!railway][!public_transport][!route]($B);out tags bb;"
 q barrios "node[place~'^(suburb|neighbourhood|quarter|town|village)\$'][name]($B);out;"
+# lo que la gente busca y no cae en lo de arriba, por su número
+q buscados "(rel(id:17213578,15835129);node(id:1433127636,1454941277,1504274321,8599363820);way(1313117256););out tags bb;"
