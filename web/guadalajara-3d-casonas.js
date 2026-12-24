@@ -170,6 +170,13 @@
       let u = C.usa(P.casa); gl.uniform1i(u.uPat, U.pat); gl.uniform1i(u.uAzu, U.azu); for (const q of ven) { uniformes(u, q); gl.bindVertexArray(q.vao); tramo(q, 0, q.cortes[q.nivel - 1]); }
       gl.disable(gl.CULL_FACE); ms ||= gl.getParameter(gl.SAMPLES) || -1; u = C.usa(P.calado); gl.uniform1i(u.uCal, U.cal); gl.uniform1f(u.uMs, ms); if (ms > 0) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); for (const q of ven) { uniformes(u, q); gl.bindVertexArray(q.vao); tramo(q, q.cortes[2], q.cortes[2 + q.nivel]); } gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.bindVertexArray(null); return tareas.length > 0; } };
+  // lo que detiene a un coche, medido desde cada casa: x, y, medio largo, medio ancho, alto
+  // lo que detiene a un coche: x, y, medio largo, medio ancho, alto, clase y giro; las puertas de las rejas quedan libres
+  const SOLIDO = {
+    palacio: [[0, 36, 36.6, 36, 13], [-35.7, 5, 2.8, 7.6, 13], [35.7, 5, 2.8, 7.6, 13], [0, -.9, 4.3, 1, 15]],
+    neocolonial: [[0, 7.5, 12, 7.5, 9], [-9.3, -10.2, 7.3, .3, 2], [7.15, -10.2, 5.15, .3, 2], [-16.6, 5.5, .3, 15.7, 2.6], [16.9, 5.5, .3, 15.7, 2.6], [.15, 21.2, 16.7, .3, 2.6]],
+    francesa: [[.2, 7.1, 12, 7.1, 10], [-15.8, -12.15, 12.8, .3, 2], [10.7, -12.15, 7.8, .3, 2], [26.1, -12.15, 2.1, .3, 2], [-28.6, 3.6, .3, 15.7, 2.6], [28.3, 3.6, .3, 15.7, 2.6], [-.15, 19.3, 28.4, .3, 2.6], [16.9, 8.5, .9, 2.4, 1.6, 2, .663]] };
+  C.solidos.push((x0, y0, x1, y1, pon) => { for (const q of lotes.values()) if (q.lista) for (const [x, y, a, b, h, k = 0, g = 0] of SOLIDO[q.n] || []) { const X = q.x + x * q.cs - y * q.sn, Y = q.y + x * q.sn + y * q.cs, cs = q.cs * Math.cos(g) - q.sn * Math.sin(g), sn = q.sn * Math.cos(g) + q.cs * Math.sin(g), c = Math.abs(cs), s = Math.abs(sn), u = a * c + b * s, v = a * s + b * c; if (X + u > x0 && X - u < x1 && Y + v > y0 && Y - v < y1) pon(X, Y, a, b, cs, sn, h, k); } });
   C.capas.push(capa);
   C.sombrean.push((m) => { const ven = [...lotes.values()].filter((q) => q.lista && C.seVe(...q.caja, m)); if (!ven.length) return; const u = C.usa(P.sombra, m); for (const q of ven) { uniformes(u, q); gl.bindVertexArray(q.vao); tramo(q, 0, q.cortes[1]); } gl.bindVertexArray(null); });
   window.__casonas = { lotes, P: () => P };
