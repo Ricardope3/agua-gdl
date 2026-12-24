@@ -12,15 +12,18 @@ window.__peatones = (F) => {
         for (const D of e.D) if (D && F.vias.has(D)) { const u = D.g > 0 ? se : e.L - se; for (const f of D.F) if (abs(lat * D.g - f.o) < hw && u > f.a - .5 && u < f.b + 1) anota(f, u, s); } });
       for (const J of F.activos) if (J.K && x > J.caja[0] - hw && x < J.caja[2] + hw && y > J.caja[1] - hw && y < J.caja[3] + hw) for (const K of J.K) { const B = K.caja; if (K.niv < 0 || K.G.D.cerrada || K.F.D.cerrada) continue; if (x < B[0] - hw || x > B[2] + hw || y < B[1] - hw || y > B[3] + hw) continue; const n = K.P.length / 2 - 1; let me = hw, i0 = -1; for (let i = 0; i <= n; i++) { const d = hypot(K.P[2 * i] - x, K.P[2 * i + 1] - y); if (d < me) { me = d; i0 = i; } } if (i0 >= 0) anota(K, i0 * K.L / n, s); } } }
     // junta los tramos que se tocan en un solo cruce de banqueta a banqueta (o a camellón)
-    let cerro = false; if (!w.l) for (const l of toca.values()) for (const t of l) if (t.wb - t.wa >= 34 && t.p.carril && t.p.D.e.cl < 7 && !t.p.D.cerrada) { cerro = true; for (const D of t.p.D.e.D) if (D) F.cierra(D); } if (cerro) return yield* pasos(w, v);
+    let cerro = false; if (!w.l) for (const [p, l] of toca) if (p.carril && p.D.e.cl < 7 && !p.D.cerrada && l.reduce((s, t) => s + t.wb - t.wa, 0) > (p.D.e.cl < 6 ? 16 : 34)) { const t = l[0]; cerro = true; for (const D of t.p.D.e.D) if (D) F.cierra(D); } if (cerro) return yield* pasos(w, v);
     w.lo = -1e9; w.hi = 1e9; const l = [...toca.values()].flat().filter((t) => t.wb - t.wa < 34 && !(t.p.carril && t.p.D.cerrada)).sort((a, b) => a.wa - b.wa), Z = []; for (const t of l) { t.wa -= COCHE * .55; t.wb += COCHE * .55; t.ca -= hw; t.cb += hw; const u = Z[Z.length - 1]; if (u && t.wa < u.b + .9) { u.b = max(u.b, t.wb); u.t.push(t); } else Z.push({ a: t.wa, b: t.wb, t: [t], q: new Set(), J: null, fase: -1 }); }
     // donde el camino empieza o acaba a media calle, la gente se queda en la orilla; por un andador no pasan coches
     for (const z of Z) { if (z.a < .5) { w.lo = z.b + .3; z.nada = true; } if (z.b > w.r.largo - .5) { w.hi = z.a - .3; z.nada = true; } } if (w.lo > w.b - 1 || w.hi < w.a + 1 || w.lo > w.hi - 1) { w.t = [[-1e9, 1e9]]; w.zonas = []; w.zv = v; w.lo = -1e9; w.hi = 1e9; return; }
     for (const z of Z) { if (z.nada) continue; let J = null; for (const t of z.t) if (!t.p.carril) { J = t.p.J; break; } if (!J) for (const t of z.t) { const D = t.p.D; if (D.J1 && D.s1 - t.cb < 9) J = D.J1; else if (D.J0 && t.ca - D.s0 < 9) J = D.J0; } if (!J || J.fases < 1 || !J.br.some((B) => B.ctl === 3)) continue;
       // cruza el brazo del que salen o al que entran más de estos caminos
       const n = new Map(); for (const t of z.t) if (!t.p.carril) { for (const j of [t.p.j, t.p.o]) n.set(j, (n.get(j) || 0) + 1); } else { const j = t.p.D.J1 === J ? t.p.D.b1 : t.p.D.b0; n.set(j, (n.get(j) || 0) + 9); } const j = [...n].sort((a, b) => b[1] - a[1])[0][0], B = J.br[j]; if (B.ent && B.ctl === 3) { z.J = J; z.fase = B.fase; } else { const K = J.K && J.K.find((K) => K.o === j && !K.lado && J.br[K.j].ctl === 3); if (K) { z.J = J; z.fase = J.br[K.j].fase; } } }
-    w.zonas = Z; w.zv = v; for (const p of w.q || []) { p.z = null; p.s = max(w.lo, min(w.hi, p.s)); const z = Z.find((z) => !z.nada && p.s > z.a && p.s < z.b); if (z) { p.s = p.s - z.a < z.b - p.s ? z.a - .3 : z.b + .3; } }
+    if (w.lo > 0) w.a = max(w.a, w.lo - .25); if (w.hi < 1e8) w.b = min(w.b, w.hi + .25); for (const z of Z) if (!z.nada) { if (w.a > z.a - .1 && w.a < z.b) w.a = z.b + .1; if (w.b > z.a && w.b < z.b + .1) w.b = z.a - .1; }
+    w.zonas = Z; w.zv = v; saca(w);
   }
+  // quien ya cruzaba sigue apartando el paso; quien apareció a media calle se va a la orilla
+  const saca = (w) => { for (const p of w.q || []) { const s = max(w.a, min(w.b, max(w.lo, min(w.hi, p.s)))), z = w.zonas.find((z) => !z.nada && s > z.a && s < z.b); if (z && p.z) { if (p.z !== z) p.z.q.delete(p); p.z = z; z.v = w.zv; z.q.add(p); } else { p.z = null; p.s = z ? s - z.a < z.b - s && z.a - .3 > w.a || z.b + .3 > w.b ? z.a - .3 : z.b + .3 : s; } } };
   // ¿se puede bajar? todo: también se aprovecha del coche que alcanza a parar
   const libre = (z, p, v, todo) => { const g = p.g, T0 = (t) => max(0, g > 0 ? t.wa - p.s : p.s - t.wb) / v, T1 = (t) => max(0, g > 0 ? t.wb - p.s : p.s - t.wa) / v;
     const ve = (t, h, c) => { const V = c.v; if (h > 70) return true; if (h < -(t.cb - t.ca) - c.L - .3) return true; const para = V * V / 4.6 + V * .7 + .6; if (h > para) return todo || V < .4 && h > 1 || h / max(V, 3) > T1(t) + .9; return V > 2.5 && (h + t.cb - t.ca + c.L) / V < T0(t) - .4; };
@@ -35,7 +38,7 @@ window.__peatones = (F) => {
       if (!z.J) { if (!z.q.size) { if (F.T - (z.fin || 0) > 1) z.desde = F.T; } else if (F.T - z.desde > 9) z.pausa = F.T + 7; if (F.T < (z.pausa || 0)) return 0; }
       if (p.esp % 9 !== 1 || !libre(z, p, n, z.J || p.esp > 420)) return 0; p.esp = 0; z.v = w.zv; z.q.add(p); p.z = z; return n; }
     return v; };
-  const reune = (l) => { version.n++; for (const w of l) { const v = w.zt = version.n; F.tareas.push((function* () { if (w.zt !== v) return; for (const z of w.zonas || []) z.q.clear(); yield* pasos(w, v); })()); } vivas = l; };
+  const reune = (l) => { version.n++; for (const w of l) { const v = w.zt = version.n; F.tareas.push((function* () { if (w.zt !== v) return; yield* pasos(w, v); })()); if (w.zonas) saca(w); } vivas = l; };
   let vivas = [];
   // antes de cada paso del tráfico: lo apartado, en los carriles que todavía va a pisar quien cruza
   F.aparte = (mete) => { for (const w of vivas) if (w.zonas) for (const z of w.zonas) if (z.q.size) { for (const p of z.q) if (p.z !== z || !w.q.includes(p)) z.q.delete(p); for (const t of z.t) for (const p of z.q) if (p.g > 0 ? p.s < t.wb : p.s > t.wa) { mete(t.p, { a: t.ca, b: t.cb, v: 0, pie: true }); break; } } };
