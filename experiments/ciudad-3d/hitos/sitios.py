@@ -7,6 +7,7 @@ PLANTAS = json.load(open(Path(__file__).with_name('plantas.json')))
 HITOS = {'catedral': (143.9, 791.), 'expiatorio': (-1048.1, 374.2), 'basilica': (-4566.8, 5628.5), 'puente': (-4677.4, -618.4), 'cabanas': (1087.6, 772.75), 'degollado': (398.31, 781.8),
     'arcos': (-3758.79, 454.42), 'minerva': (-4022.15, 452.1), 'akron': (-11876.5, 1188.5), 'jalisco': (2112.64, 3899.31), 'andador': (3802, -3358),
     'zapopan_arcos': (-4131.4, 5534.6),
+    'centro_quiosco': (189.8, 692.9),
     # Tonalá: la Plaza Cihualpilli
     'santuario': (11105.2, -4952.), 'tonala': (11150., -4950.), 'tonala_palacio': (11123.3, -4905.8), 'tonala_mercado': (11174.0, -4921.3), 'juarez': (11150.0, -4997.5), 'parga': (11209.3, -4951.9), 'parroquia': (11279.6, -5016.5)}
 # pedazos de suelo que se pintan a detalle: centro, medidas (largo, ancho) y giro en grados

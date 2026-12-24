@@ -58,7 +58,7 @@ def de_noche(si, focos=()):
     sol.hide_render = bool(si); [setattr(o, 'hide_render', bool(si)) for o in bpy.data.objects if o.name.startswith(('relleno', 'cuenco'))]; fondo.inputs[1].default_value = .05 if si else 1.
     for q, v in mt.NOCHE: q.inputs['Strength'].default_value = v if si else 0.
     if si and not bpy.data.objects.get('foco0'):
-        for i, l in enumerate(focos): p, m, col, w, *r = l; luz('SPOT', f'foco{i}', p, m, energy=w, color=col, spot_size=radians(r[0] if r else 90), spot_blend=.7, shadow_soft_size=.6)
+        for i, l in enumerate(focos): p, m, col, w, *r = l; luz('SPOT', f'foco{i}', p, m, energy=w, color=col, spot_size=radians(r[0] if r else 90), spot_blend=.7, shadow_soft_size=r[1] if len(r) > 1 else .6)
     for o in bpy.data.objects:
         if o.name.startswith('foco'): o.hide_render = not si
 def rellena(s):

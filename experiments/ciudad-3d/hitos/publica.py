@@ -24,7 +24,7 @@ def ordena(b, e=1.):
         us, pr, inv = np.unique(J.ravel(), return_index=True, return_inverse=True); r = np.argsort(pr); pos = np.empty(len(us), np.int64); pos[r] = np.arange(len(us)); w = us[r]; dif = lambda v, t: np.diff(v.astype(np.int64), prepend=0).astype(t).tobytes(); X = pos[inv]
         return gzip.compress(struct.pack('<II', len(w), len(X)) + b''.join(dif(c[w], c.dtype) for c in C) + dif(X, '<i4'), 9, mtime=0), len(w), len(X)
     J = I[np.argsort(-clase, kind='stable')]; k = [int((clase >= c).sum()) * 3 for c in range(len(CORTES) + 1)]; return arma(J), arma(J[:k[2] // 3]), k
-LIGEROS = {'tonala', 'santuario', 'tonala_mercado', 'tonala_palacio', 'juarez', 'parga', 'parroquia', 'andador'}   # los que van ordenados y con malla de teléfono
+LIGEROS = {'tonala', 'santuario', 'tonala_mercado', 'tonala_palacio', 'juarez', 'parga', 'parroquia', 'andador', 'centro_quiosco'}   # los que van ordenados y con malla de teléfono
 def limpia(P, I, D, N):
     """Donde el volumen sencillo no toca una cara que se vea, el color salió de una escondida, casi negra: se toma el de las caras claras más cercanas que miran hacia el mismo lado."""
     a = P[I].astype(float); c = a.mean(1); n = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; l = (D * np.array([.3, .59, .11])).sum(1); D2, N2 = D.copy(), N.copy(); k = 0
