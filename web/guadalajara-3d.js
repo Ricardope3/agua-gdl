@@ -602,12 +602,14 @@
     if (noche !== nocheA) { { const p = dt / 900; noche = quieto.matches || Math.abs(nocheA - noche) <= p ? nocheA : noche + Math.sign(nocheA - noche) * p; } mueve = true; }
     let anima = false; for (const q of capas) if (q.avanza(t, dt)) anima = true;
     if (!mueve && !sucio && !anima) return; sucio = false; coloca(); if (t - nReparte > 140 || (!mueve && !anima)) { reparte(); nReparte = t; } else { sucio = true; for (const L of losas) L.vista = seVe(L.x, L.y - LADO, L.x + LADO, L.y, L.z - 400, L.z + 700); }
-    if (pinta(t)) sucio = true; if (!ctx.juego) nombra(); aguja.style.transform = `rotate(${-cam.r}rad)`; estado.hidden = !faltan; const dice = atoradas ? "Falta cargar una parte. Revisa tu conexión." : "Cargando edificios…"; if (estado.textContent !== dice) estado.textContent = dice;
+    if (pinta(t)) sucio = true; if (!ctx.juego) nombra(); aguja.style.transform = `rotate(${-cam.r}rad)`; estado.hidden = !faltan && !letrero; const dice = letrero || (atoradas ? "Falta cargar una parte. Revisa tu conexión." : "Cargando edificios…"); if (estado.textContent !== dice) estado.textContent = dice;
     // si el equipo no alcanza, se dibuja con menos pixeles
     if (mueve && ++nCuadros > 40) { lento = lento * .95 + dt * .05; if (lento > 40 && DPR > 1) { DPR = Math.max(1, DPR * .75); lento = 16; nCuadros = 0; mide(); } } };
 
   // ---- controles ----
-  const aguja = $("#aguja"), estado = $("#estado"), teclas = new Set(), dedos = new Map(); let gira = false, junta = null, toma = null;
+  const aguja = $("#aguja"), estado = $("#estado"), teclas = new Set(), dedos = new Map(); let gira = false, junta = null, toma = null, letrero = "", borraLetrero = 0;
+  // un aviso corto en el renglón de «Cargando edificios…»
+  const avisa = (t, s) => { clearTimeout(borraLetrero); letrero = t; sucio = true; if (s) borraLetrero = setTimeout(() => avisa(""), s * 1000); };
   const local = (e) => { const r = lienzo.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const acerca = (k, p) => { const a = p && enSuelo(...p); const d = cam.d; cam.d = lim(cam.d * k, CERCA, LEJOS); if (a) { const q = 1 - cam.d / d; cam.x += (a[0] - cam.x) * q; cam.y += (a[1] - cam.y) * q; } sucio = true; };
   lienzo.addEventListener("pointerdown", (e) => { detiene(); lienzo.setPointerCapture(e.pointerId); dedos.set(e.pointerId, local(e)); gira = e.button === 2 || e.ctrlKey || e.shiftKey; toma = null; junta = null; lienzo.focus({ preventScroll: true }); });
@@ -638,7 +640,7 @@
   addEventListener("pointerdown", (e) => cierra(menus.find((m) => m.contains(e.target))), true);
   addEventListener("keydown", (e) => { const m = e.key === "Escape" && menus.find((q) => q.open); if (m) { m.open = false; m.firstElementChild.focus(); } });
   const enHash = () => { let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* mal escrita: se abre la vista de inicio */ } return Object.hasOwn(VISTAS, h) ? h : ""; };
-  addEventListener("hashchange", () => { const h = enHash(), c = location.hash.slice(1); if (IDX && Object.hasOwn(APARTE, c) && c !== encendida) enciende(c); if (IDX && c === "manejar") maneja(); if (IDX && h) { detiene(); marca(h); cuenta(h === "marcha"); vuela(h === "marcha" ? alLado(h) : h); } });
+  addEventListener("hashchange", () => { const h = enHash(), c = location.hash.slice(1); if (IDX && Object.hasOwn(APARTE, c) && c !== encendida) enciende(c); if (IDX && c === "manejar") maneja(); else window.__guia?.sale(); if (IDX && h) { detiene(); marca(h); cuenta(h === "marcha"); vuela(h === "marcha" ? alLado(h) : h); } });
   lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); vida?.suena(false); falla("El dibujo se detuvo. Recarga la página para volver a verlo."); });
   new ResizeObserver(mide).observe(escena); document.addEventListener("visibilitychange", () => { sucio = true; antes = performance.now(); });
 
@@ -667,7 +669,7 @@
 
   // ---- el juego: #manejar lo descarga la primera vez y lo abre (juego/juego.js). Espera a que haya calles, coches y gente ----
   let conVida; ctx.calle = new Promise((ok) => { conVida = ok; });
-  const maneja = () => trae("/juego/juego.js").then(() => window.__guia || window.__juego(ctx)).then((J) => J.entra()).catch((e) => { console.warn(e.message); });
+  let juego; const maneja = () => { avisa("Abriendo el juego…"); (juego ||= trae("/juego/juego.js").then(() => window.__juego(ctx))).then((J) => { avisa(""); if (location.hash === "#manejar") J.entra(); }).catch((e) => { console.warn(e.message); juego = null; if (location.hash === "#manejar") history.replaceState(null, "", location.pathname); avisa("No se pudo abrir el juego. Revisa tu conexión y vuelve a intentarlo.", 8); }); };
 
   // ---- arranque ----
   (async () => {

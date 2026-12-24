@@ -34,6 +34,6 @@
     A.x = yo.x; A.y = yo.y; A.z = yo.z; A.r = yo.r; };
 
   // se dibujan con las figuras de la calle; desde el volante no se ve el propio
-  V.extras.push((ojo) => { if (!J.marcha) return; for (const q of J.autos) if (!(q === yo.auto && J.jugador.adentro) && V.cerca2(q.x, q.y, ojo, 900)) V.mete(V.movil(q.t.fig), q.x, q.y, q.z + .03, 1, Math.sin(q.r), Math.cos(q.r), 0, 0, q.tinte); });
+  V.extras.push((ojo) => { if (!J.marcha) return; for (const q of J.autos) { q.xp = q.x; q.yp = q.y; if (!(q === yo.auto && J.jugador.adentro) && V.cerca2(q.x, q.y, ojo, 900)) V.mete(V.movil(q.t.fig), q.x, q.y, q.z + .03, 1, Math.sin(q.r), Math.cos(q.r), 0, 0, q.tinte); } });
   return { TIPOS, nuevo, sube, baja, paso, entra: () => { if (!J.autos.length) { const c = J.mundo.calle(yo.x, yo.y); sube(nuevo("sedan", c ? c.x : yo.x, c ? c.y : yo.y, c ? Math.atan2(c.dx, c.dy) : 0)); } }, datos: () => ({ auto: yo.auto ? yo.auto.tipo : null, volante: +(yo.auto?.volante || 0).toFixed(3), golpes: +(yo.auto?.golpes || 0).toFixed(1) }) };
 };
