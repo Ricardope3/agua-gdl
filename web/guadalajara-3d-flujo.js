@@ -123,8 +123,10 @@ window.__flujo = (opciones) => {
   const e1 = [0, 0], e2 = [0, 0];
   function pon(c) { const m = c.m; for (const t of c.r) if (t.a === undefined) t.a = t.p.carril ? t.p.a : 0; const d = c.d; enRuta(c, d - m.v, e1); enRuta(c, d - m.v - m.e, e2); let x = e1[0] - e2[0], y = e1[1] - e2[1]; const l = hypot(x, y) || 1; x /= l; y /= l; c.dx = x; c.dy = y; c.x = e1[0] + x * (m.v - m.l / 2); c.y = e1[1] + y * (m.v - m.l / 2); }
   const cabe = (D, c) => D.s1 - D.s0 > c.L + 1.5;
+  // en la glorieta nadie da más de una vuelta: seguir pesa menos cuanto más lleva dado
+  const sigue = (K, c) => { const e = K.F.D.e; lleno(e); return .6 * max(.01, 1 - (c.ronda || 0) / (e.anillo.m / K.F.D.n * .8)); };
   // qué salida toma: más probable hacia las calles que llevan más coches
-  const PESO = { 5: .25, 6: 1, 7: 4, 8: 12, 9: 20, 10: 24, 11: 26 }, peso = (K, c) => { const D = K.G.D; return (cabe(D, c) && c.L < K.cabe ? 1 : c.L > 7 ? 1e-9 * 10 ** (2 * K.aire) / (cabe(D, c) ? 1 : 1e4) : 1e-6) * PESO[D.e.cl] * D.n * (D.e.priv && !K.F.D.e.priv ? .15 : 1) * (K.lado ? 1 : 1.6) * (c.m.solo && D.e.cl < c.m.solo ? 1e-3 : 1) * (c.L > 7 && K.lado ? K.roza ? 1e-4 : .01 : 1) * (D.e.cl < 6 && c.m.a > 1.78 ? 1e-4 : 1) * (D.cerrada ? 1e-9 : 1); };
+  const PESO = { 5: .25, 6: 1, 7: 4, 8: 12, 9: 20, 10: 24, 11: 26 }, peso = (K, c) => { const D = K.G.D; return (cabe(D, c) && c.L < K.cabe ? 1 : c.L > 7 ? 1e-9 * 10 ** (2 * K.aire) / (cabe(D, c) ? 1 : 1e4) : 1e-6) * PESO[D.e.cl] * D.n * (D.e.priv && !K.F.D.e.priv ? .15 : 1) * (K.lado ? 1 : 1.6) * (c.m.solo && D.e.cl < c.m.solo ? 1e-3 : 1) * (c.L > 7 && K.lado ? K.roza ? 1e-4 : .01 : 1) * (D.e.cl < 6 && c.m.a > 1.78 ? 1e-4 : 1) * (D.cerrada ? 1e-9 : 1) * (D.e.ring && K.F.D.e.ring ? sigue(K, c) : 1); };
   const sortea = (l, c) => { l = l.filter((K) => !K.G.D.cerrada); if (!l.length) return null; let s = 0; for (const K of l) s += peso(K, c); let u = dado() * s; for (const K of l) if ((u -= peso(K, c)) <= 0) return K; return l[l.length - 1]; };
   function decide(c, F) { const D = F.D; if (!D.J1 || !D.J1.K) return; const l = []; for (const f of D.F) for (const K of f.sal) l.push(K); const K = sortea(l, c); if (!K) { c.o = -2; return; } c.o = K.o; c.K = F.sal.find((k) => k.o === K.o) || null; }
   const quita = (l, c) => { const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); };
@@ -238,7 +240,7 @@ window.__flujo = (opciones) => {
     c.v = c.nv; c.d += c.v * PASO; c.frena = c.a < -.6 || c.v < .15; c.quieto = c.v < .12 ? c.quieto + PASO : 0; let t = c.r[c.r.length - 1];
     if (c.cd && c.d - c.L > c.cs + c.cd) { c.cd = 0; if (c.G0) { quita(c.G0.l, c); c.G0 = null; } }
     if (t.p.carril) { const F = t.p; if (c.d - t.o > F.b) { if (c.ok && c.K) { c.r.push({ p: c.K, o: t.o + F.b, a: 0 }); c.K.l.push(c); if (c.G0) { quita(c.G0.l, c); c.G0 = null; } } else if (c.o === -1 || c.o === -2) c.fin = true; } }
-    t = c.r[c.r.length - 1]; if (!t.p.carril && c.d - t.o > t.p.L) { const K = t.p, G = K.G; c.r.push({ p: G, o: t.o + K.L - G.a, a: G.a }); G.l.push(c); c.F = G; c.atras.push(c.ok); c.ok = null; c.K = null; c.o = -1; c.paro = false; c.lleg = 1e9; c.esp = 0; }
+    t = c.r[c.r.length - 1]; if (!t.p.carril && c.d - t.o > t.p.L) { const K = t.p, G = K.G; c.r.push({ p: G, o: t.o + K.L - G.a, a: G.a }); G.l.push(c); c.ronda = G.D.e.ring && K.F.D.e.ring ? (c.ronda || 0) + G.b - G.a + K.L : 0; c.F = G; c.atras.push(c.ok); c.ok = null; c.K = null; c.o = -1; c.paro = false; c.lleg = 1e9; c.esp = 0; }
     // suelta lo que ya dejó atrás
     while (c.r.length > 1) { const p = c.r[0].p, fin = p.carril ? p.b : p.L; if (c.d - c.r[0].o - c.L > fin + .05) { quita(p.l, c); c.r.shift(); } else break; }
     while (c.atras.length && !c.r.some((q) => q.p === c.atras[0].K)) { const P = c.atras.shift(); quita(P.K.J.ok, P); P.muerto = true; }
