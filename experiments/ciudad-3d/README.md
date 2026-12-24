@@ -130,6 +130,22 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
 - `C.pisos` lays real paving over the city's ground (Plaza Guadalajara's slabs, band and walk, measured on satellite and photos); `C.pisos.alto(x, y)` is its height, so nothing stands under it.
 - Cost of the corner (24 Dec 2026, middle of three runs of 40 frames, against `main`): +0.4 ms on a desktop at density 2 and +0.7 ms on a phone's screen, at 13 and 25 m.
 
+## Traffic (`web/guadalajara-3d-trafico.js` and `-flujo`, `-peatones`, `-senales`, `-cables`, `-carros`)
+
+```sh
+zsh experiments/ciudad-3d/trafico_baja.sh      # OpenStreetMap's streets, signals and turn bans, to ~/Movies/agua-gdl/ciudad-3d/osm-trafico
+python3 experiments/ciudad-3d/trafico.py       # about 3 minutes; writes web/capas-3d/trafico/, whose format is at the top of the script
+python3 experiments/ciudad-3d/paradas.py ~/Movies/agua-gdl/ciudad-3d/osm-trafico/nodos.json web/capas-3d/trafico/paradas.bin
+node experiments/ciudad-3d/trafico_prueba.mjs -4022,452,350 10   # ten minutes of traffic without a browser: overlaps, red lights run, stuck cars
+```
+
+- **Real, from OpenStreetMap:** streets, directions, lanes, turn bans, bus stops and 889 of the 1,091 signalled crossings. The rest are ours, where two
+  avenues cross. Nearly all stop signs are inferred from which street is bigger, and every signal time is invented.
+- **Who goes first:** `flujo.js` holds the rules. A car reserves its path through a junction and doesn't enter unless there is room to leave it. The car that has waited
+  longest gets the next turn, except when a walker or a full roundabout is what stops it; otherwise the Minerva locks up.
+- **The safety net:** a car stuck for long is taken off, out of view only. Count those (`atorados`) when you change a rule.
+- **Any change to a rule** needs the test above at Chapultepec (-2063,485), Unión (-2583,459), the Minerva and the Centro (160,780), with several seeds: one good run proves nothing.
+
 ## The eleven monuments (`hitos/`)
 
 Catedral, Templo Expiatorio, Basílica de Zapopan, Puente Matute Remus, Hospicio Cabañas, Teatro Degollado, Arcos Vallarta, La Minerva, Estadio

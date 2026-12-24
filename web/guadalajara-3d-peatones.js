@@ -34,7 +34,7 @@ window.__peatones = (F) => {
       else for (const q of P.J.ok) if (q.K === P && !P.l.includes(q.c) && !ve(t, t.ca - F.vaEn(q), q.c)) return false; }
     return true; };
   // a media calle: si un vehículo largo todavía tapa el carril que sigue, lo deja acabar de pasar
-  const tapado = (z, p) => { for (const t of z.t) { const d = p.g > 0 ? t.wa - p.s : p.s - t.wb; if (d < 0 || d > .8) continue; for (const c of t.p.l) { const h = F.sEn(c, t.p); if (h !== null && h > t.ca - .1 && h - c.L < t.cb + .3) return true; } } return false; };
+  const tapado = (z, p) => { for (const t of z.t) { const d = p.g > 0 ? t.wa - p.s : p.s - t.wb; if (d < 0 || d > 1.5) continue; for (const c of t.p.l) { if (d > .8 && c.L < 7) continue; const h = F.sEn(c, t.p); if (h !== null && h > t.ca - .1 && h - c.L < t.cb + .3) return true; } } return false; };
   const cede = (w, p, v) => { const Z = w.zonas; if (!Z) return v; if (p.s < w.lo) { p.g = 1; p.s = w.lo; } else if (p.s > w.hi) { p.g = -1; p.s = w.hi; } const z0 = p.z; if (z0) { if (z0.v !== w.zv || p.s < z0.a - 1 || p.s > z0.b + 1 || (p.g > 0 ? p.s >= z0.b : p.s <= z0.a)) { z0.q.delete(p); z0.fin = F.T; p.z = null; } else if (tapado(z0, p)) { p.tp = (p.tp || 0) + 1; return 0; } else { p.tp = 0; return max(v, 1.25); } }
     for (const z of Z) { const d = p.g > 0 ? z.a - p.s : p.s - z.b; if (d < -.05 || d > .35 || z.nada) continue; const n = max(v, 1.25), t = (z.b - z.a) / n; p.esp = (p.esp || 0) + 1;
       if (z.J) { const J = z.J, T = F.T; if (F.estado(J, z.fase, T) || F.estado(J, z.fase, T + t + .5) || !F.estado(J, z.fase, T - 8)) return 0; }
@@ -49,8 +49,8 @@ window.__peatones = (F) => {
   // antes de cada paso del tráfico: lo apartado, en los carriles que todavía va a pisar quien cruza
   // los pasos a media cuadra, para que la cola no se pare encima
   let nl = -1, con = []; const libra = () => { nl = hechos.n; for (const p of con) p.limpia = null; con = []; for (const w of vivas) for (const z of w.zonas || []) if (!z.nada) for (const t of z.t) if (t.p.carril && t.p.D.e.cl > 6) { if (!t.p.limpia) { t.p.limpia = []; con.push(t.p); } t.p.limpia.push([t.ca - 1.2, t.cb + 1.2]); } };
-  // a quien viene más lejos que esto le da tiempo de pasar al coche, pero sin pararse en la cebra; quien lleva 4 s esperando a que se quite un coche ya no lo detiene
+  // a quien viene más lejos que esto le da tiempo de pasar al coche, pero sin pararse en la cebra; quien lleva 4 s esperando a que se quite un coche ya no lo detiene, si no está parado en su camino
   const LEJOS = 9;
-  F.aparte = (mete) => { if (nl !== hechos.n) libra(); for (const w of vivas) if (w.zonas) for (const z of w.zonas) if (z.q.size) { for (const p of z.q) if (p.z !== z || !w.q.includes(p)) z.q.delete(p); for (const t of z.t) for (const p of z.q) if ((p.tp || 0) > 40 && true) continue; else if (p.g > 0 ? p.s < t.wb && p.s > t.wa - (t.p.carril ? 40 : LEJOS) : p.s > t.wa && p.s < t.wb + (t.p.carril ? 40 : LEJOS)) { mete(t.p, { a: t.ca, b: t.cb, v: 0, pie: true }); break; } } };
+  F.aparte = (mete) => { if (nl !== hechos.n) libra(); for (const w of vivas) if (w.zonas) for (const z of w.zonas) if (z.q.size) { for (const p of z.q) if (p.z !== z || !w.q.includes(p)) z.q.delete(p); for (const t of z.t) for (const p of z.q) if ((p.tp || 0) > 40 && !(p.s > t.wa - .4 && p.s < t.wb + .4)) continue; else if (p.g > 0 ? p.s < t.wb && p.s > t.wa - (t.p.carril ? 40 : LEJOS) : p.s > t.wa && p.s < t.wb + (t.p.carril ? 40 : LEJOS)) { mete(t.p, { a: t.ca, b: t.cb, v: 0, pie: true }); break; } } };
   return { cede, reune, hechos, zonas: () => vivas.flatMap((w) => w.zonas || []) };
 };
