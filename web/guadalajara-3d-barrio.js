@@ -209,7 +209,7 @@ function barrio(V) {
       if (u == 5) { if (uZ > .7) discard; float g = vQ.x / 8., n = olas(vW / 3.1); sale = vec4(g < 1.7 ? clase(0, .35 + .3 * n) * (1. - .16 * junta(vU.x, 1.6)) : mix(mix(clase(1, .25), clase(1, .85), sube(-.03, .03, n - .52)), clase(3, .35), .75 * sube(0., .05, olas(vW / 6.3 + 9.) - .70)), .42); return; }
       float g = gw > .1 ? cub(vU.x - gc, gw + .12) : 0., p = vQ.z > 254.5 ? 0. : cub(vU.x - pc, .62); if (r2 < .4 && u == 0) p *= cub((fract((v - P) / .82) - .5) * .82, .31);
       vec3 pasto = mix(clase(1, .25 + .5 * r2), clase(1, .6 + .4 * r2), sube(-.02, .02, olas(q / 2.6) - .52)), firme = r2 > .80 ? clase(2, r) : clase(0, .15 + r2), andador = clase(0, .92), c;
-      if (uZ < .7) { if (u != 0 && u != 3) discard; sale = vec4(mix(mix(andador, pasto, cub(v - an - .72, .48)), firme, g), .42); return; }
+      if (uZ < .7) { if (u != 0 && u != 3) discard; vec2 l = .3 - vec2(.48 - abs(v - an - .72), min(gw > .1 ? abs(vU.x - gc) - gw - .12 : 9., vQ.z > 254.5 ? 9. : abs(vU.x - pc) - .62)); sale = vec4(mix(mix(andador, pasto, corte(.3 - length(max(l, 0.)), uTx)), firme, g), .42); return; }
       if (u > 2) { float b = cub(vU.x, vM.x - .1); c = u == 3 ? mix(pasto, andador, cub(vU.x + sin(v * .5) * .9 - vM.x * .3, .5)) : baldio(q, uTx); if (b < .5) discard; sale = vec4(mix(c, clase(0, .5), g * cub(v - P, 5.)), .42); return; }
       float duro = u == 0 ? step(r, .16) : u == 1 ? step(r, .74) : 1., l = max(junta(vU.x - gc, r2 < .5 ? 1.25 : .62), junta(v - P, r2 < .5 ? 1.25 : .62)); c = mix(pasto, firme, duro); if (u == 0) c = mix(c, vec3(.40, .55, .27), cub(v - d + .2, .75) * (1. - duro));
       c = mix(c, firme * (u == 0 ? 1.04 : .96), max(g, p)); sale = vec4(c * (1. - .13 * l * max(max(g, p), duro)), .42); }`);

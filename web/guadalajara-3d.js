@@ -240,14 +240,17 @@
       gl_Position = w > 0. ? vec4((p + uD.xy) * uD.z, 1. - 2. * (uX.z + float(vK) * .008), 1.) : vec4(2., 2., 2., 1.); }`; // uX: nada, un texel en metros, capa: las calles anchas y las capas de arriba tapan a las demás
   // el asfalto al sol: en la pantalla queda en 114 de 255, como en las fotos de calle (111 a 121). Un solo gris para el suelo, las calles de colonia y lo que pinten otros módulos
   const GRIS = [.468, .464, .455];
-  // qué hay en el suelo de un lote: 0 concreto, 1 pasto, 2 barro, 3 tierra con hierba. denso() dice dónde hay ciudad (el mapa de luces, 120 m por punto)
+  // qué hay en el suelo de un lote: 0 concreto, 1 pasto, 2 barro, 3 hierba seca, 4 tierra. denso() dice dónde hay ciudad (el mapa de luces, 120 m por punto)
   const LOTE = `
     float sube(float a, float b, float x) { x = clamp((x - a) / (b - a), 0., 1.); return x * x * (3. - 2. * x); }
     float azar(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float olas(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1., 0.)), f.x), mix(azar(i + vec2(0., 1.)), azar(i + 1.), f.x), f.y); }
-    vec3 clase(int q, float r) { return q == 0 ? mix(vec3(.735, .715, .675), vec3(.86, .84, .795), r) : q == 1 ? mix(vec3(.545, .685, .335), vec3(.66, .775, .405), r) : q == 2 ? mix(vec3(.715, .50, .415), vec3(.80, .60, .50), r) : mix(vec3(.785, .71, .475), vec3(.86, .79, .55), r); }
-    // un baldío: hierba seca con manchones verdes y de tierra, y matas sueltas; un patio de maniobras: losas de concreto, con las juntas y alguna más gastada
-    vec3 baldio(vec2 p, float tx) { float a = olas(p / 27.) + .30 * olas(p / 8. + 31.), b = olas(p / 34. + 9.) + .22 * olas(p / 6. + 3.), e = max(tx, .12) / 20.; vec3 c = mix(clase(3, .85), clase(1, .45), sube(-e, e, a - .80)); c = mix(c, clase(3, .1), sube(-e, e, b - .84)); vec2 m = floor(p / 1.7), f = p - (m + .5 + .5 * (vec2(azar(m), azar(m + 9.)) - .5)) * 1.7; return mix(c, clase(1, .1), step(.80, azar(m + 5.)) * sube(.34 + tx, .34 - tx, length(f)) * sube(.45, .15, tx)); }
+    vec3 clase(int q, float r) { return q == 0 ? mix(vec3(.735, .715, .675), vec3(.86, .84, .795), r) : q == 1 ? mix(vec3(.455, .585, .32), vec3(.555, .67, .385), r) : q == 2 ? mix(vec3(.70, .535, .455), vec3(.78, .63, .54), r) : q == 3 ? mix(vec3(.745, .68, .49), vec3(.825, .765, .58), r) : mix(vec3(.60, .525, .42), vec3(.72, .645, .53), r); }
+    // corte de papel: 1 donde f > 0, con la orilla de un punto
+    float corte(float f, float tx) { return clamp(f / tx + .5, 0., 1.); }
+    // un baldío: hierba seca con manchones verdes y de tierra, una vereda y matas en racimos; un patio de maniobras: losas de concreto, con las juntas y alguna más gastada
+    vec3 baldio(vec2 p, float tx) { float a = olas(p / 27.) + .30 * olas(p / 8. + 31.) + .07 * olas(p / 1.7), b = olas(p / 34. + 9.) + .22 * olas(p / 6. + 3.), e = max(tx, .12) / 20.; vec3 c = mix(clase(3, .55 + .35 * step(.5, olas(p / 5.3 + 70.))), mix(vec3(.60, .64, .41), vec3(.545, .60, .37), step(.98, a)), sube(-e, e, a - .84)); c = mix(c, clase(4, .8), sube(-e, e, b - .88));
+      c = mix(c, clase(4, .95), corte(.55 - 46. * abs(olas(p / 46. + 17.) - .5) / 1.9, tx)); vec2 m = floor(p / 1.4), h = vec2(azar(m + 5.), azar(m + 2.)), f = p - (m + .5 + .6 * (vec2(azar(m), azar(m + 9.)) - .5)) * 1.4; float R = .10 + .30 * h.y * h.y; return mix(c, h.y > .55 ? vec3(.50, .565, .335) : vec3(.865, .815, .65), step(1. - .55 * sube(.42, .78, olas(p / 11. + 40.)), h.x) * corte(R - length(f), tx) * sube(.5, .2, tx)); }
     vec3 patio(vec2 p, float tx) { vec2 q = mat2(.94, .34, -.34, .94) * p / 6., m = floor(q), f = min(fract(q), 1. - fract(q)) * 6.; return clase(0, .25 + .6 * azar(m)) * (1. - .14 * sube(tx + .02, .02, min(f.x, f.y)) * sube(.5, .2, tx)); }`;
   const DENSO = `float denso(vec2 p) { return sube(.10, .30, texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r); }`;
   const VSUELO = `
@@ -324,12 +327,17 @@
         void main() { float L = vB.x, W = uW[int(vB.z)], u = vA.x, v = abs(vA.y), r = length(vec2(u - clamp(u, 0., L), v)), y = v - uA[int(vB.z)] - 1.9, z = vA.y < 0. ? 31. : 0., den = denso(vW); if (r > W || den < .02) discard; gl_FragDepth = .982 + .018 * r / W;
           // lotes de 6 o 12 m de frente, contados desde el principio de la calle
           float s = u + vB.y, j = floor(s / 12.), i = floor(s / 6.); vec2 C = vE.xy + vE.zw * ((j + .5) * 12. - vB.y), k = floor(C / 5.) + z; bool ancho = azar(k + 3.) < .45; if (!ancho) k = floor((vE.xy + vE.zw * ((i + .5) * 6. - vB.y)) / 5.) + z + 7.;
-          float h1 = azar(k), h2 = azar(k + 11.), h3 = azar(k + 23.), h4 = azar(k + 37.), fr = 2. + 2. * floor(h1 * 3.), at = 12. + 2. * floor(h2 * 4.), orilla = ancho ? min(mod(s, 12.), 12. - mod(s, 12.)) : min(mod(s, 6.), 6. - mod(s, 6.));
-          // con qué se cubrió: el frente y el fondo de cada lote por su lado; junto a las naves, casi todo es concreto
-          vec2 lo = texture(uZ, vec2(vW.x - uO.x + 1000., uO.y + 1000. - vW.y) / 2000.).rg; bool nave = lo.g > .5; if (nave) { h3 *= .72; h4 *= .5; }
-          int q = y < fr ? (h3 < .50 + .18 * den ? 0 : h3 < .86 ? 1 : h3 < .97 ? 2 : 3) : y < at ? 0 : (h4 < .42 ? 0 : h4 < .70 ? 1 : h4 < .84 ? 2 : 3); vec2 m = floor(vec2(s, y) / 2.); float t = azar(m + k * 1.7); if (y > at && t > .86 && !nave) q = q == 1 ? 0 : 1; if (y < fr && q == 0 && t > .93) q = 1;
-          vec3 c = clase(q, h2); float li = clamp((.11 - orilla) / max(uX.z, .02) + .5, 0., 1.) * step(1., y) * sube(.9, .4, uX.z); c = mix(c, clase(0, .5) * .80, li);
-          if (lo.r < .16) c = baldio(vW, uX.z); else if (r > W - 6. * h1) c = nave ? patio(vW, uX.z) : baldio(vW, uX.z); sale = vec4(c, .42); }`),
+          float h1 = azar(k), h2 = azar(k + 11.), h3 = azar(k + 23.), h4 = azar(k + 37.), at = 12. + 2. * floor(h2 * 4.), a = ancho ? 6. : 3., w = mod(s, 2. * a) - a, orilla = a - abs(w), tx = max(uX.z, .03);
+          // concreto, cada lote con su tono; donde casi no hay casas es un solo piso
+          vec2 lo = texture(uZ, vec2(vW.x - uO.x + 1000., uO.y + 1000. - vW.y) / 2000.).rg; float casas = sube(.18, .42, lo.r), n = olas(vW / 1.7) - .5; vec3 c = clase(0, mix(.5, h2, casas)); vec2 l = abs(fract(vec2(w, y) / 3.) - .5) * 3.; c *= 1. - .035 * step(.12, n + .4 * (olas(vW / 6.) - .5)) - .09 * corte(max(l.x, l.y) - 1.485, tx) * sube(.2, .06, uX.z); c = mix(c, clase(0, .5) * .80, corte(.11 - orilla, tx) * step(1., y) * sube(.9, .4, uX.z) * casas);
+          if (lo.g < .4 && casas > .5) {
+            // atrás, en unos lotes un pasto que llega a las bardas y del lado de la casa acaba en una orilla ondulada, con su arriate; en otros, tierra o piso de barro
+            float b = min(y - at - 1.5 - 1.6 * olas(vec2(w / 3.1, h1 * 90.)), orilla - .11 + step(y, at) * -9.); if (casas > .95) { if (h4 > .88) c = mix(c, clase(2, h1), corte(min(b, y - at - 3.), tx)); else if (h4 > .56) c = mix(mix(c, clase(4, .3 + .5 * step(.1, n)), corte(b, tx)), clase(1, .2 + .6 * step(.5, olas(vW / 2.6 + 5.))), corte(min(b - .35 + n * .3, orilla - .5) - 9. * step(.76, h4), tx)); }
+            // al frente, en pocos, una jardinera angosta contra la barda, de puntas redondas
+            float f = 3. + 3. * h1, x = w * (h2 < .5 ? 1. : -1.) + a - .62; if (h3 > .74 && y < f + 1.) { float g = .38 - length(vec2(x, y - clamp(y, 1.2, f))); c = mix(mix(c, clase(0, 1.), corte(g + .1, tx)), mix(vec3(.37, .50, .28), clase(1, .5), step(.52, olas(vW / .34))), corte(g, tx)); } }
+          // el corazón de una manzana grande y lo que no tiene casas
+          float vacio = lo.r + .13 * (olas(vW / 9.) - .5); if (lo.g > .5) { if (r > W - 4. || lo.r < .16) c = patio(vW, uX.z); } else if (vacio < .17 || r > W - 6. * olas(vW / 7. + 3.)) c = baldio(vW, uX.z);
+          sale = vec4(c, .42); }`),
       mancha: compila(`layout(location=0) in vec2 pos; uniform vec3 uD; void main() { gl_Position = vec4((pos / 16. + uD.xy) * uD.z, 0., 1.); }`, `uniform vec4 uC; out vec4 sale; void main() { sale = uC; }`),
       franja: compila(VFRANJA, `in vec2 vA; flat in vec4 vD; flat in vec2 vB; flat in int vK; uniform vec4 uC[16]; uniform vec3 uX; out vec4 sale; void main() { sale = uC[vK]; if (uX.z < .2 && vK > 4 && vK < 11 && uX.y < .5) { float s = (vA.x + vD.w * .047) / 1.8, m = floor(s), l = (s - m) * 1.8, v = abs(vA.y) - vB.y + .95; m = fract(sin(m * 12.9898 + vB.x) * 43758.5453); sale.rgb *= .97 + .045 * m - .10 * clamp((.012 - min(min(l, 1.8 - l), abs(v))) / uX.y + .5, 0., 1.) * clamp(2. - uX.y * 5., 0., 1.); } }`),
       // rayas de carril y pasos de peatones; no pasan por los cruces
