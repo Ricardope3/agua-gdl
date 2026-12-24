@@ -1,7 +1,8 @@
 /* El juego de /guadalajara-3d: lo que va encima de la ciudad mientras se maneja, hecho de loza: crema, cobalto y un solo amarillo, que siempre quiere decir «para allá vas». */
 html:has(#escena.jugando) { overflow: hidden }
 #escena.jugando { position: fixed; inset: 0; height: 100dvh; min-height: 0; z-index: 100 }
-#escena.jugando :is(.titulo, .lado, .barra, .leyenda, #rotulos, #estado) { display: none }
+#escena.jugando :is(.titulo, .lado, .barra, .leyenda, #rotulos), #escena.jugando:not(.espera) #estado { display: none }
+#escena.espera #estado { left: 50%; top: 40%; bottom: auto; transform: translate(-50%, -50%); padding: 9px 16px; font-size: .95rem; z-index: 9 }
 #escena.jugando #lienzo { outline: none }
 #escena.jugando .credito { left: 0; right: auto; font-size: .66rem; padding: 1px 6px; border-radius: 0 4px 0 0; background: rgb(251 250 246 / .7) }
 #escena.jugando.de-noche .credito { background: rgb(16 29 71 / .72); color: #c4cfe9 } #escena.jugando.de-noche .credito a { color: inherit }
@@ -22,6 +23,8 @@ html:has(#escena.jugando) { overflow: hidden }
 .j-recado.chico { max-width: 280px; grid-template-columns: 42px 1fr; gap: 10px; padding-block: 6px } .j-recado.chico h2 { font-size: 1.15rem } .j-recado.chico h2.largo { font-size: 1rem } .j-recado.chico h2 small { display: none } .j-recado h2.largo { font-size: 1.05rem } .j-recado.chico .j-donde { margin-top: 0 !important } .j-recado > div { min-width: 0 }
 
 .j-arriba { position: absolute; left: 50%; top: max(var(--m), env(safe-area-inset-top)); transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; width: min(430px, calc(100% - 2 * (330px + 2 * var(--m)))) }
+.j-sena { display: flex; align-items: center; gap: 12px; padding: 5px 18px 5px 5px } .j-sena[hidden] { display: none } .j-sena svg { flex: none; width: 58px; height: 58px; border-radius: 2px; background: #1d3f9e } .j-sena .v { fill: none; stroke: #fbfaf6; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round } .j-sena .p { fill: #f2c84b }
+.j-sena small { display: block; font-size: .95rem; line-height: 1.25; color: var(--tenue) } .j-sena b { display: block; font: 400 1.3rem/1.12 var(--serif); text-wrap: balance }
 .j-avisos { padding: 8px 18px 9px; border-radius: 5px; background: #142d75; color: #fbfaf6; box-shadow: inset 0 0 0 3px #142d75, inset 0 0 0 4px rgb(251 250 246 / .38), 0 8px 22px rgb(12 24 60 / .2); text-align: center; text-wrap: balance; opacity: 0; transform: translateY(-10px); transition: opacity .22s, transform .22s } .j-avisos.sale { opacity: 1; transform: none } .j-avisos:empty { visibility: hidden }
 
 .j-cuenta { position: absolute; right: max(var(--m), env(safe-area-inset-right)); top: max(var(--m), env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px }
@@ -46,11 +49,8 @@ html:has(#escena.jugando) { overflow: hidden }
 .j-gira { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform } .j-lamina, .j-camino { position: absolute }
 .j-yo { position: absolute; left: 0; top: 0; width: 26px; will-change: transform } .j-yo path { fill: #1d3f9e; stroke: #fbfaf6; stroke-width: 5; paint-order: stroke } #escena.de-noche .j-yo path { fill: #fbfaf6; stroke: #0b1638 }
 .j-norte { position: absolute; z-index: 2; left: 0; top: 0; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font: 400 .8rem/1 var(--serif); color: var(--loza); background: var(--cob) }
-.j-meta { position: absolute; z-index: 3; left: 0; top: 0; width: 27px; height: 27px } .j-meta[hidden] { display: none } .j-meta svg, .j-marca svg { display: block; width: 100%; overflow: visible } .j-meta, .j-marca { --p: #f2c84b; --f: #142d75; --b: #fbfaf6 } .j-meta.lejos { width: 22px; height: 22px }
+.j-meta { position: absolute; z-index: 3; left: 0; top: 0; width: 27px; height: 27px } .j-meta[hidden] { display: none } .j-meta svg { display: block; width: 100%; overflow: visible } .j-meta { --p: #f2c84b; --f: #142d75; --b: #fbfaf6 } .j-meta.lejos { width: 22px; height: 22px }
 .j-esquina { position: absolute; z-index: 1; inset: 0 auto auto 0; width: 34px; height: 34px } .j-esquina:nth-of-type(3) { inset: 0 0 auto auto } .j-esquina:nth-of-type(4) { inset: auto 0 0 auto } .j-esquina:nth-of-type(5) { inset: auto auto 0 0 } .j-fondo { fill: var(--loza) } .j-filo { fill: none; stroke: var(--cob); stroke-width: 2.5 } .j-hoja { fill: var(--cob) } .j-sol { fill: #f2c84b }
-
-.j-marca { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform } .j-marca[hidden], .j-marca.fuera { display: none }
-.j-marca svg { position: absolute; left: -17px; top: -17px; width: 34px; filter: drop-shadow(0 2px 3px rgb(12 24 60 / .4)) } .j-marca span { position: absolute; top: 21px; transform: translateX(-50%); padding: 0 8px 1px; border-radius: 4px; background: #142d75; color: #fbfaf6; font-size: .9rem; white-space: nowrap }
 
 .j-pausa { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow-y: auto; padding: 18px 24px 22px; pointer-events: auto; touch-action: auto } .j-pausa[hidden] { display: none }
 .j-pausa h2 { font: italic 400 1.7rem/1.1 var(--serif) }
@@ -64,7 +64,7 @@ html:has(#escena.jugando) { overflow: hidden }
   .j-dedos button:active { background: var(--brand-deep); color: #fff }
   .j-dedos [data-c="KeyA"] { left: 14px; bottom: 0; font-size: 2rem } .j-dedos [data-c="KeyD"] { left: 90px; bottom: 0; font-size: 2rem }
   .j-dedos [data-c="KeyW"] { right: 14px; bottom: 0; height: 100px } .j-dedos [data-c="KeyS"] { right: 90px; bottom: 0 }
-  .j-dedos [data-c="KeyE"] { right: 90px; bottom: 76px; width: 48px; height: 48px } .j-dedos [data-c="Space"] { right: 14px; bottom: 108px; width: 68px; height: 48px }
+  .j-dedos [data-c="Escape"] { left: 14px; bottom: 76px; height: 40px; font-size: .88rem } .j-dedos [data-c="KeyE"] { right: 90px; bottom: 76px; width: 48px; height: 48px } .j-dedos [data-c="Space"] { right: 14px; bottom: 108px; width: 68px; height: 48px }
   .j-pausa dl { display: none }
 }
 
@@ -77,6 +77,7 @@ html:has(#escena.jugando) { overflow: hidden }
   .j-cuenta { right: auto; left: max(var(--m), env(safe-area-inset-left)); top: calc(max(var(--m), env(safe-area-inset-top)) + 82px); flex-direction: row-reverse; justify-content: flex-end } .j-dinero { font-size: 1.05rem; padding: 2px 9px 3px 28px } .j-dinero::before { left: 6px; width: 15px; height: 15px; top: calc(50% - 7.5px) } .j-ley i { width: 22px; height: 22px }
   #escena.jugando .credito { font-size: 9px; padding: 0 4px; background: rgb(251 250 246 / .6) }
   .j-arriba { top: calc(max(var(--m), env(safe-area-inset-top)) + 168px); width: calc(100% - 2 * var(--m)) } .j-avisos { font-size: .95rem; padding: 7px 14px 8px }
+  .j-esquina:nth-of-type(n + 4) { display: none } .j-sena { gap: 9px; padding: 4px 12px 4px 4px } .j-sena svg { width: 44px; height: 44px } .j-sena small { font-size: .84rem } .j-sena b { font-size: 1.05rem }
   .j-rel { bottom: calc(198px + env(safe-area-inset-bottom)) } .j-rel i { width: 28px; height: 38px; font-size: 31px } .j-rel small { width: 32px; font-size: .8rem }
 }
 @media (max-height: 520px) { .j-arriba { top: max(var(--m), env(safe-area-inset-top)); width: calc(100% - 2 * (250px + 2 * var(--m))) } .j-rel { bottom: max(8px, env(safe-area-inset-bottom)) } .j-rel i { width: 30px; height: 40px; font-size: 32px } }
