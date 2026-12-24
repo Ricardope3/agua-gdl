@@ -8,6 +8,7 @@ modelled one by one in `hitos/` (below) and go to `web/hitos/`.
 ```sh
 python3 experiments/ciudad-3d/hornea.py   # about 2 minutes, downloads nothing; replaces web/ciudad/ once everything is ready
 python3 experiments/ciudad-3d/simis.py    # then this: the pharmacy fronts go on the walls just baked
+node experiments/ciudad-3d/lejos.mjs      # and this: the city seen from far away, read from the new tiles
 ```
 
 It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
@@ -21,10 +22,12 @@ It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
 | `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
 | `vida.py`, `vida_baja.sh` | `web/capas-3d/` too: avenues, street and restaurant names, medians and cars (below) |
 | `simis.py` | the key `simis` of `web/capas-3d/vida.json`: which wall gets each pharmacy's front, its size, and how far from it Dr. Simi dances (0: no room, no Simi). Run it after every bake (`hornea.py` doesn't), since walls move; it prints the counts that `web/guadalajara-3d.html` states |
+| `lejos.mjs` | `web/capas-3d/lejos.gz`, read from the published tiles, so run it after every bake (`hornea.py` doesn't): the streets as few lines, the 500 tallest buildings, how much the trees cover per 48 m and a guess of which roofs abound per 120 m (industrial sheds white, old quarters tile, dense small houses grey: an ornament, nobody counted them). `web/guadalajara-3d-lejos.js` paints them where the houses stop being drawn. Raise its `?v=` when the file's format changes: the file is cached for a day |
 | `vias.py` | which trees stand on an avenue and which buildings cover one, for `losas.c`; `hornea.py` runs it |
 | `hornea.py` | runs all of them, packs them and writes `indice.json`, with the places' points. Its last lines give the building counts the page quotes |
 
-- **Scale is real**, 1:1, unlike the painted stills (buildings ×2 to ×6 there).
+- **Scale is real**, 1:1, unlike the painted stills (buildings ×2 to ×6 there). One exception, which the page states: from more than about
+  1.5 km up, the 500 tallest buildings grow with the distance (up to ×5 in height) so the city can be read by them.
 - **What is real and what isn't:** outlines, heights, streets, trees and water come from the layers. The colours of walls and
   roofs, windows, doors, tanks, shadows of clouds, lamps and flowering trees are made up by the viewer; street widths
   come from each street's class, not from a measurement.
@@ -47,7 +50,7 @@ It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
   Not on a real phone, nor in Firefox.
 - **What Safari taught:** with `sampler2DShadow` the whole city came out in shade on the iOS simulator, so the viewer compares the depths
   itself (`prueba`); and the names need a layer of their own (`will-change: transform`), or they leave streaks as they move.
-- **Graphics memory** after visiting everything by day and by night: about 380 MB on a phone layout and 1 GB on a 2× desktop. `Q`, at the
+- **Graphics memory** after visiting everything by day and by night: about 380 MB on a phone layout and 1 GB on a 2× desktop, plus the far city's texture (11 and 44 MB). `Q`, at the
   top of the viewer, holds the limits.
 
 ## Transport and rivers (`web/capas-3d/`)
