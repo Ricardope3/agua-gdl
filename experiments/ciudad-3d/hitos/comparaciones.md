@@ -411,6 +411,7 @@ El triciclo de caña, junto a su foto, con la misma cámara. Lo que estaba mal y
 - **Un farol de la calle** salía del muro del Palacio: los de la malla de calles que caen dentro de la plaza no se ponen.
 
 Peso: 1.7 MB de día en escritorio y 0.9 MB en teléfono (la meta era 1.5 y 0.7); el Santuario es la tercera parte. Lo que falta: el piso se ve parejo desde arriba (las fotos muestran franjas y juntas), la gente y los puestos quedan oscuros de noche, y el frente del mercado y las casas de Juárez y García Parga son dibujo, no copia.
+
 ## Andador Independencia (Tlaquepaque)
 
 La cuadra de La Soledad y media cuadra al poniente, once fachadas. Se miraron fotos de Wikimedia Commons de 2006 a 2025, tres recorridos en video (agosto de 2026, septiembre de 2026 y uno de noche) y la imagen de satélite de Esri para los techos. Dos fotos tienen la cámara resuelta: una de octubre de 2019 y una de agosto de 2025; de ahí salen las medidas de la casa naranja, la blanca y la del reloj. Lo que solo se ve en video está puesto a ojo.
@@ -450,7 +451,44 @@ La calle en la página, desde abajo, desde arriba y a tamaño completo:
 6. **La gente y los cables encima de los paraguas**, vistos desde arriba: la capa se dibujaba sin guardar su hondura.
 7. **Una nuca frente a la cámara**: quien pasea se da la vuelta seis metros antes.
 
+### Ronda 4 (24 dic 2026)
+
+La noche de la página junto a los cuadros de noche del video, y lo que faltaba de día:
+
+1. **La noche salía con grano** en los muros naranja y blanco. `noche.py` promedia la luz de cada punto con la de los de junto que tienen el mismo color de día.
+2. **Tierra y jardineras de oro**: el visor le sube la noche a lo claro. Son más oscuras y su luz se baja al hornear (`APAGA`).
+3. **El segundo arco**, de papel café, no se entendía: ahora hay dos buganvilias de la ciudad en sus cajetes.
+4. **La gente y los árboles a oscuras**: los focos de la calle alumbran también el piso, las plantas y a quien pasa.
+5. **Faroles de avenida** dentro de la calle peatonal: se quitaron. Los postes de luz del crucero los quita la capa de cables.
+
 Lo que se deja así: los paraguas son los de una foto de junio de 2019. En octubre de ese año no colgaba nada; en agosto de 2025, esferas; en agosto de 2026, un tejido de ganchillo, y a mediados de septiembre, solo los cables. El dibujo del crucero junta varias vistas parciales. No están los nombres de las tiendas, los anuncios ni las banderas; los patios y las partes de atrás salen nada más del satélite.
+
+## El Parián (Tlaquepaque)
+
+Los portales, el patio y el quiosco. Se miraron fotos de Wikimedia Commons de 2007 a 2014, tres recorridos en video (agosto de 2026, septiembre de 2026 y uno de noche) y la imagen de satélite de Esri. Las medidas de la fachada con remate salen de una foto del 23 de diciembre de 2013. El color es el del video de septiembre de 2026, muros amarillo pálido con arcos y cornisas blancas; en 2013 los muros eran rojo vino.
+
+### Ronda 1 (24 dic 2026)
+
+El modelo junto a las fotos:
+
+1. **Remates** en tres esquinas. El satélite enseña dos, al suroeste y al noreste.
+2. **Arcos del patio** con un muro ciego atrás. Hay un salón con sus mesas y sus faroles, y las esquinas abiertas dejan ver el patio desde la calle.
+3. **El terreno** sube 1.3 m de una esquina a la otra y el modelo era plano: el piso sigue la pendiente y las cornisas quedan derechas.
+4. **Equipales** sin detalle: se les pusieron las tiras cruzadas y la orilla de cuero claro.
+5. **Manteles** borrosos y toldos lisos. Los cuadros son una trama nítida y los toldos llevan bastilla, franja y onda.
+
+### Ronda 2 (24 dic 2026)
+
+El modelo ya en la página:
+
+1. **Sobre el pasto.** Lleva losas y adoquín por los cuatro lados, hasta la orilla de la calle, con laureles recortados, macetones y bolardos.
+2. **Sin nadie.** Come gente en cuatro de cada diez sillas, hay meseros con charola, una familia, una pareja y mariachis junto al quiosco.
+3. **De noche**, el patio azul y oscuro con todos los arcos prendidos. La luz sale de los arcos y de los globos del quiosco al piso.
+4. **Los faroles de papel** flotaban. Cuelgan de cables que van del techo del quiosco a los arcos, con sus focos.
+5. **Una jacaranda de la ciudad** tapaba el remate del noreste. Los árboles de la ciudad se quitan hasta la banqueta y la jacaranda va a un lado.
+6. **Una franja negra** en un pilar de la esquina: el recuadro salía 5 milímetros del muro y asomaba la parte tapada. Sale un centímetro más y lo tapado lleva el color de junto.
+
+Lo que se deja así: dónde está cada mesa y quién se sienta en ella es dibujo, igual que cuántos faroles de papel hay. Los letreros no copian el nombre de ningún negocio. Falta la escultura de bronce de los músicos que se ve en el video; por el satélite, quizá va afuera de la esquina del sureste.
 
 ## La ciudad
 

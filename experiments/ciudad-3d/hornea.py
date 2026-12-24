@@ -13,13 +13,16 @@ a = sys.argv[1:]; T = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d').expandu
 FIN, W = REPO / 'web/ciudad', T / 'ciudad-nueva'; OX, OY = 672000, 2286500   # el origen del visor, en UTM 13N
 (T / 'quita.txt').write_text(''.join(f'{len(q)} ' + ' '.join(f'{x + OX:.2f} {y + OY:.2f}' for x, y in q) + '\n' for q in QUITA)); os.environ['QUITA'] = str(T / 'quita.txt')
 def corre(*c): sp.run([str(x) for x in c], check=True)
+# GEOS recorta las casas contra la calle: el que trae Postgres.app o el de Homebrew; GEOS=/carpeta si está en otra parte
+GEOS = next((g for g in map(Path, (os.environ.get('GEOS', ''), '/Applications/Postgres.app/Contents/Versions/latest', '/opt/homebrew', '/usr/local', '/usr')) if (g / 'include/geos_c.h').exists()), None)
+if not GEOS: sys.exit('Falta GEOS (geos_c.h): viene con Postgres.app o con Homebrew. Si está en otra carpeta: GEOS=/carpeta python3 hornea.py')
 for d in ('bin', 'suelo'): shutil.rmtree(T / d, ignore_errors=True); (T / d).mkdir(parents=True)
-corre('cc', '-O3', '-w', '-o', T / 'losas', K / 'losas.c', '-lm'); corre('cc', '-O3', '-w', '-ffast-math', '-DCIUDAD', '-o', T / 'suelo.x', K / 'suelo.c', '-lpthread')
+corre('cc', '-O3', '-w', f'-I{GEOS}/include', '-o', T / 'losas', K / 'losas.c', f'-L{GEOS}/lib', '-lgeos_c', f'-Wl,-rpath,{GEOS}/lib', '-lm'); corre('cc', '-O3', '-w', '-ffast-math', '-DCIUDAD', '-o', T / 'suelo.x', K / 'suelo.c', '-lpthread')
 eb = T / 'edificios.bin'
 if not eb.exists() or eb.stat().st_mtime < max(f.stat().st_mtime for f in (M / 'ciudad/edif.parquet', K / 'formas.py')): corre(sys.executable, K / 'formas.py', M / 'ciudad', T)
 corre(sys.executable, '-W', 'ignore', K / 'vias.py', T)
+shutil.rmtree(W, ignore_errors=True); W.mkdir(); trazos = calles.main(M / 'ciudad', W, T / 'trazos.bin')
 corre(T / 'losas', M / 'ciudad', T, T / 'bin')
-shutil.rmtree(W, ignore_errors=True); W.mkdir()
 losas = [tuple(map(int, l.split())) for l in open(T / 'lista.txt')]
 # el suelo va en pares: color y luz (suelo.c). En las losas, uno sobre otro en la misma imagen; de lejos, en dos, con la luz a la mitad
 def webp(sal, q, *ppm, f='null'): t = T / f'suelo/{sal.stem}-w.ppm'; corre('ffmpeg', '-v', 'error', '-y', *[x for r in ppm for x in ('-i', r)], '-filter_complex', f, t); corre('cwebp', '-quiet', '-q', q, '-m', 6, '-sharp_yuv', t, '-o', sal); t.unlink()
@@ -29,7 +32,7 @@ for i, j, n, _ in losas: (W / f'e{i}-{j}.gz').write_bytes(gzip.compress((T / f'b
 def fina(l): i, j = l[:2]; c = suelo(f'{i}-{j}', 645000 + i * 2000, 2303000 - j * 2000, 2000 / 512, 512, 512, 3, 0); webp(W / f's{i}-{j}.webp', 30, *c, f='vstack'); [x.unlink() for x in c]
 with ThreadPoolExecutor(3) as ex: list(ex.map(fina, finas))
 for n, a, q in (('base', (645000, 2303000, 49000 / 4096, 4096, 4013, 3, 1), 45), ('fuera', (636000, 2326000, 60, 1400, 1900, 5, 1), 60)): c, l = suelo(n, *a); webp(W / f'{n}.webp', q, c); webp(W / f'{n}-l.webp', 45, l, f='scale=iw/2:-1:flags=area')
-trazos = calles.main(M / 'ciudad', W); con = {l[:2] for l in losas}
+con = {l[:2] for l in losas}
 # relieve: dos mallas de alturas en decímetros, como diferencias por renglón; y qué tan construido está, para las luces de noche
 z = np.fromfile(M / 'alturas.f32', np.float32).reshape(3800, 2800)
 def dif(m): m = np.round(m * 10).astype(np.uint16); d = m.copy(); d[:, 1:] = m[:, 1:] - m[:, :-1]; d[1:, 0] = m[1:, 0] - m[:-1, 0]; b = d.astype('<u2').tobytes(); return b[::2] + b[1::2]   # bytes bajos y luego altos

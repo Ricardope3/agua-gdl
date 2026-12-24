@@ -11,19 +11,23 @@ python3 experiments/ciudad-3d/simis.py    # then this: the pharmacy fronts go on
 node experiments/ciudad-3d/lejos.mjs      # and this: the city seen from far away, read from the new tiles
 ```
 
-It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
+It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`), which Postgres.app and Homebrew carry;
+`GEOS=/folder` if it's somewhere else.
 
 | File | Does |
 |---|---|
 | `formas.py` | Overture's outlines to UTM 13N, outer ring only |
-| `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street |
+| `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street, and plants each tree where the viewer will put it: off the roadway and out of the houses |
+| `recorta.h` | takes the roadway and its pavement out of every building, before `losas.c` turns it into a box or an outline (below) |
 | `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
 | `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
 | `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
 | `vida.py`, `vida_baja.sh` | `web/capas-3d/` too: avenues, street and restaurant names, medians and cars (below) |
 | `simis.py` | the key `simis` of `web/capas-3d/vida.json`: which wall gets each pharmacy's front, its size, and how far from it Dr. Simi dances (0: no room, no Simi). Run it after every bake (`hornea.py` doesn't), since walls move; it prints the counts that `web/guadalajara-3d.html` states |
+| `niveles.py` | `niveles.json`: which streets run in a tunnel, so that `calles.py` doesn't paint them on the surface |
+| `vias.py` | which buildings cover 40 m or more of an avenue (light rail stations, mostly), for `losas.c` to drop; `hornea.py` runs it |
+| `estacionamientos.py akron` | `web/capas-3d/autos.gz`, the car parks round the Akron: outlines and aisles from OpenStreetMap; the rows and lamp posts of the two big lots, palms, tents, two lots OpenStreetMap lacks and the ways people walk to the gates, measured on Esri's satellite picture (`A_MANO`, `PLANTAS`, `PUESTOS`, `PASOS`); in the other lots the posts and most rows are computed (`llena`, `postes`); the screen, the giant shirt, a long canvas, three clothes racks, the parasols and three stands come from a drone photo instead, to about 3 m. `campo_akron.py`, beside it, adds the ground for about 1 km round the stadium, traced by eye on the same satellite picture: plots by kind, tracks, the red cycle path, stone-edged beds and 102 trees; the other 1,251 small trees and bushes are placed by rule, so they are drawing. Run it after every bake: a bay stays only if it touches no building, street, aisle, post, stand, tree trunk (`TRONCOS`, copied by hand from the baked trees) or other bay. Without `akron` it takes the 565 outlines of the whole city: nobody has looked at that run and the page doesn't use it |
 | `lejos.mjs` | `web/capas-3d/lejos.gz`, read from the published tiles, so run it after every bake (`hornea.py` doesn't): the streets as few lines, the 500 tallest buildings, how much the trees cover per 48 m and a guess of which roofs abound per 120 m (industrial sheds white, old quarters tile, dense small houses grey: an ornament, nobody counted them). `web/guadalajara-3d-lejos.js` paints them where the houses stop being drawn. Raise its `?v=` when the file's format changes: the file is cached for a day |
-| `vias.py` | which trees stand on an avenue and which buildings cover one, for `losas.c`; `hornea.py` runs it |
 | `hornea.py` | runs all of them, packs them and writes `indice.json`, with the places' points. Its last lines give the building counts the page quotes |
 
 - **Scale is real**, 1:1, unlike the painted stills (buildings ×2 to ×6 there). One exception, which the page states: from more than about
@@ -33,6 +37,10 @@ It needs cc, ffmpeg and cwebp, and numpy and duckdb in Python.
   come from each street's class, not from a measurement.
 - **The look is cut paper**, inspired by Paper, by Alex Michael (https://paper.alexmichael.net): flat two-tone faces, terrain in stacked layers with a
   cut edge, banded water, ball trees. It lives in the viewer's shaders; the bake knows nothing of it. The strip «Hora» sets the hour.
+- **Nothing stands in a street.** 221,292 of the 1.56 million outlines reached over the painted asphalt, because the outlines come from
+  aerial pictures and the widths from each street's class. `recorta.h` cuts the street with its pavement (1.5 m) out of them: 374,000 are trimmed,
+  about 36,000 go whole (57 % are under 20 m²: sheds, stalls, cars seen from above). A street of houses gets its 8.8 m unless its own walls leave less:
+  then 4 m, which is also what the viewer paints there. Service lanes (`service`, class 4) only take small bites, so some buildings still cover one.
 - **Heights were checked** against the 9,657 OpenStreetMap buildings that carry theirs in metres: half are within 1.2 m, nine of ten within 3.2 m, and the tall ones
   come out low. No correction we tried did better on buildings left out of the fit, so they stay as Google gives them.
 - **One light for everything:** the monuments have it baked in (`hitos/estudio.py`: sun at 228°, 40° high, and `tinta`), and
@@ -84,6 +92,31 @@ python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes
   Piers stand about every 32 m, shifted up to 9 m to clear the streets that cross. All the stations share one design, CUCEI's.
 - `C.tren.pega(x, y)` gives the axis point and rail height, `bajo(line, x, y)` says if that line is in a tunnel there. Its own trains run on an invented timetable and leave when «Transporte» is on.
 
+## Bridges, ramps and underpasses (`web/guadalajara-3d-niveles.js`, `desnivel/`)
+
+The map's ground has one height per point, so whatever passes over or under a street is a layer of its own: floors with their walls, ceilings,
+columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnivel/` bake it and leave their matrices outside the repo (`rutas.py`):
+
+| Step | What it does |
+|---|---|
+| `cruces.py` | where two OpenStreetMap streets cross without meeting, and which layer each one takes |
+| `alturas.py` | the network around those crossings, a sample every 6 m or less |
+| `tiras.py`, `techos.py` | Esri's World Imagery straightened along each tunnel, only to read by eye which stretches have a roof, and what was read |
+| `resuelve.py` | the height of every sample: a linear program per group of crossings, with 6.3 m of clearance and gentle slopes |
+| `forma.py` | heights into floors, edges, ceilings, columns and lanes, and the file the page reads |
+| `camellones.py` | cuts out of `calles.gz` the medians inside a published ramp or over a published trench. Not part of `hornea.py`: the page cuts them itself when it loads |
+
+- **What is real and what isn't:** which streets cross, which one goes over, their lanes and their names come from OpenStreetMap, and the
+  look of walls, kerbs and railings from street photographs. Heights and slopes are not surveyed: they come out of `resuelve.py`. Widths come
+  from the number of lanes (`anchos.py`).
+- **Only what was looked at is published.** `listos.json` names each approved crossing by a point of it; `"puente"` after the point publishes only
+  what passes over. `python3 forma.py` writes those, and `--todo` writes every crossing, to look at them.
+- **In the page**, `C.niveles.piso(x, y, z)` is the floor under a body at height `z`, and `pisa`, `calle` and `estorba` say the nearest floor, the
+  height of a street and whether something `n` metres tall fits. The ground isn't painted over an open trench; houses and trees in the way are cut or
+  hidden when their tile arrives, and other layers keep off through `C.libres`. Medians are cut before the street layer reads them, which waits for this
+  one five seconds at most; after that they stay as they are until the next visit. The traffic asks it for its floor: each street's profile is read every three metres, and both
+  axles rest on it, so cars climb the ramps nose up. A tunnel this layer doesn't have keeps its cars hidden.
+
 ## Trees up close (`web/guadalajara-3d-arboles.js`)
 
 - Within 160 m (95 on a phone) each far ball gives way to a drawn tree at the same spot, height and colour; full detail within 58 m (34), 42 % of the leaf cards beyond. Near trees fade into the cards below, and the cards into the balls, whose nearest distance is `uV` in `VARBOL`. The module loads once the first picture is complete, or after 6 s.
@@ -98,14 +131,25 @@ python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes
 
 - **No data file.** Everything is worked out from the tiles already in memory: street lines, footprints, the fronts' plan and the trees. All of it is invented from street photos (KartaView, CC BY-SA 4.0: sequences 1219887, 1179143 and 1273539 in Jardín Real, and others in the east and round the Centro), and the page says so; only where the streets and houses stand is real.
 - **`estudia(L)`** goes over a tile within 3 km (1.5 on a phone): which side of each house faces a street of class 5 or 6, how deep its front is, which style it gets (open garden, railing, or right on the pavement), where the driveway, gate and path go. It follows the doors and garages that `guadalajara-3d-fachadas.js` planned for that wall, so it waits up to three seconds for them. From that come the lots, the empty lots, the parked cars, the medians and the trees. About 35 ms a tile, in steps of 2 ms or less; it takes 9 ms a frame while the camera is still and 2 while it moves.
-- **`arma()`** writes the tile's buffers and **`celda()`** the things seen up close (walls, railings, gates, hedges, pots, posts), in 100 m cells out to 330 m (170 on a phone), freed as the camera leaves.
+- **`arma()`** writes the tile's buffers and **`celda()`** the things seen up close (walls, railings, gates, hedges, pots, posts), in 100 m cells out to 330 m (170 on a phone), freed as the camera leaves. Two programs draw them: first what is solid, near to far and without `discard`, so the card can skip what it covers; then what is seen through (railings, hedges, bushes). Each cell keeps its copies in order of how far they are seen, and in a cell more than 68 m away each bush draws nine of its twenty-four sprigs. A sprig is drawn leaf by leaf in the shader (`ramita`), never from the trees' leaf picture: from a few metres that one closes up into flat squares.
 - **The ground is painted, not modelled.** `teje()` in the core paints, bottom to top: the ground between buildings (`P.fondo`), the lots on both sides of each street (`P.lotes`; `LOTE` holds the four kinds: concrete, lawn, brick, dry grass), parks, pavements, kerbs and roads; then `C.tapizan` adds front yards, medians and each street's own paving (asphalt, concrete slabs, paving stones, cobbles). In that texture an alpha of .42 means «this is the final colour»: without it the ground's shader treats the texel as asphalt or as satellite tint. At eye level the finest level is 64 m wide: 3 cm a texel on a desktop, 6 on a phone.
-- **Medians.** Where two parallel roadways run less than 16 m apart, the strip between them is grass with one kind of tree per stretch, sown one list per 500 m square: the trees module picks one level of detail for a whole list. `V.franjas` (the avenues' medians, in `guadalajara-3d-vida.js`) come first: over Chapultepec's and the pedestrian avenues' nothing is added, over Chapalita's and López Mateos's only grass, over the rest only the trees.
+- **Medians.** Where two parallel roadways run less than 16 m apart, the strip between them is grass with one kind of tree per stretch, sown one list per 500 m square: the trees module picks one level of detail for a whole list. `V.franjas` (the avenues' medians, in `guadalajara-3d-vida.js`) come first: over Chapultepec's and the pedestrian avenues' nothing is added, over Chapalita's and López Mateos's only grass, over the rest only the trees. The painted strip is as wide as the raised one and ends 2.5 m before its tips; between two tips, and where a street crosses, it is asphalt. The raised medians carry one lawn in tones that blend, a worn edge by the kerb, clipped hedges in stretches of 12 to 14 m and a row of agapanthus or lantana, the same flower along a whole avenue (`FIG.seto`, `agapanto`, `lantana`).
+- **The plan's grass** (parks, verges, the loops of an interchange) is painted by `P.prado` as a mown lawn: tones of 8 to 30 m that blend, faint mower stripes, dry patches. Up close each area is stencilled four times, 16 cm off to each side: where all four fall it is lawn, elsewhere its worn edge. A grass area under 180 m2 is a planting bed instead: kerb, earth, three to nine shrubs and, from 40 m2, a tree. Areas of 900 to 60,000 m2 get trees in groups of three to five wherever the tile brings none within 12 m.
+- **Other people's plots.** Whoever builds a place by hand pushes its outline to `C.libres` (`[[x, y], …]` in scene metres, `arboles: true` to keep the city's trees). Inside it nobody else draws: `C.ajeno(x, y)` says whether a point falls in one, and the lots, walls, plants, cars, posts, wires, median furniture and strollers ask it.
 - **Trees.** `g.vivero` gives the tile's own trees and `g.planta(d, q)` replants them: those that fell on a roadway or a driveway are left out, those that fell on a house move to the nearest yard at least 3.6 m wide (or are left out if there is none), and pavement, garden and empty-lot trees join them.
 - **Asphalt.** `GRIS` in the core (`C.GRIS`) is the one tone for sunlit asphalt, on avenues and residential streets: 114 of 255 on screen, where the street photos gave 111 to 121. Marks painted darker than it are wear, lighter ones paint.
 - **Lamp posts.** `g.faros` holds the avenues' lamps, whose posts `guadalajara-3d-cables.js` plants; on classes 5 and 6 this module plants them, because it moves a lamp out of a driveway (`g.lin.F` has them all; the core lights them from there).
 - **Which way is north:** in the tiles, boxes and outlined buildings store y pointing south, and street lines and land uses pointing north.
-- **Cost** (24 Dec 2026, middle frame at density 2, with and without, before the traffic of the same night): +1.1 to 1.9 ms in Jardín Real, +0.5 to 0.7 ms on a phone-sized screen. The module weighs 34 KB packed.
+- **Solid things.** What stands on the ground as a box, taller than 30 cm and longer than 50 cm (walls, railings, gates, fences), goes to `C.solidos` in stretches of 6 m as its cell arrives, so the game's car and its camera don't cross it. This module's lamp posts and parked cars don't stop anybody yet. A lot loses the stretch where its garden, from the pavement back to the house, would lie on any roadway: a street that doesn't share a corner with its own, or its own past a bend (`despeja`).
+- **Cost** (24 Dec 2026, middle frame at density 2, the layer switched on and off in the same page and on again as a control): +0.7 ms in the east and +0.9 to 1.05 ms in Jardín Real; on a phone-sized screen, +0.3 to +0.6 ms in the same four views. The module weighs 39 KB packed.
+
+## Glorieta Chapalita (`web/guadalajara-3d-chapalita.js`)
+
+- **From OpenStreetMap:** the round garden, the roadway round it, the kiosk, the fountain, the hut and fifteen benches. **From photos** (KartaView, 2018, CC BY-SA 4.0, sequences 1259063, 1287185, 1287401 and 1288839; one of the painters' stands from 2005 on Wikimedia Commons, CC BY-SA 2.5): the concrete roadway, the yellow kerb, the lawn strip with jacarandas, the paved ring walk, the brick border, the lamps, the bins, the blue panel, the tables under parasols, the strings of coloured bulbs and the painters' stands. **From the satellite** (looked at, never copied): the crowns that close the circle, the kiosk's white roof, the round garden of hedges and the clearing south of it. **Drawn:** the inner walks, the rest of the kiosk and the fountain, the hut's looks, the flowers, the pictures on sale and their clip lamps, and the people; the page says so.
+- The floor is painted in the ground's texture. `C.rematan` (new in `teje()`) runs after the lane marks, for a floor that must cover the asphalt ring that the traffic module paints; `C.tapizan` runs before them.
+- By night each easel has a clip lamp in `C.luces`: a small glow and a pool of 1.3 m in radius, in front of the canvas, so the rest of the paving stays blue grey. The clipped hedges (`ch_boj`) follow the recipe of the Plaza de Armas's.
+- The trees are sown with `C.siembran` (lists `chapalita` and `chapalita baldio`, the empty lot to the south-east, which the satellite shows as bare ground with trees on its edges).
+- The plan's own kiosk and hut are hidden in code until the next bake of `web/ciudad/`.
 
 ## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-gente.js`, `web/guadalajara-3d-avenidas.js`)
 
@@ -114,7 +158,7 @@ zsh experiments/ciudad-3d/vida_baja.sh         # OpenStreetMap (Overpass) and Ka
 python3 experiments/ciudad-3d/vida.py          # half a minute; writes calles.gz, vida.json and modelos.gz. It also needs scipy
 ```
 
-Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep trees off the asphalt and to drop the buildings that cover 40 m or more of an avenue
+Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop the buildings that cover 40 m or more of an avenue
 (26, nearly all light-rail stations that OpenStreetMap draws as buildings).
 
 - **Real:** the avenues, their direction and lanes, the street and restaurant names, the footbridges, and where the pharmacies with «Simi» in their name are, all from OpenStreetMap.
@@ -126,15 +170,18 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
 - **Figures** are built in code (`FIG`); the cars, bench and bush are KayKit City Builder Bits, by Kay Lousberg (CC0). `hace` picks what each one does, from walking to waving a flag; the comment above `VF`'s `main` lists the codes.
 - **Crowds** are in `guadalajara-3d-gente.js`: the Akron's stands, pitch and esplanade (built when the camera comes near), and `puebla`, which fills a 500 m tile with people at
   its bus stops, plazas, parks, markets and universities, one tile a frame, and frees it when the camera leaves. The places come from `gente.gz`: the stops are SETRAN's GTFS, the rest
-  OpenStreetMap; who stands there, the shelters and the stalls are invented. No fan gear carries a crest or letters.
+  OpenStreetMap; who stands there, the shelters and the stalls are invented. No fan gear carries a crest or letters. No place lies within 1.9 m of a pool, a fountain or a wall, and only the ones
+  with 5.9 m clear all round get somebody strolling or running: those walk a circle of up to 5.6 m (`da` in `guadalajara-3d-vida.js`). The fountains drawn by hand are in `AGUA`, in the page's script.
 - Inside the outlines of `C.libres` (ground that one layer draws by itself) the promenades plant no tree, bench, pot or lamp and `puebla` stands nobody: its owner does. Whoever walks along a promenade still crosses it.
 - **`Q`** holds how many of each a phone and a desktop draw. With reduced motion everything starts still; «Movimiento» in the «Vida» menu starts it.
 - `window.__ciudad.vuela('chivas' | 'simi' | 'marcha')`, or `#marcha` in the address, opens each scene.
+- `web/guadalajara-3d-lotes.js` paints the lots into the ground once (`ctx.tapizan`, layer .536: over the service aisles, under the streets) and parks the traffic's own cars, without their drivers, at the traffic's three levels of detail; past 1.3 km (620 m on a phone) only the painted ones are left. Which car stands in which bay comes from the same hash in JavaScript and in the shader. `ctx.lotes.cerca(x, y, r, fn)` calls `fn(x, y, heading, length, id)` for every parked car near a point and `ctx.lotes.saca(id)` takes one away. The same file paints the dry ground round the stadium, everything that isn't a park, a pitch, water or a built block: the stencil counts the turns of each kind of use apart, so neither a pitch inside a park nor a plaza the tiles bring twice opens a hole in it. Its trees go through `ctx.siembran`, one 260 m square every 30 ms.
 - `ctx.simis.cerca(x, y, r = 5)` says whether something planted at x, y would hide a Dr. Simi from someone across the street: r metres to each side of him, up to 13.5 m from the wall. The files that plant posts, signs and stalls don't ask it yet.
 
 ## Street stalls (`web/guadalajara-3d-puestos.js`, `-vestuario.js`, `-pisos.js`)
 
 - The first corner is three tejuino carts in front of the Cathedral, view `tejuino`. **Copied from photos:** each cart's shape, colours, goods and size, and the clothes people wear. The page's sources name the three Commons photos. **Drawn, and the page says so:** where the carts stand, who sells and who buys. Letters say only «TEJUINO», «CON NIEVE» and «CON NIEVE DE LIMÓN»: the real carts also carry business names and printed ads, left out.
+- Chapultepec's Saturday is `web/guadalajara-3d-chapultepec.js`, view `chapultepec`: 90 stalls of 30 kinds on ten stretches of the median, 42 of them with a canopy, bulbs strung from canopy to canopy, and the walkers' lanes. **From a source:** painters, craftspeople and booksellers keep to their own blocks (guadalajara.cc, linked on the page); goods, canopies and clothes follow a 2026 video walk and older press photos. **Drawn:** which stall stands where, the pictures on sale and the people. `PASEO` in that file is the table of places (metres from each stretch's first end); no stall touches a trunk, and no canopy covers a bench.
 - `C.puestos` is one engine for any row of stalls. Push a class and a row from any layer, before or after it loads:
   ```js
   (window.__puestos ||= []).push({ clase: "mi-puesto", ancho: 3, fondo: 2.4, alto: 3, arma(d, pon) {   // metres; x towards the customer, y along the front
@@ -146,6 +193,10 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to keep tr
 - Each stall goes to `C.solidos` (kind 1), and `C.puestos.hay(x, y, m)` says if one is within `m` metres (12 at most): the crowd of the plazas uses it to keep off.
 - `guadalajara-3d-vestuario.js` is the cast: `P.partes` builds a person from options (age, build, clothes, hair, what each hand holds) and `elenco` lists 27 of them, with a simple twin each. Codes 30–34, 47 and 48 of `hace` are their gestures: drinking, serving, painting, looking at goods, chatting, waiting.
 - `C.pisos` lays real paving over the city's ground (Plaza Guadalajara's slabs, band and walk, measured on satellite and photos); `C.pisos.alto(x, y)` is its height, so nothing stands under it.
+- **Pieces of the Centro (`guadalajara-3d-centro.js`):** the list of plazas that load on their own when the camera comes near: `[name, x, y, metres, version]`. Each one lives in `web/capas-3d/centro/NAME.js`, registers itself in `window.__centro[NAME]` and receives the same `V` as every street layer. Raise the version when you change a published file (`/capas-3d/*` is cached for a day). Its outline goes in `C.libres`, so no other layer plants, paves or walks on it.
+- **Plaza Guadalajara** (`capas-3d/centro/plaza-guadalajara.js`): positions measured from a drone photo with the camera solved (December 2024), checked against a 2025 photo from the ground and two at night. Lists at the top of the file (planters, posts, stairs); poinsettias and Christmas spheres show from 1 December to 6 January. It hides the old plaza baked into the Cathedral's model by cutting its index count.
+- **Walkers in real clothes near the camera:** `C.viste(walker, x, y, z, cos, sin, distance, moving)` (`-vestuario.js`) draws a passer-by from the wardrobe and returns true; `guadalajara-3d-vida.js` falls back to the plain figure when it returns false.
+- **Stall classes** also take `luz: [[forward, left, height, reach, strength]]` (a bulb and its pool at night) and `blando: 1` (people without a stall: nothing to crash into).
 - **Lamps of your own, at night:** `C.luces.push({ c: [[x, y, reach in metres, strength 0–1], …], f: [[x, y, z, bulb radius, r, g, b], …] }); C.alumbra();` from any layer, at any time. `c` adds to the street lamps' light map (`C.FAROL`), so the ground, people, stalls and trees near it light up; `f` is the bulb you see. To change them, edit your object and call `C.alumbra()` again. `guadalajara-3d-pisos.js` draws them: one more pass only when the list or the map changes. `C.faroles` stays for lamps with the street lamps' own pool.
 - Cost of the corner (24 Dec 2026, middle of three runs of 40 frames, against `main`): +0.4 ms on a desktop at density 2 and +0.7 ms on a phone's screen, at 13 and 25 m.
 
@@ -176,7 +227,7 @@ b() { blender -b --factory-startup -P experiments/ciudad-3d/hitos/$1.py -- "${@:
 b hornear catedral --vista X                    # draws a view of its VISTAS, to put beside a photo (options at the top of the file)
 b hornear catedral --res 2048 --muestras 96     # bakes light and colour: about a minute on this Mac
 b parche centro --res 4096 --muestras 40        # the painted ground round it
-b publica catedral centro                       # writes web/hitos/ (24 MB in all) and hitos.json; without names, everything
+b publica catedral centro                       # writes web/hitos/ (31 MB in all) and hitos.json; without names, everything
 ```
 
 Drafts, reference photos and uncompressed textures stay in `~/Movies/agua-gdl/ciudad-3d/`, never in the repo.
@@ -187,6 +238,12 @@ The umbrellas' shade is baked on the walls, so both files must place them alike:
 fails if one moved. The leaves of its pots, ball trees and climbers are the page's own shrubs, because baked leaves came out as big folded paper: `matas.py andador` prints their list (`MATAS`)
 and the model keeps only their dark insides. The five generic blocks it replaces are in `QUITA`, for the next bake of the city; until then the viewer hides them by their centre (`QUITA` in `web/guadalajara-3d.js`).
 
+**El Parián, in Tlaquepaque** (`parian.py`, 24 Dec 2026): the arcades, the patio and its kiosk are one monument. The front was measured on a photo of 23 December 2013 and the plan on the satellite
+picture; the colours are those of a video of September 2026. The ground climbs 1.3 m from one corner to the other and the page seats a monument at a single height, so the model follows
+the slope at floor level and straightens out below the cornices. The patio's floor belongs to the model, so its evening light is baked: `C.luces` lights the page's own floors, its people and its trees, not a monument.
+The paving to the kerb, the trees, the strings of bulbs, the people and what stops a car are in `web/guadalajara-3d-tlaquepaque.js`; `comensales.py parian` prints who sits on which baked chair, so
+run it again and paste its list if a table moves. The generic building and the city's trees up to the kerb are in `QUITA`, for the next bake of the city; until then `SOBRAN` in `web/guadalajara-3d.js` hides them.
+
 | File | Does |
 |---|---|
 | `sitios.py` | where each monument stands, the painted patches of ground, the generic buildings that go and how much the terrain sinks or rises (`DESNIVELES`: a sunk pitch, a sunk plaza) |
@@ -194,6 +251,9 @@ and the model keeps only their dark insides. The five generic blocks it replaces
 | `materiales.py` | the materials, drawn with nodes |
 | `estudio.py` | the scene and the light, shared by the next two |
 | `hornear.py`, `parche.py`, `publica.py` | bake a monument, bake a patch of ground, and turn both into what the page loads |
+| `papel.py` | after `hornear.py`, for a monument with near-black shade: brings it closer to the map's paper shade without flattening it (Tonalá's town hall, 24 Dec 2026) |
+| `aprieta.py` | `publica.py`'s last step: `web/hitos/lejos.gz` with 128 colours a monument and its faces reordered, same format (427 to 279 KB on 24 Dec 2026). Run it alone after a merge that brings an older `lejos.gz` |
+| `noche.py` | cleans the speckle off a monument's baked night, once, between `hornear.py` and `publica.py` (`b noche andador`); a module's `APAGA` dims the pale pieces that would shine like gold |
 | `calados.py` | gothic tracery, painted |
 | `relieve.py`, `fronton_d.py`, `friso_d.py` | low reliefs modelled by hand as height fields: the Degollado's pediment and the bronze frieze behind it |
 | `escultura.py`, `minerva_figura.py` | the Minerva's figure, sculpted with signed distances and turned into a mesh by OpenVDB |

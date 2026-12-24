@@ -45,7 +45,7 @@ def flecos(h, lugares, mat='f_ramita', e=.30, nivel=3):
     with h.nivel(nivel):
         for x, y, z, g, *sube in lugares:
             az = azar_(x, y, z); a = radians(g + az.normal() * 25); i = radians((sube[0] if sube else 38) + az.normal() * 14); n = Vector((cos(a) * cos(i), sin(a) * cos(i), sin(i))); u = Vector((-sin(a), cos(a), 0)); w = n.cross(u); r = az.random() * 6.3; k = e * (.8 + .45 * az.random()) * .707; O = Vector((x, y, z)) + n * (.02 + .05 * az.random()); h.lamina([O + (u * cos(r + t * pi / 2) + w * sin(r + t * pi / 2)) * k for t in range(4)], mat, [(0, 0), (1, 0), (1, 1), (0, 1)], .3)
-def seto(h, c, alto=.6, mat='seto', fleco='f_ramita', cada=.25, z=0., e=.32):
+def seto(h, c, alto=.6, mat='seto', fleco='f_ramita', cada=.25, z=0., e=.25):
     """Seto recortado sobre un contorno (contra el reloj)."""
     c = parte(c, True, 3.2)
     with h.suelto():
@@ -54,7 +54,7 @@ def seto(h, c, alto=.6, mat='seto', fleco='f_ramita', cada=.25, z=0., e=.32):
             q = []
             for a, b in zip(c, c[1:] + c[:1]):
                 L = hypot(b[0] - a[0], b[1] - a[1]); g = atan2(a[0] - b[0], b[1] - a[1]) * 180 / pi
-                for cu, zz, inc in ((cada, alto - .03, 48), (cada * 1.7, alto * .66, 22), (cada * 2.1, alto * .32, 14)):
+                for cu, zz, inc in ((cada, alto - .075, 30), (cada * 1.7, alto * .62, 14), (cada * 2.1, alto * .30, 8)):
                     n = max(1, round(L / cu)); az = azar_(a[0], a[1], zz); q += [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z + zz + az.normal() * .03, g, inc) for t in [(i + .5 + az.normal() * .18) / n for i in range(n)]]
             flecos(h, q, fleco, e)
 def _mete(c, d):
@@ -85,7 +85,7 @@ def flores(h, c, mats, paso=.55, w=.62, alto=None, z=.04, semilla=1, orden=False
             x = min(X) + (i + .5 * (j % 2)) * paso + (0 if orden else az.normal() * paso * .14); y = min(Y) + (j + .5) * paso + (0 if orden else az.normal() * paso * .14)
             if not dentro((x, y), c): continue
             m = mats[int((sin(x * .9 + semilla) + sin(y * 1.1 + semilla * 2.) + 2) / 4 * len(mats) * .999)] if not orden else mats[(i + j) % len(mats)]; q = w * (.82 + .36 * az.random())
-            with h.suelto(x, y): h.mata(x, y, z, q, m, 2, (alto or w) * (.85 + .3 * az.random()))
+            with h.suelto(round(x / 1.5) * 1.5, round(y / 1.5) * 1.5): h.mata(x, y, z, q, m, 2, (alto or w) * (.85 + .3 * az.random()))
             k += 1
     return k
 def cuadro(h, c, mats, seto_=.32, an=.30, **k):
@@ -119,7 +119,7 @@ def pilar(h, x, y, alto, w=.5, mat='cantera', remate='bola', base=True, dado=Non
             for p, q in zip(r, r[1:] + r[:1]):
                 with h.cara(p, q): h.tablero(.09, .45, w - .09, alto - .40, mat if not dado else dado, 0, .025, .03)
         z = alto + .08
-        if remate == 'bola': h.torno([(a * .62, 0), (a * .62, .04), (a * .34, .08), (a * .34, .11)], mat, x, y, z, n=8); h.bola(x, y, z + .10, a * .66, mat, 10, 6)
+        if remate == 'bola': h.torno([(a * .62, 0), (a * .62, .04), (a * .34, .08), (a * .34, .11)], mat, x, y, z, n=8); h.bola(x, y, z + .10, a * .66, mat, 9, 5)
         elif remate == 'copa': h.jarron(x, y, z, .62, mat, 10); ramo(h, x, y, z + .56, .30, 'f_geranio', 10)
         elif remate == 'maceta': h.maceta(x, y, z, a * .85, .34, 'barro', 'f_geranio', 1.1)
         elif remate == 'piramide': h.remate(x, y, z, w * .72, .85, mat)
@@ -169,16 +169,16 @@ def barda(h, c, alto=2.6, mat='encalado', corona='cantera', paso=4.4, pil=.42, d
 def fuente8(h, x, y, r=1.35, alto=.52, azul='talavera', piedra='cantera', n=8):
     """Fuente de ocho lados forrada de azulejo, con su taza y sus chorros."""
     with h.suelto(x, y), h.en(x, y):
-        O = regular(0, 0, r, n); h.barrido(O, [(.36, -.1), (.36, .10), (.02, .10), (.02, .10)], piedra); h.barrido(O, [(0, .10), (0, alto - .12)], azul); h.barrido(O, [(0, alto - .12), (.05, alto - .09), (.09, alto - .03), (.09, alto + .03), (.05, alto + .06), (-.20, alto + .06), (-.24, alto + .02), (-.24, alto - .30)], piedra); h.tapa(regular(0, 0, r - .22, n), alto - .10, 'agua')
+        O = regular(0, 0, r, n); h.barrido(O, [(.36, -.1), (.36, .10), (.02, .10), (.02, .10)], piedra); h.barrido(O, [(0, .10), (0, alto - .12)], azul); h.barrido(O, [(0, alto - .12), (.05, alto - .09), (.09, alto - .03), (.09, alto + .03), (.05, alto + .06), (-.20, alto + .06), (-.24, alto + .02), (-.24, alto - .30)], piedra); h.tapa(regular(0, 0, r - .22, n), alto - .10, 'agua_8')
         h.torno([(.30, alto - .2), (.30, alto), (.22, alto + .06), (.13, alto + .14), (.11, alto + .30), (.17, alto + .42), (.13, alto + .50), (.20, alto + .56), (.56, alto + .72), (.62, alto + .80), (.62, alto + .84), (.52, alto + .82), (.44, alto + .76)], piedra, n=16, filo=40); h.tapa(circulo(0, 0, .53, 16), alto + .80, 'agua'); h.torno([(.08, alto + .76), (.06, alto + .92), (.12, alto + 1.0), (.05, alto + 1.08), (0, alto + 1.12)], piedra, n=8)
         chorros(h, [(.61 * cos(a), .61 * sin(a), alto + .82, .80 * cos(a), .80 * sin(a), alto - .1) for a in [2 * pi * (i + .5) / 8 for i in range(8)]]); chorros(h, [(0, 0, alto + 1.10, .30 * cos(a), .30 * sin(a), alto + .80) for a in [2 * pi * i / 6 for i in range(6)]], sube=.22)
-def chorros(h, q, sube=.0, an=.045):
-    """Hilos de agua: (de dónde, a dónde). El visor los mueve."""
+def chorros(h, q, sube=.0, an=.026):
+    """Hilos de agua: (de dónde, a dónde). UV: el ancho, de -.5 a .5, y los metros que faltan para caer; el visor los mueve y los rompe en gotas al final."""
     with h.nivel(2):
         for x0, y0, z0, x1, y1, z1 in q:
-            t = np.linspace(0, 1, 6 if sube else 5); d = Vector((x1 - x0, y1 - y0)); d = d.normalized() if d.length > 1e-6 else Vector((1, 0)); n = (-d.y * an / 2, d.x * an / 2); P = [(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, z0 + (z1 - z0) * k * k + sube * 4 * k * (1 - k)) for k in t]; L = 0
-            for a, b in zip(P, P[1:]): l = hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); c = [(a[0] - n[0], a[1] - n[1], a[2]), (a[0] + n[0], a[1] + n[1], a[2]), (b[0] + n[0], b[1] + n[1], b[2]), (b[0] - n[0], b[1] - n[1], b[2])]; m = [(0, L), (an, L), (an, L + l), (0, L + l)]; h.lamina(c, 'chorro', m, .3); h.lamina(c[::-1], 'chorro', m[::-1], .3); L += l
-mat('chorro', '#e4f1ee', '#bcdcdc', clase='agua', paso=2.)
+            t = np.linspace(0, 1, 6 if sube else 5); d = Vector((x1 - x0, y1 - y0)); d = d.normalized() if d.length > 1e-6 else Vector((1, 0)); n = (-d.y * an / 2, d.x * an / 2); P = [(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, z0 + (z1 - z0) * k * k + sube * 4 * k * (1 - k)) for k in t]; l = [hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) for a, b in zip(P, P[1:])]; L = -sum(l)
+            for a, b, k in zip(P, P[1:], l): h.lamina([(a[0] - n[0], a[1] - n[1], a[2]), (a[0] + n[0], a[1] + n[1], a[2]), (b[0] + n[0], b[1] + n[1], b[2]), (b[0] - n[0], b[1] - n[1], b[2])], 'chorro', [(-.5, L), (.5, L), (.5, L + k), (-.5, L + k)], .3); L += k
+mat('chorro', '#e4f1ee', '#bcdcdc', clase='agua', paso=2.); mat('agua_8', '#7fb9bd', '#a9d3d0', clase='agua', paso=(.80, 8)); mat('agua_12', '#7fb9bd', '#a9d3d0', clase='agua', paso=(1.16, 12))   # paso de estas dos: a qué distancia del centro caen los chorros y cuántos son
 def banca(h, x, y, g=0, l=1.9, azul='talavera', piedra='cantera'):
     """Banca de cantera con respaldo de azulejo; mira hacia -y antes de girar."""
     with h.suelto(x, y), h.en(x, y, 0, g):

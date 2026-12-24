@@ -3,7 +3,8 @@ python3 vida.py [CARPETA] [SALIDA]     CARPETA: ~/Movies/agua-gdl/ciudad-3d/osm-
 
 calles.gz, varint, metros por diez: 1) recorridos de coches: clase, un sentido (1), carriles, gente, avenida + 1, nombre, puntos y (dx, dy); si trae alturas, los decímetros sobre el suelo;
 los cruces, (cuántos decímetros después del anterior * 2 + turno del semáforo). 2) franjas: tipo, puntos y (dx, dy, medio ancho). Tipos en TIPOS.
-vida.json: avenidas de la leyenda, nombres de las calles, restaurantes y farmacias. modelos.gz: los coches, la banca y el arbusto de KayKit (Kay Lousberg, CC0)."""
+vida.json: avenidas de la leyenda, nombres de las calles, restaurantes y farmacias. modelos.gz: los coches, la banca y el arbusto de KayKit (Kay Lousberg, CC0).
+Después corre camellones.mjs --escribe: quita de calles.gz los camellones que quedarían encima de un carril."""
 import collections, gzip, hashlib, json, math, multiprocessing, re, struct, subprocess, sys
 from pathlib import Path
 import duckdb, numpy as np

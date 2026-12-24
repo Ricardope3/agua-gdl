@@ -8,7 +8,7 @@ t{i}-{j}.gz, varint; metros por ocho desde la esquina de la losa. Primero los cr
 qué salidas tiene (bits). Luego los nombres de calle (bytes y texto, uno por renglón) y las calles: cruce donde empieza (diferencia con la anterior), cruce donde acaba (menos el de inicio; el número de cruce es corrido en toda la ciudad, y el indice dice con cuál empieza cada losa),
 brazo de inicio + 16 * brazo de fin, banderas (clase - 5; + 8 un sentido, 16 enlace, 32 glorieta, 64 privada; + 128 * nivel, 0 túnel, 1 suelo, 2 puente; + 512 y 1024 si trae flechas de ida y de vuelta), carriles de ida + 8 * de vuelta, ancho de carril (cm / 5), velocidad (km/h / 5), nombre,
 flechas (3 bits por carril de izquierda a derecha: 4 izquierda, 2 derecho, 1 derecha) y los puntos (dx, dy). Al final, las vueltas que rodean algo: cruce, brazo de entrada + 16 * de salida, y sus puntos."""
-import collections, gzip, hashlib, json, math, sys, time
+import collections, gzip, hashlib, json, math, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np
 from scipy.sparse import coo_matrix
@@ -109,6 +109,36 @@ for _ in range(6):
     n = len(T); T = une(poda(T))
     if len(T) == n: break
 di('con salida', len(T), collections.Counter(t.cl for t in T), 'km', round(sum(largo(t.n) for t in T) / 1000), 'privadas', sum(t.priv for t in T))
+
+# ---- al eje pintado: el visor dibuja las calles de Overture y ésta es una copia más nueva de OpenStreetMap; donde una avenida cambió de trazo (el Periférico, casi 6 metros) los coches iban por el pasto ----
+def corre_al_eje():
+    tmp = Path(tempfile.mkdtemp()) / 'trazos.f32'; subprocess.run(['node', str(AQUI / 'trazos.mjs'), str(tmp)], check=True); g = np.fromfile(tmp, '<f4').reshape(-1, 5); tmp.unlink(); tmp.parent.rmdir()
+    d = g[:, 2:4] - g[:, :2]; l = np.hypot(*d.T); k = l > .3; g, d, l = g[k], d[k], l[k]; m = np.ceil(l / 3).astype(int) + 1; j = np.repeat(np.arange(len(g)), m); u = np.concatenate([np.linspace(0, 1, q) for q in m])
+    Q, R, K = g[j, :2] + d[j] * u[:, None], (d / l[:, None])[j], g[j, 4].astype(int); ar = cKDTree(Q); mueve, fijos, km = collections.defaultdict(list), set(), 0.
+    for t in T:
+        if t.niv: fijos.update(t.n)
+    for t in T:
+        if t.cl < 7 or t.niv or t.ring or largo(t.n) < 40: continue
+        p = P[t.n]; c = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; s = np.linspace(0, c[-1], int(c[-1] / 8) + 2); q = np.c_[np.interp(s, c, p[:, 0]), np.interp(s, c, p[:, 1])]; e = np.gradient(q, axis=0); e /= np.maximum(np.hypot(*e.T), 1e-6)[:, None]; N = np.c_[-e[:, 1], e[:, 0]]; o = np.full(len(s), np.nan)
+        for i, v in enumerate(ar.query_ball_point(q, 9.5)):
+            v = np.array(v, int); v = v[abs(R[v] @ e[i]) > .97] if len(v) else v; w = v[K[v] == t.cl] if len(v) else v; v = w if len(w) else v
+            if len(v): r = (Q[v] - q[i]) @ N[i]; z = abs((Q[v] - q[i]) @ e[i]) < 2.5; r = r[z]; o[i] = r[abs(r).argmin()] if len(r) else np.nan
+        ok = ~np.isnan(o)
+        if ok.mean() < .7 or np.median(abs(o[ok])) < .6: continue
+        km += c[-1] / 1000
+        for n, h in zip(t.n, c):
+            z = ok & (abs(s - h) < 34); i = abs(s - h).argmin()
+            if z.any(): mueve[n].append(N[i] * np.median(o[z]))
+    D = {n: np.mean(v, axis=0) for n, v in mueve.items() if n not in fijos}
+    for t in T:   # las que llegan a una movida la siguen, menos cada vez, en 40 metros
+        c = np.r_[0, np.cumsum(np.hypot(*np.diff(P[t.n], axis=0).T))]
+        for n, h in zip(t.n[1:-1], c[1:-1]):
+            if n in mueve or n in fijos: continue
+            v = sum((D[m] * (1 - x / 40) for m, x in ((t.n[0], h), (t.n[-1], c[-1] - h)) if m in mueve and m in D and x < 40), np.zeros(2))
+            if v.any(): D[n] = v
+    for n, v in D.items(): P[n] += v
+    di('al eje pintado', round(km, 1), 'km,', len(D), 'puntos, el que más', round(max(np.hypot(*v) for v in D.values()), 1), 'm')
+corre_al_eje()
 
 # ---- carriles: cuántos y de qué ancho, sin pasarse de lo pintado ni invadir la calle de junto ----
 def densa(p, paso):

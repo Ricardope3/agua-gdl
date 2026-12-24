@@ -180,13 +180,13 @@ def torre(h):
                 for x in u: h.moldura([(a, 0, b) for a, b in arco(x, zs, r, 0, pi, 12)], (0, -1, 0), [(0, -.02), (0, .05), (.05, .07), (.05, .03), (.12, .03), (.12, .07), (.14, .07), (.14, 0)], CA)
                 h.salomonica(W / 2, .14, .0, zs, .085, CA, .32, 6, 1., 6); h.corte(0, .50, zs - .14, [(0, 0), (.05, .03), (.05, .14)], CA); h.corte(W - .50, W, zs - .14, [(0, 0), (.05, .03), (.05, .14)], CA); h.punta(W / 2, H - .24, .20, .20, 'talavera', 0, .05)
                 for a, b in ((.50, W / 2 - .09), (W / 2 + .09, W - .50)): h.barandal([(a, .12), (b, .12)], 0, .78, 'h_corazon', FE, poste=False)
-        h.tapa(q, H - .02, 'encalado', abajo=True); h.farolillo(0, 0, H - .85, .55); h.cornisa(q, H, .42, .30, CA, True, .08); h.tapa(q, H + .43, CA)
+        h.tapa(q, H - .02, 'encalado', abajo=True); h.farolillo(0, 0, H - .85, .55); h.foco(0, 0, .15, (0, 0, H), 2.2, 150); h.cornisa(q, H, .42, .30, CA, True, .08); h.tapa(q, H + .43, CA)
         for x, y in q: h.remate(x * .90, y * .90, H + .42, .38, .95, CA)
         # tambor y cúpula
         z = H + .42; O = regular(0, 0, 1.52, 8); h.prisma(O, z, z + .52, TE); h.imposta(O, z + .42, .16, .14, CA)
         for k in range(8):
             with h.cara(O[k - 1], O[k], z): h.roseta(1.52 * tan(pi / 8), .22, .13, CA, 0, 6, .05)
-        pf = [(1.50, 0), (1.50, .30), (1.40, .62), (1.20, .98), (.90, 1.30), (.55, 1.55), (.28, 1.72), (.24, 1.80)]; h.torno(pf, 'zigzag', 0, 0, z + .58, n=16, filo=60)
+        pf = [(1.50, 0), (1.50, .30), (1.40, .62), (1.20, .98), (.90, 1.30), (.55, 1.55), (.28, 1.72), (.24, 1.80)]; h.torno(pf, 'zigzag', 0, 0, z + .58, n=16, filo=60); [h.foco(x, y, z + .14, (x * .4, y * .4, z + 1.8), .5, 116) for x, y in ((-1.0, -2.2), (1.0, -2.2), (-2.2, -.9), (-2.2, .9), (2.2, -.9), (2.2, .9))]
         for k in range(8): a = 2 * pi * (k + .5) / 8; h.tubo([(p * 1.015 * cos(a), p * 1.015 * sin(a), z + .58 + b) for p, b in pf], .055, CA, 5, False)
         h.torno([(.34, 0), (.34, .08), (.26, .12), (.26, .62), (.36, .68), (.36, .76), (.30, .80), (.24, 1.0), (.10, 1.22), (.05, 1.3)], CA, 0, 0, z + 2.36, n=8, suave=False);
         h.bola(0, 0, z + 3.62, .10, 'oro', 8, 6); h.tubo([(0, 0, z + 3.7), (0, 0, z + 4.75)], [.02, .008], 'fierro_n', 5); h.caja(-.32, -.008, z + 4.2, .32, .008, z + 4.225, 'fierro_n', base='fierro_n'); h.losa([(-.30, z + 4.32), (.02, z + 4.36), (.26, z + 4.30), (.14, z + 4.44), (.26, z + 4.58), (.02, z + 4.52), (-.16, z + 4.55)], -.006, .006, 'oro')
@@ -218,9 +218,13 @@ def jardin(h):
     for e in (-1, 1): J.orilla(h, [(e * 1.58, F + .3), (e * 1.58, -5.40)], an=.16, cerrado=False)
     g = np.linspace(pi + .16, 1.5 * pi - .32, 9); [J.orilla(h, [(e * -5.08 * cos(a), -.95 + 4.83 * sin(a)) for a in g], an=.16, cerrado=False) for e in (-1, 1)]
     for i in range(5):
-        with h.suelto(), h.nivel(2): y = F + .75 + i * 1.0; h.plano([(-.34, y, .075), (0, y - .34, .075), (.34, y, .075), (0, y + .34, .075)], 'talavera')
+        with h.suelto(), h.nivel(2): y = F + .75 + i * 1.0; c = [(-.30, y), (0, y - .30), (.30, y), (0, y + .30)]; h.barrido(c, [(.13, .058), (.10, .078), (0, .078)], 'cantera', True, tapas=False); h.plano([(*p, .078) for p in c], 'talavera')
     J.manto(h, rect(-1.62, F - .30, 1.62, F + .30), 'cantera', .075, den=.6)   # el umbral del portón
-    for x, y, z, m, w, g in ((-2.7, -5.4, .12, (-1.4, -.9, 6.8), 1.5, 62), (2.7, -5.4, .12, (1.4, -.9, 6.8), 1.5, 62), (5.4, -1.75, .12, (5.4, 0, 6.2), .8, 74), (9.7, -1.75, .12, (9.7, 0, 6.2), .8, 74), (-9.8, -2.2, .12, (-9.8, -.6, 8.4), 1.1, 60)): h.foco(x, y, z, m, w, g)
+    for x, y, z, m, w, g in (
+            (-2.9, -4.6, .7, (-1.6, -.9, 5.2), 3, 90), (2.9, -4.6, .7, (1.6, -.9, 5.2), 3, 90), (0, -5.6, .3, (0, -.9, 8.4), 7, 40),   # la portada
+            (5.2, -3.0, .7, (5.4, 0, 4.6), 3.6, 104), (10.4, -3.0, .7, (10.2, 0, 4.6), 3.6, 104), (7.8, -3.8, .7, (7.8, 0, 8.4), 9, 60),   # el ala
+            (-11.8, -3.6, .7, (-11.3, -.6, 4.6), 3.8, 104), (-7.8, -3.6, .7, (-8.3, -.6, 4.6), 3.8, 104), (-10.9, -4.4, .7, (-10.6, -.6, 9.4), 13, 42), (-8.7, -4.4, .7, (-9.0, -.6, 9.4), 13, 42), (-14.9, 1.6, .7, (-12, 1.6, 6), 7, 104)): h.foco(x, y, z, m, w, g)
+    for a in range(4): h.foco(-8.7 + .78 * cos(a * pi / 2 + .5), -5.5 + .78 * sin(a * pi / 2 + .5), .62, None, .25)
     # la fuente y sus cuatro cuadros
     cx, cy, R = -8.7, -5.5, 2.75; J.manto(h, circulo(cx, cy, R + .1, 28), 'grava', .05, den=.35); J.manto(h, rect(cx - 4.2, cy - .6, cx + 7.2, cy + .6), 'grava', .045, den=.35); J.manto(h, rect(cx - .6, cy - 4.2, cx + .6, cy + 4.6), 'grava', .045, den=.35); J.fuente8(h, cx, cy, 1.30, .54)
     for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
@@ -254,7 +258,7 @@ def jardin(h):
         with h.suelto(-5.5, 18.2), h.nivel(2): z = 1.80; c = [(x, y, z - al), (x + w, y + .03, z - al), (x + w, y, z), (x, y, z)]; h.plano(c, m); h.plano(c[::-1], m)
     for x, y, f in ((-3.4, 15.9, 'f_bugambilia'), (3.2, 15.9, 'f_geranio'), (11.2, 15.9, 'f_bugambilia'), (-11.2, 15.9, 'f_geranio')): J.maceton(h, x, y, flor=f)
     # árboles: palmas a los lados, para que la fachada se vea entera
-    for q in (('washingtonia', -14.7, -7.9, 0, 13.5), ('washingtonia', -15.0, -2.6, 0, 11.5), ('datilera', 14.2, 12.6, 0, 8.5), ('naranjo', 11.2, -8.1, 0, 3.6), ('naranjo', 3.9, -8.2, 0, 3.3), ('jacaranda', 8.6, 18.4, 0, 9.5), ('laurel', -13.6, 17.9, 0, 8.5), ('naranjo', 2.2, 18.6, 0, 3.8), ('bugambilia', -15.6, 1.6, 0, 3.0)): h.planta(*q[:4], q[4])
+    for q in (('washingtonia', -14.7, -7.9, 0, 13.5), ('washingtonia', 14.8, 18.2, 0, 15.0), ('datilera', 14.2, 12.6, 0, 8.5), ('naranjo', 11.2, -8.1, 0, 3.6), ('naranjo', 3.9, -8.2, 0, 3.3), ('jacaranda', 8.6, 18.4, 0, 9.5), ('laurel', -13.6, 17.9, 0, 8.5), ('naranjo', 2.2, 18.6, 0, 3.8), ('bugambilia', -15.6, 1.6, 0, 3.0)): h.planta(*q[:4], q[4])
 def ruta_(x0, x1, y, an): return rect(x0, y - an / 2, x1, y + an / 2)
 def modela(h):
     portada(h); portal(h); ala(h); torre(h); cuerpo(h)

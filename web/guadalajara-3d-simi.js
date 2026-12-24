@@ -70,7 +70,7 @@
 
   // t en segundos, o donde se deja la postura; solo, los campos que hacen falta (todos si no se dice)
   const TODOS = CAMPOS.map((_, i) => i), HUELLA = "x y g ap pt ia ib da db".split(" ").map((c) => I[c]);
-  const lee = (m, t, o, solo) => { const w = Math.floor(t / m.b), l = m.k; t -= w * m.b; let i = l.length - 1; while (l[i].t > t) i--; const a = l[i], c = l[i + 1] || l[0], L = a.dt, u = (t - a.t) / L, v = 1 - u, h0 = (1 + 2 * u) * v * v, h1 = u * v * v * L, h2 = u * u * (3 - 2 * u), h3 = -u * u * v * L; for (const j of solo) o[j] = h0 * a.p[j] + h1 * a.m[j] + h2 * c.p[j] + h3 * c.m[j]; if (m.v) o[I.g] += m.v * TAU * (w + (c === l[0] ? h2 : 0)); return o; };
+  const lee = (m, t, o, solo) => { const w = Math.floor(t / m.b), l = m.k; t = Math.max(0, t - w * m.b); let i = l.length - 1; while (l[i].t > t) i--; const a = l[i], c = l[i + 1] || l[0], L = a.dt, u = (t - a.t) / L, v = 1 - u, h0 = (1 + 2 * u) * v * v, h1 = u * v * v * L, h2 = u * u * (3 - 2 * u), h3 = -u * u * v * L; for (const j of solo) o[j] = h0 * a.p[j] + h1 * a.m[j] + h2 * c.p[j] + h3 * c.m[j]; if (m.v) o[I.g] += m.v * TAU * (w + (c === l[0] ? h2 : 0)); return o; };
   // cada ocho pulsos cambia de paso. El orden sale de la semilla de cada quien, y no repite uno hasta haberlos hecho todos
   const orden = (q, c) => q.o[c] ||= BAILE.map((_, i) => [azar(q.s * 3.1 + c * 17.3 + i * 5.7), i]).sort((a, b) => a[0] - b[0]).map((p) => p[1]), LISTA = BAILE.length;
   const cual = (q, n) => { const c = Math.floor(n / LISTA); let i = orden(q, c)[n - c * LISTA]; if (n % LISTA === 0 && BAILE[i] === BAILE[orden(q, c - 1)[LISTA - 1]]) i = (i + 5) % LISTA; return BAILE[i]; };

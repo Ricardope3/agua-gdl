@@ -70,7 +70,7 @@
       vec3 n = vec3(0., 0., 1.); float luz = 1., deja = 0.; vec2 s = vec2(dot(SOL.xy, U), dot(SOL.xy, N)) / SOL.z * .24, t = g + s * 4.1; t = g + s * alto(t);
       if (t.x > ${(K0 - R).toFixed(3)} && t.x < ${(K1 + R).toFixed(3)} && abs(t.y) < ${ANCHO}) { vec2 cr; float ro; vec2 h = panel(vec2(t.x - ${K0}, t.y + ${ANCHO}), max(px, .022), cr, ro); if (cr.y >= 0. && cr.y < ${HILERAS}. && cr.x >= 0. && cr.x < 12. - mod(cr.y, 2.)) { luz = 1. - h.x * h.y; deja = smoothstep(0., -1.6, g.y); } }
       luz *= mix(solea(p, n, 1.), 1., deja); float pie = 9.; for (int i = 0; i < 8; i++) pie = min(pie, length(g - vec2(uK[i], 0.))); a *= mix(.70, 1., smoothstep(.75, 1.5, pie));
-      vec3 s1 = noche(papel(a, SOL.z, luz, 1.)); if (uN > 0.) s1 += uN * KF * a * (farol(p.xy, .06) * 1.1 + .16 * exp(-pow(abs(g.y) / 9., 4.))); sale = vec4(bruma(s1, p), 1.); }`);
+      vec3 s1 = noche(papel(a, SOL.z, luz, 1.)); if (uN > 0.) s1 = mix(s1, a * vec3(1., .82, .56), uN * min(1., farol(p.xy, .05)) * .84); sale = vec4(bruma(s1, p), 1.); }`);
 
   // ---- tejido, troncos, banderas, postes ----
   // vértice: lugar, lugar en el tejido y qué es (0 cielo, 1 forro de hexágonos, 2 color liso, 3 pegado a un tronco, 4 foco) y color
@@ -81,10 +81,10 @@
         if (dentro) a = vec3(.60, .55, .56); else if (q.a > .3 && q.a < .7) a = ro > .82 ? vec3(.20, .17, .16) : ro > .62 ? vec3(.98, .76, .10) : ro > .46 ? vec3(.10, .31, .72) : ro > .26 ? vec3(.98, .76, .10) : vec3(.80, .11, .15);
         if (vG.z > .5) { if (!dentro) a *= mix(.72, 1., h.x) * mix(.86, 1., h.y); float g = vG.y * ${(TAU / 12 / P).toFixed(5)}; n = normalize(vec3(cos(g), sin(g), n.z * .8)); nl = max(dot(n, SOL), 0.); }
         else { if (q.a < .1) discard; if (q.a < .9) h.y = max(h.y, .94); al = h.x * h.y; if (al < .01) discard; if (vR.z < 0.) al = mix(al, h.x, .55);
-          float w = solea(p + SOL * .6, vec3(0., 0., 1.), 1.); vec3 s = a * mix(vec3(.70, .64, .69), vec3(1.06, 1.01, .94), w) * (.90 + .10 * h.y); s = noche(s); s += uN * a * vec3(1., .74, .46) * .52; sale = vec4(bruma(s, p), al); return; } }
+          float w = solea(p + SOL * .6, vec3(0., 0., 1.), 1.); vec3 s = a * mix(vec3(.70, .64, .69), vec3(1.06, 1.01, .94), w) * (.90 + .10 * h.y); s = noche(s); if (uN > 0.) s += uN * a * vec3(1., .78, .52) * (.09 + .74 * min(1., farol(p.xy, .05))); sale = vec4(bruma(s, p), al); return; } }
       else if (vG.z > 3.5) { vec3 s = noche(a * .96); s += uN * vec3(1., .80, .50); sale = vec4(bruma(s, p), 1.); return; }
       else { if (vG.z > 2.5) { a *= 1. - .05 * step(.5, fract(vG.y / .05)) * sube(.03, .012, px); n = normalize(vec3(cos(vG.x), sin(vG.x), n.z * .8)); nl = max(dot(n, SOL), 0.); } }
-      float w = nl > 0. ? solea(p, n, 1.) : 0.; vec3 s = noche(papel(a, nl, w, .94 + .06 * n.z)); s += uN * a * vec3(1., .72, .42) * (.34 + .16 * n.z); sale = vec4(bruma(s, p), 1.); }`);
+      float w = nl > 0. ? solea(p, n, 1.) : 0.; vec3 s = noche(papel(a, nl, w, .94 + .06 * n.z)); if (uN > 0.) s += uN * a * vec3(1., .76, .48) * (.06 + .62 * min(1., farol(p.xy, .05))) * (.72 + .28 * n.z); sale = vec4(bruma(s, p), 1.); }`);
   const PM = C.compila(`layout(location=0) in vec3 p; uniform mat4 uVP; void main() { gl_Position = uVP * vec4(p, 1.); }`, `void main() {}`);
 
   const PASO = 28, malla = () => { const v = []; return { v, get n() { return v.length / 7; }, pon(p, g, k) { v.push(p[0], p[1], p[2], g[0], g[1], g[2], k ? (lim(k[0] * 255, 0, 255) | 0) | (lim(k[1] * 255, 0, 255) | 0) << 8 | (lim(k[2] * 255, 0, 255) | 0) << 16 : 0); }, tri(a, b, c, k, g) { for (const p of [a, b, c]) this.pon(p, g === 4 ? [0, 0, 4] : [g ? p[3] : 0, p[2], g ? 3 : 2], k); }, cuad(a, b, c, d, k, g) { this.tri(a, b, c, k, g); this.tri(a, c, d, k, g); },
@@ -114,7 +114,7 @@
     for (let j = 0; j < np; j++) { const t = gi + TAU * j / np, c = Math.cos(t), s = Math.sin(t), an = 1.7 / np; m.tri(en(c * .12, s * .12, .012), en(c * .72 - s * an * .62, s * .72 + c * an * .62, .028), en(c * .72 + s * an * .62, s * .72 - c * an * .62, .028), ko); m.tri(en(c * .72 - s * an * .62, s * .72 + c * an * .62, .028), en(c, s, .008), en(c * .72 + s * an * .62, s * .72 - c * an * .62, .028), ko); }
     for (let j = 1; j < 5; j++) { const t = (q) => [Math.cos(q * TAU / 6) * .26, Math.sin(q * TAU / 6) * .26]; m.tri(en(...t(0), .035), en(...t(j), .035), en(...t(j + 1), .035), corazon); } } };
 
-  const GRIS = [.80, .785, .75], ACERO = [.20, .21, .24], CUERDA = [.90, .87, .80];
+  const GRIS = [.86, .845, .81], ZOCLO = [.62, .605, .58], ACERO = [.20, .21, .24], CUERDA = [.90, .87, .80];
   // los postes que levantan las orillas: uno a cada lado entre tronco y tronco y en las puntas, nunca en las calles que cruzan
   const POSTES = [K0 - 1.2, 37.4, 67.1, 90.5, 115.8, 134.2, 149.6, 171, 199.4, K1 + 1.4];
   const levanta = function* (m) { for (let t = 0; t < 8; t++) { yield; const T = fuste(m, t); if (BANDERA[t]) for (const lado of [0, Math.PI]) pega(m, T, Math.atan2(UY, UX) + lado, 2.2, t ? .52 : .62, t ? .72 : .83, t ? .05 : .10, BANDERA[t]);
@@ -126,7 +126,7 @@
     for (const l of [1, -1]) { yield; for (let k = K0; k < K1; k += 2) tubo(m, [orilla(k, l * 4.42), orilla(Math.min(K1, k + 2), l * 4.42)], .017, 3, CUERDA); const e = l > 0 ? K0 : K1; for (let q = -4.4; q < 4.3; q += 1.1) tubo(m, [orilla(e, q), orilla(e, q + 1.1)], .02, 3, CUERDA); }
     for (let i = 0; i < POSTES.length; i++) { yield; const k = POSTES[i], punta = i === 0 || i === POSTES.length - 1; for (const l of [1, -1]) { const [x, y0] = xy(k, l * 5.3), z = altura(x, y0), H = 5.1, c = (h, e) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + (UX * p + UY * q) * e, y0 + (UY * p - UX * q) * e, z + h]);
         if (punta) { for (let j = 0; j < 4; j++) { const A = c(-.1, .56)[j], B = c(-.1, .56)[(j + 1) % 4], D = c(1.02, .50)[(j + 1) % 4], F = c(1.02, .50)[j], g0 = (FT + 16 * 8 + 2) * R, u = j * 3 * P; for (const [q, gx, gy] of [[A, 4, 0], [B, 4, 3], [D, 0, 3], [A, 4, 0], [D, 0, 3], [F, 0, 0]]) m.pon(q, [g0 + gx * R, u + gy * P, 1]); } m.cuad(...c(1.02, .50), PAL.w); }
-        else { const A = c(-.1, .54), B = c(1.0, .33); for (let j = 0; j < 4; j++) m.cuad(A[j], A[(j + 1) % 4], B[(j + 1) % 4], B[j], GRIS); m.cuad(...B, GRIS); }
+        else { const L = [c(-.1, .37), c(.10, .37), c(.10, .335), c(.90, .20), c(.95, .15)]; for (let e = 0; e < 4; e++) for (let j = 0; j < 4; j++) m.cuad(L[e][j], L[e][(j + 1) % 4], L[e + 1][(j + 1) % 4], L[e + 1][j], e ? GRIS : ZOCLO); m.cuad(...L[4], GRIS); }
         tubo(m, [[x, y0, z + .9], [x, y0, z + H]], .055, 6, ACERO); tubo(m, [[x, y0, z + H - .15], orilla(lim(k, K0, K1), l * 4.42)], .012, 3, CUERDA); if (punta) { const [x1, y1] = xy(k + (i ? 1 : -1) * 2.6, l * 6.6); tubo(m, [[x, y0, z + H - .1], [x1, y1, altura(x1, y1)]], .014, 3, CUERDA); } } }
     yield* planta(m); yield* cafe(m); };
   // ---- árboles, macetas y café: dónde está cada tronco y qué tan ancha es su copa se leyó en la foto de satélite; la forma, en los videos ----
@@ -195,8 +195,11 @@
   C.capas.push({ avanza, pinta: ({ ojo }) => { if (!veo(ojo)) return false; const e = lim(Math.round((kq(ojo[0], ojo[1])[0] - K0) / R) + 1, 0, NK), n = NQ * 6; C.usa(PT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       if (e < NK) { gl.bindVertexArray(G.baja); gl.drawElements(gl.TRIANGLES, (NK - e) * n, gl.UNSIGNED_SHORT, 0); } if (e > 0) { gl.bindVertexArray(G.sube); gl.drawElements(gl.TRIANGLES, e * n, gl.UNSIGNED_SHORT, 0); } gl.disable(gl.BLEND); gl.depthMask(true); gl.bindVertexArray(null); return false; } });
   // contra qué se choca al andar en coche
-  C.solidos.push((x0, y0, x1, y1, pon) => { const si = (x, y) => x > x0 && x <= x1 && y > y0 && y <= y1; for (const k of TRONCOS) { const [x, y0_] = xy(k, 0); if (si(x, y0_)) pon(x, y0_, .85, .85, 1, 0, 4, 0); } for (const k of POSTES) for (const l of [1, -1]) { const [x, y0_] = xy(k, l * 5.3); if (si(x, y0_)) pon(x, y0_, .55, .55, UX, UY, 1.05, 0); }
+  C.solidos.push((x0, y0, x1, y1, pon) => { const si = (x, y) => x > x0 && x <= x1 && y > y0 && y <= y1; for (const k of TRONCOS) { const [x, y0_] = xy(k, 0); if (si(x, y0_)) pon(x, y0_, .85, .85, 1, 0, 4, 0); } for (const [i, k] of POSTES.entries()) for (const l of [1, -1]) { const [x, y0_] = xy(k, l * 5.3); if (si(x, y0_)) pon(x, y0_, i && i < POSTES.length - 1 ? .37 : .55, i && i < POSTES.length - 1 ? .37 : .55, UX, UY, 1.02, 0); }
     for (const [k, q, , , , a] of ARBOLES) if (a) { const [x, y0_] = xy(k, q); if (si(x, y0_)) pon(x, y0_, a, a, UX, UY, .47, 0); } for (const [x, y0_, g, a] of SOMBRILLAS) if (si(x, y0_)) { pon(x, y0_, .24, .24, Math.cos(g), Math.sin(g), 3, 1); for (const l of [-1.17, 1.17]) pon(x + l * Math.cos(g), y0_ + l * Math.sin(g), .4, .4, Math.cos(g), Math.sin(g), .75, 1); } for (const [x, y0_, g] of cajones) if (si(x, y0_)) pon(x, y0_, .7, .25, Math.cos(g), Math.sin(g), .5, 0);
     for (const l of [-1, 1]) { const [x, y0_] = arcos(8.85 * l, 0); if (si(x, y0_)) pon(x, y0_, 3.8, 1.2, Math.cos(AG), Math.sin(AG), 9, 0); } { const [x, y0_] = arcos(-1.2, 19.1); if (si(x, y0_)) pon(x, y0_, 8, 8, Math.cos(AG), Math.sin(AG), .8, 0); } for (const [x, y0_] of pretil) if (si(x, y0_)) pon(x, y0_, .6, .6, 1, 0, 1, 0); });
+  // de noche: cuatro reflectores a ras de piso alumbran cada tronco y el tejido que tiene encima; los focos de las sombrillas, sus mesas; y el arco, su paso
+  const PIES = TRONCOS.map((k) => xy(k, 0)); C.luces.push({ c: [...PIES.flatMap(([x, y]) => [[x, y, 6.5, .58], [x, y, 11.5, .30]]), ...SOMBRILLAS.map(([x, y]) => [x, y, 6, .62]), [...arcos(0, 1), 12, .60], [...arcos(-1.2, 19.1), 16, .42]],
+    f: PIES.flatMap(([x, y]) => [0, 1, 2, 3].map((i) => { const a = (i + .5) * TAU / 4, u = x + 1.25 * Math.cos(a), v = y + 1.25 * Math.sin(a); return [u, v, altura(u, v) + .14, .15, 1, .84, .58]; })) }); C.alumbra();
   return () => ({ zapopan: G ? G.tris : 0, zapopanLimpio: [limpio.carpas, limpio.arboles, limpio.gente] });
 });

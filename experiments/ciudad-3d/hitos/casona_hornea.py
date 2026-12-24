@@ -20,7 +20,7 @@ if nombre == 'comun':
         c = d[n]; x, y, z = (0, 1408, 512) if n == 'cancel' else (i % 4 * 256, i // 4 * 256, 256); q[y:y + z, x:x + z] = im[c['y']:c['y'] + c['l'], c['x']:c['x'] + c['l']]
         if 'tx' in c: k = i - len(ck.he.DIBUJOS); q[1280:1408, k * 128:k * 128 + 128] = im[c['ty']:c['ty'] + 128, c['tx']:c['tx'] + 128]
     guarda_webp(q, WEB / 'recortes.webp', op('--calidad-imagen', 88)); az = np.concatenate([(np.clip(f(256), 0, 1)[::-1] * 255 + .5).astype(np.uint8) for f, _ in ck.he.AZULEJOS.values()], 0); guarda_webp(az, WEB / 'azulejos.webp', op('--calidad-imagen', 88)); sys.stdout.flush(); os._exit(0)
-mod = importlib.import_module('casona_' + nombre); L = lu.LOTES[nombre]
+mod = importlib.import_module(('centro_' if nombre in lu.CENTRO else 'casona_') + nombre); L = lu.LOTES[nombre]; WEB = WEB.parent / 'centro' if nombre in lu.CENTRO else WEB; WEB.mkdir(exist_ok=True)
 ambiente(); sol = sys.modules['estudio'].sol; h = ck.Casona(); h.lote = L
 if '--cuenta' in a or '--revisa' in a:   # en qué función se van los triángulos
     cu = collections.Counter(); lin = {}; f0 = ck.Casona.f; suyos = {mod.__file__, str(Path(__file__).resolve().parent / 'casona_jardin.py')}
@@ -30,7 +30,10 @@ mod.modela(h); casa = len(h.F)
 if '--casa' not in a and hasattr(mod, 'jardin'): mod.jardin(h)
 FM, FR, FL = np.array(h.FM), np.array(h.FR, bool), np.array(h.FL); nt = np.array([len(f) - 2 for f in h.F])
 dice(nombre, len(h.P), 'vértices,', nt.sum(), 'triángulos: casa', nt[:casa].sum(), 'y jardín', nt[casa:].sum(), '; por nivel', *(int(nt[FL == k].sum()) for k in (1, 2, 3)), ';', len(h.cartas), 'cartas,', len(h.vent), 'ventanas,', len(h.plantas), 'plantas,', len(h.focos), 'focos')
-if '--cuenta' in a: print(*(f'{v:6d} {k}' for k, v in cu.most_common(44)), sep='\n'); sys.stdout.flush(); os._exit(0)
+if '--cuenta' in a:   # --nivel 1: solo lo que se ve de lejos
+    k = int(op('--nivel', 0)); cu = collections.Counter()
+    for i, c in lin.items(): cu[c.split()[0]] += int(nt[i]) if k in (0, FL[i]) else 0
+    print(*(f'{v:6d} {c}' for c, v in cu.most_common(44) if v), sep='\n'); sys.stdout.flush(); os._exit(0)
 if '--revisa' in a:   # de cada cara opaca salen rayos por los dos lados: si por atrás se llega al cielo y por el frente no, está volteada
     from mathutils.bvhtree import BVHTree
     opaca = np.array([ck.MATS[m]['clase'] not in ('fierro', 'hoja') for m in h.mats])[FM]; PV = [Vector(p) for p in h.P]; sel = np.where(opaca)[0]; ar = BVHTree.FromPolygons(PV, [h.F[f] for f in sel], epsilon=0.); az = np.random.default_rng(4); D = az.normal(size=(14, 3)); D /= np.linalg.norm(D, axis=1, keepdims=True); D = [Vector(d) for d in D]; malas = collections.Counter(); quien = {}
@@ -97,10 +100,9 @@ def malla_bl(caras, nom, uvs=None):
     ix = np.concatenate([np.arange(ini[f], ini[f + 1]) for f in caras]); us, l = np.unique(LV[ix], return_inverse=True); me = bpy.data.meshes.new(nom); n = nl[caras]; me.vertices.add(len(us)); me.vertices.foreach_set('co', P[us].astype(np.float32).ravel()); me.loops.add(len(l)); me.loops.foreach_set('vertex_index', l.astype(np.int32)); me.polygons.add(len(n)); me.polygons.foreach_set('loop_start', np.r_[0, np.cumsum(n)[:-1]].astype(np.int32)); me.polygons.foreach_set('loop_total', n.astype(np.int32)); me.polygons.foreach_set('material_index', FM[caras].astype(np.int32)); me.polygons.foreach_set('use_smooth', np.ones(len(n), bool)); me.uv_layers.new(name='m').data.foreach_set('uv', M[LV[ix]].astype(np.float32).ravel())
     if uvs is not None: v = uvs[ix] / RES; me.uv_layers.new(name='atlas').data.foreach_set('uv', np.c_[v[:, 0], 1 - v[:, 1]].astype(np.float32).ravel())
     me.update(calc_edges=True); me.normals_split_custom_set_from_vertices(N[us].astype(np.float32).tolist()); [me.materials.append(bpy.data.materials[m]) for m in h.mats]; o = bpy.data.objects.new(nom, me); sc.collection.objects.link(o); return o
-luces = T / f'{nombre}.luz.npz'
-if '--malla' in a:
-    d = np.load(luces); assert str(d['huella']) == huella, 'cambió la forma: hay que hornear'; F, G, S, Nn = d['F'], d['G'], d['S'], d['N']; noche_max = float(d['nm'])
-else:
+luces = T / f'{nombre}.luz.npz'; lamparas = '--noche' in a   # --noche: la luz de día se queda y solo se hornean otra vez las lámparas
+if '--malla' in a or lamparas: d = np.load(luces); assert str(d['huella']) == huella, 'cambió la forma: hay que hornear'; F, G, S, Nn = d['F'], d['G'], d['S'], d['N']; noche_max = float(d['nm'])
+if '--malla' not in a:
     X = malla_bl(unicas, 'unicas', ul); copias = np.where(FR)[0]; Y = malla_bl(copias, 'copias') if len(copias) else None; suelo = kit.Hito(); suelo.tapa(rect(-90, -90, 90, 90), -.05, 'laja')
     for v in L.get('vecinos', ()): suelo.prisma(v[0], 0, v[1], 'encalado')
     objeto(suelo, (False, True), 'suelo'); E2 = RES * 2; im = bpy.data.images.new('horno', E2, E2, float_buffer=True, alpha=True); im.generated_color = (0, 0, 0, 0); im.colorspace_settings.name = 'Non-Color'; im.alpha_mode = 'STRAIGHT'
@@ -108,17 +110,17 @@ else:
     X.data.uv_layers.active = X.data.uv_layers['atlas']; bpy.ops.object.select_all(action='DESELECT'); X.select_set(True); bpy.context.view_layer.objects.active = X; cy.use_denoising = False; b = sc.render.bake; b.margin = 0; b.use_clear = True; mundo = sc.world.node_tree.nodes['Background']; k = op('--calidad', 1.)
     def pasa(tipo, mu, **q): cy.samples = max(1, int(mu * k)); bpy.ops.object.bake(type=tipo, **q); r = lee(im).copy(); dice('horneado', tipo, *q.get('pass_filter', ())); return r
     def junta(v, m): m = m[..., None].astype(np.float32) if v.ndim == 3 else m.astype(np.float32); z = v * m; s = lambda t: t[::2, ::2] + t[1::2, ::2] + t[::2, 1::2] + t[1::2, 1::2]; n = s(m); return np.where(n > 0, s(z) / np.maximum(n, 1e-6), 0), (n if v.ndim == 2 else n[..., 0]) > 0
-    mundo.inputs[0].default_value = (1, 1, 1, 1); sol.hide_render = True; r = pasa('NORMAL', 1, normal_space='OBJECT'); hay = r[..., 3] > .5; nn = r[..., :3] * 2 - 1; cielo = pasa('DIFFUSE', 96, pass_filter={'DIRECT'})[..., :3].mean(2)
-    mundo.inputs[1].default_value = 0.; sol.hide_render = False; sol.data.color = (1, 1, 1); sol.data.energy = pi; dl = lu.gira(SOL, -L['g']); nls = nn @ dl; di = pasa('DIFFUSE', 20, pass_filter={'DIRECT'})[..., 0]; bien = hay & (nls > .06); sombra = np.clip(di / np.maximum(nls, .06), 0, 1)
-    mundo.inputs[1].default_value = .55; mundo.inputs[0].default_value = (.86, .93, 1.08, 1); sol.data.color = (1., .95, .86); sol.data.energy = pi * 1.0; reb = pasa('DIFFUSE', 72, pass_filter={'INDIRECT'})[..., :3].mean(2); vivo = hay & (cielo + reb * .62 > .03); bien &= vivo   # lo que tapa otra pieza no cuenta: se llena con lo de junto
+    mundo.inputs[0].default_value = (1, 1, 1, 1); sol.hide_render = True; r = pasa('NORMAL', 1, normal_space='OBJECT'); hay = r[..., 3] > .5; nn = r[..., :3] * 2 - 1; cielo = pasa('DIFFUSE', 24 if lamparas else 96, pass_filter={'DIRECT'})[..., :3].mean(2); vivo = hay & (cielo > .03)
+    if not lamparas: mundo.inputs[1].default_value = 0.; sol.hide_render = False; sol.data.color = (1, 1, 1); sol.data.energy = pi; dl = lu.gira(SOL, -L['g']); nls = nn @ dl; di = pasa('DIFFUSE', 20, pass_filter={'DIRECT'})[..., 0]; bien = hay & (nls > .06); sombra = np.clip(di / np.maximum(nls, .06), 0, 1)
+    if not lamparas: mundo.inputs[1].default_value = .55; mundo.inputs[0].default_value = (.86, .93, 1.08, 1); sol.data.color = (1., .95, .86); sol.data.energy = pi * 1.0; reb = pasa('DIFFUSE', 72, pass_filter={'INDIRECT'})[..., :3].mean(2); vivo = hay & (cielo + reb * .62 > .03); bien &= vivo   # lo que tapa otra pieza no cuenta: se llena con lo de junto
     mundo.inputs[1].default_value = 0.; sol.hide_render = True
     for m in bpy.data.materials:
         e = m.node_tree and m.node_tree.nodes.get('de_noche')
         if e: e.inputs[1].default_value = 5. if ck.MATS[m.name].get('enciende') else 14. if ck.MATS[m.name]['clase'] == 'lampara' else 0.
     for i, (p, m, w, g, r) in enumerate(h.focos): luz('SPOT' if m else 'POINT', f'foco{i}', p, m, energy=w * (160 if m else 60), color=(1, 1, 1), shadow_soft_size=r, **({'spot_size': radians(g), 'spot_blend': .8} if m else {}))
-    noc = pasa('DIFFUSE', 128, pass_filter={'DIRECT', 'INDIRECT'})[..., :3].mean(2)
-    nz = nn[..., 2]; abierto = (1 + nz) / 2 + (1 - nz) / 2 * .5; amb = (cielo * 1. + reb * .62) / np.maximum(abierto, .3); parte = np.clip(reb * .62 / np.maximum(cielo + reb * .62, .02), 0, 1); noche_max = float(np.percentile(noc[hay], 99.6)) or 1.
-    F, m0 = junta(amb, vivo); G, _ = junta(parte, vivo); S, ms = junta(sombra, bien); Nn, _ = junta(noc, vivo); ll = lambda v, m: rellena(np.dstack([v, v, v, m.astype(np.float32)]))[..., 0]; F, G, S, Nn = ll(F, m0), ll(G, m0), ll(S, ms), ll(Nn, m0); np.savez(luces, F=F, G=G, S=S, N=Nn, nm=noche_max, huella=huella); dice('ambiente', *np.percentile(F[m0], (2, 25, 50, 75, 98)).round(2), '; noche máx', round(noche_max, 2))
+    noc = pasa('DIFFUSE', 128, pass_filter={'DIRECT', 'INDIRECT'})[..., :3].mean(2); noche_max = float(np.percentile(noc[hay], 99.6)) or 1.; ll = lambda v, m: rellena(np.dstack([v, v, v, m.astype(np.float32)]))[..., 0]
+    if not lamparas: nz = nn[..., 2]; abierto = (1 + nz) / 2 + (1 - nz) / 2 * .5; amb = (cielo * 1. + reb * .62) / np.maximum(abierto, .3); parte = np.clip(reb * .62 / np.maximum(cielo + reb * .62, .02), 0, 1); F, m0 = junta(amb, vivo); G, _ = junta(parte, vivo); S, ms = junta(sombra, bien); F, G, S = ll(F, m0), ll(G, m0), ll(S, ms)
+    Nn, mn = junta(noc, vivo | hay & (noc > .02) if lamparas else vivo); Nn = ll(Nn, mn); np.savez(luces, F=F, G=G, S=S, N=Nn, nm=noche_max, huella=huella); dice('ambiente', *np.percentile(F[mn], (2, 25, 50, 75, 98)).round(2), '; noche', *np.percentile(Nn[mn], (25, 50, 75, 98)).round(3), 'máx', round(noche_max, 2))
 
 # ---- la imagen de la luz ----
 medio = lambda v: (v[::2, ::2] + v[1::2, ::2] + v[::2, 1::2] + v[1::2, 1::2]) / 4
@@ -131,7 +133,7 @@ guarda_webp(hoja, WEB / f'{nombre}.webp', op('--calidad-imagen', 84))
 usados = [m for m in h.mats if (FM == h.mats.index(m)).any()]; cod = {h.mats.index(m): i for i, m in enumerate(usados)}; assert len(usados) < 128 and len(h.vent) < 255 and len(h.anclas) < 255
 capas = dict(piedra=ck.CAPAS, azulejo=list(ck.he.AZULEJOS), fierro=ck.RECORTES, hoja=ck.RECORTES, ventana=[None], agua=ck.CAPAS, lampara=ck.CAPAS); hx = lambda c: [round(int(c[i:i + 2], 16) / 255, 4) for i in (1, 3, 5)]; pal = []
 for m in usados: q = ck.MATS[m]; cl = ck.CLASES.index(q['clase']); pal += [*hx(q['c']), cl, *hx(q['c2']), capas[q['clase']].index(q['capa']) if q['clase'] != 'ventana' else int(bool(q.get('enciende'))), *hx(q['cj']), q['rel'], round(1 / q['paso'][0], 4), round(1 / q['paso'][1], 4), 0, 0]
-calado = np.array([ck.MATS[m]['clase'] in ('fierro', 'hoja') for m in h.mats])[FM]; orden_ = np.lexsort((np.arange(len(FL)), FL, calado)); tr = []; cortes = []
+calado = np.array([ck.MATS[m]['clase'] in ('fierro', 'hoja') or m == 'chorro' for m in h.mats])[FM]; orden_ = np.lexsort((np.arange(len(FL)), FL, calado)); tr = []; cortes = []
 for c in (False, True):
     for n in (1, 2, 3): sel = orden_[(calado[orden_] == c) & (FL[orden_] == n)]; [tr.append((h.F[f][0], h.F[f][i], h.F[f][i + 1], cod[FM[f]])) for f in sel for i in range(1, len(h.F[f]) - 1)]; cortes.append(len(tr) * 3)
 tr = np.array(tr, np.int64); cv = np.zeros(len(P), np.int64); 

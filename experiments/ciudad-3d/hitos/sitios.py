@@ -5,8 +5,9 @@ from pathlib import Path
 PLANTAS = json.load(open(Path(__file__).with_name('plantas.json')))
 # dónde va el origen de cada modelo; sus ejes son los del mapa (cada módulo gira lo suyo, para que el sol le dé donde es)
 HITOS = {'catedral': (143.9, 791.), 'expiatorio': (-1048.1, 374.2), 'basilica': (-4566.8, 5628.5), 'puente': (-4677.4, -618.4), 'cabanas': (1087.6, 772.75), 'degollado': (398.31, 781.8),
-    'arcos': (-3758.79, 454.42), 'minerva': (-4022.15, 452.1), 'akron': (-11876.5, 1188.5), 'jalisco': (2112.64, 3899.31), 'andador': (3802, -3358),
+    'arcos': (-3758.79, 454.42), 'minerva': (-4022.15, 452.1), 'akron': (-11876.5, 1188.5), 'jalisco': (2112.64, 3899.31), 'andador': (3802, -3358), 'parian': (3968, -3408),
     'zapopan_arcos': (-4131.4, 5534.6),
+    'centro_quiosco': (189.8, 692.9),
     # Tonalá: la Plaza Cihualpilli
     'santuario': (11105.2, -4952.), 'tonala': (11150., -4950.), 'tonala_palacio': (11123.3, -4905.8), 'tonala_mercado': (11174.0, -4921.3), 'juarez': (11150.0, -4997.5), 'parga': (11209.3, -4951.9), 'parroquia': (11279.6, -5016.5)}
 # pedazos de suelo que se pintan a detalle: centro, medidas (largo, ancho) y giro en grados
@@ -54,6 +55,8 @@ QUITA = [q[0] for k in PLANTAS for q in PLANTAS[k]] + [_circulo(-4024, 452, 27),
     [[3764.1, -3412.7], [3800.2, -3412.1], [3799.3, -3361.4], [3756.7, -3362.1], [3758.1, -3445.7], [3767.4, -3445.5], [3766.9, -3415], [3764.2, -3415.1], [3764.1, -3412.7]],
     [[3843.9, -3384.4], [3861.4, -3384.4], [3861.4, -3363], [3831.4, -3363], [3831.4, -3384.2], [3837.8, -3384.3], [3837.8, -3380.5], [3843.9, -3380.5], [3843.9, -3384.4]],
     [[3842.5, -3380.6], [3838.7, -3380.7], [3838.8, -3390.8], [3842.6, -3390.8], [3842.5, -3380.6]],
+    # El Parián, Tlaquepaque (hitos/parian.py), hasta la banqueta: la manzana y los árboles genéricos de sus orillas
+    [[3924.5, -3448.9], [3996.3, -3451.3], [4000.3, -3448.0], [4003.2, -3377.5], [4004.5, -3364.0], [3924.5, -3364.0], [3924.5, -3448.9]],
     # cajas sueltas en las plazas: quioscos, techos y marquesinas que en 3D salían como casas
     *(_circulo(x, y, 4) for x, y in ((130, 691), (190, 693), (187, 656), (111, 738), (89, 736), (534, 798), (-4521, 5659), (-4501, 5673), (-4465, 5632), (-4516, 5589), (-4527, 5632))),
     # el Andador 20 de Noviembre de Zapopan: sus árboles genéricos, y las cuatro carpas de café que OpenStreetMap cuenta como casas. Las casas de los dos lados se quedan hasta que tengan sus fachadas

@@ -1,8 +1,8 @@
-"""Calles, parques y agua en trazos, por losa de 2 km, para dibujar el suelo de cerca en web/guadalajara-3d.js.  python3 calles.py CARPETA SALIDA
+"""Calles, parques y agua en trazos, por losa de 2 km, para dibujar el suelo de cerca en web/guadalajara-3d.js.  python3 calles.py CARPETA SALIDA [trazos.bin]
 CARPETA es mapa-pintado/ciudad (calles.parquet, uso.parquet y agua.parquet, de Overture Maps). Lo corre hornea.py; escribe c{i}-{j}.gz.
 Archivo: u32 líneas, puntos, anillos, puntos de anillo; luego columnas: clase u8, cuenta u16; x e y en 1/16 m desde el centro de la losa (diferencias, bytes bajos y luego altos);
 y, por punto de línea, la clase más ancha que lo cruza (255: no es esquina)."""
-import gzip, struct, sys
+import gzip, json, struct, sys
 from pathlib import Path
 import duckdb, numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'animacion/terreno-pintado'))
@@ -73,13 +73,30 @@ def sin_plazas(lin, cla, pol, uso):
         for s, t in zip(z[::2], z[1::2]):
             if t - s > 2: L.append(Q[a + s:a + t]); C.append(cla[i])
     print('veredas cortadas en una plaza', len(fuera)); return [p for i, p in enumerate(lin) if i not in fuera] + L, [c for i, c in enumerate(cla) if i not in fuera] + C
-def main(D, S):
-    con = duckdb.connect(); X0, Y1, LS = 645000., 2303000., 2000.
+def bajo_tierra():
+    """Los tramos que van en túnel, de niveles.json (niveles.py): pares de puntos en grados por 1e7, los mismos de Overture porque los dos vienen de OpenStreetMap."""
+    s = set()
+    for w in json.load(open(Path(__file__).resolve().parent / 'niveles.json'))['tuneles']: q = list(map(tuple, w)); s |= {(a, b) if a < b else (b, a) for a, b in zip(q, q[1:])}
+    return s
+def main(D, S, R=None):
+    """R: dónde dejar trazos.bin, el eje de cada calle, para que losas.c le quite a las casas lo que se mete en ella."""
+    con = duckdb.connect(); X0, Y1, LS = 645000., 2303000., 2000.; tun = bajo_tierra(); enterrados = 0
     fil = con.execute(f"select class, g from '{D}/calles.parquet'").fetchall(); lin, cla = [], []
     for c, g in fil:
         k = CLASE.get(c)
         if k is None: continue
-        for p in partes(bytes(g))[1]: lin.append(p); cla.append(k)
+        for p in partes(bytes(g))[1]:
+            if 4 <= k <= 11:   # lo que va en túnel no se pinta en la superficie: se parte la línea
+                q = list(map(tuple, np.round(p * 1e7).astype(np.int64).tolist())); v = [((a, b) if a < b else (b, a)) in tun for a, b in zip(q, q[1:])]
+                if any(v):
+                    enterrados += sum(v); a = 0
+                    while a < len(v):
+                        if v[a]: a += 1; continue
+                        b = a
+                        while b < len(v) and not v[b]: b += 1
+                        lin.append(p[a:b + 1]); cla.append(k); a = b
+                    continue
+            lin.append(p); cla.append(k)
     pol, uso = [], []
     for c, g in con.execute(f"select class, g from '{D}/uso.parquet'").fetchall():
         k = USO.get(c); t, ps = partes(bytes(g))
@@ -96,10 +113,11 @@ def main(D, S):
     nodo = np.full(len(grado), -1); nodo[grado >= 3] = np.arange((grado >= 3).sum()); e = np.flatnonzero(esq); m, k = nodo[w[e]], cla[de][e]
     A = np.bincount(m * 16 + k, brazo[e], minlength=16 * (m.max() + 1)).reshape(-1, 16); r = np.arange(len(A)); mayor = lambda A: np.where(A.max(1) > 0, 15 - (A[:, ::-1] > 0).argmax(1), 255); m1 = mayor(A); c1 = A[r, m1]; A[r, m1] = 0; m2 = mayor(A)
     q = np.full(len(P), 255); q[e] = np.where((k < m1[m]) | (c1[m] >= 3), m1[m], m2[m])
-    T = {}
+    T, ejes = {}, []
     for i in np.argsort(cla, kind='stable'):
         a, b = ini[i], ini[i + 1]; p, e = P[a:b], q[a:b]; s = simple(p, e < 255, .3); p, e = p[s], e[s]; L = np.hypot(*np.diff(p, axis=0).T)
         if len(p) < 2 or L.sum() < 1: continue
+        if 4 <= cla[i] <= 11: ejes.append(struct.pack('<3i', cla[i], len(p), 0) + p.astype('<f8').tobytes())
         if L.max() > 400:   # tramos muy largos: se parten para que quepan en 1/16 m
             pp, ee = [p[:1]], [e[:1]]
             for k in range(len(L)): m = int(L[k] // 400) + 1; t = np.arange(1, m + 1)[:, None] / m; pp.append(p[k] + (p[k + 1] - p[k]) * t); ee.append(np.r_[np.full(m - 1, 255), e[k + 1]])
@@ -127,6 +145,7 @@ def main(D, S):
                     c = np.array([X0 + ti * LS + 1000, Y1 - tj * LS - 1000]); z = r - c
                     if abs(z).max() > 1000: z = recorta(z, -1000, -1000, 1000, 1000)
                     if len(z) > 2: T.setdefault((ti, tj), ([], []))[1].append((k, np.round(z * 16)))
+    if R: Path(R).write_bytes(b''.join(ejes))
     tot = 0
     for (i, j), (ls, rs) in T.items():
         a = np.concatenate([l[1] for l in ls]) if ls else np.zeros((0, 2)); g = np.concatenate([r[1] for r in rs]) if rs else np.zeros((0, 2))
@@ -134,5 +153,5 @@ def main(D, S):
         cu = np.array([len(l[1]) for l in ls] + [len(r[1]) for r in rs], '<u2').tobytes(); b += cu[::2] + cu[1::2]
         for m in (a, g): b += columna(m[:, 0]) + columna(m[:, 1])
         b += b''.join(l[2].astype(np.uint8).tobytes() for l in ls); z = gzip.compress(b, 9, mtime=0); tot += len(z); (S / f'c{i}-{j}.gz').write_bytes(z)
-    print(len(T), 'losas con trazos,', sum(len(t[0]) for t in T.values()), 'líneas,', sum(len(l[1]) for t in T.values() for l in t[0]), 'puntos,', sum(len(t[1]) for t in T.values()), 'anillos,', round(tot / 1e6, 1), 'MB'); return set(T)
-if __name__ == '__main__': S = Path(sys.argv[2]); S.mkdir(parents=True, exist_ok=True); main(Path(sys.argv[1]).expanduser(), S)
+    print(enterrados, 'tramos en túnel, sin pintar;', len(T), 'losas con trazos,', sum(len(t[0]) for t in T.values()), 'líneas,', sum(len(l[1]) for t in T.values() for l in t[0]), 'puntos,', sum(len(t[1]) for t in T.values()), 'anillos,', round(tot / 1e6, 1), 'MB'); return set(T)
+if __name__ == '__main__': S = Path(sys.argv[2]); S.mkdir(parents=True, exist_ok=True); main(Path(sys.argv[1]).expanduser(), S, *sys.argv[3:4])

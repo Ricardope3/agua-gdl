@@ -7,7 +7,9 @@ LOTES = dict(
     francesa=dict(x=-1737., y=519.0, g=G, z=1557.75),
     morisca=dict(x=-1778., y=475.3, g=G + 180, z=1558.0),
     tapatia=dict(x=-1729., y=477.2, g=G + 180, z=1557.6),
+    palacio=dict(x=238.20, y=693.45, g=-86.563, z=None),
 )
+CENTRO = ('palacio',)   # los que no son casonas: su modelo es centro_NOMBRE.py y va en web/capas-3d/centro
 # un contorno por lote: adentro no van ni las casas ni los árboles de siempre (basta con que quede adentro el centro de cada casa)
 QUITA_CASONAS = [[*map(list, q), list(q[0])] for q in (
     ((-1805.6, 502.6), (-1770.6, 503.8), (-1771.4, 537.4), (-1806.4, 536.4)),

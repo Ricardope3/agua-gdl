@@ -1,5 +1,5 @@
-"""Lo que las avenidas le quitan a la ciudad, para losas.c: el asfalto donde no va un árbol y las casas que tapan una avenida.  python3 vias.py CARPETA
-Lee web/capas-3d/calles.gz (vida.py) y CARPETA/edificios.bin (formas.py). Escribe CARPETA/vias.txt y CARPETA/encima.txt. Unos 10 s.
+"""Los edificios que tapan una avenida, para losas.c, que los quita enteros (a los que sólo se asoman a la calle los recorta recorta.h).  python3 vias.py CARPETA
+Lee web/capas-3d/calles.gz (vida.py) y CARPETA/edificios.bin (formas.py). Escribe CARPETA/encima.txt. Unos 10 s.
 Las que tapan 40 m o más de avenida son casi todas estaciones del tren ligero: OpenStreetMap las dibuja como edificio, y las de las líneas 1, 2 y 3 en el centro van bajo tierra."""
 import gzip, struct, sys
 from pathlib import Path
@@ -16,17 +16,13 @@ def camino(mas):
     n = r(); p, e = [], []; x = y = 0
     for _ in range(n): x += zz(r()); y += zz(r()); p.append((x / 10, y / 10)); mas and e.append(r() / 10)
     return np.array(p), e
-MEDIO = {7: 3.6, 8: 5.25, 9: 5.4, 10: 5.55, 11: 5.7}; G = 20; Q, sal = [], []
+G = 20; Q = []
 for _ in range(r()):
     k, f, *_ = [r() for _ in range(6)]; p, h = camino(f & 2)
     for _ in range(r()): r()
     for j in range(len(p) - 1):
         if h and max(h[j], h[j + 1]) > .5: continue
-        a, d = p[j], p[j + 1] - p[j]; n = max(1, int(np.hypot(*d) / 3)); Q.append(a + d * (np.arange(n) / n)[:, None]); sal.append((1, *a, *p[j + 1], MEDIO[k] + .6))
-for _ in range(r()):
-    t = r(); p, e = camino(1)
-    if t < 4: sal += [(0, *p[j], *p[j + 1], (e[j] + e[j + 1]) / 2) for j in range(len(p) - 1)]
-(T / 'vias.txt').write_text(''.join(f'{t} {x + OX:.1f} {y + OY:.1f} {u + OX:.1f} {v + OY:.1f} {w:.2f}\n' for t, x, y, u, v, w in sal))
+        a, d = p[j], p[j + 1] - p[j]; n = max(1, int(np.hypot(*d) / 3)); Q.append(a + d * (np.arange(n) / n)[:, None])
 Q = np.concatenate(Q); casilla = lambda x, y: (int(x // G) + 5000) * 10000 + int(y // G) + 5000
 key = (np.floor(Q[:, 0] / G).astype(int) + 5000) * 10000 + np.floor(Q[:, 1] / G).astype(int) + 5000; od = np.argsort(key); key, Q = key[od], Q[od]; hay = set(key.tolist()); ALREDEDOR = [u * 10000 + v for u in range(-2, 3) for v in range(-2, 3)]
 d = (T / 'edificios.bin').read_bytes(); i = 0; tapan = []
@@ -39,4 +35,4 @@ while i < len(d):
             if len(q) and A[1] != B[1]: den ^= ((A[1] > q[:, 1]) != (B[1] > q[:, 1])) & (q[:, 0] < A[0] + (q[:, 1] - A[1]) / (B[1] - A[1]) * (B[0] - A[0]))
         if den.sum() * 3 >= 40: tapan.append((s, x, y))
     i += 16 * n
-(T / 'encima.txt').write_text(''.join(f'{s} {x:.2f} {y:.2f}\n' for s, x, y in tapan)); print(len(sal), 'tramos de vía;', len(tapan), 'edificios que tapan una avenida')
+(T / 'encima.txt').write_text(''.join(f'{s} {x:.2f} {y:.2f}\n' for s, x, y in tapan)); print(len(tapan), 'edificios que tapan una avenida')

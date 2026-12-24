@@ -116,10 +116,17 @@ window.__persona = ({ FIJO, T1, T2 }) => {
   return Object.assign((h, o) => { for (const _ of partes(h, o)); return h; }, { partes, cabeza, mano, rama, cose, elipse, tocado, trae, PIELES, PELOS, BRAZOS });
 };
 
+// 49 camina con los brazos sueltos, 50 camina con la mano derecha ocupada. Un paso son .71 m, lo que avanza su fase: el pie que apoya no resbala. La rodilla dobla nada más en la pierna que va por el aire
+(window.__gestos ||= []).push(`if (m == 49 || m == 50) { bool pi = b == 1 || b == 13 || b == 7, pd = b == 2 || b == 14 || b == 8, iz = b == 3 || b == 15 || b == 9 || b == 11, de = b == 4 || b == 16 || b == 10 || b == 12, cab = b == 18 || b == 20; float o = pi ? f : f + 3.1416;
+  if (pi || pd) { float dob = .10 + .92 * pow(max(0., cos(o + .30)), 1.6); if (b > 6) v = gira(v, dob * (b > 12 ? .5 : 1.), e); v = gira(v, -.03 - .42 * sin(o), .88); }
+  if (iz || de) { bool oc = de && m == 50; float a = (iz ? -s : s) * (oc ? .10 : .40), c = oc ? .04 * s : .14 + .30 * max(0., a); if (b > 8) v = gira(v, -c * (b > 12 ? .5 : 1.), e); v = gira(v, -a, 1.385); }
+  float zz = iz || de ? 1.385 : pi || pd ? 0. : v.z, mira = .35 * sin(uT * .37 + k.w * 3. + k.z * .05); if (cab) v.xy = vec2(v.x * cos(mira) - v.y * sin(mira), v.x * sin(mira) + v.y * cos(mira));
+  float g = .11 * s * smoothstep(.95, 1.30, zz) - .06 * s * (1. - smoothstep(.75, 1.0, zz)) * (pi || pd ? 0. : 1.); v.xy = vec2(v.x * cos(g) - v.y * sin(g), v.x * sin(g) + v.y * cos(g)); v.x += .035 * max(0., zz - .9); v.y -= .018 * cos(f) * min(1., zz + .4); v.z -= .058 * s * s; }`);
+
 // ---- quiénes son: cada uno es una figura (de cerca, `p_nombre`; más lejos la misma persona con menos triángulos, `p_nombreL`) y se repite con otra ropa ----
 // La ropa, los peinados y lo que traen se copiaron de fotos de gente en el Centro y en puestos de tejuino; nadie es una persona de verdad. talla: qué tan alto, de 1.76 m. hace: su movimiento. m1 y m2: colores para la ropa de arriba y de abajo, si no son los de siempre
 (window.__figurasMas ||= []).push((V) => {
-  const { FIG, hoja, T1, FIJO } = V, P = window.__persona(V), sombra = {}, G = window.__elenco = {};
+  const { FIG, hoja, T1, FIJO } = V, P = window.__persona(V), sombra = {}, G = window.__elenco ||= {};
   const n = (nom, o, { talla = o.nino ? [.66, .74] : o.mujer ? [.89, .96] : [.95, 1.03], hace = 47, m1, m2, luego } = {}) => { for (const fino of [1, 0]) window.__porPartes(FIG, "p_" + nom + (fino ? "" : "L"), function* () { const h = hoja(); yield* P.partes(h, { ...o, fino }); yield; if (luego) yield* luego(h, fino); return h; }); G["p_" + nom] = { talla, hace, m1, m2, sentada: o.asiento ? 1 : 0, nino: o.nino ? 1 : 0 }; };
   const MEZCLILLA = [[.30, .38, .54], [.24, .29, .40], [.46, .56, .68], [.36, .44, .58]], OSCURO = [[.20, .20, .23], [.17, .18, .24], [.27, .26, .27]], CAFE = [.40, .26, .17], BLANCO = [.95, .94, .91], NEGRO = [.16, .15, .17], CREMA = [.93, .88, .78];
   // quien despacha
@@ -151,13 +158,46 @@ window.__persona = ({ FIJO, T1, T2 }) => {
   n("banca2", { panza: .7, grueso: 1.0, piel: 1, pelo: "calvo", tono: 3, asiento: 1, cruzada: 1, brazos: ["piernas", "cel"], lleva: [0, "cel"], lentes: 1, manga: 2, estampa: "cuadros", cuello: 1, vieja: 1, zapato: CAFE }, { hace: 34, m1: [[.72, .24, .22], [.36, .46, .62]] });
   n("banca3", { panza: 0, grueso: .93, mujer: 1, piel: 0, pelo: "largo", tono: 1, asiento: 1, brazos: ["piernas", "pecho"], lleva: [0, "tejuino"] }, { hace: 34, m2: MEZCLILLA });
   n("banca4", { panza: .2, grueso: 1.02, hombros: 1.05, piel: 2, pelo: "corto", asiento: 1, brazos: ["piernas", "piernas"], abajo: "bermuda", sombrero: "gorra", colorSombrero: [.22, .22, .25] }, { hace: 34 });
+  // quien pasa caminando, vestido como en las fotos de la Plaza Guadalajara: mezclilla, playeras lisas, mochilas y bolsas. 50 es quien trae algo en la mano derecha
+  const LISO = [.86, .86, .85], paso = (nom, o, x) => n(nom, { brazos: ["suelta", "suelta"], ...o }, { hace: 49, ...x });
+  paso("pasa1", { panza: .35, piel: 2, pelo: "corto", mochila: [.17, .18, .21], zapato: [.24, .24, .27] }, { m1: [[.15, .16, .20], [.20, .27, .44], [.60, .20, .20]], m2: MEZCLILLA });
+  paso("pasa2", { panza: .15, grueso: .92, mujer: 1, piel: 1, pelo: "largo", bolsa: [.16, .15, .17], zapato: BLANCO }, { m1: [[.14, .14, .16], [.92, .91, .88], [.68, .30, .40]], m2: [[.21, .24, .33], [.30, .38, .54]] });
+  paso("pasa3", { panza: 1.2, grueso: 1.08, piel: 2, pelo: "corto", bigote: 1, cuello: 1, sombrero: "gorra", colorSombrero: [.18, .19, .23], zapato: NEGRO, suela: [.30, .28, .28] }, { talla: [.94, .99], m1: [[.24, .34, .52], [.88, .86, .80], [.32, .42, .34]], m2: OSCURO });
+  paso("pasa4", { panza: .75, grueso: 1.05, mujer: 1, piel: 2, pelo: "atado", amarra: "cola", brazos: ["cuelga", "suelta"], lleva: ["bolsa", 0], abajo: "falda", zapato: [.30, .22, .20] }, { m1: [[.82, .32, .41], [.30, .30, .36], [.90, .78, .45]], m2: OSCURO });
+  paso("pasa5", { panza: 0, grueso: .94, piel: 1, pelo: "chino", manga: 2, cuello: 2, brazos: ["suelta", "cel"], lleva: [0, "cel"], zapato: BLANCO }, { hace: 50, m1: [[.18, .19, .23], [.44, .47, .50], [.28, .38, .33]], m2: [[.20, .22, .28], [.30, .38, .54]] });
+  paso("pasa6", { panza: 1.0, grueso: 1.08, mujer: 1, piel: 1, pelo: "atado", amarra: "chongo", tono: 3, vieja: 1, abajo: "falda", manga: 2, bolsa: CAFE, zapato: NEGRO }, { talla: [.82, .87], m1: [[.42, .34, .50], [.62, .70, .72], [.70, .33, .33]], m2: OSCURO });
+  paso("pasa7", { panza: .9, grueso: 1.02, piel: 3, pelo: "corto", bigote: 1, manga: 2, cuello: 1, estampa: "cuadros", sombrero: "palma", colorSombrero: [.92, .85, .66], cinto: 1, fuera: 0, zapato: CAFE }, { talla: [.94, .98], m1: [[.60, .22, .20], [.30, .38, .56]], m2: MEZCLILLA });
+  paso("pasa8", { panza: .3, grueso: .97, mujer: 1, piel: 1, pelo: "melena", tono: 1, abajo: "vestido", estampa: "flores", dibujo: [.94, .88, .74], zapato: [.62, .42, .28] }, { m1: [[.18, .24, .40], [.64, .20, .24], [.28, .44, .38]] });
+  paso("pasa9", { panza: .1, grueso: .93, piel: 2, pelo: "fleco", abajo: "bermuda", mochila: [.70, .20, .18], zapato: BLANCO }, { m1: [LISO, [.90, .70, .22], [.20, .46, .50]], m2: OSCURO });
+  paso("pasa10", { panza: .5, piel: 1, pelo: "raya", lentes: 1, manga: 2, cuello: 1, cinto: 1, fuera: 0, zapato: NEGRO, suela: NEGRO }, { m1: [[.92, .93, .94], [.64, .74, .85]], m2: [[.20, .21, .27], [.36, .34, .32]] });
+  paso("pasa11", { panza: 0, grueso: .92, mujer: 1, piel: 0, pelo: "atado", amarra: "chongoalto", manga: 2, mochila: [.30, .36, .44], brazos: ["suelta", "vaso"], lleva: [0, "vaso"], zapato: BLANCO }, { hace: 50, m1: [[.80, .74, .62], [.38, .22, .28], [.22, .36, .34]], m2: MEZCLILLA });
+  paso("pasa12", { panza: .3, grueso: 1.06, hombros: 1.08, piel: 2, pelo: "militar", barba: 1, brazos: ["suelta", "cuelga"], lleva: [0, "bolsa"], zapato: [.30, .30, .34] }, { talla: [1.0, 1.05], m1: [[.26, .44, .40], [.16, .17, .21], [.74, .60, .42]], m2: MEZCLILLA });
+  paso("pasan1", { nino: 1, panza: .2, piel: 2, pelo: "corto", abajo: "bermuda", estampa: "rayas", dibujo: BLANCO, zapato: [.24, .30, .48] }, { m1: [[.80, .26, .22], [.24, .44, .62]], m2: MEZCLILLA });
+  paso("pasan2", { nino: 1, panza: 0, grueso: .96, mujer: 1, piel: 1, pelo: "atado", amarra: "coletas", abajo: "vestido", mochila: [.86, .46, .60] }, { m1: [[.60, .72, .84], [.95, .80, .50]] });
   // el papá con el niño en hombros, y el señor de sombrero en su silla de ruedas
   const encima = function* (h, o, { x, z, e }) { const s = hoja(); yield* P.partes(s, o); yield; for (const [a, b, c, k, m, p, q] of s.v) h.v.push([x + a * e, b * e, z + c * e, k, m === T1 ? FIJO : m === V.T2 ? FIJO : m, p === 20 ? 20 : 0, p === 20 ? z + q * e : 0]); };
   n("hombros", { panza: .5, grueso: 1.05, hombros: 1.04, piel: 1, pelo: "corto", barba: 1, brazos: ["sube", "sube"], descansa: 0, mochila: 0 }, { talla: [1.0, 1.04], m1: [[.17, .21, .36], [.36, .37, .40], [.60, .26, .24]], luego: (h, fino) => encima(h, { nino: 1, piel: 1, pelo: "corto", asiento: 1, brazos: ["carga", "carga"], playera: [.62, .84, .76], m1: FIJO, pantalon: [.42, .50, .62], m2: FIJO, fino }, { x: -.075, z: 1.185, e: .60 }) });
   n("rueditas", { panza: .8, grueso: .98, piel: 2, pelo: "corto", tono: 4, bigote: 1, vieja: 1, asiento: 1, brazos: ["piernas", "piernas"], cuello: 1, sombrero: "palma", colorSombrero: [.95, .93, .86], zapato: CAFE }, { luego: function* (h, fino) { for (const q of h.v) { q[2] += .05; if (q[6]) q[6] += .05; } const N = [.17, .17, .19], A = [.70, .71, .74], v0 = h.v.length; h.caja(.02, 0, .46, .44, .44, .045, N); h.cuad([-.19, -.21, .47], [-.19, .21, .47], [-.25, .21, .92], [-.25, -.21, .92], [.20, .22, .28]);
     for (const s of [1, -1]) { const aro = (x, y, r, g, k, l) => { for (let i = 0; i < l; i++) { const a = i / l * 6.2832, b = (i + 1) / l * 6.2832, c = Math.cos, d = Math.sin, p = (t, q, w) => [x + c(t) * q, y + w, r + .005 + d(t) * q]; h.cuad(p(a, r, 0), p(b, r, 0), p(b, r - g, 0), p(a, r - g, 0), k); h.cuad(p(a, r, -.014), p(b, r, -.014), p(b, r, .014), p(a, r, .014), k); } }; aro(-.10, s * .275, .30, .032, N, fino ? 18 : 10); aro(.36, s * .23, .075, .03, N, fino ? 10 : 6); if (fino) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832; h.cuad([-.10 + Math.cos(a) * .27, s * .275, .305 + Math.sin(a) * .27], [-.10 + Math.cos(a + .05) * .27, s * .275, .305 + Math.sin(a + .05) * .27], [-.10, s * .275, .312], [-.10, s * .275, .298], A); } h.caja(-.06, s * .245, .66, .34, .035, .035, N); h.caja(-.23, s * .225, .46, .028, .028, .52, A); h.caja(-.29, s * .225, .96, .13, .032, .032, N); h.caja(.16, s * .225, .24, .028, .028, .24, A); h.caja(.38, s * .10, .06, .17, .10, .02, N); }
     for (let i = v0; i < h.v.length; i++) { h.v[i][5] = 19; h.v[i][6] = 0; } }, hace: 34, m1: [[.93, .90, .83], [.62, .74, .80]] });
+  // quien define a su gente en otro archivo
+  for (const f of window.__elencoMas || []) f(n, { MEZCLILLA, OSCURO, CAFE, BLANCO, NEGRO, CREMA });
   // un solo montón echa la sombra de todos: una figura vacía con su sombra
   FIG.sombrita = () => { const h = hoja(); h.tri([0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]); return h; }; sombra.sombrita = [.27, .31, .3];
   return sombra;
+});
+
+// ---- los que pasan cerca de la cámara llevan ropa de verdad: C.viste(quién, x, y, z, a cuánto, si se mueve) lo dibuja y dice si pudo; si no, pasa la gente sencilla de siempre (guadalajara-3d-vida.js) ----
+(window.__vidaMas ||= []).push((V) => {
+  "use strict";
+  const { C, FIG, chico, monton, mete, mov, tinte, azar } = V, PARTES = window.__enPartes, G = window.__elenco, D = C.gl.DYNAMIC_DRAW;
+  const QUIENES = chico ? ["pasa1", "pasa2", "pasa3", "pasa4", "pasa5", "pasa8", "pasan1"] : ["pasa1", "pasa2", "pasa3", "pasa4", "pasa5", "pasa6", "pasa7", "pasa8", "pasa9", "pasa10", "pasa11", "pasa12", "pasan1", "pasan2"], CERCA = chico ? 24 : 42, LEJOS = chico ? 70 : 150, TOPE = chico ? 9 : 25;
+  // en las fotos del Centro la mitad va de oscuro, de gris o de blanco
+  const SOBRIO = [[.15, .16, .20], [.20, .24, .38], [.30, .31, .35], [.24, .34, .52], [.88, .87, .84], [.17, .18, .19], [.42, .30, .36], [.60, .66, .72]];
+  let cuantos = 0, r = CERCA, piden = false, obra = null, lista = 0;
+  const hechas = function* () { for (const L of ["L", ""]) for (const q of QUIENES) { const g = "p_" + q + L; if (mov[g]) continue; if (typeof FIG[g] === "function") { FIG[g] = yield* PARTES[g](); yield; } mov[g] = monton(g, D); yield; } mov.sombrita ||= monton("sombrita", D); lista = 1; };
+  const cose = (p) => { const i = Math.floor(azar(Math.round(p.f * 977) + Math.round(p.v * 7919)) * QUIENES.length * 2.6), k = QUIENES[i < QUIENES.length * 2.4 ? i % (QUIENES.length - (chico ? 1 : 2)) : QUIENES.length - 1 - i % (chico ? 1 : 2)], E = G["p_" + k], d = (n) => azar(Math.round(p.f * 1301) + n), de = (l) => l[Math.floor(d(l.length) * l.length)]; p.a = tinte(d(9) < .5 ? SOBRIO[Math.floor(d(10) * SOBRIO.length)] : de(E.m1 || V.ROPA)); p.b = tinte(de(E.m2 || V.PANTALON)); return p.quien = { k: "p_" + k, e: E.talla[0] + (E.talla[1] - E.talla[0]) * d(3), h: E.hace }; };
+  C.viste = (p, x, y, z, cx, cy, d, anda) => { if (d > LEJOS) return false; piden = true; const q = p.quien || cose(p); if (!lista) return false; let cerca = d < r; if (cerca && ++cuantos > TOPE) cerca = false; mete(mov[cerca ? q.k : q.k + "L"], x, y, z, q.e, cx, cy, anda ? p.f / q.e : p.f, anda ? q.h : 47, p.a, p.b); mete(mov.sombrita, x, y, z, q.e, cx, cy); return true; };
+  // las figuras se arman en pedazos, la primera vez que alguien pasa cerca; y si hay demasiada gente cerca, el círculo se encoge
+  C.capas.push({ avanza: () => { r = Math.min(CERCA, Math.max(8, r * (cuantos > TOPE ? .97 : 1.01))); cuantos = 0; if (lista || !piden) return false; obra ||= hechas(); const t = performance.now(); do if (obra.next().done) break; while (performance.now() - t < 1.5); return true; }, pinta: () => false });
 });
