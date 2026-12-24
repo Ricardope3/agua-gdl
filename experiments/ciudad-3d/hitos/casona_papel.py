@@ -27,11 +27,11 @@ def ramita(res=256):
         o = z.random() * 360
         for i in range(n): g = o + 360 * i / n + z.normal() * 9; q = radians(g); p.hoja(c + r * cos(q), c + r * sin(q), l * (.85 + .3 * z.random()), g + z.normal() * 12, .46, t + z.normal() * .04)
     return p
-def florida(res=256, n=20, petalos=3, r=.052):
+def florida(res=256, n=34, petalos=3, r=.056):
     """Rama cargada de flor: bugambilia, jacaranda."""
     p = Papel(.7, .7, res); z = np.random.default_rng(8); c = .35
-    for i in range(11): g = 360 * i / 11 + z.normal() * 10; q = radians(g); p.hoja(c + .15 * cos(q), c + .15 * sin(q), .17, g, .44, .25 + z.random() * .3)
-    for i in range(n): a = i * 2.39996; R = .235 * ((i + .6) / n) ** .5; p.flor(c + R * cos(a) + z.normal() * .01, c + R * sin(a) + z.normal() * .01, r * (.85 + .35 * z.random()), petalos, z.random() * 360, .84 + .13 * z.random())
+    for i in range(8): g = 360 * i / 8 + z.normal() * 14; q = radians(g); p.hoja(c + .19 * cos(q), c + .19 * sin(q), .145, g, .44, .25 + z.random() * .3)
+    for i in range(n): a = i * 2.39996; R = .262 * ((i + .6) / n) ** .5; p.flor(c + R * cos(a) + z.normal() * .01, c + R * sin(a) + z.normal() * .01, r * (.85 + .35 * z.random()), petalos, z.random() * 360, .84 + .13 * z.random())
     return p
 def hiedra(res=256):
     """Enredadera que se repite por los cuatro lados."""

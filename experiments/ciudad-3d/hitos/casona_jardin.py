@@ -2,7 +2,7 @@
 Todo sigue el terreno (Casona.suelto): el visor le suma a cada punto la altura del suelo. En cada lote la calle queda hacia -y."""
 from casona_kit import *
 from math import floor
-mat('losa', '#cfc3ad', '#bdb099', '#8b7f6c', 'cuadro', 2.4, .6); mat('piedra_b', '#b9a78c', '#96836b', '#6f604d', 'mampuesto', 1.3, .7); mat('teja_b', '#cf6d47', '#b0533a', '#7a3527', 'teja', (.96, 1.36), 1.); mat('maguey', '#86aa9b', '#a7c4b0', rel=.1); mat('hierba', '#6f9c45', '#88b356', '#4f7d35', 'pasto', 1.5, .8)
+mat('hilada', '#cfc2ab', '#beb098', '#a39479', 'surcos', 1.6, .35); mat('losa', '#cfc3ad', '#bdb099', '#8b7f6c', 'cuadro', 2.4, .6); mat('piedra_b', '#b9a78c', '#96836b', '#6f604d', 'mampuesto', 1.3, .7); mat('teja_b', '#cf6d47', '#b0533a', '#7a3527', 'teja', (.96, 1.36), 1.); mat('maguey', '#86aa9b', '#a7c4b0', rel=.1); mat('hierba', '#6f9c45', '#88b356', '#4f7d35', 'pasto', 1.5, .8)
 follaje('f_rosa', 'rosal', '#35692f', '#7fae50', '#f0849c'); follaje('f_blanca', 'rosal', '#35692f', '#7fae50', '#fbf3e4'); follaje('f_amarilla', 'florida', '#35692f', '#86b552', '#f6c22f'); follaje('f_zacate', 'mechon', '#5d8f3c', '#b2cc6a', '#e9d9a4'); follaje('f_helecho', 'palma', '#3f7f3a', '#8fbf57')
 azar_ = lambda *q: np.random.default_rng(int(abs(sum(v * k for v, k in zip(q, (91.7, 53.3, 17.9, 7.1)))) * 100) % 2 ** 31)
 
@@ -40,25 +40,32 @@ def ruta(pts, an):
     p = np.array(pts, float); d = np.gradient(p, axis=0); d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]; n = np.c_[-d[:, 1], d[:, 0]] * an / 2; return [tuple(q) for q in p - n] + [tuple(q) for q in (p + n)[::-1]]
 
 # ---- verde ----
-def flecos(h, lugares, mat='f_ramita', e=.30):
-    """Ramitas sueltas que le quitan lo cuadrado a un seto. lugares: (x, y, z, hacia dónde mira)."""
-    with h.nivel(3):
-        for x, y, z, g in lugares:
-            az = azar_(x, y, z); a = radians(g + az.normal() * 25); i = radians(38 + az.normal() * 14); n = Vector((cos(a) * cos(i), sin(a) * cos(i), sin(i))); u = Vector((-sin(a), cos(a), 0)); w = n.cross(u); r = az.random() * 6.3; k = e * (.8 + .45 * az.random()) * .707; O = Vector((x, y, z)) + n * (.02 + .05 * az.random()); h.lamina([O + (u * cos(r + t * pi / 2) + w * sin(r + t * pi / 2)) * k for t in range(4)], mat, [(0, 0), (1, 0), (1, 1), (0, 1)], .3)
-def seto(h, c, alto=.6, mat='seto', fleco='f_ramita', cada=.34, z=0., e=.30):
+def flecos(h, lugares, mat='f_ramita', e=.30, nivel=3):
+    """Ramitas sueltas que le quitan lo cuadrado a un seto. lugares: (x, y, z, hacia dónde mira y, si acaso, qué tan hacia arriba)."""
+    with h.nivel(nivel):
+        for x, y, z, g, *sube in lugares:
+            az = azar_(x, y, z); a = radians(g + az.normal() * 25); i = radians((sube[0] if sube else 38) + az.normal() * 14); n = Vector((cos(a) * cos(i), sin(a) * cos(i), sin(i))); u = Vector((-sin(a), cos(a), 0)); w = n.cross(u); r = az.random() * 6.3; k = e * (.8 + .45 * az.random()) * .707; O = Vector((x, y, z)) + n * (.02 + .05 * az.random()); h.lamina([O + (u * cos(r + t * pi / 2) + w * sin(r + t * pi / 2)) * k for t in range(4)], mat, [(0, 0), (1, 0), (1, 1), (0, 1)], .3)
+def seto(h, c, alto=.6, mat='seto', fleco='f_ramita', cada=.25, z=0., e=.32):
     """Seto recortado sobre un contorno (contra el reloj)."""
     c = parte(c, True, 3.2)
     with h.suelto():
         h.barrido(c, [(0, z - .05), (.02, z + alto * .5), (0, z + alto - .06), (-.05, z + alto)], mat); h.tapa([(x, y) for x, y in _mete(c, .05)], z + alto, mat)
         if fleco:
             q = []
-            for a, b in zip(c, c[1:] + c[:1]): L = hypot(b[0] - a[0], b[1] - a[1]); n = round(L / cada); g = atan2(a[0] - b[0], b[1] - a[1]) * 180 / pi; q += [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z + alto - .04, g) for t in [(i + .5) / n for i in range(n)]]
+            for a, b in zip(c, c[1:] + c[:1]):
+                L = hypot(b[0] - a[0], b[1] - a[1]); g = atan2(a[0] - b[0], b[1] - a[1]) * 180 / pi
+                for cu, zz, inc in ((cada, alto - .03, 48), (cada * 1.7, alto * .66, 22), (cada * 2.1, alto * .32, 14)):
+                    n = max(1, round(L / cu)); az = azar_(a[0], a[1], zz); q += [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z + zz + az.normal() * .03, g, inc) for t in [(i + .5 + az.normal() * .18) / n for i in range(n)]]
             flecos(h, q, fleco, e)
 def _mete(c, d):
     r = []
     for i in range(len(c)): a, b, e = Vector(c[i - 1]), Vector(c[i]), Vector(c[(i + 1) % len(c)]); u, w = (b - a).normalized(), (e - b).normalized(); n, m = Vector((-u.y, u.x)), Vector((-w.y, w.x)); r.append(tuple(b + (n + m) * d / max(.3, 1 + n.dot(m))))
     return r
 def lineal(pts, an, alto, h, **k): seto(h, ruta(pts, an), alto, **k)
+def ramo(h, x, y, z, r, mat, n=14, alto=1.):
+    """La copa de una maceta: racimos sobre media bola, con lo verde por dentro."""
+    with h.nivel(2): h.torno([(r * .34, z - r * .12), (r * .80, z + r * .22 * alto), (r * .60, z + r * .72 * alto), (0, z + r * .90 * alto)], 'seto', x, y, 0, n=8, filo=180)
+    flecos(h, [(x + r * .82 * cos(a) * cos(t), y + r * .82 * sin(a) * cos(t), z + r * .80 * alto * sin(t) + .02, a * 180 / pi, t * 180 / pi) for i in range(n) for a, t in ((i * 2.4, radians(4 + 78 * (i + .5) / n)),)], mat, r * 1.05, 2)
 def bola(h, x, y, r, z=0., mat='seto'):
     with h.suelto(x, y):
         with h.nivel(1): h.torno([(r * sin(pi * (i + .6) / 7.2), z + r - r * cos(pi * (i + .6) / 7.2)) for i in range(7)] + [(0, z + 2 * r)], mat, x, y, 0, n=12, filo=180)
@@ -106,14 +113,14 @@ def follaje_en(h, a, b, pts, mat='f_bugambilia', **k):
 # ---- verjas, bardas y portones ----
 def pilar(h, x, y, alto, w=.5, mat='cantera', remate='bola', base=True, dado=None, farol='fierro_n', tablero=True):
     with h.suelto(x, y):
-        a = w / 2; r = rect(x - a, y - a, x + a, y + a); h.barrido(r, [(.05, -.6), (.05, .26), (0, .32), (0, alto - .30)], dado or mat, tapas=False)
+        a = w / 2; r = rect(x - a, y - a, x + a, y + a); h.barrido(r, [(.05, -.6), (.05, .26), (0, .32), (0, alto - .30)], dado or ('hilada' if mat == 'cantera' and w > .4 else mat), tapas=False)
         h.barrido(r, [(0, alto - .30), (.03, alto - .28), (.03, alto - .22), (0, alto - .20), (0, alto - .10), (.04, alto - .08), (.09, alto - .02), (.09, alto + .05), (.02, alto + .08)], mat); h.tapa(r, alto + .08, mat)
         if tablero and w > .4:
             for p, q in zip(r, r[1:] + r[:1]):
                 with h.cara(p, q): h.tablero(.09, .45, w - .09, alto - .40, mat if not dado else dado, 0, .025, .03)
         z = alto + .08
         if remate == 'bola': h.torno([(a * .62, 0), (a * .62, .04), (a * .34, .08), (a * .34, .11)], mat, x, y, z, n=8); h.bola(x, y, z + .10, a * .66, mat, 10, 6)
-        elif remate == 'copa': h.jarron(x, y, z, .62, mat, 10); h.mata(x, y, z + .36, .62, 'f_geranio', 3, .5)
+        elif remate == 'copa': h.jarron(x, y, z, .62, mat, 10); ramo(h, x, y, z + .56, .30, 'f_geranio', 10)
         elif remate == 'maceta': h.maceta(x, y, z, a * .85, .34, 'barro', 'f_geranio', 1.1)
         elif remate == 'piramide': h.remate(x, y, z, w * .72, .85, mat)
         elif remate == 'farol': h.torno([(a * .5, 0), (a * .5, .03), (.03, .08), (.025, .22)], farol, x, y, z, n=6); h.farolillo(x, y, z + .20, .58, farol, fuerza=1.3)
@@ -175,14 +182,17 @@ mat('chorro', '#e4f1ee', '#bcdcdc', clase='agua', paso=2.)
 def banca(h, x, y, g=0, l=1.9, azul='talavera', piedra='cantera'):
     """Banca de cantera con respaldo de azulejo; mira hacia -y antes de girar."""
     with h.suelto(x, y), h.en(x, y, 0, g):
-        a = l / 2; h.caja(-a, -.22, .38, a, .26, .46, piedra, base=piedra); [h.caja(e * (a - .22) - .12, -.16, -.1, e * (a - .22) + .12, .22, .38, piedra, tapa=False) for e in (-1, 1)]; t = [(-a, .92), (-a + .22, .92), (-a + .42, 1.10), (a - .42, 1.10), (a - .22, .92), (a, .92)]; h.losa([(-a, -.1), (a, -.1), *t[::-1]], .26, .40, piedra)
-        h.plano([(-a + .10, .245, .52), (a - .10, .245, .52), (a - .10, .245, .86), (-a + .10, .245, .86)], azul); h.albardilla(t, .26, .40, piedra, .06, .04)
+        a = l / 2; h.barrido(rect(-a, -.25, a, .30), [(-.10, .34), (-.02, .37), (0, .40), (0, .45), (-.025, .475)], piedra); h.tapa(rect(-a + .025, -.225, a - .025, .275), .475, piedra); q = a * .52
+        for e in (-1, 1):
+            with h.en(e * (a - .24), 0, 0, 90): h.losa([(-.20, -.1), (.24, -.1), (.25, .03), (.16, .09), (.13, .22), (.21, .35), (-.17, .35), (-.10, .22), (-.12, .09), (-.21, .03)], -.075, .075, piedra)
+        t = [(-a, .80), (-a + .05, .89), (-a + .16, .92), (-q - .07, .92), (-q, .98), *[(-q * .90 * cos(k), .98 + .17 * sin(k)) for k in np.linspace(.12, pi - .12, 9)], (q, .98), (q + .07, .92), (a - .16, .92), (a - .05, .89), (a, .80)]; h.losa([(-a, -.1), (a, -.1), *t[::-1]], .28, .41, piedra)
+        p = [(-a + .10, .54), (a - .10, .54), (a - .10, .81), (q, .85), *[(q * .84 * cos(k), .86 + .17 * sin(k)) for k in np.linspace(.12, pi - .12, 7)], (-q, .85), (-a + .10, .81)]; h.plano([(u, .272, z) for u, z in p], azul); h.plano([(u, .418, z) for u, z in p[::-1]], azul); h.albardilla(t, .28, .41, piedra, .05, .035)
 def farol(h, x, y, alto=2.9, fierro='fierro_n'):
     with h.suelto(x, y): h.torno([(.17, -.05), (.17, .12), (.11, .20), (.09, .55), (.055, .66), (.045, alto - .35), (.08, alto - .30), (.035, alto - .22), (.035, alto)], fierro, x, y, 0, n=8); h.tubo([(x - .22, y, alto - .42), (x + .22, y, alto - .42)], .018, fierro, 5); h.farolillo(x, y, alto, .62, fierro, fuerza=1.6)
-def macetón(h, x, y, r=.36, alto=.62, mat='barro', planta=None, flor=None, z=0.):
+def maceton(h, x, y, r=.36, alto=.62, mat='barro', planta=None, flor=None, z=0.):
     with h.suelto(x, y):
         h.torno([(r * .62, z), (r * .70, z + .05), (r * .94, z + alto * .70), (r * 1.02, z + alto * .82), (r * 1.10, z + alto * .86), (r * 1.10, z + alto), (r * .92, z + alto), (r * .90, z + alto - .05), (0, z + alto - .05)], mat, x, y, 0, n=14, filo=35)
-        if flor: h.mata(x, y, z + alto - .10, r * 2.9, flor, 4)
+        if flor: ramo(h, x, y, z + alto, r * 1.25, flor)
         if planta: h.planta(planta[0], x, y, z + alto - .06, planta[1])
 def olla(h, x, y, r=.45, alto=.95, mat='barro', echada=False):
     """Olla de barro de Tonalá, parada o echada."""

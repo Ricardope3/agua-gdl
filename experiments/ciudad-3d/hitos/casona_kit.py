@@ -20,7 +20,7 @@ mat('piso_barro', '#c07050', '#aa5e42', '#83493a', 'cuadro', 1.2, .5); mat('ladr
 mat('fierro_a', '#a9bdc2', rel=.1); mat('fierro_n', '#30363a', rel=.1); mat('fierro_v', '#2f5a4a', rel=.1); mat('oro', '#dba844', rel=.1); mat('cuero', '#a85c34', rel=.1); mat('lampara', '#fbeecb', clase='lampara'); mat('agua', '#7fb9bd', '#a9d3d0', clase='agua', paso=2.); mat('sombra', '#3b2a22', rel=0.)
 mat('pasto', '#7aa54b', '#8fb85a', '#5c8a3b', 'pasto', 2.4, .6); mat('seto', '#5f9140', '#7fae50', '#2f5a2c', 'seto', 1.2, 1.); mat('grava', '#e0d0b1', '#cdb995', '#a8926d', 'grava', 1.5, .5); mat('laja', '#d8c8ae', '#c3b195', '#9b8a6f', 'laja', 3., .6); mat('tierra', '#7a5a3f', '#694b33', rel=.2); mat('tronco', '#8b7156', '#755d45', '#5a4633', 'veta', .7, 1.)
 pintado('talavera', 'talavera'); pintado('talavera_v', 'talavera_v'); pintado('zigzag', 'zigzag'); pintado('estrella', 'estrella'); pintado('florero', 'florero')
-follaje('f_ramita', 'ramita', '#3b7434', '#93c25c'); follaje('f_bugambilia', 'florida', '#3f7a36', '#86b552', '#e0468f'); follaje('f_hiedra', 'hiedra', '#336b33', '#83b455'); follaje('f_geranio', 'rosal', '#3b7434', '#86b552', '#e2503c'); follaje('f_mechon', 'mechon', '#3b7434', '#8fbd58', '#7f6fd0')
+follaje('f_ramita', 'ramita', '#3b7434', '#93c25c'); follaje('f_bugambilia', 'florida', '#3f7a36', '#86b552', '#dc2482'); follaje('f_hiedra', 'hiedra', '#336b33', '#83b455'); follaje('f_geranio', 'rosal', '#3b7434', '#86b552', '#e2503c'); follaje('f_mechon', 'mechon', '#3b7434', '#8fbd58', '#7f6fd0')
 
 def _lin(h): return tuple((v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for v in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))) + (1.,)
 def _mezcla(q): a, b, c = (np.array(_lin(q[k])) for k in ('c', 'c2', 'cj')); return tuple(.42 * a + .42 * b + .16 * c)
@@ -277,8 +277,15 @@ class Casona(Hito):
             for i in range(n): a = radians(g0 + 180 * i / n); c, q = cos(a) * w / 2, sin(a) * w / 2; s.lamina([(x - c, y - q, z), (x + c, y + q, z), (x + c, y + q, z + k), (x - c, y - q, z + k)], mat, [(0, 0), (1, 0), (1, 1), (0, 1)], .3)
             if n > 2: s.lamina([(x - w * .42, y - w * .42, z + k * .55), (x + w * .42, y - w * .42, z + k * .55), (x + w * .42, y + w * .42, z + k * .55), (x - w * .42, y + w * .42, z + k * .55)], mat, [(0, 0), (1, 0), (1, 1), (0, 1)], .3)
     def enredadera(s, pts, mat='f_bugambilia', e=.8, y=0., semilla=1, nivel=2, capas=1.):
-        """Bugambilia o hiedra que sube por una fachada: racimos sobre los puntos (x, z, radio), unos encima de otros."""
+        """Bugambilia o hiedra que sube por una fachada, sobre los puntos (x, z, radio). La bugambilia lleva sus hojas pegadas al muro y, encima, racimos chicos que se abomban y cuelgan en la orilla."""
         az = np.random.default_rng(semilla)
+        if MATS[mat]['capa'] == 'florida':
+            def naipe(a, b, f, k, m, sx, sz): g = az.random() * 2 * pi; d = [(k * 1.41 * cos(g + i * pi / 2), k * 1.41 * sin(g + i * pi / 2)) for i in range(4)]; s.lamina([(a + i, y - max(.02, f + i * sx + j * sz), b + j) for i, j in d], m, [(0, 0), (1, 0), (1, 1), (0, 1)], .3)
+            with s.nivel(nivel):
+                for x, z, r in pts:
+                    for _ in range(round(capas * 3. * (r / e) ** 2 + 1)): t, q = az.random() * 2 * pi, r * 1.12 * az.random() ** .5; naipe(x + q * cos(t), z + q * sin(t), .05 + .07 * az.random(), e * (.36 + .2 * az.random()), 'f_ramita', *az.normal(size=2) * .10)
+                    for i in range(round(capas * 7 * (r / .5) ** 2)): t, q = i * 2.4 + az.normal() * .2, r * ((i + .5) / round(capas * 7 * (r / .5) ** 2)) ** .5; b = 1 - (q / r) ** 2; naipe(x + q * cos(t), z + q * sin(t) - .10 * (1 - b), .10 + b * (.12 + .22 * az.random()) + .05 * az.random(), .5 * (.32 + .22 * az.random()), mat, -cos(t) * .5 * (q / r) + az.normal() * .22, -sin(t) * .5 * (q / r) + az.normal() * .22)
+            return
         with s.nivel(nivel):
             for x, z, r in pts:
                 for _ in range(max(2, round(capas * 5.5 * (r / e) ** 2 + 1))): t, q = az.random() * 2 * pi, r * az.random() ** .6; a, b, g, k = x + q * cos(t), z + q * sin(t) * .9, az.random() * 2 * pi, e * (.38 + .3 * az.random()); f = .05 + .22 * az.random() * (1.2 - q / r); c = [(a + k * 1.41 * cos(g + pi / 4 + i * pi / 2), y - f - .16 * k * sin(g * 3 + i * 1.7), b + k * 1.41 * sin(g + pi / 4 + i * pi / 2)) for i in range(4)]; s.lamina(c, mat, [(0, 0), (1, 0), (1, 1), (0, 1)], .3)

@@ -5,7 +5,7 @@ from math import asin
 import casona_jardin as J
 P, Z1, Z2 = 1.09, 5.49, 9.05   # piso de la planta baja, de la alta y pie de la cornisa
 FE, CA, TE = 'fierro_a', 'cantera', 'tezontle'
-mat('tezontle', '#87443a', '#53292b', '#8d6759', 'mampuesto', 1.05, .8); mat('piedra_n', '#575050', '#393335', '#8d8175', 'mampuesto', 1.2, .7); calado('h_cancel', 'cancel', '#8fa3a9'); calado('h_corazon', 'corazon', '#a9bdc2'); calado('h_ovalos', 'ovalos', '#a9bdc2'); calado('h_lanza', 'lanza', '#a9bdc2'); calado('celosia', 'celosia', '#b5682f'); mat('ropa_a', '#8fb7cf', rel=0.); mat('ropa_r', '#d9675b', rel=0.); mat('ropa_v', '#e7c265', rel=0.)
+mat('tezontle', '#87443a', '#53292b', '#8d6759', 'mampuesto', .74, .8); mat('piedra_n', '#575050', '#393335', '#8d8175', 'mampuesto', 1.2, .7); calado('h_cancel', 'cancel', '#8fa3a9'); calado('h_corazon', 'corazon', '#a9bdc2'); calado('h_ovalos', 'ovalos', '#a9bdc2'); calado('h_lanza', 'lanza', '#a9bdc2'); calado('celosia', 'celosia', '#b5682f'); mat('ropa_a', '#8fb7cf', rel=0.); mat('ropa_r', '#d9675b', rel=0.); mat('ropa_v', '#e7c265', rel=0.)
 
 def anillo(h, R, r, z, y, n, alto=.03):
     """Los tableros labrados de una arquivolta: rosetas y aspas de hojas, separados por filetes."""
@@ -218,7 +218,9 @@ def jardin(h):
     for e in (-1, 1): J.orilla(h, [(e * 1.58, F + .3), (e * 1.58, -5.40)], an=.16, cerrado=False)
     g = np.linspace(pi + .16, 1.5 * pi - .32, 9); [J.orilla(h, [(e * -5.08 * cos(a), -.95 + 4.83 * sin(a)) for a in g], an=.16, cerrado=False) for e in (-1, 1)]
     for i in range(5):
-        with h.suelto(0, F + .75 + i * 1.0), h.nivel(2): y = F + .75 + i * 1.0; h.plano([(-.34, y, .075), (0, y - .34, .075), (.34, y, .075), (0, y + .34, .075)], 'talavera')
+        with h.suelto(), h.nivel(2): y = F + .75 + i * 1.0; h.plano([(-.34, y, .075), (0, y - .34, .075), (.34, y, .075), (0, y + .34, .075)], 'talavera')
+    J.manto(h, rect(-1.62, F - .30, 1.62, F + .30), 'cantera', .075, den=.6)   # el umbral del portón
+    for x, y, z, m, w, g in ((-2.7, -5.4, .12, (-1.4, -.9, 6.8), 1.5, 62), (2.7, -5.4, .12, (1.4, -.9, 6.8), 1.5, 62), (5.4, -1.75, .12, (5.4, 0, 6.2), .8, 74), (9.7, -1.75, .12, (9.7, 0, 6.2), .8, 74), (-9.8, -2.2, .12, (-9.8, -.6, 8.4), 1.1, 60)): h.foco(x, y, z, m, w, g)
     # la fuente y sus cuatro cuadros
     cx, cy, R = -8.7, -5.5, 2.75; J.manto(h, circulo(cx, cy, R + .1, 28), 'grava', .05, den=.35); J.manto(h, rect(cx - 4.2, cy - .6, cx + 7.2, cy + .6), 'grava', .045, den=.35); J.manto(h, rect(cx - .6, cy - 4.2, cx + .6, cy + 4.6), 'grava', .045, den=.35); J.fuente8(h, cx, cy, 1.30, .54)
     for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
@@ -250,7 +252,7 @@ def jardin(h):
         with h.suelto(-5.5, 18.2): h.tubo([(-8.5 + 6 * t, y, 1.9 - .14 * 4 * t * (1 - t)) for t in np.linspace(0, 1, 6)], .006, 'encalado', 3, False)
     for y, x, w, al, m in ((17.75, -7.9, 1.5, 1.2, 'encalado'), (17.75, -5.9, 1.3, 1.1, 'ropa_a'), (18.2, -7.3, .7, .8, 'ropa_r'), (18.2, -6.3, .7, .75, 'encalado'), (18.2, -4.9, 1.6, 1.25, 'ropa_v'), (18.65, -6.9, 1.5, 1.15, 'encalado')):
         with h.suelto(-5.5, 18.2), h.nivel(2): z = 1.80; c = [(x, y, z - al), (x + w, y + .03, z - al), (x + w, y, z), (x, y, z)]; h.plano(c, m); h.plano(c[::-1], m)
-    for x, y, f in ((-3.4, 15.9, 'f_bugambilia'), (3.2, 15.9, 'f_geranio'), (11.2, 15.9, 'f_bugambilia'), (-11.2, 15.9, 'f_geranio')): J.macetón(h, x, y, flor=f)
+    for x, y, f in ((-3.4, 15.9, 'f_bugambilia'), (3.2, 15.9, 'f_geranio'), (11.2, 15.9, 'f_bugambilia'), (-11.2, 15.9, 'f_geranio')): J.maceton(h, x, y, flor=f)
     # árboles: palmas a los lados, para que la fachada se vea entera
     for q in (('washingtonia', -14.7, -7.9, 0, 13.5), ('washingtonia', -15.0, -2.6, 0, 11.5), ('datilera', 14.2, 12.6, 0, 8.5), ('naranjo', 11.2, -8.1, 0, 3.6), ('naranjo', 3.9, -8.2, 0, 3.3), ('jacaranda', 8.6, 18.4, 0, 9.5), ('laurel', -13.6, 17.9, 0, 8.5), ('naranjo', 2.2, 18.6, 0, 3.8), ('bugambilia', -15.6, 1.6, 0, 3.0)): h.planta(*q[:4], q[4])
 def ruta_(x0, x1, y, an): return rect(x0, y - an / 2, x1, y + an / 2)
