@@ -41,6 +41,17 @@ def ambiente():
     sol = luz('SUN', 'sol', (0, 0, 0), tuple(-SOL), energy=pi * 1.8, color=(1., .9, .745), angle=radians(.9))
 def lee(im): q = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(q); return q.reshape(im.size[1], im.size[0], 4)[::-1]
 def dibuja(ancho, alto, mu, ruta, limpia=True):
+    # con --cpu, lo grande va en cuatro trozos que se enciman 32 px: quitarle el ruido entero a uno de 2048 pide 6.7 GB
+    if '--cpu' not in a or not limpia or ancho * alto < 1.5e6: return dibuja_(ancho, alto, mu, ruta, limpia)
+    r = sc.render; r.use_border = r.use_crop_to_border = True; mx, my, sal = ancho // 2, alto // 2, None
+    for x0, x1 in ((0, mx), (mx, ancho)):
+        for y0, y1 in ((0, my), (my, alto)):
+            X0, X1, Y0, Y1 = max(0, x0 - 32), min(ancho, x1 + 32), max(0, y0 - 32), min(alto, y1 + 32); r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = X0 / ancho, X1 / ancho, 1 - Y1 / alto, 1 - Y0 / alto
+            q = dibuja_(ancho, alto, mu, ruta, limpia); assert q.shape[:2] == (Y1 - Y0, X1 - X0), (q.shape, Y1 - Y0, X1 - X0)
+            if sal is None: sal = np.zeros((alto, ancho, q.shape[2]), np.float32)
+            sal[y0:y1, x0:x1] = q[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0]
+    r.use_border = r.use_crop_to_border = False; return sal
+def dibuja_(ancho, alto, mu, ruta, limpia=True):
     r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = ancho, alto, 100; cy.samples = mu; cy.use_denoising = limpia; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_depth = '32'; r.filepath = str(ruta); bpy.ops.render.render(write_still=True); im = bpy.data.images.load(str(ruta)); im.colorspace_settings.name = 'Non-Color'; q = lee(im); bpy.data.images.remove(im); os.unlink(ruta); return q
 def ppm_(q, ruta): q = (np.clip(q[..., :3], 0, 1) * 255 + .5).astype(np.uint8); Path(ruta).write_bytes(b'P6\n%d %d\n255\n' % (q.shape[1], q.shape[0]) + q.tobytes())
 def leeppm(p): b = p.read_bytes(); w, h = map(int, b.split(b'\n', 2)[1].split()); return np.frombuffer(b[-w * h * 3:], np.uint8).reshape(h, w, 3)

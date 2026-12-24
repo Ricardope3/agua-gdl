@@ -6,14 +6,16 @@ PLANTAS = json.load(open(Path(__file__).with_name('plantas.json')))
 # dónde va el origen de cada modelo; sus ejes son los del mapa (cada módulo gira lo suyo, para que el sol le dé donde es)
 HITOS = {'catedral': (143.9, 791.), 'expiatorio': (-1048.1, 374.2), 'basilica': (-4566.8, 5628.5), 'puente': (-4677.4, -618.4), 'cabanas': (1087.6, 772.75), 'degollado': (398.31, 781.8),
     'arcos': (-3758.79, 454.42), 'minerva': (-4022.15, 452.1), 'akron': (-11876.5, 1188.5), 'jalisco': (2112.64, 3899.31), 'andador': (3802, -3358), 'parian': (3968, -3408),
-    'zapopan_arcos': (-4131.4, 5534.6), 'miravalle': (662, -5778), 'miravalle_obra': (900, -5628),
+    'zapopan_arcos': (-4131.4, 5534.6), 'miravalle': (662, -5778), 'miravalle_obra': (900, -5628), 'ahogado': (9790, -17850),
     'centro_quiosco': (189.8, 692.9),
     # Tonalá: la Plaza Cihualpilli
     'santuario': (11105.2, -4952.), 'tonala': (11150., -4950.), 'tonala_palacio': (11123.3, -4905.8), 'tonala_mercado': (11174.0, -4921.3), 'juarez': (11150.0, -4997.5), 'parga': (11209.3, -4951.9), 'parroquia': (11279.6, -5016.5)}
 # pedazos de suelo que se pintan a detalle: centro, medidas (largo, ancho) y giro en grados
 PARCHES = {
     'centro': (280, 772, 480, 266, 0), 'expiatorio': (-1050, 375, 176, 196, 0), 'basilica': (-4560, 5615, 290, 236, 0), 'cabanas': (1118, 778, 350, 210, 0),
-    'minerva': (-3910, 452, 356, 128, 0), 'puente': (-4795.3, -552.5, 970, 74, -29.2), 'akron': (-11876, 1187, 380, 390, 0), 'jalisco': (2112, 3898, 310, 330, 0), 'miravalle': (760, -5765, 560, 440, 0), 'tonala': (11146.2, -4940.7, 112, 104, -14.6)}
+    'minerva': (-3910, 452, 356, 128, 0), 'puente': (-4795.3, -552.5, 970, 74, -29.2), 'akron': (-11876, 1187, 380, 390, 0), 'jalisco': (2112, 3898, 310, 330, 0), 'miravalle': (760, -5765, 560, 440, 0), 'tonala': (11146.2, -4940.7, 112, 104, -14.6),
+    # El Ahogado, en cuatro cuartos para no hornear uno de 4096
+    'ahogado_no': (9695, -17745, 200, 200, 0), 'ahogado_ne': (9895, -17745, 200, 200, 0), 'ahogado_so': (9695, -17945, 200, 200, 0), 'ahogado_se': (9895, -17945, 200, 200, 0)}
 # lo que el terreno de 30 m no alcanza a ver: centro, medidas y giro, cuánto baja y en cuántos metros se une. La Plaza Tapatía queda como dos metros abajo del pórtico del Degollado (medido en fotos)
 # (x, y, largo, ancho, giro, cuánto baja, orilla): la plaza de Los Fundadores; la explanada del Akron, que está más alta que el terreno viejo, y su cancha, hundida
 DESNIVELES = [(545, 790, 110, 90, 0, 1.05, 55), (-12007.6, 1288.1, 100, 70, 68.7, -5.9, 100), (-11876.5, 1188.5, 116, 150, 9, 7.5, 40), (2112.64, 3899.31, 90, 124, -25.15, 5., 30)]
