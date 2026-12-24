@@ -181,6 +181,11 @@ b publica catedral centro                       # writes web/hitos/ (24 MB in al
 
 Drafts, reference photos and uncompressed textures stay in `~/Movies/agua-gdl/ciudad-3d/`, never in the repo.
 
+**Andador Independencia, in Tlaquepaque** (`andador.py`, 24 Dec 2026), goes through the same steps but is a street: eleven façades in one model with one atlas, so it counts as a
+single monument in memory. What moves or repeats is in `web/guadalajara-3d-tlaquepaque.js`: the 210 umbrellas, the bulbs, the paving, the walkers, the trees and what stops a car.
+The umbrellas' shade is baked on the walls, so both files must place them alike: `node experiments/ciudad-3d/hitos/andador_prueba.mjs` compares the two lists and
+fails if one moved. The five generic blocks it replaces are in `QUITA`, for the next bake of the city; until then the viewer hides them by their centre (`QUITA` in `web/guadalajara-3d.js`).
+
 | File | Does |
 |---|---|
 | `sitios.py` | where each monument stands, the painted patches of ground, the generic buildings that go and how much the terrain sinks or rises (`DESNIVELES`: a sunk pitch, a sunk plaza) |

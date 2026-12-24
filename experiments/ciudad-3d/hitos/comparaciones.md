@@ -411,6 +411,34 @@ El triciclo de caña, junto a su foto, con la misma cámara. Lo que estaba mal y
 - **Un farol de la calle** salía del muro del Palacio: los de la malla de calles que caen dentro de la plaza no se ponen.
 
 Peso: 1.7 MB de día en escritorio y 0.9 MB en teléfono (la meta era 1.5 y 0.7); el Santuario es la tercera parte. Lo que falta: el piso se ve parejo desde arriba (las fotos muestran franjas y juntas), la gente y los puestos quedan oscuros de noche, y el frente del mercado y las casas de Juárez y García Parga son dibujo, no copia.
+## Andador Independencia (Tlaquepaque)
+
+La cuadra de La Soledad y media cuadra al poniente, once fachadas. Se miraron fotos de Wikimedia Commons de 2006 a 2025, tres recorridos en video (agosto de 2026, septiembre de 2026 y uno de noche) y la imagen de satélite de Esri para los techos. Dos fotos tienen la cámara resuelta: una de octubre de 2019 y una de agosto de 2025; de ahí salen las medidas de la casa naranja, la blanca y la del reloj. Lo que solo se ve en video está puesto a ojo.
+
+### Ronda 1 (24 dic 2026)
+
+El modelo junto a las fotos y los cuadros de video, casa por casa:
+
+1. **Tiendas** vacías vistas de lado: la mercancía estaba nada más al fondo. Ahora sube por las paredes.
+2. **Comedor** de la casa naranja tapiado y, en la tienda del crucero, un muro rojo donde van dos huecos, uno a cada calle.
+3. **Muros** borrosos: las piezas que se repiten gastaban una textura cada una. Al compartirla, las paredes quedaron a 24 pixeles por metro.
+4. **De noche** todas las ventanas prendidas, los mostradores quemados y la esquina del jardín a oscuras. Se prende una de cada tres y la esquina recibe la luz del jardín.
+5. **Junto a la puerta de la casa del arco** cuelga en septiembre de 2026 un pulpo rojo que puede ser el emblema de una tienda: no se copia. En su lugar van dos sartas de chile y un sol de barro.
+
+### Ronda 2 (24 dic 2026)
+
+El modelo ya en la página, junto a los mismos cuadros:
+
+1. **Ficus** como bolas oscuras y borrosas. Son hojas de papel dobladas sobre un corazón oscuro.
+2. **Pizarra, toldos y vidrios** turquesa: el visor lleva al verde azulado lo que tenga más azul que rojo. Se hornean un poco cálidos.
+3. **Muros blancos** manchados y rosados. Tenían demasiado grano y demasiado relieve.
+4. **Crucero** gris como asfalto. Es de concreto rosado, con círculos y pétalos de piedra clara a ras del adoquín.
+5. **Arco de palma seca** como cascajo café. Son abanicos plisados, dorados abajo y crema arriba.
+6. **Arco de flores** como un seto. Es de ramas con racimos amarillos, naranjas, fucsias y crema.
+7. **Techo de lámina** liso, y la calle sin gente ni árboles.
+8. **Piezas que se atravesaban**, contadas con código: un toldo dentro del arco de palma, dos letreros dentro de un toldo, unos faroles de papel dentro de un letrero, una hoja de puerta en el barandal y un atril en el pie de una sombrilla.
+
+Lo que se deja así: los paraguas son los de una foto de junio de 2019. En octubre de ese año no colgaba nada; en agosto de 2025, esferas; en agosto de 2026, un tejido de ganchillo, y a mediados de septiembre, solo los cables. El dibujo del crucero junta varias vistas parciales. No están los nombres de las tiendas, los anuncios ni las banderas; los patios y las partes de atrás salen nada más del satélite.
 
 ## La ciudad
 
