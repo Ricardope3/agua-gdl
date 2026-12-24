@@ -104,7 +104,7 @@
   // lo que el plano traía en cada terreno, sus edificios y sus árboles, se quita mientras está la casona y vuelve si se va
   const SOLAR = { neocolonial: [[-1805.6, 502.6], [-1770.6, 503.8], [-1771.4, 537.4], [-1806.4, 536.4]] };
   // la banqueta frente a cada portón, donde tampoco va nada, y los faroles que quedaban frente a una fachada: dónde están y cuántos metros se recorren sobre su banqueta
-  const UMBRAL = [[[-1791.6, 504.8], [-1784.6, 505], [-1784.4, 500.4], [-1791.4, 500.2]]], CORRE = [[-1782.6, 500.2, 9.4]];
+  const UMBRAL = [[[-1797, 504.6], [-1781.6, 505.1], [-1781.4, 500.5], [-1796.8, 500]]], CORRE = [[-1782.6, 500.2, 9.4]];
   const lejosDe = (p, x, y) => { let d = false, m = 1e9; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[j], u = p[i][0] - a, v = p[i][1] - b, t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v))); m = Math.min(m, Math.hypot(x - a - t * u, y - b - t * v)); if (b > y !== b + v > y && x < a + u * (y - b) / v) d = !d; } return d ? -m : m; };
   const solares = Object.entries(SOLAR).map(([n, p]) => { const X = p.map((v) => v[0]), Y = p.map((v) => v[1]), m = [Math.min(...X) - 4, Math.min(...Y) - 4, Math.max(...X) + 4, Math.max(...Y) + 4]; return { n, p, m, hecho: new WeakMap(), zona: C.losas.filter((L) => L.x < m[2] && L.x + C.LADO > m[0] && L.y > m[1] && L.y - C.LADO < m[3]) }; });
   const cae = ({ p, m }, x, y, k) => x > m[0] && x < m[2] && y > m[1] && y < m[3] && lejosDe(p, x, y) < k;
