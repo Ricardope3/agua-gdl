@@ -315,7 +315,8 @@
   let P;
   try {
     P = {
-      bloque: BL && compila("void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }", BLOQUE),
+      // si la tarjeta no puede con éste, las fotos se quedan sin comprimir
+      bloque: (() => { try { return BL && compila("void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }", BLOQUE); } catch (e) { console.warn(e.message); return BL = 0; } })(),
       casa: compila(VCASA, PARED()), contorno: compila(VCONTORNO, PARED()), casaS: compila(VCASA, NADA), contornoS: compila(VCONTORNO, NADA), trastoS: compila(VTRASTO, NADA), arbolS: compila(VARBOL, NADA),
       trasto: compila(VTRASTO, `
         ${LUZ} ${SOMBRA} in vec3 vP; in vec3 vN; in vec3 vC; in vec2 vQ; flat in vec4 vD; out vec4 sale;
@@ -591,8 +592,8 @@
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, v); gl.bufferData(gl.PIXEL_PACK_BUFFER, o, gl.STREAM_COPY); for (const [X, Y, A, B, , , O] of N) gl.readPixels(X, Y, A, B, gl.RGBA_INTEGER, gl.UNSIGNED_INT, O);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); pega(null, 0); gl.deleteTexture(c); gl.bindFramebuffer(gl.FRAMEBUFFER, null); await remata(); const r = Object.assign(nace(w, h, BL), { v: t.v });
     gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, v); N.forEach(([, , A, B, W, H, O], i) => gl.compressedTexSubImage2D(gl.TEXTURE_2D, i, 0, 0, W, H, BL, A * B * 16, O)); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.deleteBuffer(v); return r; };
-  // los bloques se prueban una vez, con un degradado: si no salen, las fotos se quedan sin comprimir
-  const prueba = (async () => { await 0; if (!BL) return; const n = 16, d = new Uint8Array(n * n * 4), z = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const x = i % n, y = i >> 4; d.set([x * 12 + 20, 230 - x * 9, (y >> 2) * 50 + 30, 255], i * 4); }
+  // los bloques se prueban una vez, con ocho de cada modo, muy contrastados y con los pasos revueltos: si uno sale mal, las fotos se quedan sin comprimir
+  const prueba = (async () => { await 0; if (!BL) return; const n = 16, d = new Uint8Array(n * n * 4), z = new Uint8Array(n * n * 4); for (let i = 0; i < n * n * 4; i++) { const k = i & 3, x = i >> 2 & 15, y = i >> 6, b = x >> 2 | y & 12, u = x & 3, v = y & 3, q = 12 + (b * 5 + k * 7) % 8 * 9 + 160 * (b < 8 ? (u * 3 + v * 4 + b) % 8 / 7 : (k === b % 3 ? v : u) / 3); d[i] = k > 2 ? 255 : b >> k & 1 ? 255 - q : q; }
     try { const t = nace(n, n, gl.RGBA8); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D); const r = await encoge(t, 0), u = usa(P.fondo); gl.bindFramebuffer(gl.FRAMEBUFFER, alCorte); gl.viewport(0, 0, n, n); gl.bindVertexArray(hueco); pon(0, r); pon(3, r); gl.uniform4f(u.uD, -1, -1, 2, -2); gl.uniform4f(u.uR, -1, 1, 2, 1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, z); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(t); gl.deleteTexture(r); if (d.some((q, i) => i % 4 < 3 && Math.abs(q - z[i]) > 14)) throw new Error("los bloques salen mal"); } catch (e) { console.warn(e.message); BL = 0; } })();
   // el alto de una foto en bloques se completa a un múltiplo de m repitiendo su última orilla, para que siga siendo de 4 en 4 cuando se achique (tres veces, a lo más); «v» es la parte que sí es foto. Con m en 0 se queda como vino: así van las del suelo
