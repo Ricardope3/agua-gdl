@@ -856,7 +856,7 @@
   for (const k in APARTE) { const b = bCapa(k); b.dataset.t = b.textContent; b.addEventListener("click", () => { const no = encendida === k; enciende(no ? "" : k); if (!no) history.replaceState(null, "", "#" + k); else if (location.hash === "#" + k) history.replaceState(null, "", location.pathname); }); }
 
   // lo que llena la calle: guadalajara-3d-NOMBRE.js. Los que agregan algo se anotan solos en window.__figurasMas y window.__vidaMas (guadalajara-3d-vida.js)
-  const CALLE = ["gente", "flujo", "carros", "trafico", "barrio", "simi", "casonas", "vida", "zapopan", "vestuario", "pisos", "puestos", "tonala", "tlaquepaque"];
+  const CALLE = ["gente", "flujo", "carros", "trafico", "barrio", "simi", "casonas", "vida", "zapopan", "vestuario", "pisos", "puestos", "tonala", "tianguis", "tlaquepaque"];
 
   // ---- el juego: #manejar lo descarga la primera vez y lo abre (juego/juego.js). Espera a que haya calles, coches y gente ----
   let conVida; ctx.calle = new Promise((ok) => { conVida = ok; });

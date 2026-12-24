@@ -15,6 +15,7 @@
       if (al <= 0.) discard;
       if (t == 1) { vec2 c = floor(vU / .7); float k = azar(c); a = vec3(.790, .795, .800) * (.975 + .05 * k * sube(.9, .2, px)); a = mix(a, a * .945, step(.95, azar(c + 31.))); if (vU.y > 0. && vU.y < .7) a = vec3(.875, .870, .860); a = mix(a, vec3(.47, .47, .48), junta(vU, vec2(.7), .008, px) * .8); }
       else if (t == 2) { vec2 l = vec2(2.8, 3.4), c = floor(vU / l); a = vec3(.700, .692, .680) * (.98 + .04 * azar(c)); a = mix(a, vec3(.47, .44, .42), junta(vU, l, .012, px) * .8); }
+      else if (t == 4) { vec2 l = vec2(1.9, 1.45), c = floor(vU / l); float k = azar(c); a = mix(vec3(.690, .680, .665), vec3(.700, .665, .650), step(.6, azar(c + 11.))) * (.95 + .07 * k); a = mix(a, vec3(.27, .28, .30), junta(vU, l, .012, px) * .85); }
       else { vec2 l = vec2(3.6, 4.2), c = floor(vU / l), f = vU - (c + .5) * l; a = vec3(.820, .785, .725) * (.98 + .04 * azar(c)); a = mix(a, vec3(.58, .52, .46), junta(vU, l, .012, px) * .8);
         if (azar(c + 7.) > .86) { vec2 q = abs(f - (vec2(azar(c + 3.), azar(c + 5.)) - .5) * 1.6); float m = max(q.x, q.y); a = mix(a, vec3(.66, .63, .60), clamp((.34 - m) / px + .5, 0., 1.)); a = mix(a, vec3(.45, .42, .40), clamp((.012 - abs(m - .34)) / px + .5, 0., 1.) * min(1., .024 / px)); } }
       float nl = max(SOL.z, 0.); vec3 n = vec3(0., 0., 1.), s = noche(papel(a, nl, solea(w, n, 1.), 1.)); if (uN > 0.) s = mix(s, a * vec3(1., .82, .56), uN * min(1., farol(w.xy, .05)) * .78); sale = vec4(bruma(s, w), al); }`);
