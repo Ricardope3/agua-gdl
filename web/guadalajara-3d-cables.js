@@ -17,10 +17,10 @@ window.__cables = (V, F, T) => {
   // luminaria de brazo; adónde va la dice la malla de calles (los mismos puntos que alumbran de noche)
   FIG.luminaria = () => { const h = hoja(), G = [.58, .60, .61]; h.caja(0, 0, 0, .34, .34, .22, [.62, .61, .58]); h.tubo(0, 0, .2, 7.35, .085, .055, 6, G); h.caja(.75, 0, 7.36, 1.5, .06, .06, G); h.caja(1.72, 0, 7.36, .66, .26, .08, [.40, .42, .44]); h.caja(1.74, 0, 7.33, .50, .20, .03, [.96, .95, .90]); return h; };
   const FARO = chico ? 200 : 380;
-  // ---- los hilos ---- cada uno es una cinta que mira a la cámara y se adelgaza hasta borrarse, en vez de titilar
+  // ---- los hilos ---- cada uno es una cinta que mira a la cámara y se adelgaza hasta borrarse, en vez de titilar; desde arriba casi no se ven, que sobre el arroyo parecen rieles
   const TR = 9, PC = C.compila(`layout(location=0) in vec4 a; layout(location=1) in vec4 b; layout(location=2) in float g; uniform mat4 uVP; uniform vec3 uOjo; uniform float uPx, uFin; out vec3 vP; out float vA;
       vec3 en(float t) { vec3 p = mix(a.xyz, b.xyz, t); p.z -= g * 4. * t * (1. - t); return p; }
-      void main() { float t = float(gl_VertexID / 2) / ${TR}.; vec3 p = en(t), d = en(t + .02) - en(t - .02), v = p - uOjo; float l = length(v), px = l * uPx, r = max(a.w, px * .62); p += normalize(cross(d, v) + 1e-6) * r * (gl_VertexID % 2 == 0 ? -1. : 1.); vA = min(1., a.w / r * 1.25) * (1. - smoothstep(uFin * .55, uFin, l)) * smoothstep(1.2, 3., l); vP = p; gl_Position = uVP * vec4(p, 1.); }`,
+      void main() { float t = float(gl_VertexID / 2) / ${TR}.; vec3 p = en(t), d = en(t + .02) - en(t - .02), v = p - uOjo; float l = length(v), px = l * uPx, r = max(a.w, px * .62); p += normalize(cross(d, v) + 1e-6) * r * (gl_VertexID % 2 == 0 ? -1. : 1.); vA = min(1., a.w / r * 1.25) * (1. - smoothstep(uFin * .55, uFin, l)) * smoothstep(1.2, 3., l) * (1. - .88 * smoothstep(.45, .68, -v.z / l)); vP = p; gl_Position = uVP * vec4(p, 1.); }`,
     `${C.LUZ} in vec3 vP; in float vA; out vec4 sale; void main() { if (vA < .03) discard; sale = vec4(bruma(noche(vec3(.13, .13, .15)), vP), vA); }`);
   // ---- los tableros verdes ----
   const CELDA = [512, 316], COLS = 4, FILAS = 6, lienzo = document.createElement("canvas"); lienzo.width = CELDA[0] * COLS; lienzo.height = CELDA[1] * FILAS; const X = lienzo.getContext("2d"), tex = gl.createTexture(), celdas = new Map(); let sucia = false;

@@ -11,7 +11,7 @@ window.__senales = (V, F) => {
     float punta(vec2 p) { return c(p.x) * c((.95 - p.x) * .40 - abs(p.y)); }
     void main() { int t = int(vB.z + .5), d = int(vB.w + .5); vec3 k = vec3(.92, .91, .87); float o = caja(vU, vB.xy) * .88;
       if (t == 1) k = vec3(.93, .70, .20); if (t == 2) o *= mix(.5, c(.25 - abs(fract(vU.y / 1.) - .5)), smoothstep(.7, .3, uX));
-      if (t == 3) { float s = 0.; if ((d & 2) > 0) s = max(caja(vU + vec2(.4, 0.), vec2(1.5, .08)), punta(vU - vec2(1.05, 0.))); for (int i = 0; i < 2; i++) if ((d & (i == 0 ? 4 : 1)) > 0) { float g = i == 0 ? 1. : -1.; vec2 q = vec2(vU.x, vU.y * g); s = max(s, max(caja(q + vec2(1.1, 0.), vec2(.8, .08)), max(caja(q - vec2(-.3, .22), vec2(.08, .30)), punta(vec2(q.y - .45, q.x + .3) * 1.35)))); } o = s * .85; }
+      if (t == 3) { float s = 0.; vec2 f = vU / 1.25; if ((d & 2) > 0) s = max(caja(f + vec2(.4, 0.), vec2(1.5, .08)), punta(f - vec2(1.05, 0.))); for (int i = 0; i < 2; i++) if ((d & (i == 0 ? 4 : 1)) > 0) { float g = i == 0 ? 1. : -1.; vec2 q = vec2(f.x, f.y * g); s = max(s, max(caja(q + vec2(1.1, 0.), vec2(.8, .08)), max(caja(q - vec2(-.3, .22), vec2(.08, .30)), punta(vec2(q.y - .45, q.x + .3) * 1.35)))); } o = s * .85; }
       if (t == 4) { k = vec3(.95, .74, .20); o = caja(vU, vB.xy) * mix(.6, c((.25 - abs(fract((vU.y + vU.x * .8) / 1.1) - .5)) * 1.1), smoothstep(.6, .2, uX)); }
       if (t == 5) { vec2 q = vU / vec2(.24, .12); q.x += .5 * mod(floor(q.y), 2.); vec2 j = abs(fract(q) - .5); float n = fract(sin(dot(floor(q), vec2(12.9, 78.2))) * 43758.5), f = smoothstep(.04, .02, uX), g = smoothstep(.016, .010, uX); k = mix(vec3(.555, .395, .35), vec3(.54, .45, .41), .5 * fract(n * 7.3)) * (1. + (n - .5) * .16 * f); k *= 1. + .13 * mix(.24, max(c((j.x - .45) * .24), c((j.y - .42) * .12)), g);
         if (d == 1 && abs(fract(vU.x / 15.) - .5) < .10) k = vec3(.58, .57, .55); o = caja(vU, vB.xy + .05); }
@@ -41,9 +41,9 @@ window.__senales = (V, F) => {
       if (e.cl > 9) { seguida(a, b, W / 2 + .1, .07, 0); seguida(a, b, -W / 2 - .1, .07, ida && vuelta ? 0 : 1); } }
     // guarnición amarilla: en las esquinas y, en las avenidas, a todo lo largo de unas cuadras sí y otras no
     for (const [o, p, q] of amarillo(e)) seguida(p, q, o * (max(ANCHO[e.cl], W / 2) + .02), .11, 1);
-    // en cada punta: raya de alto, cebra y flechas
+    // en cada punta: raya de alto, cebra y, en cada carril, su flecha dos veces
     for (const d of e.D) if (d && d.J1) { const J = d.J1, B = J.br[d.b1]; if (B.ctl === 0 || B.ctl > 4 || J.br.length < 3) continue; const u = (s) => d.g > 0 ? s : e.L - s, m = d.g * (d.F[0].o + d.F[d.n - 1].o) / 2; if (e.cl > 6 || B.ctl === 3 || B.ctl === 1 && J.br.some((q) => (q.ent || q.sale)?.e.cl > 7)) raya(u(d.s1 + .25), u(d.s1 + .65), m, d.n * e.w / 2 - .1, 0);
-      if (e.cl > 6 && J.K) for (const f of d.F) { let x = 0; for (const K of f.sal) x |= K.lado > 0 ? 4 : K.lado < 0 ? 1 : 2; if (x && d.s1 - d.s0 > 16 && (d.n > 1 || x !== 7) && x !== 7) { F.enCalle(d, d.s1 - 7, f.o, A); const h = F.rumbo(d, d.s1 - 7); v.push(A[0], A[1], cos(h), sin(h), 2.1, 1.25, 3, x); } } }
+      if (e.cl > 6 && J.K) for (const f of d.F) { let x = 0; for (const K of f.sal) x |= K.lado > 0 ? 4 : K.lado < 0 ? 1 : 2; if (x && x !== 7) for (const q of [7, 24]) if (d.s1 - d.s0 > q + 9) { F.enCalle(d, d.s1 - q, f.o, A); const h = F.rumbo(d, d.s1 - q); v.push(A[0], A[1], cos(h), sin(h), 2.6, 1.5, 3, x & 2 || (x & 4 ? 4 : 1)); } } }
     for (const [z, y] of pasos(e)) raya(z, y, 0, max(ANCHO[e.cl], W / 2) - .25, 2);
     return e.pinta = new Float32Array(v); };
   // avenida Chapultepec es de adoquín rojo, con franjas de concreto; sus cruces, rojos completos (fotos de 2018 a 2025)
