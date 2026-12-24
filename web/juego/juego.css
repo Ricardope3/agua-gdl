@@ -22,7 +22,7 @@ html:has(#escena.jugando) { overflow: hidden }
 .j-marca { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform }
 .j-marca i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); background: #c2410c; border: 2px solid #fff }
 .j-marca span { position: absolute; top: 15px; transform: translateX(-50%); padding: 1px 7px; border-radius: 4px; background: var(--surface); font-size: .8rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums }
-.j-avisos { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); max-width: min(440px, calc(100% - 28px)); padding: 9px 16px; border-radius: 4px; background: var(--brand-deep); color: #fff; text-align: center }
+.j-avisos { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: max-content; max-width: min(480px, calc(100% - 28px)); padding: 9px 16px; text-wrap: balance; border-radius: 4px; background: var(--brand-deep); color: #fff; text-align: center }
 .j-avisos:empty { display: none }
 /* donde no caben lado a lado, el aviso va debajo del recado */
 @media (max-width: 1140px) { .j-avisos { left: 14px; top: 138px; transform: none } }
