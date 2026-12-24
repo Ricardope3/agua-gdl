@@ -50,7 +50,7 @@
     uniform sampler2D uF0, uF1, uF2; uniform vec3 uGc[3]; const vec3 KF = vec3(1., .86, .65);
     float farol(vec2 p, float w) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z, t = (p - uGc[2].xy) * uGc[2].z; float f = sube(.5, .46, max(abs(q.x), abs(q.y))), g = sube(.5, .46, max(abs(r.x), abs(r.y))), h = sube(.5, .44, max(abs(t.x), abs(t.y)));
       if (h > 0. && g < 1.) w = mix(w, textureLod(uF2, t + .5, 0.).r, h); if (g > 0. && f < 1.) w = mix(w, textureLod(uF1, r + .5, 0.).r, g); if (f > 0.) w = mix(w, textureLod(uF0, q + .5, 0.).r, f); return w; }`;
-  const FIJOS = { uT: 0, uZ: 1, uL: 2, uE: 3, uK: 3, uS0: 4, uS1: 5, uG0: 6, uG1: 7, uG2: 8, uF0: 9, uF1: 10, uF2: 11, uC: 15, uBa: 12 };
+  const FIJOS = { uT: 0, uZ: 1, uL: 2, uE: 3, uK: 3, uS0: 4, uS1: 5, uG0: 6, uG1: 7, uG2: 8, uF0: 9, uF1: 10, uF2: 11, uC: 15, uBa: 12, uHu: 13 };
   // en dos tiempos, para que un programa largo se haga aparte mientras se sigue dibujando
   const encarga = (v, f) => { const p = gl.createProgram(), o = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const o = gl.createShader(t); gl.shaderSource(o, "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n" + s); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); return { p, o }; };
   const acaba = ({ p, o }) => {
@@ -275,7 +275,21 @@
           float nl = clamp((dot(n, SOL) + .25) / 1.25, 0., 1.), w = nl > 0. ? solea(vP, n * 2.2, 1.) : 0.; vec3 s = noche(papel(a, nl * .62, w, ao)); if (uN > 0.) { float f = farol(vP.xy, .06); vec3 g = vec3(farol(vP.xy + vec2(2.5, 0.), .06) - f, farol(vP.xy + vec2(0., 2.5), .06) - f, .02); s += uN * KF * a * f * (.16 + 1.1 * max(0., dot(n, normalize(g)))); } sale = vec4(bruma(s, vP), 1.); }`),
       // suelo: la rejilla lee su altura de una textura; uF = 1 en el relieve de lejos, que deja el hueco de la ciudad
       suelo: compila(VSUELO + ` void main() { vec2 p = uR.xy + vec2(ij.x, -ij.y) * uR.zw; float e = uM.z * .8; vN = vec3(z(p - vec2(e, 0.)) - z(p + vec2(e, 0.)), z(p - vec2(0., e)) - z(p + vec2(0., e)), 2. * e); vP = vec3(p, z(p) - ij.z * uPiso); gl_Position = uVP * vec4(vP, 1.); }`, `
-        ${LUZ} ${SOMBRA} ${FAROL} in vec3 vP; in vec3 vN; uniform sampler2D uT, uK, uL, uG0, uG1, uG2, uC, uBa; uniform vec4 uD, uH; uniform float uF, uTa; out vec4 sale;
+        ${LUZ} ${SOMBRA} ${FAROL} in vec3 vP; in vec3 vN; uniform sampler2D uT, uK, uL, uG0, uG1, uG2, uC, uBa, uHu; uniform vec4 uD, uH; uniform float uF, uTa, uHay; out vec4 sale;
+        // las presas que el satélite ve cubiertas de plantas (experiments/ciudad-3d/humedales.py): rojo, cuánto no es agua abierta; verde, qué tan seco; azul, qué tan claro.
+        // Las motas, las líneas del viento y la franja de la orilla son dibujo; dónde hay plantas y dónde agua, no
+        const vec4 HUM[2] = vec4[2](vec4(6250., -13960., 4250., 4050.), vec4(1710., -9340., 1320., 1200.)); const vec4 HUV[2] = vec4[2](vec4(0., 0., 1., 405. / 525.), vec4(0., 405. / 525., 132. / 425., 120. / 525.));
+        int cual(vec2 p, float m) { for (int i = 0; i < 2; i++) { vec2 q = vec2(p.x - HUM[i].x, HUM[i].y - p.y); if (min(q.x, q.y) > -m && q.x < HUM[i].z + m && q.y < HUM[i].w + m) return i; } return -1; }
+        vec3 humedal(vec2 p, float px, vec3 agua) { int i = cual(p, 0.); if (i < 0) return agua; vec2 q = vec2(p.x - HUM[i].x, HUM[i].y - p.y) / HUM[i].zw;
+            vec3 m = textureLod(uHu, HUV[i].xy + q * HUV[i].zw, clamp(log2(px / 10.), 0., 4.)).rgb; vec2 w = mat2(.92, .39, -.39, .92) * p; float g1 = grano(p / 38.) - .5, g2 = grano(p / 11. + 7.) - .5, cer = sube(3.2, .6, px), med = sube(14., 4., px);
+            float k = m.r + (g1 * .5 + g2 * .4 * cer) * med * (1. - abs(m.r * 2. - 1.) * .75), hay = sube(.36, .60, k), seco = sube(.30, .75, m.g + g1 * .35 * med), cl = clamp(m.b * .8 + g1 * .5 * med + g2 * .45 * med, 0., 1.);
+            vec3 hondo = mix(mix(agua, vec3(.16, .33, .33), .6), vec3(.56, .67, .69), .22 * sube(.40, .80, grano(p / 70. + 13.) * .7 + grano(w / vec2(30., 9.)) * .3));
+            vec3 v = mix(mix(vec3(.385, .50, .265), vec3(.56, .655, .345), cl), mix(vec3(.53, .455, .30), vec3(.74, .65, .455), cl), seco);
+            // un tapete de menos de un metro: sin sombras de copa ni orillas oscuras. Colonias de dos o tres verdes que se encuentran, el grano de las hojas de cerca y, a trechos, las líneas en que lo junta el viento
+            if (med > 0.) { vec2 t = p + 14. * vec2(grano(p / 9. + 61.) - .5, grano(p / 9. + 83.) - .5) + 5. * (grano(p / 2.7) - .5); float A = grano(t / 29. + 57.), B = grano(t / 13. + 19.), u = max(.055, px / 50.);
+              vec3 c = mix(v, v * vec3(1.13, 1.09, .98), sube(.52 - u, .52 + u, A)); c = mix(c, v * vec3(.87, .93, .96), sube(.60 - u, .60 + u, B) * .8); v = mix(v, c, med * .8); }
+            if (cer > 0.) { float f = grano(p / 1.5 + 3.) * .5 + grano(p / .62 + 31.) * .5 - .5, l = sube(.54, .74, grano((w + 16. * vec2(0., grano(p / 26. + 5.))) / vec2(26., 2.4) + 17.)) * sube(.50, .70, grano(p / 55. + 29.)); v *= 1. + cer * (.42 * f + .11 * l * (1. - .7 * seco)); }
+            v *= mix(.80, 1., sube(.40, .70, k)); return mix(hondo, v, hay); }
         // una hoja de I metros en una ladera pe: sombra de la de arriba, canto y tono
         vec3 capa(float z, float pe, float I, float px) { float f = z / I, i = floor(f), g = max(pe, .004); f -= i; float ar = (1. - f) * I / g, ab = f * I / g; return vec3(sube(1., .0, ar / max(I * .45, px * 4.5)), sube(1., .4, ab / (px * 1.6)), mod(i, 2.) * 2. - 1.); }
         void main() { if (uF > .5 && vP.x > uH.x && vP.x < uH.z && vP.y > uH.y && vP.y < uH.w) discard;
@@ -304,9 +318,12 @@
           if (k > 0.) { vec3 c1 = capa(vP.z, pe, I, px), c2 = capa(vP.z, pe, I * 2., px), q = mix(c1, c2, fract(ni)); a *= 1. + k * (.05 * q.z - .30 * so * q.x * (1. - .5 * via)); a = mix(a, vec3(.985, .955, .885), k * .55 * q.y * (1. - via)); }
           a *= .985 + .03 * grano(p * 1.7) * sube(1.2, .3, px);
           float nl = max(dot(n, SOL), 0.), w = clamp(l.r / max(nl, .08), 0., 1.); w = mix(.35, 1., w); if (uF < .5) w = solea(vP, vec3(0., 0., 1.), w);
+          // la orilla de esas dos presas: lodo húmedo, tule en manchones y zacate seco, hasta que se vuelve el suelo de siempre
+          if (uHay > .5 && uF < .5 && ag < .99 && cual(p, 60.) >= 0) { float o = textureGrad(uK, uv, vec2(64., 0.) / uD.zw, vec2(0., 64.) / uD.zw).b, g = grano(p / 16. + 3.) * .6 + grano(p / 5. + 9.) * .4 - .5, t = sube(.49, .20, o) + g * .5, f = grano(p / 1.9) - .5, no = 1. - via;
+            a = mix(a, mix(vec3(.80, .70, .47), vec3(.68, .64, .38), clamp(.5 + 2. * g, 0., 1.)) * (1. + .16 * f), sube(.02, .24, t) * .9 * no); a = mix(a, vec3(.47, .54, .28) * (1. + .3 * f), sube(.34, .56, t + g * .5) * (.55 + .45 * sube(-.12, .12, g)) * no); a = mix(a, vec3(.50, .41, .30) * (1. + .12 * f), sube(.84, 1.02, t - g * 1.3) * .75 * no); }
           if (ag > .01) { // el agua, con dos franjas claras en la orilla
             vec2 dx2 = dx * 9., dy2 = dy * 9.; float o = textureGrad(uK, uv, dx2 / uD.zw, dy2 / uD.zw).b; if (uF < .5) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z; float f = sube(.5, .47, max(abs(q.x), abs(q.y))), g = sube(.5, .47, max(abs(r.x), abs(r.y))); if (g > 0.) o = mix(o, textureGrad(uG1, r + .5, dx2 * uGc[1].z, dy2 * uGc[1].z).a, g); if (f > 0.) o = mix(o, textureGrad(uG0, q + .5, dx2 * uGc[0].z, dy2 * uGc[0].z).a, f); }
-            a = mix(a, mix(mix(vec3(.215, .515, .555), vec3(.33, .62, .64), sube(.05, .09, o)), vec3(.53, .76, .74), sube(.19, .23, o)), ag); }
+            vec3 az = mix(mix(vec3(.215, .515, .555), vec3(.33, .62, .64), sube(.05, .09, o)), vec3(.53, .76, .74), sube(.19, .23, o)); if (uHay > .5) az = humedal(p, px, az); a = mix(a, az, ag); }
           vec3 s = papel(a, mix(.42, nl, .55), w, mix(l.g, 1., .35));
           s = noche(s);
           if (uN > 0.) { float den = uF > .5 ? 0. : texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r, s_ = 26. * exp2(ceil(log2(max(px / 7., 1.)))), lejos = den * (.14 + .85 * via + 1.7 * sube(.74, .80, azar(floor(p / s_))) * sube(.42, .12, length(fract(p / s_) - .5))) * mix(.6, 1., sube(3000., 14000., dc)); vec3 kf = KF;
@@ -496,6 +513,7 @@
   const subeImagen = (im) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im); im.close(); gl.generateMipmap(gl.TEXTURE_2D); filtra(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, 8); return t; };
   const textura = async (u) => subeImagen(await createImageBitmap(await (await pide(u)).blob()));
   // las losas del suelo traen dos imágenes en una: el color arriba y la luz abajo
+  let Thumedal = null; const humedales = () => textura("/ciudad-humedales.webp").then((t) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); Thumedal = t; });
   const pareja = async (u) => { const b = await (await pide(u)).blob(), [c, l] = await Promise.all([0, 512].map((y) => createImageBitmap(b, 0, y, 512, 512))); return { c: subeImagen(c), l: subeImagen(l) }; };
   let IDX, Zd, Tz, Tzf, Tl, densidad, Tbase, Tfuera; const losas = [];
   const cota = (x, y) => { const d = IDX.denso; let c = lim((x - d.x) / d.c, 0, d.w - 1.001), r = lim((d.y - y) / d.c, 0, d.h - 1.001); const i = c | 0, j = r | 0; c -= i; r -= j; const k = j * d.w + i; return mez(mez(Zd[k], Zd[k + 1], c), mez(Zd[k + d.w], Zd[k + d.w + 1], c), r); };
@@ -761,7 +779,7 @@
     u = usa(P.arbol); for (const L of vis) if (L.g && L.g.arbol && L.dist < Q.arbol) bosque(u, L, vp, 0, ahora); if (ctx.arboles) { ctx.arboles.lejos(u, 0); ctx.arboles.pinta(losas, vp, ojo); }
     // el suelo deja su marca y los suelos de los monumentos solo se pintan sobre ella: así no tapan nada de lo que está de pie
     gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-    u = usa(P.suelo); relieve(u); gl.uniform1f(u.uTa, ctx.tapiz ? Q.entero : 0); if (ctx.tapiz) { pon(15, ctx.tapiz); pon(12, Tbase.c); } const x0 = OX0 - IDX.origen[0], y1 = OY1 - IDX.origen[1], f = IDX.fuera; gl.uniform4f(u.uH, x0, y1 - 48000, x0 + 49000, y1); gl.uniform1f(u.uF, 0); let puesta = null;
+    u = usa(P.suelo); relieve(u); gl.uniform1f(u.uTa, ctx.tapiz ? Q.entero : 0); if (ctx.tapiz) { pon(15, ctx.tapiz); pon(12, Tbase.c); } gl.uniform1f(u.uHay, Thumedal ? 1 : 0); if (Thumedal) pon(13, Thumedal); const x0 = OX0 - IDX.origen[0], y1 = OY1 - IDX.origen[1], f = IDX.fuera; gl.uniform4f(u.uH, x0, y1 - 48000, x0 + 49000, y1); gl.uniform1f(u.uF, 0); let puesta = null;
     for (const L of vis) { const t = L.t || Tbase; if (t !== puesta) { puesta = t; pon(3, t.l); pon(0, t.c); if (L.t) gl.uniform4f(u.uD, L.x, L.y, LADO, LADO); else gl.uniform4f(u.uD, x0, y1, 49000, 4013 * 49000 / 4096); }
       gl.uniform4f(u.uR, L.x, L.y, L.ancho / 64, LADO / 64); const [o, n] = RJ.n[L.dist < 5000 ? 0 : L.dist < 12000 ? 1 : L.dist < 26000 ? 2 : 3]; gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, o); }
     pon(1, Tzf); pon(3, Tfuera.l); pon(0, Tfuera.c); gl.uniform1f(u.uF, 1); gl.uniform4f(u.uM, f.x, f.y, f.c, 0); gl.uniform4f(u.uD, 636000 - IDX.origen[0], 2326000 - IDX.origen[1], 84000, 114000); gl.uniform4f(u.uR, 636000 - IDX.origen[0], 2326000 - IDX.origen[1], 240, 240); gl.uniform1f(u.uPiso, 0);
@@ -931,6 +949,7 @@
     IDX = idx; const hay = new Map(idx.losas.map((l) => [l[0] + "-" + l[1], l]));
     for (let j = 0; j < 24; j++) for (let i = 0; i < 25; i++) { const l = hay.get(i + "-" + j), x = OX0 + i * LADO - idx.origen[0], y = OY1 - j * LADO - idx.origen[1], an = i === 24 ? 1000 : LADO; losas.push({ i, j, x, y, ancho: an, z: altura(x + 1000, y - 1000), n: l ? l[2] : 0, fino: l ? l[3] : 0, conC: l ? l[4] : 0, dist: 1e9 }); }
     // los monumentos no detienen el arranque: si fallan, queda la ciudad sin ellos
+    insiste(humedales).then(() => { sucio = true; });
     insiste(() => pide("/hitos/hitos.json", { cache: "no-cache" }).then((r) => r.json())).then(async (h) => { VH = "?v=" + h.version; const lj = await insiste(() => abre("/hitos/lejos.gz" + VH)), s = Q.talla;
       for (const [k, H] of Object.entries(h.hitos)) hitos.push(Object.assign(H, { cortes: chico && H.cortesm || H.cortes, z: altura(H.x, H.y) + (H.s || 0), k: new Float32Array(240), dist: 1e9, baja: (c) => c === "pg" ? abre(`/hitos/${k}${chico && H.cortes ? "-m" : ""}.gz${VH}`).then((b) => { H.g = leeHito(H, b); nSombra++; }) : textura(`/hitos/${k}-${c[1]}${s}.webp${VH}`).then((t) => { H[c[1]] = t; }) }));
       for (const H of hitos) H.tramas.forEach((r, i) => { const [l, a, j, tipo, ...q] = r, o = i * 20, m = q.slice(9); H.k.set([l, a, j, tipo, q[0], q[1], q[2], m.length ? m[0] : 0, q[3], q[4], q[5], 0, q[6], q[7], q[8], 0, ...(m.length ? m.slice(1) : [1, 1, 1]), 0], o); });
