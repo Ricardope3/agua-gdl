@@ -1,11 +1,12 @@
 // El suelo visto desde arriba, en dos imágenes: el color de cada cosa, sin luz, y la luz (rojo: sol; verde: cielo que se alcanza a ver; azul: 0 agua, .5 lo demás, 1 calle).
 // Así el visor puede poner de cerca sus propias sombras.  cc -O3 -ffast-math -DCIUDAD -o suelo suelo.c -lpthread
-// QUITA=quita.txt ./suelo CARPETA color.ppm luz.ppm x0 y1 metros_por_pixel ancho alto muestras techos
+// QUITA=quita.txt SINCONTORNO=sincontorno.bin ./suelo CARPETA color.ppm luz.ppm x0 y1 metros_por_pixel ancho alto muestras techos
 // Con techos = 0 no pinta los edificios (de cerca van en 3D), solo el piso entre ellos. Las capas y las sombras son las del mapa pintado; los colores, propios.
 #define main pinta_main
 #include "../animacion/terreno-pintado/pinta.c"
 #undef main
 #include "quita.h"
+#include "sincontorno.h"
 static double ox, oy, mp; static float *lz; static int TECHOS;
 static V rgb(float r, float g, float b) { return v(powf(r, 2.2f), powf(g, 2.2f), powf(b, 2.2f)); }
 static inline float techo(float x, float y) { long k = celda(x, y); return k < 0 ? 0 : HV[AL[k]]*(SU[k] == ARBOL ? .75f : 1); }
@@ -41,9 +42,10 @@ static void *arriba(void *_) { int j; (void)_; while ((j = toma()) < IH) for (in
     float *w = img+3L*(j*IW+i), *l = lz+3L*(j*IW+i), N = SP*SP; w[0] = s.x/N; w[1] = s.y/N; w[2] = s.z/N; l[0] = m ? so/m : SOL.z; l[1] = ci; l[2] = c/N; } return 0; }
 // los monumentos llevan su propio modelo y su sombra: se borran de una copia en memoria, no de los archivos
 static void *copia(const char *d, const char *n, size_t b) { char r[999]; snprintf(r, 999, "%s/ciudad/%s", d, n); int f = open(r, O_RDONLY); void *p = f < 0 ? MAP_FAILED : mmap(0, b, PROT_READ|PROT_WRITE, MAP_PRIVATE, f, 0); if (p == MAP_FAILED) { perror(r); exit(1); } close(f); return p; }
+static void marca(long c, long r, float m, uint32_t s) { long k = r*CW+c; if (SU[k] < EDIF) { SU[k] = EDIF+s%240; AL[k] = fminf(255, sqrtf(m)*16); } }
 static void borra(const char *d) { if (!getenv("QUITA")) return; quita(getenv("QUITA")); size_t N = (size_t)CW*CH; AL = copia(d, "altura.u8", N); SU = copia(d, "suelo.u8", N);
   for (int k = 0; k < nq; k++) { double x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (int i = 0; i < QN[k]; i++) { double x = QP[k][2*i], y = QP[k][2*i+1]; x0 = fmin(x0, x); x1 = fmax(x1, x); y0 = fmin(y0, y); y1 = fmax(y1, y); }
-    for (int r = (CY1-y1)/CC-2; r <= (CY1-y0)/CC+2; r++) for (int c = (x0-CX0)/CC-2; c <= (x1-CX0)/CC+2; c++) { long q = (long)r*CW+c; if ((SU[q] >= EDIF || SU[q] == ARBOL) && bajo(CX0+(c+.5)*CC, CY1-(r+.5)*CC, 2.6)) { AL[q] = 0; SU[q] = NADA; } } } }
+    for (int r = (CY1-y1)/CC-2; r <= (CY1-y0)/CC+2; r++) for (int c = (x0-CX0)/CC-2; c <= (x1-CX0)/CC+2; c++) { long q = (long)r*CW+c; if ((SU[q] >= EDIF || SU[q] == ARBOL) && bajo(CX0+(c+.5)*CC, CY1-(r+.5)*CC, 2.6)) { AL[q] = 0; SU[q] = NADA; } } } if (getenv("SINCONTORNO")) techos(getenv("SINCONTORNO"), marca); }
 static void guarda(const char *r, float *q, float g) { FILE *f = fopen(r, "wb"); if (!f) { perror(r); exit(1); } fprintf(f, "P6\n%d %d\n255\n", IW, IH); for (long i = 0; i < 3L*IW*IH; i++) fputc(powf(cl(q[i]), g)*255+.5f, f); fclose(f); }
 int main(int c, char **a) { if (c < 11) return 1; size_t N = (size_t)GW*GH; char *d = a[1]; ox = atof(a[4]); oy = atof(a[5]); mp = atof(a[6]); IW = atoi(a[7]); IH = atoi(a[8]); SP = atoi(a[9]); TECHOS = atoi(a[10]); EX = 1; setenv("EDIFICIOS", "1", 1);
   Z = lee(d, "alturas.f32", N*4); RIO = lee(d, "rio.f32", N*4); AG = lee(d, "agua.u8", N); CI = lee(d, "ciudad.u8", N); prepara(d); borra(d);

@@ -1,0 +1,5 @@
+// Los edificios de sincontorno.bin (sincontorno.py) no están en las capas de 2.5 m: se marcan en una copia en memoria.  da(columna, renglón, alto, semilla)
+#include <stdint.h>
+static void techos(const char *r, void (*da)(long, long, float, uint32_t)) { FILE *f = fopen(r, "rb"); if (!f) { perror(r); exit(1); } struct { float m; uint32_t s, n; } h; double p[10];
+  while (fread(&h, 12, 1, f) == 1) { if (h.n != 5 || fread(p, 16, 5, f) != 5) { fprintf(stderr, "sincontorno.bin: cortado\n"); exit(1); } double x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (int i = 0; i < 4; i++) { x0 = fmin(x0, p[2*i]); x1 = fmax(x1, p[2*i]); y0 = fmin(y0, p[2*i+1]); y1 = fmax(y1, p[2*i+1]); }
+    for (long r = fmax(0, (2303000-y1)/2.5-1); r <= (2303000-y0)/2.5+1 && r < 19200; r++) for (long c = fmax(0, (x0-645000)/2.5-1); c <= (x1-645000)/2.5+1 && c < 19600; c++) { double x = 645000+(c+.5)*2.5, y = 2303000-(r+.5)*2.5; int d = 1; for (int i = 0; i < 4 && d; i++) d = (p[2*i+2]-p[2*i])*(y-p[2*i+1])-(p[2*i+3]-p[2*i+1])*(x-p[2*i]) >= 0; if (d) da(c, r, h.m, h.s); } } fclose(f); }

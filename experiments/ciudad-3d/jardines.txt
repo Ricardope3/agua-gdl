@@ -1,0 +1,6 @@
+# Pastos y pisos que OpenStreetMap no trae, medidos en la imagen de satélite de Esri: calles.py los agrega a los suyos.
+# Un anillo por renglón: su clase (las de USO en calles.py: 2 pasto, 5 piso de piedra) y x,y de cada punto, en metros del visor.
+# el jardín de Vallarta frente a las dos casonas: el prado con sus matas y la entrada de coches, que da la vuelta
+2 -1769,452 -1742.5,452 -1742.5,454.5 -1746.5,455 -1746.5,463 -1748,467 -1751,469.6 -1755,470.4 -1769,470.4
+2 -1779,470.5 -1776,472 -1776,482.6 -1779,482.6
+5 -1776,472 -1755,472 -1750.6,471.1 -1747,468.2 -1745,463.6 -1745,456 -1740.5,456 -1740.5,476 -1742.5,480 -1746,482.6 -1776,482.6
