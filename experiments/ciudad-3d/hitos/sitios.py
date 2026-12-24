@@ -5,7 +5,8 @@ from pathlib import Path
 PLANTAS = json.load(open(Path(__file__).with_name('plantas.json')))
 # dónde va el origen de cada modelo; sus ejes son los del mapa (cada módulo gira lo suyo, para que el sol le dé donde es)
 HITOS = {'catedral': (143.9, 791.), 'expiatorio': (-1048.1, 374.2), 'basilica': (-4566.8, 5628.5), 'puente': (-4677.4, -618.4), 'cabanas': (1087.6, 772.75), 'degollado': (398.31, 781.8),
-    'arcos': (-3758.79, 454.42), 'minerva': (-4022.15, 452.1), 'akron': (-11876.5, 1188.5), 'jalisco': (2112.64, 3899.31)}
+    'arcos': (-3758.79, 454.42), 'minerva': (-4022.15, 452.1), 'akron': (-11876.5, 1188.5), 'jalisco': (2112.64, 3899.31),
+    'zapopan_arcos': (-4131.4, 5534.6)}
 # pedazos de suelo que se pintan a detalle: centro, medidas (largo, ancho) y giro en grados
 PARCHES = {
     'centro': (280, 772, 480, 266, 0), 'expiatorio': (-1050, 375, 176, 196, 0), 'basilica': (-4560, 5615, 290, 236, 0), 'cabanas': (1118, 778, 350, 210, 0),
