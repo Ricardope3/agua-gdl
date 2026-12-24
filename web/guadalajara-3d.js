@@ -506,9 +506,11 @@
   const af = gl.getExtension("EXT_texture_filter_anisotropic");
   const filtra = (mn, mg, aniso) => { for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, mn], [gl.TEXTURE_MAG_FILTER, mg], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v); if (af && aniso) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, aniso); };
   const tablero = (n, f, mips) => { const t = gl.createTexture(), m = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, mips ? Math.log2(n) + 1 : 1, f, n, n); filtra(mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR, gl.LINEAR, mips ? 8 : 0); gl.bindFramebuffer(gl.FRAMEBUFFER, m); return [t, m]; };
-  const niveles = [0, 1, 2].map(() => { const [t, f] = tablero(Q.tapete, gl.RGBA8, true); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); const [l, g] = tablero(Q.charco, gl.R8, false); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, l, 0); return { t, f, l, g, x: 0, y: 0, s: 0, v: -1, vl: -1, cuando: 0 }; });
+  const niveles = [0, 1, 2].map(() => { const [t] = tablero(Q.tapete, gl.RGBA8, true), [l, g] = tablero(Q.charco, gl.R8, false); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, l, 0); return { t, l, g, x: 0, y: 0, s: 0, v: -1, vl: -1, cuando: 0 }; });
+  // el tapete se teje por cuartos, uno en cada cuadro, sobre una imagen de repuesto que entra cuando está completa: el telar pesa la cuarta parte y ningún cuadro carga con todo
+  const LT = Q.tapete / 2, [corte, alCorte] = tablero(LT, gl.RGBA8, false); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, corte, 0); let [repuesto] = tablero(Q.tapete, gl.RGBA8, true), obra = null;
   const telar = gl.createFramebuffer(), M4 = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); gl.bindFramebuffer(gl.FRAMEBUFFER, telar);
-  for (const [f, a] of [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH24_STENCIL8, gl.DEPTH_STENCIL_ATTACHMENT]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, M4, f, Q.tapete, Q.tapete); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, r); }
+  for (const [f, a] of [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH24_STENCIL8, gl.DEPTH_STENCIL_ATTACHMENT]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, M4, f, LT, LT); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, r); }
   const sombras = [0, 1].map(() => { const [t, f] = tablero(Q.sombra, gl.DEPTH_COMPONENT24, false); filtra(gl.NEAREST, gl.NEAREST);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); return { t, f, m: new Float32Array(16), x: 0, y: 0, h: 0, v: -1, cuando: 0 }; });
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -714,8 +716,9 @@
   const reja = { v: gl.createVertexArray(), b: null, de: 0, n: 0, vi: 0 }, aparta = (x, y, e) => { gl.bindVertexArray(reja.v); if (reja.de !== ctx.libres.length) { reja.de = ctx.libres.length; const p = []; for (const q of ctx.libres) { const n = q.length - (q[0][0] === q.at(-1)[0] && q[0][1] === q.at(-1)[1] ? 1 : 0); for (const i of orejas(q.flat(), n)) p.push(q[i][0] * 16, q[i][1] * 16); } if (reja.b) gl.deleteBuffer(reja.b); reja.b = bufer(new Float32Array(p)); reja.n = p.length / 2; atr(0, 2, gl.FLOAT); }
     const u = usa(P.mancha); gl.uniform3f(u.uD, -x, -y, e); gl.uniform4f(u.uC, .798, .778, .735, .42); gl.depthRange(.975, .975); gl.drawArrays(gl.TRIANGLES, 0, reja.n); gl.depthRange(0, 1); };
   const enCuadro = (x, y, s) => losas.filter((L) => L.x < x + s / 2 && L.x + LADO > x - s / 2 && L.y > y - s / 2 && L.y - LADO < y + s / 2);
-  const teje = (N, [x, y, s], ahora) => { Object.assign(N, { x, y, s, v: nSuelo, vl: -1, cuando: ahora }); const e = 2 / s, tx = s / Q.tapete, L0 = enCuadro(x, y, s), con = L0.filter((L) => L.c); let u;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, telar); gl.viewport(0, 0, Q.tapete, Q.tapete); gl.clearColor(.6, .58, .53, .5); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST);
+  // teje el cuarto que sigue de la obra; x, y, s son del cuarto. Se toman las losas de un poco más allá: sus calles salen de la orilla
+  const teje = (ahora) => { const [X, Y, S] = obra.q, i = obra.i & 1, j = obra.i >> 1, s = S / 2, x = X + (i - .5) * s, y = Y + (j - .5) * s, e = 2 / s, tx = s / LT, L0 = enCuadro(x, y, s + 80), con = L0.filter((L) => L.c); let u;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, telar); gl.viewport(0, 0, LT, LT); gl.clearColor(.6, .58, .53, .5); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST);
     u = usa(P.fondo); gl.bindVertexArray(hueco); const x0 = OX0 - IDX.origen[0], y1 = OY1 - IDX.origen[1], ciudad = () => { pon(2, Tl); gl.uniform4f(u.uH, x0, y1 - 48000, x0 + 49000, y1); }; ciudad(); gl.uniform3f(u.uX, x, y, tx);
     for (const L of L0) { pon(1, L.g ? L.g.lote : Tcasas); const T = L.t || Tbase; pon(0, T.c); pon(3, T.l); if (L.t) gl.uniform4f(u.uD, L.x - x, L.y - y, LADO, LADO); else gl.uniform4f(u.uD, x0 - x, y1 - y, 49000, 4013 * 49000 / 4096); gl.uniform4f(u.uR, L.x - x, L.y - y, LADO, e); gl.uniform1f(u.uF, L.c ? .5 : 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } // con sus calles ya trazadas, la mancha borrosa que la losa trae de ellas no es calle: ensuciaba las esquinas
     // los lotes, antes que los parques: lo que no sea lote los tapa
@@ -724,17 +727,18 @@
     u = usa(P.mancha); gl.enable(gl.STENCIL_TEST); for (let k = 1; k < 11; k++) { const pasto = k < 4 || k === 6 || k > 9, piso = pasto || k === 5, orilla = pasto && tx < .35, R = con.filter((L) => L.c.usos && L.c.usos.some((q) => q[0] === k)); if (!R.length) continue;
       gl.colorMask(false, false, false, false); gl.stencilFunc(gl.ALWAYS, 0, 255); gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.INCR_WRAP); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.DECR_WRAP);
       for (const L of R) { gl.bindVertexArray(L.c.anillo); for (const [dx, dy] of orilla ? ORILLA : [[0, 0]]) { gl.uniform3f(u.uD, L.x + 1000 - x + dx, L.y - 1000 - y + dy, e); for (const [q, a, n] of L.c.usos) if (q === k) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, a * 4); } }
-      gl.colorMask(true, true, true, true); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.bindVertexArray(relleno); if (piso) { u = usa(P.prado); gl.uniform4f(u.uSu, x, y, s, Q.tapete); } gl.uniform3f(u.uD, 0, 0, .001);
+      gl.colorMask(true, true, true, true); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.bindVertexArray(relleno); if (piso) { u = usa(P.prado); gl.uniform4f(u.uSu, x, y, s, LT); } gl.uniform3f(u.uD, 0, 0, .001);
       // el pasto se dibuja cuatro veces, corrido un poco a cada lado: donde caen las cuatro es pasto y donde faltan, su orilla
       if (orilla) { gl.stencilOp(gl.INCR, gl.KEEP, gl.KEEP); gl.uniform1f(u.uQ, k > 9 ? 3 : 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.stencilFunc(gl.EQUAL, 0, 3); }
       gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO); if (piso) gl.uniform1f(u.uQ, k > 9 ? 2 : k === 5 ? -1 : 0); else gl.uniform4fv(u.uC, USOS[k]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (piso) u = usa(P.mancha); }
     gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-    const m = s > 1100 ? 1 : 0, calles = (n) => { for (const L of con) if (L.c.calle) { gl.uniform3f(u.uD, L.x + 1000 - x, L.y - 1000 - y, e); gl.bindVertexArray(L.c.calle[n]); gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, franjas[n].n, L.c.n); } };
+    const m = S > 1100 ? 1 : 0, calles = (n) => { for (const L of con) if (L.c.calle) { gl.uniform3f(u.uD, L.x + 1000 - x, L.y - 1000 - y, e); gl.bindVertexArray(L.c.calle[n]); gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, franjas[n].n, L.c.n); } };
     u = usa(P.franja); PASOS.forEach(([w, c], i) => { if (i === 1 && tx > .6) return; gl.uniform1fv(u["uW[0]"], w); gl.uniform4fv(u["uC[0]"], c); gl.uniform3f(u.uX, 0, i ? 0 : tx, .1 + i * .2); calles(m); });
     for (const f of ctx.tapizan) f({ x, y, s, tx, e, con: L0 });
     if (tx < .3 && ctx.raya) ctx.raya({ x, y, s, tx, e }); else if (tx < .3) { u = usa(P.rayas); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.uniform1fv(u["uW[0]"], PINTAS); gl.uniform3f(u.uX, 0, tx, .7); calles(2); gl.disable(gl.BLEND); }
     for (const f of ctx.rematan) f({ x, y, s, tx, e });
-    gl.depthFunc(gl.LESS); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, N.f); gl.blitFramebuffer(0, 0, Q.tapete, Q.tapete, 0, 0, Q.tapete, Q.tapete, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); pon(0, N.t); gl.generateMipmap(gl.TEXTURE_2D); };
+    gl.depthFunc(gl.LESS); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, alCorte); gl.blitFramebuffer(0, 0, LT, LT, 0, 0, LT, LT, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, alCorte); pon(0, repuesto); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, i * LT, j * LT, 0, 0, LT, LT); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (++obra.i === 4) { const { N, v } = obra; gl.generateMipmap(gl.TEXTURE_2D); [N.t, repuesto] = [repuesto, N.t]; Object.assign(N, { x: X, y: Y, s: S, v, vl: -1, cuando: ahora }); obra = null; } };
   // de noche, los charcos de luz de los faroles
   const alumbra = (N) => { N.vl = N.v; const { x, y, s } = N; gl.bindFramebuffer(gl.FRAMEBUFFER, N.g); gl.viewport(0, 0, Q.charco, Q.charco); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); const u = usa(P.charco);
     for (const L of enCuadro(x, y, s)) if (L.c && L.c.nf) { gl.uniform3f(u.uD, L.x + 1000 - x, L.y - 1000 - y, 2 / s); gl.bindVertexArray(L.c.charco); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, L.c.nf); }
@@ -786,11 +790,13 @@
   const trastea = (u, vis) => { gl.uniform1f(u.uMax, Q.trasto); gl.uniform3fv(u.uCam, ojo); for (const L of vis) if (L.g && L.g.nt) { gl.uniform2f(u.uO, L.x, L.y); gl.uniform1f(u.uS, L.g.listo || quieto.matches ? 1 : 0); gl.bindVertexArray(L.g.trasto); gl.drawElementsInstanced(gl.TRIANGLES, trastos.lejos, gl.UNSIGNED_SHORT, 0, L.g.nt); if (L.g.nf) gl.drawElementsInstanced(gl.TRIANGLES, trastos.n - trastos.lejos, gl.UNSIGNED_SHORT, 2 * trastos.lejos, L.g.nf); } };
   const relieve = (u) => { const d = IDX.denso; pon(1, Tz); gl.uniform4f(u.uM, d.x, d.y, d.c, 0); gl.uniform1f(u.uPiso, 60); gl.bindVertexArray(RJ.vao); };
   // lo que se pinta aparte (tapete, charcos de luz y sombras) se reparte entre varios cuadros
-  const prepara = (ahora) => { let hechos = 0; mideCerca();
+  const prepara = (ahora) => { mideCerca();
     if (reja.vi !== ctx.libres.length) { reja.vi = ctx.libres.length; nSuelo++; }
-    niveles.forEach((N, k) => { const q = quiereNivel(k); if (!q) { N.s = 0; return; } const [x, y, s] = q, viejo = N.s !== s || Math.hypot(N.x - x, N.y - y) > s * .09, llego = N.v !== nSuelo; if (!viejo && !llego) return; if (hechos || (!viejo && ahora - N.cuando < 350)) { crece = true; return; } teje(N, q, ahora); hechos++; });
+    niveles.forEach((N, k) => { const q = quiereNivel(k), mia = obra && obra.N === N; if (!q) { N.s = 0; if (mia) obra = null; return; } const [x, y, s] = q; if (mia) { if (obra.q[2] === s) return; obra = null; }
+      const viejo = N.s !== s || Math.hypot(N.x - x, N.y - y) > s * .09, llego = N.v !== nSuelo; if (!viejo && !llego) return; if (obra || (!viejo && ahora - N.cuando < 350)) { crece = true; return; } obra = { N, q, v: nSuelo, i: 0 }; });
+    if (obra) { do teje(ahora); while (obra && !obra.N.s); crece = true; }
     if (noche || nocheA) for (const N of niveles) if (N.s && N.vl !== N.v) alumbra(N);
-    reune(); hechos = 0; sombras.forEach((S, i) => { const q = quiereSombra(i), [x, y, h] = q, viejo = S.h !== h || Math.hypot(S.x - x, S.y - y) > h * .14; if (!viejo && S.v === nSombra) return; if (hechos || (!viejo && ahora - S.cuando < 300)) { crece = true; return; } asolea(i, q, ahora); hechos++; }); };
+    reune(); let hechos = 0; sombras.forEach((S, i) => { const q = quiereSombra(i), [x, y, h] = q, viejo = S.h !== h || Math.hypot(S.x - x, S.y - y) > h * .14; if (!viejo && S.v === nSombra) return; if (hechos || (!viejo && ahora - S.cuando < 300)) { crece = true; return; } asolea(i, q, ahora); hechos++; }); };
   const pinta = (ahora) => { crece = false; prepara(ahora);
     gl.viewport(0, 0, lienzo.width, lienzo.height); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     const vis = losas.filter((L) => L.vista).sort((a, b) => a.dist - b.dist); let u; pon(2, Tl); sombras.forEach((S, i) => pon(4 + i, S.t)); niveles.forEach((N, i) => { pon(6 + i, N.t); pon(9 + i, N.l); });
