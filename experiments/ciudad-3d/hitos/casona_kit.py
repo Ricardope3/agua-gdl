@@ -68,7 +68,7 @@ class Casona(Hito):
         with s.en(x, y, z, 0, e): fn()
         v1, f1 = len(s.P), len(s.F); a, b, c, d, tx, ty, tz, k = s.T; o = np.array((tx + a * x + b * y, ty + c * x + d * y, tz + k * z)); P0 = np.array(s.P[v0:v1])
         for x, y, z, q in donde[1:]:
-            base = len(s.P) - v0; s.P += [tuple(t) for t in (P0 - o) * (q / e) + (tx + a * x + b * y, ty + c * x + d * y, tz + k * z)]
+            base = len(s.P) - v0; s.P += [tuple(t) for t in (P0 - o) * (q / e) + o + np.round((np.array((tx + a * x + b * y, ty + c * x + d * y, tz + k * z)) - o) * 256) / 256]   # pasos enteros del archivo: las copias se comprimen mejor
             for L in (s.N, s.C, s.M, s.K, s.VA, s.VW, s.O): L += L[v0:v1]
             s.F += [tuple(j + base for j in t) for t in s.F[f0:f1]]; s.FM += s.FM[f0:f1]; s.FL += s.FL[f0:f1]; s.FR += [True] * (f1 - f0)
     @contextlib.contextmanager
@@ -258,7 +258,8 @@ class Casona(Hito):
     def cuatro_aguas(s, x0, y0, x1, y1, e, pend, vuelo=.42, mat='teja', orla=(3, 3, 3, 3), sofito='madera', alero='barro'):
         """Techo de cuatro aguas sobre un rectángulo, con su alero; orla: sur, este, norte y poniente."""
         a, b, c, d = x0 - vuelo, y0 - vuelo, x1 + vuelo, y1 + vuelo; m = min(c - a, d - b) / 2; p, q = ((a + m, (b + d) / 2), (c - m, (b + d) / 2)) if c - a > d - b else (((a + c) / 2, b + m), ((a + c) / 2, d - m)); ancho = c - a > d - b; f = [((a, b), (c, b), q if ancho else p, p), ((c, b), (c, d), q, q if ancho else p), ((c, d), (a, d), p if ancho else q, q), ((a, d), (a, b), p, p if ancho else q)]
-        for i, t in enumerate(f): t = [v for k, v in enumerate(t) if v not in t[:k]]; z = s.agua(t, e, pend, mat, orla[i]); s.caballete((*t[0], e), z(t[-1])); s.caballete(z(p), z(q)) if i == 0 and p != q else None
+        for i, t in enumerate(f): t = [v for k, v in enumerate(t) if v not in t[:k]]; z = s.agua(t, e, pend, mat, orla[i]); s.caballete((*t[0], e), z(t[-1]))
+        if p != q: s.caballete((*p, e + pend * m), (*q, e + pend * m))
         if sofito: s.tapa([(a, b), (c, b), (c, d), (a, d)], e - .02, sofito, [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], abajo=True); s.barrido([(a, b), (c, b), (c, d), (a, d)], [(0, -.09), (.012, 0)], alero, True, e, tapas=False)
         return e + pend * m
     def caballete(s, a, b, mat='teja', r=.13):

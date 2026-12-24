@@ -140,7 +140,7 @@ def ala(h):
     """El ala derecha, de dos pisos, con su balcón de cajón y su pretil de curvas."""
     A, B, L = 2.95, 12., 9.05; zocalo(h, [(A, 0), (B, 0), (B, 15)])
     with h.cara((A, 0), (B, 0)):
-        vs = [dict(tipo='rebajado', u=u, z=P + .62, w=1.30, h=2.55, f=.22, prof=.30, an=.20, repisa=False, clave=True, guarda=True, sube=.34, hoja=dict(cols=2, filas=4)) for u in (1.95, 7.10)] + [dict(tipo='arco', u=u, z=Z1 + .62, w=1.05, h=2.05, prof=.28, an=.17, clave=True, hoja=dict(cols=2, filas=3)) for u in (1.95, 7.10)]
+        vs = [dict(tipo='rebajado', u=u, z=P + .62, w=1.30, h=2.55, f=.22, prof=.30, an=.20, repisa=False, clave=True, guarda=True, sube=.34, hoja=dict(cols=2, filas=4)) for u in (1.95, 7.10)] + [dict(tipo='arco', u=u, z=Z1 + .62, w=1.05, h=2.05, prof=.28, an=.17, clave=True, hoja=dict(cols=2, filas=3, luz=1)) for u in (1.95, 7.10)]
         h.muro_((0, 0), (L, 0), P, Z2, TE, vs)
         for u in (1.95, 7.10): jaula(h, u, P + .62, 1.44, 2.05, .30); h.barandal([(u - .72, 0), (u - .72, -.42), (u + .72, -.42), (u + .72, 0)], Z1 + .56, .55, 'h_corazon', FE); h.corte(u - .78, u + .78, Z1 + .38, [(-.10, -.10), (-.02, -.02), (-.02, .04), (.04, .06), (.04, .16)], CA, v0=.44); [h.maceta(u + q, -.22, Z1 + .56, .11, .18) for q in (-.45, 0, .45)]
         u = 4.525; cajon(h, u, Z1 + .30, 2.75, 2.55, .86)
@@ -212,7 +212,7 @@ def jardin(h):
     """El jardín de enfrente: andador de barro a la escalinata, cuadros de rosales alrededor de una fuente de azulejo, prado con magueyes, la entrada del coche y el patio de atrás con su tendedero."""
     X0, X1, F, B = -16.6, 16.9, -10.2, 21.2; V = 'v_z'; N = 'fierro_n'; calado(V, 'verja_z', '#30363a')
     # suelo: banqueta propia, prado, andador, glorieta y entrada del coche
-    J.manto(h, [(X0 - 2.0, F - 2.5), (X1 + .5, F - 2.5), (X1 + .5, F), (X0, F), (X0, B), (X0 - 2.0, B)], 'losa', .035, den=.35)
+    J.manto(h, [(X0 - 2.8, F - 2.9), (X1 + .5, F - 2.9), (X1 + .5, F), (X0, F), (X0, B), (X0 - 2.8, B)], 'losa', .035, den=.35)
     J.manto(h, [(X0, F), (12.6, F), (12.6, 15.2), (X0, 15.2)], 'pasto', .02, den=.3); J.manto(h, [(X0, 15.2), (X1, 15.2), (X1, B), (X0, B)], 'pasto', .02, den=.3); J.manto(h, [(12.6, F), (X1, F), (X1, 15.2), (12.6, 15.2)], 'grava', .03, den=.3)
     J.manto(h, [(-1.5, F), (1.5, F), (1.5, -2.6), (-1.5, -2.6)], 'piso_barro', .06); J.manto(h, [(5.0 * cos(a), -.95 + 4.75 * sin(a)) for a in np.linspace(pi, 2 * pi, 19)], 'piso_barro', .055, den=.4)
     for e in (-1, 1): J.orilla(h, [(e * 1.58, F + .3), (e * 1.58, -5.40)], an=.16, cerrado=False)
