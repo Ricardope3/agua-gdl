@@ -1,0 +1,44 @@
+// La ciudad de /guadalajara-3d sin navegador: relieve, casas, trazos y recorridos, para probar en Node las partes del juego (web/juego/*.js) tal como se publican.
+//   import { ciudad, corre, WEB } from "./ciudad.mjs"; const { C, V } = await ciudad();
+// Los decodificadores son los de web/guadalajara-3d.js («lee», «leeTrazos», «malla»): si allá cambia un formato, aquí también.
+import { readFileSync, existsSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { runInThisContext } from "node:vm";
+import { fileURLToPath } from "node:url";
+export const RAIZ = fileURLToPath(new URL("../../../../", import.meta.url)), WEB = RAIZ + "web/";
+export const abre = (f) => { const b = gunzipSync(readFileSync(f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+globalThis.window ??= globalThis;
+export const corre = (f) => runInThisContext(readFileSync(WEB + f, "utf8"), { filename: f });
+
+export const LADO = 2000, ANCHO = [1.1, .9, 1.2, 2.5, 1.8, 2, 4.4, 3.6, 5.25, 5.4, 5.55, 5.7, 1.6, 1.2, 3, 7], MEDIO = { 7: 3.6, 8: 5.25, 9: 5.4, 10: 5.55, 11: 5.7 };
+const lim = (x, a, b) => Math.min(b, Math.max(a, x)), mez = (a, b, t) => a + (b - a) * t, azar = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
+
+// casas, contornos y árboles de una losa
+const lee = (L, b) => { const [nc, np, nv, na] = new Uint32Array(b, 0, 4), g = { nc, np }; let o = 16; const u16 = (n) => { const r = new Uint16Array(b, o, n); o += 2 * n; return r; }, u8 = (n) => { const r = new Uint8Array(b, o, n); o += n; return r; };
+  const cx = u16(nc), cy = u16(nc), l = u16(nc), w = u16(nc), an = u8(nc), h = u8(nc), t = u8(nc); if (o & 1) o++; if (nc) g.datos = { cx, cy, l, w, an, h, t };
+  if (np) { const pn = u16(np), ph = u8(np), pt = u8(np), xy = new Int16Array(b, o, 2 * nv); o += 4 * nv; g.planos = { pn, ph, pt, xy }; }
+  const a = u8(3 * na); g.na = na; g.arboles = new Float32Array(3 * na);
+  for (let i = 0; i < na; i++) { const m = a[3 * i + 2]; g.arboles[3 * i] = L.x + a[3 * i] * 10 + ((m & 3) + .5) * 2.5 + azar(i, 1) * 1.6 - .8; g.arboles[3 * i + 1] = L.y - (a[3 * i + 1] * 10 + ((m >> 2 & 3) + .5) * 2.5) + azar(i, 2) * 1.6 - .8; g.arboles[3 * i + 2] = 4.2 + (m >> 4) * 2 + 1.6 * azar(i, 3); }
+  return g; };
+// calles, veredas, parques y agua de una losa: líneas y anillos en metros de la escena
+export const leeTrazos = (L, b) => { const [nl, np, nr, nq] = new Uint32Array(b, 0, 4), D = new Uint8Array(b); let o = 16; const u8 = (n) => D.subarray(o, o += n), par = (n, T, suma) => { const r = new T(n); let s = 0; for (let i = 0; i < n; i++) { const v = D[o + i] | D[o + n + i] << 8; r[i] = suma ? s += v : v; } o += 2 * n; return r; };
+  const cl = u8(nl), us = u8(nr), cu = par(nl + nr, Uint16Array), x = par(np, Int16Array, true), y = par(np, Int16Array, true), X = par(nq, Int16Array, true), Y = par(nq, Int16Array, true), es = u8(np), lineas = [], anillos = []; let p = 0, q = 0;
+  const pts = (x, y, a, n) => { const r = new Float32Array(2 * n); for (let i = 0; i < n; i++) { r[2 * i] = L.x + 1000 + x[a + i] / 16; r[2 * i + 1] = L.y - 1000 + y[a + i] / 16; } return r; };
+  for (let i = 0; i < nl; i++) { lineas.push({ clase: cl[i], p: pts(x, y, p, cu[i]), es: es.subarray(p, p + cu[i]) }); p += cu[i]; } for (let i = 0; i < nr; i++) { anillos.push({ uso: us[i], p: pts(X, Y, q, cu[nl + i]) }); q += cu[nl + i]; }
+  return { lineas, anillos }; };
+
+export const ciudad = async ({ guarda = 80 } = {}) => {
+  const idx = JSON.parse(readFileSync(WEB + "ciudad/indice.json")), d = idx.denso, z = new Uint8Array(abre(WEB + "ciudad/relieve.gz")), n = d.w * d.h, v = new Uint16Array(n), Zd = new Float32Array(n);
+  for (let j = 0, k = 0; j < d.h; j++) for (let i = 0; i < d.w; i++, k++) { v[k] = (z[k] | z[n + k] << 8) + (i ? v[k - 1] : j ? v[k - d.w] : 0); Zd[k] = v[k] / 10; }
+  const altura = (x, y) => { let c = lim((x - d.x) / d.c, 0, d.w - 1.001), r = lim((d.y - y) / d.c, 0, d.h - 1.001); const i = c | 0, j = r | 0; c -= i; r -= j; const k = j * d.w + i; return mez(mez(Zd[k], Zd[k + 1], c), mez(Zd[k + d.w], Zd[k + d.w + 1], c), r); };
+  const hay = new Map(idx.losas.map((l) => [l[0] + "-" + l[1], l])), losas = []; for (let j = 0; j < 24; j++) for (let i = 0; i < 25; i++) { const l = hay.get(i + "-" + j); losas.push({ i, j, x: 645000 + i * LADO - idx.origen[0], y: 2303000 - j * LADO - idx.origen[1], n: l ? l[2] : 0, conC: l ? l[4] : 0, g: null, c: null }); }
+  const C = { LADO, ANCHO, altura, losas, solidos: [], hitos: [], idx, pide: async (f) => ({ json: async () => JSON.parse(readFileSync(WEB + f.split("?")[0])) }), abre: async (f) => abre(WEB + f.split("?")[0]) };
+  // las losas se leen cuando alguien se acerca y se sueltan las que llevan más tiempo sin usarse
+  const vivas = new Set(), en = (x, y) => { const i = Math.floor((x - losas[0].x) / LADO), j = Math.floor((losas[0].y - y) / LADO); return i < 0 || j < 0 || i > 24 || j > 23 ? null : losas[j * 25 + i]; };
+  C.trae1 = (L) => { if (!L) return L; if (vivas.delete(L)) { vivas.add(L); return L; } const f = `${WEB}ciudad/e${L.i}-${L.j}.gz`, c = `${WEB}ciudad/c${L.i}-${L.j}.gz`; L.g = L.n && existsSync(f) ? lee(L, abre(f)) : null; L.c = L.conC && existsSync(c) ? leeTrazos(L, abre(c)) : null; vivas.add(L); for (const q of vivas) { if (vivas.size <= guarda) break; q.g = q.c = q.trazo = null; vivas.delete(q); } return L; };
+  C.junto = (x, y, m = 130) => { for (const [a, b] of [[-m, -m], [m, -m], [-m, m], [m, m]]) C.trae1(en(x + a, y + b)); return en(x, y); }; C.en = en;
+  corre("guadalajara-3d-avenidas.js"); const { J, rutas, franjas } = await window.__calles(C);
+  return { C, V: { C, J, rutas, franjas, MEDIO, extras: [], mov: {}, PINTURA: [[.5, .5, .5]] }, idx }; };
+
+// los carriles de un recorrido, como los reparte web/guadalajara-3d-trafico.js: [metros a la derecha del eje, sentido]
+export const carriles = (r) => { const n = r.carriles; if (r.uno) { const l = Math.min(3.2, (2 * MEDIO[r.clase] - .6) / n); return Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * l, 1]); } const m = Math.max(1, Math.round(n / 2)); return [1, -1].flatMap((s) => Array.from({ length: m }, (_, i) => [i * 3 + 1.7, s])); };
