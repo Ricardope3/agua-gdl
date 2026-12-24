@@ -79,6 +79,15 @@ python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes
   Piers stand about every 32 m, shifted up to 9 m to clear the streets that cross. All the stations share one design, CUCEI's.
 - `C.tren.pega(x, y)` gives the axis point and rail height, `bajo(line, x, y)` says if that line is in a tunnel there. Its own trains run on an invented timetable and leave when «Transporte» is on.
 
+## Trees up close (`web/guadalajara-3d-arboles.js`)
+
+- Within 160 m (95 on a phone) each far ball gives way to a drawn tree at the same spot, height and colour; full detail within 58 m (34), 42 % of the leaf cards beyond. Balls and near trees fade into each other through `uV` in `VARBOL`. The module loads once the first picture is complete.
+- Twelve kinds, in `NOMBRES`: laurel, jacaranda, primavera, rosamorada, tabachin, pluma, podado, naranjo, washingtonia, datilera, plumosa, bugambilia. No register says which tree stands where: `especie()` hands them out by the ball's colour, so its thresholds and `VARBOL`'s must change together. The greens were measured on street photos of Vallarta and Colonia Americana.
+- Trunks that fall on a roadway (`ANCHO` plus 0.75 m) move to the pavement, one 250 m square per frame, and every trunk goes to `C.solidos` as kind 3.
+- To plant some from another layer: `C.siembran.push((q) => q.siembra("my-key", [[x, y, null, height, "jacaranda"], …]))`. Each row is x, y, ground height (`null` takes `C.altura`), tree height in metres, kind, crown radius (optional), pit angle in radians (optional; plus 2 whitewashes the trunk). Lean, turn and tone come from the position, so there is no seed. Calling it again with the key replaces the list; without a list it removes it.
+- The `recorte()` look turns a colour teal when its blue reaches its red: keep greens with more red than blue.
+- Cost (24 Dec 2026, middle frame at 1300 × 800, density 2, 200 frames with and without): +0.6 ms on Vallarta and Chapultepec, nothing for the whole city.
+
 ## Street life (`web/guadalajara-3d-vida.js`, `web/guadalajara-3d-gente.js`, `web/guadalajara-3d-avenidas.js`)
 
 ```sh
