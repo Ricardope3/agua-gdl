@@ -411,6 +411,7 @@ El triciclo de caña, junto a su foto, con la misma cámara. Lo que estaba mal y
 - **Un farol de la calle** salía del muro del Palacio: los de la malla de calles que caen dentro de la plaza no se ponen.
 
 Peso: 1.7 MB de día en escritorio y 0.9 MB en teléfono (la meta era 1.5 y 0.7); el Santuario es la tercera parte. Lo que falta: el piso se ve parejo desde arriba (las fotos muestran franjas y juntas), la gente y los puestos quedan oscuros de noche, y el frente del mercado y las casas de Juárez y García Parga son dibujo, no copia.
+
 ## Andador Independencia (Tlaquepaque)
 
 La cuadra de La Soledad y media cuadra al poniente, once fachadas. Se miraron fotos de Wikimedia Commons de 2006 a 2025, tres recorridos en video (agosto de 2026, septiembre de 2026 y uno de noche) y la imagen de satélite de Esri para los techos. Dos fotos tienen la cámara resuelta: una de octubre de 2019 y una de agosto de 2025; de ahí salen las medidas de la casa naranja, la blanca y la del reloj. Lo que solo se ve en video está puesto a ojo.
@@ -449,6 +450,16 @@ La calle en la página, desde abajo, desde arriba y a tamaño completo:
 5. **Un barandal que se leía «10 10 10»**. Ahora son corazones de voluta.
 6. **La gente y los cables encima de los paraguas**, vistos desde arriba: la capa se dibujaba sin guardar su hondura.
 7. **Una nuca frente a la cámara**: quien pasea se da la vuelta seis metros antes.
+
+### Ronda 4 (24 dic 2026)
+
+La noche de la página junto a los cuadros de noche del video, y lo que faltaba de día:
+
+1. **La noche salía con grano** en los muros naranja y blanco. `noche.py` promedia la luz de cada punto con la de los de junto que tienen el mismo color de día.
+2. **Tierra y jardineras de oro**: el visor le sube la noche a lo claro. Son más oscuras y su luz se baja al hornear (`APAGA`).
+3. **El segundo arco**, de papel café, no se entendía: ahora hay dos buganvilias de la ciudad en sus cajetes.
+4. **La gente y los árboles a oscuras**: los focos de la calle alumbran también el piso, las plantas y a quien pasa.
+5. **Faroles de avenida** dentro de la calle peatonal: se quitaron. Los postes de luz del crucero los quita la capa de cables.
 
 Lo que se deja así: los paraguas son los de una foto de junio de 2019. En octubre de ese año no colgaba nada; en agosto de 2025, esferas; en agosto de 2026, un tejido de ganchillo, y a mediados de septiembre, solo los cables. El dibujo del crucero junta varias vistas parciales. No están los nombres de las tiendas, los anuncios ni las banderas; los patios y las partes de atrás salen nada más del satélite.
 

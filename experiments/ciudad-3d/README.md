@@ -176,7 +176,7 @@ b() { blender -b --factory-startup -P experiments/ciudad-3d/hitos/$1.py -- "${@:
 b hornear catedral --vista X                    # draws a view of its VISTAS, to put beside a photo (options at the top of the file)
 b hornear catedral --res 2048 --muestras 96     # bakes light and colour: about a minute on this Mac
 b parche centro --res 4096 --muestras 40        # the painted ground round it
-b publica catedral centro                       # writes web/hitos/ (24 MB in all) and hitos.json; without names, everything
+b publica catedral centro                       # writes web/hitos/ (31 MB in all) and hitos.json; without names, everything
 ```
 
 Drafts, reference photos and uncompressed textures stay in `~/Movies/agua-gdl/ciudad-3d/`, never in the repo.
@@ -194,6 +194,7 @@ and the model keeps only their dark insides. The five generic blocks it replaces
 | `materiales.py` | the materials, drawn with nodes |
 | `estudio.py` | the scene and the light, shared by the next two |
 | `hornear.py`, `parche.py`, `publica.py` | bake a monument, bake a patch of ground, and turn both into what the page loads |
+| `noche.py` | cleans the speckle off a monument's baked night, once, between `hornear.py` and `publica.py` (`b noche andador`); a module's `APAGA` dims the pale pieces that would shine like gold |
 | `calados.py` | gothic tracery, painted |
 | `relieve.py`, `fronton_d.py`, `friso_d.py` | low reliefs modelled by hand as height fields: the Degollado's pediment and the bronze frieze behind it |
 | `escultura.py`, `minerva_figura.py` | the Minerva's figure, sculpted with signed distances and turned into a mesh by OpenVDB |
