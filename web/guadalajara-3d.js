@@ -540,6 +540,8 @@
 
   // calles, parques y agua de una losa (el formato está en experiments/ciudad-3d/calles.py); de las calles salen también los faroles
   const ANCHO = [1.1, .9, 1.2, 2.5, 1.8, 2, 4.4, 3.6, 5.25, 5.4, 5.55, 5.7, 1.6, 1.2, 3, 7];
+  // parques del plano que en la calle son explanadas de piedra: Plaza de la Liberación y la del Expiatorio
+  const EXPLANADAS = [[330, 790], [-1048, 320]];
   const leeTrazos = (b, L0) => { const [nl, np, nr, nq] = new Uint32Array(b, 0, 4), D = new Uint8Array(b); let o = 16; const u8 = (n) => D.subarray(o, o += n), par = (n, T, suma) => { const r = new T(n); let s = 0; for (let i = 0; i < n; i++) { const v = D[o + i] | D[o + n + i] << 8; r[i] = suma ? s += v : v; } o += 2 * n; return r; };
     const cl = u8(nl), us = u8(nr), cu = par(nl + nr, Uint16Array), x = par(np, Int16Array, true), y = par(np, Int16Array, true), X = par(nq, Int16Array, true), Y = par(nq, Int16Array, true), es = u8(np), g = { b: [], n: np - nl, v: [] };
     const S = new ArrayBuffer(12 * g.n), si = new Int16Array(S), sb = new Uint8Array(S), F = [], Fd = [], de = []; let k = 0, p = 0;
@@ -551,13 +553,17 @@
     if (k) { const q = g.lin.q = B(sb); g.tramos = S; g.calle = franjas.map((f) => vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, f.v); atr(0, 3, gl.FLOAT); gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(1, 4, gl.SHORT, 12, 0, 1); atr(2, 4, gl.UNSIGNED_BYTE, 12, 8, 1); })); }
     if (F.length) { const q = g.lin.f = B(g.lin.F); g.faros = g.lin.F.map((v, i) => { const c = cl[de[i >> 1]]; return c > 4 && c < 7 ? 32767 : v; }); g.brazos = new Int8Array(Fd); g.nf = F.length / 2; g.foco = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(0, 2, gl.SHORT); }); g.charco = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, q); atr(0, 2, gl.SHORT, 0, 0, 1); }); }
     // anillos: abanicos de triángulos que el esténcil suma y resta, con los huecos al revés
-    if (nr) { const P2 = new Int16Array(2 * nq), ix = []; g.usos = []; for (let i = 0; i < nq; i++) { P2[2 * i] = X[i]; P2[2 * i + 1] = Y[i]; } const ini = [], cl = []; for (let i = 0, s = 0; i < nr; s += cu[nl + i++]) { ini.push(s); const n = cu[nl + i]; let a = 0; for (let j = s, k = s + n - 1; j < s + n; k = j++) a += X[k] * Y[j] - X[j] * Y[k]; cl.push(us[i] < 4 && a > 0 && a < 9e4 ? 10 : us[i]); } // un pasto de menos de 180 m2 es una jardinera
+    if (nr) { const P2 = new Int16Array(2 * nq), ix = []; g.usos = []; for (let i = 0; i < nq; i++) { P2[2 * i] = X[i]; P2[2 * i + 1] = Y[i]; } const ini = [], cl = []; for (let i = 0, s = 0; i < nr; s += cu[nl + i++]) { ini.push(s); const n = cu[nl + i]; let a = 0; for (let j = s, k = s + n - 1; j < s + n; k = j++) a += X[k] * Y[j] - X[j] * Y[k];
+        const piedra = us[i] === 2 && a > 0 && EXPLANADAS.some(([x, y]) => { x = (x - L0.x - 1000) * 16; y = (y - L0.y + 1000) * 16; let d = false; for (let j = s, k = s + n - 1; j < s + n; k = j++) if (Y[j] > y !== Y[k] > y && x < (X[k] - X[j]) * (y - Y[j]) / (Y[k] - Y[j]) + X[j]) d = !d; return d; });
+        cl.push(piedra ? 5 : us[i] < 4 && a > 0 && a < 9e4 ? 10 : us[i]); } // un pasto de menos de 180 m2 es una jardinera
       for (const i of cl.map((_, i) => i).sort((a, b) => cl[a] - cl[b] || a - b)) { const s = ini[i]; if (g.usos.at(-1)?.[0] !== cl[i]) g.usos.push([cl[i], ix.length, 0]); for (let j = 1; j < cu[nl + i] - 1; j++) ix.push(s, s + j, s + j + 1); g.usos.at(-1)[2] = ix.length - g.usos.at(-1)[1]; }
       g.anillo = vao(() => { B(P2); atr(0, 2, gl.SHORT); B(new Uint32Array(ix), gl.ELEMENT_ARRAY_BUFFER); }); }
     return g; };
   const sueltaTrazos = (g) => { g.v.forEach((v) => gl.deleteVertexArray(v)); g.b.forEach((b) => gl.deleteBuffer(b)); };
 
   // ---- monumentos: modelos aparte con la luz horneada (experiments/ciudad-3d/hitos); de lejos va una versión de pocas caras ----
+  // pisos horneados antes de que el plano tuviera calles y losas: pintaban de arena el asfalto de alrededor
+  const CALLES_VIEJAS = ["centro", "expiatorio", "basilica", "cabanas", "puente"];
   const hitos = [], parches = []; let VH = "";
   const suma = (b, o, T, n) => { const r = new T(b, o, n); for (let i = 1; i < n; i++) r[i] += r[i - 1]; return r; };
   const leeHito = (H, b) => { const [nv, ni] = new Uint32Array(b, 0, 2), vao = gl.createVertexArray(), bs = []; let o = 8; gl.bindVertexArray(vao); const toma = (T) => { const r = suma(b.slice(o, o + nv * T.BYTES_PER_ELEMENT), 0, T, nv); o += nv * T.BYTES_PER_ELEMENT; return r; };
@@ -899,7 +905,7 @@
     insiste(() => pide("/hitos/hitos.json", { cache: "no-cache" }).then((r) => r.json())).then(async (h) => { VH = "?v=" + h.version; const lj = await insiste(() => abre("/hitos/lejos.gz" + VH)), s = Q.talla;
       for (const [k, H] of Object.entries(h.hitos)) hitos.push(Object.assign(H, { cortes: chico && H.cortesm || H.cortes, z: altura(H.x, H.y) + (H.s || 0), k: new Float32Array(240), dist: 1e9, baja: (c) => c === "pg" ? abre(`/hitos/${k}${chico && H.cortes ? "-m" : ""}.gz${VH}`).then((b) => { H.g = leeHito(H, b); nSombra++; }) : textura(`/hitos/${k}-${c[1]}${s}.webp${VH}`).then((t) => { H[c[1]] = t; }) }));
       for (const H of hitos) H.tramas.forEach((r, i) => { const [l, a, j, tipo, ...q] = r, o = i * 20, m = q.slice(9); H.k.set([l, a, j, tipo, q[0], q[1], q[2], m.length ? m[0] : 0, q[3], q[4], q[5], 0, q[6], q[7], q[8], 0, ...(m.length ? m.slice(1) : [1, 1, 1]), 0], o); });
-      for (const [k, S] of Object.entries(h.parches)) parches.push(Object.assign(S, { z: altura(S.x, S.y), r: Math.hypot(S.l, S.w) / 2, dist: 1e9, baja: (c) => textura(`/hitos/${k}-${c[1] === "d" ? "s" : "z"}${s}.webp${VH}`).then((t) => { S[c[1]] = t; S.nace = S.nace || performance.now(); }) }, parche(S)));
+      for (const [k, S] of Object.entries(h.parches)) if (!CALLES_VIEJAS.includes(k)) parches.push(Object.assign(S, { z: altura(S.x, S.y), r: Math.hypot(S.l, S.w) / 2, dist: 1e9, baja: (c) => textura(`/hitos/${k}-${c[1] === "d" ? "s" : "z"}${s}.webp${VH}`).then((t) => { S[c[1]] = t; S.nace = S.nace || performance.now(); }) }, parche(S)));
       leeLejos(lj); for (const [k, H] of Object.entries(h.hitos)) { const [t, x, y, cerca = 0] = NOMBRE_HITO[k], e = rotula(t, "hito", H.x + x, H.y + y, H.z + H.alto + 2, 7000); etiquetas.push(Object.assign(e, { hito: H, cerca, h: e.el.offsetHeight + 11 })); } sucio = true; }).catch((e) => console.warn(e.message));
     etiquetas = NOMBRES.map(([k, t, c, lejos]) => { const [x, y] = idx.lugares[k]; return rotula(chico ? t.replace("Potabilizadora", "Planta") : t, c, x, y, altura(x, y) + (c === "sitio" ? 60 : 8), lejos); });
     gl.enable(gl.DEPTH_TEST); const h = enHash(); marca(h); cuenta(h === "marcha"); Object.assign(cam, destino(h === "marcha" ? alLado(h) : h || "inicio"));

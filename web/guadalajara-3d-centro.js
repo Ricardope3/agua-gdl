@@ -10,3 +10,25 @@
   const acerca = (ojo) => { for (const [n, x, y, r, v] of PIEZAS) if (!puestas.has(n) && Math.hypot(ojo[0] - x, ojo[1] - y, ojo[2] - C.altura(x, y)) < r) { puestas.add(n); C.trae(`/capas-3d/centro/${n}.js?v=${v}`).then(() => { window.__centro[n](V); C.sucia(); }).catch((e) => { console.warn(e.message); setTimeout(() => puestas.delete(n), 8000); }); } };
   C.capas.push({ avanza: () => false, pinta: ({ ojo }) => { if (puestas.size < PIEZAS.length) acerca(ojo); return false; } });
 });
+
+// ---- los faroles de dos explanadas, con la forma que tienen en sus fotos (Commons): en la Plaza de la Liberación, postes cuadrados altos con los reflectores en una canastilla y, junto a los árboles, faroles delgados; en la del Expiatorio, postes de cuatro brazos ----
+// cuántos hay y en qué punto está cada uno, dibujo
+(window.__figurasMas = window.__figurasMas || []).push(({ FIG, hoja, FIJO, LUZ }) => {
+  const K = [.215, .225, .245], K2 = [.29, .30, .32], F = [.98, .98, .95];
+  FIG.ex_alto = () => { const h = hoja(), z = 9.05, b = (x, y, z0, l, a, t) => h.caja(x, y, z0, l, a, t, K2, FIJO);
+    h.caja(0, 0, 0, .62, .62, .10, [.52, .51, .50], FIJO); h.caja(0, 0, .10, .40, .40, .30, K, FIJO); h.caja(0, 0, .40, .25, .25, 9.85, K, FIJO); h.caja(0, 0, 10.25, .15, .15, .40, K, FIJO); h.caja(0, 0, 10.65, .06, .06, .28, K, FIJO);
+    for (const s of [1, -1]) { for (const t of [0, .96]) { b(s * .52, 0, z + t, .05, 1.09, .05); b(0, s * .52, z + t, 1.09, .05, .05); } for (const r of [1, -1]) b(s * .52, r * .52, z, .05, .05, 1.0); b(s * .32, 0, z + .02, .42, .05, .05); b(0, s * .32, z + .02, .05, .42, .05); }
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { h.caja(x * .34, y * .34, z + .34, .20 + .16 * Math.abs(y), .20 + .16 * Math.abs(x), .30, K, FIJO); h.caja(x * .45, y * .45, z + .36, .03 + .28 * Math.abs(y), .03 + .28 * Math.abs(x), .25, F, LUZ); } return h; };
+  FIG.ex_brazos = () => { const h = hoja(); h.caja(0, 0, 0, .50, .50, .10, [.52, .51, .50], FIJO); h.tubo(0, 0, .10, .55, .15, .12, 8, K, FIJO); h.tubo(0, 0, .55, 8.6, .095, .060, 8, K, FIJO); h.bola(0, 0, 8.66, .09, .09, .12, 0, K, FIJO);
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { h.caja(x * .55, y * .55, 8.22, .06 + 1.04 * Math.abs(x), .06 + 1.04 * Math.abs(y), .06, K, FIJO); h.caja(x * 1.14, y * 1.14, 8.12, .30 + .20 * Math.abs(x), .30 + .20 * Math.abs(y), .16, K2, FIJO); h.caja(x * 1.14, y * 1.14, 8.08, .24 + .18 * Math.abs(x), .24 + .18 * Math.abs(y), .045, F, LUZ); } return h; };
+  FIG.ex_farol = () => { const h = hoja(); h.tubo(0, 0, 0, .34, .15, .11, 8, K, FIJO); h.tubo(0, 0, .34, 3.45, .055, .038, 7, K, FIJO); h.tubo(0, 0, 3.45, 3.55, .05, .14, 6, K, FIJO); h.tubo(0, 0, 3.55, 3.92, .12, .18, 6, [1, .93, .76], LUZ); h.tubo(0, 0, 3.92, 4.10, .22, .05, 6, K, FIJO); h.tubo(0, 0, 4.10, 4.24, .03, .01, 6, K, FIJO); return h; };
+});
+{
+  // los postes altos dan luz blanca; los faroles, ámbar
+  const P = window.__puestos ||= [], ALTOS = [], BRAZOS = [], FAROLES = [], g = 1.9 * Math.PI / 180, c = Math.cos(g), s = Math.sin(g), pon = (L, e, n) => L.push([245.6 + e * c - n * s, 777.3 + e * s + n * c]);
+  for (const n of [18.2, -18.2]) { for (const e of [14, 38, 62, 86, 110]) pon(ALTOS, e, n); for (const e of [3, 26, 50, 74, 98, 120]) pon(FAROLES, e, n + Math.sign(n)); }
+  for (const [x, y] of [[-1089, 298], [-1062, 299], [-1036, 300], [-1086, 330], [-1038, 331], [-1088, 362], [-1062, 363], [-1035, 363]]) BRAZOS.push([x, y]);
+  const EN = FAROLES.length; for (const q of [[-1069, 345], [-1053.5, 345], [-1069, 327], [-1053, 327], [-1067, 309]]) FAROLES.push(q);
+  for (const [k, n, alto] of [["ex_alto", ALTOS, 10.9], ["ex_brazos", BRAZOS, 8.7], ["ex_farol", FAROLES, 4.2]]) { P.push({ clase: k, ancho: .5, fondo: .5, alto, arma(d, pon) { pon(k, 0, 0, 0, 0, 0, { lejos: 1 }); } }); P.push({ sitios: n.map(([x, y], i) => [x, y, g, k, i]) }); }
+  (window.__vidaMas = window.__vidaMas || []).push(({ C }) => { const f = [], h = []; for (const [n, z, r, a, R, k] of [[ALTOS, 9.5, 27, .74, .95, [.96, .97, 1]], [BRAZOS, 8.1, 20, .80, .85, [1, .93, .80]], [FAROLES, 3.74, 8, .5, .42, [1, .80, .50]]]) for (const [i, [x, y]] of n.entries()) { h.push(n === FAROLES && i >= EN ? [x, y, 13, .72] : [x, y, r, a]); f.push([x, y, C.altura(x, y) + z, R, ...k]); } C.luces.push({ c: h, f }); C.alumbra(); return () => ({}); });
+}
