@@ -124,7 +124,7 @@ for i, t in enumerate(T):
     v = collections.Counter()
     for l, f, b in t.par: v[f, b] += l * (1 if f else .01)
     (f, b), h = v.most_common(1)[0][0], MEDIO[t.cl]
-    if t.cl < 7: t.f, t.b, t.par = 1, 0 if t.uno else 1, 1.0 if t.cl == 5 else 2.05; continue
+    if t.cl < 7: t.f, t.b, t.par = 1, 0 if t.uno else 1, 1.95 if t.cl == 5 else 2.05; continue
     d = Pc[i]; h = min(h, max(2.6, d / 2 - .1)) if d < 2 * h + .3 else h
     if t.uno:
         f = min(f or (1 if t.lig else {7: 2, 8: 2}.get(t.cl, 3)), int(2 * h / 2.55)); t.f, t.b = max(1, f), 0
@@ -150,13 +150,18 @@ def cachos(i, punta, m):   # los segmentos de un brazo en sus primeros m metros
     q, _ = en(i, punta, np.r_[0, np.unique(np.clip((SC[i] if punta == 0 else SC[i][-1] - SC[i][::-1])[1:], 0, m))]); return q[:-1], q[1:]
 MS = np.arange(0, 34.1, .5); banda = np.array([t.par * (t.f + t.b) / 2 if t.cl > 6 else 2. for t in T])
 semaf = set()
+def masde(l):
+    c = collections.Counter()
+    for m, v in l: c[v] += m
+    return max(c, key=lambda v: (bool(v), c[v]))
 def retiros(br, den, sem):
     """A qué distancia de su esquina se para cada brazo: donde ya no estorba a ninguna de las calles que cruza, con lugar para el paso de peatones."""
-    r = {}; ot = [(i, k, *cachos(i, k, 46)) for i, k in br] + [(i, -1, PT[i][:-1], PT[i][1:]) for i in den]
+    r = {}; ot = [(i, k, *cachos(i, k, 46)) for i, k in br] + [(i, -1, PT[i][:-1], PT[i][1:]) for i in den]; nom = lambda i: masde(T[i].nom)
     for i, k in br:
         ms = MS[MS <= max(2, L[i] * .5)]; p, d = en(i, k, ms); mal = np.zeros(len(ms), bool); t = T[i]; sale = t.uno and k == 0
         for j, kj, A, B in ot:
             if j == i and kj == k: continue
+            if kj < 0 and T[i].cl > 6 and nom(j) and nom(j) == nom(i): continue
             q = T[j]; e = B - A; l2 = np.maximum((e ** 2).sum(1), 1e-9); u = (((p[:, None] - A) * e).sum(2) / l2).clip(0, 1); z = p[:, None] - A - u[..., None] * e; D = np.hypot(z[..., 0], z[..., 1]); m = D.argmin(1); D = D.min(1); f = e[m] / np.sqrt(l2[m])[:, None]; co = (d * f).sum(1); si = abs(d[:, 0] * f[:, 1] - d[:, 1] * f[:, 0])
             paso = 5.7 if (q.cl > 6 or sem) and not (q.ring or t.ring) else 1.7
             mal |= np.where(si > .5, D < MEDIO[q.cl] + banda[i] * abs(co) * .8 + paso, (D < banda[i] + banda[j] + .15) & (kj >= 0) & (co > 0) & (ms < 26) & (len(br) + len(den) > 2))
@@ -216,17 +221,19 @@ def salidas(c):
     sale = {}
     for i, k in br:
         if T[i].uno and k == 0: continue
-        n0 = T[i].n[-k]; w0 = T[i].wa if k == 0 else T[i].wb; pila = [(0., n0, w0, (i,), ())]; mejor = {}; pasos = 0
-        while pila and pasos < 400:
-            pila.sort(key=lambda q: -q[0]); l, n, w, us, ca = pila.pop(); pasos += 1
-            for j, kj, fuera in por[n]:
-                if j in us: continue
-                t = T[j]; wj = t.wa if kj == 0 else t.wb
-                if wj in no.get((w, n), ()) or solo.get((w, n), wj) != wj and w != wj: continue
-                if ca and (ca[-1][2], w, wj) in noV: continue
-                if fuera:
-                    if (j, kj) != (i, k) and num[j, kj] not in mejor: mejor[num[j, kj]] = (l, ca)
-                elif l + L[j] < 170: pila.append((l + L[j], t.n[-1 if kj == 0 else 0], t.wb if kj == 0 else t.wa, us + (j,), ca + ((j, kj, w),)))
+        for libre in (False, True):   # si las prohibidas dejan a una calle sin salida, no se les hace caso
+            n0 = T[i].n[-k]; w0 = T[i].wa if k == 0 else T[i].wb; pila = [(0., n0, w0, (i,), ())]; mejor = {}; pasos = 0
+            while pila and pasos < 400:
+                pila.sort(key=lambda q: -q[0]); l, n, w, us, ca = pila.pop(); pasos += 1
+                for j, kj, fuera in por[n]:
+                    if j in us: continue
+                    t = T[j]; wj = t.wa if kj == 0 else t.wb
+                    if not libre and (wj in no.get((w, n), ()) or solo.get((w, n), wj) != wj and w != wj): continue
+                    if not libre and ca and (ca[-1][2], w, wj) in noV: continue
+                    if fuera:
+                        if (j, kj) != (i, k) and num[j, kj] not in mejor: mejor[num[j, kj]] = (l, ca)
+                    elif l + L[j] < 170: pila.append((l + L[j], t.n[-1 if kj == 0 else 0], t.wb if kj == 0 else t.wa, us + (j,), ca + ((j, kj, w),)))
+            if mejor: break
         sale[num[i, k]] = mejor
     return sale
 rumbo = {}
@@ -243,6 +250,17 @@ for c in C:
         q = {o for o in m if abs(g[o]) < 2.75}; s[j] = {o: m[o] for o in (q or m)}
         if not m: menos['sin salida'] += 1
     X[c] = s
+# a una calle de la que ya no se puede salir no se entra
+brz = {(i, k): (c, j) for c in C for j, (i, k) in enumerate(B[c])}; quitadas = 0
+while True:
+    malas = {(i, 1 - k) for c in C for j, m in X[c].items() if not m for i, k in [B[c][j]]}; n = 0
+    for i, k in malas:   # se entra a la calle i por su punta k
+        if (i, k) in brz:
+            c, o = brz[i, k]
+            for m in X[c].values(): n += m.pop(o, None) is not None
+    quitadas += n
+    if not n: break
+menos['entradas quitadas'] = quitadas
 di('vueltas', sum(len(m) for s in X.values() for m in s.values()), dict(menos))
 
 # ---- quién hace alto y las fases ----
@@ -252,11 +270,14 @@ def control(c):
     cruza = any(abs(math.sin(rum(*br[a]) - rum(*br[b]))) > .6 for a in ent for b in ent if a < b)
     if ring: tipo |= 2
     gr = [j for j in ent if T[br[j][0]].cl > 7]
-    if c in semaf and (cruza or len(br) == 2) and not (ring and not c in semaf): tipo |= 1
+    if c in semaf and (cruza or len(br) == 2) and not ring or ring and c in semaf and len(ent) > 1: tipo |= 1
     elif not ring and len(gr) > 1 and any(abs(math.sin(rum(*br[a]) - rum(*br[b]))) > .7 for a in gr for b in gr if a < b) and not any(T[i].cl > 9 and T[i].niv for i, _ in br): tipo |= 5
     if tipo & 1:
         # un eje por fase: primero el más norte-sur. Donde se cruzan dos avenidas de doble sentido, cada lado tiene su tiempo
         ejes = []
+        if ring:   # en una glorieta con semáforos: un tiempo para los de adentro y otro para los que entran
+            for j in ent: ctl[j], fase[j] = SEMAFORO, 0 if T[br[j][0]].ring else 1
+            return tipo, ctl, fase
         for j in sorted(ent, key=lambda j: -rango(j)):
             a = rum(*br[j]) % math.pi
             for e in ejes:
@@ -305,10 +326,6 @@ for q in orden:
 calles = collections.defaultdict(list); brazo = {(i, k): j for c in C for j, (i, k) in enumerate(B[c])}
 for i, t in enumerate(T):
     if i not in dentro: calles[losa(cen[quien(t.n[0])])].append(i)
-def masde(l):
-    c = collections.Counter()
-    for m, v in l: c[v] += m
-    return max(c, key=lambda v: (bool(v), c[v]))
 VEL = {5: 20, 6: 30, 7: 40, 8: 50, 9: 60, 10: 70, 11: 80}; vel = lambda t: masde(t.vel) or (40 if t.lig and t.cl > 7 else VEL[t.cl])   # km/h: lo que dice OpenStreetMap o, si no dice, lo usual de esa clase
 class Sale:
     def __init__(s): s.b = bytearray()
@@ -344,5 +361,5 @@ for q in orden:
         s.v(c - u); u = c; s.v(j + 16 * o); p = np.round((p - [ox, oy]) * 8).astype(int); s.v(len(p)); a, b = p[0]; s.z(a); s.z(b); rodeos += 1
         for g, h in p[1:]: s.z(g - a); s.z(h - b); a, b = g, h
     z = gzip.compress(bytes(s.b), 9, mtime=0); (SAL / f't{q[0]}-{q[1]}.gz').write_bytes(z); H1.update(z); tam.append(len(z))
-idx = {'version': H1.hexdigest()[:8], 'losas': [[*q, base[q]] for q in orden], 'cruces': len(C)}; (SAL / 'indice.json').write_text(json.dumps(idx, separators=(',', ':')))
+idx = {'version': H1.hexdigest()[:8], 'x0': round(float(X0), 2), 'y1': round(float(Y1), 2), 'lado': LADO, 'losas': [[*q, base[q]] for q in orden], 'cruces': len(C)}; (SAL / 'indice.json').write_text(json.dumps(idx, separators=(',', ':')))
 di('losas', len(orden), 'KB', sum(tam) // 1024, 'la mayor', max(tam) // 1024, 'rodeos', rodeos, 'brazos de más', sum(len(B[c]) > 15 for c in C))
