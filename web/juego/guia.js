@@ -43,7 +43,7 @@
     const v = gl.createVertexArray(); gl.bindVertexArray(v); const b = buf(FL, gl.DYNAMIC_DRAW); dato(PF, "aP", 3, 20, 0); dato(PF, "aS", 2, 20, 12); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bindVertexArray(null); C.echa(); return { m, sitio, FL, v, b, giro: 0, brio: 1, aire: puestos.size * 2, otra: false, rumbo: atan2(yo.x - sitio[0], yo.y - sitio[1]) }; };
   const lugares = ({ sitio, rumbo: a, giro }) => { const d = hypot(sitio[0] - J.camara.ojo[0], sitio[1] - J.camara.ojo[1]), e = max(1, d / 60), z = sitio[2] + ALTO * e; return { d, e, palo: cosas.lugar(sitio[0], sitio[1], sitio[2], a), flor: cosas.lugar(sitio[0] + sin(a) * .17 * e, sitio[1] + cos(a) * .17 * e, z, a + PI, RADIO * e, 0, giro), c: [sitio[0], sitio[1], z] }; };
   // lo que los recados dejan suelto en la calle
-  let sueltas = []; const pintaSueltas = (lejos, o) => { for (const c of sueltas) if (hypot(c.x - J.camara.ojo[0], c.y - J.camara.ojo[1]) < lejos) cosas.pinta(c.que, cosas.lugar(c.x, c.y, c.z, c.r, 1, c.lx), o); };
+  let sueltas = []; const pintaSueltas = (lejos, o) => { for (const c of sueltas) if (!(c.abordo && !o) && hypot(c.x - J.camara.ojo[0], c.y - J.camara.ojo[1]) < lejos) cosas.pinta(c.que, c.m || cosas.lugar(c.x, c.y, c.z, c.r, 1, c.lx), o); };   // lo que va a bordo no echa sombra aparte: se quedaría atrás
   C.sombrean.push((m) => { if (!J.marcha || !puestos.size && !sueltas.length) return; cosas.empieza(m); pintaSueltas(70); for (const P of puestos.values()) { const L = lugares(P); if (L.d > 60) continue; cosas.pinta("palo", L.palo); cosas.pinta("flor", L.flor); } });
 
   C.capas.push({ avanza: () => false, pinta: ({ ojo }) => { if (!J.marcha) return false; const n = C.noche, late = quieto ? .5 : .5 + .5 * sin(reloj * 3.2);
