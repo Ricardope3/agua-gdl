@@ -210,6 +210,20 @@ for (const f of files.filter((f) => !/\.(jpe?g|png|webp|ico|pdf|bin)$/i.test(f))
 }
 if (!texts) fail("web", "no text files read");
 
+// The 3D map's «Símbolos» sheet types a few counts by hand: each must be the one #datos gives, and the tejuino carts, the ones in their table.
+let counts = 0;
+if (files.includes("guadalajara-3d-simbolos.js")) {
+  const f = "guadalajara-3d-simbolos.js", page = read("guadalajara-3d.html"), said = page.slice(page.indexOf('id="datos"')).replace(/<[^>]+>/g, "");
+  const carts = read("guadalajara-3d-tejuinos.js").match(/const LUGARES = \[([^\]]*)\]/)?.[1].split(",").length / 4;
+  for (const [, name, n] of (read(f).match(/const HAY = \[(.*)\];/)?.[1] || "").matchAll(/\["([^"]+)", (\d+),/g)) {
+    counts++;
+    if (/tejuino/.test(name)) { if (+n !== carts) fail(f, `${name}: ${n}, but guadalajara-3d-tejuinos.js places ${carts}`); continue; }
+    const word = name.split(" ")[0].toLowerCase(), t = (+n).toLocaleString("en-US");
+    if (!new RegExp(`(?<![\\d,])${t}(?![\\d,]\\d)${+n < 100 ? ` ${word}` : ""}`).test(said)) fail(f, `${name}: guadalajara-3d.html's #datos doesn't say ${t}`);
+  }
+  if (!counts) fail(f, "no counts read from HAY");
+}
+
 for (const p of problems) console.log(p);
-console.log(`check_web: ${pages} pages, ${scripts} scripts, ${jsons} JSON files, ${links} internal links, ${external} external loads, ${texts} text files, ${redirectRules} redirect rules (${redirectSkipped} not paths, unchecked), ${problems.length} problems`);
+console.log(`check_web: ${pages} pages, ${scripts} scripts, ${jsons} JSON files, ${links} internal links, ${external} external loads, ${texts} text files, ${counts} 3D map counts, ${redirectRules} redirect rules (${redirectSkipped} not paths, unchecked), ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);
