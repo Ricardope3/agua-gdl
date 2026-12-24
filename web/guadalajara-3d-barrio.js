@@ -215,7 +215,7 @@ function barrio(V) {
   // sedán, compacto, camioneta y pickup: [medio largo, medio ancho, alto, cintura, cristales], qué tan común
   const TIPOS = [[[2.22, .87, 1.43, .90, [1.02, .28, -.92, -1.62]], 32], [[1.92, .85, 1.47, .90, [.98, .34, -1.18, -1.72]], 28], [[2.25, .92, 1.68, 1.02, [1.10, .46, -1.62, -2.08]], 26], [[2.55, .93, 1.74, 1.04, [1.28, .66, -.36, -.52], 1], 14]];
   const PESO = TIPOS.reduce((s, t) => s + t[1], 0), tipo = (r) => { let k = r * PESO; for (let i = 0; i < TIPOS.length; i++) if ((k -= TIPOS[i][1]) < 0) return i; return 0; };
-  const PINTURA = [[.95, .94, .91], [.95, .94, .91], [.93, .92, .90], [.74, .75, .76], [.70, .71, .72], [.50, .51, .53], [.24, .26, .30], [.20, .21, .24], [.62, .16, .15], [.25, .36, .52], [.55, .52, .46], [.36, .42, .38], [.80, .72, .58]];
+  const PINTURA = [[.95, .94, .91], [.95, .94, .91], [.93, .92, .90], [.74, .75, .76], [.70, .71, .72], [.50, .51, .53], [.24, .26, .30], [.20, .21, .24], [.62, .16, .15], [.25, .36, .52], [.56, .59, .63], [.36, .42, .38], [.78, .81, .85]];
   const malla = (h) => { const n = h.v.length, b = new ArrayBuffer(16 * n), f = new Float32Array(b), u = new Uint8Array(b); h.v.forEach((q, i) => { f.set(q.slice(0, 3), 4 * i); for (let j = 0; j < 4; j++) u[16 * i + 12 + j] = lim(Math.round(q[3 + j] * 255), 0, 255); }); return { n, b: bufer(b) }; };
   const MEDIOS = TIPOS.map(([q]) => malla(auto(...q))), LEJOS = TIPOS.map(([q]) => malla(lejano(...q)));
 
