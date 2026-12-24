@@ -19,6 +19,7 @@ It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`)
 | `formas.py` | Overture's outlines to UTM 13N, outer ring only |
 | `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street, and plants each tree where the viewer will put it: off the roadway and out of the houses |
 | `recorta.h` | takes the roadway and its pavement out of every building, before `losas.c` turns it into a box or an outline (below) |
+| `faltan.txt` | buildings the source map lacks, or draws as one when they are two: height, corners in metres of the scene and which sides face a street. `losas.c` adds them as they are; `QUITA` in `hitos/sitios.py` takes out the ones they replace |
 | `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
 | `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
 | `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
@@ -37,10 +38,15 @@ It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`)
   come from each street's class, not from a measurement.
 - **The look is cut paper**, inspired by Paper, by Alex Michael (https://paper.alexmichael.net): flat two-tone faces, terrain in stacked layers with a
   cut edge, banded water, ball trees. It lives in the viewer's shaders; the bake knows nothing of it. The strip «Hora» sets the hour.
-- **Nothing stands in a street.** 221,292 of the 1.56 million outlines reached over the painted asphalt, because the outlines come from
+- **Houses are trimmed to their street.** 221,292 of the 1.56 million outlines reached over the painted asphalt, because the outlines come from
   aerial pictures and the widths from each street's class. `recorta.h` cuts the street with its pavement (1.5 m) out of them: 374,000 are trimmed,
-  about 36,000 go whole (57 % are under 20 m²: sheds, stalls, cars seen from above). A street of houses gets its 8.8 m unless its own walls leave less:
-  then 4 m, which is also what the viewer paints there. Service lanes (`service`, class 4) only take small bites, so some buildings still cover one.
+  about 30,000 go whole (two in three are under 20 m²: sheds, stalls, cars seen from above). A street of houses counts as 8.8 m wide,
+  or 4 m where its own walls leave less, the two widths the viewer paints. Service lanes (`service`, class 4) only take small bites, so some buildings still cover one.
+- **But a house doesn't vanish because its street is painted too wide.** One of 20 m² or more with a height of its own (OpenStreetMap's, or more than 2.5 m in
+  Google's) keeps at least 60 % of its outline: the pavement gives way first, then the roadway, to 3 and to 2 m each side of the centre line, and if that isn't
+  enough the house stays whole, standing in the street. Avenues (class 7 and up) are the exception, since they carry traffic two abreast: where giving the pavement
+  isn't enough, the house is cut to the avenue's full width, and 60 such houses go. A box fitted to a crooked outline can lose a little more than its outline did. On 48 of the outlines
+  checked against Esri's satellite picture, those without a height of their own were mostly asphalt, shade, trees or a car.
 - **Heights were checked** against the 9,657 OpenStreetMap buildings that carry theirs in metres: half are within 1.2 m, nine of ten within 3.2 m, and the tall ones
   come out low. No correction we tried did better on buildings left out of the fit, so they stay as Google gives them.
 - **One light for everything:** the monuments have it baked in (`hitos/estudio.py`: sun at 228°, 40° high, and `tinta`), and
@@ -104,7 +110,7 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 | `tiras.py`, `techos.py` | Esri's World Imagery straightened along each tunnel, only to read by eye which stretches have a roof, and what was read |
 | `resuelve.py` | the height of every sample: a linear program per group of crossings, with 6.3 m of clearance and gentle slopes |
 | `forma.py` | heights into floors, edges, ceilings, columns and lanes, and the file the page reads |
-| `camellones.py` | cuts out of `calles.gz` the medians inside a published ramp or over a published trench. Not part of `hornea.py`: the page cuts them itself when it loads |
+| `camellones.py` | cuts out of `calles.gz` the medians inside a published ramp or over a published trench. Run it with `--escribe` after `vida.py` or `forma.py`, before `hornea.py`; the page also cuts them itself when it loads |
 
 - **What is real and what isn't:** which streets cross, which one goes over, their lanes and their names come from OpenStreetMap, and the
   look of walls, kerbs and railings from street photographs. Heights and slopes are not surveyed: they come out of `resuelve.py`. Widths come

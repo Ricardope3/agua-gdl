@@ -62,4 +62,20 @@ QUITA = [q[0] for k in PLANTAS for q in PLANTAS[k]] + [_circulo(-4024, 452, 27),
     # el Andador 20 de Noviembre de Zapopan: sus árboles genéricos, y las cuatro carpas de café que OpenStreetMap cuenta como casas. Las casas de los dos lados se quedan hasta que tengan sus fachadas
     [[-4206.5, 5550], [-4389.5, 5580.5], [-4386.5, 5597.5], [-4206.5, 5567], [-4206.5, 5550]],
     [[-4142.8, 5545.6], [-4195, 5554.2], [-4193.6, 5562.8], [-4141.4, 5554.2], [-4142.8, 5545.6]],
-    *(_circulo(x, y, 3) for x, y in ((-4140.3, 5529.6), (-4128.7, 5516.1), (-4125.6, 5512.3), (-4121.3, 5507.1)))]
+    *(_circulo(x, y, 3) for x, y in ((-4140.3, 5529.6), (-4128.7, 5516.1), (-4125.6, 5512.3), (-4121.3, 5507.1))),
+    # Glorieta Chapalita: el kiosco y la caseta del jardín, que dibuja web/guadalajara-3d-chapalita.js
+    [[-5636, -467], [-5624, -467], [-5624, -455], [-5636, -455], [-5636, -467]], [[-5598, -434], [-5590, -434], [-5590, -426], [-5598, -426], [-5598, -434]],
+    # estadio Akron, orilla oriente del estacionamiento: seis casas que en el satélite son carpas y puestos (web/guadalajara-3d-lotes.js)
+    [[-12133, 1228], [-12120, 1228], [-12120, 1264], [-12133, 1264], [-12133, 1228]], [[-12132, 1266], [-12123, 1266], [-12123, 1297], [-12132, 1297], [-12132, 1266]],
+    # avenida Vallarta: la casona de cantera y ladrillo volcánico, y la francesa
+    [[-1805.6, 502.6], [-1770.6, 503.8], [-1771.4, 537.4], [-1806.4, 536.4], [-1805.6, 502.6]], [[-1766.4, 504], [-1706.2, 506.2], [-1707.2, 540.6], [-1767.2, 538.4], [-1766.4, 504]],
+    # Tonalá: la plaza entera, con 24 cajas sueltas (lonas de un día de tianguis, el quiosco y la esquina del mercado)
+    [[11120.4, -4976.4], [11187.2, -4993.8], [11209.9, -4906.7], [11143.1, -4889.3], [11120.4, -4976.4]],
+    # la otra caja de la entrada del tren ligero en la Plaza de Armas
+    _circulo(185.5, 656.4, 4),
+    # casas que OpenStreetMap pone donde el satélite no tiene ninguna: el pie de la escultura amarilla en el lazo de Mariano Otero, y el hueco entre los dos puentes de Lázaro Cárdenas
+    [[-3605.5, -1244.6], [-3601.1, -1235.3], [-3608.3, -1232.0], [-3612.7, -1241.3], [-3605.5, -1244.6]], [[4667.3, -4874.3], [4664.5, -4867.7], [4646.9, -4875.1], [4649.7, -4881.7], [4667.3, -4874.3]],
+    # manzana del hotel, al poniente de la Plaza de Armas: las dos cajas sueltas, que ahora son parte de los edificios de faltan.txt
+    _circulo(90.6, 704.9, 2), _circulo(99.3, 662.2, 2),
+    # al sur de la Plaza de Armas: donde OpenStreetMap trae una casa hay dos, que van en faltan.txt
+    [[185, 616], [204, 616], [204, 638], [185, 638], [185, 616]]]

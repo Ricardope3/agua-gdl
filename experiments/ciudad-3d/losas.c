@@ -18,7 +18,7 @@
 #define NX 25
 #define NY 24
 #include "recorta.h"
-static long caras; typedef struct { double *p; int n; float m, vol; uint32_t s; int caja, cara; float cx, cy, l, w, ang; } E;
+static long caras; typedef struct { double *p; int n; float m, vol; uint32_t s; int caja, cara, pon, cual; float cx, cy, l, w, ang; } E;
 typedef struct { E *e; int n, t; } T;
 static T losa[NX*NY];
 static void *mapa(const char *d, const char *n, size_t b) { char r[999]; snprintf(r, 999, "%s/%s", d, n); int f = open(r, O_RDONLY); void *p = f < 0 ? MAP_FAILED : mmap(0, b, PROT_READ, MAP_SHARED, f, 0); if (p == MAP_FAILED) { perror(r); exit(1); } return p; }
@@ -29,6 +29,11 @@ static int cmpc(const void *a, const void *b) { int d = ((E *)b)->caja - ((E *)a
 static uint16_t *goo; static uint8_t *sue;
 // ¿la pared da a una calle o a un parque? Sale 11 m hacia afuera desde tres puntos; si antes topa con otra casa, es medianera
 static int frente(double x, double y, double dx, double dy, double L, double nx, double ny) { for (int k = -1; k < 2; k++) for (double s = 1.25; s < 11; s += 1.25) { int c = floor((x+dx*L*.3*k+nx*s-X0)/C), r = floor((Y1-y-dy*L*.3*k-ny*s)/C); if (c < 0 || r < 0 || c >= W || r >= H) break; int v = sue[(size_t)r*W+c]; if (v == 1 || v == 2 || (v == 3 && s > 2.5)) return 1; if (v >= 16 && s > 3) break; } return 0; }
+// pon.txt (faltan.txt): edificios que no trae el mapa de origen. Por renglón, alto, cuántos puntos, los puntos y, por lado, si da a la calle: la lista lo dice porque «suelo.u8» tampoco los conoce. Van siempre como contorno y sin simplificar, para que la pared de uno sea la del otro
+static struct { double p[128]; int n, f[64]; float m; } PO[64]; static int npon;
+static void pon(const char *d) { char r[999]; snprintf(r, 999, "%s/pon.txt", d); FILE *f = fopen(r, "r"); if (!f) { perror(r); exit(1); } while (fscanf(f, "%f %d", &PO[npon].m, &PO[npon].n) == 2) { int n = PO[npon].n; if (n < 3 || n > 62 || npon == 63) { fprintf(stderr, "pon: un edificio de %d puntos, o más de 63\n", n); exit(1); } for (int i = 0; i < 2*n; i++) if (fscanf(f, "%lf", PO[npon].p+i) != 1) exit(1); for (int i = 0; i < n; i++) if (fscanf(f, "%d", PO[npon].f+i) != 1) exit(1); npon++; } fclose(f); }
+// el lado de la lista que va por el mismo renglón que éste; si no hay, lo cortó una calle y da a ella
+static int dala(int k, double ax, double ay, double bx, double by) { double x = (ax+bx)/2, y = (ay+by)/2, u = bx-ax, v = by-ay, L = hypot(u, v)+1e-9, me = 1.2; int r = 1; for (int i = 0, n = PO[k].n; i < n; i++) { double *a = PO[k].p+2*i, *b = PO[k].p+2*((i+1)%n), p = b[0]-a[0], q = b[1]-a[1], M = hypot(p, q)+1e-9; if (fabs(u*p+v*q) < .97*L*M) continue; double t = fmax(0, fmin(1, ((x-a[0])*p+(y-a[1])*q)/(M*M))), z = hypot(x-a[0]-t*p, y-a[1]-t*q); if (z < me) { me = z; r = PO[k].f[i]; } } return r; }
 static float altura(double *p, int n, float dato, int *cual) { if (dato > 0) { *cual = 0; return dato; }
   static uint16_t v[1<<16]; int k = 0, celdas = 0; double lo = 1e18, hi = -1e18, x[4096]; for (int i = 0; i < n; i++) { lo = fmin(lo, p[2*i+1]); hi = fmax(hi, p[2*i+1]); }
   int r0 = fmax(0, ceil((Y1-hi)/C-.5)), r1 = fmin(H-1, floor((Y1-lo)/C-.5));
@@ -48,15 +53,15 @@ static int simplifica(double *p, int n, double tol) { // Douglas-Peucker sobre e
 static uint32_t enc[256]; static double ex[256], ey[256]; static int nenc;
 static void encima(const char *d) { char r[999]; snprintf(r, 999, "%s/encima.txt", d); FILE *f = fopen(r, "r"); if (!f) { perror(r); exit(1); } while (nenc < 256 && fscanf(f, "%u %lf %lf", enc+nenc, ex+nenc, ey+nenc) == 3) nenc++; fclose(f); }
 static int tapa(uint32_t s, double x, double y) { for (int i = 0; i < nenc; i++) if (enc[i] == s && hypot(ex[i]-x, ey[i]-y) < 1) return 1; return 0; }
-static long ne, fuera, nca, npo, nve, chicas; static double at;
+static long ne, fuera, nca, npo, nve, chicas, sindato; static double at;
 // un edificio, o el pedazo que le dejaron las calles: caja o contorno, en su losa
 static void casa(double *o, int n, void *v) { double *p = malloc(16L*n); memcpy(p, o, 16L*n); double A = 0, sx = 0, sy = 0; for (int i = 0; i+1 < n; i++) { double x = p[2*i]-p[0], y = p[2*i+1]-p[1], u = p[2*i+2]-p[0], w = p[2*i+3]-p[1], k = x*w-u*y; A += k; sx += (x+u)*k; sy += (y+w)*k; } if (fabs(A) < 1) { fuera++; free(p); return; }
   double cx = p[0]+sx/(3*A), cy = p[1]+sy/(3*A); A = fabs(A)/2; int i = floor((cx-X0)/LS), j = floor((Y1-cy)/LS); if (cx < X0 || cx >= X0+W*C || cy > Y1 || cy <= Y1-H*C || i >= NX || j >= NY) { fuera++; free(p); return; }
-  n = simplifica(p, n, .4); double mejor = 1e18; E e = *(E *)v; for (int k = 0; k+1 < n; k++) { double dx = p[2*k+2]-p[2*k], dy = p[2*k+3]-p[2*k+1], L = hypot(dx, dy); if (L < .5) continue; dx /= L; dy /= L; double u0 = 1e18, u1 = -1e18, v0 = 1e18, v1 = -1e18; for (int q = 0; q < n; q++) { double x = p[2*q]-cx, y = p[2*q+1]-cy, u = x*dx+y*dy, v = -x*dy+y*dx; u0 = fmin(u0, u); u1 = fmax(u1, u); v0 = fmin(v0, v); v1 = fmax(v1, v); }
+  if (!((E *)v)->pon) n = simplifica(p, n, .4); double mejor = 1e18; E e = *(E *)v; for (int k = 0; k+1 < n; k++) { double dx = p[2*k+2]-p[2*k], dy = p[2*k+3]-p[2*k+1], L = hypot(dx, dy); if (L < .5) continue; dx /= L; dy /= L; double u0 = 1e18, u1 = -1e18, v0 = 1e18, v1 = -1e18; for (int q = 0; q < n; q++) { double x = p[2*q]-cx, y = p[2*q+1]-cy, u = x*dx+y*dy, v = -x*dy+y*dx; u0 = fmin(u0, u); u1 = fmax(u1, u); v0 = fmin(v0, v); v1 = fmax(v1, v); }
     double s = (u1-u0)*(v1-v0); if (s < mejor) { mejor = s; double u = (u0+u1)/2, v = (v0+v1)/2; e.cx = cx+u*dx-v*dy-(X0+i*LS); e.cy = Y1-j*LS-(cy+u*dy+v*dx); e.l = u1-u0; e.w = v1-v0; e.ang = atan2(dy, dx); } }
-  if (mejor > 1e17) { fuera++; free(p); return; } double q = A/mejor; e.caja = n <= 5 || q > .9 || (A < 70) || (A < 400 && q > .8);
+  if (mejor > 1e17) { fuera++; free(p); return; } double q = A/mejor; e.caja = !e.pon && (n <= 5 || q > .9 || A < 70 || (A < 400 && q > .8));
   if (e.caja) { double s = sqrt(fmin(1, q)), x = X0+i*LS+e.cx, y = Y1-j*LS-e.cy, l = e.l*s, w = e.w*s; if (!mete(&x, &y, &l, &w, cos(e.ang), sin(e.ang))) { chicas++; free(p); return; } e.cx = x-X0-i*LS; e.cy = Y1-j*LS-y; e.l = l; e.w = w; nca++; } else { npo++; nve += n-1; }
-  e.p = p; e.n = n-1; e.vol = A*e.m; at += A; T *t = losa+j*NX+i; if (t->n == t->t) t->e = realloc(t->e, sizeof(E)*(t->t = t->t*2+256)); t->e[t->n++] = e; ne++; }
+  e.p = p; e.n = n-1; e.vol = A*e.m; at += A; T *t = losa+j*NX+i; if (t->n == t->t) t->e = realloc(t->e, sizeof(E)*(t->t = t->t*2+256)); t->e[t->n++] = e; ne++; sindato += e.cual == 2; }
 // los de una losa, por cuadros de 50 m, para no plantar dentro de una casa
 static int *cab_, *lis_; static void ficha(T *t, int i, int j) { static int c[44*44+2]; cab_ = c; memset(c, 0, sizeof c); free(lis_); lis_ = 0; for (int v = 0; v < 2; v++) { for (int k = 0; k < t->n; k++) { E *e = t->e+k; double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; if (e->caja) { double r = hypot(e->l, e->w)/2; x0 = e->cx-r; x1 = e->cx+r; y0 = e->cy-r; y1 = e->cy+r; } else for (int q = 0; q < e->n; q++) { double x = e->p[2*q]-X0-i*LS, y = Y1-j*LS-e->p[2*q+1]; x0 = fmin(x0, x); x1 = fmax(x1, x); y0 = fmin(y0, y); y1 = fmax(y1, y); }
       for (int y = fmax(0, y0/50+1); y <= fmin(43, y1/50+1); y++) for (int x = fmax(0, x0/50+1); x <= fmin(43, x1/50+1); x++) if (!v) c[y*44+x+2]++; else lis_[c[y*44+x+1]++] = k; } if (!v) { for (int k = 1; k < 44*44+2; k++) c[k] += c[k-1]; lis_ = malloc(4L*c[44*44+1]+4); } } }
@@ -66,13 +71,16 @@ static double fr(double x) { return x-floor(x); } static double azar(double x, d
 typedef struct { short x, y; uint8_t mx, mk; } Copa;
 static int planta(T *t, int i, int j, Copa *a, int na, uint8_t *ar) { double jx = azar(na, 1)*1.6-.8, jy = azar(na, 2)*1.6-.8; int mejor = 1e9, X = 0, Y = 0, K = 0; for (int dy = -1; dy < 2; dy++) for (int dx = -1; dx < 2; dx++) { int cx = a->x+dx, cy = a->y+dy; if (cx < 0 || cy < 0 || cx > 199 || cy > 199) continue; for (int k = 0; k < 16; k++) { int u = 4*dx+(k&3)-(a->mk&3), v = 4*dy+(k>>2)-(a->mk>>2), d = u*u+v*v; if (d >= mejor || d > 8) continue; double x = cx*10+((k&3)+.5)*2.5+jx, y = cy*10+((k>>2)+.5)*2.5-jy; if (x < 0 || y < 0 || x >= LS || y >= LS || !libre(X0+i*LS+x, Y1-j*LS-y) || techado(t, i, j, x, y)) continue; mejor = d; X = cx; Y = cy; K = k; } }
   if (mejor > 1e8) return -1; ar[3*na] = X; ar[3*na+1] = Y; ar[3*na+2] = (a->mx > 34 ? 30 : a->mx-4)/2*16+K; return mejor; }
-int main(int c, char **a) { if (c < 4) return 1; size_t N = (size_t)W*H; { char q[999]; snprintf(q, 999, "%s/quita.txt", a[2]); quita(q); encima(a[2]); anchos(a[2]); } long monumentos = 0, tapan = 0, movidos = 0, sinsitio = 0, cortados = 0, borrados = 0, partidos = 0; goo = mapa(a[1], "alt25.u16", N*2); uint8_t *chm = mapa(a[1], "chm25.u8", N); sue = mapa(a[1], "suelo.u8", N);
-  char r[999]; snprintf(r, 999, "%s/edificios.bin", a[2]); FILE *f = fopen(r, "rb"); if (!f) { perror(r); return 1; } struct { float m; uint32_t s, n; } h; long cu[3] = {0}, nar = 0, alt100 = 0; static double p[1<<18];
+int main(int c, char **a) { if (c < 4) return 1; size_t N = (size_t)W*H; { char q[999]; snprintf(q, 999, "%s/quita.txt", a[2]); quita(q); encima(a[2]); anchos(a[2]); pon(a[2]); } long monumentos = 0, tapan = 0, movidos = 0, sinsitio = 0, cortados = 0, borrados = 0, partidos = 0; goo = mapa(a[1], "alt25.u16", N*2); uint8_t *chm = mapa(a[1], "chm25.u8", N); sue = mapa(a[1], "suelo.u8", N);
+  char r[999]; snprintf(r, 999, "%s/edificios.bin", a[2]); FILE *f = fopen(r, "rb"); if (!f) { perror(r); return 1; } struct { float m; uint32_t s, n; } h; long van[4][2] = {0}, cu[3] = {0}, nar = 0, alt100 = 0; static double p[1<<18];
   while (fread(&h, 12, 1, f) == 1) { if (h.n > 1<<17 || fread(p, 16, h.n, f) != h.n) return fprintf(stderr, "cortado\n"), 1; if (tapa(h.s, p[0], p[1])) { tapan++; continue; } double A = 0, sx = 0, sy = 0; int n = h.n;
     for (int i = 0; i+1 < n; i++) { double x = p[2*i]-p[0], y = p[2*i+1]-p[1], u = p[2*i+2]-p[0], v = p[2*i+3]-p[1], k = x*v-u*y; A += k; sx += (x+u)*k; sy += (y+v)*k; } if (fabs(A) >= 1 && bajo(p[0]+sx/(3*A), p[1]+sy/(3*A), 0)) { monumentos++; continue; }
-    int cual; float m = altura(p, n, h.m, &cual); cu[cual]++; if (m > 250) m = 250; if (m >= 100) alt100++; E e = {0}; e.m = m; e.s = h.s; int k = recorta(p, n, casa, &e); if (k < 0) casa(p, n, &e); else { cortados++; borrados += !k; partidos += k > 1; } } fclose(f);
+    int cual; float m = altura(p, n, h.m, &cual); cu[cual]++; if (m > 250) m = 250; if (m >= 100) alt100++; E e = {0}; e.m = m; e.s = h.s; e.cual = cual; int k = recorta(p, n, !cual || (cual == 1 && m > 2.5f), casa, &e); if (k < 0) casa(p, n, &e); else { cortados++; borrados += !k; A = fabs(A)/2; if (!k) van[A < 20 ? 0 : A < 40 ? 1 : A < 100 ? 2 : 3][cual == 2 || m <= 2.5f ? 0 : 1]++; partidos += k > 1; } } fclose(f);
+  for (int i = 0; i < npon; i++) { int n = PO[i].n; memcpy(p, PO[i].p, 16*n); p[2*n] = p[0]; p[2*n+1] = p[1]; E e = {0}; e.m = PO[i].m; e.s = i*7; e.pon = i+1; int k = recorta(p, n+1, 1, casa, &e); if (k < 0) casa(p, n+1, &e); else printf("la calle recortó el %d de pon.txt: quedan %d\n", i+1, k); }
   printf("edificios %ld (altura: OSM %ld, Google %ld, sin dato %ld; fuera %ld; bajo un monumento %ld), área %.0f km2, de 100 m o más %ld\ncajas %ld, contornos %ld con %ld vértices\n", ne, cu[0], cu[1], cu[2], fuera, monumentos, at/1e6, alt100, nca, npo, nve);
-  printf("la calle recortó %ld, partió %ld y borró %ld (más %ld cajas en las que ya no cabía nada)\n", cortados, partidos, borrados, chicas);
+  printf("la calle recortó %ld, partió %ld y borró %ld (más %ld cajas en las que ya no cabía nada)\nde los que se dibujan, %ld no tienen dato de altura y van de 3 m\n", cortados, partidos, borrados, chicas, sindato);
+  printf("la calle le cedió a una casa: la banqueta %ld, el arroyo hasta 3 m %ld y hasta 2 m %ld; enteras %ld; con una avenida encima, sin ceder %ld\n", cedio[1], cedio[2], cedio[3], cedio[4], cedio[0]);
+  printf("de los borrados, sin altura propia y con ella: de menos de 20 m2, %ld y %ld; de 20 a 40, %ld y %ld; de 40 a 100, %ld y %ld; de 100 o más, %ld y %ld\n", van[0][0], van[0][1], van[1][0], van[1][1], van[2][0], van[2][1], van[3][0], van[3][1]);
   snprintf(r, 999, "%s/lista.txt", a[2]); FILE *li = fopen(r, "w");
   for (int j = 0; j < NY; j++) for (int i = 0; i < NX; i++) { T *t = losa+j*NX+i; qsort(t->e, t->n, sizeof(E), cmpc); int nc = 0; while (nc < t->n && t->e[nc].caja) nc++; uint32_t cab[4] = {nc, t->n-nc, 0, 0}; for (int k = nc; k < t->n; k++) cab[2] += t->e[k].n;
     // un árbol por cada cuadro de 10 m con copa de 4 m o más: el punto más alto, o lo más cerca de él que dejen el arroyo y las casas
@@ -87,12 +95,14 @@ int main(int c, char **a) { if (c < 4) return 1; size_t N = (size_t)W*H; { char 
     // posiciones en 1/32 m; medidas en decímetros
     COL(uint16_t, lroundf(fminf(65535, fmaxf(0, e->cx*32)))) COL(uint16_t, lroundf(fminf(65535, fmaxf(0, e->cy*32)))) COL(uint16_t, lroundf(fminf(65535, e->l*10))) COL(uint16_t, lroundf(fminf(65535, e->w*10)))
     // el último byte: semilla del color (4 bits) y cuáles de sus paredes dan a la calle (+x, -x, +y, -y)
-    for (int k = 0; k < nc; k++) { E *e = t->e+k; double x = X0+i*LS+e->cx, y = Y1-j*LS-e->cy, c = cos(e->ang), s = sin(e->ang), u = e->l/2, v = e->w/2; e->cara = frente(x+c*u, y+s*u, -s, c, e->w, c, s) | frente(x-c*u, y-s*u, -s, c, e->w, -c, -s) << 1 | frente(x-s*v, y+c*v, c, s, e->l, -s, c) << 2 | frente(x+s*v, y-c*v, c, s, e->l, s, -c) << 3; caras += !!e->cara; }
+    for (int k = 0; k < nc; k++) { E *e = t->e+k; double x = X0+i*LS+e->cx, y = Y1-j*LS-e->cy, c = cos(e->ang), s = sin(e->ang), u = e->l/2, v = e->w/2; 
+      #define LADO(px, py, tx, ty, L, nx, ny) (e->pon ? dala(e->pon-1, (px)-(tx)*(L)/2, (py)-(ty)*(L)/2, (px)+(tx)*(L)/2, (py)+(ty)*(L)/2) : frente(px, py, tx, ty, L, nx, ny))
+      e->cara = LADO(x+c*u, y+s*u, -s, c, e->w, c, s) | LADO(x-c*u, y-s*u, -s, c, e->w, -c, -s) << 1 | LADO(x-s*v, y+c*v, c, s, e->l, -s, c) << 2 | LADO(x+s*v, y-c*v, c, s, e->l, s, -c) << 3; caras += !!e->cara; }
     COL(uint8_t, (int)lroundf(e->ang/M_PI*256)&255) COL(uint8_t, lroundf(16*sqrtf(e->m))) COL(uint8_t, (e->s%16) << 4 | e->cara)
     if ((nc*3)&1) fputc(0, f); PCOL(uint16_t, e->n) PCOL(uint8_t, lroundf(16*sqrtf(e->m))) PCOL(uint8_t, (e->s%16) << 4)
     // en los contornos, el último bit de x dice si el lado que empieza en ese punto da a la calle
     for (int k = nc; k < t->n; k++) { E *e = t->e+k; double A = 0; for (int q = 0; q < e->n; q++) { double *p = e->p+2*q, *w = e->p+2*((q+1)%e->n); A += (p[0]-X0)*(w[1]-Y1)-(w[0]-X0)*(p[1]-Y1); }
-      for (int q = 0; q < e->n; q++) { double *p = e->p+2*q, *w = e->p+2*((q+1)%e->n), dx = w[0]-p[0], dy = w[1]-p[1], L = hypot(dx, dy)+1e-9, g = A > 0 ? 1 : -1; int fr = frente((p[0]+w[0])/2, (p[1]+w[1])/2, dx/L, dy/L, L, g*dy/L, -g*dx/L);
+      for (int q = 0; q < e->n; q++) { double *p = e->p+2*q, *w = e->p+2*((q+1)%e->n), dx = w[0]-p[0], dy = w[1]-p[1], L = hypot(dx, dy)+1e-9, g = A > 0 ? 1 : -1; int fr = e->pon ? dala(e->pon-1, p[0], p[1], w[0], w[1]) : frente((p[0]+w[0])/2, (p[1]+w[1])/2, dx/L, dy/L, L, g*dy/L, -g*dx/L);
         for (int s = 0; s < 2; s++) { double v = s ? Y1-j*LS-p[1] : p[0]-(X0+i*LS); int16_t z = lround(fmax(-32000, fmin(32000, (v-1000)*16))); if (!s) z = (z&~1)|fr; fwrite(&z, 2, 1, f); } } }
     fwrite(ar, 3, cab[3], f); fclose(f); fprintf(li, "%d %d %d %u\n", i, j, t->n, cab[3]); }
   fclose(li); printf("%ld edificios que tapaban una avenida; %ld árboles movidos a la orilla y %ld sin sitio\n", tapan, movidos, sinsitio); printf("árboles %ld; cajas con alguna pared a la calle %ld\n", nar, caras); return 0; }
