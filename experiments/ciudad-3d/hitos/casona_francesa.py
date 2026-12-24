@@ -325,8 +325,8 @@ def jardin(h):
             (-15.0, -1.9, 10.95, (-14.8, -.3, 13.2), .7, 116), (-11.8, -1.9, 10.95, (-12.0, -.3, 13.2), .7, 116), (-4.6, 1.5, 10.95, (-4.6, 3.2, 13.2), .9, 120), (0, 1.5, 10.95, (0, 3.2, 13.2), .9, 120), (4.6, 1.5, 10.95, (4.6, 3.2, 13.2), .9, 120),   # la pizarra
             (-3.1, .75, 5.95, (-3.1, 2.3, 8.6), 1.3, 120), (3.1, .75, 5.95, (3.1, 2.3, 8.6), 1.3, 120), (0, -2.8, .12, (0, -2.2, 1.6), .35, 90), (16.6, 8.6, .7, (12.2, 8.6, 6), 4, 104)): h.foco(x, y, z, m, w, g)
     for a in range(4): h.foco(1.15 * cos(a * pi / 2 + .8), YF + 1.15 * sin(a * pi / 2 + .8), .62, None, .22)
-    # árboles: palmas a los lados, para que la fachada se vea entera
-    for t in (('datilera', -17.0, -8.3, 0, 8.8), ('datilera', 16.3, -8.4, 0, 8.4), ('jacaranda', -23.6, 7.6, 0, 10.5), ('laurel', -25.2, 15.8, 0, 8.5), ('rosamorada', 26.0, 3.4, 0, 8.0), ('laurel', 25.6, 15.6, 0, 8.5), ('laurel', 4.0, 17.2, 0, 7.5), ('naranjo', -17.0, 9.5, 0, 3.8), ('naranjo', 17.6, 13.2, 0, 3.6)): h.planta(*t[:4], t[4])
+    # árboles: las palmas en las dos esquinas, para que ningún tronco cruce la torre ni el pabellón
+    for t in (('datilera', -26.6, -9.4, 0, 8.8), ('datilera', 26.1, -5.6, 0, 8.4), ('jacaranda', -23.6, 7.6, 0, 10.5), ('laurel', -25.2, 15.8, 0, 8.5), ('rosamorada', 26.0, 3.4, 0, 8.0), ('laurel', 25.6, 15.6, 0, 8.5), ('laurel', 4.0, 17.2, 0, 7.5), ('naranjo', -17.0, 9.5, 0, 3.8), ('naranjo', 17.6, 13.2, 0, 3.6)): h.planta(*t[:4], t[4])
 
 def modela(h):
     h.balaustre = lambda a, r, mat, n=5: balaustre(h, a, r, mat, n)
