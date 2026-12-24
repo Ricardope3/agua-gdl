@@ -900,7 +900,7 @@
   { // El Ahogado: los cinco árboles que las fotos de 2024 muestran entre los tanques, y su predio para que nadie ponga casas ni coches ahí
     const A = [[9812.6, -17833, 8, "laurel", 1.3], [9775, -17746.5, 7, "laurel", 3.2], [9783, -17751, 7, "laurel", 3.2], [9798.9, -17762.5, 6, "laurel", 2.6], [9835, -17892, 6, "laurel", 2.4]];
     ctx.siembran.push((q) => q.siembra("ahogado", A.map(([x, y, h, e, r], i) => [x, y, null, h, e, r, i])));
-    (ctx.libres ||= []).push(PLANTAS[1].casas[0]);
+    // sin ctx.libres: su predio es casi todo campo y al apartarlo se pinta de banqueta gris
   }
   const APARTE = { transporte: ["/guadalajara-3d-transporte.js", "__transporte"], rios: ["/guadalajara-3d-rios.js", "__rios"], avenidas: ["/guadalajara-3d-avenidas.js", "__avenidas"] }, puestas = {}, bCapa = (k) => $("#b-" + k); let encendida = "", antesNoche = 0;
   const guion = (src, enOrden) => new Promise((ok, no) => { const s = document.createElement("script"); s.async = !enOrden; s.src = src; s.onload = ok; s.onerror = () => { s.remove(); fetch(src, { cache: "reload" }).catch(() => {}).finally(() => no(new Error(src))); }; document.head.append(s); });
@@ -927,6 +927,7 @@
     const sube = (d, w, h) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, w, h, 0, gl.RED, gl.FLOAT, d); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST); return t; };
     Zd = malla(idx.denso); allana(Zd, idx.denso); Tz = sube(Zd, idx.denso.w, idx.denso.h); Tzf = sube(malla(idx.fuera), idx.fuera.w, idx.fuera.h);
     densidad = b.subarray(o); Tl = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, Tl); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 408, 400, 0, gl.RED, gl.UNSIGNED_BYTE, densidad); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
+    idx.lugares["Tratadora El Ahogado"] = [9790, -17850]; // el índice publicado la pone 340 m al suroeste; lugares.py ya está corregido, quitar esto cuando se vuelva a hornear
     IDX = idx; const hay = new Map(idx.losas.map((l) => [l[0] + "-" + l[1], l]));
     for (let j = 0; j < 24; j++) for (let i = 0; i < 25; i++) { const l = hay.get(i + "-" + j), x = OX0 + i * LADO - idx.origen[0], y = OY1 - j * LADO - idx.origen[1], an = i === 24 ? 1000 : LADO; losas.push({ i, j, x, y, ancho: an, z: altura(x + 1000, y - 1000), n: l ? l[2] : 0, fino: l ? l[3] : 0, conC: l ? l[4] : 0, dist: 1e9 }); }
     // los monumentos no detienen el arranque: si fallan, queda la ciudad sin ellos

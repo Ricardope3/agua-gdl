@@ -19,7 +19,7 @@ LUGARES = {
  # andador La Luna y andador Primavera, Santa María Tequepexpan. El punto es esa esquina, junto a la subestación «Siapa Toluquilla» de OSM.
  'Potabilizadora 1, Miravalle': (672662, 2280721), 'Potabilizadora 2, Las Huertas': (676840, 2279810), 'Potabilizadora 3, San Gaspar': (683268, 2288758),
  'Potabilizadora 4, Toluquilla': (667030, 2277970),
- 'Tratadora El Ahogado': (681487, 2268494), 'Tratadora Agua Prieta': (673338, 2297732), 'Tratadora Río Blanco': (663268, 2297890),
+ 'Tratadora El Ahogado': (681790, 2268650), 'Tratadora Agua Prieta': (673338, 2297732), 'Tratadora Río Blanco': (663268, 2297890),
  'Bombeo del acueducto Chapala': (693588, 2247611),
  # el último punto del acueducto nuevo, según su estudio (acueducto.csv)
  'Cerro del Cuatro': (670802, 2276907),
