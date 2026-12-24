@@ -78,4 +78,8 @@ QUITA = [q[0] for k in PLANTAS for q in PLANTAS[k]] + [_circulo(-4024, 452, 27),
     # manzana del hotel, al poniente de la Plaza de Armas: las dos cajas sueltas, que ahora son parte de los edificios de faltan.txt
     _circulo(90.6, 704.9, 2), _circulo(99.3, 662.2, 2),
     # al sur de la Plaza de Armas: donde OpenStreetMap trae una casa hay dos, que van en faltan.txt
-    [[185, 616], [204, 616], [204, 638], [185, 638], [185, 616]]]
+    [[185, 616], [204, 616], [204, 638], [185, 638], [185, 616]],
+    # una caja de 55 x 20 m encima de la peatonal 16 de Septiembre, y una casa que OpenStreetMap trae dos veces en la Plaza de los Mariachis
+    [[136, 600], [154, 600], [154, 632], [136, 632], [136, 600]], [[785.5, 561.5], [793.5, 561.5], [793.5, 568.5], [785.5, 568.5], [785.5, 561.5]],
+    # estacionamientos del centro donde el mapa de origen cuenta como casas las hileras de coches, un camión y unos tráileres: Google no les da altura (web/guadalajara-3d-simi.js los llena)
+    [[132.5, -142], [146, -144.3], [140, -187], [122.8, -187.8], [132.5, -142]], [[-3048.9, -1588.6], [-2988.5, -1617.1], [-2988.1, -1630.2], [-2981.2, -1665.2], [-3018.7, -1665.2], [-3019.5, -1658.7], [-3038.7, -1658.7], [-3044.4, -1646.5], [-3048.9, -1588.6]], [[968.5, 225.5], [996, 221.5], [1016.5, 211], [1004.5, 171], [988.8, 166.8], [971.5, 175], [975.3, 190], [961.8, 194.5], [968.5, 225.5]], [[-1142.3, 3706.9], [-1091.7, 3708.1], [-1069.3, 3714.2], [-1061.1, 3704], [-1042.4, 3691.8], [-1018.3, 3653.1], [-1018.3, 3638.8], [-1061.1, 3624.5], [-1097.8, 3624.5], [-1090.9, 3640.8], [-1091.7, 3662.2], [-1134.1, 3663.3], [-1140.7, 3667.3], [-1142.3, 3706.9]], [[102.1, -79.1], [66.2, -68.6], [61.6, -70.6], [41.8, -119.4], [40.5, -122.5], [90.3, -122.2], [88, -121.5], [102.1, -79.1]]]

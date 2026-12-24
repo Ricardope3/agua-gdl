@@ -132,9 +132,12 @@ def main(D, S, R=None):
                     z = k
                     while z < len(dentro) and dentro[z]: z += 1
                     T.setdefault((ti, tj), ([], []))[0].append((cla[i], np.round(r[k:z + 1] * 16), e[k:z + 1])); k = z
-    for k, rs in sorted(zip(uso, pol), key=lambda x: x[0]):
+    anillos = [(k, [utm(r[:, 1], r[:, 0]) for r in rs]) for k, rs in zip(uso, pol)]
+    for l in (Path(__file__).resolve().parent / 'jardines.txt').read_text(encoding='utf-8').splitlines():   # los que medimos nosotros
+        if l.strip() and l[0] != '#': k, *q = l.split(); r = np.array([v.split(',') for v in q], float) + (672000, 2286500); anillos.append((int(k), [np.vstack([r, r[:1]])]))
+    for k, rs in sorted(anillos, key=lambda x: x[0]):
         for h, r in enumerate(rs):
-            r = utm(r[:, 1], r[:, 0])[:-1]
+            r = r[:-1]
             if len(r) < 3: continue
             r = r[simple(np.vstack([r, r[:1]]), np.zeros(len(r) + 1, bool) | (np.arange(len(r) + 1) == len(r) // 2), .3)[:-1]]; A = area(r) if len(r) > 2 else 0
             if abs(A) < 4: continue

@@ -1,12 +1,13 @@
 # Guadalajara en 3D (22–23 Dec 2026)
 
-Bakes `web/ciudad/` (46 MB), what https://aguagdl.com/guadalajara-3d streams: the buildings, relief, streets, water and trees
+Bakes `web/ciudad/` (47 MB), what https://aguagdl.com/guadalajara-3d streams: the buildings, relief, streets, water and trees
 of the metro area, in the browser with plain WebGL2 (`web/guadalajara-3d.js`, no libraries). It uses the layers of the painted
 map (`../animacion/terreno-pintado/README.md`, which has the sources, licences and how to rebuild them). The monuments are
 modelled one by one in `hitos/` (below) and go to `web/hitos/`.
 
 ```sh
-python3 experiments/ciudad-3d/hornea.py   # about 2 minutes, downloads nothing; replaces web/ciudad/ once everything is ready
+python3 experiments/ciudad-3d/hornea.py   # about 7 minutes, downloads nothing; replaces web/ciudad/ once everything is ready
+                                          # with --casas, only streets, buildings and trees: about a minute, after a full run
 python3 experiments/ciudad-3d/simis.py    # then this: the pharmacy fronts go on the walls just baked
 node experiments/ciudad-3d/lejos.mjs      # and this: the city seen from far away, read from the new tiles
 ```
@@ -17,9 +18,12 @@ It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`)
 | File | Does |
 |---|---|
 | `formas.py` | Overture's outlines to UTM 13N, outer ring only |
-| `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street, and plants each tree where the viewer will put it: off the roadway and out of the houses |
+| `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street, and plants each tree where the viewer will put it: off the roadway, out of the houses and with no crown coming out through a roof (where it would, a smaller tree or none) |
 | `recorta.h` | takes the roadway and its pavement out of every building, before `losas.c` turns it into a box or an outline (below) |
 | `faltan.txt` | buildings the source map lacks, or draws as one when they are two: height, corners in metres of the scene and which sides face a street. `losas.c` adds them as they are; `QUITA` in `hitos/sitios.py` takes out the ones they replace |
+| `sincontorno.py`, `sincontorno.h` | the buildings Overture lacks: rectangles where Google's heights show a roof and no map has an outline (below). `hornea.py` runs the script; the header lets `suelo.c` see their roofs |
+| `libres.txt` | 136 outlines where `sincontorno.py` puts nothing: monuments, squares, bridges and the plots the viewer's own modules build on. A module that builds somewhere new adds its outline here before the next bake |
+| `jardines.txt` | gardens and paving OpenStreetMap lacks, measured on Esri's satellite picture; `calles.py` paints them |
 | `calles.py` | streets, parks, pitches and water as lines and outlines per tile, which the viewer paints near the camera |
 | `suelo.c` | the ground from above: colour without light, and apart from it the sun with its shadows and the visible sky |
 | `transporte.py`, `aguas.py` | `web/capas-3d/`, the two layers with a legend (below) |
@@ -47,6 +51,12 @@ It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`)
   enough the house stays whole, standing in the street. Avenues (class 7 and up) are the exception, since they carry traffic two abreast: where giving the pavement
   isn't enough, the house is cut to the avenue's full width, and 60 such houses go. A box fitted to a crooked outline can lose a little more than its outline did. On 48 of the outlines
   checked against Esri's satellite picture, those without a height of their own were mostly asphalt, shade, trees or a car.
+- **Some 63,000 buildings are deduced (64,000 pieces once cut at the tiles' edges), and the page says so.** Overture has no outline for whole blocks, factories among them, though Google's heights (June 2023) show roofs there.
+  `sincontorno.py` takes what stands over 2.5 m in those gaps, away from trees, parks, water, streets and `libres.txt`, turns it to the nearest street and
+  draws rectangles: one piece for each even roof (3,579, 5.4 km²: sheds and towers) and lots for the rest (59,565, 7.6 km²), 7 to 12 m of front in a block
+  of houses and up to 22 m beside a shed, each with the median height of its cells. The roofs are measured; where one house ends and the next begins is a guess. Samples looked at on Esri's satellite picture stood
+  on real roofs, except where the heights show a tower leaning out of its footprint: those halos are dropped (`torres`). Streets, service lanes included, always win over them, they stay
+  about half a metre off the pavement, and one that crosses a tile's edge is cut there, because the page plants gardens and fences looking only at each tile's own houses.
 - **Heights were checked** against the 9,657 OpenStreetMap buildings that carry theirs in metres: half are within 1.2 m, nine of ten within 3.2 m, and the tall ones
   come out low. No correction we tried did better on buildings left out of the fit, so they stay as Google gives them.
 - **One light for everything:** the monuments have it baked in (`hitos/estudio.py`: sun at 228°, 40° high, and `tinta`), and
