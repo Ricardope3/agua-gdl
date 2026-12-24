@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Estudio: la gente de cerca</title>
+<style>html, body { margin: 0; background: #e9e4da; } canvas { display: block; } #dice { position: fixed; left: 8px; bottom: 6px; font: 12px system-ui; color: #444; }</style>
+</head>
+<body>
+<canvas id="c"></canvas><p id="dice"></p>
+<!-- Para ver a la gente sin la ciudad: desde la raíz, python3 -m http.server 7127 --bind 127.0.0.1, y abre http://localhost:7127/experiments/ciudad-3d/juego/estudio.html. hoja([...]) pinta una hoja de vistas. -->
+<script src="../../../web/guadalajara-3d-personas.js"></script>
+<script src="../../../web/juego/cuerpo.js"></script>
+<script>
+"use strict";
+const lienzo = document.getElementById("c"), gl = lienzo.getContext("webgl2", { antialias: true, stencil: true, preserveDrawingBuffer: true });
+// La luz de la página, sin sombras de casas, sin bruma y sin faroles
+const LUZ = `uniform float uN; uniform vec3 uCam; const vec3 SOL = vec3(-0.5693, -0.5126, 0.6428);
+  vec3 papel(vec3 a, float nl, float w, float ao) { float s = smoothstep(.02, .42, nl) * w; return a * mix(vec3(.72, .655, .685), vec3(1.03, 1.005, .965), s) * mix(.80, 1., ao); }
+  float sube(float a, float b, float x) { x = clamp((x - a) / (b - a), 0., 1.); return x * x * (3. - 2. * x); } vec3 noche(vec3 c) { return c; } vec3 bruma(vec3 s, vec3 p) { return s; }`;
+const compila = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n" + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+let OJO = [0, 0, 0]; const C = { gl, LUZ, SOMBRA: "float solea(vec3 p, vec3 n, float w) { return w; }", FAROL: "const vec3 KF = vec3(1., .67, .34); float farol(vec2 p, float w) { return 0.; }", compila, usa: (q, m) => { gl.useProgram(q.p); if (q.u.uVP) gl.uniformMatrix4fv(q.u.uVP, false, m); if (q.u.uN) gl.uniform1f(q.u.uN, 0); if (q.u.uCam) gl.uniform3fv(q.u.uCam, OJO); return q.u; } };
+const P = window.__personas, K = window.__cuerpo, pintor = P.pintor(C);
+const PISO = compila(`layout(location=0) in vec2 p; uniform mat4 uVP; uniform vec3 uBase; out vec2 v; void main() { v = p; gl_Position = uVP * vec4(vec3(p, 0.) + uBase, 1.); }`, `in vec2 v; uniform vec3 uCol; out vec4 sale; void main() { vec2 f = abs(fract(v / .5) - .5), w = fwidth(v / .5); float l = max(smoothstep(.5 - w.x * 1.2, .5, f.x), smoothstep(.5 - w.y * 1.2, .5, f.y)); sale = vec4(uCol * (1. - .06 * l), 1.); }`);
+const vaP = gl.createVertexArray(); gl.bindVertexArray(vaP); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-6, -6, 6, -6, -6, 6, 6, 6]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+// tinte de fábrica: piel, pelo, camisa, filo, pantalón, zapato, suela, cosa
+const BASE = [[.72, .50, .37], [.13, .10, .09], [.16, .40, .62], [.93, .90, .83], [.23, .30, .44], [.80, .30, .22], [.93, .92, .88], [.20, .22, .28]];
+const cuerpos = {}, cuerpo = (E, fino) => cuerpos[JSON.stringify([E, fino])] ||= pintor.crea(E, fino, 1);
+// quieto, de pie: la postura del juego en un piso plano. pose(yo, A) la cambia
+const deFrente = (e = {}) => { const yo = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: e.r || 0, w: 0 }, A = K.nuevo(() => 0); A.pon(yo); const v = e.v || 0, h = 1 / 120; yo.vy = v; for (let i = 0, n = Math.round((e.t || 1.2) * 120); i < n; i++) { yo.y += yo.vy * h; A.paso(h, yo, { v, r: 0 }); A.postura(h, yo); } if (e.toca) e.toca(A, yo); A.postura(0, yo); return { huesos: A.huesos, A, yo }; };
+const mira = (de, a, fov, asp, cerca = .05, lejos = 60) => { const f = a.map((v, i) => v - de[i]), l = Math.hypot(...f), F = f.map((v) => v / l), R = [F[1], -F[0], 0], r = Math.hypot(...R); R[0] /= r; R[1] /= r; const U = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]], q = 1 / Math.tan(fov / 2), A = (lejos + cerca) / (cerca - lejos), B = 2 * lejos * cerca / (cerca - lejos), o = (V) => -(V[0] * de[0] + V[1] * de[1] + V[2] * de[2]); return new Float32Array([R[0] * q / asp, U[0] * q, -A * F[0], F[0], R[1] * q / asp, U[1] * q, -A * F[1], F[1], R[2] * q / asp, U[2] * q, -A * F[2], F[2], o(R) * q / asp, o(U) * q, -A * o(F) + B, o(F)]); };
+const VISTAS = { entero: [.88, 1.96], medio: [1.36, .92], cara: [1.615, .34], pies: [.16, .5], mano: [.80, .34], piernas: [.5, 1.1] };
+// una celda: { E, fino, vista, giro (0 de frente, 90 su izquierda, 180 de espaldas), v (velocidad), t (segundos), tintes, sube (grados de la cámara), lejos }
+window.hoja = (celdas, col = 5, w = 260, h = 460) => { const d = window.devicePixelRatio || 1, filas = Math.ceil(celdas.length / col); lienzo.width = col * w * d; lienzo.height = filas * h * d; lienzo.style.width = col * w + "px"; lienzo.style.height = filas * h + "px"; gl.enable(gl.SCISSOR_TEST); let tri = [];
+  celdas.forEach((c, i) => { const x = (i % col) * w * d, y = (filas - 1 - Math.floor(i / col)) * h * d; gl.viewport(x, y, w * d, h * d); gl.scissor(x, y, w * d, h * d); gl.clearColor(.86, .83, .77, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    const m = cuerpo(c.E || {}, c.fino !== false); tri.push(m.triangulos); const { huesos } = c.huesos ? c : deFrente(c); pintor.postura(0, huesos); pintor.tinte(0, BASE.map((b, j) => c.tintes?.[j] || b));
+    // el sol se queda quieto y la persona gira: todas las vistas llevan la misma luz, de la izquierda y arriba
+    const [z, alto] = VISTAS[c.vista || "entero"], fov = c.lejos ? 2 * Math.atan(alto / 2 / c.lejos) : .32, D = alto / 2 / Math.tan(fov / 2), luz = Math.atan2(-.5693, -.5126), frente = luz + (c.sol ?? 42) * Math.PI / 180, s = (c.sube ?? 4) * Math.PI / 180, dc = [Math.sin(frente), Math.cos(frente)], ad = c.dx || 0, a = [dc[1] * ad, -dc[0] * ad, z + (c.dz || 0)]; OJO = [a[0] + dc[0] * D * Math.cos(s), a[1] + dc[1] * D * Math.cos(s), a[2] + D * Math.sin(s)]; const vp = mira(OJO, a, fov, w / h);
+    const mio = vp.slice(); mio[12] = mio[13] = mio[15] = 0; mio[14] = vp[2] * OJO[0] + vp[6] * OJO[1] + vp[10] * OJO[2] + vp[14]; gl.enable(gl.DEPTH_TEST); gl.useProgram(PISO.p); gl.uniformMatrix4fv(PISO.u.uVP, false, mio); gl.uniform3f(PISO.u.uBase, -OJO[0], -OJO[1], -OJO[2] - .001); gl.uniform3f(PISO.u.uCol, .80, .775, .72); gl.bindVertexArray(vaP); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
+    // el cuerpo mira al norte (r = 0): para verlo de frente se gira hacia la cámara
+    m.van = 0; pintor.pone(m, OJO, 0, 0, 0, Math.PI / 2 + frente + (c.giro || 0) * Math.PI / 180, 0, 0, 0, c.talla || 1, 0); pintor.pinta([m], { vp, ojo: OJO }); });
+  gl.disable(gl.SCISSOR_TEST); document.getElementById("dice").textContent = [...new Set(tri)].join(", ") + " triángulos"; return tri; };
+hoja([0, 35, 90, 180, 270].map((giro) => ({ giro })).concat([0, 35, 90, 180, 270].map((giro) => ({ giro, vista: "cara" }))), 5, 220, 400);
+</script>
+</body>
+</html>
