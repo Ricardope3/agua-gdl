@@ -1,10 +1,12 @@
 // Estacionamientos: el asfalto, los cajones, los postes y los coches parados. De dónde sale cada cosa lo dice experiments/ciudad-3d/estacionamientos.py; qué coche hay en cada cajón es inventado.
 // El piso, las rayas y los coches de muy lejos se pintan en el tapete (C.tapizan), una vez. Los de bulto son los del tránsito (guadalajara-3d-carros.js), sin quien maneja. El mismo número sale de cada cajón aquí y en la tarjeta: el coche pintado y el de bulto son el mismo.
-(window.__figurasMas ||= []).push(({ FIG }) => { for (const k of ["sedan", "chico", "suv", "viejo", "pickup", "van", "vocho"]) { const hace = FIG["v_" + k]; if (typeof hace !== "function") continue;
+(window.__figurasMas ||= []).push(({ FIG }) => { for (const k of ["sedan", "chico", "suv", "viejo", "pickup", "van", "vocho"]) {
+    // los archivos llegan en cualquier orden: si el del tránsito viene después, aquí se guarda quién hace cada coche en cuanto lo anota
+    const n = "v_" + k; let que = FIG[n], hace = que; Object.defineProperty(FIG, n, { configurable: true, enumerable: true, get: () => que, set: (q) => { que = q; if (typeof q === "function") hace ??= q; } });
     // quien maneja va seguido en la malla: de su camisa a sus manos
     FIG["e_" + k] = () => { const h = hace(), v = h.v, a = v.findIndex((q) => q[4] === 2); let b = v.length - 1; while (b > a && !(q => q[4] === 0 && q[3][0] === .70 && q[3][1] === .48)(v[b])) b--; if (a >= 0) h.v = v.filter((_, i) => i < a || i > b); return h; }; }
   return { l_picop: [2.6, .95, 1.4], l_hielera: [.5, .4, .4], l_trapo: [0, 0, 0], l_poste: [.3, .3, .6], l_puestos: [0, 0, 0] }; });
-(window.__vidaMas ||= []).push((V) => {
+(window.__vidaMas ||= []).push((V) => { try {
   const { C, chico } = V, { gl } = C, { hoja, LUZ } = window.__piezas, { hypot, max, min, sin, cos, PI, atan2, floor, abs } = Math, B = C.bufer, atr = (i, n, t, norma, paso, de, div = 0) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, norma, paso, de); if (div) gl.vertexAttribDivisor(i, div); }, VER = chico ? 620 : 1300, CERCA = chico ? 18 : 30, MEDIA = chico ? 55 : 95;
   const TIPO = ["sedan", "chico", "suv", "viejo", "pickup", "van", "vocho"], CUAL = [19, 16, 13, 8, 5, 2, 1].flatMap((n, i) => Array(n).fill(i)), MED = TIPO.map((k) => window.__tipos["v_" + k]), ALTO = [1.49, 1.50, 1.70, 1.38, 1.78, 2.06, 1.50], NT = TIPO.length;
   // los colores que contó guadalajara-3d-trafico.js en fotos de la avenida Vallarta, 32 lugares
@@ -153,4 +155,4 @@
   C.lotes = { cerca: (x, y, r, fn) => coches(x - r, y - r, x + r, y + r, (X, Y, c, s, k, id) => { if (hypot(X - x, Y - y) < r) fn(X, Y, atan2(s, c), MED[k].l, id); }), saca: (id) => { fuera.add(id); for (const L of LO || []) if (L.t?.some((t) => t.id.includes(id))) { L.t = null; C.solidos.olvida?.(L.x0, L.y0, L.x1, L.y1); } C.sucia(); },
     datos: () => ({ lotes: LO?.length, hechos: LO?.filter((L) => L.t).length, coches: [0, 1, 2].map((n) => CU.filter((g) => g.nivel === n).reduce((s, g) => s + g.n, 0)), triangulos: CU.reduce((s, g) => s + g.n * (g.nv || 0) / 3, 0) }) };
   return () => ({ lotes: LO ? LO.length : 0 });
-});
+} catch (e) { console.warn("lotes: " + e.message); return () => ({}); } }); // sin esta capa, la calle sigue con su gente y su tránsito

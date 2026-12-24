@@ -1,7 +1,7 @@
 """Los estacionamientos de /guadalajara-3d: contornos, filas de cajones, postes y lo que hay en el del Akron.  python3 estacionamientos.py [ids…] [--ve] [--json SALIDA]
 Lee web/ciudad (edificios y calles, como los dibuja la página), ~/Movies/agua-gdl/ciudad-3d/osm-vida/estacionamientos.json y usos.json (OpenStreetMap); escribe web/capas-3d/autos.gz, que lee web/guadalajara-3d-lotes.js. Hay que correrlo otra vez después de cada horneado.
 Contornos y pasillos son de OpenStreetMap; los subterráneos, los techados y los de varios pisos no se dibujan. A los dos lados de cada pasillo van cajones de 2.5 × 5 m, y donde el contorno no tiene pasillos, filas de 5 + 6 + 5 m. Un cajón sólo se queda si cabe entero en el contorno, sin tocar un edificio, una calle, un pasillo, un poste ni otro cajón.
-Lo que OpenStreetMap no trae del Akron (A_MANO: los postes, las palmas, las carpas, el lote chico del sur y la franja de tierra donde se estaciona la gente en día de partido) está medido sobre la imagen de satélite de Esri (World Imagery) y revisado contra dos fotos con su cámara resuelta.
+Lo que OpenStreetMap no trae del Akron (A_MANO: las filas y los postes de los dos lotes grandes, las palmas, las carpas, el lote chico del sur y la franja de tierra donde se estaciona la gente en día de partido) está medido sobre la imagen de satélite de Esri (World Imagery) y revisado contra dos fotos con su cámara resuelta.
 Qué tan lleno está cada lote es inventado: LLENO, por el uso del lugar, y más lleno cerca de la puerta."""
 import collections, gzip, json, math, sys
 from pathlib import Path
