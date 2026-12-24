@@ -1,0 +1,17 @@
+/* Lo que la gente le grita a quien maneja: un globo de papel sobre su cabeza. */
+.j-aire { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.j-globo { position: absolute; left: 0; top: 0; padding: 3px 10px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--brand-deep); font-weight: 600; font-size: .92rem; line-height: 1.25; white-space: nowrap; will-change: transform; transform-origin: 50% 100%; animation: j-globo .16s cubic-bezier(.2, 1.5, .5, 1) }
+.j-globo::after { content: ""; position: absolute; left: calc(50% + var(--pico, 0px)); bottom: -5px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: inherit; border: solid var(--line); border-width: 0 1px 1px 0 }
+.j-globo.pito { padding: 1px 8px 2px; background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; font-size: .82rem }
+.j-globo.pito::after { border-color: var(--brand-deep) }
+.j-globo[hidden] { display: none }
+@keyframes j-globo { from { scale: .5; opacity: 0 } }
+@media (max-width: 640px), (max-height: 520px) { .j-globo { font-size: .82rem; padding: 2px 8px 3px } }
+@media (prefers-reduced-motion: reduce) { .j-globo { animation: none } }
+/* Lo que dice el oficial, para quien oye la página. */
+.j-voz { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+/* Te agarraron: la calle se apaga un momento y se dice cuánto costó. */
+.j-atrapado { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--brand-deep) 92%, transparent); color: #fff; text-align: center; opacity: 0; visibility: hidden; transition: opacity .7s, visibility 0s .7s; pointer-events: none }
+.j-atrapado.sale { opacity: 1; visibility: visible; transition: opacity .7s }
+.j-atrapado h2 { margin: 0 0 8px; font-size: clamp(2rem, 7vw, 3.6rem); line-height: 1.05; color: inherit }
+.j-atrapado p { margin: 0; font-size: 1.1rem }
