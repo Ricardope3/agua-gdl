@@ -128,10 +128,10 @@
       vec3 q = esq * t; if (pz < .5 && esq.z < .01) z0 = 0.; vP = vec3(c0 + gira(c + q.xy), zb / 10. + h + (z0 + q.z) * k); vN = vec3(gira(nor.xy / t.xy), nor.z / t.z); vW = vQ = vec2(0.); vD = vec4(0.); vM = vec2(0.); gl_Position = uVP * vec4(vP, 1.); }`;
   // árbol: la copa es una bola irregular que cada árbol gira y estira a su modo; el tronco viene con z de -3 a -2
   const VARBOL = `
-    layout(location=0) in vec3 esq; layout(location=1) in vec3 nor; layout(location=2) in vec4 dat; uniform mat4 uVP; uniform vec2 uO; uniform float uS; out vec3 vP; out vec3 vN; out vec3 vL; flat out vec3 vC;
+    layout(location=0) in vec3 esq; layout(location=1) in vec3 nor; layout(location=2) in vec4 dat; uniform mat4 uVP; uniform vec2 uO; uniform float uS, uV; uniform vec3 uOj; out vec3 vP; out vec3 vN; out vec3 vL; flat out vec3 vC;
     float azar(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-    void main() { float h = dat.w * uS, s = azar(dat.xy), t = azar(dat.yx + 7.), u = azar(dat.xy + 41.), r = clamp(h * .42, 1.5, 5.4) * (.80 + .42 * t), g = s * 6.2832, c = cos(g), d = sin(g); vec3 e = esq, p; vN = vec3(nor.x * c - nor.y * d, nor.x * d + nor.y * c, nor.z);
-      if (e.z < -1.5) { p = vec3(e.xy * (.10 + h * .016), (e.z + 3.) * h * .5); vL = vec3(0., 0., -3.); } else { e = vec3(e.x * c - e.y * d, e.x * d + e.y * c, e.z); p = vec3(e.xy * r, h * (.62 + .05 * t) + e.z * h * (.33 + .07 * u)); vL = esq; vN = normalize(vN * vec3(1., 1., 1.25)); }
+    void main() { float h = dat.w * uS, s = azar(dat.xy), t = azar(dat.yx + 7.), u = azar(dat.xy + 41.), r = clamp(h * .42, 1.5, 5.4) * (.80 + .42 * t), g = s * 6.2832, c = cos(g), d = sin(g), b = smoothstep(uV * .84, uV + .01, distance(vec3(uO + dat.xy, dat.z), uOj)); bool pal = u >= .93 && u < .955 && dat.w >= 6.; vec3 e = esq, p; if (b <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; } if (pal) r = 1.8; vN = vec3(nor.x * c - nor.y * d, nor.x * d + nor.y * c, nor.z);
+      if (e.z < -1.5) { p = vec3(e.xy * (.10 + h * .016), (e.z + 3.) * h * .5); vL = vec3(0., 0., -3.); } else { e = vec3(e.x * c - e.y * d, e.x * d + e.y * c, e.z); p = pal ? vec3(e.xy * r * b, h * .92 + e.z * .9 * b) : vec3(e.xy * r * b, h * (.62 + .05 * t) + e.z * h * (.33 + .07 * u) * b); vL = esq; vN = normalize(vN * vec3(1., 1., 1.25)); }
       vC = u < .34 ? mix(vec3(.42, .57, .27), vec3(.50, .65, .31), t) : u < .60 ? mix(vec3(.33, .49, .27), vec3(.40, .56, .30), t) : u < .84 ? mix(vec3(.58, .69, .34), vec3(.66, .75, .40), t) : u < .955 ? mix(vec3(.27, .42, .28), vec3(.33, .48, .31), t) : u < .972 ? vec3(.66, .54, .80) : u < .982 ? vec3(.93, .72, .28) : u < .991 ? vec3(.90, .60, .66) : vec3(.84, .42, .27);
       vP = vec3(uO + dat.xy + p.xy, dat.z + p.z); gl_Position = uVP * vec4(vP, 1.); }`;
   // tapete: el suelo de cerca se pinta desde arriba en tres imágenes, con las calles, parques y agua de los archivos c{i}-{j}
@@ -354,7 +354,7 @@
     // árboles: ordenados en cuadros de 250 m, para dibujar cada cuadro con el detalle que le toca
     if (na) { const a = u8(3 * na); g.arboles = () => { const d = new Float32Array(na * 4), cu = new Uint8Array(na), q = new Uint32Array(65); for (let i = 0; i < na; i++) { cu[i] = Math.min(7, a[3 * i] * 10 / 250 | 0) + 8 * Math.min(7, a[3 * i + 1] * 10 / 250 | 0); q[cu[i] + 1]++; } for (let i = 0; i < 64; i++) q[i + 1] += q[i]; const p = q.slice();
         for (let i = 0; i < na; i++) { const m = a[3 * i + 2], x = a[3 * i] * 10 + ((m & 3) + .5) * 2.5 + azar(i, 1) * 1.6 - .8, y = -(a[3 * i + 1] * 10 + ((m >> 2 & 3) + .5) * 2.5) + azar(i, 2) * 1.6 - .8; d.set([x, y, altura(L.x + x, L.y + y), 4.2 + (m >> 4) * 2 + 1.6 * azar(i, 3)], 4 * p[cu[i]]++); }
-        g.na = na; g.cuadros = q; g.ab = B(d); g.arbol = copas.map((c) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, c.v); atr(0, 3, gl.FLOAT, 24, 0); atr(1, 3, gl.FLOAT, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, g.ab); atr(2, 4, gl.FLOAT, 0, 0, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.i); return v; }); gl.bindVertexArray(null); g.arboles = null; }; }
+        g.na = na; g.cuadros = q; g.ab = B(d); g.plantas = d; g.arbol = copas.map((c) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, c.v); atr(0, 3, gl.FLOAT, 24, 0); atr(1, 3, gl.FLOAT, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, g.ab); atr(2, 4, gl.FLOAT, 0, 0, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.i); return v; }); gl.bindVertexArray(null); g.arboles = null; }; }
     gl.bindVertexArray(null); g.nace = performance.now(); return g; };
   const suelta = (g) => { for (const v of [g.caja, g.contorno, g.trasto, ...(g.arbol || [])]) if (v) gl.deleteVertexArray(v); g.b.forEach((b) => gl.deleteBuffer(b)); };
 
@@ -476,7 +476,7 @@
     S.m.set([SR[0] / h, SU[0] / h, -SOL[0] / D, 0, SR[1] / h, SU[1] / h, -SOL[1] / D, 0, 0, SU[2] / h, -SOL[2] / D, 0, -a / h, -b / h, pr(SOL) / D, 1]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, S.f); gl.viewport(0, 0, Q.sombra, Q.sombra); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 4); gl.disable(gl.CULL_FACE); let u;
     const en = losas.filter((L) => seVe(L.x, L.y - LADO, L.x + LADO, L.y, L.z - 60, L.z + 140, S.m)); casas(P.casaS, P.contornoS, en, ahora, S.m);
-    if (h < 1500) { u = usa(P.arbolS, S.m); for (const L of en) if (L.g && L.g.arbol) bosque(u, L, S.m, i ? 2 : 1, ahora); }
+    if (h < 1500) { u = usa(P.arbolS, S.m); for (const L of en) if (L.g && L.g.arbol) bosque(u, L, S.m, i ? 2 : 1, ahora); if (ctx.arboles) { ctx.arboles.lejos(u, i ? 2 : 1); ctx.arboles.sombra(losas, S.m, ojo); } }
     if (!i) { u = usa(P.trastoS, S.m); trastea(u, en); }
     u = usa(P.hitoS, S.m); for (const H of hitos) if (H.g && seVe(H.x - H.radio, H.y - H.radio, H.x + H.radio, H.y + H.radio, H.z - 5, H.z + H.alto, S.m)) { gl.uniform3f(u.uO, H.x, H.y, H.z); gl.uniform1f(u.uEs, .01 * (H.e || 1)); gl.bindVertexArray(H.g.vao); gl.drawElements(gl.TRIANGLES, H.g.n, gl.UNSIGNED_INT, 0); }
     for (const f of ctx.sombrean) f(S.m, ojo);
@@ -485,7 +485,7 @@
 
   // ---- dibujo ----
   const pon = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); if (n) gl.activeTexture(gl.TEXTURE0); };
-  const usa = (q, m = vp) => { const u = q.u; gl.useProgram(q.p); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, m); if (u.uN) gl.uniform1f(u.uN, noche); if (u.uCam) gl.uniform3fv(u.uCam, ojo);
+  const usa = (q, m = vp) => { const u = q.u; gl.useProgram(q.p); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, m); if (u.uN) gl.uniform1f(u.uN, noche); if (u.uCam) gl.uniform3fv(u.uCam, ojo); if (u.uOj) gl.uniform3fv(u.uOj, ojo); if (u.uV) gl.uniform1f(u.uV, ctx.arboles ? ctx.arboles.R : 0);
     if (u.uM0) { const [a, b] = sombras; gl.uniformMatrix4fv(u.uM0, false, a.m); gl.uniformMatrix4fv(u.uM1, false, b.m); gl.uniform4f(u.uSk, a.h / Q.sombra * 3.2, b.h / Q.sombra * 3.2, 1 / Q.sombra, 1 / Q.sombra); } if (u["uGc[0]"]) gl.uniform3fv(u["uGc[0]"], niveles.flatMap((N) => N.s ? [N.x, N.y, 1 / N.s] : [0, 0, 1e9])); return u; };
   let crece = false; // algo sigue en movimiento o quedó para el siguiente cuadro
   const talla = (L, ahora) => { const k = quieto.matches ? 1 : lim((ahora - L.g.nace) / 900, 0, 1); if (k < 1) crece = true; else if (!L.g.listo) { L.g.listo = true; nSombra++; } return 1 - (1 - k) ** 3; };
@@ -523,7 +523,7 @@
     u = usa(P.lejos); for (const H of hitos) if (H.vista && H.lejos && !(H.toca && H.g && H.d)) { gl.uniform3f(u.uO, H.x, H.y, H.z); gl.uniform1f(u.uEs, .01 * (H.e || 1)); gl.bindVertexArray(H.lejos); gl.drawArrays(gl.TRIANGLES, 0, H.ln); }
     casas(P.casa, P.contorno, vis, ahora); u = usa(P.trasto); trastea(u, vis);
     let hechos = 0; for (const L of vis) if (L.g && L.g.arboles && L.dist < Q.arbol) { if (hechos++ > 1) { crece = true; break; } L.g.arboles(); nSombra++; }
-    u = usa(P.arbol); for (const L of vis) if (L.g && L.g.arbol && L.dist < Q.arbol) bosque(u, L, vp, 0, ahora);
+    u = usa(P.arbol); for (const L of vis) if (L.g && L.g.arbol && L.dist < Q.arbol) bosque(u, L, vp, 0, ahora); if (ctx.arboles) { ctx.arboles.lejos(u, 0); ctx.arboles.pinta(losas, vp, ojo); }
     // el suelo deja su marca y los suelos de los monumentos solo se pintan sobre ella: así no tapan nada de lo que está de pie
     gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
     u = usa(P.suelo); relieve(u); const x0 = OX0 - IDX.origen[0], y1 = OY1 - IDX.origen[1], f = IDX.fuera; gl.uniform4f(u.uH, x0, y1 - 48000, x0 + 49000, y1); gl.uniform1f(u.uF, 0); let puesta = null;
@@ -653,7 +653,7 @@
     return [[b.x + c * dx + s * dy, b.y - s * dx + c * dy], b.d, b.r / gr, b.a / gr, b.h, 1]; };
   // solidos: quien pone algo de pie se anota con (x0, y0, x1, y1, pon) y llama pon(x, y, medio largo, medio ancho, coseno, seno, alto, qué es): 0 detiene, 1 se tumba, 2 coche parado, 3 poste o tronco (medio largo es su radio)
   // mando lleva la cámara (coloca), juego(t, dt) corre en cada cuadro en lugar de los vuelos y las teclas, raya pinta los carriles en el tapete cercano (teje), radio dice hasta dónde hay coches y gente
-  const ctx = { mando: null, juego: null, raya: null, radio: 0, solidos: [], gl, cam, hitos, rotulos, pantalla, compila, LUZ, SOMBRA, FAROL, sombrean: [], echa: () => { nSombra++; sucio = true; }, usa: (...a) => usa(...a), seVe: (...a) => seVe(...a), encendida: (q) => encendida === q, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, losas, repinta: () => { nSuelo++; sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; }, get noche() { return noche; }, get ancho() { return ancho; }, get alto() { return alto; }, LADO, ANCHO, Q, capas, trae: (...a) => trae(...a) };
+  const ctx = { arboles: null, copas, bufer, atr, mando: null, juego: null, raya: null, radio: 0, solidos: [], gl, cam, hitos, rotulos, pantalla, compila, LUZ, SOMBRA, FAROL, sombrean: [], siembran: [], echa: () => { nSombra++; sucio = true; }, usa: (...a) => usa(...a), seVe: (...a) => seVe(...a), encendida: (q) => encendida === q, altura, escena, lienzo, chico, quieto, abre, pide, panel, despliega, detiene, ponNoche, vuela: (v) => { detiene(); vuela(alLado(v)); }, sucia: () => { sucio = true; }, losas, repinta: () => { nSuelo++; sucio = true; }, pixel: () => pixel, ocupado: () => [...ocupados], get lugares() { return IDX.lugares; }, get noche() { return noche; }, get ancho() { return ancho; }, get alto() { return alto; }, LADO, ANCHO, Q, capas, trae: (...a) => trae(...a) };
   const APARTE = { transporte: ["/guadalajara-3d-transporte.js", "__transporte"], rios: ["/guadalajara-3d-rios.js", "__rios"], avenidas: ["/guadalajara-3d-avenidas.js", "__avenidas"] }, puestas = {}, bCapa = (k) => $("#b-" + k); let encendida = "", antesNoche = 0;
   const guion = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });
   const trae = (src) => traidos[src] ||= guion(src).catch((e) => { delete traidos[src]; throw e; }), traidos = {};
@@ -691,6 +691,7 @@
     gl.enable(gl.DEPTH_TEST); const h = enHash(); marca(h); cuenta(h === "marcha"); Object.assign(cam, destino(h === "marcha" ? alLado(h) : h || "inicio"));
     mide(); if (gl.isContextLost()) return; aviso.hidden = true; escena.classList.add("lista"); requestAnimationFrame(cuadro);
     ctx.insiste = insiste; ctx.viaducto = insiste(() => trae("/guadalajara-3d-tren.js").then(() => window.__tren(ctx))); ctx.viaducto.then((q) => { ctx.tren = q; ctx.sombrean.push(q.sombra); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); ctx.echa(); });
+    insiste(() => trae("/guadalajara-3d-arboles.js").then(() => window.__arboles(ctx))).then((q) => { ctx.arboles = q; for (const f of ctx.siembran) f(q); ctx.echa(); }).catch((e) => console.warn(e.message));
     insiste(() => trae("/guadalajara-3d-avenidas.js").then(() => window.__letreros(ctx))).then((f) => { letreros = f; sucio = true; return insiste(() => Promise.all(CALLE.map((n) => trae(`/guadalajara-3d-${n}.js`))).then(() => window.__vida(ctx))); }).then((q) => { vida = ctx.vida = q; conVida(q); q.prende($("#gente").getAttribute("aria-pressed") === "true"); q.mueve($("#mueve").getAttribute("aria-pressed") === "true"); capas.unshift(q); $("#sonido").disabled = false; sucio = true; }); const cual = location.hash.slice(1); if (Object.hasOwn(APARTE, cual)) { Object.assign(cam, destino(cual === "rios" ? "ciudad" : "centro")); enciende(cual); } if (cual === "manejar") { Object.assign(cam, destino([[-2064.5, 300], 60, 8, 17])); maneja(); }
     // para revisar la página: scripts y capturas
     window.__ciudad = { ctx, cam, puestas, enciende, hitos, parches, altura, vuela, ponNoche, pinta: () => { sucio = true; }, dibuja: (t) => pinta(t), estado: () => ({ vida: vida && vida.datos(), tren: ctx.tren && ctx.tren.datos(), faltan, vivos, losas: losas.filter((L) => L.g).length, suelos: losas.filter((L) => L.t).length, trazos: losas.filter((L) => L.c).length, crece, lento, DPR, error: gl.getError(), cam: { ...cam } }) };
