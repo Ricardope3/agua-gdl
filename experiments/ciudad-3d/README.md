@@ -197,9 +197,12 @@ Parks, hospitals, museums, markets, temples, monuments, sports grounds, cemeteri
 
 ```sh
 zsh experiments/ciudad-3d/vida_baja.sh         # OpenStreetMap (Overpass) and KayKit's models, to ~/Movies/agua-gdl/ciudad-3d/osm-vida
-python3 experiments/ciudad-3d/vida.py          # half a minute; writes calles.gz, vida.json and modelos.gz. It also needs scipy
+python3 experiments/ciudad-3d/vida.py          # a minute and a half; writes calles.gz, vida.json and modelos.gz. It also needs scipy, node and web/ciudad/
+python3 experiments/ciudad-3d/vida.py --rutas  # only the routes, 25 seconds: the medians stay as published, with their numbers and plants, and camellones.mjs isn't needed
 node experiments/ciudad-3d/camellones.mjs --escribe   # always after vida.py, which writes the medians whole: cuts what would stand on a traffic lane
 ```
+
+`eje.py` moves OpenStreetMap's avenues onto the roads the page draws, which come from Overture's older copy; `vida.py` and `trafico.py` share it. `vida.py` fits each OpenStreetMap way before joining them into routes and only to a road going the same way, and puts a shared point where the two roads cross; `--lista` writes what moved and what found no road.
 
 Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop the buildings that cover 40 m or more of an avenue
 (26, nearly all light-rail stations that OpenStreetMap draws as buildings).

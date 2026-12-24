@@ -1,17 +1,19 @@
 """Lo que se mueve y lo que se lee en las calles de /guadalajara-3d: coches, gente, nombres de avenidas, restaurantes, camellones y puentes peatonales.
-python3 vida.py [CARPETA] [SALIDA]     CARPETA: ~/Movies/agua-gdl/ciudad-3d/osm-vida (consultas en vida_baja.sh); SALIDA: web/capas-3d. No baja nada. Medio minuto.
+python3 vida.py [CARPETA] [SALIDA]     CARPETA: ~/Movies/agua-gdl/ciudad-3d/osm-vida (consultas en vida_baja.sh); SALIDA: web/capas-3d. No baja nada, pero ocupa node y web/ciudad/ (eje.py). Minuto y medio.
+--lista deja en SALIDA/corridas.json lo que se movió al eje pintado (eje.py). --rutas cambia nada más los recorridos: las franjas de calles.gz se quedan como están publicadas, cada una con su número y sus plantas.
 
 calles.gz, varint, metros por diez: 1) recorridos de coches: clase, un sentido (1), carriles, gente, avenida + 1, nombre, puntos y (dx, dy); si trae alturas, los decímetros sobre el suelo;
 los cruces, (cuántos decímetros después del anterior * 2 + turno del semáforo). 2) franjas: tipo, puntos y (dx, dy, medio ancho). Tipos en TIPOS.
 vida.json: avenidas de la leyenda, nombres de las calles, restaurantes y farmacias. modelos.gz: los coches, la banca y el arbusto de KayKit (Kay Lousberg, CC0).
 Después corre camellones.mjs --escribe: quita de calles.gz los camellones que quedarían encima de un carril."""
-import collections, gzip, hashlib, json, math, multiprocessing, re, struct, subprocess, sys
+import collections, gzip, hashlib, json, math, multiprocessing, re, struct, subprocess, sys, types
 from pathlib import Path
 import duckdb, numpy as np
 from scipy.spatial import cKDTree
 AQUI = Path(__file__).resolve().parent; REPO = AQUI.parents[1]; sys.path[:0] = [str(AQUI), str(AQUI / 'hitos'), str(REPO / 'experiments/animacion/terreno-pintado')]
 from calles import CLASE, partes, utm
-a = sys.argv[1:]; ORI = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/osm-vida').expanduser(); SAL = Path(a[1]) if len(a) > 1 else REPO / 'web/capas-3d'; MAPA = Path('~/Movies/agua-gdl/mapa-pintado/ciudad').expanduser()
+from eje import corre_al_eje
+RUTAS = '--rutas' in sys.argv; a = [q for q in sys.argv[1:] if q not in ('--rutas', '--lista')]; ORI = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/osm-vida').expanduser(); SAL = Path(a[1]) if len(a) > 1 else REPO / 'web/capas-3d'; MAPA = Path('~/Movies/agua-gdl/mapa-pintado/ciudad').expanduser()
 IDX = json.load(open(REPO / 'web/ciudad/indice.json')); O = np.array(IDX['origen']); d = IDX['denso']; X0, X1, Y0, Y1 = d['x'] + 40, d['x'] + d['w'] * d['c'] - 40, d['y'] - d['h'] * d['c'] + 40, d['y'] - 40
 MEDIO = {'motorway': 5.7, 'trunk': 5.55, 'primary': 5.4, 'secondary': 5.25, 'tertiary': 3.6}   # medio ancho con que el visor pinta la calle («ANCHO»)
 def pts(lon, lat): return np.asarray(utm(np.asarray(lat, float), np.asarray(lon, float))) - O
@@ -45,14 +47,14 @@ comida = puntos((re.sub(r'\s+', ' ', q['tags']['name']).strip(), uno(q)) for q i
 simis = json.loads((SAL / 'vida.json').read_text())['simis']   # los pone simis.py, que se corre después de hornear la ciudad
 
 # ---- recorridos: los tramos seguidos de la misma avenida se unen, para que los coches no aparezcan ni se borren en cada esquina ----
-vias = collections.defaultdict(list); ejes = []
+vias = collections.defaultdict(list); ejes, redondas = [], []
 def carriles(t, c, un):
     m = re.match(r'\d+', t.get('lanes', '')); return max(1, min(4, int(m[0]) if m else {'motorway': 3, 'trunk': 3, 'primary': 3, 'secondary': 2}.get(c, 1) * (1 if un else 2)))
 for w in osm('avenidas'):
     t = w['tags']; c = t['highway']; p = linea(w); un = t.get('oneway') == 'yes' or c == 'motorway' or t.get('junction') == 'roundabout'
     if t.get('oneway') == '-1': p, un = p[::-1], True
     if t.get('tunnel') in ('yes', 'building_passage') or not dentro(p).all(): continue
-    k = carriles(t, c, un); vias[(c, un, t['name'])].append((p, k)); ejes.append((c, un, t['name'], k, p))
+    k = carriles(t, c, un); vias[(c, un, t['name'])].append((p, k)); ejes.append((c, un, t['name'], k, p)); redondas.append(t.get('junction') in ('roundabout', 'circular'))
 def une(ps):
     ini = collections.defaultdict(list); k = lambda q: (round(q[0], 1), round(q[1], 1))
     for i, (p, _) in enumerate(ps): ini[k(p[0])].append(i)
@@ -73,11 +75,11 @@ GR = math.radians(GIRO)
 def tablero(p):
     q = p - np.array(CENTRO); x, y = q[:, 0] * math.cos(GR) + q[:, 1] * math.sin(GR) + U, -q[:, 0] * math.sin(GR) + q[:, 1] * math.cos(GR)
     return np.where((abs(y) < 14) & (x > -430) & (x < 516), [max(0, zp(v) - tierra(v)) for v in x], 0.)
-rec = []   # clase, un sentido, carriles, gente, avenida, puntos, alturas
+rec, enteros = [], []   # clase, un sentido, carriles, gente, avenida, puntos, alturas; y los puntos sin simplificar
 for (c, un, n), ps in sorted(vias.items(), key=lambda q: q[0]):
     for p, k in une(ps):
         if largo(p) < 60: continue
-        alto = None
+        alto = None; enteros.append(p)
         if n == 'Calzada Lázaro Cárdenas' and c == 'motorway' and tablero(q := densa(p, 12)).any(): p, alto = q, tablero(q)
         else: p = simple(p, .35)
         gente = 0 if c in ('motorway', 'trunk') else min(9, round(float(np.mean([len(v) for v in Tc.query_ball_point(densa(p, 60), 90)])) * 2.2))
@@ -93,6 +95,29 @@ for k in range(1, len(PLANAS) + 1):
     for g, r in zip(grupo, mis): peso[g] += largo(r[5])
     for g, r in zip(grupo, mis):
         if g != peso.most_common(1)[0][0]: rec[next(i for i, q in enumerate(rec) if q is r)] = (*r[:4], 0, *r[5:])
+
+# ---- al eje pintado: cada vía de OpenStreetMap se acomoda sola, sobre la calle de su sentido, y luego se corren los recorridos ya unidos (eje.py) ----
+LEJOS, SIN, QUIEBRES = [], [], []
+def al_eje():
+    llave = lambda q: (round(float(q[0]), 2), round(float(q[1]), 2)); num, X, V = {}, [], []
+    for (c, un, n, k, p), red in zip(ejes, redondas):
+        v = types.SimpleNamespace(n=[num.setdefault(llave(q), len(num)) for q in p], cl=CLASE[c], uno=un, ring=red, nom=n, niv=int(n == 'Calzada Lázaro Cárdenas' and c == 'motorway' and tablero(densa(p, 12)).any()))
+        V.append(v)
+    X = np.array(list(num)); D, sin = corre_al_eje(X, V, sentido=True); SIN.extend((v.nom, v.cl, *q) for v, *q in sin)
+    for i, (r, p) in enumerate(zip(rec, enteros)):
+        d = np.array([D.get(num[llave(q)], (0, 0)) for q in p])
+        if r[6] is not None or not d.any(): continue
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; t = np.linspace(0, s[-1], int(s[-1] / 8) + 2); en = lambda t, d: np.c_[np.interp(t, s, d[:, 0]), np.interp(t, s, d[:, 1])]; o = en(t, d); brinca = lambda: np.hypot(*np.diff(o, axis=0).T) > 1; antes = int(brinca().sum())
+        for _ in range(40):   # donde dos vías se juntan torcidas, el quiebre se reparte en unos 60 metros
+            b = np.flatnonzero(brinca())
+            if not len(b): break
+            z = np.zeros(len(t), bool)
+            for j in b: z[max(1, j - 3):min(len(t) - 1, j + 5)] = True
+            m = np.pad(o, ((1, 1), (0, 0)), 'edge'); o[z] = ((m[:-2] + 2 * m[1:-1] + m[2:]) / 4)[z]
+        if antes: QUIEBRES.append((i, r[7], antes, int(brinca().sum()))); u = np.unique(np.r_[s, t]); q = en(u, p) + np.c_[np.interp(u, t, o[:, 0]), np.interp(u, t, o[:, 1])]
+        else: q = p + d
+        h = np.hypot(*o.T); j = int(h.argmax()); LEJOS.append((round(float(h[j]), 1), i, r[7], r[0], r[1], round(float((h > .5).mean() * s[-1])), en(t[j:j + 1], p)[0].round().astype(int).tolist())); rec[i] = (*r[:5], np.round(simple(q, .35), 1), *r[6:])
+if __name__ == '__main__': al_eje()
 
 # ---- cruces: en el dibujo todo va al ras, así que cada cruce lleva semáforo, menos arriba del Puente Matute Remus ----
 def dir_(p): u = np.gradient(p, axis=0); return u / (np.hypot(*u.T)[:, None] + 1e-9)
@@ -140,7 +165,7 @@ def camellon(e):
             fila = []
     return sal
 if __name__ == '__main__':
-    with multiprocessing.get_context('fork').Pool(8) as P: cam = [q for l in P.map(camellon, range(len(EJ)), 32) for q in l]
+    with multiprocessing.get_context('fork').Pool(8) as P: cam = [q for l in P.map(camellon, range(0 if RUTAS else len(EJ)), 32) for q in l]
     # cada camellón sale dos veces, una por calzada: queda el primero
     franjas, T = [], None
     for n, f in sorted(cam, key=lambda q: -len(q[1])):
@@ -193,6 +218,19 @@ if __name__ == '__main__':
     for (c, un, k, gente, av, p, alto, n), cr in zip(rec, cruces):
         v(c); v(un | (alto is not None) << 1); v(k); v(gente); v(av); v(DE[letrero(n)]); camino(p, *([] if alto is None else [alto * 10])); v(len(cr)); a = 0
         for s, t in cr: s = round(s * 10); v((s - a) * 2 + t); a = s
+    J = dict(avisos=[[n, c, m, q] for n, c, m, q in SIN], quiebres=QUIEBRES, lejos=sorted((q for q in LEJOS if q[0] >= .1), reverse=True)); (SAL / 'corridas.json').write_text(json.dumps(J, ensure_ascii=False)) if '--lista' in sys.argv else None
+    print('corridos al eje', sum(q[0] >= .5 for q in LEJOS), 'recorridos medio metro o más,', round(sum(q[5] for q in LEJOS) / 1000, 1), 'km; sin línea de su sentido', len(SIN), '; con quiebres', len(QUIEBRES), 'y quedan', sum(q[3] for q in QUIEBRES))
+    if RUTAS:   # las franjas, tal cual están
+        assert nombres == json.loads((SAL / 'vida.json').read_text())['nombres'], 'cambiaron los nombres de las avenidas: córrelo entero, sin --rutas'
+        b = gzip.decompress((SAL / 'calles.gz').read_bytes()); i = 0
+        def lee():
+            global i; n, m = 0, 1
+            while True:
+                q = b[i]; i += 1; n += (q & 127) * m; m *= 128
+                if q < 128: return n
+        for _ in range(lee()):
+            lee(); f = lee(); [lee() for _ in range(4)]; [lee() for _ in range(lee() * (3 if f & 2 else 2))]; [lee() for _ in range(lee())]
+        z = gzip.compress(bytes(o) + b[i:], 9, mtime=0); (SAL / 'calles.gz').write_bytes(z); J = json.loads((SAL / 'vida.json').read_text()); J['version'] = hashlib.sha1(z).hexdigest()[:10]; (SAL / 'vida.json').write_text(json.dumps(J, ensure_ascii=False, separators=(',', ':'))); print('sólo los recorridos;', len(z), 'bytes, versión', J['version']); sys.exit()
     v(len(franjas))
     for t, f in franjas: v(t); camino(f[:, :2], f[:, 2] * 10)
     (SAL / 'calles.gz').write_bytes(gzip.compress(bytes(o), 9, mtime=0))
