@@ -1,8 +1,8 @@
 // El mapa del tablero: láminas de 500 m dibujadas una vez y luego sólo giradas y movidas por el navegador, con la ruta encima.
 { const M = window.__juegoMisiones ||= {};
 // los colores de los mapas del juego, de día y de noche
-M.tintas = [{ papel: "#fbfaf6", parque: "#d8e5cb", panteon: "#e4ebd8", agua: "#9ccbe0", tren: "#b9a894", pie: "#e6e9f2", patio: "#d9e0f1", chica: "#c3cfec", media: "#8ba1dc", grande: "#4767bd", flecha: "#6f86c9", clara: "#fbfaf6" },
-  { papel: "#101d47", parque: "#173b3c", panteon: "#16323c", agua: "#2f6f93", tren: "#6b6350", pie: "#1a2958", patio: "#1c2c60", chica: "#2c4283", media: "#4f6cc0", grande: "#8ea6ee", flecha: "#8299de", clara: "#142250" }];
+M.tintas = [{ papel: "#fbfaf6", parque: "#d8e5cb", panteon: "#e4ebd8", agua: "#9ccbe0", tren: "#b9a894", pie: "#e6e9f2", patio: "#d9e0f1", chica: "#c3cfec", media: "#8ba1dc", grande: "#4767bd", flecha: "#6f86c9", clara: "#fbfaf6", ciudad: "#f1eee3", letra: "#142d75", letraAgua: "#17607f", suave: "#5b6892" },
+  { papel: "#101d47", parque: "#173b3c", panteon: "#16323c", agua: "#2f6f93", tren: "#6b6350", pie: "#1a2958", patio: "#1c2c60", chica: "#2c4283", media: "#4f6cc0", grande: "#8ea6ee", flecha: "#8299de", clara: "#142250", ciudad: "#152357", letra: "#eef1fb", letraAgua: "#8fd0ee", suave: "#a9b6dd" }];
 // lo que va debajo de las calles: parques, panteones, agua y colonias. El formato está en experiments/ciudad-3d/juego/mapa.py
 let carta; M.carta = (C) => carta ||= C.abre("/juego/mapa.gz").then((b) => { const B = new Uint8Array(b); let o = 0, x = 0, y = 0; const v = () => { let n = 0, k = 1, c; do { c = B[o++]; n += (c & 127) * k; k *= 128; } while (c > 127); return n; }, z = () => { const n = v(); return n & 1 ? -(n + 1) / 2 : n / 2; };
   const trazos = () => Array.from({ length: v() }, () => { const n = v(), p = new Float32Array(2 * n), c = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) { x += z(); y += z(); p[2 * i] = 2 * x; p[2 * i + 1] = 2 * y; c[0] = Math.min(c[0], 2 * x); c[1] = Math.min(c[1], 2 * y); c[2] = Math.max(c[2], 2 * x); c[3] = Math.max(c[3], 2 * y); } return { p, c }; });

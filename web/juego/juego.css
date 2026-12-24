@@ -46,7 +46,7 @@ html:has(#escena.jugando) { overflow: hidden }
 .j-fin h2 { font: italic 400 1.75rem/1.05 var(--serif); letter-spacing: -.01em; text-wrap: balance } .j-dicho { margin-top: 6px !important } .j-dicho::before { content: "«" } .j-dicho::after { content: "»" }
 .j-fin dl div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; border-bottom: 1px solid var(--hilo) } .j-fin dl:empty { display: none } .j-fin dl .j-suma { padding-top: 6px; border: 0; font: 400 1.3rem/1.2 var(--serif) }
 .j-dato { padding-left: 14px; border-left: 3px double var(--cob); font-size: .95rem; color: var(--hondo) } .j-dato a { color: inherit; text-underline-offset: 2px }
-.j-botones { display: flex; flex-wrap: wrap; gap: 8px } #juego .button[hidden] { display: none } #juego .button { background: #142d75; color: #fbfaf6; border-radius: 4px } #juego .button.alt { background: transparent; color: var(--hondo); border-color: var(--cob) } #juego .button:focus-visible { outline: 3px solid #f2c84b; outline-offset: 2px }
+.j-botones { display: flex; flex-wrap: wrap; gap: 8px } #juego .button[hidden] { display: none } #juego .button { background: #142d75; color: #fbfaf6; border-radius: 4px } #juego .button.alt { background: transparent; color: var(--hondo); border-color: var(--cob) } #juego .button:disabled { opacity: .5; cursor: default }
 
 .j-cuenta { position: absolute; right: max(var(--m), env(safe-area-inset-right)); top: max(var(--m), env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px }
 .j-dinero { position: relative; padding: 2px 12px 3px 34px; font: 400 1.3rem/1.2 var(--serif); color: var(--hondo); opacity: 0; transition: opacity .3s } .j-dinero.sale { opacity: 1 }
@@ -66,7 +66,7 @@ html:has(#escena.jugando) { overflow: hidden }
 .j-tablero { position: absolute; right: max(var(--m), env(safe-area-inset-right)); bottom: max(var(--m), env(safe-area-inset-bottom)); width: 236px }
 .j-calle { position: relative; z-index: 1; margin: 0 auto -7px !important; width: fit-content; max-width: 224px; padding: 4px 14px 5px; text-align: center; font: 400 1.06rem/1.12 var(--serif); letter-spacing: .015em; color: var(--hondo); text-wrap: balance } .j-calle.larga { font-size: .92rem } .j-calle:has(span:empty) { visibility: hidden } .j-calle.voltea { animation: j-voltea .32s ease-out }
 @keyframes j-voltea { from { transform: rotateX(80deg); opacity: 0 } }
-.j-mapa { position: relative; height: 224px; overflow: hidden; contain: strict }
+.j-mapa { position: relative; height: 224px; overflow: hidden; contain: strict; pointer-events: auto; cursor: pointer }
 .j-gira { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform } .j-lamina, .j-camino { position: absolute }
 .j-yo { position: absolute; left: 0; top: 0; width: 26px; will-change: transform } .j-yo path { fill: #1d3f9e; stroke: #fbfaf6; stroke-width: 5; paint-order: stroke } #escena.de-noche .j-yo path { fill: #fbfaf6; stroke: #0b1638 }
 .j-norte { position: absolute; z-index: 2; left: 0; top: 0; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font: 400 .8rem/1 var(--serif); color: var(--loza); background: var(--cob) }
@@ -74,10 +74,28 @@ html:has(#escena.jugando) { overflow: hidden }
 .j-lugar { position: absolute; z-index: 2; left: 0; top: 0; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 2px; background: #fbfaf6; box-shadow: inset 0 0 0 1.5px #1d3f9e, 0 0 0 1px #fbfaf6, 0 1px 4px rgb(12 24 60 / .35); font: 600 .9rem/1 var(--serif); font-style: normal; color: #142d75 } .j-lugar.cosa { width: 11px; height: 11px; border-radius: 50%; background: #b4451f; box-shadow: 0 0 0 2px #fbfaf6 }
 .j-esquina { position: absolute; z-index: 1; inset: 0 auto auto 0; width: 34px; height: 34px } .j-esquina:nth-of-type(3) { inset: 0 0 auto auto } .j-esquina:nth-of-type(4) { inset: auto 0 0 auto } .j-esquina:nth-of-type(5) { inset: auto auto 0 0 } .j-fondo { fill: var(--loza) } .j-filo { fill: none; stroke: var(--cob); stroke-width: 2.5 } .j-hoja { fill: var(--cob) } .j-sol { fill: #f2c84b }
 
-.j-pausa { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow-y: auto; padding: 18px 24px 22px; pointer-events: auto; touch-action: auto } .j-pausa[hidden] { display: none }
-.j-pausa h2 { font: italic 400 1.7rem/1.1 var(--serif) }
-.j-pausa dl { display: grid; margin: 12px 0 18px !important } .j-pausa dl div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-bottom: 1px solid var(--hilo) } .j-pausa dd { color: var(--tenue); text-align: right }
-.j-pausa p { display: flex; flex-wrap: wrap; gap: 8px }
+/* ---- la pausa: un marco de loza con pestañas ---- */
+.j-alto { position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; gap: 12px; padding: 14px 22px 20px; pointer-events: auto; touch-action: auto } .j-alto[hidden] { display: none } .j-alto h2 { font: italic 400 1.7rem/1.1 var(--serif) }
+.j-pausa { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: rgb(9 18 50 / .55); pointer-events: auto; touch-action: auto } .j-pausa[hidden] { display: none }
+.j-marco { display: grid; grid-template: "tabs salidas" auto "tira tira" 12px "hojas hojas" minmax(0, 1fr) / minmax(0, 1fr) auto; width: min(1180px, 100%); height: min(780px, 100%); overflow: hidden }
+.j-tabs { grid-area: tabs; display: flex; gap: 24px; align-items: end; padding: 12px 22px 9px; overflow-x: auto; scrollbar-width: none } .j-tabs::-webkit-scrollbar { display: none }
+.j-tabs button { flex: none; padding: 4px 1px 6px; border: 0; background: none; box-shadow: inset 0 0 0 transparent; color: var(--tenue); font: italic 400 1.35rem/1.15 var(--serif); cursor: pointer } .j-tabs [aria-selected="true"] { color: var(--hondo); box-shadow: inset 0 -2px var(--cob) }
+.j-salidas { grid-area: salidas; display: flex; gap: 8px; align-items: center; padding: 9px 12px 9px 0 } .j-tira { grid-area: tira; background: var(--tile) center / 12px 12px repeat-x } .de-noche .j-tira { background-color: var(--cob) }
+.j-hojas { grid-area: hojas; position: relative } .j-hoja { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 28px } .j-hoja[hidden] { display: none }
+.j-pausa h3 { margin: 0; font: italic 400 1.4rem/1.15 var(--serif); color: var(--hondo) } .j-pausa h4 { margin: 0; font: 400 1.14rem/1.2 var(--serif) } .j-pausa ul { margin: 0; padding: 0; list-style: none }
+#juego :is(button, input, a, canvas):focus-visible { outline: 3px solid var(--cob); outline-offset: 2px }
+
+.j-de-mapa { padding: 0; overflow: hidden } .j-de-mapa canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab } .j-de-mapa canvas:active { cursor: grabbing } .j-de-mapa canvas:focus-visible { outline-offset: -3px }
+.j-busca { position: absolute; left: 14px; top: 14px; width: min(340px, calc(100% - 28px - 54px)) } .j-busca input { display: block; width: 100%; height: 46px; margin: 0; padding: 0 14px; font: 400 1rem/1 var(--font); color: var(--hondo); -webkit-appearance: none; appearance: none } .j-busca input::placeholder { color: var(--tenue); opacity: 1 }
+.j-busca ul { margin-top: 6px; padding: 4px; max-height: min(420px, 50vh); overflow-y: auto } .j-busca ul[hidden] { display: none } .j-busca li { display: grid; padding: 7px 10px; border-radius: 2px; cursor: pointer } .j-busca li b { font: 400 1.08rem/1.2 var(--serif) } .j-busca li small, .j-nada { font-size: .88rem; color: var(--tenue) } .j-busca li:not(.j-nada):is(:hover, [aria-selected="true"]) { background: var(--barniz) }
+.j-lupa { position: absolute; right: 14px; top: 14px; display: grid; gap: 7px } .j-lupa button { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; color: var(--hondo); cursor: pointer } .j-lupa svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
+.j-ficha { position: absolute; left: 14px; bottom: 14px; width: min(350px, calc(100% - 28px)); padding: 11px 16px 14px } .j-ficha[hidden] { display: none } .j-ficha p { font-size: .95rem; color: var(--tenue) } .j-ficha p small { display: block; margin-top: 7px; font-size: .92rem; color: var(--hondo) } .j-hace { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px !important }
+.j-fuente { position: absolute; right: 8px; bottom: 6px; padding: 1px 6px; border-radius: 3px; background: color-mix(in srgb, var(--loza) 78%, transparent); font-size: .76rem; color: var(--tenue); pointer-events: none }
+
+.j-ahora { display: grid; grid-template-columns: 62px 1fr auto; gap: 14px; align-items: center; margin-bottom: 20px; padding: 12px 14px; border-radius: 4px; background: var(--barniz) } .j-ahora[hidden] { display: none } .j-ahora p, .j-lista p, .j-vacio { color: var(--tenue); font-size: .95rem }
+.j-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 34px } .j-lista li { display: grid; grid-template-columns: 52px 1fr auto; gap: 13px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hilo) } .j-vacio { margin-top: 10px !important }
+.j-datos li { margin-top: 14px; padding-left: 14px; border-left: 3px double var(--cob); font-size: .98rem } .j-datos a { color: inherit; text-underline-offset: 2px }
+.j-de-teclas dl { columns: 2; column-gap: 40px; max-width: 820px } .j-de-teclas dl div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--hilo); break-inside: avoid } .j-de-teclas dd { color: var(--tenue); text-align: right }
 
 .j-dedos { display: none }
 @media (pointer: coarse) {
@@ -87,7 +105,6 @@ html:has(#escena.jugando) { overflow: hidden }
   .j-dedos [data-c="KeyA"] { left: 14px; bottom: 0; font-size: 2rem } .j-dedos [data-c="KeyD"] { left: 90px; bottom: 0; font-size: 2rem }
   .j-dedos [data-c="KeyW"] { right: 14px; bottom: 0; height: 100px } .j-dedos [data-c="KeyS"] { right: 90px; bottom: 0 }
   .j-dedos [data-c="Escape"] { left: 14px; bottom: 76px; height: 40px; font-size: .88rem } .j-dedos [data-c="KeyE"] { right: 90px; bottom: 76px; width: 48px; height: 48px } .j-dedos [data-c="Space"] { right: 14px; bottom: 108px; width: 68px; height: 48px }
-  .j-pausa dl { display: none }
 }
 
 /* pantallas chicas: el mapa sube a la derecha, porque abajo van los pulgares */
@@ -109,5 +126,9 @@ html:has(#escena.jugando) { overflow: hidden }
 /* en los más angostos, los días van debajo de cada colonia */
 @media (max-width: 370px) { .j-dias, .j-dias :is(thead, tbody) { display: block } .j-dias tr { display: grid; grid-template-columns: repeat(7, 1fr) } .j-dias tr > :nth-child(n + 2) { width: auto; display: grid; place-items: center; height: 14px } .j-dias tr > :first-child { grid-column: 1 / -1 } .j-dias thead th:first-child { display: none } .j-dias button { min-height: 27px } .j-dias tbody small { display: none } .j-recado:has(.j-reloj:not([hidden])) h2 small { display: none } }
 @media (max-width: 640px) { .con-dias ~ .j-tablero .j-calle { max-width: 124px; white-space: normal; font-size: .82rem } }
+/* la pausa a pantalla completa: parado, los botones van abajo, donde está el pulgar; acostado, en la misma fila que las pestañas */
+@media (max-width: 760px), (max-height: 520px) { .j-pausa { padding: 0 } .j-marco { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left) } .j-tabs { gap: 20px; padding: 7px 14px 6px } .j-tabs button { font-size: 1.2rem; min-height: 40px } .j-hoja { padding: 14px 16px 22px } .j-de-mapa { padding: 0 } .j-busca { left: 10px; top: 10px; width: min(340px, calc(100% - 20px - 54px)) } .j-lupa { right: 10px; top: 10px } .j-ficha { left: 10px; bottom: 28px; width: min(350px, calc(100% - 20px)) } .j-dos { grid-template-columns: 1fr; gap: 26px } .j-de-teclas dl { columns: 1 } }
+@media (max-width: 760px) and (min-height: 521px) { .j-marco { grid-template: "tabs" auto "tira" 12px "hojas" minmax(0, 1fr) "salidas" auto / minmax(0, 1fr) } .j-salidas { gap: 10px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hilo) } .j-salidas .button { flex: 1; min-height: 48px } }
+@media (max-height: 520px) { .j-salidas { padding: 5px 10px 5px 0 } .j-salidas .button { padding: 8px 14px } .j-tabs button { font-size: 1.1rem; min-height: 36px } .j-tabs { padding-block: 4px 3px } }
 @media (max-height: 520px) { .j-arriba { top: max(var(--m), env(safe-area-inset-top)); width: calc(100% - 2 * (250px + 2 * var(--m))) } .j-rel { bottom: max(8px, env(safe-area-inset-bottom)) } .j-rel i { width: 30px; height: 40px; font-size: 32px } }
 @media (prefers-reduced-motion: reduce) { .j-calle.voltea, .j-dinero.cambia::after, .j-fin, .j-avisos.sale.suena .j-cara { animation: none } .j-medidor .si { transform: none !important } .j-dinero.cambia::after { opacity: 0 } .j-recado, .j-avisos, .j-ley i, .j-dinero { transition: none } }
