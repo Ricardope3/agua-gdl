@@ -2,7 +2,7 @@
 //   node experiments/ciudad-3d/juego/pruebas/costo.mjs --base http://localhost:7112 --modo escritorio|telefono
 //   --noche      --puntos 0,3   sólo esos      --js "…"   se corre antes (J es el juego y C el mapa)      --rapido   sin la cuenta por programa      --carpeta DIR   deja costo-MODO.json
 // Por programa dice cuántos milisegundos se ahorra el cuadro si ese programa no dibuja; «puros vértices» es el mismo cuadro en un lienzo de 8 pixeles. Sólo vale con la máquina desocupada.
-import { mkdirSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { MODOS, abreChrome, abreJuego, cambia, lee, opciones, reposa, z } from "./chrome.mjs";
+import { mkdirSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { MODOS, abreChrome, abreJuego, bautiza, cambia, lee, opciones, reposa, z } from "./chrome.mjs";
 
 const PUNTOS = [["Centro", 60, 569, -92], ["Centro 2", -381, 550, -93], ["Federalismo", -632, 162, 180], ["La Paz", -1501, 124, -67], ["Chapultepec", -2063, 392, 0], ["Vallarta", -2976, 461, -90], ["Minerva", -4019, 502, -90], ["López Mateos", -4303, 26, 212]];
 const O = opciones({ base: "http://localhost:7112", modo: "escritorio" }, ["noche", "rapido"]), M = MODOS[O.modo]; if (!M) { console.error("--modo escritorio, telefono o lento"); process.exit(2); }
@@ -21,10 +21,9 @@ const sonda = () => { const S = window.__sonda = { progs: [], prog: null, salta:
     const r = []; for (const q of qs) { for (let k = 0; k < 200 && !g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE); k++) await new Promise((ok) => setTimeout(ok, 2)); r.push(g.getQueryParameter(q, g.QUERY_RESULT) / 1e6); g.deleteQuery(q); } S.salta = null; S.chico = false; return { gpu: med(r.slice(bota)), js: med(js.slice(bota)), todos: r.slice(bota) }; };
 };
 
-mkdirSync(O.carpeta || ".", { recursive: true }); let sale = 1, X; try { X = await abreChrome(M); await cambia(X, O.base, lee(O.con)); const { ev, ws, avisos } = X;
+mkdirSync(O.carpeta || ".", { recursive: true }); let sale = 1, X; try { X = await abreChrome(M); const F = lee(O.con); await cambia(X, O.base, F); const { ev, ws, avisos } = X;
   await ws.q("Page.addScriptToEvaluateOnNewDocument", { source: `(${sonda})()` }); await abreJuego(X, O.base); if (O.noche) await ev("__ciudad.ponNoche(1),1"); if (O.js) await ev(`(()=>{const J=__guia,C=J.C;${O.js}})(),1`);
-  const fuente = new Map(), nombre = async (pila) => { for (const l of pila) { const m = l.match(/(https?:\/\/[^\s)]+?):(\d+):(\d+)/); if (!m) continue; if (!fuente.has(m[1])) fuente.set(m[1], (await (await fetch(m[1])).text()).split("\n")); const t = fuente.get(m[1])[m[2] - 1].slice(0, m[3] - 1).match(/([\wñ]+)\s*[:=]\s*(?:C\.)?$/), a = m[1].split("?")[0].split("/").pop().replace(/^guadalajara-3d-?/, "").replace(/\.js$/, "") || "mapa"; if (t) return a + "." + t[1]; } return "?"; };
-  const pilas = await ev("__sonda.progs.map(p=>p.__pila)"), nombres = []; for (const p of pilas) nombres.push(await nombre(p)); const filas = [], cuales = O.puntos ? O.puntos.split(",").map(Number) : PUNTOS.map((_, i) => i);
+  const nombre = bautiza(F), pilas = await ev("__sonda.progs.map(p=>p.__pila)"), nombres = []; for (const p of pilas) nombres.push(await nombre(p)); const filas = [], cuales = O.puntos ? O.puntos.split(",").map(Number) : PUNTOS.map((_, i) => i);
   for (const i of cuales) { const [lugar, x, y, g] = PUNTOS[i]; await ev(`__sonda.sigue(),__guia.pon(${x},${y},${g * Math.PI / 180},0),1`); await reposa(X, 1600); await ev("__sonda.para=true,1"); await z(80);
     const todo = await ev("__sonda.mide({n:40})"), ver = await ev("__sonda.mide({n:20,chico:true})"), por = await ev("(async()=>{const S=__sonda;S.por.clear();S.cuenta=true;S.dib=S.tri=0;await S.mide({n:1,bota:0});S.cuenta=false;return{dib:S.dib,tri:S.tri,por:[...S.por].map(([p,e])=>[p.__i,...e])}})()"), fila = { lugar, gpu: todo.gpu, js: todo.js, vertices: ver.gpu, dib: por.dib, tri: por.tri, por: {} };
     if (!O.rapido) for (const [k, d, t, v] of por.por) { const s = await ev(`__sonda.mide({n:14,salta:${k}})`); fila.por[nombres[k]] = { ms: todo.gpu - s.gpu, dib: d, tri: t, ver: v }; }

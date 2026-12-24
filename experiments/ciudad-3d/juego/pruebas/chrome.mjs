@@ -26,6 +26,8 @@ export const abreChrome = async (M) => {
     return { ev, ws, wsB, avisos, termina, otra };
   } catch (e) { await termina(); throw e; }
 };
+// de quién es un programa: el archivo que lo mandó compilar («barrio») o, si fue el del mapa, cómo se llama ahí («mapa.casa»). pila: las líneas de new Error().stack; F: los archivos que se cambiaron con cambia()
+export const bautiza = (F = new Map()) => { const fuente = new Map(); return async (pila) => { for (const l of pila) { const m = l.match(/(https?:\/\/[^\s)]+?):(\d+):(\d+)/); if (!m) continue; if (!fuente.has(m[1])) { const p = decodeURI(new URL(m[1]).pathname).slice(1); fuente.set(m[1], (F.get(p)?.toString() ?? await (await fetch(m[1])).text()).split("\n")); } const t = (fuente.get(m[1])[m[2] - 1] || "").slice(0, m[3] - 1).match(/([\wñ]+)\s*[:=]\s*(?:C\.)?$/), a = m[1].split("?")[0].split("/").pop().replace(/^guadalajara-3d-?/, "").replace(/\.js$/, "") || "mapa"; if (t) return a + "." + t[1]; } return "?"; }; };
 const TIPO = { js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", html: "text/html; charset=utf-8", json: "application/json; charset=utf-8" };
 // los archivos de una carpeta, como «guadalajara-3d.js» → sus bytes
 export const lee = (dir) => new Map(dir ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((q) => q.isFile()).map((q) => { const f = join(q.parentPath, q.name); return [f.slice(join(dir, "/").length), readFileSync(f)]; }) : []);
