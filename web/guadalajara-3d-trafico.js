@@ -12,13 +12,13 @@ window.__trafico = (V) => {
   // ---- qué coches hay ----
   const M = window.__tipos, SUMA = Object.values(M).reduce((s, t) => s + t.n, 0);
   for (const k in M) M[k].fig = k;
-  const reparte = (D, dado) => { let u = dado() * SUMA; for (const k in M) if ((u -= M[k].n) <= 0) { const t = M[k]; return D.e.cl < (t.solo || 0) || D.e.cl < 6 && t.a > 1.78 || t.l > 6 && (D.e.lig || D.s1 - D.s0 < t.l + 3) ? M.v_sedan : t; } return M.v_sedan; };
+  const reparte = (D, dado, F) => { let u = dado() * SUMA; for (const k in M) if ((u -= M[k].n) <= 0) { const t = M[k]; return D.e.cl < (t.solo || 0) || D.e.cl < 6 && t.a > 1.78 || t.l > 9 && F.i < D.n - 1 || t.l > 6 && (D.e.lig || D.s1 - D.s0 < t.l + 3) ? M.v_sedan : t; } return M.v_sedan; };
 
   const CAMISA = [[.93, .92, .88], [.28, .40, .58], [.62, .22, .22], [.24, .26, .30], [.38, .52, .42], [.80, .62, .34], [.55, .62, .68], [.52, .36, .50]];
 
   // ---- la red ----
-  C.abre && (async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version; await Promise.all([C.trae("/guadalajara-3d-senales.js"), C.trae("/guadalajara-3d-peatones.js"), C.trae("/guadalajara-3d-cables.js")]);
-    F = window.__flujo({ indice: idx, dado, tope: Q.coches, elige: reparte, estorbos: T.estorbos, hora: () => C.noche, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); const U = { ...V, ...window.__piezas }; U.cables = K = window.__cables(U, F); S = window.__senales(U, F); G = window.__peatones(F); T.F = F; T.G = G; T.cede = G.cede; F.visto = visto; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
+  C.abre && (async () => { const idx = await (await C.pide("/capas-3d/trafico/indice.json", { cache: "no-cache" })).json(), v = "?v=" + idx.version, pa = new Int16Array(await (await C.pide("/capas-3d/trafico/paradas.bin" + v)).arrayBuffer()); await Promise.all([C.trae("/guadalajara-3d-senales.js"), C.trae("/guadalajara-3d-peatones.js"), C.trae("/guadalajara-3d-cables.js")]);
+    F = window.__flujo({ indice: idx, paradas: pa, dado, tope: Q.coches, elige: reparte, estorbos: T.estorbos, hora: () => C.noche, trae: async (i, j) => new Uint8Array(await C.abre(`/capas-3d/trafico/t${i}-${j}.gz${v}`)) }); const U = { ...V, ...window.__piezas }; U.cables = K = window.__cables(U, F); S = window.__senales(U, F); G = window.__peatones(F); T.F = F; T.G = G; T.cede = G.cede; F.visto = visto; mx = 1e9; C.repinta(); C.sucia(); })().catch((e) => console.warn(e.message));
   const alcance = () => C.radio || min(Q.radio * 1.15, max(260, cam.d * 1.35));
   // al llegar a un lugar nuevo el tránsito se adelanta 70 segundos antes de verse, para que ya haya filas en los altos
   const FRIO = 70; let frio = 0;
@@ -45,7 +45,7 @@ window.__trafico = (V) => {
   const forma = (ojo, quietos) => { vivos = 0; for (const n in mov) mov[n].n = 0; if (!F || C.encendida("transporte")) return; if (quietos && (sigue(), frio > 0 || F.da(0))) { mueve(0); C.sucia(); } if (frio > 0) return; const k = quietos ? 1 : alfa, lejos = Q.cerca * .8, medio = Q.cerca * .32;
     for (const c of F.coches) { const x = mezcla(c.px, c.x, k), y = mezcla(c.py, c.y, k), z = altura(x, y) + .05, d = hypot(x - ojo[0], y - ojo[1], z - ojo[2]); if (!C.seVe(x - 7, y - 7, x + 7, y + 7, z, z + 4)) continue; const pz = c.r[c.r.length - 1].p; if ((pz.carril ? pz.D.e.niv : pz.niv) < 0) continue;
       let dx = mezcla(c.pdx, c.dx, k), dy = mezcla(c.pdy, c.dy, k); const l = hypot(dx, dy) || 1; dx /= l; dy /= l; const t = c.m; c.k1 ??= ((t.pinta ? tinte(elige(t.pinta)) : elige(COLORES)) & 0xffffff | (dado() < .3 ? 40 + dado() * 110 : dado() * 20) << 24) >>> 0; c.k2 ??= (tinte(elige(CAMISA)) & 0xffffff | min(255, t.a * 100 | 0) << 24) >>> 0;
-      const luz = (c.frena ? 1 : 0) + (c.parado ? 6 : c.dir > 0 ? 2 : c.dir < 0 ? 4 : 0), gira = lim(c.gira || 0, -.6, .6), e = quietos ? 1 : lim((F.T - c.nace) * 2, .2, 1), fig = d > lejos && t.lejos ? t.lejos : d > medio && t.medio ? t.medio : t.fig;
+      const luz = (c.frena ? 1 : 0) + (c.parado ? 6 : c.baja ? 4 : c.dir > 0 ? 2 : c.dir < 0 ? 4 : 0), gira = lim(c.gira || 0, -.6, .6), e = quietos ? 1 : lim((F.T - c.nace) * 2, .2, 1), fig = d > lejos && t.lejos ? t.lejos : d > medio && t.medio ? t.medio : t.fig;
       mete(movil(fig), x, y, z, e, dx, dy, c.d - (1 - k) * c.v * .05, luz + 16 * (64 + Math.round(gira * 90)), c.k1, c.k2); mov[fig].t = t; vivos++; }
     if (K) K.pinta(ojo); if (!vivos) return; for (const n in mov) if (mov[n].n) sube(mov[n]);
     let u = C.usa(P); gl.uniform3fv(u.uOjo, ojo); gl.uniform1f(u.uT, quietos ? .9 : F.T); const cerca = (m) => m.t.vidrio && m.t.fig === m.nom; for (const n in mov) { mov[n].nom = n; gl.uniform1f(u.uV, mov[n].n && cerca(mov[n]) ? 1 : 0); const m = mov[n]; if (!m.n) continue; gl.uniform3f(u.uEje, ...(m.t.ejes || [m.t.e / 2, -m.t.e / 2, .31])); gl.bindVertexArray(m.va); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.h.n, m.n); }
