@@ -46,7 +46,7 @@
       if (g > 0. && f < 1.) w = mix(w, prueba(uS1, r * .5 + .5, uSk.w), g); if (f > 0.) w = mix(w, prueba(uS0, q * .5 + .5, uSk.z), f); return w; }`;
   // luz de los faroles en el piso, de noche: una imagen por cada nivel del tapete
   const FAROL = `
-    uniform sampler2D uF0, uF1, uF2; uniform vec3 uGc[3]; const vec3 KF = vec3(1., .67, .34);
+    uniform sampler2D uF0, uF1, uF2; uniform vec3 uGc[3]; const vec3 KF = vec3(1., .88, .70);
     float farol(vec2 p, float w) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z, t = (p - uGc[2].xy) * uGc[2].z; float f = sube(.5, .46, max(abs(q.x), abs(q.y))), g = sube(.5, .46, max(abs(r.x), abs(r.y))), h = sube(.5, .44, max(abs(t.x), abs(t.y)));
       if (h > 0. && g < 1.) w = mix(w, textureLod(uF2, t + .5, 0.).r, h); if (g > 0. && f < 1.) w = mix(w, textureLod(uF1, r + .5, 0.).r, g); if (f > 0.) w = mix(w, textureLod(uF0, q + .5, 0.).r, f); return w; }`;
   const FIJOS = { uT: 0, uZ: 1, uL: 2, uE: 3, uK: 3, uS0: 4, uS1: 5, uG0: 6, uG1: 7, uG2: 8, uF0: 9, uF1: 10, uF2: 11 };
@@ -225,9 +225,9 @@
           if (p0) z = max(z, ray(u - a0 - 1.6, 1.5)); if (p1) z = max(z, ray(L - u - a1 - 1.6, 1.5)); float ini = a0 + (p0 ? 4.4 : 0.), fin = L - a1 - (p1 ? 4.4 : 0.);
           if (vK > 6) { float dentro = step(ini, u) * step(u, fin), g = v + w, k = floor(g / (2. * w / n) + .5); if (k > .5 && k < n - .5) ce = ray(g - k * 2. * w / n, .07) * step(fract(vD.w / 255. + u / 12.), .38); if (vK > 8) ce = max(ce, ray(abs(v) - w + .35, .07)); c = ce * dentro; if (p0) c = max(c, ray(u - ini, .18) * step(abs(v), w - .3)); if (p1) c = max(c, ray(u - fin, .18) * step(abs(v), w - .3)); }
           sale = vec4(.90, .89, .85, max(c * .85, z * b * .9)); }`.replace("float ray(", "float sube_(float a, float b, float x) { x = clamp((x - a) / (b - a), 0., 1.); return x; } float ray(")),
-      charco: compila(`layout(location=0) in vec2 pos; uniform vec3 uD; out vec2 vU; void main() { vU = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; gl_Position = vec4((pos / 16. + vU * 21. + uD.xy) * uD.z, 0., 1.); }`, `in vec2 vU; out vec4 sale; void main() { float r = max(1. - dot(vU, vU), 0.); r *= r; sale = vec4(r * .26 + r * r * r * .34); }`),
+      charco: compila(`layout(location=0) in vec2 pos; uniform vec3 uD; out vec2 vU; void main() { vU = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; gl_Position = vec4((pos / 16. + vU * 15. + uD.xy) * uD.z, 0., 1.); }`, `in vec2 vU; out vec4 sale; void main() { float r = max(1. - dot(vU, vU), 0.); r *= r; sale = vec4(r * .22 + r * r * r * .30); }`),
       foco: compila(VSUELO.replace("in vec3 ij", "in vec2 ij") + ` uniform vec3 uCam; uniform float uPx, uFa; out float vF; void main() { vec2 p = uR.xy + ij / 16.; vP = vec3(p, z(p) + 7.5); vN = vP; float d = distance(vP, uCam), t = .55 / (d * uPx); vF = min(1., t / 1.4 + .16) * smoothstep(1., .75, d / uFa); gl_PointSize = clamp(t * 2.4, 1.8, 9.); gl_Position = uVP * vec4(vP, 1.); }`,
-        `in float vF; uniform float uN; out vec4 sale; void main() { vec2 q = gl_PointCoord * 2. - 1.; float r = max(1. - dot(q, q), 0.); sale = vec4(vec3(1., .78, .46) * r * vF * uN, 1.); }`),
+        `in float vF; uniform float uN; out vec4 sale; void main() { vec2 q = gl_PointCoord * 2. - 1.; float r = max(1. - dot(q, q), 0.); sale = vec4(vec3(1., .92, .78) * r * vF * uN, 1.); }`),
       // monumentos: la textura trae la luz y el color medio; las piedras, ladrillos y azulejos (tramas) se dibujan aquí, nítidos a cualquier distancia
       hito: compila(`
         layout(location=0) in vec3 pos; layout(location=1) in vec2 uv; layout(location=2) in vec2 m; layout(location=3) in float tr;

@@ -43,6 +43,8 @@ window.__peatones = (F) => {
   const reune = (l) => { version.n++; for (const w of l) { const v = w.zt = version.n; F.tareas.push((function* () { if (w.zt !== v) return; yield* pasos(w, v); })()); if (w.zonas) saca(w); } vivas = l; };
   let vivas = [];
   // antes de cada paso del tráfico: lo apartado, en los carriles que todavía va a pisar quien cruza
-  F.aparte = (mete) => { for (const w of vivas) if (w.zonas) for (const z of w.zonas) if (z.q.size) { for (const p of z.q) if (p.z !== z || !w.q.includes(p)) z.q.delete(p); for (const t of z.t) for (const p of z.q) if (p.g > 0 ? p.s < t.wb : p.s > t.wa) { mete(t.p, { a: t.ca, b: t.cb, v: 0, pie: true }); break; } } };
+  // los pasos a media cuadra, para que la cola no se pare encima
+  let nl = -1, con = []; const libra = () => { nl = hechos.n; for (const p of con) p.limpia = null; con = []; for (const w of vivas) for (const z of w.zonas || []) if (!z.nada) for (const t of z.t) if (t.p.carril && t.p.D.e.cl > 6) { if (!t.p.limpia) { t.p.limpia = []; con.push(t.p); } t.p.limpia.push([t.ca - 1.2, t.cb + 1.2]); } };
+  F.aparte = (mete) => { if (nl !== hechos.n) libra(); for (const w of vivas) if (w.zonas) for (const z of w.zonas) if (z.q.size) { for (const p of z.q) if (p.z !== z || !w.q.includes(p)) z.q.delete(p); for (const t of z.t) for (const p of z.q) if (p.g > 0 ? p.s < t.wb : p.s > t.wa) { mete(t.p, { a: t.ca, b: t.cb, v: 0, pie: true }); break; } } };
   return { cede, reune, hechos, zonas: () => vivas.flatMap((w) => w.zonas || []) };
 };
