@@ -156,7 +156,7 @@ def pabellon(h):
         abajo, arriba = va(u); h.muro_(c[i], c[i + 1], P - .05, Z1, RO, [abajo], marco=BL); h.muro_(c[i], c[i + 1], Z1, Z2, LA, [arriba], marco=BL); balcon(h, c[i], c[i + 1], u); cadenas(h, c[i], c[i + 1], P, Z1 - .17); cadenas(h, c[i], c[i + 1], Z1 + .17, ZF - .10)
     for i in (0, 1, 3, 5): h.muro(c[i], c[i + 1], P - .05, Z1, BL if i else RO); h.muro(c[i], c[i + 1], Z1, Z2, BL if i else LA)
     h.muro(c[6], c[7], P - .05, Z1, RO); h.muro_(c[6], c[7], Z1, Z2, LA, [dict(tipo='rebajado', u=2.2, z=Z1 + .10, w=1.0, h=2.55, f=.16, prof=.38, an=.18, perfil=MARCO(.18), n=6, repisa=False, hoja=V(2, 4, zoclo=.5))], marco=BL); cadenas(h, c[6], c[7], Z1 + .17, ZF - .10, (-1,))
-    zocalo(h, c); faja(h, c); friso(h, c); cornisa(h, c, Z2); h.tapa(bisel(0, 0, W, D, .28), ZC + .02, 'plomo')
+    zocalo(h, c); faja(h, c); friso(h, c); cornisa(h, c, Z2); h.tapa(bisel(0, 0, W, D, .28), ZC + .05, 'plomo')
     e = .20; t = rect(e, e, W - e, D - e); h.barrido(t, [(0, 0), (0, .30), (.05, .34), (.05, .44), (-.03, .48)], BL, True, ZC + .02); z = ZC + .48; pf = [(-.03, 0), (-.62, 1.15), (-1.02, 2.30), (-1.15, 2.72), (-1.50, 4.2)]
     for i, m in enumerate((ES, ES, EC, ES)): h.barrido(t, pf[i:i + 2], m, True, z)
     for sx, sy, x, y in ((-1, -1, e, e), (1, -1, W - e, e), (1, 1, W - e, D - e), (-1, 1, e, D - e)): h.tubo([(x + sx * p, y + sy * p, z + q) for p, q in pf], .10, 'plomo', 5, False)
@@ -218,7 +218,7 @@ def torre(h):
         h.repite(lambda: fuste(h, 0, 0, 0, ZF - .10 - Z1 - .17, .085, n=6), [po(3.075, 11.25 + 22.5 * k, Z1 + .17) for k in range(8, 18)])
         zocalo(h, OO, True); faja(h, OO, True); friso(h, OO, True); cornisa(h, OO, Z2, cerrado=True, cada=.6)
         G = np.linspace(205, 384, 22); q = [po(3.72, g) for g in G]; z = Z1 + .04; h.barrido(q, [(-.74, -.72), (-.62, -.50), (-.14, -.24), (.04, -.09), (.04, .05), (0, .10)], BL, False, z); h.tapa(q + [po(2.95, g) for g in G[::-1]], z + .10, 'piso_f'); h.barandal([po(3.56, g) for g in G], z + .10, .98, 'h_latigo', FE, poste=False, panza=.16)
-        z = ZC + .02; h.barrido(regular(0, 0, 2.70, 32), [(0, 0), (0, .42), (.06, .46), (.06, .56), (-.04, .60)], BL, True, z); h.tapa(OO, z, 'plomo'); h.tapa(regular(0, 0, 2.67, 32), z + .60, 'piso_f')
+        z = ZC + .02; h.barrido(regular(0, 0, 2.70, 32), [(0, 0), (0, .42), (.06, .46), (.06, .56), (-.04, .60)], BL, True, z); h.tapa(OO, z + .03, 'plomo'); h.tapa(regular(0, 0, 2.67, 32), z + .60, 'piso_f')
         h.repite(lambda: fuste(h, 0, 0, 0, 2.42, .14), [po(2.46, 22.5 + 45 * k + d, z + .58) for k in range(8) for d in (-5.2, 5.2)])
         for k in range(8): baranda(h, [po(2.46, g, z + .58) for g in np.linspace(31.5 + 45 * k, 58.5 + 45 * k, 4)], .72, .28, .07, ini=.05, fin=.05, n=4)
         z += 3.0; E = regular(0, 0, 2.62, 24); h.tapa(E, z, 'estrella', abajo=True); h.farolillo(0, 0, z - 1.15, .72, FE, n=8); h.tubo([(0, 0, z - .42), (0, 0, z)], .014, FE, 3, False); cornisa(h, E, z, .62, .42, True, .6, .13); z += .64
