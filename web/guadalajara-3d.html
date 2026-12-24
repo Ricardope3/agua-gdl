@@ -123,7 +123,7 @@ header.top { margin-bottom: 6px }
 .barra summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 0 0 1.5px; transform: translateY(2px) rotate(45deg) }
 .barra [open] > summary::after { transform: translateY(-2px) rotate(225deg) }
 .barra .lista { position: absolute; left: 0; bottom: calc(100% + 6px); display: grid; grid-template-columns: repeat(2, max-content); gap: 2px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-top: 3px double var(--brand); border-radius: 4px }
-.barra .lista button { border-color: transparent; text-align: left; padding: 0 12px }
+.barra .lista button, .barra .lista .hora { border-color: transparent; text-align: left; padding: 0 12px } .barra .lista .hora { grid-column: 1 / -1 }
 /* leyendas de transporte y de ríos */
 .leyenda { position: absolute; left: 14px; top: calc(var(--tit, 110px) + 8px); width: 330px; max-height: calc(100% - var(--tit, 110px) - var(--bar, 80px) - 20px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-top: 3px double var(--brand); border-radius: 4px; z-index: 4; font-size: .86rem; line-height: 1.4 }
 .leyenda header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 14px }
@@ -142,7 +142,7 @@ header.top { margin-bottom: 6px }
 .leyenda .dice:empty { display: none }
 .leyenda .hora { display: flex; align-items: center; justify-content: space-between } .leyenda .viajes { color: var(--muted) }
 .leyenda .mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
-.leyenda select, .leyenda .busca { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; min-height: 32px; padding: 3px 6px; max-width: 100% }
+.leyenda select, .leyenda .busca, .hora select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; min-height: 32px; padding: 3px 6px; max-width: 100% }
 .leyenda .reloj { display: block; width: 100%; margin: 10px 0 8px; accent-color: var(--brand) }
 .leyenda .busca { width: 100%; margin-top: 10px; box-sizing: border-box; padding: 5px 9px; font-size: max(.86rem, 16px) }
 .leyenda .ficha { margin-top: 10px; padding: 9px 10px 2px; background: #e4eaf8; border-radius: 4px }
@@ -260,6 +260,7 @@ header.top { margin-bottom: 6px }
         <button type="button" data-vista="talpita" aria-pressed="false">Tianguis de Talpita</button><button type="button" data-vista="linea3" aria-pressed="false">Viaducto de la Línea 3</button>
         <button type="button" data-vista="tianguis" aria-pressed="false">Tianguis de Tonalá</button><button type="button" id="gente" aria-pressed="true">Coches y gente</button>
         <button type="button" id="mueve" aria-pressed="true">Movimiento</button><button type="button" id="sonido" aria-pressed="false">Sonido</button>
+        <label class="hora" id="fila-calidad"><span>Calidad</span><select id="calidad"><option value="auto">Automática</option><option value="3">Alta</option><option value="2">Media</option><option value="1">Baja</option><option value="0">Mínima</option></select></label>
       </div></details>
       <button type="button" data-vista="ciudad" class="aparte" aria-pressed="false">Toda la ciudad</button>
       <button type="button" id="b-cortes" aria-pressed="false">Cortes</button><button type="button" id="b-transporte" aria-pressed="false">Transporte</button><button type="button" id="b-avenidas" aria-pressed="false">Avenidas</button><button type="button" id="b-rios" class="aparte" aria-pressed="false">Ríos</button>
