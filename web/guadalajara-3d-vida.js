@@ -218,7 +218,7 @@ window.__vida = async (C) => {
 
   // lo que ponen otros archivos (window.__vidaMas). Cada función recibe esto y se anota en: fijo, montones quietos que se quitan con la gente; obras, los que se quedan siempre; extras, lo que se forma en cada cuadro sobre mov;
   // proyecta, montones quietos que hacen sombra sobre la calle (si cambian, C.echa()); paseosMas y r.cierra. Todas reciben ojo. Puede regresar una función con sus cuentas, que salen en datos()
-  C.V = { C, J, Q, FIG, chico, monton, mete, sube, esconde, borra, mov, fijo, obras, extras, proyecta, paseosMas, traza, azar, tinte, ROPA, PANTALON, PINTURA, TAXI, COCHES, MEDIO, movil, reloj: () => T, anda: () => anda, cerca2, rutas, franjas, en, cuadro, cuadros, paseos: () => paseos, paso, listos: () => listos };
+  C.V = { C, J, Q, FIG, chico, monton, mete, sube, esconde, borra, mov, fijo, obras, extras, proyecta, paseosMas, traza, azar, tinte, ROPA, PANTALON, PINTURA, TAXI, COCHES, MEDIO, movil, reloj: () => T, anda: () => anda, cerca2, rutas, franjas, en, cuadro, cuadros, paseos: () => paseos, reparte: () => { for (const w of paseos) w.t = undefined; mx = 1e9; }, paso, listos: () => listos };
   // una capa que falla no se lleva a las demás
   const cuentas = (window.__vidaMas || []).map((f) => { try { return f(C.V); } catch (e) { console.error(e); } });
   if (proyecta.length) { const PM = C.compila(VF, "void main() {}"); C.sombrean.push((m, ojo) => { const u = C.usa(PM, m); gl.uniform3fv(u.uOjo, ojo); gl.uniform1f(u.uT, 0); for (const q of proyecta.flatMap((f) => f(ojo))) { gl.bindVertexArray(q.va); gl.drawArraysInstanced(gl.TRIANGLES, 0, q.h.n, q.n); } gl.bindVertexArray(null); }); }
