@@ -233,6 +233,8 @@ for k,es in porh.items():
     SIL[k]=(s,es)
 # ---- una zanja debajo de otra: ahí la de abajo va techada justo bajo el piso de la otra, y no hasta el suelo ----
 debajo=collections.defaultdict(set); BAJO={}; AIRE={}
+# donde la calle de arriba se abre en un crucero, el techo a su ancho no alcanza para quien da la vuelta: de dónde a dónde y cuánto a cada lado
+TECHO_MAS=[((-3683.5,-1159.),(-3690.,-1170.),4.),((-3599.,-1250.),(-3592.,-1240.),4.),((-3588.,-1233.),(-3578.,-1215.),5.)]
 for e in act:
     for f_ in choca[e]:
         if hoja[f_]>=0 and hoja[f_]!=hoja[e] and oe[f_]<-.3 and oe[f_]-oe[e]>3.9: debajo[hoja[e]].add(int(f_))
@@ -245,7 +247,7 @@ for k,(s,es) in SIL.items():
     if sg[es[0]]>0: esp=es[claro[es]]; m=.6; tipos=(0,1); extra=[]
     else:
         esp=es[techo[es]]; m=2.6; tipos=(2,3); lo,hi=c0[es].min(0)-20,c0[es].max(0)+20; dentro=set(np.unique(de[es]).tolist())
-        extra=[g.lineas([xy[t] for t in tiras(r)]).buf(w,3,2,1).wkb() for r,w,x,b_ in techos_extra if len(r) and b_ in dentro and (x>lo).all() and (x<hi).all()]
+        extra=[g.lineas([xy[t] for t in tiras(r)]).buf(w,3,2,1).wkb() for r,w,x,b_ in techos_extra if len(r) and b_ in dentro and (x>lo).all() and (x<hi).all()]+[g.lineas([np.array([a,b])]).buf(w,3,2,1).wkb() for a,b,w in TECHO_MAS if (np.array(a)>lo).all() and (np.array(a)<hi).all()]
     if len(esp) or extra:
         z_=g.junta(([silueta(esp,m).wkb()] if len(esp) else [])+extra,7).une(); trozos=((tipos[1],s.y(z_)),(tipos[0],s.menos(z_)))
     else: trozos=((tipos[0],s),)
@@ -314,8 +316,8 @@ for (k,t,an,a),tz in zip(PARTES,HONDO):
             if L<1e-6: pass
             elif PREP[k].tiene(*(m_+n_*.3)):
                 f_={3:4,1:5}.get(t,0)
-                if t==3 and k in BAJO:
-                    if not any(q.tiene(*(m_+n_*.3)) for q in AIRE[k]): f_=6 if tz else 0   # de techada a techada: un escalón en el techo
+                if t==3:
+                    if not any(q.tiene(*(m_+n_*.3)) for q in AIRE.get(k,())): f_=6 if tz and k in BAJO else 0   # de techada a techada no hay boca; si el techo cambia de altura, un escalón
                     elif tz and (otra(k,m_-n_*.3,(zz[i]+zz[j])/2) or 0)>3: f_=0   # la de arriba también va abierta: su canto lo lleva ella
             elif abs(oo)<.18: f_=0
             elif vecina(k,m_+n_*.5,(zz[i]+zz[j])/2): f_=0
