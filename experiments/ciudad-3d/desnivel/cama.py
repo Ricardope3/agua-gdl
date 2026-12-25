@@ -1,7 +1,7 @@
 """La cama de una calle de ladera: cuánto suben o bajan los puntos de 30 m del terreno para que la calle no quede de lado ni a brincos, sin mover casas, otras calles ni arroyos.
 Cada quien construye su calle cortando el cerro; el terreno de 30 m no ve ese corte y el visor la acuesta sobre la ladera. Aquí la altura de la calle sale de los 5 m de INEGI, con una cuesta de TOPE cuando más
 (una suposición: nadie midió la calle), y se busca el menor cambio de la malla que la deja pareja a lo ancho. Escribe camas.json (columna, renglón, decímetros), que hornea.py suma al final.
-    python3 cama.py            # rehace camas.json; quita antes del terreno publicado lo que camas.json ya le había sumado"""
+    python3 cama.py            # rehace camas.json; quita antes del terreno publicado lo que camas.json y cauces.json ya le habían sumado, así que se hornea entre una corrida y otra"""
 import gzip, json, subprocess, sys
 from pathlib import Path
 import numpy as np
@@ -41,7 +41,7 @@ def perfil(h, d=4.):
     n = len(h); I = sp.identity(n); D = sp.diags([-np.ones(n - 1), np.ones(n - 1)], [0, 1], shape=(n - 1, n)); E = sp.diags([np.ones(n - 2), -2 * np.ones(n - 2), np.ones(n - 2)], [0, 1, 2], shape=(n - 2, n)); O = lambda m: sp.csr_matrix((m, n))
     A = sp.vstack([sp.hstack([I, -I]), sp.hstack([-I, -I])] + [sp.hstack([g * M, O(M.shape[0])]) for M in (D, E) for g in (1, -1)]).tocsr()
     return linprog(np.r_[np.zeros(n), np.ones(n)], A_ub=A, b_ub=np.r_[h, -h, np.full(2 * (n - 1), TOPE * d), np.full(2 * (n - 2), CURVA * d * d)], bounds=[(None, None)] * n + [(0, None)] * n, method='highs').x[:n]
-def arroyos():
+def arroyos(clases=False):
     b = gzip.decompress((REPO / 'web/capas-3d/rios.gz').read_bytes()); o = 0; L = []
     def r():
         nonlocal o; n, m = 0, 1
@@ -50,9 +50,9 @@ def arroyos():
             if c < 128: return n
     z = lambda n: -(n + 1) // 2 if n & 1 else n // 2
     for _ in range(r()):
-        r(), r(), r(); x = y = 0; p = []
+        c_ = r(); r(), r(); x = y = 0; p = []
         for _ in range(r()): x += z(r()); y += z(r()); p += [x, y]
-        L.append(p)
+        L.append((c_, p) if clases else p)
     return L
 def casas(caja):
     P = []
@@ -76,5 +76,5 @@ def cama(nombre, caja, base):
 if __name__ == '__main__':
     F = AQUI / 'camas.json'; z = lee(CIUDAD)
     if F.exists():
-        for i, j, k in sum(json.loads(F.read_text()).values(), []): z[j, i] -= k / 10
+        for i, j, k in sum(json.loads(F.read_text()).values(), []) + (json.loads((AQUI / 'cauces.json').read_text()) if (AQUI / 'cauces.json').exists() else []): z[j, i] -= k / 10
     F.write_text(json.dumps({n: cama(n, c, z) for n, c in CALLES.items()}, ensure_ascii=False, separators=(',', ':')) + '\n')
