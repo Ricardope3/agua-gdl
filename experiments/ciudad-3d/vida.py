@@ -44,7 +44,8 @@ def letrero(n):   # como lo pondría un mapa
 
 # ---- restaurantes y farmacias ----
 def puntos(l): l = sorted({(n, *np.round(p).astype(int).tolist()) for n, p in l}); return [c for c in l if dentro(np.array(c[1:]))]
-comida = puntos((re.sub(r'\s+', ' ', q['tags']['name']).strip(), uno(q)) for q in osm('comida')); comida = [c for c in comida if len(c[0]) < 34]; Tc = cKDTree(np.array([c[1:] for c in comida]))
+# «Carera 1» y «Carera 2», en el CUCEA, van fuera: OpenStreetMap los escribe así y no se pudo confirmar
+comida = puntos((re.sub(r'\s+', ' ', q['tags']['name']).strip(), uno(q)) for q in osm('comida')); comida = [c for c in comida if len(c[0]) < 34 and not c[0].startswith('Carera ')]; Tc = cKDTree(np.array([c[1:] for c in comida]))
 # lo que se lee: escritos parejo, sin claves de sucursal y sin el mismo dos veces en la misma puerta
 letras = []
 for n, x, y in comida:
