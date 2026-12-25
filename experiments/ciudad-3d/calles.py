@@ -73,14 +73,37 @@ def sin_plazas(lin, cla, pol, uso):
         for s, t in zip(z[::2], z[1::2]):
             if t - s > 2: L.append(Q[a + s:a + t]); C.append(cla[i])
     print('veredas cortadas en una plaza', len(fuera)); return [p for i, p in enumerate(lin) if i not in fuera] + L, [c for i, c in enumerate(cla) if i not in fuera] + C
+def rectas(ws):
+    """Las rectas de unas calles en grados por 1e7: principio, fin, largo y dirección, en metros."""
+    A, B = [], []
+    for w in ws: u = np.array(w) / 1e7; u = utm(u[:, 1], u[:, 0]); k = np.hypot(*np.diff(u, axis=0).T) > .1; A.append(u[:-1][k]); B.append(u[1:][k])
+    A, B = np.concatenate(A), np.concatenate(B); L = np.hypot(*(B - A).T); return A, B, L, (B - A) / L[:, None]
 def bajo_tierra():
-    """Los tramos que van en túnel, de niveles.json (niveles.py): pares de puntos en grados por 1e7, los mismos de Overture porque los dos vienen de OpenStreetMap."""
-    s = set()
-    for w in json.load(open(Path(__file__).resolve().parent / 'niveles.json'))['tuneles']: q = list(map(tuple, w)); s |= {(a, b) if a < b else (b, a) for a, b in zip(q, q[1:])}
-    return s
+    """De niveles.json (niveles.py): los tramos en túnel como pares de puntos en grados por 1e7, que casi siempre son los mismos de Overture porque los dos vienen de OpenStreetMap, y las rectas de los túneles y de las calles que corren junto a ellos."""
+    N = json.load(open(Path(__file__).resolve().parent / 'niveles.json')); s = set()
+    for w in N['tuneles']: q = list(map(tuple, w)); s |= {(a, b) if a < b else (b, a) for a, b in zip(q, q[1:])}
+    return s, rectas([w for w in N['tuneles'] if rectas([w])[2].sum() > 12]), rectas(N['arriba'])   # quitar los de ocho o diez metros, un paso bajo otra calle, solo partiría la calle en dos
+def lejos(x, d, R):
+    """De cada punto de x, qué tan lejos queda la recta de R que va en la dirección d."""
+    A, B, L, D = R; j = np.flatnonzero((np.minimum(A, B) < x.max(0) + 9).all(1) & (np.maximum(A, B) > x.min(0) - 9).all(1)); j = j[abs(D[j, 0] * d[0] + D[j, 1] * d[1]) > .985]
+    if not len(j): return np.full(len(x), 99.)
+    w = x[:, None] - A[j]; t = (w * D[j]).sum(2); q = abs(w[..., 0] * D[j, 1] - w[..., 1] * D[j, 0]); q[(t < -.5) | (t > L[j] + .5)] = 99; return q.min(1)
+def en_tunel(u, ya, T, U):
+    """De la línea u, qué pedazos de cada recta (de 0 a 1) son un túnel que Overture trae con otros puntos: el túnel queda a menos de cuatro metros y más cerca que cualquier calle a nivel. La misma calle se aparta hasta 2.9 m; la que de verdad corre encima (Hidalgo, junto a la Catedral) está a .6 m del túnel, pero a cero de sí misma. ya: las rectas que ya se sabe que son túnel."""
+    M, F, G, I, Z = [], [], [], [], []
+    for i, (a, b) in enumerate(zip(u, u[1:])):
+        l = np.hypot(*(b - a)); n = max(1, int(l)); x = a + (b - a) * ((np.arange(n) + .5) / n)[:, None]; I.append(np.full(n, i)); Z.append(n)
+        if ya[i] or l < 1: M.append(np.zeros(n, bool)); F.append(np.full(n, 99.)); G.append(np.full(n, 99.)); continue
+        d = (b - a) / l; t = lejos(x, d, T); g = lejos(x, d, U); M.append((t < 4) & (t < g)); F.append(t); G.append(g)
+    M, F, G, I = map(np.concatenate, (M, F, G, I)); o = np.flatnonzero(np.diff(np.r_[0, M, 0])).reshape(-1, 2)
+    for s, e in o:   # si antes y después la línea va sobre una calle a nivel y el túnel sigue al lado, no es su boca: es la calle de arriba, que lo cruza al sesgo (López Mateos Norte y Capri)
+        if s > 4 and e + 4 < len(M) and all(F[k] < 9 and G[k] < 2 for k in (s - 5, e + 4)): M[s:e] = False   # a cinco metros, porque en la boca misma las dos se tocan
+    r = []
+    for i, n in enumerate(Z): m = np.r_[0, M[I == i], 0]; r.append([(s / n, e / n) for s, e in np.flatnonzero(np.diff(m)).reshape(-1, 2) if e - s > 2 or e - s == n])
+    return r
 def main(D, S, R=None):
     """R: dónde dejar trazos.bin, el eje de cada calle, para que losas.c le quite a las casas lo que se mete en ella."""
-    con = duckdb.connect(); X0, Y1, LS = 645000., 2303000., 2000.; tun = bajo_tierra(); enterrados = 0
+    con = duckdb.connect(); X0, Y1, LS = 645000., 2303000., 2000.; tun, TU, UP = bajo_tierra(); enterrados = 0; metros = 0.
     fil = con.execute(f"select class, g from '{D}/calles.parquet'").fetchall(); lin, cla = [], []
     for c, g in fil:
         k = CLASE.get(c)
@@ -88,6 +111,16 @@ def main(D, S, R=None):
         for p in partes(bytes(g))[1]:
             if 4 <= k <= 11:   # lo que va en túnel no se pinta en la superficie: se parte la línea
                 q = list(map(tuple, np.round(p * 1e7).astype(np.int64).tolist())); v = [((a, b) if a < b else (b, a)) in tun for a, b in zip(q, q[1:])]
+                u = utm(p[:, 1], p[:, 0]); cerca = ((np.minimum(TU[0], TU[1]) < u.max(0) + 4) & (np.maximum(TU[0], TU[1]) > u.min(0) - 4)).all(1).any()
+                if k > 4 and cerca and not all(v):   # la línea se corta donde entra al túnel y donde sale; las de servicio que pasan junto a uno son otra calle
+                    pp, vv, cortes = [p[:1]], [], en_tunel(u, v, TU, UP)
+                    for i, ya in enumerate(v):
+                        t = 0.
+                        for s, e in cortes[i]:
+                            if s > t: pp.append(p[i:i + 1] + (p[i + 1] - p[i]) * s); vv.append(False)
+                            pp.append(p[i:i + 1] + (p[i + 1] - p[i]) * e); vv.append(True); t = e; metros += (e - s) * np.hypot(*(u[i + 1] - u[i]))
+                        if t < 1: pp.append(p[i + 1:i + 2]); vv.append(ya)
+                    p, v = np.concatenate(pp), vv
                 if any(v):
                     enterrados += sum(v); a = 0
                     while a < len(v):
@@ -156,5 +189,5 @@ def main(D, S, R=None):
         cu = np.array([len(l[1]) for l in ls] + [len(r[1]) for r in rs], '<u2').tobytes(); b += cu[::2] + cu[1::2]
         for m in (a, g): b += columna(m[:, 0]) + columna(m[:, 1])
         b += b''.join(l[2].astype(np.uint8).tobytes() for l in ls); z = gzip.compress(b, 9, mtime=0); tot += len(z); (S / f'c{i}-{j}.gz').write_bytes(z)
-    print(enterrados, 'tramos en túnel, sin pintar;', len(T), 'losas con trazos,', sum(len(t[0]) for t in T.values()), 'líneas,', sum(len(l[1]) for t in T.values() for l in t[0]), 'puntos,', sum(len(t[1]) for t in T.values()), 'anillos,', round(tot / 1e6, 1), 'MB'); return set(T)
+    print(enterrados, 'tramos en túnel, sin pintar, y de ellos', round(metros), 'm hallados por su lugar;', len(T), 'losas con trazos,', sum(len(t[0]) for t in T.values()), 'líneas,', sum(len(l[1]) for t in T.values() for l in t[0]), 'puntos,', sum(len(t[1]) for t in T.values()), 'anillos,', round(tot / 1e6, 1), 'MB'); return set(T)
 if __name__ == '__main__': S = Path(sys.argv[2]); S.mkdir(parents=True, exist_ok=True); main(Path(sys.argv[1]).expanduser(), S, *sys.argv[3:4])

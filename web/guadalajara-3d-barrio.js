@@ -34,6 +34,8 @@ function barrio(V) {
   // ---- los predios que dibuja otra capa (C.libres): aquí no van bardas, rejas, plantas, coches, postes, patios ni camellones, ni los árboles de la ciudad ----
   // el Andador 20 de Noviembre: su piso (guadalajara-3d-zapopan.js) y tres metros más
   C.libres.push([[-4393, 5576.5], [-4201, 5544.6], [-4199, 5541], [-4177, 5538.5], [-4167, 5536.5], [-4157.5, 5531], [-4129, 5499], [-4130, 5492], [-4126.5, 5479.5], [-4108.5, 5482], [-4101.5, 5495], [-4086, 5546.5], [-4092.5, 5547], [-4094, 5559.2], [-4103, 5559.2], [-4189.5, 5570], [-4197, 5568.8], [-4205, 5573], [-4289, 5584], [-4389.5, 5601]]);
+  // la glorieta Minerva, con su andador: en la foto aérea no hay ni un árbol, y los del satélite salían en la fuente
+  C.libres.push(Array.from({ length: 24 }, (_, i) => [-4024.45 + 41 * Math.cos(i * Math.PI / 12), 452.21 + 41 * Math.sin(i * Math.PI / 12)]));
   const ajenos = (L) => { let n = 0; for (const q of C.libres) { const [a, b, c, d] = C.rodea(q); if (a < L.x + C.LADO && b > L.x && c < L.y && d > L.y - C.LADO) n++; } return n; };
 
   // ---- estudio de una losa: qué fachada da a qué calle, a cuánto del eje queda y qué cabe en medio ----
