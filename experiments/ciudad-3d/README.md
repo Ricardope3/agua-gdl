@@ -132,6 +132,7 @@ INEGI's 5 m terrain says 1,552, its Continuo 4.0 says 1,560 and Copernicus says 
   terrain) and made `alturas.gz` lighter than it was. Half-metre steps weigh 400 kB more and the car doesn't notice.
 - **Under each landmark the ground is a plane** (`SUELOS` in `hitos/sitios.py`): its slope is fixed in `PLANOS`, the one its model was built on, and only its height comes from the data. When the bake
   fitted the slope too, El Ahogado tilted the other way and slabs baked underground, black, came out. A new patch needs its slope there.
+  Mercado San Juan de Dios is walked inside on one level floor, so its ground is level too, at Cabañas' height (a third number in `PLANOS` fixes it): around it the map is up to 4.4 m above INEGI's data.
 - **After a bake with other heights** run `desnivel/forma.py`, because `niveles.gz` holds absolute heights. Any module that writes one down must read `C.altura` instead.
 - The painted map of the «Día N» videos still has the old terrain, hills and all.
 

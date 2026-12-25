@@ -57,7 +57,7 @@ den, fue = np.round(z[760:2372, 298:1936]), np.round(z[2::4, 2::4])   # a metros
 J, I = np.mgrid[:den.shape[0], :den.shape[1]]; PX, PY = 636000 + 298.5 * 30 - OX + 30. * I, 2326000 - 760.5 * 30 - OY - 30. * J
 for n, (cx, cy, l, w, g) in SUELOS.items():
     c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); dx, dy = PX - cx, PY - cy; u, v = np.abs(dx * c + dy * s) - l / 2, np.abs(dy * c - dx * s) - w / 2; d = np.hypot(np.maximum(u, 0), np.maximum(v, 0)); d0 = d < 20
-    p = PLANOS[n]; p = (*p, (den - p[0] * dx - p[1] * dy)[d0].mean()); k = np.clip((175 - d) / 130, 0, 1); k = k * k * (3 - 2 * k); den += (k * (p[0] * dx + p[1] * dy + p[2] - den)).astype(np.float32)
+    p = PLANOS[n]; p = p if len(p) > 2 else (*p, (den - p[0] * dx - p[1] * dy)[d0].mean()); k = np.clip((175 - d) / 130, 0, 1); k = k * k * (3 - 2 * k); den += (k * (p[0] * dx + p[1] * dy + p[2] - den)).astype(np.float32)
 for cx, cy, l, w, g, baja, orilla in DESNIVELES:
     c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); dx, dy = PX - cx, PY - cy; k = np.clip(1 - np.hypot(np.maximum(np.abs(dx * c + dy * s) - l / 2, 0), np.maximum(np.abs(dy * c - dx * s) - w / 2, 0)) / orilla, 0, 1); den -= (baja * k * k * (3 - 2 * k)).astype(np.float32)
 c = np.fromfile(M / 'ciudad/construido.f32', np.float32).reshape(1600, 1633)[:, :1632].reshape(400, 4, 408, 4).mean((1, 3)); c = (np.clip(c / .5, 0, 1) * 255).astype(np.uint8)
