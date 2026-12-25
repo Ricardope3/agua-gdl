@@ -1,4 +1,4 @@
-"""La cama de una calle de ladera: cuánto suben o bajan los puntos de 30 m del terreno para que la calle no quede de lado ni a brincos, sin alejar las casas de la altura que les da INEGI ni empinar las otras calles.
+"""La cama de una calle de ladera: cuánto suben o bajan los puntos de 30 m del terreno para que la calle no quede de lado ni a brincos, sin alejar las casas de la altura que les da INEGI y empinando poco las otras calles.
 Cada quien construye su calle cortando el cerro; el terreno de 30 m no ve ese corte y el visor la acuesta sobre la ladera. Aquí la altura de la calle sale de los 5 m de INEGI, con una cuesta máxima
 (una suposición: nadie midió la calle), y se busca el menor cambio de la malla que la deja pareja a lo ancho. Escribe camas.json (columna, renglón, decímetros), que hornea.py suma al final.
     python3 cama.py            # rehace camas.json; quita antes del terreno publicado lo que camas.json y cauces.json ya le habían sumado, así que se hornea entre una corrida y otra"""
@@ -12,9 +12,10 @@ from scipy.sparse.linalg import lsqr
 from scipy.spatial import cKDTree
 AQUI = Path(__file__).resolve().parent; REPO = AQUI.parents[2]; CIUDAD = REPO / 'web/ciudad'; HOJAS = Path('~/Movies/agua-gdl/ciudad-3d/relieve-5m/hojas').expanduser(); sys.path.insert(0, str(AQUI.parent))
 from empaca import lee
-# la calle; la caja, en metros de la escena, que se empareja; la cuesta máxima (la de Palomar es la que da INEGI, 16 % en 100 m); y si van todos sus sentidos o solo el más largo
+# la calle (con #2, otra que se llama igual); la caja, en metros de la escena, que se empareja; la cuesta máxima (16 % en Palomar e Independencia #2, donde INEGI da 16 y 18 en 100 m); si van todos sus sentidos o solo el más largo; y sus propios CASAS, OTRAS y QUIEBRE, si lleva (con los de todas, la ese de San Isidro brincaba más que antes)
 CALLES = {'Camino a Matatlán': (11500, 18000, -2500, 1000, .12, False), 'Paseo del Palomar': (-11900, -10250, -9800, -8150, .16, True), 'Carr. a Saltillo': (-900, 1300, 10800, 13230, .12, True),
-          'Camino a Colimilla': (10700, 13350, 1000, 2750, .12, True), 'Av. Bosques de San Isidro Sur|Bosques de San Isidro Sur': (-3750, -850, 10650, 13400, .12, True)}
+          'Camino a Colimilla': (10700, 13350, 1000, 2750, .12, True), 'Av. Bosques de San Isidro Sur|Bosques de San Isidro Sur': (-3750, -850, 10650, 13400, .12, True, (6, 8, 8)),
+          'Carr. MEX 54 - San Esteban': (-2750, -250, 13150, 14050, .12, True), 'Independencia': (11700, 13350, -5100, -4000, .12, True), 'Independencia #2': (11900, 13350, 600, 1500, .16, True)}
 CURVA = .004                           # cuánto puede cambiar la cuesta por metro
 ANCHO, ORILLA = 120, 2.8               # hasta dónde se mueve el terreno, y a qué distancia del centro va parejo
 CASAS, CEDE = 2, .5                    # cuánto pesa que una casa quede a la altura de INEGI, y a los cuántos metros empieza a ceder: así se apartan pocas y no todas un poco
@@ -72,8 +73,9 @@ def casas(caja):
         x, y = -27000 + i * 2000, 16500 - j * 2000
         if n and caja[0] - 2000 < x < caja[1] and caja[2] < y < caja[3] + 2000: b = gzip.decompress((CIUDAD / f'e{i}-{j}.gz').read_bytes()); m = int(np.frombuffer(b, '<u4', 1)[0]); P.append(np.c_[x + np.frombuffer(b, '<u2', m, 16) / 32, y - np.frombuffer(b, '<u2', m, 16 + 2 * m) / 32])
     return np.concatenate(P)
-def cama(nombre, caja, base, tope, todos):
-    D = json.loads(subprocess.run(['node', str(AQUI / 'cama.mjs'), nombre, *map(str, caja)], capture_output=True, check=True).stdout); h5 = cinco((caja[0] - 160, caja[1] + 160, caja[2] - 160, caja[3] + 160)); U = []
+def cama(nombre, caja, base, tope, todos, pesos=None):
+    CASAS_, OTRAS_, QUIEBRE_ = pesos or (CASAS, OTRAS, QUIEBRE)
+    D = json.loads(subprocess.run(['node', str(AQUI / 'cama.mjs'), nombre.split(' #')[0], *map(str, caja)], capture_output=True, check=True).stdout); h5 = cinco((caja[0] - 160, caja[1] + 160, caja[2] - 160, caja[3] + 160)); U = []
     for r in D['rutas'] if todos else [max(D['rutas'], key=len)]:   # cada sentido por su lado, solo lo que cae en la caja; en sus orillas la cama se une al terreno en 80 m
         x, y = pasos(r, 4.); k = np.flatnonzero((x > caja[0] + 30) & (x < caja[1] - 30) & (y > caja[2] + 30) & (y < caja[3] - 30))
         for g in np.split(k, np.flatnonzero(np.diff(k) > 1) + 1):
@@ -84,7 +86,7 @@ def cama(nombre, caja, base, tope, todos):
     a_, b_, w_ = [], [], []
     for l in D['lineas']:
         X, Y = pasos(l[1:], 4.); d = T.query(np.c_[X, Y])[0] if len(X) > 1 else np.zeros(1)
-        if d.min() < 120 and np.median(d) > 6: k = (d[1:] > 9) & (d[:-1] > 9); a_.append(np.c_[X[:-1], Y[:-1]][k]); b_.append(np.c_[X[1:], Y[1:]][k]); w_.append(np.full(k.sum(), OTRAS if l[0] else VEREDAS))
+        if d.min() < 120 and np.median(d) > 6: k = (d[1:] > 9) & (d[:-1] > 9); a_.append(np.c_[X[:-1], Y[:-1]][k]); b_.append(np.c_[X[1:], Y[1:]][k]); w_.append(np.full(k.sum(), OTRAS_ if l[0] else VEREDAS))
     a_, b_, w_ = np.concatenate(a_), np.concatenate(b_), np.concatenate(w_); H = casas(caja); d = T.query(H)[0]; H = H[(d < 200) & (d > 5)]; R = np.concatenate([np.c_[pasos(p, 10.)] for p in arroyos() if len(p) > 2]); d = T.query(R)[0]; R = R[(d < 200) & (d > 12)]
     G, K = np.meshgrid(Q['x'] + 30. * np.arange(NX), Q['y'] - 30. * np.arange(NY)); d = T.query(np.c_[G.ravel(), K.ravel()], distance_upper_bound=ANCHO + 1)[0]; col = np.flatnonzero(d < ANCHO); n = len(col); pos = -np.ones(NX * NY, int); pos[col] = np.arange(n)
     f = np.repeat(np.arange(n), 4); v = pos[np.stack([col - 1, col + 1, col - NX, col + NX], 1).ravel()]; L = sp.csr_matrix((np.ones((v >= 0).sum()), (f[v >= 0], v[v >= 0])), shape=(n, n)) - 4 * sp.identity(n)
@@ -92,10 +94,10 @@ def cama(nombre, caja, base, tope, todos):
     z0 = base.ravel(); X, Y = G.ravel()[col], K.ravel()[col]; v = np.stack([h5(X + r * np.cos(t), Y + r * np.sin(t)) for r, m in ((0, 1), (10, 8), (20, 12), (30, 16)) for t in np.arange(m) * 2 * np.pi / m]); bajo, alto = np.minimum(v.min(0) - z0[col], 0), np.maximum(v.max(0) - z0[col], 0)
     cerca = lambda d: np.clip(1.5 - d / 60, 0, 1); m = (v[0] - z0[col]) * cerca(d[col]); F = filas(*H.T); g = (h5(*H.T) - F @ z0) * cerca(T.query(H)[0]); p = POCO * (1 + (d[col] / 45) ** 2); D_ = sp.diags(w_) @ (filas(*b_.T) - filas(*a_.T))
     # el quiebre de la calle: la segunda diferencia de su altura, cada 4 m, en el centro y en las dos orillas
-    o = len(x); J = np.flatnonzero(np.hypot(x[2:] - x[:-2], y[2:] - y[:-2]) < 9); J = np.concatenate([J, J + o, J + 2 * o]); J = QUIEBRE * (sp.identity(3 * o, format='csr')[J] - 2 * sp.identity(3 * o, format='csr')[J + 1] + sp.identity(3 * o, format='csr')[J + 2])
+    o = len(x); t = np.repeat(np.arange(len(U)), [len(u[0]) for u in U]); J = np.flatnonzero(t[2:] == t[:-2]); J = np.concatenate([J, J + o, J + 2 * o]); J = QUIEBRE_ * (sp.identity(3 * o, format='csr')[J] - 2 * sp.identity(3 * o, format='csr')[J + 1] + sp.identity(3 * o, format='csr')[J + 2])
     w = np.ones(len(H)); r = np.r_[b, J @ b, np.zeros(D_.shape[0] + len(R)), p * m, LISO * (L @ m)]; N = sp.vstack([A[:, col], (J @ A)[:, col], D_[:, col], ARROYOS * filas(*R.T)[:, col], sp.diags(p), LISO * L]).tocsr(); s = np.zeros(n)
     for _ in range(8):   # la casa que ya cedió pesa menos
-        M, q = sp.vstack([N, CASAS * sp.diags(w) @ F[:, col]]).tocsr(), np.r_[r, CASAS * w * g]; fijo = np.zeros(n, bool)
+        M, q = sp.vstack([N, CASAS_ * sp.diags(w) @ F[:, col]]).tocsr(), np.r_[r, CASAS_ * w * g]; fijo = np.zeros(n, bool)
         for _ in range(12):
             l = np.flatnonzero(~fijo); s[l] = lsqr(M[:, l], q - M[:, fijo] @ s[fijo], atol=1e-8, btol=1e-8, iter_lim=8000)[0]; f = (s < bajo - .05) | (s > alto + .05); s = np.clip(s, bajo, alto); fijo |= f
             if not f.any(): break

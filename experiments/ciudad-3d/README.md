@@ -148,7 +148,7 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 | `tiras.py`, `techos.py` | Esri's World Imagery straightened along each tunnel, only to read by eye which stretches have a roof, and what was read |
 | `resuelve.py` | the height of every sample: a linear program per group of crossings, with 6.3 m of clearance and gentle slopes |
 | `forma.py` | heights into floors, edges, ceilings, columns and lanes, and the file the page reads |
-| `cama.py`, `cama.mjs` | the roadbed of a hillside road (`CALLES`: Camino a Matatlán, Paseo del Palomar, Carretera a Saltillo down to its river crossing, Camino a Colimilla and Bosques de San Isidro Sur up to Saltillo; each starts from the ground the one before left): how much each 30 m point near it rises or sinks (`camas.json`, decimetres, added by `hornea.py` at the end) so the road is level across and stops jumping. Its height comes from INEGI's 5 m terrain, held under 12 %, which is our assumption: nobody measured the road (16 % on Palomar, what INEGI's terrain itself climbs over 100 m). Two carriageways less than 25 m apart share one height: the 30 m grid can't hold two. On San Isidro's S-bend they run about 40 m apart and INEGI puts them 15 to 24 m apart in height, so about 670 m still lean. Houses and the ground near the road go to the height INEGI gives them, not to where the old terrain had them; a few beside the road give way to it (within 200 m the mean error goes from 1.33 to 1.28 m on Palomar, 1.82 to 1.65 on Saltillo, 0.72 to 0.60 on Matatlán, 0.99 to 0.79 on Colimilla and 1.72 to 1.56 on San Isidro). Other streets are weighted to keep their slope, not fixed: 76 m more of side street passes 22 % near Saltillo and about 150 near San Isidro. At 30 m it can't level every hairpin: where two turns pass close, some lean stays |
+| `cama.py`, `cama.mjs` | the roadbed of a hillside road (`CALLES`: Camino a Matatlán, Paseo del Palomar, Carretera a Saltillo down to its river crossing, Camino a Colimilla, Bosques de San Isidro Sur up to Saltillo, the MEX 54 road to San Esteban and two streets called Independencia in the east; each starts from the ground the one before left): how much each 30 m point near it rises or sinks (`camas.json`, decimetres, added by `hornea.py` at the end) so the road is level across. Its height comes from INEGI's 5 m terrain, held under 12 %, which is our assumption: nobody measured the road (16 % on Palomar and the northern Independencia, where INEGI's terrain climbs 16 and 18 % over 100 m). Two carriageways less than 25 m apart share one height: the 30 m grid can't hold two. On San Isidro's S-bend they run about 45 m apart and INEGI puts them mostly 16 to 24 m apart in height, so 748 m still lean; that road has its own weights, because with the shared ones the bend jumped more than before. Houses and the ground near the road go to the height INEGI gives them, not to where the old terrain had them; a few beside the road give way to it (within 200 m the mean error goes from 1.33 to 1.28 m on Palomar, 1.82 to 1.65 on Saltillo, 0.72 to 0.60 on Matatlán, 0.99 to 0.79 on Colimilla, 1.72 to 1.44 on San Isidro, 1.82 to 1.42 on San Esteban, 0.54 to 0.40 on the southern Independencia and 0.81 to 0.70 on the northern one). Other streets are weighted to keep their slope, not fixed: 76 m more of side street passes 22 % near Saltillo and 124 near San Isidro; 76 less near the southern Independencia. At 30 m it can't level every hairpin: where two turns pass close, some lean stays |
 | `cauces.py`, `cauces.mjs` | the bed of the 167 km of year-round rivers, after `cama.py`: how much each 30 m point within 90 m rises or sinks (`cauces.json`, added by `hornea.py` after `camas.json`). The bed is the deepest INEGI's 5 m terrain has within 20 m of the river's line, and never rises downstream. It averaged 7.9 m above that and is now 1.1 m; what ran uphill by more than 3 m went from 20.1 to 4.7 km. No point goes below what INEGI has within 30 m of it, so it cuts no trench where the line is drawn off its valley; streets, houses and the monuments' ground hold their place (10 houses of 1.4 million and a few metres of one footpath move more than 1 m). 58 % of what still climbs is within 40 m of a street or a house. Bake with `hornea.py` after `cama.py` and again after this one: each reads the heights the site has |
 | `camellones.py` | cuts out of `calles.gz` the medians inside a published ramp or over a published trench. Run it with `--escribe` after `vida.py` or `forma.py`, before `hornea.py`; the page also cuts them itself when it loads |
 
@@ -170,6 +170,29 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
   pillars, `rayo` stops at slabs, and `otro(…)` says whether two bodies are on different levels (measured from each one's own ground, so a hill isn't a bridge). After changing
   `niveles.gz`, `forma.py` or any of these, run `node experiments/ciudad-3d/juego/pruebas/pisos.mjs` (ten seconds, no browser): it drives every lane of every crossing, sends a
   patrol down behind the car and throws it at the walls. It also walks the ground streets that pass under a bridge or beside a ramp: nothing overhead may wall them off. Its `SABIDO` lists the drawing faults still open. Missions (`ruta.js`) still route around tunnels.
+
+### Roads that still lean (measured 25 Dec 2026)
+
+On the streets cars drive, 6,726 m lean more than 20 % across and 1,092 more than 30 %, on 29 streets. It was decided that day to stop here: 998 of the metres over 30 % are on four roads already
+leveled as far as the 30 m grid allows, and the rest is mostly a mild tilt. `node juego/pruebas/ladeo.mjs` measures it again.
+
+| Over 20 % (m) | Over 30 % (m) | Steepest | Street | Where it is |
+|---|---|---|---|---|
+| 940 | 0 | 28 % | Carr. Jiquilpan - Guadalajara | (-13867, -16872) |
+| 828 | 38 | 31 % | Av. Jesús Michel González | (-7722, -20291) |
+| 748 | 576 | 56 % | Av. Bosques de San Isidro Sur | (-3507, 11199) |
+| 502 | 98 | 39 % | Camino a Colimilla | (11992, 1838) |
+| 486 | 304 | 51 % | Camino a Matatlán | (17059, -880) |
+| 372 | 0 | 28 % | Av. de la Patria | (-5278, 4519) |
+| 358 | 0 | 24 % | Av. Las Fuentes | (-6772, -6278) |
+| 294 | 0 | 27 % | Carr. a Saltillo | (376, 12375) |
+| 284 | 0 | 23 % | Prol. Las Fuentes | (-6064, -6537) |
+| 284 | 0 | 27 % | Av. Vista a la Campiña | (-6810, -6245) |
+| 276 | 44 | 49 % | Periférico Norte | (6319, 4721) |
+| 226 | 0 | 24 % | Carr. Guadalajara - Tepic | (-22011, 6142) |
+| 190 | 20 | 33 % | Carr. MEX 54 - San Esteban | (-1406, 13473) |
+| 180 | 12 | 31 % | Justo Sierra | (6442, -7632) |
+| 758 | 0 | 27 % | 15 more streets, 100 m or less each | |
 
 ## On foot or by car from any place («A pie», «En coche»)
 
