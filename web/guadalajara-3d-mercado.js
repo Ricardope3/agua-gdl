@@ -4,7 +4,7 @@
   const TAU = Math.PI * 2, { sin, cos, hypot, abs, floor, min, max, sqrt, PI } = Math;
   // todo va en metros desde la esquina surponiente: u hacia el oriente, a lo largo de Javier Mina, y v hacia el norte
   const X0 = 846.6, Y0 = 591, GIRO = -.2089, CO = cos(GIRO), SE = sin(GIRO), LU = 222.5, LV = 95.5, P = (u, v) => [X0 + u * CO - v * SE, Y0 + u * SE + v * CO], AL = (x, y) => [(x - X0) * CO + (y - Y0) * SE, (y - Y0) * CO - (x - X0) * SE];
-  const D = 17.5, U1 = 27, V1 = 23, HC = 14.75, HP = 19.3, TECHO = 14, PIE = 1530.12; // la separación de los paraguas, el centro del primero, lo que miden en el valle y en la punta, y el piso de la azotea
+  const D = 17.5, U1 = 27, V1 = 23, HC = 14.75, HP = 19.3, TECHO = 14; // la separación de los paraguas, el centro del primero, lo que miden en el valle y en la punta
   const PATIO = [[126, 30], [135, 21], [163, 21], [172, 30], [172, 69], [163, 78], [135, 78], [126, 69]], CHICO = [[192, 27], [197, 22], [207, 22], [212, 27], [212, 41], [207, 46], [197, 46], [192, 41]], NAVE = [18.25, 14.25, 105.75, 84.25], HUECO = [[27, 23], [98, 23], [98, 75.5], [27, 75.5]], FUERA = [[0, 0], [LU, 0], [LU, LV], [0, LV]];
   const dentro = (Q, x, y) => { let si = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) if (Q[i][1] > y !== Q[j][1] > y && x < (Q[j][0] - Q[i][0]) * (y - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) si = !si; return si; };
   const r = (i, j = 0) => { const q = sin(i * 127.1 + j * 311.7) * 43758.5453; return q - floor(q); }, por = (k, t) => k.map((c) => min(1, c * t));
@@ -87,7 +87,7 @@
   (window.__sinGente ||= []).push((x, y) => { const [u, v] = AL(x, y); return u > -2.5 && u < LU + 2.5 && v > -2.5 && v < LV + 2.5; });
   { const c = [149, 49.5]; (window.__pisos ||= []).push({ t: 10, eje: GIRO, de: P(...c), z: .06, p: PATIO.map(([u, v]) => P(u + (u > 149 ? 2.4 : -2.4), v + (v > 49 ? 2.4 : -2.4))) }, ...[[[-1, .2], [-1, -4.4], [10, -4.4], [14, -7.2], [150, -7.3], [190, -8.4], [LU + 1, -9.6], [LU + 1, .2]], [[-5.6, -.5], [.2, -.5], [.2, LV], [-5.6, LV]], [[LU - .2, 0], [LU + 9.6, 0], [LU + 9.6, LV], [LU - .2, LV]]].map((p) => ({ t: 4, eje: GIRO, de: P(0, 0), z: .055, p: p.map((q) => P(...q)) }))); }
 
-  (window.__vidaMas ||= []).push((V) => { const { C, FIG, chico, monton, mete, sube, obras, proyecta, extras, tinte, cerca2, azar } = V, gl = C.gl, [XC, YC] = P(LU / 2, LV / 2), Z = PIE, H = PI / 2, NADA = 0xffffffff, FUE = {}, QUIEN = window.__elenco || {};
+  (window.__vidaMas ||= []).push((V) => { const { C, FIG, chico, monton, mete, sube, obras, proyecta, extras, tinte, cerca2, azar } = V, gl = C.gl, [XC, YC] = P(LU / 2, LV / 2), Z = C.altura(XC, YC) + .12, H = PI / 2, NADA = 0xffffffff, FUE = {}, QUIEN = window.__elenco || {};
     { const q = [[-5.6, -.5], [LU + 9.6, -.5], [LU + 9.6, LV + .5], [-5.6, LV + .5]].map((a) => P(...a)); q.arboles = true; (C.libres ||= []).push(q); } // sin los jardines que el mapa le pone al frente de cualquier edificio
     const lista = (n) => FUE[n] ||= monton(n, gl.STATIC_DRAW), uno = (n) => { const m = lista(n); if (!m.n) { mete(m, X0, Y0, Z, 1, CO, SE); sube(m); } return m; };
     const pon = (m, u, v, z, g, a = NADA, b = NADA, fase = 0, hace = 0, e = 1) => mete(m, ...P(u, v), Z + z, e, cos(GIRO + g), sin(GIRO + g), fase, hace, a, b);
