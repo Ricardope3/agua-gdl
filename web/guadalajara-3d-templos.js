@@ -269,7 +269,7 @@
     const uno = (T, l) => { const n = T.n + (l ? "L" : ""); let m = M[n]; if (!m) { m = M[n] = monton(n, gl.STATIC_DRAW); mete(m, T.x, T.y, T.z, 1, T.co, T.se); sube(m); } return m; };
     const lejos = (T, ojo) => hypot(max(T.x0 - ojo[0], 0, ojo[0] - T.x1), max(T.y0 - ojo[1], 0, ojo[1] - T.y1), max(0, ojo[2] - T.z - 20));
     obras.push((ojo) => TEMPLOS.filter((T) => C.seVe(T.x0, T.y0, T.x1, T.y1, T.z - 1, T.z + T.alto)).map((T) => uno(T, lejos(T, ojo) > (chico ? 90 : 190))));
-    proyecta.push((ojo) => TEMPLOS.filter((T) => cerca2(T.xc, T.yc, ojo, chico ? 260 : 520)).map((T) => uno(T, 1)));
+    proyecta.push((ojo) => TEMPLOS.filter((T) => !T.abre?.() && cerca2(T.xc, T.yc, ojo, chico ? 260 : 520)).map((T) => uno(T, 1)));
     C.solidos.push((x0, y0, x1, y1, pon) => { for (const T of TEMPLOS) for (const [a, b, c, d, h] of T.muros) { const [x, y] = T.en((a + b) / 2, (c + d) / 2); if (x >= x0 && x < x1 && y >= y0 && y < y1) pon(x, y, (b - a) / 2, (d - c) / 2, T.co, T.se, h, 0); } for (const [x, y, e] of TAZAS) if (x >= x0 && x < x1 && y >= y0 && y < y1) pon(x, y, 2.6 * e, 2.6 * e, 1, 0, 1.5, 0); for (const [x, y, a, b, g] of [[44.5, 1542, 1.5, 1.5, 0], [135.6, 1140, 4.6, .45, .56]]) if (x >= x0 && x < x1 && y >= y0 && y < y1) pon(x, y, a, b, cos(g), sin(g), 3, 0); });
     const luz = { c: TEMPLOS.flatMap((T) => T.luz.map(([u, v, r, f]) => [...T.en(u, v), r, f])), f: [] }; C.luces.push(luz); C.alumbra();
     for (const T of TEMPLOS) { for (const [u, v, r, h] of T.bulto) { const [x, y] = T.en(u, v); C.bultos.push({ x, y, z: T.z, radio: r / .6, alto: h }); } if (T.nombre) C.nombra(T.nombre, ...T.en(...T.punta), T.z + T.alto + 1); }

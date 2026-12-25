@@ -71,7 +71,8 @@ FIJO = {llano(k): v for k, v in {
     'Prepa | Universidad IEHP': ('Universidad IEHP', 'escuela', 4), 'Parque Central juegos': ('Parque Central', 'parque', 4), 'Area de Juegos Santa Fe - Parque': ('Área de juegos Santa Fe', 'parque', 4),
     'Las Cañadas Golf Club': ('Club de Golf Las Cañadas', 'deporte', 2)}.items()}
 # ya los nombra guadalajara-3d.js, sobre su modelo, o son la misma cosa dicha otra vez
-YA = {llano(k) for k in ['Morelos', 'Animales de concreto', 'Monumento a Morelos', 
+YA = {llano(k) for k in ['arena coliseo', 'arena coliseo wrestling', 
+    'Morelos', 'Animales de concreto', 'Monumento a Morelos', 
     'Parroquia Dulce Nombre de Jesús', 'Dulce Nombre de Jesús', 
     'Nuestra Señora del Rosario', 
     'Museo Regional de la Cerámica', 
