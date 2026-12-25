@@ -146,6 +146,13 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
   `niveles.gz`, `forma.py` or any of these, run `node experiments/ciudad-3d/juego/pruebas/pisos.mjs` (ten seconds, no browser): it drives every lane of every crossing, sends a
   patrol down behind the car and throws it at the walls. Its `SABIDO` lists the drawing faults still open. Missions (`ruta.js`) still route around tunnels.
 
+## On foot or by car from any place («A pie», «En coche»)
+
+- The two buttons above the bar open the game at the chosen place, or where the camera looks when it is closer than 450 m. Addresses: `#a-pie=baratillo`, `#en-coche=puente`, `#a-pie=x,y,degrees`. A new place in `VISTAS` gets them by itself.
+- Two tables in `web/guadalajara-3d.js`: `SOLO` lists the views with nothing to walk (no buttons), and `ENTRA` the places where the view alone gives a bad start, `[x, y, degrees]`, with a fourth value 1 for exactly there and up on a bridge.
+- `J.entra(q)` in `web/juego/juego.js` waits for the tile, then `aPie()` finds the nearest free spot off the roadway facing open space, and `enCoche()` the nearest clear street within 420 m. On foot there are no missions, wanted level or car, and stalls (`C.solidos` kind 1) taller than 60 cm block the way; a car still knocks them over.
+- After touching any of this or adding a place, run `node experiments/ciudad-3d/juego/pruebas/recorre.mjs --como pie --solo NAME --carpeta DIR`, then `--como coche`, and look at the pictures: the test does not notice a start that faces a wall.
+
 ## Plants on the dams (`humedales.py`, `web/ciudad-humedales.webp`)
 
 - `humedales.py` reads the Sentinel-2 windows already in `experiments/satelite/el-salto/cache` (gitignored; it downloads nothing) and writes a 187 KB image for two dams and the land around El Ahogado. Red: how much of the six dates each 10 m pixel was not open water. Green: how dry. Blue: how bright. The ground shader reads it only where the map already paints water (`humedal()` in the core; its two boxes, `HUM` and `HUV`, must match what the script prints).

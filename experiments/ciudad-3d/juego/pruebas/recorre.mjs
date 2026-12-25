@@ -1,0 +1,20 @@
+// Los botones «A pie» y «En coche»: entra a cada lugar con la dirección (#a-pie=lugar, #en-coche=lugar), ve que nadie empiece encimado en algo y avanza tres segundos: 2.5 m a pie o 5 m en coche. Con --carpeta deja dos fotos de cada lugar; hay que verlas, porque la prueba no nota si se empieza viendo a una pared.
+//   node experiments/ciudad-3d/juego/pruebas/recorre.mjs --base http://localhost:7100 --como pie|coche --modo escritorio|telefono --parte 1/9 --solo puente,baratillo --carpeta DIR
+// Los lugares salen de la página, sin los de la lista SOLO (donde no se entra). De a unos diez por corrida: cada uno tarda de 5 a 10 segundos. Sale con 1 si algo falla y con 3 si el navegador perdió los gráficos (se repite a solas).
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { abreChrome, MODOS, opciones, z } from "./chrome.mjs";
+const O = opciones({ base: "http://localhost:7100", como: "pie", modo: "escritorio", parte: "1/1", solo: "", carpeta: "" }), pie = O.como !== "coche", [parte, partes] = O.parte.split("/").map(Number);
+const SOLO = /SOLO = (\[[^\]]*\])/.exec(readFileSync(new URL("../../../../web/guadalajara-3d.js", import.meta.url), "utf8")); if (!SOLO) { console.log("✗ no encontré la lista SOLO en web/guadalajara-3d.js"); process.exit(1); }
+if (O.carpeta) mkdirSync(O.carpeta, { recursive: true }); const X = await abreChrome(MODOS[O.modo]); X.tope(230); let mal = 0, n = 0, perdio = false;
+try { const { ev, ws } = X; await ws.q("Page.navigate", { url: O.base + "/guadalajara-3d" }); for (let i = 0; i < 300 && !await ev("!!(window.__ciudad&&document.querySelector('[data-vista]'))"); i++) await z(100);
+  const fuera = JSON.parse(SOLO[1]), todos = JSON.parse(await ev("JSON.stringify([...new Set([...document.querySelectorAll('[data-vista]')].map((b)=>b.dataset.vista))])")).filter((v) => !fuera.includes(v)), lista = O.solo ? O.solo.split(",") : todos.filter((_, i) => i % partes === parte - 1);
+  if (!lista.length || lista.some((v) => !todos.includes(v))) throw Error("no hay esos lugares: " + lista.filter((v) => !todos.includes(v)));
+  const foto = async (f) => { if (!O.carpeta) return; const r = await ws.q("Page.captureScreenshot", { format: "jpeg", quality: 70 }); writeFileSync(join(O.carpeta, f + ".jpg"), Buffer.from((r.result ?? r).data, "base64")); }, tecla = (type) => ws.q("Input.dispatchKeyEvent", { type, key: "w", code: "KeyW", windowsVirtualKeyCode: 87 });
+  const lee = () => ev("(()=>{const y=__guia.yo;let e=0;__guia.mundo.contra(y.x,y.y,.2,y.z+.4,y.z+1.6,(T)=>{if(T.que!==4)e++});return JSON.stringify({x:y.x,y:y.y,auto:!!y.auto,e})})()").then(JSON.parse);
+  for (const v of lista) { await ev(`location.hash="${pie ? "a-pie" : "en-coche"}=${v}"`); let listo = false; for (let s = 0; s < 250 && !listo; s++) { await z(100); listo = await ev("!!(window.__guia&&__guia.marcha&&!document.querySelector('#escena').classList.contains('espera'))"); } await z(1800);
+    perdio = X.avisos.some((a) => /context.?lost/i.test(a)) || await ev("!!document.querySelector('#lienzo')?.getContext('webgl2')?.isContextLost()"); if (perdio) { console.log("? " + v + ": el navegador perdió los gráficos"); break; }
+    if (!listo) { mal++; n++; console.log("✗ " + v + ": no entró"); continue; }
+    const a = await lee(); await foto(`${O.como}-${v}`); await tecla("keyDown"); await z(3000); await tecla("keyUp"); const b = await lee(), l = Math.hypot(b.x - a.x, b.y - a.y), bien = a.auto === !pie && !a.e && l > (pie ? 2.5 : 5); await foto(`${O.como}-${v}-2`); n++; if (!bien) mal++;
+    console.log(`${bien ? "✓" : "✗"} ${v}: (${a.x.toFixed(1)}, ${a.y.toFixed(1)}), avanzó ${l.toFixed(1)} m${a.e ? ", encimado" : ""}${a.auto === !pie ? "" : ", no era " + O.como}`); }
+  const otros = X.avisos.filter((a) => !/webgl/i.test(a)); if (otros.length) { mal++; console.log("✗ avisos: " + otros.slice(0, 3).join(" | ").slice(0, 400)); }
+} catch (e) { mal++; console.log("✗ " + String(e).slice(0, 300)); } finally { await X.termina(); }
+console.log(`${n - mal} de ${n} lugares`); process.exit(perdio ? 3 : mal || !n ? 1 : 0);
