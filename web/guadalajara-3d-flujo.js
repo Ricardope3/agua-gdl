@@ -120,6 +120,10 @@ window.__flujo = (opciones) => {
   // ---- coches ----
   const DE = { l: 4.2, a: 1.72, e: 2.5, v: .8 }; // largo, ancho, entre ejes, volado de enfrente
   const nuevo = (F, s, v) => { const m = (vehiculo && vehiculo(F.D, dado, F)) || DE, c = { id: ++ids, m, L: m.l, d: 0, v, a: 0, F, r: [{ p: F, o: -s }], K: null, o: -1, ok: null, atras: [], esp: 0, paro: false, lleg: 1e9, cs: 0, cd: 0, co: 0, G0: null, gana: .86 + dado() * .28, av: 0, x: 0, y: 0, dx: 1, dy: 0, px: 0, py: 0, pdx: 1, pdy: 0, frena: false, lado: 0, quieto: 0, sig: dado() * 2, gq: .8 + dado() * dado() * 2.2, tarde: dado() < .15 ? 1.2 + dado() * 1.8 : .3 + dado() * .6, nace: T, fuera: false }; c.o = -1; pon(c); c.px = c.x; c.py = c.y; c.pdx = c.dx; c.pdy = c.dy; por.set(c.id, c); coches.push(c); return c; };
+  // presa: en esa calle hay una fila detrás de algo parado que no se va a mover (el coche del jugador, un choque). Sólo ahí cambian las reglas; sin eso el tráfico anda como siempre
+  const presa = (D) => T - (D.presa ?? -9) < 5;
+  // al cambiar de carril: metros en que lo hace desde parado, y si con h metros libres su defensa ya pasa junto a lo que está adelante
+  const vuelta = (c) => c.L > 7 ? 16 : 10, junto = (c, h, l, co, a) => { const t = lim(h / l, 0, 1); return abs(co) * t * t * (3 - 2 * t) > (c.m.a + a) / 2 + .25; };
   const desvio = (c, s) => { if (!c.cd) return c.orilla || 0; const t = lim((s - c.cs) / c.cd, 0, 1); return c.co * (1 - t * t * (3 - 2 * t)) + (c.orilla || 0); };
   const enRuta = (c, q, out) => { const r = c.r; let i = r.length - 1; while (i && q < r[i].o + r[i].a) i--; const { p, o } = r[i]; if (p.carril) return enCalle(p.D, q - o, p.o + (p.D === c.F.D || c.cD === p.D ? desvio(c, q) : 0), out); return enPaso(p, q - o, out); };
   const e1 = [0, 0], e2 = [0, 0];
@@ -187,25 +191,30 @@ window.__flujo = (opciones) => {
     for (let i = floor((x0 - 14) / 200); i <= floor((x1 + 14) / 200); i++) for (let j = floor((y0 - 14) / 200); j <= floor((y1 + 14) / 200); j++) for (const k of PAR.get(i + "," + j) || []) { const [m, s, o] = proyecta(e, paradas[k], paradas[k + 1]); if (m > 14 || o * D.g < 1 || s <= 0 || s >= e.L) continue; const u = D.g > 0 ? s : e.L - s; if (u > D.s0 + 14 && !l.some((q) => abs(q.s - u) < 18)) l.push({ s: min(u, D.s1 - 3), t: paradas[k + 2] }); } return l.sort((a, b) => a.s - b.s); };
   // el camión se para en su parada, tapa el carril y sigue
   function sube(c, F, s) { for (const q of paradasDe(F.D)) { if (c.hizo === q || q.s < s - .5) continue; if (q.s - s < .8 && c.v < .15) { if (c.en !== q) { c.en = q; c.llego = T; } if (T - c.llego > 9 + c.id % 10) { c.hizo = q; continue; } c.baja = true; c.quieto = 0; } return cerca(q.s - s, 0, .1); } }
-  function anda(c) { c.estorbo = c.baja = false;
+  function anda(c) { c.estorbo = c.baja = false; c.tapa = 0;
     const cur = c.r[c.r.length - 1], p = cur.p, s = c.d - cur.o; let vm; hueco = 1e9; vl = 0; tope0 = 1; const mira = c.v * c.v / 4 + c.v * 1.6 + 12;
+    // lo que está parado en su carril y no se va a mover: le deja lugar para rodearlo; ante el rojo, espera como todos
+    const aire = c.L > 7 ? 13 : 7.6, tapa = (h, falta) => { if (h > aire + 3 || p.D.n < 2 || c.tapa) return; const K = p.sal[0], B = K && K.J.br[K.j]; if (falta < 25 && B && B.ctl === 3 && estado(K.J, B.fase) !== 2) return; c.tapa = max(.1, h); };
     const lista = (q, s0) => { // el de adelante en una pieza que empieza a s0 metros de mi defensa
-      const l = q.l, i = l.indexOf(c); if (i > 0) { const g = l[i - 1]; cerca(sEn(g, q) - g.L - s, g.v, c.gq); return true; } if (i < 0 && l.length) { const g = l[l.length - 1]; cerca(s0 + sEn(g, q) - g.L - (q.carril ? q.a : 0), g.v, c.gq); return true; } return false; };
-    const estorba = (q, base) => { if (q.est) for (const e of q.est) if (e.b > base - .5 && !pisa(e, e.a - base, c)) { if (!e.pie && e.a - base < 14) c.estorbo = true; cerca(e.a - base, e.v, e.pie ? .7 : 1.4); } };
+      const l = q.l, i = l.indexOf(c); if (i > 0) { const g = l[i - 1], h = sEn(g, q) - g.L - s; if (g.varado) tapa(h, q.b - s - h); cerca(h, g.v, g.varado ? aire : c.gq); return true; } if (i < 0 && l.length) { const g = l[l.length - 1]; cerca(s0 + sEn(g, q) - g.L - (q.carril ? q.a : 0), g.v, c.gq); return true; } return false; };
+    const estorba = (q, base) => { if (q.est) for (const e of q.est) if (e.b > base - .5 && !pisa(e, e.a - base, c)) { const h = e.a - base; if (!e.pie && h < 14) c.estorbo = true; if (!e.pie && e.v < .3) { q.D.presa = T; tapa(h, q.b - e.b); } cerca(h, e.v, e.pie ? .7 : q.D.n > 1 ? aire : 1.4); } };
     if (p.carril) {
       const F = p, D = F.D; vm = D.e.vel * c.gana; const u = D.g > 0 ? 1 : -1; for (const [q, v] of D.e.lento) { const x = (u > 0 ? q : D.L - q) - s; if (x > -c.L * .6 && x < mira) vm = min(vm, sqrt(v * v + 3.6 * max(0, x))); }
-      if (c.m.entrega && !c.cd) descarga(c, F, s); if (c.m.l > 9 && F.i === D.n - 1 && !c.cd && !c.ok) sube(c, F, s); lista(F, 0); if (c.G0) { const l = c.G0.l, i = l.indexOf(c); if (i > 0) { const g = l[i - 1]; cerca(sEn(g, c.G0) - g.L - s, g.v); } if (c.d - c.L > c.cs + c.cd * .8) { quita(l, c); c.G0 = null; } } estorba(F, s);
+      if (c.m.entrega && !c.cd) descarga(c, F, s); if (c.m.l > 9 && F.i === D.n - 1 && !c.cd && !c.ok) sube(c, F, s); lista(F, 0); if (c.G0) { const l = c.G0.l, i = l.indexOf(c); if (i > 0) { const g = l[i - 1], h = sEn(g, c.G0) - g.L - s; if (!presa(p.D) || !junto(c, c.d + h - c.cs, c.cd, c.co, g.m.a)) cerca(h, g.v); } if (c.d - c.L > c.cs + c.cd * .8) { quita(l, c); c.G0 = null; } } estorba(F, s);
       const falta = F.b - s; if (c.o === -1) decide(c, F);
       if (c.o >= 0 && !c.K && !c.cd) cambia(c, F, s, falta, true); if (c.o >= 0 && !c.K && falta < max(14, c.v * 2.2)) { const l = F.sal; c.K = sortea(l, c); c.o = c.K ? c.K.o : -2; }
       const del = F.l[F.l.indexOf(c) - 1]; if (F.limpia && del && del.v < 2) { const r = sEn(del, F) - del.L; for (const [a, b] of F.limpia) if (s < a && r > a && r < b + c.L + 1) cerca(a - s, 0, .3); }
       // si un camión va a barrer este carril al dar la vuelta, no se le arrima
       if (F.barre && !c.ok && falta > 9) for (const K of F.barre) for (const P of K.J.ok) if (P.K === K && P.c.L > 6 && P.c.r.some((q) => q.p === K.F)) cerca(falta - 9, 0, .3);
       const primero = !del || del.ok || del.r[del.r.length - 1].p !== F;
+      // a quien lleva rato detrás de algo parado, el carril de junto le da el paso: de uno en uno
+      if (F.cede && T - F.cedeT < .5 && F.cede !== c && !c.tapa) { const g = F.cede, h = sEn(g, F.cedeA) - g.L - 2.4 - s; if (g.F === F.cedeA && h > c.v * c.v / 5 + .5 && h < 45) cerca(h, 0, .3); }
       if (c.K && !c.ok && !c.baja) { const f = falta; if (f < 2.2 && c.v < 1.2 && !c.paro) { c.paro = true; c.lleg = T; } if (primero && !(c.cd && c.d + f < c.cs + c.cd) && f < c.v * c.v / 4 + c.v * .7 + 5 && puede(c, f)) {} if (f < 4 && c.v < .5) { c.esp += PASO; if (c.quieto > 50 && c.no === 4 && primero && F.sal.length > 1 && (c.otra || 0) < T) { c.otra = T + 12; const K = sortea(F.sal.filter((k) => k !== c.K), c); if (K) { c.K = K; c.o = K.o; if (c.K.J.prim === c) c.K.J.prim = null; } } if (c.esp > 22 && primero) { const J = c.K.J, q = J.prim, ve = (g) => { const b = J.br[g.K.j]; return b.ctl !== 3 || estado(J, b.fase) === 2; }; if (ve(c) && !q || q !== c && ve(c) && (!q.K || q.K.J !== J || !ve(q) || c.quieto > q.quieto + 25)) { J.prim = c; J.primT = T; } } } }
       else if (c.ok) { const B = c.K.J.br[c.K.j]; if (falta > 0 && ((B.ctl === 3 && estado(c.K.J, B.fase) !== 2 && falta > c.v * c.v / 6 + 2.3) || (c.quieto > 1.2 && c.v < .3 && T - c.ok.t > 1.2))) revoca(c); }
       if (!c.ok && c.o !== -2 && !(c.o === -1 && (!D.J1 || !activos.has(D.J1)))) cerca(falta, 0, .25);
       if (c.ok) paso(c, c.K, -falta, mira, falta);
       if (D.n > 1 && !c.cd && !c.ok && (c.sig -= PASO) < 0) { c.sig = 1.5 + dado() * 2; if (c.v < vm * .7 && hueco < 40 && falta > 40) cambia(c, F, s, falta, false); }
+      c.harto = c.tapa && c.v < .3 ? (c.harto || 0) + PASO : 0; c.varado = c.harto > 1 && !junto(c, c.tapa, vuelta(c), D.F[1].o - D.F[0].o, 1.9); if (c.harto > 6 && !c.cd && !c.ok) cambia(c, F, s, falta, false, true);
     } else { const D = p.G.D; vm = min(p.V[min(p.V.length - 1, ceil(s / p.L * (p.V.length - 1)) + 1)] * c.gana, D.e.vel); paso(c, p, s, mira, 0); }
     // velocidad: modelo de seguimiento con freno de emergencia
     const v = c.v; let a = 2 * (1 - (v / max(.3, vm)) ** 4); if (v > vm) a = max(a, -3.2); if (hueco < 1e8) { const h = max(.05, hueco - tope0 + .05), q = max(0, v * 1.05 + v * (v - vl) / 4.4); a = min(a, 2 * (1 - (v / max(.3, vm)) ** 4 - (q / h) ** 2)); if (hueco < tope0 + .06) a = min(a, -4); }
@@ -220,9 +229,12 @@ window.__flujo = (opciones) => {
     const tras = c.ok ? c.ok.tras : []; for (let k = tras.length - 1; k >= 0; k--) { const P = tras[k], g = P.c, q = !g.fuera && !P.muerto && zona(K, P.K, largo(c, g)); if (!q) { tras.splice(k, 1); continue; } const sg = vaEn(P), z = q.z, cola = sg - g.L; if (cola > z[3] + .2) { tras.splice(k, 1); continue; }
       if (q.t === 1) cerca(cola - s, g.v); else if (q.t === 2) { const h = (K.L - s) - (P.K.L - sg) - g.L; if (s < z[0] && h < z[0] - s) cerca(max(h, z[0] - s), h > z[0] - s ? g.v : 0, .6); else cerca(h, g.v); } else if (s < z[0] + .3) cerca(z[0] - s, 0, .5); }
   }
-  function cambia(c, F, s, falta, debe) {
-    const D = F.D, l = max(13, c.v * 2.6) + (c.L > 7 ? 8 : 0); if (falta < l + 3 || s - c.L < F.a + 1) return; const van = debe ? D.F.filter((f) => f.sal.some((K) => K.o === c.o)).map((f) => f.i) : [F.i - 1, F.i + 1].filter((i) => i >= 0 && i < D.n); if (!van.length) return; const meta = debe ? van.reduce((a, b) => abs(b - F.i) < abs(a - F.i) ? b : a) : van[floor(dado() * van.length)], i = F.i + Math.sign(meta - F.i), G = D.F[i]; if (i === F.i) return;
-    let k = G.l.findIndex((g) => (sEn(g, G) ?? -1e9) < s); if (k < 0) k = G.l.length; const ad = G.l[k - 1], at = G.l[k], ha = ad ? sEn(ad, G) - ad.L - s : 1e9, hb = at ? s - c.L - sEn(at, G) : 1e9; if (ha < 1.8 + max(0, c.v - (ad ? ad.v : 0)) * 1.4 + c.v * .35 || hb < 1.8 + max(0, (at ? at.v : 0) - c.v) * 1.8 + (at ? at.v : 0) * .45) return; if (!debe && ha < hueco + 12) return; if (G.est && G.est.some((e) => e.b > s - c.L && e.a < s + max(14, c.v * c.v / 4 + c.v * 1.5 + 4))) return;
+  function cambia(c, F, s, falta, debe, rodea = false) {
+    const D = F.D, alto = presa(D) && hueco < 40 && vl < 2, l = alto && c.v < 3 ? vuelta(c) : max(13, c.v * 2.6) + (c.L > 7 ? 8 : 0); if (falta < l + 3 || s - c.L < F.a + 1) return; const van = debe ? D.F.filter((f) => f.sal.some((K) => K.o === c.o)).map((f) => f.i) : [F.i - 1, F.i + 1].filter((i) => i >= 0 && i < D.n); if (!van.length) return; const meta = debe ? van.reduce((a, b) => abs(b - F.i) < abs(a - F.i) ? b : a) : van[floor(dado() * van.length)], i = F.i + Math.sign(meta - F.i), G = D.F[i]; if (i === F.i) return;
+    // sin lugar para librar a quien está parado adelante se quedaría a medias, tapando los dos carriles
+    if (alto && !junto(c, hueco, l, F.o - G.o, 1.9)) return;
+    let k = G.l.findIndex((g) => (sEn(g, G) ?? -1e9) < s); if (k < 0) k = G.l.length; const ad = G.l[k - 1], at = G.l[k], ha = ad ? sEn(ad, G) - ad.L - s : 1e9, hb = at ? s - c.L - sEn(at, G) : 1e9; if (rodea && c.harto > 14) { G.cede = c; G.cedeT = T; G.cedeA = F; }
+    if (ha < 1.8 + max(0, c.v - (ad ? ad.v : 0)) * 1.4 + c.v * .35 || hb < 1.8 + max(0, (at ? at.v : 0) - c.v) * 1.8 + (at ? at.v : 0) * .45) return; if (rodea ? ha < l * .7 : !debe && ha < hueco + 12) return; if (G.est && G.est.some((e) => e.b > s - c.L && e.a < s + max(14, c.v * c.v / 4 + c.v * 1.5 + 4))) return;
     // no hay lugar si alguien de dos carriles más allá viene al mismo
     if (at && at.cd && at.G0 || ad && ad.G0 && ad.G0 !== F && ha < 6) return;
     G.l.splice(k, 0, c); c.G0 = F; c.F = G; const t = c.r[c.r.length - 1]; t.p = G; c.cs = c.d; c.cd = l; c.co = F.o - G.o; c.cD = D; c.lado = Math.sign(i - F.i) < 0 ? 1 : -1; if (!debe) { c.o = -1; c.K = null; } if (c.o >= 0) c.K = G.sal.find((K) => K.o === c.o) || null;
