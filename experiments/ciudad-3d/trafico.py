@@ -6,9 +6,9 @@ y quién hace alto: la calle menor, o «uno y uno» entre iguales. Dos avenidas 
 
 t{i}-{j}.gz, varint; metros por ocho desde la esquina de la losa. Primero los cruces: x, y, tipo (1 semáforo, 2 glorieta, 4 el semáforo es nuestro), brazos; por brazo: a qué distancia se para (m por 4), control * 8 + fase,
 qué salidas tiene (bits). Luego los nombres de calle (bytes y texto, uno por renglón) y las calles: cruce donde empieza (diferencia con la anterior), cruce donde acaba (menos el de inicio; el número de cruce es corrido en toda la ciudad, y el indice dice con cuál empieza cada losa),
-brazo de inicio + 16 * brazo de fin, banderas (clase - 5; + 8 un sentido, 16 enlace, 32 glorieta, 64 privada; + 128 * nivel, 0 túnel, 1 suelo, 2 puente; + 512 y 1024 si trae flechas de ida y de vuelta), carriles de ida + 8 * de vuelta, ancho de carril (cm / 5), velocidad (km/h / 5), nombre,
+brazo de inicio + 16 * brazo de fin, banderas (clase - 5; + 8 un sentido, 16 enlace, 32 glorieta, 64 privada; + 128 * nivel, 0 túnel, 1 suelo, 2 puente; + 512 y 1024 si trae flechas de ida y de vuelta; + 2048 si va un nivel más abajo o más arriba: un túnel bajo otro, un puente sobre otro), carriles de ida + 8 * de vuelta, ancho de carril (cm / 5), velocidad (km/h / 5), nombre,
 flechas (3 bits por carril de izquierda a derecha: 4 izquierda, 2 derecho, 1 derecha) y los puntos (dx, dy). Al final, las vueltas que rodean algo: cruce, brazo de entrada + 16 * de salida, y sus puntos."""
-import collections, gzip, hashlib, json, math, sys, time
+import collections, gzip, hashlib, json, math, re, sys, time
 from pathlib import Path
 import numpy as np
 from scipy.sparse import coo_matrix
@@ -51,7 +51,7 @@ for w in W.values():
     q = Tramo(); q.n = [nid[n] for n in w['nodes'] if n in nid]; q.cl = cl; q.lig = h.endswith('_link'); q.ring = t.get('junction') in ('roundabout', 'circular'); q.vivo = True
     if len(q.n) < 2: continue
     o = t.get('oneway'); q.uno = o in ('yes', '1', 'true', '-1', 'reversible') or q.ring or (h == 'motorway' and o != 'no'); q.priv = t.get('access') in ('private', 'permit', 'customers') or t.get('motor_vehicle') == 'private'
-    q.niv = 1 if t.get('bridge', 'no') != 'no' else -1 if t.get('tunnel', 'no') not in ('no', 'culvert') else 0; q.wa = q.wb = w['id']; q.nom = [(0, t.get('name', ''))]; v = t.get('maxspeed', ''); q.vel = [(0, int(v) if v.isdigit() else 0)]
+    q.niv = 1 if t.get('bridge', 'no') != 'no' else -1 if t.get('tunnel', 'no') not in ('no', 'culvert') else 0; q.niv *= 2 if re.fullmatch(r'-?[2-5]', t.get('layer', '')) and (t['layer'][0] == '-') == (q.niv < 0) else 1; q.wa = q.wb = w['id']; q.nom = [(0, t.get('name', ''))]; v = t.get('maxspeed', ''); q.vel = [(0, int(v) if v.isdigit() else 0)]
     n, f, b = ent(t.get('lanes')), ent(t.get('lanes:forward')), ent(t.get('lanes:backward')); q.tf, q.tb = giros(t.get('turn:lanes:forward') or t.get('turn:lanes')), giros(t.get('turn:lanes:backward'))
     if q.uno: q.f, q.b = n, 0
     else: q.tf = giros(t.get('turn:lanes:forward')); q.f, q.b = (f or (n - b if n and b else (n + 1) // 2)), (b or (n - f if n and f else n // 2)); q.f, q.b = max(q.f, 0), max(q.b, 0)
@@ -360,7 +360,7 @@ for q in orden:
     s.v(len(calles[q])); u = 0
     for i in sorted(calles[q], key=lambda i: gid[quien(T[i].n[0])]):
         t = T[i]; ca, cb = quien(t.n[0]), quien(t.n[-1]); s.v(gid[ca] - base[q] - u); u = gid[ca] - base[q]; s.z(gid[cb] - gid[ca]); s.v(brazo[i, 0] + 16 * brazo[i, 1]); fl = t.tf is not None and any(t.tf); fb = t.tb is not None and any(t.tb)
-        s.v(t.cl - 5 + 8 * t.uno + 16 * t.lig + 32 * t.ring + 64 * t.priv + 128 * (t.niv + 1) + 512 * fl + 1024 * fb); s.v(t.f + 8 * t.b); s.v(round(t.par * 20)); s.v(vel(t) // 5); s.v(noms[masde(t.nom)])
+        s.v(t.cl - 5 + 8 * t.uno + 16 * t.lig + 32 * t.ring + 64 * t.priv + 128 * (min(1, max(-1, t.niv)) + 1) + 512 * fl + 1024 * fb + 2048 * (abs(t.niv) > 1)); s.v(t.f + 8 * t.b); s.v(round(t.par * 20)); s.v(vel(t) // 5); s.v(noms[masde(t.nom)])
         for l in ([t.tf] if fl else []) + ([t.tb] if fb else []): s.v(sum(v << 3 * j for j, v in enumerate(l)))
         p = np.round((simple(PT[i], .22) - [ox, oy]) * 8).astype(int); s.v(len(p)); a = b = 0
         for g, h in p: s.z(g - a); s.z(h - b); a, b = g, h
