@@ -258,7 +258,7 @@ node experiments/ciudad-3d/camellones.mjs --escribe   # after it: cuts the raise
 node experiments/ciudad-3d/camellones.mjs --solo 4230,-8130,260 --angosta .3 --escribe   # instead, when only a few streets moved: just the medians within 260 m, kept down to 0.6 m wide
 python3 experiments/ciudad-3d/juego/mapa.py   # after it too: the game's street search is read from the traffic tiles; check.sh fails if it's stale
 python3 experiments/ciudad-3d/paradas.py ~/Movies/agua-gdl/ciudad-3d/osm-trafico/nodos.json web/capas-3d/trafico/paradas.bin
-node experiments/ciudad-3d/trafico_prueba.mjs -4022,452,350 10   # ten minutes of traffic without a browser: overlaps, red lights run, stuck cars
+node experiments/ciudad-3d/trafico_prueba.mjs -4022,452,350 10   # ten minutes of traffic without a browser: overlaps, red lights run, stuck cars; the same --semilla gives the same run
 ```
 
 - **Real, from OpenStreetMap:** streets, directions, lanes (guessed from the street's class where the count is missing), turn bans, bus stops and 889 of the 1,091 signalled crossings. The rest are ours, where two
