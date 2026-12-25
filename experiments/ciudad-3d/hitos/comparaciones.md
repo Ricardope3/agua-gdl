@@ -604,3 +604,13 @@ Contra la versión anterior, por turnos: en la Mac, de −0.3 a +1.0 ms; en tama
 Son dibujo: los lados y las partes de atrás que no salen en fotos (la espalda de la cuña y del Centro de Congresos, el norte y el oriente de la UP, el patio y tres lados de la Rectoría), las alturas, los árboles, las celdas solares y la gente. La entrada peatonal de la UP no se puso porque no se encontró su lugar. El edificio naranja del Tec (EIAD), el auditorio del ITESO y el Poliforum siguen como cajas.
 
 Contra la versión anterior, por turnos: en la Mac, la entrada +0.5 ms, el ITESO +0.1, la cuña +0.7, la UP +0.6; en tamaño de teléfono, de noche, de +0.1 a +0.3. La primera medida del ITESO en la Mac salió en +5.0, con otros programas trabajando; al repetirla, +0.1. `choques.mjs` en las siete construcciones: ningún coche entró; 61 pedazos no se probaron porque otros los rodean. Andares, la Plaza de Armas y una farmacia se ven igual que en `main`, de día y de noche. Sin probar en un teléfono de verdad.
+
+## La plaza sobre el Periférico Norte, frente al CUCEA (24 dic 2026)
+
+No se hornea: la arma `web/guadalajara-3d-parres.js` en la página. Está encima del túnel que hunde `desnivel/` en (-3376, 7596), al poniente del retorno. Antes ahí se veían dos calles pintadas que en realidad van por abajo.
+
+- **Medida:** cuatro cuadros de Esri World Imagery (nivel 19, 14 cm por pixel), empatados con los puntos de OpenStreetMap de las mismas calles. Las formas se leyeron a ojo en la foto, y `m(a, b)` pasa sus pixeles a metros del mapa.
+- **Ronda 1:** el patio redondo salía medio enterrado porque el suelo sube. Ahora se apoya en su punto más alto.
+- **Ronda 2:** de lejos los pisos se apagan y volvía a verse la calle pintada. La versión de lejos lleva su propio piso liso. De noche la luz no salía de ningún lado: ahora cuelgan lámparas de las pérgolas.
+
+Es dibujo: los 3 m de alto, los postes, las lámparas, la banca y la especie de los cuatro árboles. No se copiaron las manchas claras del piso ni las estructuras oscuras de en medio, que en la foto no se distinguen. No se encontró el nombre de la plaza, así que no lleva letrero.
