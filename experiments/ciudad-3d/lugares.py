@@ -143,6 +143,7 @@ def clase(q, ha):
 CONOCIDAS = {llano(k) for k in 'Americana|Arcos Vallarta|Providencia 1a Sección|Chapalita|Analco|Mezquitán|Oblatos|Huentitán El Bajo|Jardines del Bosque|Ciudad Granja|Miravalle|Lomas de Polanco|Las Pintas|Santa Anita|Tesistán|San Juan de Ocotán|Atemajac del Valle|Constitución|Jardines de Tabachines|La Estancia|Las Arboledas|Ciudad del Sol|Puerta de Hierro|Valle Real|Santa Margarita|Santa Cecilia|Del Fresno|Moderna|Ladrón de Guevara|Las Águilas|La Calma|Loma Dorada|Independencia|San Andrés|Tetlán|Seattle|La Tuzanía|Ciudad Bugambilias|Mexicaltzingo|Monraz|El Batán|Nextipac|Coyula|San Martín de Las Flores|Las Juntas|Zapopan Centro|Santa Teresita|El Colli Urbano|Hacienda Santa Fe|Jardines Universidad|Colinas de San Javier|El Retiro|Polanco|Zalatitán|Toluquilla|Jardines Alcalde|Hacienda Santa Fe|Villas de San Juan|El Salto|San Gaspar de Las Flores|Puente Grande|San Sebastián El Grande|Santa Cruz del Valle|San José del Quince|Las Pintitas|San Agustín|Tlajomulco de Zúñiga|Nuevo México|Miramar|Santa Ana Tepetitlán|Colinas de la Normal|La Huerta|Jardines de la Paz|La Perla'.split('|')}
 TAMBIEN = {'Parque Agua Azul': [(-87, -1108)]}   # un sitio más para el nombre, donde llega su botón: aquí, la entrada
 CENTRO = {'Bosque Los Colomos': (-4565, 3773)}   # su orilla abarca lomas sin árboles: el nombre va sobre el bosque, no a la mitad de la orilla
+AQUI = [(llano('Parroquia de Santiago Apóstol'), (11291, -5023))]   # como YA, pero solo la que está ahí: hay otra parroquia con el mismo nombre
 LARGOS = []; V = []   # nombre, tipo, rango, peso, puntos
 for f in ('verde', 'turismo', 'historia', 'cultura', 'servicios', 'compras', 'templos', 'sueltos', 'buscados'):
     for q in osm(f):
@@ -165,6 +166,7 @@ for f in ('verde', 'turismo', 'historia', 'cultura', 'servicios', 'compras', 'te
         if nombre in CENTRO and P is not None: P = P[np.hypot(*(P - CENTRO[nombre]).T).argsort()]
         if P is None:
             o = q.get('center') or (b and {'lat': (b['minlat'] + b['maxlat']) / 2, 'lon': (b['minlon'] + b['maxlon']) / 2}) or q; P = np.array([pts(o['lon'], o['lat'])]).reshape(1, 2)
+        if any(k == kq and np.hypot(*(P.mean(0) - q0)) < 90 for kq, q0 in AQUI): continue
         if len(nombre) > 44 and k not in FIJO: LARGOS.append(nombre); continue
         if re.fullmatch(r'(parque|jard[ií]n|plaza|glorieta|mercado|unidad deportiva|parque lineal|hospital|panteon|cementerio|lago|presa)( municipal| infantil)?', llano(nombre)): continue
         V.append([nombre, tipo, rango, ha, P])
