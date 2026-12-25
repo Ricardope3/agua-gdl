@@ -101,6 +101,10 @@ for e in act: porh[hoja[e]].append(e)
 flojas=[h for h,es in porh.items() if max(np.maximum(abs(o[A[es]]),abs(o[B[es]])))<.6]   # las que ni a sesenta centímetros llegan van al ras, pintadas
 for h in flojas: hoja[porh.pop(h)]=-1
 act=np.array([e for e in act if hoja[e]>=0]); T=cKDTree(c0[act]); print('hojas al ras',len(flojas),'quedan',len(porh))
+# al pie de una rampa, por donde los coches dan la vuelta, no hay pretil: el centro y a cuántos metros
+SIN_PRETIL=[((-4036.,-1442.7),3.),((-3853.9,-1050.),5.),((-3853.4,-1110.),5.)]
+# ni barrera en medio cuando los dos sentidos ya casi van al ras y no cabe: las vías y a qué altura empieza
+SIN_BARRERA={125711848:1.3,834816976:1.3}
 # ---- anchos: los de sus carriles, y menos del lado donde otra calle va pegada a distinta altura ----
 RW=np.array([medio(w['t'],mw[i]) for i,w in enumerate(W)]); oe=(o[A]+o[B])/2; vivo=np.zeros(len(A),bool); vivo[act]=True
 lado=np.repeat(RW[de][:,None],2,1); TT=cKDTree(c0); arriba=np.zeros(len(A),bool); arriba[act]=np.minimum(o[A[act]],o[B[act]])>4.3; apretadas=0
@@ -126,10 +130,10 @@ for e,js in zip(act,TT.query_ball_point(c0[act],15)):   # lado 0, la derecha; 1,
             r_=(D-.8-(.45 if vivo[j] else 0))*w1/(w1+w2)
         r_=max(1.9,r_)
         if r_<lado[e,k_]-.01: lado[e,k_]=r_; apretadas+=1
-# donde una entrada se junta, el tránsito la abre hacia afuera y el eje se queda: vía, metros antes de su final y cuánto piso lleva a la derecha
-for v_,(m_,r_) in {688489143:(50,4.4)}.items():
-    es=[e for e in act if W[de[e]]['id']==v_]
-    if es: f_=xy[B[max(es)]]; q=[e for e in es if np.hypot(*(c0[e]-f_))<m_]; lado[q,0]=np.maximum(lado[q,0],r_); print('entrada con más piso',v_,len(q),'pedazos')
+# donde el tránsito no va por el centro de la rampa, el piso lo sigue: vía, dónde y a cuántos metros a la redonda, cuánto piso lleva a la derecha. 688489143, una entrada que se junta y se abre hacia afuera; 356682093, los carriles van metro y medio a la derecha del trazo; 834816976, el pie de Mariano Otero
+for v_,x_,y_,m_,r_ in ((688489143,-3453.,7598.,50,4.4),(356682093,-3516.,-1283.,60,7.),(834816976,-4022.6,-1437.7,9,3.95)):
+    q=[e for e in act if W[de[e]]['id']==v_ and np.hypot(*(c0[e]-(x_,y_)))<m_]; lado[q,0]=np.maximum(lado[q,0],r_); print('piso a la medida del tránsito',v_,len(q),'pedazos')
+    if not q: raise SystemExit(f'ya no hay rampa de la vía {v_} en ({x_:.0f}, {y_:.0f})')
 grado=collections.Counter(); [grado.update((int(A[e]),int(B[e]))) for e in act]
 def sigue(n): return grado[int(n)]==2
 # en cada punto que no es horquilla los dos pedazos comparten ancho, y el ancho cambia poco a poco (15 cm por metro)
@@ -319,7 +323,7 @@ for (k,t,an,a),tz in zip(PARTES,HONDO):
                 if t==3:
                     if not any(q.tiene(*(m_+n_*.3)) for q in AIRE.get(k,())): f_=6 if tz and k in BAJO else 0   # de techada a techada no hay boca; si el techo cambia de altura, un escalón
                     elif tz and (otra(k,m_-n_*.3,(zz[i]+zz[j])/2) or 0)>3: f_=0   # la de arriba también va abierta: su canto lo lleva ella
-            elif abs(oo)<.18: f_=0
+            elif abs(oo)<.18 or abs(oo)<1.1 and any(np.hypot(*(m_-q))<r for q,r in SIN_PRETIL): f_=0
             elif vecina(k,m_+n_*.5,(zz[i]+zz[j])/2): f_=0
             else:
                 f_={0:1,1:1,2:2,3:3}[t]; dz=otra(k,m_+n_*.3,(zz[i]+zz[j])/2) if t==2 else None
@@ -415,7 +419,7 @@ for e in sorted(pt,key=lambda e:pt[e][1]):
 print('camellones angostados al hueco libre',q_)
 for e in sorted(pt,key=lambda e:(de[e],e)):
     p,w=pt[e]; zo=piso_de(hoja[e])(p[None])[0]; q=(p[0],p[1],pega(zo[0],zo[1],p[None])[0],w,e)
-    if abs(zo[1])<.25: continue
+    if abs(zo[1])<SIN_BARRERA.get(W[de[e]]['id'],.25): continue
     if BAR and de[BAR[-1][-1][4]]==de[e] and e-BAR[-1][-1][4]<=2 and (BAR[-1][-1][3]>.9)==(w>.9) and np.hypot(BAR[-1][-1][0]-p[0],BAR[-1][-1][1]-p[1])<14: BAR[-1].append(q)
     else: BAR.append([q])
 BAR=[b for b in BAR if len(b)>1]; print('camellones',len(BAR),round(sum(np.hypot(b[i+1][0]-b[i][0],b[i+1][1]-b[i][1]) for b in BAR for i in range(len(b)-1))),'m',round(time.time()-t0,1))
