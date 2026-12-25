@@ -178,6 +178,17 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 - `J.entra(q)` in `web/juego/juego.js` waits for the tile, then `aPie()` finds the nearest free spot off the roadway facing open space, and `enCoche()` the nearest clear street within 420 m. On foot there are no missions, wanted level or car, and stalls (`C.solidos` kind 1) taller than 60 cm block the way; a car still knocks them over.
 - After touching any of this or adding a place, run `node experiments/ciudad-3d/juego/pruebas/recorre.mjs --como pie --solo NAME --carpeta DIR`, then `--como coche`, and look at the pictures: the test does not notice a start that faces a wall.
 
+- **Raised floors:** whoever walks stands on the ground, the pavements, the floors of `__pisos` and what a place adds to `C.altos`, a list of functions `(x, y) => metres above the ground`. A model that
+  draws a floor higher than that needs its function there, or the walker sinks: La Estampida's lawn and mound did (25 Dec 2026).
+- **Where the walk starts:** the place's whole front in view on a phone, no tree or post before it; `ENTRA` in `guadalajara-3d.js` fixes the spot. Look at `recorre.mjs`' pictures, since it passes a start that faces the wrong way.
+
+## What a place may cost
+
+Each new place may add 1.2 ms to a frame on the desktop and 1 ms on the phone's screen, measured with `puerta.mjs` against the live version, from its button and from where the walk starts.
+
+- **One exception, the Feria del Cartón:** switched on, it adds up to 1.4 ms inside the aisle on the desktop (0.6 ms on the phone's screen), because there the stalls fill the screen on both sides. It was accepted on
+  25 Dec 2026 because it stays off until someone turns it on; off, it adds 0.0 to 0.1 ms.
+
 ## Plants on the dams (`humedales.py`, `web/ciudad-humedales.webp`)
 
 - `humedales.py` reads the Sentinel-2 windows already in `experiments/satelite/el-salto/cache` (gitignored; it downloads nothing) and writes a 187 KB image for two dams and the land around El Ahogado. Red: how much of the six dates each 10 m pixel was not open water. Green: how dry. Blue: how bright. The ground shader reads it only where the map already paints water (`humedal()` in the core; its two boxes, `HUM` and `HUV`, must match what the script prints).
