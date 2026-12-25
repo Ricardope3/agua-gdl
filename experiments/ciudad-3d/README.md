@@ -144,7 +144,7 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 - **In the driving game** (`web/juego/mundo.js`) the same floors hold the cars, the officers and the camera: `piso(x, y, z)` is the floor, `contra` adds walls, parapets and
   pillars, `rayo` stops at slabs, and `otro(…)` says whether two bodies are on different levels (measured from each one's own ground, so a hill isn't a bridge). After changing
   `niveles.gz`, `forma.py` or any of these, run `node experiments/ciudad-3d/juego/pruebas/pisos.mjs` (ten seconds, no browser): it drives every lane of every crossing, sends a
-  patrol down behind the car and throws it at the walls. Its `SABIDO` lists the drawing faults still open. Missions (`ruta.js`) still route around tunnels.
+  patrol down behind the car and throws it at the walls. It also walks the ground streets that pass under a bridge or beside a ramp: nothing overhead may wall them off. Its `SABIDO` lists the drawing faults still open. Missions (`ruta.js`) still route around tunnels.
 
 ## On foot or by car from any place («A pie», «En coche»)
 

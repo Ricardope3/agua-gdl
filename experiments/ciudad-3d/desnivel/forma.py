@@ -102,7 +102,7 @@ flojas=[h for h,es in porh.items() if max(np.maximum(abs(o[A[es]]),abs(o[B[es]])
 for h in flojas: hoja[porh.pop(h)]=-1
 act=np.array([e for e in act if hoja[e]>=0]); T=cKDTree(c0[act]); print('hojas al ras',len(flojas),'quedan',len(porh))
 # al pie de una rampa, por donde los coches dan la vuelta, no hay pretil: el centro y a cuántos metros
-SIN_PRETIL=[((-4036.,-1442.7),3.),((-3853.9,-1050.),5.),((-3853.4,-1110.),5.)]
+SIN_PRETIL=[((-4036.,-1442.7),3.),((-3853.9,-1050.),5.),((-3853.4,-1110.),5.),((-3861.5,-1111.),3.),((-3853.8,-1044.),2.),((-3861.9,-1044.),2.)]
 # ni barrera en medio cuando los dos sentidos ya casi van al ras y no cabe: las vías y a qué altura empieza
 SIN_BARRERA={125711848:1.3,834816976:1.3}
 # ---- anchos: los de sus carriles, y menos del lado donde otra calle va pegada a distinta altura ----
@@ -196,12 +196,12 @@ class Piso:   # la altura en cualquier punto de una hoja: la de su calle más ce
         return r
 # ---- partes: rampas, claros y zanjas ----
 W_=[w['t'] for w in W]; uno=np.array([un_sentido(t) for t in W_])
-relleno=collections.defaultdict(list)
+relleno=collections.defaultdict(list); entre=collections.defaultdict(list)   # entre: de qué dos pedazos es cada relleno
 for e,l in parj.items():
     for f_,D,h_ in l:
         if hoja[e]<0 or hoja[f_]!=hoja[e]: continue
         k_=0 if D>0 else 1; mio=ANCHO[e,:,k_].mean(); j_=k_ if dirn[e]@dirn[f_]<0 else 1-k_; hueco=abs(D)-mio-ANCHO[f_,:,j_].mean()-2*GU
-        if hueco<(8. if sg[e]<0 else 3.6) and abs(D)>1.2: q=np.array([xy[A[e]],xy[B[e]],xy[A[f_]],xy[B[f_]]]); m=q.mean(0); q=q[np.argsort(np.arctan2(q[:,1]-m[1],q[:,0]-m[0]))]; relleno[hoja[e]].append([np.r_[q,q[:1]]])
+        if hueco<(8. if sg[e]<0 else 3.6) and abs(D)>1.2: q=np.array([xy[A[e]],xy[B[e]],xy[A[f_]],xy[B[f_]]]); m=q.mean(0); q=q[np.argsort(np.arctan2(q[:,1]-m[1],q[:,0]-m[0]))]; relleno[hoja[e]].append([np.r_[q,q[:1]]]); entre[hoja[e]].append((e,f_))
 print('parejas',sum(map(len,parj.values())),'rellenos',sum(map(len,relleno.values())),round(time.time()-t0,1))
 # ---- arriba de qué pasa cada pedazo: claros de puente y techos que hace la calle de arriba ----
 tren=pickle.load(open(S+'tren.pkl','rb')); claro=np.zeros(len(A),bool); claro[act]=np.minimum(o[A[act]],o[B[act]])>4.3
@@ -248,7 +248,7 @@ for k,fs in debajo.items():
         a=g.polis([p]).area()
         if a>4: BAJO.setdefault(k,[]).append((g.polis([p]),U_)); print('debajo de otra zanja: hoja',k,'bajo',sorted({int(hoja[f_]) for f_ in fs[np.hypot(*(c0[fs]-p[0].mean(0)).T)<12]}),'en',p[0].mean(0).round().astype(int).tolist(),'área',round(a))
 for k,(s,es) in SIL.items():
-    if sg[es[0]]>0: esp=es[claro[es]]; m=.6; tipos=(0,1); extra=[]
+    if sg[es[0]]>0: esp=es[claro[es]]; m=.6; tipos=(0,1); extra=[g.polis([q]).buf(m,3,2,1).wkb() for q,(e,f_) in zip(relleno[k],entre[k]) if claro[e] and claro[f_]]   # lo que junta dos claros también es claro: macizo sería un muro de lado a lado de la calle que pasa abajo
     else:
         esp=es[techo[es]]; m=2.6; tipos=(2,3); lo,hi=c0[es].min(0)-20,c0[es].max(0)+20; dentro=set(np.unique(de[es]).tolist())
         extra=[g.lineas([xy[t] for t in tiras(r)]).buf(w,3,2,1).wkb() for r,w,x,b_ in techos_extra if len(r) and b_ in dentro and (x>lo).all() and (x<hi).all()]+[g.lineas([np.array([a,b])]).buf(w,3,2,1).wkb() for a,b,w in TECHO_MAS if (np.array(a)>lo).all() and (np.array(a)<hi).all()]

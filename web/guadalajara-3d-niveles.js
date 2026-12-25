@@ -2,7 +2,7 @@
 // Por dónde van sale de OpenStreetMap; la altura se calculó con lo que una calle puede subir o bajar entre un cruce y otro, y las formas son de fotos, a ojo (experiments/ciudad-3d/desnivel).
 window.__niveles = async (C) => {
   "use strict";
-  const { gl, altura, chico } = C, bruto = await C.abre("/capas-3d/niveles.gz?v=8247dc46"), b = new Uint8Array(bruto), LADO = 640, VER = chico ? 1700 : 3200, FINO = chico ? 500 : 1100, TECHO = .9, GRUESO = 1.5, KERB = .26;
+  const { gl, altura, chico } = C, bruto = await C.abre("/capas-3d/niveles.gz?v=62fda0c5"), b = new Uint8Array(bruto), LADO = 640, VER = chico ? 1700 : 3200, FINO = chico ? 500 : 1100, TECHO = .9, GRUESO = 1.5, KERB = .26;
 
   // ---- lectura: enteros de largo variable; cada punto dice cuánto se aparta de seguir derecho. En ratos de dos milésimas, para no trabar la página ----
   let rato = performance.now(); const aire = async () => { if (performance.now() - rato > 2 && !globalThis.document?.hidden) await new Promise((r) => setTimeout(r)); rato = performance.now(); }, harto = () => performance.now() - rato > 2;
