@@ -113,7 +113,7 @@ body.vertical .fuentes { right: 60px; bottom: 70px; font-size: 1.05rem; max-widt
   const fuera = (m) => (d.cruces.sin_unir[m] + d.cruces.carga[m]).toLocaleString("es-MX");
   const NO = ` No incluye los reportes cuya colonia no se pudo ubicar en el mapa del SIAPA ni la carga de Zapopan del 1 nov hecha a nombre del SIAPA (fuera: ${fuera("G")} de Guadalajara y ${fuera("Z")} de Zapopan); las colonias sin color no tienen dato.`;
   document.getElementById("fuentes").textContent =
-    `Relieve, curvas y ríos: INEGI (CEM 3.0, Red Hidrográfica 1:50 000). Zonas: mapa del SIAPA. Cisternas: las de /cisternas (mapa de Tlaquepaque, respuesta de Zapopan, La Crónica y Milenio). ` +
+    `Relieve, curvas y ríos: INEGI (terreno a 5 m y CEM 3.0, Red Hidrográfica 1:50 000). Zonas: mapa del SIAPA. Cisternas: las de /cisternas (mapa de Tlaquepaque, respuesta de Zapopan, La Crónica y Milenio). ` +
     `Reportes: los que registraron Guadalajara (15 oct – ${fin(g.G)}) y Zapopan (15 oct – ${fin(g.Z)}), por cada mil habitantes (censo 2020); colonias de 500 habitantes o más.${NO} Cruces: Agua GDL.`;
 
   // Arrangements (after EveryCityMap's «deconstruct» view): each sheet eases toward its target position and scale

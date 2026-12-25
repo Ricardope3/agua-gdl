@@ -11,15 +11,17 @@ everycitymap.com, OSM building mapping). Both draw only layers the site already 
   1,200 × 900 PNG snapshots, one per layer). Arrangements: Junta,
   Pila, Cascada, Las 6 (a flat grid); plate shapes Placa, Orgánica (faded edges), Círculo; drag to orbit, Girar.
   «Animación» loops junta → pila → cascada → las 6 → pila, about 17 s.
-- `relieve-3d.html`: the same frame as a WebGL slab (no library), the terrain from INEGI's CEM 3.0 with earth walls
+- `relieve-3d.html`: the same frame as a WebGL slab (no library), the terrain from INEGI (5 m model, CEM 3.0 outside it) with earth walls
   like Qgis2threejs, colour relief × hillshade on top and switchable layers: zonas, reportes, ríos, curvas.
   Relief exaggeration ×1–×8 (×4 by default). Drag to orbit, wheel or pinch to zoom, arrow keys.
 - `comun.js`: loads the layers and paints each onto a canvas in Web Mercator over `VIEW` (−103.53, 20.50,
   −103.14, 20.80: SIAPA's zoned colonias with a margin). The relief image is /capas's `relieve.jpg`, placed by its
   own corners.
-- `datos/`: `alturas.bin` (Int16, 512 × 421 cells of 84.8 Web Mercator metres, about 79.3 m on the ground; 922–2,267 m), `color.jpg`, `sombra.jpg`. `prep.sh`
-  rebuilds them from INEGI's download (117 MB, not kept; the URL is in the script) with `rampa.txt`, /capas's
-  colour ramp; it reproduced `alturas.bin` byte for byte on 8 Dec (`cmp`).
+- `datos/`: `alturas.bin` (Int16, 512 × 421 cells of 84.8 Web Mercator metres, about 79.3 m on the ground; 933–2,266 m), `color.jpg`, `sombra.jpg`. `prep.sh`
+  rebuilds them, and /capas's `relieve.jpg` and `curvas.json`, from INEGI's CEM 3.0 (122 MB, not kept; the URL is in the
+  script) with the 5 m terrain of `experiments/ciudad-3d/terreno.py` over it, and `rampa.txt`, the colour ramp. Until
+  25 Dec 2026 `relieve.jpg` was made by hand and its shading was wrong: a small copy of it, three across and three
+  down, so false canyons crossed the city.
 
 ## Run
 

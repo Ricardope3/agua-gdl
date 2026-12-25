@@ -83,7 +83,7 @@ body.vertical .titulo-v { display: block; position: fixed; top: 70px; left: 60px
   const fuera = (m) => (d.cruces.sin_unir[m] + d.cruces.carga[m]).toLocaleString("es-MX");
   const NO = ` No incluye los reportes cuya colonia no se pudo ubicar en el mapa del SIAPA ni la carga de Zapopan del 1 nov hecha a nombre del SIAPA (fuera: ${fuera("G")} de Guadalajara y ${fuera("Z")} de Zapopan); las colonias sin color no tienen dato.`;
   document.getElementById("fuentes").textContent =
-    `Relieve: INEGI, Continuo de Elevaciones Mexicano 3.0 (30 m), de ${lo.toLocaleString("es-MX")} a ${hi.toLocaleString("es-MX")} m sobre el nivel del mar. Ríos: INEGI. Zonas: mapa del SIAPA. ` +
+    `Relieve: INEGI, terreno a 5 m y, lejos de la ciudad, Continuo de Elevaciones Mexicano 3.0, de ${lo.toLocaleString("es-MX")} a ${hi.toLocaleString("es-MX")} m sobre el nivel del mar. Ríos: INEGI. Zonas: mapa del SIAPA. ` +
     `Reportes: los que registraron Guadalajara (15 oct – ${fin(d.cruces.fin.G)}) y Zapopan (15 oct – ${fin(d.cruces.fin.Z)}), por cada mil habitantes (censo 2020), colonias de 500 habitantes o más.${NO} Cruces: Agua GDL.`;
 
   document.getElementById("fuentes-v").textContent = document.getElementById("fuentes").textContent;

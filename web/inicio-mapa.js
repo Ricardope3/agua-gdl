@@ -86,7 +86,7 @@
         ok();
       };
       i.onerror = () => ok();
-      i.src = "/capas/relieve.jpg";
+      i.src = "/capas/relieve.jpg?v=2";
     });
     return relieve;
   }

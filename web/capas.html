@@ -181,14 +181,14 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     </div>
     <p class="alturas" id="alturas"><span>1,200 m</span><span class="bar" aria-hidden="true"></span><span>2,300 m o más</span><span>· Relieve: verde lo bajo, café lo alto</span></p>
     <p class="note" id="estado" aria-live="polite">Cargando el mapa…</p>
-    <p class="note">Fuente: INEGI, <a href="https://www.inegi.org.mx/app/geo2/elevacionesmex/" rel="noopener">Continuo de Elevaciones Mexicano 3.0</a> (30 m) y <a href="https://www.inegi.org.mx/temas/hidrografia/" rel="noopener">Red Hidrográfica escala 1:50 000, edición 2.0</a> (subregión RH12E, Río Santiago-Guadalajara). Agua GDL recortó los datos al área metropolitana, sombreó el relieve, trazó curvas cada 100 m, simplificó las líneas y dejó fuera los arroyos más pequeños. Colonias: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">mapa de la rotación del SIAPA</a>. Calles: <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>. Agua GDL no es del INEGI ni del SIAPA.</p>
+    <p class="note">Fuente: INEGI, <a href="https://www.inegi.org.mx/app/geo2/elevacionesmex/" rel="noopener">modelo digital de elevación tipo terreno a 5 metros</a> (lejos de la ciudad, el Continuo de Elevaciones Mexicano 3.0, a 30 m) y <a href="https://www.inegi.org.mx/temas/hidrografia/" rel="noopener">Red Hidrográfica escala 1:50 000, edición 2.0</a> (subregión RH12E, Río Santiago-Guadalajara). Agua GDL recortó los datos al área metropolitana, sombreó el relieve, trazó curvas cada 100 m, simplificó las líneas y dejó fuera los arroyos más pequeños. Colonias: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">mapa de la rotación del SIAPA</a>. Calles: <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>. Agua GDL no es del INEGI ni del SIAPA.</p>
     <noscript><p class="note">Este mapa necesita JavaScript.</p></noscript>
 
     <section aria-labelledby="ojo">
       <h2 id="ojo" class="ih"><span class="i-badge"><svg class="i" aria-hidden="true"><use href="/icons.svg?v=6#info"/></svg></span>Ten en cuenta</h2>
       <ul class="plain">
         <li><strong>Los ríos y arroyos son los que dibujó el INEGI</strong>, la mayoría intermitentes (el 86 % de lo largo trazado, sin contar canales): llevan agua solo en lluvias. El mapa marca por dónde corre o corría el agua según el INEGI; no dice si hoy corre ni si está entubada.</li>
-        <li><strong>Que un arroyo pase cerca no quiere decir que tu calle se inunde</strong>, ni que esa agua sirva para tomar. El relieve viene de un modelo de 30 m, que es menos preciso en lo plano, justo donde más se encharca.</li>
+        <li><strong>Que un arroyo pase cerca no quiere decir que tu calle se inunde</strong>, ni que esa agua sirva para tomar. El relieve está dibujado en cuadros de unos 50 metros: no alcanza a mostrar los desniveles de una calle.</li>
         <li><strong>El trazo azul más grueso</strong> son las corrientes perennes y los canales; el delgado, las intermitentes.</li>
       </ul>
     </section>
@@ -217,7 +217,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     ? { rio: "#7cb8ff", curva: "#c9a26b", colonia: "#a9bdfa" }
     : { rio: "#1d6fd6", curva: "#a0743c", colonia: "#14213d" };
   const layers = {
-    relieve: L.imageOverlay("/capas/relieve.jpg", BOUNDS, { className: "relieve", opacity: 0.72, alt: "", attribution: '<a href="https://www.inegi.org.mx/">INEGI</a>' }),
+    relieve: L.imageOverlay("/capas/relieve.jpg?v=2", BOUNDS, { className: "relieve", opacity: 0.72, alt: "", attribution: '<a href="https://www.inegi.org.mx/">INEGI</a>' }),
     rios: L.geoJSON(null, { style: (f) => ({ color: ink().rio, weight: f.properties.t === "perenne" || f.properties.t === "canal" ? 2.4 : f.properties.o >= 4 ? 1.4 : 0.8, opacity: 0.9 }) }),
     curvas: L.geoJSON(null, { style: () => ({ color: ink().curva, weight: 0.8, opacity: 0.7 }), onEachFeature: (f, l) => l.bindTooltip(`${f.properties.elev} m`, { sticky: true }) }),
     colonias: L.geoJSON(null, { style: () => ({ color: ink().colonia, weight: 0.5, opacity: 0.45, fill: false }), interactive: false }),
@@ -225,7 +225,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
   // Simplifying can shrink a tiny loop to a point; without this, Leaflet would draw it as a marker.
   for (const k of ["rios", "curvas"]) layers[k].options.filter = (f) => /LineString$/.test(f.geometry.type);
   const loaded = {};
-  const sources = { rios: "/capas/rios.json", curvas: "/capas/curvas.json" };
+  const sources = { rios: "/capas/rios.json", curvas: "/capas/curvas.json?v=2" };
   async function show(name, on) {
     const layer = layers[name];
     if (name === "relieve") $("alturas").hidden = !on;

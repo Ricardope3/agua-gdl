@@ -45,8 +45,8 @@
 
   async function cargar() {
     const [t, rios, curvas, cruces, cis, relieve] = await Promise.all([
-      json("colonias_siapa.topo.json"), json("capas/rios.json"), json("capas/curvas.json"),
-      json("datos/cruces.json"), json("cisternas.json"), img(WEB + "capas/relieve.jpg"),
+      json("colonias_siapa.topo.json"), json("capas/rios.json"), json("capas/curvas.json?v=2"),
+      json("datos/cruces.json"), json("cisternas.json"), img(WEB + "capas/relieve.jpg?v=2"),
     ]);
     const colonias = topo(t, "colonias");
     // official reports per 1,000 inhabitants, by map polygon (cruces.json: a colonia is a group of polygons)

@@ -213,7 +213,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
       <ul class="plain">
         <li><strong>Un reporte no es un corte.</strong> Las capas de reportes cuentan los registros de falta de agua que entregaron los gobiernos de Guadalajara y Zapopan, no personas ni días sin agua. En unas colonias se reporta más que en otras por razones que estos datos no ven. Las listas de los dos municipios cubren fechas distintas y no explican qué fecha es, así que las tasas no se comparan entre Guadalajara y Zapopan. Están en <a href="/cruces">Cruces de datos</a>.</li>
         <li><strong>Que una colonia esté en lo alto y tenga muchos reportes no prueba que una cosa cause la otra.</strong> Estos mapas ponen los datos uno sobre otro; no dicen por qué falta el agua.</li>
-        <li><strong>El relieve está exagerado</strong> (×4 al abrir) para que se note; con ×1 se ve a su escala. El modelo del INEGI es de 30 m y es menos preciso en lo plano.</li>
+        <li><strong>El relieve está exagerado</strong> (×4 al abrir) para que se note; con ×1 se ve a su escala. Está dibujado en cuadros de unos 80 metros: no alcanza a mostrar los desniveles de una calle.</li>
         <li><strong>Los ríos y arroyos son los que dibujó el INEGI</strong>, la mayoría intermitentes (el 86 % de lo largo trazado, sin contar canales): llevan agua solo en lluvias. El mapa marca por dónde corre o corría el agua según el INEGI; no dice si hoy corre ni si está entubada. Hay más en <a href="/capas">Relieve y ríos</a>.</li>
       </ul>
     </section>
@@ -225,7 +225,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     <p><a href="/">Inicio</a> · <a href="/avisos">¿Qué zona me toca?</a> · <a href="/privacidad">Aviso de privacidad</a> · <a href="/terminos">Términos de uso</a> · <a href="mailto:soporte@aguagdl.com">soporte@aguagdl.com</a></p>
   </footer>
 </div>
-<script src="/terreno.js"></script>
+<script src="/terreno.js?v=2"></script>
 <script>
 (async () => {
   const P = new URLSearchParams(location.search);
@@ -241,7 +241,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
   const fuera = (m) => (d.cruces.sin_unir[m] + d.cruces.carga[m]).toLocaleString("es-MX");
   const fuentes = document.getElementById("fuentes");
   fuentes.innerHTML =
-    `Fuentes: relieve, curvas y ríos del INEGI (<a href="https://www.inegi.org.mx/app/geo2/elevacionesmex/" rel="noopener">Continuo de Elevaciones Mexicano 3.0</a>, 30 m, y <a href="https://www.inegi.org.mx/temas/hidrografia/" rel="noopener">Red Hidrográfica 1:50 000</a>). ` +
+    `Fuentes: relieve, curvas y ríos del INEGI (<a href="https://www.inegi.org.mx/app/geo2/elevacionesmex/" rel="noopener">modelo digital de elevación tipo terreno a 5 metros</a> y, lejos de la ciudad, Continuo de Elevaciones Mexicano 3.0; y <a href="https://www.inegi.org.mx/temas/hidrografia/" rel="noopener">Red Hidrográfica 1:50 000</a>). ` +
     `Zonas: <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">mapa de la rotación del SIAPA</a>. Cisternas: las de <a href="/cisternas">/cisternas</a> (mapa de Tlaquepaque, respuesta de Zapopan, La Crónica y Milenio). ` +
     `Reportes: los que registraron Guadalajara (15 oct – ${fin(d.cruces.fin.G)}) y Zapopan (15 oct – ${fin(d.cruces.fin.Z)}), por cada mil habitantes (censo 2020), en colonias de 500 habitantes o más, como en <a href="/cruces">Cruces de datos</a>. ` +
     `No incluyen los reportes cuya colonia no se pudo ubicar en el mapa del SIAPA ni la carga de Zapopan del 1 nov hecha a nombre del SIAPA (fuera: ${fuera("G")} de Guadalajara y ${fuera("Z")} de Zapopan). Agua GDL no es del INEGI ni del SIAPA.`;
@@ -331,7 +331,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     addEventListener("resize", () => { medir(); salto = true; });
   })(); } catch (e) { const c = document.getElementById("cargando1"); if (c) c.textContent = "No se pudieron dibujar las capas."; }
 
-  // ================= En relieve: a WebGL slab from INEGI's CEM 3.0 (experiments/mapas/prep.sh builds the files)
+  // ================= En relieve: a WebGL slab from INEGI's terrain (experiments/mapas/prep.sh builds the files)
   (async () => {
     const GW = 512, GH = 421, BASE = 900; // alturas.bin: Int16, 512 × 421 cells of 84.8 Web Mercator metres
     const CELDA = 84.794 * Math.cos((20.65 * Math.PI) / 180); // a cell's ground width at the frame's middle latitude, so ×N is true exaggeration
@@ -340,7 +340,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     let buf, color, sombra;
     try {
       [buf, color, sombra] = await Promise.all([
-        fetch("/capas/alturas.bin").then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }), img("/capas/color.jpg"), img("/capas/sombra.jpg"),
+        fetch("/capas/alturas.bin?v=2").then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }), img("/capas/color.jpg?v=2"), img("/capas/sombra.jpg?v=2"),
       ]);
     } catch (e) { aviso.textContent = "No se pudo cargar el relieve."; return; }
     const alt = new Int16Array(buf);
