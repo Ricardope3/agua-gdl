@@ -17,6 +17,7 @@ from scipy.spatial import cKDTree
 AQUI = Path(__file__).resolve().parent; REPO = AQUI.parents[1]; sys.path[:0] = [str(AQUI), str(REPO / 'experiments/animacion/terreno-pintado')]
 from calles import utm
 from eje import corre_lo_que_estorba
+from separa import separa
 a = sys.argv[1:]; ORI = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/osm-trafico').expanduser(); SAL = Path(a[1]) if len(a) > 1 else REPO / 'web/capas-3d/trafico'
 IDX = json.load(open(REPO / 'web/ciudad/indice.json')); O = np.array(IDX['origen']); T0 = time.time()
 di = lambda *x: print(f'{time.time() - T0:5.0f} s', *x, flush=True)
@@ -203,6 +204,9 @@ for vuelta in range(8):
     if not nuevos: break
     semaf = {quien(c) for c in semaf}
 B, D = arma(None); C = sorted(B); di('cruces', len(C), collections.Counter(min(len(B[c]), 9) for c in C), 'con semáforo', sum(c in semaf for c in C))
+
+# ---- los carriles que llegan o salen pegados a los de otra calle ----
+corridas, _ = separa(T, PT, B, R, MEDIO, di); SC = [np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))] for p in PT]; L = np.array([c[-1] for c in SC]); di('calles que se corren de lado', len(corridas), 'la que más', round(max((float(abs(v).max()) for v in corridas.values()), default=0), 1), 'm')
 
 # ---- vueltas: a qué brazos se puede salir desde cada uno, por las calles de adentro y sin las prohibidas ----
 no, solo, noV = collections.defaultdict(set), {}, set()

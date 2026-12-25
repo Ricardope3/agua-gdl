@@ -202,7 +202,7 @@ python3 experiments/ciudad-3d/vida.py --rutas  # only the routes, 25 seconds: th
 node experiments/ciudad-3d/camellones.mjs --escribe   # always after vida.py, which writes the medians whole: cuts what would stand on a traffic lane
 ```
 
-`eje.py` moves OpenStreetMap's avenues onto the roads the page draws, which come from Overture's older copy; `vida.py` and `trafico.py` share it. `vida.py` fits each OpenStreetMap way before joining them into routes and only to a road going the same way, and puts a shared point where the two roads cross; `--lista` writes what moved and what found no road.
+`eje.py` moves OpenStreetMap's avenues onto the roads the page draws, which come from Overture's older copy; `vida.py` and `trafico.py` share it. `vida.py` fits each OpenStreetMap way before joining them into routes and only to a road going the same way, and puts a shared point where the two roads cross; `--lista` writes what moved and what found no road. `separa.py`, which only `trafico.py` uses, then sets apart two streets that run side by side, whether they meet at a junction (a ramp joining its avenue) or are only about to, when their edge lanes run closer than 2.3 m: cars stopped abreast there touched, and neither ever moved. It shifts the lesser street sideways within its asphalt and keeps 2.3 m to a third one; each run prints how many places were too close and how many still are. After it, run `juego/mapa.py` and `camellones.mjs --escribe --angosta .3`.
 
 Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop the buildings that cover 40 m or more of an avenue
 (26, nearly all light-rail stations that OpenStreetMap draws as buildings).
