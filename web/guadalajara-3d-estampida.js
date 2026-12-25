@@ -53,7 +53,7 @@
     if (det) { const p = m(-4617.6, -453.2); h.caja(p[0], p[1], alto(...p) + .2, .12, .12, 1.1, [.55, .56, .56]); h.caja(p[0], p[1], alto(...p) + 1.25, .5, .34, .85, [.74, .76, .76]); for (const b of BOLARDOS) { const q = m(...b); h.tubo(q[0], q[1], alto(...q) + .1, alto(...q) + 1.0, .11, .11, 7, [.15, .15, .16]); h.bola(q[0], q[1], alto(...q) + 1, .12, .12, .08, 0, [.2, .2, .21]); } }
     MANADA.forEach((c, i) => caballo(h, det, c, i, Z));
     return h; };
-  const mezc = (a, b, t) => a.map((v, i) => mez(v, b[i], t)), BOLARDOS = [[-4622.6, -448.3], [-4620.6, -447.9], [-4623.6, -450.4]], FOCOS = [[-12.6, -2.4], [-10.2, 3.4], [-7.4, 7.2], [-.2, 8.6], [-9, 1], [3.6, 2.4], [8.4, -.4], [2, -5.4]];
+  const mezc = (a, b, t) => a.map((v, i) => mez(v, b[i], t)), BOLARDOS = [[-4620.5, -449.5], [-4618.3, -449.4], [-4622.2, -450.7]], FOCOS = [[-12.6, -2.4], [-10.2, 3.4], [-7.4, 7.2], [-.2, 8.6], [-9, 1], [3.6, 2.4], [8.4, -.4], [2, -5.4]];
 
   // un caballo, con el origen en el suelo entre las patas: x hacia adelante, y a su izquierda. El modelado rasgado del bronce va en el color y en las crines
   const caballo = (h, det, [cu, cv, g, e, pose], s, Z) => { const Q = POSES[pose], c = cos(g * PI / 180), d = sin(g * PI / 180), fino = det && !CHICO, n = fino ? 12 : det ? 8 : 5;
