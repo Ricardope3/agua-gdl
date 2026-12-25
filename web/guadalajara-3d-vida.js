@@ -161,7 +161,7 @@ window.__vida = async (C) => {
   const arma = (q) => { const v = [], mm = {}, naranjos = [], matas = [], pon = (fig, ...r) => mete(mm[fig] ||= monton(fig, gl.STATIC_DRAW), ...r), cara = (A, B, D, E, k, t, U) => { for (const [i, p] of [[0, A], [1, B], [2, D], [0, A], [2, D], [3, E]]) v.push(p, k, t, U[i]); };
     for (const [f, s0, s1] of q.tramos) { const R = [], n = Math.max(1, Math.ceil((s1 - s0) / 8)), p = [];
       for (let j = 0; j <= n; j++) { const s = s0 + (s1 - s0) * j / n; en(p, s, f); const an = anchoEn(f, p[4], p[5]) * (f.tipo > 3 ? 1 : lim(Math.min(s, f.largo - s) / 2.5, .25, 1) ** .5); R.push([p[0], p[1], p[2], p[3], an, s, altura(p[0], p[1])]); }
-      if (f.tipo === 4) { puente(f, R, cara, s0, s1); continue; }
+      if (f.tipo === 4) { if (window.__sinPuente?.some((n) => n(f.p[0], f.p[1]))) continue; puente(f, R, cara, s0, s1); continue; }
       const E = ESTILO[f.tipo]; if (f.tipo !== 1) for (let j = 0; j < n; j++) { // el piso del paseo Chapultepec lo pone guadalajara-3d-chapultepec.js
         const a = R[j], b = R[j + 1]; if (f.tipo === 5 && C.ajeno?.((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue; const P = (r, l, h) => [r[0] - r[3] * r[4] * l, r[1] + r[2] * r[4] * l, r[6] + h], bo = f.tipo === 5 ? 0 : Math.min(.22, .25 / a[4]), h = E.h + .02;
         const ha = a[4] * (1 - bo), hb = b[4] * (1 - bo); cara(P(a, 1 - bo, h), P(b, 1 - bo, h), P(b, bo - 1, h), P(a, bo - 1, h), E.p, E.t, [[a[5], 1, ha], [b[5], 1, hb], [b[5], -1, hb], [a[5], -1, ha]]); if (f.tipo === 5) continue;
