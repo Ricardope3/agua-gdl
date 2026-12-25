@@ -166,7 +166,7 @@ def main(D, S, R=None):
                     while z < len(dentro) and dentro[z]: z += 1
                     T.setdefault((ti, tj), ([], []))[0].append((cla[i], np.round(r[k:z + 1] * 16), e[k:z + 1])); k = z
     anillos = [(k, [utm(r[:, 1], r[:, 0]) for r in rs]) for k, rs in zip(uso, pol)]
-    for l in (Path(__file__).resolve().parent / 'jardines.txt').read_text(encoding='utf-8').splitlines():   # los que medimos nosotros
+    for l in ''.join((Path(__file__).resolve().parent / f).read_text(encoding='utf-8') for f in ('jardines.txt', 'pastos.txt')).splitlines():   # los que medimos nosotros, uno por uno y con pastos.py
         if l.strip() and l[0] != '#': k, *q = l.split(); r = np.array([v.split(',') for v in q], float) + (672000, 2286500); anillos.append((int(k), [np.vstack([r, r[:1]])]))
     for k, rs in sorted(anillos, key=lambda x: x[0]):
         for h, r in enumerate(rs):
