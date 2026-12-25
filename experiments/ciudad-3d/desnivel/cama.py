@@ -13,7 +13,8 @@ from scipy.spatial import cKDTree
 AQUI = Path(__file__).resolve().parent; REPO = AQUI.parents[2]; CIUDAD = REPO / 'web/ciudad'; HOJAS = Path('~/Movies/agua-gdl/ciudad-3d/relieve-5m/hojas').expanduser(); sys.path.insert(0, str(AQUI.parent))
 from empaca import lee
 # la calle; la caja, en metros de la escena, que se empareja; la cuesta máxima (la de Palomar es la que da INEGI, 16 % en 100 m); y si van todos sus sentidos o solo el más largo
-CALLES = {'Camino a Matatlán': (11500, 18000, -2500, 1000, .12, False), 'Paseo del Palomar': (-11900, -10250, -9800, -8150, .16, True), 'Carr. a Saltillo': (-900, 1300, 10800, 13230, .12, True)}
+CALLES = {'Camino a Matatlán': (11500, 18000, -2500, 1000, .12, False), 'Paseo del Palomar': (-11900, -10250, -9800, -8150, .16, True), 'Carr. a Saltillo': (-900, 1300, 10800, 13230, .12, True),
+          'Camino a Colimilla': (10700, 13350, 1000, 2750, .12, True), 'Av. Bosques de San Isidro Sur|Bosques de San Isidro Sur': (-3750, -850, 10650, 13400, .12, True)}
 CURVA = .004                           # cuánto puede cambiar la cuesta por metro
 ANCHO, ORILLA = 120, 2.8               # hasta dónde se mueve el terreno, y a qué distancia del centro va parejo
 CASAS, CEDE = 2, .5                    # cuánto pesa que una casa quede a la altura de INEGI, y a los cuántos metros empieza a ceder: así se apartan pocas y no todas un poco
@@ -105,4 +106,8 @@ if __name__ == '__main__':
     F = AQUI / 'camas.json'; z = lee(CIUDAD)
     if F.exists():
         for i, j, k in sum(json.loads(F.read_text()).values(), []) + (json.loads((AQUI / 'cauces.json').read_text()) if (AQUI / 'cauces.json').exists() else []): z[j, i] -= k / 10
-    F.write_text(json.dumps({n: cama(n, c[:4], z, *c[4:]) for n, c in CALLES.items()}, ensure_ascii=False, separators=(',', ':')) + '\n')
+    D = {}
+    for n, c in CALLES.items():   # cada una parte de lo que dejó la anterior: Saltillo y San Isidro comparten puntos
+        D[n] = cama(n, c[:4], z, *c[4:])
+        for i, j, k in D[n]: z[j, i] += k / 10
+    F.write_text(json.dumps(D, ensure_ascii=False, separators=(',', ':')) + '\n')
