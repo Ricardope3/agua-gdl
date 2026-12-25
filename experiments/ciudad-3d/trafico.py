@@ -113,7 +113,18 @@ for _ in range(6):
 di('con salida', len(T), collections.Counter(t.cl for t in T), 'km', round(sum(largo(t.n) for t in T) / 1000), 'privadas', sum(t.priv for t in T))
 
 # ---- al eje pintado: el visor dibuja las calles de Overture y ésta es una copia más nueva de OpenStreetMap; donde una avenida cambió de trazo (el Periférico, casi 6 metros) los coches iban por el pasto ----
+P0 = P.copy()
 for t, p in corre_lo_que_estorba(P, T, di): q = P[t.n]; di('  ', t.nom[0][1] if t.nom else '(sin nombre)', t.cl, np.round(q[len(q) // 2]).astype(int).tolist(), 'se corre', round(float(np.hypot(*(q - p).T).max()), 1), 'm')
+
+# lo que se corrió junto a los pasos a desnivel marcados «pintado» en listos.json, por punto de OpenStreetMap: desnivel/forma.py corre igual su rampa o su zanja
+def corrido():
+    cerca = cKDTree([v[:2] for v in json.load(open(AQUI / 'desnivel/listos.json')).values() if v[2:] == ['pintado']]).query(P0)[0] < 400; m = np.hypot(*(P - P0).T); quien = {n for t in T if m[t.n].max() > 1 and cerca[t.n].any() for n in t.n}; Q = P.copy()
+    for i in corridas:   # y si separa.py la hizo a un lado (la entrada de la lateral, junto al tercer carril), también
+        for n in T[i].n[1:-1]:
+            if n not in quien: continue
+            q, d = PT[i][:-1], np.diff(PT[i], axis=0); t = np.clip(((P[n] - q) * d).sum(1) / np.maximum((d ** 2).sum(1), 1e-9), 0, 1)[:, None]; k = q + t * d; Q[n] = k[np.hypot(*(k - P[n]).T).argmin()]
+    m = np.hypot(*(Q - P0).T)
+    (AQUI / 'desnivel/corrido.json').write_text(json.dumps({str(k): np.round(Q[n] - P0[n], 2).tolist() for k, n in sorted(nid.items()) if n in quien and m[n] > .02}, separators=(',', ':')) + '\n'); di('puntos corridos junto a un paso a desnivel', len(quien))
 
 # ---- carriles: cuántos y de qué ancho, sin pasarse de lo pintado ni invadir la calle de junto ----
 def densa(p, paso):
@@ -207,6 +218,7 @@ B, D = arma(None); C = sorted(B); di('cruces', len(C), collections.Counter(min(l
 
 # ---- los carriles que llegan o salen pegados a los de otra calle ----
 corridas, _ = separa(T, PT, B, R, MEDIO, di); SC = [np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))] for p in PT]; L = np.array([c[-1] for c in SC]); di('calles que se corren de lado', len(corridas), 'la que más', round(max((float(abs(v).max()) for v in corridas.values()), default=0), 1), 'm')
+if len(a) < 2: corrido()
 
 # ---- vueltas: a qué brazos se puede salir desde cada uno, por las calles de adentro y sin las prohibidas ----
 no, solo, noV = collections.defaultdict(set), {}, set()

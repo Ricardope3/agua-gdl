@@ -9,7 +9,20 @@ from anchos import uno as un_sentido, carriles as cuantos, medio
 import geos as g
 t0=time.time(); R_=str(WEB/'ciudad')+'/'
 Z=np.load(S+'muestras.npz'); xy,A,B,dw,de,en,C,tag,mw,link,clase=[Z[k] for k in 'xy A B dw de en C tag mw link clase'.split()]; o=np.load(S+'o.npy'); techo=np.load(S+'techo.npy'); N=len(xy)
-W=pickle.load(open(S+'cruces.pkl','rb'))['W']
+_D=pickle.load(open(S+'cruces.pkl','rb')); W=_D['W']
+# ---- donde lo pintado va en otro lado que OpenStreetMap (el Periférico, hasta 4 metros), los coches van sobre lo pintado (eje.py) y la zanja se corre con ellos, para que empate con la calle en sus dos puntas ----
+COR_={int(k):v for k,v in json.loads((pathlib.Path(__file__).parent/'corrido.json').read_text()).items()}; mue=np.zeros((N,2)); sabe=np.zeros(N,bool)
+for i,w_ in enumerate(W):
+    if not any(n in COR_ for n in w_['n']): continue
+    p=_D['P'][_D['i0'][i]:_D['i0'][i+1]]; q=np.array([COR_.get(n,(0,0)) for n in w_['n']],float); e_=np.flatnonzero(de==i)
+    if not len(e_): continue
+    k=np.unique(np.r_[A[e_],B[e_]]); d_=p[1:]-p[:-1]; L2=np.maximum((d_**2).sum(1),1e-9); t=np.clip(((xy[k][:,None]-p[:-1])*d_).sum(2)/L2,0,1); j=np.hypot(*np.moveaxis(xy[k][:,None]-(p[:-1]+t[...,None]*d_),2,0)).argmin(1); t=t[np.arange(len(k)),j][:,None]; mue[k]=q[j]*(1-t)+q[j+1]*t; sabe[k]=True
+if sabe.any():   # el Mi Macro, que no lleva coches, se corre lo que las calles de su lado
+    bus=np.array([w_['t'].get('highway')=='busway' for w_ in W])[de]; k=np.setdiff1d(np.unique(np.r_[A[bus],B[bus]]),np.flatnonzero(sabe)); f=np.flatnonzero(sabe); Tf=cKDTree(xy[f])
+    for n,l in zip(k,Tf.query_ball_point(xy[k],24)):
+        l=f[np.array(l,int)]; l=l[abs(o[l]-o[n])<1.5]
+        if len(l): p_=1/np.maximum(np.hypot(*(xy[l]-xy[n]).T),1)**2; mue[n]=(mue[l]*p_[:,None]).sum(0)/p_.sum()
+    xy=xy+mue; print('muestras corridas a lo pintado',int((np.hypot(*mue.T)>.05).sum()),'la que más',round(float(np.hypot(*mue.T).max()),1),'m')
 # ---- el suelo, como lo pinta la página ----
 sys.path.append(str(pathlib.Path(__file__).resolve().parent.parent)); from empaca import lee
 d=json.load(open(R_+'indice.json'))['denso']; REL=lee(R_)
@@ -380,6 +393,20 @@ def encima(p,e):
         if vivo[j] and de[j]!=de[e] and hoja[j]==hoja[e] and abs(q@dirn[j])<5 and (lambda l: -ANCHO[j,:,1].mean()+.6<l<ANCHO[j,:,0].mean()-.6)(q[0]*dirn[j][1]-q[1]*dirn[j][0]): return True
     return False
 q_=len(pt); pt={e:v for e,v in pt.items() if not encima(v[0],e)}; print('barreras encima de carriles, fuera',q_-len(pt),'de',q_)
+# y si entre los dos sentidos va otra calle (los carriles del Mi Macro), el camellón es sólo el hueco más ancho que queda libre, una vez
+def hueco(p,w,e):
+    n=np.array([dirn[e][1],-dirn[e][0]]); x=np.linspace(-w,w,max(3,int(w/.1)*2+1)); si=np.ones(len(x),bool)
+    for j in TT.query_ball_point(p,w+12):
+        if not vivo[j] or hoja[j]!=hoja[e] or abs(dirn[j]@dirn[e])<.9: continue
+        q=p+n*x[:,None]-c0[j]; l=q[:,0]*dirn[j][1]-q[:,1]*dirn[j][0]; si&=~((abs(q@dirn[j])<5)&(l>-ANCHO[j,:,1].mean()+.1)&(l<ANCHO[j,:,0].mean()-.1))
+    if (~si).sum()*(x[1]-x[0])<.6: return p,w
+    k=np.flatnonzero(np.diff(np.r_[0,si,0])); c=k.reshape(-1,2); a,b=c[(c[:,1]-c[:,0]).argmax()] if len(c) else (0,0); return (p+n*(x[a]+x[b-1])/2,(x[b-1]-x[a])/2) if b-a>1 else (p,0.)
+q_=0; ya=[]
+for e in sorted(pt,key=lambda e:pt[e][1]):
+    p,w=hueco(*pt[e],e); q_+=w<pt[e][1]-.01
+    if w<.28 or w<pt[e][1]-.01 and any(np.hypot(*(p-q))<max(w,v)+1 and de[k]!=de[e] and hoja[k]==hoja[e] for q,v,k in ya): pt.pop(e); continue
+    pt[e]=(p,w); ya.append((p,w,e))
+print('camellones angostados al hueco libre',q_)
 for e in sorted(pt,key=lambda e:(de[e],e)):
     p,w=pt[e]; zo=piso_de(hoja[e])(p[None])[0]; q=(p[0],p[1],pega(zo[0],zo[1],p[None])[0],w,e)
     if abs(zo[1])<.25: continue
@@ -435,7 +462,7 @@ for i,j in cKDTree(c0[act]).query_pairs(16):
     if np.hypot(*(c0[a]-c0[b_]))<mw[de[a]]+mw[de[b_]]+1: une(hoja[a],hoja[b_])
 uv=np.array(sorted(uv)); NC,cruce=connected_components(sp.csr_matrix((np.ones(len(uv)),(uv[:,0],uv[:,1])),(len(ks),len(ks))),directed=False); cruce={k:int(cruce[i]) for k,i in ik.items()}
 LISTOS=json.loads((pathlib.Path(__file__).parent/'listos.json').read_text()); ea=act[np.isin(hoja[act],ks)]; Tc=cKDTree(c0[ea]); van={}
-for n,(x,y,*solo) in LISTOS.items():   # con "puente" al final, de ese cruce sólo va lo que pasa por arriba
+for n,(x,y,*solo) in LISTOS.items():   # con "puente" al final, de ese cruce sólo va lo que pasa por arriba; con "pintado", va corrido a la calle pintada (corrido.json)
     d_,j=Tc.query((x,y)); assert d_<30,('no hay cruce en',n,d_); van[cruce[hoja[ea[j]]]]=(n,solo==['puente'])
 print('cruces',NC,'listos',len(van),'de',len(LISTOS),{n:sum(1 for k in ks if cruce[k]==c) for c,(n,_) in van.items()}); TODO_='--todo' in sys.argv; ZANJA={s['k'] for s in SAL if s['t']>1}
 va_=lambda k: TODO_ or cruce[k] in van and not (van[cruce[k]][1] and k in ZANJA)

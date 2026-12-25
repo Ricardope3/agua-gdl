@@ -132,6 +132,10 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
   from the number of lanes (`anchos.py`).
 - **Only what was looked at is published.** `listos.json` names each approved crossing by a point of it; `"puente"` after the point publishes only
   what passes over. `python3 forma.py` writes those, and `--todo` writes every crossing, to look at them.
+- **Where the painted road isn't where OpenStreetMap has it** (Periférico Norte, up to 9 m), cars drive on the paint, so the ramp or trench must too. `"pintado"` after the point in
+  `listos.json` does that: `trafico.py` writes how far `eje.py` moved each point near it (`desnivel/corrido.json`) and `forma.py` moves the floors by the same amount. Run `trafico.py` first.
+  Moving the cars to OpenStreetMap's line instead sat them right in the trench and left them on the medians outside it.
+- **A U-turn or street that crosses level over a trench** is often tagged as a bridge, and `resuelve.py` would raise it: add its point to `HUNDE` there and only the road below sinks.
 - **In the page**, `C.niveles.piso(x, y, z)` is the floor under a body at height `z`, and `pisa`, `calle` and `estorba` say the nearest floor, the
   height of a street and whether something `n` metres tall fits. The ground isn't painted over an open trench; houses and trees in the way are cut or
   hidden when their tile arrives, and other layers keep off through `C.libres`. Medians are cut before the street layer reads them, which waits for this

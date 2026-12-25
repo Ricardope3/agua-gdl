@@ -102,7 +102,7 @@ for n,s in tren:
 nodos=collections.defaultdict(list)
 for n in vivos: nodos[co[n]].append(n)
 # donde la calle de arriba no tiene lugar para subir, va pareja y la de abajo es la que se hunde (visto en el satélite)
-HUNDE=[(-4286,19),(-3690,-1167),(-3591,-1240),(-3827,-1107),(-4042,-986),(-2830,7428),(305,6493),(448,6422),(7285,-2934),(-1224,4121),(11313,-5904),(-11128,-12255),(18024,-22315),(19069,-10480),(13754,-10361)]
+HUNDE=[(-4286,19),(-3690,-1167),(-3591,-1240),(-3827,-1107),(-4042,-986),(-2830,7428),(305,6493),(448,6422),(7285,-2934),(-1224,4121),(11313,-5904),(-11128,-12255),(18024,-22315),(19069,-10480),(13754,-10361),(-3396,7590)]
 hunde={k for k,(q,*_r) in enumerate(arr) if min(math.hypot(cr[q][6]-x,cr[q][7]-y) for x,y in HUNDE)<32}; print('hundidas',len(hunde))
 fnmax=collections.defaultdict(float)
 for m_ in np.nonzero(tn&np.isfinite(fn))[0]: fnmax[ct[m_]]=max(fnmax[ct[m_]],fn[m_])

@@ -43,7 +43,7 @@ for t,f in F:
             i=max(j,i+1)
         i,j=mejor; lib.append(((a[i]+a[j-1])/2,(a[j-1]-a[i])/2) if j-i>1 else (0.,0.))
     lib=np.array(lib); ok=lib[:,1]>=min(.55,f[:,2].max()*.8)
-    if ok.all() and np.allclose(lib[:,0],0): sal.append((t,f)); continue
+    if ok.all() and (abs(lib[:,0])+p[:,2]-lib[:,1]).max()<.6: sal.append((t,f)); continue   # ya está recortado: volver a correrlo no lo mueve (Z ya le deja .45 m)
     toco+=1; i=0; mios=[]
     while i<len(s):
         j=i
