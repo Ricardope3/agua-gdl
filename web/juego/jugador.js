@@ -19,7 +19,7 @@
   const pon = (si) => { if (J.pausa === si) return; J.pausa = si; teclas.clear(); J.avisa("pausa", si); };
 
   // el suelo que se pisa: el del mundo, con sus puentes, y encima los paseos y camellones (guadalajara-3d-personas.js, piso)
-  let paseos = null; const suelo = (x, y, z = 1e4) => { const p = J.mundo.piso(x, y, z); return paseos ? Math.max(p, paseos(x, y)) : p; };
+  let paseos = null; const suelo = (x, y, z = 1e4) => { const p = J.mundo.piso(x, y, z); return paseos && p > C.altura(x, y) - .5 ? Math.max(p, paseos(x, y)) : p; };
 
   // el cuerpo: una persona como las de la ciudad (guadalajara-3d-personas.js) con sus propios pasos (cuerpo.js). Se descarga aparte; mientras llega, o si no llega, camina la figura sencilla de la calle
   let cuerpo = null, yoPinto = null, malla = null, fila = 0, tinte = 0; const pide = { v: 0, r: 0 }, base = [0, 0, 0, 0]; let piso = [0, 0, 1, 0];
@@ -47,7 +47,7 @@
     const T = (cual === 1 ? 4.6 : 2.75) + v * .10, H = 1.52, ca = Math.cos(alza), sa = Math.sin(alza), s = Math.sin(rumbo), c = Math.cos(rumbo); hombro += (.46 - hombro) * sigue(dt, 4);
     // primero al hombro y de ahí hacia atrás; cada tramo se acorta si hay pared
     const eje = [xc, yc, zc + H], kh = J.mundo.rayo(eje, [xc + c * (hombro + .25), yc - s * (hombro + .25), zc + H]); if (kh < 1) hombro = Math.max(0, kh * (hombro + .25) - .25); const de = [xc + c * hombro, yc - s * hombro, zc + H], a = [de[0] - s * ca * T, de[1] - c * ca * T, de[2] + sa * T], k = J.mundo.rayo(de, a), l = Math.max(.7, T * k - (k < 1 ? .1 : 0)); lejos = l < lejos ? l : lejos + (l - lejos) * sigue(dt, 3);
-    const q = lejos / T; for (let i = 0; i < 3; i++) camara.ojo[i] = de[i] + (a[i] - de[i]) * q; camara.ojo[2] = Math.max(camara.ojo[2], C.altura(camara.ojo[0], camara.ojo[1]) + .4); camara.f = [s * ca, c * ca, -sa]; camara.cerca = .15; camara.fov = (C.alto > C.ancho ? 1.25 : .95) + (C.quieto.matches ? 0 : Math.min(.16, v * .022)); };
+    const q = lejos / T; for (let i = 0; i < 3; i++) camara.ojo[i] = de[i] + (a[i] - de[i]) * q; camara.ojo[2] = Math.max(camara.ojo[2], J.mundo.piso(...camara.ojo) + .4); camara.f = [s * ca, c * ca, -sa]; camara.cerca = .15; camara.fov = (C.alto > C.ancho ? 1.25 : .95) + (C.quieto.matches ? 0 : Math.min(.16, v * .022)); };
   const deLado = () => { const T = C.alto > C.ancho ? 5.2 : 4.2, r = rumbo + Math.PI / 2, s = Math.sin(r), c = Math.cos(r); rumbo = yo.r; camara.ojo = [yo.x + s * T, yo.y + c * T, zc + .95]; camara.f = [-s, -c, 0]; camara.cerca = .2; camara.fov = .56; };
   const cuadro = (dt) => { const A = yo.auto, v = Math.hypot(yo.vx, yo.vy); if (E.miraX || E.miraY) { suelto = 0; dx += E.miraX; alza = lim(alza + E.miraY, -.5, 1.1); } else suelto += dt; zc += (yo.z - zc) * sigue(dt, 12);
     if (!A && cuerpo) { cuerpo.S.mira = vuelta(yo.r - rumbo) * (cual < 2 && Math.abs(vuelta(yo.r - rumbo)) < 1.9 ? .8 : 0); cuerpo.postura(dt, yo); for (let i = 0; i < 3; i++) base[i] = cuerpo.S.base[i]; base[3] = yo.r; const e = .5, zx = suelo(yo.x + e, yo.y, yo.z) - suelo(yo.x - e, yo.y, yo.z), zy = suelo(yo.x, yo.y + e, yo.z) - suelo(yo.x, yo.y - e, yo.z), n = Math.hypot(zx, zy, 1); piso = Math.hypot(zx, zy) < .12 ? [-zx / n, -zy / n, 1 / n, suelo(yo.x, yo.y, yo.z)] : [0, 0, 1, suelo(yo.x, yo.y, yo.z)]; C.sucia(); }
@@ -57,7 +57,7 @@
       const T = A.t.l * 1.35 + 2.6 + (cual === 1 ? 5 : 0) + v * .035, H = (A.t.l > 4 ? 2.6 : 1.25) + (cual === 1 ? .8 : 0), ca = Math.cos(alza), sa = Math.sin(alza), s = Math.sin(rumbo), c = Math.cos(rumbo), de = [yo.x, yo.y, zc + H], a = [yo.x - s * ca * T, yo.y - c * ca * T, zc + H + sa * T], k = J.mundo.rayo(de, a), l = Math.max(.3, k < 1 ? T * k - .35 : T); lejos = l < lejos ? l : lejos + (l - lejos) * sigue(dt, 3);
       const q = lejos / T; camara.ojo = de.map((o, i) => o + (a[i] - o) * q); camara.ojo[2] += lim((A.t.l + 1 - lejos) / 1.6, 0, 1) * Math.max(0, A.t.alto + .8 - H);
       // junto a un árbol bajo el ojo se agacha hasta salir de las hojas: el tronco dice qué tan alto es, y la copa es un huevo con la panza a un tercio. Sobre un puente, o si ya se ve por encima, no
-      const [ox, oy, oz] = camara.ojo, piso = C.altura(ox, oy), techo = lejos < A.t.l + .4 ? A.t.alto + .5 : 1; let hojas = 0;
+      const [ox, oy, oz] = camara.ojo, piso = J.mundo.piso(ox, oy, oz), techo = lejos < A.t.l + .4 ? A.t.alto + .5 : 1; let hojas = 0;
       if (Math.abs(zc - piso) < 2) J.mundo.contra(ox, oy, 3.2, piso + .5, piso + 1, (T) => { const q = T.cosa, h = q ? 2 * q.h : 0, d = (3.2 + (q?.l || 0) - T.hondo) / (h * .38); if (T.que === 3 && h > 2 && oz - piso < h + .3 && Math.abs(q.l - .1 - h * .016) < .002 && d < 1) hojas = Math.max(hojas, oz - piso - Math.max(techo, h * (.65 - .35 * Math.sqrt(1 - d * d)) - .5)); });
       agacha += (hojas - agacha) * sigue(dt, hojas > agacha ? 9 : 2); camara.ojo[2] = Math.max(oz - agacha, piso + .35); const m = [yo.x + s * 6 - camara.ojo[0], yo.y + c * 6 - camara.ojo[1], zc + H * .8 - camara.ojo[2]], n = Math.hypot(...m); camara.f = m.map((o) => o / n); camara.cerca = .25; camara.fov = (C.alto > C.ancho ? 1.35 : 1) + (C.quieto.matches ? 0 : Math.min(.25, v * .006)); }
     Object.assign(C.cam, { x: yo.x + Math.sin(rumbo) * 20, y: yo.y + Math.cos(rumbo) * 20, r: rumbo, d: 60, a: .3, h: 0 }); };

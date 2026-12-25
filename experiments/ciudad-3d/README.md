@@ -141,6 +141,10 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
   hidden when their tile arrives, and other layers keep off through `C.libres`. Medians are cut before the street layer reads them, which waits for this
   one five seconds at most; after that they stay as they are until the next visit. The traffic asks it for its floor: each street's profile is read every three metres, and both
   axles rest on it, so cars climb the ramps nose up. A tunnel this layer doesn't have keeps its cars hidden.
+- **In the driving game** (`web/juego/mundo.js`) the same floors hold the cars, the officers and the camera: `piso(x, y, z)` is the floor, `contra` adds walls, parapets and
+  pillars, `rayo` stops at slabs, and `otro(…)` says whether two bodies are on different levels (measured from each one's own ground, so a hill isn't a bridge). After changing
+  `niveles.gz`, `forma.py` or any of these, run `node experiments/ciudad-3d/juego/pruebas/pisos.mjs` (ten seconds, no browser): it drives every lane of every crossing, sends a
+  patrol down behind the car and throws it at the walls. Its `SABIDO` lists the drawing faults still open. Missions (`ruta.js`) still route around tunnels.
 
 ## Plants on the dams (`humedales.py`, `web/ciudad-humedales.webp`)
 

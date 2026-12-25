@@ -3,24 +3,24 @@
  "km": 5712,
  "fallas": {
   "choque": {
-   "lugares": 0,
-   "metros": 0
+   "lugares": 1,
+   "metros": 1
   },
   "arbol": {
    "lugares": 0,
    "metros": 0
   },
   "fuera": {
-   "lugares": 74,
-   "metros": 3804
+   "lugares": 73,
+   "metros": 3782
   },
   "brinco": {
-   "lugares": 340,
-   "metros": 2074
+   "lugares": 335,
+   "metros": 2067
   },
   "empinada": {
-   "lugares": 136,
-   "metros": 3851
+   "lugares": 137,
+   "metros": 3663
   },
   "cae": {
    "lugares": 0,
