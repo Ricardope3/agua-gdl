@@ -1,6 +1,6 @@
 // Cuánto cuesta un cuadro de /guadalajara-3d y en qué se va: pone el coche en ocho puntos de la ruta de ritmo.mjs, dibuja el mismo cuadro muchas veces seguidas y mide la tarjeta.
 //   node experiments/ciudad-3d/juego/pruebas/costo.mjs --base http://localhost:7112 --modo escritorio|telefono
-//   --noche      --puntos 0,3   sólo esos      --js "…"   se corre antes (J es el juego y C el mapa)      --rapido   sin la cuenta por programa      --carpeta DIR   deja costo-MODO.json
+//   --noche      --puntos 0,3   sólo esos      --lugares "nombre:x,y,rumbo°;…"   ésos en vez de los ocho      --js "…"   se corre antes (J es el juego y C el mapa)      --rapido   sin la cuenta por programa      --carpeta DIR   deja costo-MODO.json
 // Por programa dice cuántos milisegundos se ahorra el cuadro si ese programa no dibuja; «puros vértices» es el mismo cuadro en un lienzo de 8 pixeles. Sólo vale con la máquina desocupada.
 import { mkdirSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { MODOS, abreChrome, abreJuego, bautiza, cambia, lee, opciones, reposa, z } from "./chrome.mjs";
 
@@ -23,8 +23,8 @@ const sonda = () => { const S = window.__sonda = { progs: [], prog: null, salta:
 
 mkdirSync(O.carpeta || ".", { recursive: true }); let sale = 1, X; try { X = await abreChrome(M); const F = lee(O.con); await cambia(X, O.base, F); const { ev, ws, avisos } = X;
   await ws.q("Page.addScriptToEvaluateOnNewDocument", { source: `(${sonda})()` }); await abreJuego(X, O.base); if (O.noche) await ev("__ciudad.ponNoche(1),1"); if (O.js) await ev(`(()=>{const J=__guia,C=J.C;${O.js}})(),1`);
-  const nombre = bautiza(F), pilas = await ev("__sonda.progs.map(p=>p.__pila)"), nombres = []; for (const p of pilas) nombres.push(await nombre(p)); const filas = [], cuales = O.puntos ? O.puntos.split(",").map(Number) : PUNTOS.map((_, i) => i);
-  for (const i of cuales) { const [lugar, x, y, g] = PUNTOS[i]; await ev(`__sonda.sigue(),__guia.pon(${x},${y},${g * Math.PI / 180},0),1`); await reposa(X, 1600); await ev("__sonda.para=true,1"); await z(80);
+  const nombre = bautiza(F), pilas = await ev("__sonda.progs.map(p=>p.__pila)"), nombres = [], LUGARES = O.lugares ? O.lugares.split(";").map((v) => { const [n, q] = v.split(":"); return [n, ...q.split(",").map(Number)]; }) : PUNTOS; for (const p of pilas) nombres.push(await nombre(p)); const filas = [], cuales = O.puntos ? O.puntos.split(",").map(Number) : LUGARES.map((_, i) => i);
+  for (const i of cuales) { const [lugar, x, y, g] = LUGARES[i]; await ev(`__sonda.sigue(),__guia.pon(${x},${y},${g * Math.PI / 180},0),1`); await reposa(X, 1600); await ev("__sonda.para=true,1"); await z(80);
     const todo = await ev("__sonda.mide({n:40})"), ver = await ev("__sonda.mide({n:20,chico:true})"), por = await ev("(async()=>{const S=__sonda;S.por.clear();S.cuenta=true;S.dib=S.tri=0;await S.mide({n:1,bota:0});S.cuenta=false;return{dib:S.dib,tri:S.tri,por:[...S.por].map(([p,e])=>[p.__i,...e])}})()"), fila = { lugar, gpu: todo.gpu, js: todo.js, vertices: ver.gpu, dib: por.dib, tri: por.tri, por: {} };
     if (!O.rapido) for (const [k, d, t, v] of por.por) { const s = await ev(`__sonda.mide({n:14,salta:${k}})`); fila.por[nombres[k]] = { ms: todo.gpu - s.gpu, dib: d, tri: t, ver: v }; }
     // el tapete y las sombras se rehacen de a uno por cuadro si el reloj avanza bastante
