@@ -1,10 +1,10 @@
 {
- "fecha": "2026-12-24",
+ "fecha": "2026-12-25",
  "km": 5712,
  "fallas": {
   "choque": {
-   "lugares": 1,
-   "metros": 1
+   "lugares": 0,
+   "metros": 0
   },
   "arbol": {
    "lugares": 0,
