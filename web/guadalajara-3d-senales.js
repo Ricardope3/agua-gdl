@@ -44,7 +44,7 @@ window.__senales = (V, F) => {
     // en cada punta: raya de alto, cebra y, en cada carril, su flecha dos veces
     for (const d of e.D) if (d && d.J1) { const J = d.J1, B = J.br[d.b1]; if (B.ctl === 0 || B.ctl > 4 || J.br.length < 3) continue; const u = (s) => d.g > 0 ? s : e.L - s, m = d.g * (d.F[0].o + d.F[d.n - 1].o) / 2; if (e.cl > 6 || B.ctl === 3 || B.ctl === 1 && J.br.some((q) => (q.ent || q.sale)?.e.cl > 7)) raya(u(d.s1 + .25), u(d.s1 + .65), m, d.n * e.w / 2 - .1, 0);
       if (e.cl > 6 && J.K) for (const f of d.F) { let x = 0; for (const K of f.sal) x |= K.lado > 0 ? 4 : K.lado < 0 ? 1 : 2; if (x && x !== 7) for (const q of [7, 24]) if (d.s1 - d.s0 > q + 9) { F.enCalle(d, d.s1 - q, f.o, A); const h = F.rumbo(d, d.s1 - q); v.push(A[0], A[1], cos(h), sin(h), 2.6, 1.5, 3, x & 2 || (x & 4 ? 4 : 1)); } } }
-    for (const [z, y] of pasos(e)) raya(z, y, 0, max(ANCHO[e.cl], W / 2) - .25, 2);
+    for (const q of pasos(e)) { const [o, m] = suya(e, q); if (m > .4) raya(q[0], q[1], o, m, 2); }
     return e.pinta = new Float32Array(v); };
   // avenida Chapultepec es de adoquín rojo, con franjas de concreto; sus cruces, rojos completos (fotos de 2018 a 2025)
   const roja = (e) => /Chapultepec/.test(e.nom || "") && e.cl > 6;
@@ -60,7 +60,13 @@ window.__senales = (V, F) => {
     extras = new Float32Array(v); };
   // los pasos de cebra de una calle: de qué metro a qué metro, en el sentido del trazo
   const pasos = (e) => { const l = []; for (const [J, k, p] of [[e.JA, e.ba, 0], [e.JB, e.bb, 1]]) { if (!J || J.br.length < 3 || J.tipo & 2 && !(J.tipo & 5)) continue; const sem = J.tipo & 5; if (!(sem || e.cl > 7 && J.br.some((q) => (q.ent || q.sale)?.e.cl > 6 && (q.ent || q.sale).e !== e))) continue; const br = J.br[k], ent = br.ent, sal = br.sale;
-      const z = ent ? (ent.g > 0 ? ent.s1 + .95 : e.L - ent.s1 - .95) : sal.g > 0 ? sal.s0 - .3 : e.L - sal.s0 + .3, y = z + (p ? 3 : -3); if (p ? y > e.L - 1 : y < 1) continue; l.push([z, y]); } return l; };
+      const z = ent ? (ent.g > 0 ? ent.s1 + .95 : e.L - ent.s1 - .95) : sal.g > 0 ? sal.s0 - .3 : e.L - sal.s0 + .3, y = z + (p ? 3 : -3); if (p ? y > e.L - 1 : y < 1) continue; l.push([z, y, J]); } return l; };
+  // dos calles que llegan juntas al cruce (una rampa y su avenida) comparten paso: la menor pinta sólo lo que la mayor no cubre, con las franjas al mismo compás. Da [centro, medio ancho]
+  const medio = (e) => max(ANCHO[e.cl], e.w * (e.n[0] + e.n[1]) / 2) - .25;
+  const suya = (e, [z, y, J]) => { const pone = (e, z, y) => { const G = { g: 1, e }, p = [0, 0], q = [0, 0]; F.enCalle(G, z, 0, p); F.enCalle(G, y, 0, q); const h = F.rumbo(G, (z + y) / 2); return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, cos(h), sin(h)]; }, [x, w, c, s] = pone(e, z, y); let a = -medio(e), b = -a, fase = null;
+    for (const r of J.br) { const u = (r.ent || r.sale)?.e; if (!u || u === e || u.niv !== e.niv || u.cl < e.cl || u.cl === e.cl && u.id > e.id) continue;
+      for (const q of pasos(u)) if (q[2] === J) { const [x2, w2, c2, s2] = pone(u, q[0], q[1]), m = medio(u); if (abs(c * c2 + s * s2) < .94 || abs((x2 - x) * c + (w2 - w) * s) > 3.4) continue; const d = (x2 - x) * s - (w2 - w) * c; if (d - m > b || d + m < a) continue; if (d > 0) b = min(b, d - m); else a = max(a, d + m); fase = d; } }
+    if (fase === null) return [0, b]; const o = fase + Math.round((a + b) / 2 - fase); return [o, min(o - a, b - o)]; };
   // los que hay en un cuadro: [x, y, ux, uy, medio arroyo de banqueta a banqueta, cuánto mide a lo largo de la calle]; null mientras falten calles por llegar
   const deEsquina = (x0, y0, x1, y1) => { const l = [], G = { g: 1, e: null }; let falta = false; F.cercaDe((x0 + x1) / 2, (y0 + y1) / 2, hypot(x1 - x0, y1 - y0) / 2, (e) => { if (!e.D || e.niv < 0) return; if (!lista(e)) { falta = true; return; } G.e = e; for (const [z, y] of pasos(e)) { F.enCalle(G, z, 0, A); F.enCalle(G, y, 0, B); const x = (A[0] + B[0]) / 2, q = (A[1] + B[1]) / 2; if (x < x0 || x > x1 || q < y0 || q > y1) continue; const dx = B[0] - A[0], dy = B[1] - A[1], n = hypot(dx, dy) || 1; l.push([x, q, dx / n, dy / n, max(ANCHO[e.cl], e.w * (e.n[0] + e.n[1]) / 2), n]); } }); return falta || F.tareas.length && !l.length ? null : l; };
   const cebras = (x0, y0, x1, y1) => { const l = deEsquina(x0, y0, x1, y1); if (l) for (let i = 0; i < extras.length; i += 8) { const x = extras[i], y = extras[i + 1]; if (x >= x0 && x <= x1 && y >= y0 && y <= y1) l.push([x, y, extras[i + 2], extras[i + 3], extras[i + 5], 2 * extras[i + 4]]); } return l; };
