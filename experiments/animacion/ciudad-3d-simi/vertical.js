@@ -1,0 +1,40 @@
+// La versión vertical (TikTok, 2160×3840). Corre en la página después de tomas.js y letreros.js: abre el lente y aleja la cámara de cada toma, y pone los letreros sobre el cuadro.
+// Las tomas con «col» son un renglón de tres, uno sobre otro. Letreros arriba: TikTok tapa lo de abajo (unos 320 px de 1920) y la orilla derecha (unos 120).
+window.__VERTICAL = (() => {
+  const { T, COMPASES, COMPAS } = window.__TOMAS, C = window.__ciudad, G = Math.PI / 180, lim = (t) => Math.min(1, Math.max(0, t)), sale = (t) => 1 - (1 - t) ** 3;
+  // k: cuánto se abre el lente (tangente); d: cuánto se aleja; s: cuánto baja la mira (en mitades de cuadro; así lo que se ve sube); r, a: grados que se suman
+  const NORMAL = { k: 1.35, d: 1.2, s: 0, r: 0, a: 0 };
+  // Lo que no quedó con la regla: casi siempre un muro, un poste o un árbol detrás de la cámara (d: 1), o un edificio muy ancho (más k)
+  const AJUSTE = {
+    grua: { k: 1.12, d: 1, sigue: [.3, .66] }, final: { k: 1.12, d: 1, sigue: [.06, .34] }, catedral: { k: 1.5, d: 1.04 }, plazadearmas: { k: 1.5, d: .95 }, degollado: { k: 1.6, d: .68 }, liberacion: { k: 1.4, d: 1.1 }, calandrias: { k: 1.6, d: 1.1 },
+    regional: { k: 1.55, d: 1.1 }, jarabe: { k: 1.55, d: 1 }, municipal: { k: 1.6, d: .92 }, corona: { k: 1.55, d: .95 }, mulbar: { k: 1.6, d: 1 }, biblioteca: { k: 1.6, d: 1 }, diana: { k: 1.75, d: .95 }, cabanas: { k: 1.45, d: .85 }, mercado: { k: 1.55, d: .95 },
+    aguaazul: { k: 1.8, d: 1 }, paraguas: { k: 1.4, d: 1 }, parian: { k: 1.6, d: .95 }, estampida: { k: 1.2, d: 1 }, "arcos-zapopan": { k: 1.4, d: 1 }, "centro-zapopan": { k: 1.4, d: 1 }, basilica: { k: 1.25, d: 1 }, toldos: { k: 1.6, s: -.12 },
+    "iteso-ingreso": { k: 1.4, d: 1 }, iteso: { k: 1.55, d: .9 }, "tec-congresos": { k: 1.55, d: .9 }, marcha: { k: 1.4, d: .9 }, tastoanes: { k: 1.6 }, chivas: { k: 1.5, d: .95 }, expiatorio: { k: 1.5, d: 1 }, mariachis: { k: 1.3, d: 1.1 },
+    mosaicos: { s: -.14 }, roja: { k: 1.35, d: 1.14 }, chapultepec: { k: 1.4, d: 1 }, arbol: { k: 1.4, d: 1 }, nacimiento: { k: 1.4, d: 1.15, s: -.1 },
+    "coche-mercado": { k: 1.7 }, "coche-milenio": { k: 1.7 }, "coche-minerva": { k: 1.35 }, "coche-vallarta": { k: 1.75, d: .8 }, "tianguis-a-pie": { corre: [-.68, .18] }, "coche-linea3": { k: 1.35, r: 48 },
+  };
+  // sigue: la grúa sale del Simi del Centro; la mira se queda en él hasta el primer momento y llega a su lugar en el segundo (si no, en un cuadro angosto se sale luego luego)
+  // corre: metros al este y al norte, cámara y mira (en el tianguis hay alguien parado a medio paso)
+  // en las tomas con coche, r da la vuelta a la cámara alrededor de él
+  const orilla = (q) => { if (q.simi !== undefined) { q = window.__toma.frente(q); delete q.simi; } if (q.ojo) return { ...q }; const r = q.r * G, a = q.a * G, ca = Math.cos(a), z = C.altura(q.x, q.y) + (q.h || 0); return { ...q, ojo: [q.x - Math.sin(r) * ca * q.d, q.y - Math.cos(r) * ca * q.d, z + Math.sin(a) * q.d], mira: [q.x, q.y, z], cerca: q.cerca || Math.max(.2, Math.min(q.d * .05, 60)) }; };
+  const abre = (q, j) => { if (j.corre) q = { ...q, ojo: q.ojo.map((v, i) => v + (j.corre[i] || 0)), mira: q.mira.map((v, i) => v + (j.corre[i] || 0)) }; const suma = q.ojo || q.simi !== undefined ? q : { ...q, r: q.r + j.r, a: q.a + j.a }, o = orilla(suma), t = Math.tan((o.fov || 45) * G / 2) * j.k, L = Math.hypot(...o.ojo.map((v, i) => v - o.mira[i])) * j.d; if (q.ojo && j.r) { const c = Math.cos(j.r * G), n = Math.sin(j.r * G), v = o.ojo[0] - o.mira[0], w = o.ojo[1] - o.mira[1]; o.ojo = [o.mira[0] + v * c + w * n, o.mira[1] - v * n + w * c, o.ojo[2]]; } return { ...o, ojo: o.ojo.map((v, i) => o.mira[i] + (v - o.mira[i]) * j.d), mira: [o.mira[0], o.mira[1], o.mira[2] - j.s * L * t], fov: 2 * Math.atan(t) / G }; };
+  const sigue = (q, u, [a, b]) => { const w = lim((u - a) / (b - a)), m = window.__toma.frente({ simi: 79, dist: 3.9, lado: -4, alto: 1.05, mira: 1.04 }).mira; return { ...q, mira: q.mira.map((v, i) => m[i] + (v - m[i]) * w * w * (3 - 2 * w)) }; };
+  for (const t of T) { if (t.col !== undefined) continue; const j = { ...NORMAL, ...(t.n.startsWith("simi") ? { k: 1.12, d: 1 } : t.cam && t.coche ? { k: 1.5, d: 1 } : {}), ...AJUSTE[t.n] }, cam = j.cam || t.cam; t.cam = (...x) => abre(j.sigue ? sigue(cam(...x), x[0], j.sigue) : cam(...x), j); }
+  // Los letreros se dibujan en una capa aparte y sólo se rehacen mientras se mueven
+  const LUGAR = { lugar: { k: 78, y: 330 }, columna: { k: 52, y: 118 }, titulo: { k: 150, y: 400 }, fin: { k: 150, y: 800 }, sitio: { k: 62, y: 1090, peso: 500 }, mapa: { k: 25, y: 1300, peso: 400 }, musica: { k: 25, y: 1400, peso: 400 } };
+  const L = window.__LETREROS(T, COMPASES).map((l) => ({ ...l, ...LUGAR[l.clase], fin: ["fin", "sitio", "mapa", "musica"].includes(l.clase), y: l.col === 0 ? 300 : l.t.startsWith("El Simi") ? 250 : LUGAR[l.clase].y })), FIN = (COMPASES - 4 + 1.95) * 150;
+  const capa = document.createElement("canvas"), x = capa.getContext("2d"); let antes = "";
+  const fuente = (l) => { x.font = `${l.peso || 650} ${l.k}px system-ui, -apple-system, sans-serif`; x.letterSpacing = l.k > 40 ? -l.k * .018 + "px" : "0px"; };
+  // en los renglones que quepan, lo más parejos posible
+  const parte = (l) => { if (l.R) return l.R; fuente(l); const P = l.t.split(" "), mide = (a) => x.measureText(a.join(" ")).width, tope = l.k < 40 ? 760 : 900; let n = 1, R; for (; ; n++) { R = null; const prueba = (i, m, S) => { if (m === 1) { const q = [...S, P.slice(i)], w = Math.max(...q.map(mide)); if (P.length > i && w <= tope && (!R || w < R.w)) R = { w, q }; return; } for (let j = i + 1; j < P.length; j++) prueba(j, m - 1, [...S, P.slice(i, j)]); }; if (l.clase === "titulo" || l.clase === "fin") R = { q: [["Guadalajara"], ["en", "3D"]] }; else prueba(0, n, []); if (R || n > 6) break; } return l.R = R.q; };
+  const uno = (l, f, W) => { const a = l.de * 150, b = l.a * 150, q = f - a, cs = l.corta ? 5 : 9, fuera = lim((f - (b - cs)) / cs), alto = l.col === undefined ? 620 : l.col === 0 ? 420 : 240, R = parte(l);
+    if (!l.fin) { const g = x.createLinearGradient(0, 0, 0, alto); g.addColorStop(0, "rgba(14,12,24,.46)"); g.addColorStop(.55, "rgba(14,12,24,.30)"); g.addColorStop(1, "rgba(14,12,24,0)"); x.globalAlpha = lim(q / (l.corta ? 6 : 12)) * (1 - fuera); x.fillStyle = g; x.fillRect(0, 0, W, alto); }
+    fuente(l); x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; const e = x.measureText(" ").width; let i = 0;
+    R.forEach((P, m) => { const an = P.map((p) => x.measureText(p).width); let u = l.col === undefined ? W / 2 - (an.reduce((s, v) => s + v, 0) + e * (P.length - 1)) / 2 : 56;
+      P.forEach((p, o) => { const t = lim((q - (l.k > 40 ? i++ * (l.corta ? 1.5 : 3) : 0)) / (l.corta ? 9 : 15)), s = sale(t); x.save(); x.globalAlpha = lim(t * 1.6) * (1 - fuera); x.filter = t < 1 && l.k > 40 ? `blur(${((1 - s) * 14).toFixed(2)}px)` : "none"; x.shadowColor = "rgba(10,8,20,.6)"; x.shadowBlur = l.k * .5; x.shadowOffsetY = l.k * .06; x.fillText(p, u, l.y + m * l.k * (l.k < 40 ? 1.4 : 1.08) + (1 - s) * l.k * .42); x.restore(); u += an[o] + e; }); }); };
+  // encima(ctx, toma, cuadro de la toma, ancho y alto del cuadro en px)
+  const encima = (c, t, i, w, h) => { const f = Math.round(t.c * 150) + i, v = t.col === undefined ? lim((f - FIN) / 70) : 0, V = L.filter((l) => l.col === t.col && f >= l.de * 150 && f < l.a * 150); if (!V.length && !v) { antes = ""; return; }
+    const quieto = V.every((l) => f - l.de * 150 > 45 && f < l.a * 150 - 10) && (!v || v === 1), clave = quieto ? t.col + V.map((l) => l.t + l.clase).join() : ""; const e = w / 1080;
+    if (!quieto || clave !== antes) { if (capa.width !== w || capa.height !== h) { capa.width = w; capa.height = h; } x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, w, h); x.setTransform(e, 0, 0, e, 0, 0); if (v) { x.globalAlpha = v; x.fillStyle = "rgba(14,12,28,.5)"; x.fillRect(0, 0, 1080, h / e); } for (const l of V) { x.globalAlpha = 1; uno(l, f, 1080); } } antes = clave; c.globalAlpha = 1; c.drawImage(capa, 0, 0); };
+  return { encima, L, parte };
+})();

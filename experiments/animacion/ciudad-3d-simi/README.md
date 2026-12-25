@@ -8,6 +8,17 @@ Lo pidió Ricardo el 24 de diciembre de 2026. Los coches salen manejados; del ju
 
 El video y las tomas no están en el repo: `~/Movies/agua-gdl/ciudad-3d-video/`.
 
+## La versión vertical (TikTok)
+
+2160×3840, 60 cuadros, los mismos 215 s, cortes y sonido. No es un recorte: `vertical.js` vuelve a encuadrar cada toma (abre el lente y aleja la cámara; las que no quedaron con la regla están en `AJUSTE`), las tres columnas son tres renglones y los letreros van arriba, porque TikTok tapa lo de abajo y la orilla derecha. No hay medida oficial de cuánto tapa: aquí se dejaron libres 320 px abajo y 120 a la derecha, de 1080×1920. Según [la guía de TikTok para desarrolladores](https://developers.tiktok.com/doc/content-posting-api-media-requirements) (vista el 25 de diciembre de 2026) se aceptan hasta 4096 px por lado, 60 cuadros, 4 GB y 10 minutos, según la cuenta.
+
+```sh
+node captura.mjs --vertical --dpr 1 --escala 1 --paso 37 --dir /tmp/prueba agave   # fotos para revisar
+node captura.mjs --vertical --dir ~/Movies/agua-gdl/ciudad-3d-video/v6-tiktok/tomas   # las tomas, ya con su letrero, en HEVC de 10 bits
+python3 sonido.py ~/Movies/agua-gdl/ciudad-3d-video/v6-tiktok   # el mismo sonido
+node monta.mjs ~/Movies/agua-gdl/ciudad-3d-video/v6-tiktok --vertical   # no lleva letras.mjs
+```
+
 ## Cómo se rehace
 
 ```sh
@@ -23,8 +34,10 @@ node monta.mjs ~/Movies/agua-gdl/ciudad-3d-video/v6    # une todo; con --rapido,
 |---|---|
 | `tomas.js` | la lista de tomas: en qué compás entra cada una, su letrero, su cámara, su coche y si es de noche |
 | `pagina.js` | corre en la página: pone la cámara, camina el reloj, maneja el coche y manda los cuadros |
+| `letreros.js` | qué dice cada letrero y cuándo, para las dos versiones |
+| `vertical.js` | corre en la página con `--vertical`: el encuadre y los letreros de TikTok |
 | `reloj.js` | detiene el reloj de la página para avanzar cuadro por cuadro |
-| `chrome.mjs` | abre Chrome sin ventana y cambia, sólo ahí, dos archivos al vuelo; `web/` queda igual |
+| `chrome.mjs` | abre Chrome sin ventana y cambia, sólo ahí, tres archivos al vuelo; `web/` queda igual |
 | `captura.mjs`, `letras.mjs`, `sonido.py`, `monta.mjs` | tomas, letreros, sonido y unión (la unión va por tramos: abrir las 110 tomas a la vez pide varios GB de memoria) |
 | `fotos.mjs` | fotos sueltas para buscar encuadres |
 
@@ -43,6 +56,9 @@ Un compás del video son 2.5 s (150 cuadros): tres compases del jarabe, seis gol
 - **Las casonas son dibujo**, inspiradas en las de la avenida Vallarta. Por eso el letrero dice «Casonas como las de antes» y no da nombre ni dirección.
 - **Chrome puede perder la tarjeta de video** sin avisar y entrega cuadros negros. `captura.mjs` lo revisa cada 50 cuadros, tira la toma y la repite en un Chrome nuevo.
 - **La cámara gira alrededor de un punto que debe estar en la fachada.** La del Expiatorio está en y = 374, no en 385 (el punto de la vista de la página): con el otro, el rosetón se salía del cuadro al acercarse.
+- **El mapa guarda 200 losas y un cuadro vertical alcanza a ver 202**: soltaba una y la volvía a pedir sin parar, y la espera de cada Simi pasaba del minuto. `chrome.mjs` sube el tope a 320 sólo para el video.
+- **Alejar la cámara la mete en lo que haya detrás** (un muro, un poste, un árbol). Por eso casi todos los ajustes de `vertical.js` son `d: 1` o menos, con el lente más abierto.
+- **Grabar en vertical fueron unos 13 minutos** (25 de diciembre de 2026) en tres procesos, y 7 GB de tomas. En los tianguis y mercados hay gente parada siempre en el mismo sitio: repetir la toma no los quita, mover el paso sí (`corre`).
 - **Una cámara que pasa por varios puntos no debe pasarse de ellos**: la primera grúa se metió unos cuadros en una pared.
 - **El color se marca dos veces**: con `-color_primaries` y `-color_trc` solos, x264 dejó dos de las tres marcas vacías; `monta.mjs` las escribe con `h264_metadata`.
 - **La cámara de un coche (`junto`) va a siete metros**: más lejos se mete en la banqueta, en un barandal o en un puesto. `lado` cambia de carril y `s0` dice dónde empieza, para que no se atraviese otro coche ni un poste. El tránsito y la gente cambian en cada corrida: a veces un coche tapa al nuestro o alguien pasa frente a la cámara. Se graba dos o tres veces la misma toma, se ven completas y se escoge la limpia.

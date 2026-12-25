@@ -2,17 +2,10 @@
 import { spawn } from "node:child_process"; import { mkdtempSync, readFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import http from "node:http";
 const dir = process.argv[2] || process.env.HOME + "/Movies/agua-gdl/ciudad-3d-video", W = 1920, H = 1080;
 globalThis.window = { __ciudad: { altura: () => 0 } }; (0, eval)(readFileSync(join(import.meta.dirname, "tomas.js"), "utf8")); const { T: TOMAS, COMPASES } = window.__TOMAS, N = COMPASES * 150, FIN = COMPASES - 4;
-// Cada letrero sale de su toma (t en tomas.js): si varias seguidas dicen lo mismo, es uno solo; el de una columna va chico y abajo de ella. Tiempos en compases; k: tamaño en px; y: línea base, de 0 a 1; x: centro
-const LETRAS = [], anchas = TOMAS.filter((t) => t.col === undefined);
-for (const [i, t] of anchas.entries()) { if (!t.t || anchas[i - 1]?.t === t.t) continue; let j = i; while (anchas[j + 1]?.t === t.t) j++; const corta = t.l < 1 && i === j, tapa = TOMAS.find((q) => q.col !== undefined && q.c >= t.c && q.c < anchas[j].c + anchas[j].l)?.c ?? 1e3; LETRAS.push({ de: t.c + (corta ? .03 : .08), a: Math.min(tapa, anchas[j].c + anchas[j].l - (corta ? .015 : .03)), t: t.t, k: 92, y: .925, corta }); }
-for (const t of TOMAS) if (t.col !== undefined) LETRAS.push({ de: t.c + .04, a: t.c + t.l - .01, t: t.t, k: 46, y: .94, x: t.col * 640 + 320, col: t.col, corta: true });
-LETRAS.push(
-  { de: 2.75, a: 4.0, t: "Guadalajara en 3D", k: 150, y: .915 },
-  { de: FIN + 2.12, a: 999, t: "Guadalajara en 3D", k: 170, y: .53, fin: 1 },
-  { de: FIN + 2.35, a: 999, t: "aguagdl.com/guadalajara-3d", k: 74, y: .64, fin: 1, peso: 500 },
-  { de: FIN + 2.5, a: 999, t: "Mapa: © OpenStreetMap, Overture Maps, Google, Microsoft, INEGI, Setran, Meta y WRI", k: 25, y: .925, fin: 1, peso: 400 },
-  { de: FIN + 2.5, a: 999, t: "Música: «Jarabe Tapatío», un mariachi en la calle, grabado por Lenguaverde (freesound.org), CC0", k: 25, y: .957, fin: 1, peso: 400 },
-);
+// Qué dice cada letrero y cuándo: letreros.js. Aquí sólo su lugar. k: tamaño en px; y: línea base, de 0 a 1; x: centro; fin: va sobre el fondo oscuro del final
+(0, eval)(readFileSync(join(import.meta.dirname, "letreros.js"), "utf8"));
+const LUGAR = { lugar: { k: 92, y: .925 }, columna: { k: 46, y: .94 }, titulo: { k: 150, y: .915 }, fin: { k: 170, y: .53, fin: 1 }, sitio: { k: 74, y: .64, fin: 1, peso: 500 }, mapa: { k: 25, y: .925, fin: 1, peso: 400 }, musica: { k: 25, y: .957, fin: 1, peso: 400 } };
+const LETRAS = window.__LETREROS(TOMAS, COMPASES).map((l) => ({ ...l, ...LUGAR[l.clase], ...(l.col === undefined ? {} : { x: l.col * 640 + 320 }) }));
 if (process.argv.includes("--lista")) { for (const l of LETRAS) console.log(l.de.toFixed(2), l.a.toFixed(2), l.t); process.exit(0); }
 const PAGINA = `(() => { const L = ${JSON.stringify(LETRAS)}, W = ${W}, H = ${H}, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), lim = (t) => Math.min(1, Math.max(0, t)), sale = (t) => 1 - (1 - t) ** 3;
   const uno = (l, f) => { const a = l.de * 150, b = l.a * 150, q = f - a, fuera = lim((f - (b - (l.corta ? 5 : 9))) / (l.corta ? 5 : 9)); if (q < 0 || f >= b) return; const vel = lim(q / (l.corta ? 6 : 12)) * (1 - fuera), X0 = l.col === undefined ? 0 : l.col * 640, AN = l.col === undefined ? W : 640;

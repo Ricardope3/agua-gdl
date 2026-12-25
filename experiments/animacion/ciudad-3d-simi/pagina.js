@@ -13,8 +13,8 @@ window.__toma = (() => {
       const o = [q.x - Math.sin(r) * ca * q.d, q.y - Math.cos(r) * ca * q.d, zt + Math.sin(a) * q.d], f = [q.x - o[0], q.y - o[1], zt - o[2]], L = Math.hypot(...f); C.ctx.mando = { ojo: o, f: f.map((k) => k / L), gira: (q.gira || 0) * G, fov: (q.fov || 45) * G, cerca: q.cerca || Math.max(.2, Math.min(q.d * .05, 60)) }; }
     C.pinta(); };
   const noche = (n) => C.ponNoche(n), listo = () => { const e = C.estado(); return !e.faltan && !e.vivos; };
-  // deja que la ciudad cargue y se acomode antes de grabar
-  const espera = async (q, min = 90, max = 900) => { let bien = 0, i = 0; for (; i < max && (i < min || bien < 40); i++) { pon(typeof q === "function" ? q(i) : q); __reloj.paso(1000 / 60); await z(listo() ? 0 : 12); bien = listo() ? bien + 1 : 0; } return i; };
+  // deja que la ciudad cargue y se acomode antes de grabar. A veces una o dos losas lejanas no llegan nunca: si en 150 cuadros no cambia nada, sigue
+  const espera = async (q, min = 90, max = 900) => { let bien = 0, i = 0, igual = 0, antes = ""; for (; i < max && (i < min || bien < 40 && igual < 150); i++) { pon(typeof q === "function" ? q(i) : q); __reloj.paso(1000 / 60); await z(listo() ? 0 : 12); bien = listo() ? bien + 1 : 0; const e = C.estado(), va = [e.faltan, e.losas, e.suelos, e.trazos].join(); igual = e.faltan < 4 && va === antes ? igual + 1 : 0; antes = va; } return i; };
   const manda = async (w, h) => { if (l2.width !== w || l2.height !== h) { l2.width = w; l2.height = h; } x2.imageSmoothingQuality = "high"; x2.drawImage(lienzo, 0, 0, w, h); await fetch(T.a, { method: "POST", body: x2.getImageData(0, 0, w, h).data }); };
   // un cuadro de una toma: i, en cuadros de la toma; el Simi baila a la hora de la película
   const cuadro = (t, i) => { const q = window.__TOMAS, n = t.l * q.COMPAS * 60, u = i / n; return { ...t.cam(Math.max(0, u), J?.marcha ? J.yo.auto : null, t.l), t: t.c * q.COMPAS + i / 60 + 1e-4, baile: q.BAILE }; };
@@ -31,7 +31,7 @@ window.__toma = (() => {
   // graba los cuadros [a, b): con sub > 1 promedia varios instantes dentro de medio cuadro, como un obturador de 180 grados
   const viva = () => { if (document.querySelector("#lienzo").getContext("webgl2").isContextLost()) throw new Error("se perdió la tarjeta de video"); };
   const graba = async (n, a, b, w, h) => { const t = toma(n), s = t.sub || 1; if (l2.width !== w) { l2.width = w; l2.height = h; } x2.imageSmoothingQuality = "high"; let va = null;
-    for (let i = a; i < b; i++) { for (let j = 0; j < s; j++) { noche(t.no(i / (t.l * 150))); if (t.coche) conduce(t, i); pon(cuadro(t, i + j / s * .5)); __reloj.paso(1000 / 60 * (s === 1 ? 1 : j < s - 1 ? .5 / s : 1 - .5 * (s - 1) / s)); x2.globalAlpha = 1 / (j + 1); x2.drawImage(lienzo, 0, 0, w, h); } x2.globalAlpha = 1;
+    for (let i = a; i < b; i++) { for (let j = 0; j < s; j++) { noche(t.no(i / (t.l * 150))); if (t.coche) conduce(t, i); pon(cuadro(t, i + j / s * .5)); __reloj.paso(1000 / 60 * (s === 1 ? 1 : j < s - 1 ? .5 / s : 1 - .5 * (s - 1) / s)); x2.globalAlpha = 1 / (j + 1); x2.drawImage(lienzo, 0, 0, w, h); } x2.globalAlpha = 1; window.__VERTICAL?.encima(x2, t, i, w, h);
       const d = x2.getImageData(0, 0, w, h).data; await va; va = fetch(T.a, { method: "POST", body: d }); } await va; viva(); return 1; };
   const T = { baja, sube, get J() { return J; }, conduce, prepara, graba, toma, cuadro, a: "", pon, noche, espera, manda, listo, frente }; return T;
 })();

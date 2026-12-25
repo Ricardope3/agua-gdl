@@ -1,7 +1,7 @@
 // Abre /guadalajara-3d en un Chrome sin ventana, con el reloj en la mano. Lo usan captura.mjs (video) y fotos.mjs (pruebas).
 import { spawn } from "node:child_process"; import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs"; import { join, dirname } from "node:path"; import { tmpdir } from "node:os"; import { fileURLToPath } from "node:url"; import http from "node:http";
 const AQUI = dirname(fileURLToPath(import.meta.url)), z = (ms) => new Promise((r) => setTimeout(r, ms));
-export const abre = async ({ ancho = 1920, alto = 1080, dpr = 2, url = process.env.BASE || "http://localhost:7177/guadalajara-3d" } = {}) => {
+export const abre = async ({ ancho = 1920, alto = 1080, dpr = 2, vertical = false, url = process.env.BASE || "http://localhost:7177/guadalajara-3d" } = {}) => {
   const perfil = mkdtempSync(join(tmpdir(), "video3d-"));
   const c = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=0", "--no-first-run", "--use-angle=metal", "--enable-gpu", "--mute-audio", "--user-data-dir=" + perfil, `--window-size=${ancho},${alto}`, "about:blank"], { stdio: "ignore" });
   const cierra = async () => { c.kill(); await z(400); try { rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); } catch { /* lo limpia el sistema */ } }; process.on("exit", () => c.kill()); for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => process.exit(1));
@@ -20,10 +20,12 @@ export const abre = async ({ ancho = 1920, alto = 1080, dpr = 2, url = process.e
   const CAMBIOS = [["PULSO = .32,", "PULSO = 5 / 12,"], ["const cual = (q, n) => {", "const cual = (q, n) => { const b = window.__baile; if (b) return PASOS[b[(n % b.length + b.length) % b.length]];"], ["const recibe = (q, t) => {", "const recibe = (q, t) => { if (window.__baile) { q.f = 0; return; }"], ["const T = reloj(), px", "window.__simis = LOS; const T = window.__simiT ?? reloj(), px"]];
   // Del modo de manejar sólo se usa el coche: sin misiones, sin patrullas, sin marcador
   const DEL_COCHE = [['ORDEN = ["mundo", "ley", "manejo", "jugador", "misiones", "fluidez"]', 'ORDEN = ["mundo", "manejo", "jugador"]'], ['leen = de("lee")', 'leen = []']];
-  oye = async (d) => { const { requestId } = d, cambios = d.request.url.includes("/juego/juego.js") ? DEL_COCHE : CAMBIOS, r = await q("Fetch.getResponseBody", { requestId }); let b = r.base64Encoded ? Buffer.from(r.body, "base64").toString() : r.body; for (const [a, c] of cambios) { if (b.split(a).length !== 2) throw new Error("no está en " + d.request.url + ": " + a); b = b.replace(a, c); }
+  // Un cuadro vertical alcanza a ver 202 losas y el mapa guarda 200: soltaba una y la volvía a pedir sin parar
+  const DEL_MAPA = [["losas: 200,", "losas: 320,"]];
+  oye = async (d) => { const { requestId } = d, cambios = d.request.url.includes("/juego/juego.js") ? DEL_COCHE : d.request.url.includes("guadalajara-3d.js") ? DEL_MAPA : CAMBIOS, r = await q("Fetch.getResponseBody", { requestId }); let b = r.base64Encoded ? Buffer.from(r.body, "base64").toString() : r.body; for (const [a, c] of cambios) { if (b.split(a).length !== 2) throw new Error("no está en " + d.request.url + ": " + a); b = b.replace(a, c); }
     await q("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/javascript" }], body: Buffer.from(b).toString("base64") }); };
-  await q("Fetch.enable", { patterns: [{ urlPattern: "*guadalajara-3d-simi.js*", requestStage: "Response" }, { urlPattern: "*/juego/juego.js*", requestStage: "Response" }] });
+  await q("Fetch.enable", { patterns: [{ urlPattern: "*guadalajara-3d-simi.js*", requestStage: "Response" }, { urlPattern: "*/juego/juego.js*", requestStage: "Response" }, { urlPattern: "*/guadalajara-3d.js*", requestStage: "Response" }] });
   await q("Page.navigate", { url }); for (let i = 0; i < 600 && await ev("!!(window.__ciudad&&__ciudad.estado().vida)") !== true; i++) await z(100);
-  await ev("fetch('/capas-3d/vida.json').then((r)=>r.json()).then((v)=>{window.__SIMIS=v.simis;return 1})"); await ev(readFileSync(join(AQUI, "pagina.js"), "utf8") + `;__toma.a="http://127.0.0.1:${s.address().port}/";1`); await ev(readFileSync(join(AQUI, "tomas.js"), "utf8") + ";1");
+  await ev("fetch('/capas-3d/vida.json').then((r)=>r.json()).then((v)=>{window.__SIMIS=v.simis;return 1})"); await ev(readFileSync(join(AQUI, "pagina.js"), "utf8") + `;__toma.a="http://127.0.0.1:${s.address().port}/";1`); await ev(readFileSync(join(AQUI, "tomas.js"), "utf8") + ";1"); if (vertical) for (const f of ["letreros.js", "vertical.js"]) await ev(readFileSync(join(AQUI, f), "utf8") + ";1");
   return { ev, q, errores, cierra: async () => { s.close(); await cierra(); }, recibe: (f) => { recibe = f; } };
 };
