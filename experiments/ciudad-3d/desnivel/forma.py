@@ -126,6 +126,10 @@ for e,js in zip(act,TT.query_ball_point(c0[act],15)):   # lado 0, la derecha; 1,
             r_=(D-.8-(.45 if vivo[j] else 0))*w1/(w1+w2)
         r_=max(1.9,r_)
         if r_<lado[e,k_]-.01: lado[e,k_]=r_; apretadas+=1
+# donde una entrada se junta, el tránsito la abre hacia afuera y el eje se queda: vía, metros antes de su final y cuánto piso lleva a la derecha
+for v_,(m_,r_) in {688489143:(50,4.4)}.items():
+    es=[e for e in act if W[de[e]]['id']==v_]
+    if es: f_=xy[B[max(es)]]; q=[e for e in es if np.hypot(*(c0[e]-f_))<m_]; lado[q,0]=np.maximum(lado[q,0],r_); print('entrada con más piso',v_,len(q),'pedazos')
 grado=collections.Counter(); [grado.update((int(A[e]),int(B[e]))) for e in act]
 def sigue(n): return grado[int(n)]==2
 # en cada punto que no es horquilla los dos pedazos comparten ancho, y el ancho cambia poco a poco (15 cm por metro)
