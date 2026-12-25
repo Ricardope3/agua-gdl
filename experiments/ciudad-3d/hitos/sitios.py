@@ -16,6 +16,10 @@ PARCHES = {
     'minerva': (-3910, 452, 356, 128, 0), 'puente': (-4795.3, -552.5, 970, 74, -29.2), 'akron': (-11876, 1187, 380, 390, 0), 'jalisco': (2112, 3898, 310, 330, 0), 'miravalle': (760, -5765, 560, 440, 0), 'tonala': (11146.2, -4940.7, 112, 104, -14.6),
     # El Ahogado, en cuatro cuartos para no hornear uno de 4096
     'ahogado_no': (9695, -17745, 200, 200, 0), 'ahogado_ne': (9895, -17745, 200, 200, 0), 'ahogado_so': (9695, -17945, 200, 200, 0), 'ahogado_se': (9895, -17945, 200, 200, 0)}
+# el terreno bajo cada pedazo es un plano con esta pendiente, hacia el oriente y hacia el norte: la que tenía cuando se modeló lo que lleva encima. De los datos sale sólo la altura. El Ahogado, uno para sus cuatro cuartos y cuatro diezmilésimas más parado que su modelo: así el suelo tapa la losa que se horneó enterrada
+PLANOS = {'centro': (-.0086, .0053), 'expiatorio': (-.0049, -.0032), 'basilica': (-.0143, .0103), 'cabanas': (.0002, -.0006), 'minerva': (-.0107, -.0038), 'puente': (-.0169, -.0067), 'akron': (.0015, -.0187),
+    'jalisco': (.0102, -.0068), 'miravalle': (-.0215, -.0068), 'tonala': (.0137, -.0069), 'ahogado': (-.0027, -.005)}
+SUELOS = {**{k: v for k, v in PARCHES.items() if not k.startswith('ahogado_')}, 'ahogado': (9795, -17845, 400, 400, 0)}
 # lo que el terreno de 30 m no alcanza a ver: centro, medidas y giro, cuánto baja y en cuántos metros se une. La Plaza Tapatía queda como dos metros abajo del pórtico del Degollado (medido en fotos)
 # (x, y, largo, ancho, giro, cuánto baja, orilla): la plaza de Los Fundadores; la explanada del Akron, que está más alta que el terreno viejo, y su cancha, hundida
 DESNIVELES = [(545, 790, 110, 90, 0, 1.05, 55), (-12007.6, 1288.1, 100, 70, 68.7, -5.9, 100), (-11876.5, 1188.5, 116, 150, 9, 7.5, 40), (2112.64, 3899.31, 90, 124, -25.15, 5., 30)]

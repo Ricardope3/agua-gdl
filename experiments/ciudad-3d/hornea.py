@@ -1,5 +1,5 @@
 """Hornea web/ciudad/ para /guadalajara-3d: edificios, suelo, relieve e índice.  python3 hornea.py [TRABAJO] [MAPA]
-Todo sale de las capas de ~/Movies/agua-gdl/mapa-pintado (../animacion/terreno-pintado/README.md). No baja nada. Unos 7 minutos.
+Todo sale de las capas de ~/Movies/agua-gdl/mapa-pintado (../animacion/terreno-pintado/README.md), con el relieve a 5 m que terreno.py deja en ciudad-3d/mapa-5m. No baja nada. Unos 7 minutos.
 Trabaja aparte y cambia web/ciudad/ hasta el final, cuando todo salió bien.
 Con --casas repite solo las calles, los edificios y los árboles, y deja el suelo pintado y el relieve como estaban: para un cambio de losas.c, recorta.h o jardines.txt. Minuto y medio."""
 import gzip, hashlib, json, os, shutil, subprocess as sp, sys
@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 K = Path(__file__).resolve().parent; REPO = K.parents[1]; sys.path[:0] = [str(K.parent / 'animacion/terreno-pintado'), str(K / 'hitos')]
 from lugares import LUGARES
-from sitios import DESNIVELES, PARCHES, QUITA
+from sitios import DESNIVELES, PARCHES, PLANOS, QUITA, SUELOS
 import calles, empaca
-SOLO = '--casas' in sys.argv; a = [x for x in sys.argv[1:] if x != '--casas']; T = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d').expanduser(); M = Path(a[1] if len(a) > 1 else '~/Movies/agua-gdl/mapa-pintado').expanduser()
+SOLO = '--casas' in sys.argv; a = [x for x in sys.argv[1:] if x != '--casas']; T = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d').expanduser(); M = Path(a[1] if len(a) > 1 else '~/Movies/agua-gdl/ciudad-3d/mapa-5m').expanduser()
 FIN, W = REPO / 'web/ciudad', T / 'ciudad-nueva'; OX, OY = 672000, 2286500   # el origen del visor, en UTM 13N
 (T / 'quita.txt').write_text(''.join(f'{len(q)} ' + ' '.join(f'{x + OX:.2f} {y + OY:.2f}' for x, y in q) + '\n' for q in QUITA)); os.environ['QUITA'] = str(T / 'quita.txt')
 # faltan.txt: los edificios que OpenStreetMap no trae, medidos en el satélite
@@ -52,12 +52,12 @@ with ThreadPoolExecutor(3) as ex: list(ex.map(fina, finas))
 for n, a, q in (('base', (645000, 2303000, 49000 / 4096, 4096, 4013, 3, 1), 45), ('fuera', (636000, 2326000, 60, 1400, 1900, 5, 1), 60)): c, l = suelo(n, *a); webp(W / f'{n}.webp', q, c); webp(W / f'{n}-l.webp', 45, l, f='scale=iw/2:-1:flags=area')
 # relieve: dos mallas de alturas en decímetros, y qué tan construido está, para las luces de noche
 z = np.fromfile(M / 'alturas.f32', np.float32).reshape(3800, 2800)
-den, fue = z[760:2372, 298:1936].copy(), z[2::4, 2::4]
-# bajo cada monumento y su plaza el terreno es un plano, el que mejor le queda, y se une al de alrededor en unos 130 m
+den, fue = np.round(z[760:2372, 298:1936]), np.round(z[2::4, 2::4])   # a metros enteros: con decímetros, alturas.gz pesa casi el triple y no se nota
+# bajo cada monumento y su plaza el terreno es un plano, con la pendiente de PLANOS y a la altura que mejor le queda, y se une al de alrededor en unos 130 m
 J, I = np.mgrid[:den.shape[0], :den.shape[1]]; PX, PY = 636000 + 298.5 * 30 - OX + 30. * I, 2326000 - 760.5 * 30 - OY - 30. * J
-for cx, cy, l, w, g in PARCHES.values():
+for n, (cx, cy, l, w, g) in SUELOS.items():
     c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); dx, dy = PX - cx, PY - cy; u, v = np.abs(dx * c + dy * s) - l / 2, np.abs(dy * c - dx * s) - w / 2; d = np.hypot(np.maximum(u, 0), np.maximum(v, 0)); d0 = d < 20
-    p = np.linalg.lstsq(np.stack([dx[d0], dy[d0], np.ones(d0.sum())], 1), den[d0], rcond=None)[0]; k = np.clip((175 - d) / 130, 0, 1); k = k * k * (3 - 2 * k); den += (k * (p[0] * dx + p[1] * dy + p[2] - den)).astype(np.float32)
+    p = PLANOS[n]; p = (*p, (den - p[0] * dx - p[1] * dy)[d0].mean()); k = np.clip((175 - d) / 130, 0, 1); k = k * k * (3 - 2 * k); den += (k * (p[0] * dx + p[1] * dy + p[2] - den)).astype(np.float32)
 for cx, cy, l, w, g, baja, orilla in DESNIVELES:
     c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); dx, dy = PX - cx, PY - cy; k = np.clip(1 - np.hypot(np.maximum(np.abs(dx * c + dy * s) - l / 2, 0), np.maximum(np.abs(dy * c - dx * s) - w / 2, 0)) / orilla, 0, 1); den -= (baja * k * k * (3 - 2 * k)).astype(np.float32)
 c = np.fromfile(M / 'ciudad/construido.f32', np.float32).reshape(1600, 1633)[:, :1632].reshape(400, 4, 408, 4).mean((1, 3)); c = (np.clip(c / .5, 0, 1) * 255).astype(np.uint8)

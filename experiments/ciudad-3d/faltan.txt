@@ -23,3 +23,6 @@
 11.39 (158.9,644.9) (185.9,646.3) (187.2,620.9) (160.1,619.3) calle 1 0 0 1
 # la del oriente: el contorno de OpenStreetMap sin el pedazo de la otra
 13.6 (222.2,628.3) (221.1,648.3) (185.9,646.3) (187.2,620.9) (191.0,621.1) (191.5,611.3) (199.8,611.7) (199.6,615.1) (205.8,615.4) (205.4,621.9) (210.1,622.1) (209.8,627.6) calle 1 1 0 0 0 0 0 0 0 0 0 0
+# Miravalle: las dos naves con paneles solares junto a la planta, al poniente. En los datos eran una sola caja que se metía en la planta y se quitaba con ella. Contorno medido sobre la imagen de Esri (25 dic 2026); el alto es el que traía esa caja
+9.8 (522.1,-5595.1) (543.6,-5594.1) (513.9,-5643.7) (499.6,-5633.4) calle 0 0 0 0
+9.8 (493.6,-5620.9) (501.8,-5625.5) (496.1,-5637.3) (512.1,-5646.9) (496.0,-5675.0) (468.6,-5661.5) calle 0 0 0 0 0 0

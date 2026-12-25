@@ -6,6 +6,7 @@ map (`../animacion/terreno-pintado/README.md`, which has the sources, licences a
 modelled one by one in `hitos/` (below) and go to `web/hitos/`.
 
 ```sh
+python3 experiments/ciudad-3d/terreno.py --baja   # once: INEGI's 5 m terrain, 394 MB, into ~/Movies/agua-gdl/ciudad-3d/relieve-5m and mapa-5m
 python3 experiments/ciudad-3d/hornea.py   # about 7 minutes, downloads nothing; replaces web/ciudad/ once everything is ready
                                           # with --casas, only streets, buildings and trees: about a minute, after a full run
 python3 experiments/ciudad-3d/simis.py    # then this: the pharmacy fronts go on the walls just baked
@@ -18,6 +19,7 @@ It needs cc, ffmpeg and cwebp, numpy and duckdb in Python, and GEOS (`geos_c.h`)
 | File | Does |
 |---|---|
 | `formas.py` | Overture's outlines to UTM 13N, outer ring only |
+| `terreno.py` | the ground's heights, from INEGI's 5 m terrain model, in the map's 30 m grid, and the folder `hornea.py` reads (below) |
 | `losas.c` | 2 km tiles of buildings and trees, biggest buildings first, so a far tile draws only its first ones. It also marks which walls face a street, and plants each tree where the viewer will put it: off the roadway, out of the houses and with no crown coming out through a roof (where it would, a smaller tree or none) |
 | `recorta.h` | takes the roadway and its pavement out of every building, before `losas.c` turns it into a box or an outline (below) |
 | `faltan.txt` | buildings the source map lacks, or draws as one when they are two: height, corners in metres of the scene and which sides face a street. `losas.c` adds them as they are; `QUITA` in `hitos/sitios.py` takes out the ones they replace |
@@ -113,6 +115,25 @@ python3 experiments/ciudad-3d/tren_y_gente.py GTFS.zip   # half a minute; writes
   outline in OpenStreetMap, some arms moved up to 5 m off a road or a house. The rail rises up to 1.9 m near them so the hall fits under the platforms. What stands at their feet is drawn, not surveyed.
   Central de Autobuses and Tlaquepaque Centro have no stairs in OpenStreetMap, so they have none here.
 - `C.tren.pega(x, y)` gives the axis point and rail height, `bajo(line, x, y)` says if that line is in a tunnel there. Its own trains run on an invented timetable and leave when «Transporte» is on.
+
+## The ground's heights (`terreno.py`, 25 Dec 2026)
+
+The painted map's terrain, INEGI's Continuo de Elevaciones Mexicano 3.0 at 30 m, has round hills of 30 to 50 m in flat city: 1,589 m at Lázaro Cárdenas (-1200, -2500), where
+INEGI's 5 m terrain says 1,552, its Continuo 4.0 says 1,560 and Copernicus says 1,558. INEGI's own server gives the same hill in version 3.0, so it isn't our conversion.
+`terreno.py` puts INEGI's 5 m terrain in its place: 80 sheets at 1:10,000 that cover the whole city box, in editions of 2016 (40), 2017 (32) and 2026 (8).
+
+- **It is ground, not roofs:** where buildings are tallest it rises 0.05 m above its surroundings; Copernicus, which sees roofs, rises 2.7 m.
+- **Checked against Copernicus**, median difference taken out: cells more than 10 m apart went from 9.7 % to 1.0 %, and on gentle ground from 16,385 ha to 216. What is left there: towers
+  and woods, which Copernicus counts, and quarries and a landfill that changed between the two.
+- **The real hills stay** (Cerro del Cuatro, Tesoro, El Colli, La Reina, the barranca's rim) within 8 m of their old height and 5 of their old rise, and nearer Copernicus than before.
+- **What it does worse:** some sheets disagree with their neighbours by tens of metres on the barranca's walls, and the drawn line of a river there climbs a wall now and then: year-round
+  rivers climb more than 3 m along 18 km of 161 (11 before), and more than 10 m along 4, as before. Canals got better: 0.5 km above 3 m, from 6.9 of 154. The 4.0 is no better in the barranca and rougher in the city.
+- **Heights go in whole metres and smoothed over 30 m**, less from 40 % of slope and not at all from 60 %. That took the robot of `mundo.mjs` from 3,704 m of jumps to 1,439 (2,067 with the old
+  terrain) and made `alturas.gz` lighter than it was. Half-metre steps weigh 400 kB more and the car doesn't notice.
+- **Under each landmark the ground is a plane** (`SUELOS` in `hitos/sitios.py`): its slope is fixed in `PLANOS`, the one its model was built on, and only its height comes from the data. When the bake
+  fitted the slope too, El Ahogado tilted the other way and slabs baked underground, black, came out. A new patch needs its slope there.
+- **After a bake with other heights** run `desnivel/forma.py`, because `niveles.gz` holds absolute heights. Any module that writes one down must read `C.altura` instead.
+- The painted map of the «Día N» videos still has the old terrain, hills and all.
 
 ## Bridges, ramps and underpasses (`web/guadalajara-3d-niveles.js`, `desnivel/`)
 
