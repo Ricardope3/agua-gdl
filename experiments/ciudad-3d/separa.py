@@ -28,18 +28,27 @@ def pares(T, PT, B, R):
                 if falta.max() > .02: F = np.zeros(len(s)); F[a] = falta; r.append((float(falta.max()), c, i, k, float(np.sign(lado[falta.argmax()])), j, F))
     return r + sueltas(T, PT, B, R)
 
+def pisos(T, B):
+    """Por qué pisos va cada calle en un punto a s metros de su inicio, si mide l: el suyo y, a LARGO metros o menos de donde se vuelve otra (la rampa que entra al túnel, el puente que baja), también el de ella."""
+    otro = {}
+    for br in B.values():
+        if len(br) == 2:
+            (i, k), (j, h) = br; otro[i, k], otro[j, h] = T[j].niv, T[i].niv
+    def va(i, s, l): n = T[i].niv; p, q = np.where(s < LARGO, otro.get((i, 0), n), n), np.where(l - s < LARGO, otro.get((i, 1), n), n); return np.minimum(np.minimum(p, q), n), np.maximum(np.maximum(p, q), n)
+    return va
+
 def sueltas(T, PT, B, R):
     """Lo mismo, para las calles que corren juntas sin compartir cruce: un enlace que ya se acerca a la avenida y todavía no llega a ella."""
     from scipy.spatial import cKDTree
-    punta, n, M = {}, [], {}
+    punta, n, M, va = {}, [], {}, pisos(T, B)
     for c, br in B.items():
         for i, _ in br: punta.setdefault(i, set()).add(c)
     for i, t in enumerate(T):
-        if t.cl > 6: s, q, e = M[i] = muestras(PT[i]); x = np.flatnonzero((s >= R.get((i, 0), 0) - .5) & (s[-1] - s >= R.get((i, 1), 0) - .5)); n.append((np.full(len(x), i), x, q[x], e[x]))
-    I, X, Q, E = map(np.concatenate, zip(*n)); P = cKDTree(Q).query_pairs(11, output_type='ndarray'); P = P[I[P[:, 0]] != I[P[:, 1]]]
-    niv, medio = np.array([t.niv for t in T]), np.array([(t.f + t.b - 1) / 2 * t.par for t in T]); a, b = np.r_[P, P[:, ::-1]].T; d = Q[b] - Q[a]; lado = E[a][:, 0] * d[:, 1] - E[a][:, 1] * d[:, 0]
+        if t.cl > 6: s, q, e = M[i] = muestras(PT[i]); x = np.flatnonzero((s >= R.get((i, 0), 0) - .5) & (s[-1] - s >= R.get((i, 1), 0) - .5)); n.append((np.full(len(x), i), x, q[x], e[x], *(p[x] for p in va(i, s, s[-1]))))
+    I, X, Q, E, bajo, alto = map(np.concatenate, zip(*n)); P = cKDTree(Q).query_pairs(11, output_type='ndarray'); P = P[I[P[:, 0]] != I[P[:, 1]]]
+    medio = np.array([(t.f + t.b - 1) / 2 * t.par for t in T]); a, b = np.r_[P, P[:, ::-1]].T; d = Q[b] - Q[a]; lado = E[a][:, 0] * d[:, 1] - E[a][:, 1] * d[:, 0]
     falta = LUGAR - (abs(lado) - medio[I[a]] - medio[I[b]]); r = {}
-    for x in np.flatnonzero((falta > .02) & (niv[I[a]] == niv[I[b]]) & (abs((E[a] * d).sum(1)) < 1.6) & (abs((E[a] * E[b]).sum(1)) > .94)):
+    for x in np.flatnonzero((falta > .02) & (bajo[a] <= alto[b]) & (bajo[b] <= alto[a]) & (abs((E[a] * d).sum(1)) < 1.6) & (abs((E[a] * E[b]).sum(1)) > .94)):
         i, j = int(I[a[x]]), int(I[b[x]])
         if punta.get(i, set()) & punta.get(j, set()): continue
         w = r.setdefault((i, j), [0., 0., np.zeros(len(M[i][0]))]); y = X[a[x]]; w[2][y] = max(w[2][y], falta[x])
@@ -51,7 +60,7 @@ def separa(T, PT, B, R, medio, di=print):
     from scipy.spatial import cKDTree
     peor = lambda l: {f'{x:.1f}': len({q[1] for q in l if q[0] > x}) for x in (.02, .3, .5, 1, 2)}; quedan = pares(T, PT, B, R); di('lugares con carriles demasiado juntos (cruces, y pares de calles que no comparten uno), por cuántos metros:', peor(quedan)); hoy, ancho = {}, lambda t: (t.f + t.b - 1) / 2 * (t.par if t.cl > 6 else 2.35)
     manda = lambda i: (not T[i].lig, T[i].cl, T[i].f + T[i].b, -i)
-    G = [muestras(p, 3.)[1:] for p in PT]; I = np.repeat(np.arange(len(PT)), [len(m[0]) for m in G])
+    G = [muestras(p, 3.)[1:] for p in PT]; I = np.repeat(np.arange(len(PT)), [len(m[0]) for m in G]); va = pisos(T, B); bajo, alto = (np.concatenate(z) for z in zip(*(va(i, np.linspace(0, c[-1], len(m[0])), c[-1]) for i, (m, c) in enumerate(zip(G, (muestras(p, 3.)[0] for p in PT))))))
     for vuelta in range(4):
         mueve = {}   # calle: lo que le falta en cada muestra hacia la izquierda y hacia la derecha de su trazo
         for falta, c, i, k, lado, j, F in quedan:
@@ -62,8 +71,9 @@ def separa(T, PT, B, R, medio, di=print):
             t = T[i]; s, q, e = muestras(PT[i]); N = np.c_[-e[:, 1], e[:, 0]]; v = der * -1. if der.max() >= izq.max() else izq; g = np.sign(v[abs(v).argmax()]); v = abs(v); u = s / s[-1]; h0 = np.interp(u, *hoy[i]) if i in hoy else np.zeros(len(s)); tope = max(0, medio[t.cl] - ancho(t) - 1.25)
             # todo el tramo se corre parejo, y entra y sale en unos 25 metros
             z = abs(s[:, None] - s[None]); v = (v[None] - np.maximum(0, z - 8) * .06).max(1).clip(0); v = np.minimum(v, tope - g * h0).clip(0)   # sin salirse del asfalto
-            for x, l in enumerate(ar.query_ball_point(q, 14)):   # sin pegarse a la calle del otro lado
-                l = np.array(l); l = l[I[l] != i]; D = Q[l] - q[x]; y = (D @ N[x]) * g; ok = (abs(D @ e[x]) < 2.2) & (y > .3) & (abs(E[l] @ e[x]) > .9)
+            bj, at = va(i, s, s[-1])
+            for x, l in enumerate(ar.query_ball_point(q, 14)):   # sin pegarse a la calle del otro lado; la que va por otro piso no estorba
+                l = np.array(l); l = l[(I[l] != i) & (bajo[l] <= at[x]) & (alto[l] >= bj[x])]; D = Q[l] - q[x]; y = (D @ N[x]) * g; ok = (abs(D @ e[x]) < 2.2) & (y > .3) & (abs(E[l] @ e[x]) > .9)
                 if ok.any(): l, y = l[ok], y[ok]; v[x] = min(v[x], max(0, (y - np.array([ancho(T[j]) for j in I[l]])).min() - ancho(t) - LUGAR))
             v = (v[None] + z * .06).min(1); w = np.exp(-(z / 5) ** 2); v = (w * v).sum(1) / w.sum(1)
             if v.max() < .03: continue
