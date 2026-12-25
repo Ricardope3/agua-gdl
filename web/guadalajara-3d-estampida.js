@@ -2,7 +2,7 @@
 // Las poses, el pasto seco y las flores se copiaron de fotos de Wikimedia Commons; el montículo, la explanada y las orillas, de la foto aérea. Dónde va cada caballo es a ojo.
 (window.__templosMas ||= []).push(({ por, al, TAU }) => {
   const { sin, cos, PI, hypot, max, min, abs } = Math, CHICO = matchMedia("(max-width: 760px), (pointer: coarse)").matches, X0 = -4597, Y0 = -461;
-  const BRONCE = [.375, .38, .385], PASTO = [.50, .63, .31], CORTO = [.54, .67, .32], PAJA = [.93, .80, .48], TIERRA = [.42, .33, .22], ACERA = [.80, .77, .71], AMARILLO = [.90, .70, .16], AGUA = [.40, .50, .43], RIMA = [.74, .71, .64], LADRILLO = [.58, .36, .28], FUENTES = [[-4586.6, -400.5, 7.5, 3], [-4546.8, -464.6, 7.2, 1.4]], LIMA = [.70, .88, .17], ROSA = [.68, .54, .48];
+  const BRONCE = [.375, .38, .385], PASTO = [.50, .63, .31], CORTO = [.54, .67, .32], PAJA = [.93, .80, .48], TIERRA = [.42, .33, .22], AMARILLO = [.90, .70, .16], AGUA = [.40, .50, .43], RIMA = [.74, .71, .64], LADRILLO = [.58, .36, .28], FUENTES = [[-4586.6, -400.5, 7.5, 3], [-4546.8, -464.6, 7.2, 1.4]], LIMA = [.70, .88, .17], ROSA = [.68, .54, .48];
   const mez = (a, b, t) => a + (b - a) * t, cinta = (n, f) => { for (let i = 0; i < n; i++) f(i, n); }, sube = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   let alto = (u, v) => -.0148 * u; // lo que sube el suelo respecto al centro; con el terreno cargado, el de verdad
   // el lomo del montículo, del surponiente al norte y de ahí al surponiente bajando: u, v, altura, ancho
@@ -19,18 +19,10 @@
     { t: -.3, n: .5, c: -.7, q: .3, d: [[.16, -.46, .06, -.94], [.3, -.42, .34, -.92]], a: [[-.42, -.12, -.66, -.5], [-.46, -.22, -.9, -.4]] }];
 
   const hace = (h, det) => { const fino = det && !CHICO, quad = (a, b, c, d, k, m = 0) => h.cuad(a, b, c, d, k, m), doble = (a, b, c, k, m = 0) => { h.tri(a, b, c, k, m); h.tri(c, b, a, k, m); };
-    // el parque: tapa la diagonal que el mapa pinta en la superficie. Cada pedazo es [orilla de abajo, orilla de arriba], de poniente a oriente
-    const m = (x, y) => [x - X0, y - Y0], cubre = (A, B, z, k, nx, ny, md = 0) => { const f = (s, t) => { const L = (P) => { const q = s * (P.length - 1), i = min(P.length - 2, Math.floor(q)); return [mez(P[i][0], P[i + 1][0], q - i), mez(P[i][1], P[i + 1][1], q - i)]; }, a = L(A), b = L(B), u = mez(a[0], b[0], t), v = mez(a[1], b[1], t); return [u, v, alto(u, v) + z]; }; cinta(nx, (i) => cinta(ny, (j) => quad(f(i / nx, j / ny), f((i + 1) / nx, j / ny), f((i + 1) / nx, (j + 1) / ny), f(i / nx, (j + 1) / ny), typeof k === "function" ? k(i, j) : k, md))); };
+    const m = (x, y) => [x - X0, y - Y0];
     const verde = (i, j) => por(PASTO, i % 2 ? 1 : 1.05), n = det ? 14 : 6;
-    cubre([m(-4621.7, -455), m(-4617.4, -467), m(-4607.6, -475.4), m(-4599.5, -481.6), m(-4589, -486.4), m(-4583.5, -487.6)], [m(-4622.4, -450.6), m(-4606, -450.5), m(-4590, -450.4), m(-4578, -450.3), m(-4566, -450.1), m(-4560.6, -450)], .24, verde, n, n);
-    cubre([m(-4577.8, -425.7), m(-4570, -425.5), m(-4556, -425.1), m(-4546.6, -424.8)], [m(-4547.4, -378.6), m(-4541.4, -380.6), m(-4533.4, -384.6), m(-4525, -390.6)], .24, verde, n, n);
-    // las banquetas y su orilla amarilla, donde la diagonal cortaba las de verdad
-    const banqueta = (P, w, s) => { const L = P.map((p) => m(...p)), N = L.map((p, i) => { const a = L[max(0, i - 1)], b = L[min(L.length - 1, i + 1)], x = b[0] - a[0], y = b[1] - a[1], d = hypot(x, y); return [-y / d * s, x / d * s]; }), e = (i, q, z) => [L[i][0] + N[i][0] * q, L[i][1] + N[i][1] * q, alto(...L[i]) + z]; cinta(L.length - 1, (i) => { const c = (a, b, z, y, k) => { const Q = [e(i, a, z), e(i + 1, a, z), e(i + 1, b, y), e(i, b, y)]; s > 0 ? quad(...Q, k) : quad(Q[3], Q[2], Q[1], Q[0], k); }; c(0, 0, -.1, .2, AMARILLO); c(0, .16, .22, .22, AMARILLO); c(.16, w, .22, .22, ACERA); }); };
-    const parte = (a, b, q) => Array.from({ length: q + 1 }, (_, i) => [mez(a[0], b[0], i / q), mez(a[1], b[1], i / q)]);
-    banqueta([[-4608.4, -478.9], [-4603.4, -482.6], [-4598, -485.8], [-4592.6, -488.2], [-4588, -490]], 3.1, 1); banqueta(parte([-4592.4, -447.62], [-4561, -447.28], 6), 2.9, -1);
-    banqueta(parte([-4577.6, -426.93], [-4548, -426.17], 6), 1.5, 1); banqueta([[-4545.2, -375.2], [-4539.6, -377.7], [-4533.4, -381], [-4526, -386.6]], 3.1, -1);
-    // el camellón de Niños Héroes, que tampoco se corta
-    { const A = parte([-4588, -438.4], [-4550, -437.8], 6), B = parte([-4588, -434.6], [-4550, -434], 6), p = ([x, y], z) => [x - X0, y - Y0, alto(x - X0, y - Y0) + z]; cinta(6, (i) => { quad(p(A[i], -.1), p(A[i + 1], -.1), p(A[i + 1], .2), p(A[i], .2), AMARILLO); quad(p(B[i + 1], -.1), p(B[i], -.1), p(B[i], .2), p(B[i + 1], .2), AMARILLO); quad(p(A[i], .2), p(A[i + 1], .2), p(B[i + 1], .2), p(B[i], .2), por(PASTO, i % 2 ? 1.04 : .98)); }); }
+    // el camellón de Niños Héroes, que el mapa corta donde pasa el túnel
+    { const parte = (a, b, q) => Array.from({ length: q + 1 }, (_, i) => [mez(a[0], b[0], i / q), mez(a[1], b[1], i / q)]), A = parte([-4594.2, -438.5], [-4543.4, -437.7], 8), B = parte([-4594.2, -434.7], [-4543.4, -433.9], 8), p = ([x, y], z) => [x - X0, y - Y0, alto(x - X0, y - Y0) + z]; cinta(8, (i) => { quad(p(A[i], -.1), p(A[i + 1], -.1), p(A[i + 1], .26), p(A[i], .26), AMARILLO); quad(p(B[i + 1], -.1), p(B[i], -.1), p(B[i], .26), p(B[i + 1], .26), AMARILLO); quad(p(A[i], .26), p(A[i + 1], .26), p(B[i + 1], .26), p(B[i], .26), por(PASTO, i % 2 ? 1.04 : .98)); }); }
     // la explanada de tierra rosa, al sur de los árboles
     { const c = m(-4574.4, -478.6), k = det ? 26 : 12, R = (g) => 7.6 + 1.1 * sin(2 * g + .6) + .5 * sin(3 * g), p = (g) => { const u = c[0] + R(g) * cos(g), v = c[1] + R(g) * sin(g) * .92; return [u, v, alto(u, v) + .29]; }; cinta(k, (i) => h.tri([c[0], c[1], alto(...c) + .29], p(TAU * i / k), p(TAU * (i + 1) / k), por(ROSA, .97 + .06 * al(i)))); }
 
