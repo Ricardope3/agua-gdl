@@ -148,6 +148,7 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 | `tiras.py`, `techos.py` | Esri's World Imagery straightened along each tunnel, only to read by eye which stretches have a roof, and what was read |
 | `resuelve.py` | the height of every sample: a linear program per group of crossings, with 6.3 m of clearance and gentle slopes |
 | `forma.py` | heights into floors, edges, ceilings, columns and lanes, and the file the page reads |
+| `cama.py`, `cama.mjs` | the roadbed of a hillside road (today only Camino a Matatlán, `CALLES`): how much each 30 m point near it rises or sinks (`camas.json`, decimetres, added by `hornea.py` at the end) so the road is level across and stops jumping. Its height comes from INEGI's 5 m terrain, held under 12 %, which is our assumption: nobody measured the road. Houses, other streets and streams hold their place. At 30 m it can't level every hairpin: where two turns pass close, some lean stays |
 | `camellones.py` | cuts out of `calles.gz` the medians inside a published ramp or over a published trench. Run it with `--escribe` after `vida.py` or `forma.py`, before `hornea.py`; the page also cuts them itself when it loads |
 
 - **What is real and what isn't:** which streets cross, which one goes over, their lanes and their names come from OpenStreetMap, and the

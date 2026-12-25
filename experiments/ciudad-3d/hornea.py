@@ -60,6 +60,7 @@ for n, (cx, cy, l, w, g) in SUELOS.items():
     p = PLANOS[n]; p = p if len(p) > 2 else (*p, (den - p[0] * dx - p[1] * dy)[d0].mean()); k = np.clip((175 - d) / 130, 0, 1); k = k * k * (3 - 2 * k); den += (k * (p[0] * dx + p[1] * dy + p[2] - den)).astype(np.float32)
 for cx, cy, l, w, g, baja, orilla in DESNIVELES:
     c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); dx, dy = PX - cx, PY - cy; k = np.clip(1 - np.hypot(np.maximum(np.abs(dx * c + dy * s) - l / 2, 0), np.maximum(np.abs(dy * c - dx * s) - w / 2, 0)) / orilla, 0, 1); den -= (baja * k * k * (3 - 2 * k)).astype(np.float32)
+for i, j, k in sum(json.loads((K / 'desnivel/camas.json').read_text()).values(), []): den[j, i] += k / 10   # las calles de ladera, parejas a lo ancho (desnivel/cama.py)
 c = np.fromfile(M / 'ciudad/construido.f32', np.float32).reshape(1600, 1633)[:, :1632].reshape(400, 4, 408, 4).mean((1, 3)); c = (np.clip(c / .5, 0, 1) * 255).astype(np.uint8)
 empaca.alturas(W, np.round(den * 10), np.round(fue * 10), c); empaca.fotos(W)
 # LUGARES pone estos nombres donde caben en los cuadros pintados; aquí se vuela a ellos, así que van en su sitio (OpenStreetMap, 22 dic 2026):
