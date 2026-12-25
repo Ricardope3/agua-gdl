@@ -69,5 +69,7 @@
   const rayo = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.ceil(l / .35), N = C.niveles; for (let i = 1; i <= n; i++) { const k = i / n, x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k; zr = a[2] + (b[2] - a[2]) * k; toca = zr < piso(x, y, zr) + .25; if (!toca && N) { gr = altura(x, y); N.pisos(x, y, losa, .02); } if (!toca) contra(x, y, .3, zr, zr, para); if (toca) return (i - 1) / n; } return 1; };
   // otro(…): ¿van en distinto piso? Se compara contra el terreno de cada quien, para que una loma no cuente como puente, y con la distancia se perdona más, porque una rampa baja
   const otro = (x, y, z, X, Y, Z) => { if (Math.abs(z - Z) <= 2.5 || !C.niveles) return false; return Math.abs(z - altura(x, y) - Z + altura(X, Y)) > 2.5 + .05 * Math.hypot(x - X, y - Y); };
-  return { contra, piso, otro, calle, rayo, listo: (x, y) => { const L = losaEn(x, y); return !L || !L.n || !!L.g; } };
+  // por dónde van los pasos cavados, un punto cada tres metros: ruta.js sólo tiene la red de calles, y de sus túneles nada más éstos existen en el mapa
+  const cavado = () => { const N = C.niveles; if (!N) return null; const q = []; for (const { P } of N.cintas) for (let i = 3; i < P.length; i += 3) { const dx = P[i] - P[i - 3], dy = P[i + 1] - P[i - 2], n = Math.ceil(Math.hypot(dx, dy) / 3) || 1; for (let j = 0; j < n; j++) { const x = P[i - 3] + dx * j / n, y = P[i - 2] + dy * j / n; if (altura(x, y) - P[i - 1] - (P[i + 2] - P[i - 1]) * j / n > 2) q.push(x, y); } } return new Float32Array(q); };
+  return { contra, piso, otro, calle, rayo, cavado, bajo: (x, y, z) => !!C.niveles && altura(x, y) - z > 3, listo: (x, y) => { const L = losaEn(x, y); return !L || !L.n || !!L.g; } };
 };

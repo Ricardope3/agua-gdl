@@ -73,7 +73,7 @@ window.__patrullas = (J, L) => {
     for (let v = 0; v < 2; v++) { const n = P.length / 4, K = P.slice(0, 4), va = (i, k) => { for (let j = 0; j < 4; j++) K.push(P[4 * i + j] + (P[4 * i + 4 + j] - P[4 * i + j]) * k); }; for (let i = 0; i < n - 1; i++) { if (hypot(P[4 * i + 4] - P[4 * i], P[4 * i + 5] - P[4 * i + 1]) < .4) continue; if (i) va(i, .25); if (i < n - 2) va(i, .75); } K.push(...P.slice(-4)); P = K; }
     const n = P.length / 4, p = [], s = new Float32Array(n), iz = new Float32Array(n), de = new Float32Array(n); for (let i = 0; i < n; i++) { p.push(P[4 * i], P[4 * i + 1]); iz[i] = P[4 * i + 2]; de[i] = P[4 * i + 3]; if (i) s[i] = s[i - 1] + hypot(p[2 * i] - p[2 * i - 2], p[2 * i + 1] - p[2 * i - 1]); } return { p, s, iz, de, largo: s[n - 1], vistos }; };
   // lo que queda fuera de las calles que ya están cargadas lo busca ruta.js, si está
-  const camino = async (ax, ay, bx, by, r, az, bz) => { const F = C.trafico.F, q = F && porLaRed(F, ax, ay, bx, by, r, az, bz); return q || (J.mundo.ruta ? J.mundo.ruta(ax, ay, bx, by, r).catch(() => null) : null); };
+  const camino = async (ax, ay, bx, by, r, az, bz) => { const F = C.trafico.F, q = F && porLaRed(F, ax, ay, bx, by, r, az, bz); return q || (J.mundo.ruta ? J.mundo.ruta(ax, ay, bx, by, r, az).catch(() => null) : null); };
 
   // ---- llegar, irse y pasar de figura lejana a coche entero ----
   // en qué piso queda un punto cerca de quien juega, yendo desde él por donde se rueda: si va bajando a un túnel, adelante está más hondo que él
