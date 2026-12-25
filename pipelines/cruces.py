@@ -9,9 +9,10 @@ SIAPA's map by folded name within each municipio, as that script does. A colonia
 one folded name in one municipio. The lists' date is likelier the registration than the day the water went.
 Zapopan's bulk load of 1 Nov from 19 h (its «SIAPA» rows with no pair in SIAPA's own list) is left out, as
 siapabot_reportes.py leaves it out of its daily series.
-Elevation: each polygon's centre on INEGI's Continuo de Elevaciones Mexicano 3.0, 30 m (research/inegi-2020/
-elev-colonias.json, sampled 28 Oct 2026 for /capas, one row per map polygon in the map's order). A colonia's
-elevation is its polygons' mean.
+Elevation: each polygon's centre on INEGI's 5 m terrain model, averaged to the 3D map's 30 m grid by
+experiments/ciudad-3d/terreno.py (research/inegi-2020/elev-colonias.json, sampled 25 Dec 2026, one row per map polygon
+in the map's order). Until then it came from the Continuo de Elevaciones Mexicano 3.0, which has false hills of 30 to
+50 m in flat city. A colonia's elevation is its polygons' mean.
 Population and homes: INEGI, Censo de Población y Vivienda 2020, by manzana (ageb_mza_urbana_14_cpv2020_csv.zip),
 each manzana placed in the polygon holding its vertex mean (Marco Geoestadístico 2020, 14m.shp, cut to Guadalajara
 and Zapopan and reprojected to WGS84 with ogr2ogr as research/inegi-2020/mz.geojson). Suppressed census cells

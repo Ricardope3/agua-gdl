@@ -252,7 +252,7 @@ body.solo .escenario .mando { display: none }
     const B = 25, nb = Math.ceil((hi - lo + 1) / B), cnt = new Array(nb).fill(0);
     es.forEach((e) => cnt[Math.floor((e - lo) / B)]++);
     const tono = (e) => (e < 1450 ? "#8cb264" : e < 1550 ? "#c4ce80" : e < 1650 ? "#e6d696" : e < 1750 ? "#d4aa6e" : "#b07c50");
-    tarjetas.push({ t: "Altura del terreno", s: "INEGI · CEM 3.0, en el centro de cada colonia", ac: "#d4aa6e", donde: centroDe(alto.p),
+    tarjetas.push({ t: "Altura del terreno", s: "INEGI · terreno a 5 m, en el centro de cada colonia", ac: "#d4aa6e", donde: centroDe(alto.p),
       aqui: `La más alta: ${alto.n} (${fmt(alto.e)} m)`, dato: `${fmt(lo)} a ${fmt(hi)} m`, liga: ["/terreno", "El terreno y el agua"],
       nota: `Colonias de Guadalajara y Zapopan por altura, en franjas de ${B} m.`,
       viz(x, w, h) { const m = Math.max(...cnt), bw = w / nb; cnt.forEach((v, i) => { const hh = (v / m) * (h - 6); x.fillStyle = tono(lo + i * B); x.fillRect(i * bw + .5, h - hh, Math.max(1, bw - 1), hh); }); } });
@@ -440,7 +440,7 @@ body.solo .escenario .mando { display: none }
   document.getElementById("fuentes").innerHTML =
     `Fuentes: zonas y días de corte, <a href="https://rotaciondeserviciosiapa.jalisco.gob.mx/" rel="noopener">calendario y mapa de la rotación del SIAPA</a> (revisado el ${dia(zonas.checked)}). ` +
     `Reportes: las listas que entregaron por transparencia el Ayuntamiento de Guadalajara (15 oct – ${dia(C.fin.G)}) y el Gobierno de Zapopan (15 oct – ${dia(C.fin.Z)}); el total cuenta todos los registros, y las barras y la hora, solo los que se ubicaron en una colonia del mapa, como en <a href="/cruces">Cruces de datos</a>. ` +
-    `Altura: INEGI, <a href="https://www.inegi.org.mx/app/geo2/elevacionesmex/" rel="noopener">Continuo de Elevaciones Mexicano 3.0</a>, en el centro de cada colonia de Guadalajara y Zapopan. ` +
+    `Altura: INEGI, <a href="https://www.inegi.org.mx/app/geo2/elevacionesmex/" rel="noopener">modelo digital de elevación tipo terreno a 5 metros</a>, en el centro de cada colonia de Guadalajara y Zapopan. ` +
     `Cisternas: las de <a href="/cisternas">/cisternas</a>. Ríos: INEGI, <a href="https://www.inegi.org.mx/temas/hidrografia/" rel="noopener">Red Hidrográfica 1:50 000</a>. Agua GDL no es del INEGI, del SIAPA ni de ningún ayuntamiento.`;
   window.__listo = true;
 })().catch(() => { document.getElementById("kicker").textContent = "No se pudo dibujar el recorrido."; });
