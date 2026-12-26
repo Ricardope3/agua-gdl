@@ -19,7 +19,7 @@ def limpia(p): q = [p[0]]; [q.append(v) for v in p[1:] if hypot(v[0] - q[-1][0],
 def rayas(p, q, w=3.4, paso=1.05, an=.5):   # paso de cebra a lo largo de p-q
     L = hypot(q[0] - p[0], q[1] - p[1]); dx, dy = (q[0] - p[0]) / L, (q[1] - p[1]) / L; n = int(L / paso)
     for i in range(n): t = (i + .5) * L / n; x, y = p[0] + dx * t, p[1] + dy * t; s.tapa([(x - dx * an / 2 + dy * w / 2, y - dy * an / 2 - dx * w / 2), (x + dx * an / 2 + dy * w / 2, y + dy * an / 2 - dx * w / 2), (x + dx * an / 2 - dy * w / 2, y + dy * an / 2 + dx * w / 2), (x - dx * an / 2 - dy * w / 2, y - dy * an / 2 + dx * w / 2)], .085, 'raya')
-E_ = dict(tira=tira, orilla=orilla, rayas=rayas, s=s, centro=(PX, PY)); ajuste = next((getattr(m, f'suelo_{nombre}') for m in mods if hasattr(m, f'suelo_{nombre}')), None); quita = getattr(ajuste, 'quita', ()) if ajuste else ()
+E_ = dict(tira=tira, orilla=orilla, rayas=rayas, s=s, centro=(PX, PY)); ajuste = next((getattr(m, f'suelo_{nombre}') for m in mods if hasattr(m, f'suelo_{nombre}')), None); quita = getattr(ajuste, 'quita', ()) if ajuste else (); asfalto = getattr(ajuste, 'asfalto', ()) if ajuste else ()   # vías que OSM da como concreto y en las fotos son de asfalto
 s.tapa(rect(-R - 200, -R - 200, R + 200, R + 200), 0, 'banqueta'); lamparas = []
 for o in osm:
     t, p = o['t'], [loc(q) for q in o['p']]; h = t.get('highway'); cerr = len(p) > 3 and hypot(p[0][0] - p[-1][0], p[0][1] - p[-1][1]) < .1; sup = t.get('surface', '')
@@ -31,7 +31,7 @@ for o in osm:
         elif len(q) > 2: s.tapa(q, .015, 'plaza')
     if cerr and (t.get('natural') == 'water' or t.get('leisure') == 'swimming_pool' or t.get('amenity') == 'fountain'): q = orden(limpia(p)); s.tapa(q, .2, 'agua'); orilla(q, .55, 0, .45, 'guarnicion')
     if h in ANCHO and not (cerr and t.get('area') == 'yes'):
-        n = float(t.get('lanes', CARR[h])); w = n * ANCHO[h] + (2.2 if h == 'residential' and 'lanes' not in t else .6); m = 'adoquin' if sup in ('paving_stones', 'sett', 'cobblestone') else 'concreto_calle' if sup == 'concrete' else 'calle'; p = limpia(p) if not cerr else limpia(p) + [p[0]]; tira(p, w + .5, .05, 'guarnicion'); tira(p, w, .06, m); L = 0
+        n = float(t.get('lanes', CARR[h])); w = n * ANCHO[h] + (2.2 if h == 'residential' and 'lanes' not in t else .6); m = 'adoquin' if sup in ('paving_stones', 'sett', 'cobblestone') else 'concreto_calle' if sup == 'concrete' and o.get('id') not in asfalto else 'calle'; p = limpia(p) if not cerr else limpia(p) + [p[0]]; tira(p, w + .5, .05, 'guarnicion'); tira(p, w, .06, m); L = 0
         for (x0, y0), (x1, y1) in zip(p, p[1:]):
             l = hypot(x1 - x0, y1 - y0); dx, dy = (x1 - x0) / max(l, 1e-6), (y1 - y0) / max(l, 1e-6)
             for c in range(1, int(n)):
