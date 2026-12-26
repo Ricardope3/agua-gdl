@@ -1,4 +1,4 @@
-// Quienes venden comida en la calle en /guadalajara-3d: tacos al carbón, postres, salchipapas y elotes de noche; torta ahogada en moto, fruta picada, helados y botanas de día. Cada puesto copia una foto tomada en Guadalajara (Wikimedia Commons; la lista está en la página). Quién vende, quién compra y el lugar exacto son dibujo
+// Quienes venden comida en la calle en /guadalajara-3d: tacos al carbón, postres, salchipapas y elotes de noche; torta ahogada en moto, fruta picada, helados y botanas de día. Cada puesto copia una foto tomada en Guadalajara o Tlaquepaque (Wikimedia Commons; la lista está en la página). Quién vende, quién compra y el lugar exacto son dibujo
 (window.__figurasMas ||= []).push((V) => {
   "use strict";
   const { FIG, hoja, T1, T2, FIJO, LUZ, VARIO } = V, P = window.__persona(V), G = window.__elenco ||= {}, [torno, barra, disco, rotulo, llanta, tubo, bombilla] = ["torno", "barra", "disco", "rotulo", "llanta", "tubo", "bombilla"].map((n) => (...a) => window.__trastes[n](...a));
@@ -160,10 +160,10 @@
     pon("ve_botanas", 0, 0, 0, o([.84, .16, .16], TELA), null, { lejos: 1 }); vende("p_frutero", -.86, -.30, 0, OSC); pon.quien(o("chavito", ["chavito", "nino", "nina", "mochila"]), .94, .34, PI, 0, 0, { hace: 33 }); pon.quien(d.de(o(["mandado", "tirantes"], [LLEGA])), 1.0, -.46, PI - .2, 0, 0, { hace: 47 });
   });
   // de noche, el pasillo a un lado del Templo Expiatorio, donde se tomó la foto de los tacos: queda libre el paso de en medio
-  P.push({ sitios: [[-1012.9, 381, PI, "tacos", 3], [-1026.2, 384.2, 0, "postres", 5], [-1026.2, 379, 0, "salchipapas", 8]], abre: 1 });
+  P.push({ sitios: [[-1018.6, 381, PI, "tacos", 3], [-1026.2, 384.2, 0, "postres", 5], [-1026.2, 379, 0, "salchipapas", 8]], abre: 1 });
   // de día, la esquina donde se tomó la foto de la torta en moto; la fruta, enfrente, es costumbre y no lugar conocido
   P.push({ sitios: [[-7847.95, -4785.15, 2.534, "tortamoto", 4], [-7839.3, -4791.6, -.607, "fruta", 6]], cierra: 1 });
   // en plazas, parques y paradas grandes, donde los pide guadalajara-3d-gente.js: de día fruta, helados, tortas o botanas; de noche salchipapas, elotes, tacos o postres, y en las paradas solo los chicos. Dos iguales no quedan a menos de 70 m: si ya no hay otro que poner, no se pone nada. a: hacia dónde queda el cliente; u: suerte, de 0 a 1
-  const YA = [[-1012.9, 381, "tacos"], [-1026.2, 384.2, "postres"], [-1026.2, 379, "salchipapas"], [-7847.95, -4785.15, "tortamoto"], [-7839.3, -4791.6, "fruta"]];
+  const YA = [[-1018.6, 381, "tacos"], [-1026.2, 384.2, "postres"], [-1026.2, 379, "salchipapas"], [-7847.95, -4785.15, "tortamoto"], [-7839.3, -4791.6, "fruta"]];
   (window.__vidaMas ||= []).push(({ C }) => { C.vende = (x, y, a, u, parada) => { const n = Math.floor(u * 9973); for (const [L, hora] of [[["fruta", "helados", "tortamoto", "botanas"], { cierra: 1 }], [parada ? ["salchipapas", "elotes"] : ["salchipapas", "elotes", "tacos", "postres"], { abre: 1 }]]) { const k = L.map((_, i) => L[(i + n) % L.length]).find((q) => !YA.some((o) => o[2] === q && Math.hypot(o[0] - x, o[1] - y) < 70)); if (k) { YA.push([x, y, k]); window.__puestos.push({ sitios: [[x, y, a, k + 2, n]], ...hora }); } } }; });
 }
