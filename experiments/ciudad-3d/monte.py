@@ -35,6 +35,14 @@ if F: ndvi = np.nan_to_num(ndvi); luz = np.nan_to_num(luz); copa, agua, casa = n
 else: copa, agua, casa = cuadros('chm25.u8', lambda v: v >= 3), cuadros('suelo.u8', lambda v: v == 5), cuadros('suelo.u8', lambda v: v >= 16)
 # el agua: qué tan café, de los puntos que son casi pura agua, llevado a los de su orilla
 cafe = np.clip((m['red'] / m['green'] - .70) / .45, 0, 1); pura = (agua > .55) & (ndvi < .35); s = nd.gaussian_filter(pura * 1., 4); cafe = nd.gaussian_filter(cafe * pura, 4) / np.maximum(s, 1e-6); az = np.where(nd.maximum_filter(agua, 3) > .2, np.where(s > 1e-3, cafe, .6), copa)
+# sólo el río de la barranca, del norte de Tonalá para abajo, va café y con su lecho de piedra: lo largo y angosto (quince veces más largo que ancho y de 5 km o más). Las presas, las lagunas, los arroyos y el río en El Salto y Juanacatlán, que el satélite ve tapado de lirio, llevan cero en el azul y el visor las deja como el agua del mapa: con sus algas el NDVI no baja y salían como pedregal
+v8 = np.ones((3, 3))
+if F: L, n = nd.label(agua > .5); i = np.arange(1, n + 1); ancho = nd.maximum(nd.distance_transform_edt(L > 0), L, i) * 2 * P; quieta = nd.binary_dilation(np.isin(L, i[ancho >= 800]), v8, 3); az = np.where(quieta, 0, az); print('lagos de afuera', int((ancho >= 800).sum()))
+else:
+    L, n = nd.label(agua > .2, v8); i = np.arange(1, n + 1); ancho = nd.maximum(nd.distance_transform_edt(L > 0), L, i) * 2 * P; largo = np.array([max(s[0].stop - s[0].start, s[1].stop - s[1].start) for s in nd.find_objects(L)]) * P
+    norte = (Y1 - 2286500) - nd.mean(np.indices((H, W))[0], L, i) * P; rio = (largo >= 5000) & (largo >= 15 * ancho) & (norte > 2500); r = np.memmap(C / 'rios_d.f32', np.float32, 'r', shape=(7600, 5600)); y, x = ((np.arange(n) + .5) * P / 15 for n in (H, W)); arroyo = r[np.ix_((y + (2326000 - Y1) / 15).astype(int), (x + (X0 - 636000) / 15).astype(int))] < 32   # los cauces que el mapa pinta sin estar en suelo.u8
+    quieta = (nd.binary_dilation(np.isin(L, i[~rio]), v8, 3) | arroyo) & ~nd.binary_dilation(np.isin(L, i[rio]), v8, 3)
+    az = np.where(quieta, 0, np.where(nd.binary_dilation(np.isin(L, i[rio]), v8, 1), np.maximum(az, .42), az)); print('río', int(rio.sum()), 'pedazos; agua quieta', int((~rio).sum()))
 # dónde va agua y dónde quedó el lecho seco: el agua turbia da un NDVI de cero o menos; la piedra y la orilla, más. Va en el verde, que el WebP guarda sin perder detalle: el agua, casi en cero
 moja = np.clip((.12 - ndvi) / .12, 0, 1) * (nd.maximum_filter(agua, 5) > .2) * (casa < .1) * (0 if F else 1)
 # en la ciudad el visor no la usa: se empareja, para que pese menos
