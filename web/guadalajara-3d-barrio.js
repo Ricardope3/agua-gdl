@@ -24,7 +24,7 @@ function barrio(V) {
 
   // ---- qué ocupa cada metro de la losa que se estudia ----
   // 0 nada, 1 calle con su banqueta, 2 pasto, 3 parque grande, cancha, plaza o jardinera, 4 calle que pasa por ahí, y de 8 en adelante la altura de lo construido en octavos de metro
-  const OC = new Uint8Array(4e6), oc = (x, y) => { const i = Math.floor(x + 1000), j = Math.floor(y + 1000); return i < 0 || j < 0 || i > 1999 || j > 1999 ? 0 : OC[j * 2000 + i]; };
+  let OC = null; const oc = (x, y) => { const i = Math.floor(x + 1000), j = Math.floor(y + 1000); return i < 0 || j < 0 || i > 1999 || j > 1999 ? 0 : OC[j * 2000 + i]; };
   // rellena un polígono (dieciseisavos de metro desde el centro) y un rectángulo (centro, rumbo, medio largo y medio ancho), renglón por renglón
   const rellena = (P, a, b, v) => { const X = []; for (let i = a, k = b - 1; i < b; k = i++) { let x0 = P[2 * i] / 16 + 1000, y0 = P[2 * i + 1] / 16 + 999.5, x1 = P[2 * k] / 16 + 1000, y1 = P[2 * k + 1] / 16 + 999.5; if (y0 > y1) [x0, y0, x1, y1] = [x1, y1, x0, y0]; for (let j = Math.max(0, Math.ceil(y0)); j < y1 && j < 2000; j++) X.push(j * 8192 + lim(x0 + (x1 - x0) * (j - y0) / (y1 - y0), 0, 2000)); }
     X.sort((p, q) => p - q); for (let k = 0; k + 1 < X.length; k += 2) { const j = Math.floor(X[k] / 8192), d = j * 2000 - j * 8192; for (let i = Math.round(X[k]) + d, f = Math.round(X[k + 1]) + d; i < f; i++) if (OC[i] < v) OC[i] = v; } };
@@ -53,7 +53,7 @@ function barrio(V) {
     for (let q = 0; q < n; q++) entra(q, (c) => cab[c + 1]++); for (let c = 0; c < K * K; c++) cab[c + 1] += cab[c]; yield;
     const lista = new Uint16Array(cab[K * K]); { const p = cab.slice(); for (let q = 0; q < n; q++) { entra(q, (c) => { lista[p[c]++] = q; }); if (!(q & 511)) yield; } }
     // ---- qué ve cada pared ----
-    const JA = []; OC.fill(0); yield; { const { us, cu: ru, X, Y } = T.usos || { us: [] }; let p = 0; for (let i = 0; i < us.length; i++) { if (us[i] < 9 && us[i] !== 8) { const P = new Float64Array(2 * ru[i]); let a = 0; for (let j = 0; j < ru[i]; j++) { const k = p + (j || ru[i]) - 1; P[2 * j] = X[p + j]; P[2 * j + 1] = Y[p + j]; a += X[k] * Y[p + j] - X[p + j] * Y[k]; } a /= 512; if (us[i] < 4 && a > 6 && a < 180) JA.push([P, a]); rellena(P, 0, ru[i], us[i] === 2 && a > 900 && a < 6e4 ? 2 : 3); } p += ru[i]; if (!(i & 15)) yield; } }
+    const JA = []; OC = new Uint8Array(4e6); yield; { const { us, cu: ru, X, Y } = T.usos || { us: [] }; let p = 0; for (let i = 0; i < us.length; i++) { if (us[i] < 9 && us[i] !== 8) { const P = new Float64Array(2 * ru[i]); let a = 0; for (let j = 0; j < ru[i]; j++) { const k = p + (j || ru[i]) - 1; P[2 * j] = X[p + j]; P[2 * j + 1] = Y[p + j]; a += X[k] * Y[p + j] - X[p + j] * Y[k]; } a /= 512; if (us[i] < 4 && a > 6 && a < 180) JA.push([P, a]); rellena(P, 0, ru[i], us[i] === 2 && a > 900 && a < 6e4 ? 2 : 3); } p += ru[i]; if (!(i & 15)) yield; } }
     { let p = 0; for (let i = 0; i < nl; i++) { const c = T.era[i], m = c > 4 && c < 11 ? ANCHO[c] + ANDEN : ANCHO[c]; if (c > 2) for (let j = p; j < p + cu[i] - 1; j++) { const dx = (x[j + 1] - x[j]) / 16, dy = (y[j + 1] - y[j]) / 16, l = Math.hypot(dx, dy) || 1e-3; tabla(x[j] / 16 + dx / 2, y[j] / 16 + dy / 2, dx / l, dy / l, l / 2 + m, m, 1, c > 4 && c < 12 ? 4 : 0); if (!(j & 63)) yield; } p += cu[i]; } }
     for (let i = 0; i < N; i++) { const a = D.an[i] * Math.PI / 256; tabla(D.cx[i] / 32 - 1000, 1000 - D.cy[i] / 32, Math.cos(a), Math.sin(a), D.l[i] / 20, D.w[i] / 20, Math.max(8, Math.min(255, D.h[i] ** 2 / 32))); if (!(i & 127)) yield; }
     if (L.g.planos) { const { pn, ph } = L.g.planos, xy = L.g.planos.xy.map((v, i) => i & 1 ? -v : v); let s = 0; for (let e = 0; e < pn.length; e++) { rellena(xy, s, s + pn[e], Math.max(8, Math.min(255, ph[e] ** 2 / 32))); s += pn[e]; if (!(e & 15)) yield; } }
@@ -487,13 +487,13 @@ function barrio(V) {
   let yo = [0, 0, 0];
   const trabaja = (ojo) => { const quieta = Math.hypot(ojo[0] - yo[0], ojo[1] - yo[1], ojo[2] - yo[2]) < .02 && !C.mando, hasta = performance.now() + (quieta ? Q.quieta : Q.ms); yo = [...ojo];
     for (const [L, B] of hechas) if (L.g !== B.g || L.c !== B.c) { suelta(B); hechas.delete(L); }
-    if (obra && (obra.L.g !== obra.g || obra.L.c !== obra.c)) { suelta(obra.B); obra = null; }
+    if (obra && (obra.L.g !== obra.g || obra.L.c !== obra.c)) { suelta(obra.B); obra = OC = null; }
     if (asfalta(hasta)) return true;
     while (performance.now() < hasta) {
       let m = null, me = Q.losa; espera = false; for (const L of losas) { if (L.dist >= me || !L.g || !L.g.datos || !L.c || !L.c.lin || !toca(L)) continue; m = L; me = L.dist; }
       if ((!m || m.dist > R3[2]) && puebla(ojo, hasta)) return true; if (!m) return espera;
       if (!obra || (obra.L !== m && obra.L.dist > m.dist + 300 && m.dist < R3[2])) { if (obra) suelta(obra.B, hechas.get(obra.L)?.siembra); const B = { b: [], v: [], ajenos: ajenos(m) }; B.sin = !L_frente(m); obra = { L: m, g: m.g, c: m.c, B, it: (function* () { yield* arma(yield* estudia(m), B); })() }; }
-      while (performance.now() < hasta) if (obra.it.next().done) { const v = hechas.get(obra.L); if (v) suelta(v, obra.B.siembra); hechas.set(obra.L, obra.B); empiedra(obra.L); obra = null; C.repinta(); C.echa(); break; } }
+      while (performance.now() < hasta) if (obra.it.next().done) { const v = hechas.get(obra.L); if (v) suelta(v, obra.B.siembra); hechas.set(obra.L, obra.B); empiedra(obra.L); obra = OC = null; C.repinta(); C.echa(); break; } }
     return true; };
   // los coches de una losa: de lejos por cuadros; el sombreador quita los que caen fuera de su distancia
   const rueda = (u, B, vaos, r0, r1, m, ojo) => { const { L } = B.E, q = B.cuadros; gl.uniform3f(u.uO, L.x + 1000, L.y - 1000, B.z0); gl.uniform2f(u.uR, r0, r1);

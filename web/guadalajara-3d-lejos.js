@@ -1,7 +1,7 @@
 /* La ciudad vista de lejos, para guadalajara-3d.js: cuando las casas ya no se dibujan, quedan las manzanas entre sus calles, con los techos que abundan en cada rumbo, el verde de los árboles y las torres más altas, y de noche sus luces.
    Los datos (web/capas-3d/lejos.gz) los hace experiments/ciudad-3d/lejos.mjs con las losas ya horneadas. */
 window.__lejos = async (C) => {
-  const { gl, LUZ } = C, B = new Uint8Array(await C.insiste(() => C.abre("/capas-3d/lejos.gz?v=2"))), [nl, np, nt, ...cl] = new Uint32Array(B.buffer, B.byteOffset, 10); let o = 40;
+  const { gl, LUZ } = C; let B = new Uint8Array(await C.insiste(() => C.abre("/capas-3d/lejos.gz?v=2"))); const [nl, np, nt, ...cl] = new Uint32Array(B.buffer, B.byteOffset, 10); let o = 40;
   const siete = (n) => { const r = new Int32Array(n); for (let i = 0; i < n; i++) { let v = 0, s = 0, b; do { b = B[o++]; v |= (b & 127) << s; s += 7; } while (b > 127); r[i] = v; } return r; }, zz = (v) => v & 1 ? -(v + 1) / 2 : v / 2;
   const cu = siete(nl), ix = siete(nl), iy = siete(nl), sx = siete(np - nl), sy = siete(np - nl);
   // tramos: dos puntas en cuadros de 6 m y la clase
@@ -34,7 +34,7 @@ window.__lejos = async (C) => {
 
   // ---- las torres más altas: antes de que la de verdad se pierda en la distancia sale esta encima, y desde muy arriba crece para que la ciudad se reconozca por ellas (la página lo avisa) ----
   const D = new Float32Array(8 * nt), x0 = C.losas[0].x, y1 = C.losas[0].y, u16 = (i, k) => B[o + k * nt + i] | B[o + (k + 1) * nt + i] << 8;
-  for (let i = 0; i < nt; i++) { const x = x0 + u16(i, 0), y = y1 - u16(i, 2), e = (k) => B[o + k * nt + i]; D.set([x, y, C.altura(x, y), e(7), e(4), e(5), e(6) * Math.PI / 256, i * .61803 % 1], 8 * i); }
+  for (let i = 0; i < nt; i++) { const x = x0 + u16(i, 0), y = y1 - u16(i, 2), e = (k) => B[o + k * nt + i]; D.set([x, y, C.altura(x, y), e(7), e(4), e(5), e(6) * Math.PI / 256, i * .61803 % 1], 8 * i); } B = null; // ya leído
   const SALE = `layout(location=0) in vec4 a; layout(location=1) in vec4 b; uniform mat4 uVP; uniform float uD0; out vec3 vP;
     vec2 gira(vec2 q) { float c = cos(b.z), s = sin(b.z); return vec2(q.x * c - q.y * s, q.x * s + q.y * c); }
     vec4 talla() { float d = distance(a.xyz, uCam), al = sube(1200., 5000., uCam.z - a.z), E = mix(1., clamp(d / uD0, 1., 3.2) * (1. + .55 * sube(1., 2.4, d / uD0) * sube(30., 75., a.w)), al); return vec4(1.02 * pow(E, .62), 1.01 * E * sube(.84, 1., d / uD0), al, d); }`,
