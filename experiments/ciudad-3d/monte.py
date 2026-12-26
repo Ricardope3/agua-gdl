@@ -2,7 +2,7 @@
   python3 experiments/ciudad-3d/monte.py [CARPETA] [--baja] [--fuera]     (CARPETA: ~/Movies/agua-gdl/ciudad-3d/sentinel-oct-nov-2026)
 Sentinel-2 L2A (Copernicus), las cuatro fechas despejadas del 23 de octubre al 14 de noviembre de 2026: el monte recién pasadas las lluvias, igual que las presas de humedales.py. La mediana de las cuatro, a 20 m.
 Con --baja trae lo que falte de Earth Search (Element 84). Las copas, de Meta y WRI (mapa-5m/ciudad/chm25.u8). Escribe web/ciudad-monte.webp y ciudad-monte-m.webp (teléfono, a 40 m), con el mismo cuadro que base.webp:
-rojo, NDVI de 0 a 1; verde, qué tan claro es el suelo; azul, qué parte cubren árboles de 3 m o más y, en el agua, qué tan café va.
+rojo, NDVI de 0 a 1; verde, qué tan claro es el suelo y, casi en cero, dónde se ve agua; azul, qué parte cubren árboles de 3 m o más y, en el agua, qué tan café va.
 Con --fuera hace ciudad-monte-f.webp, el relieve de alrededor (84 por 114 km, a 80 m), sin las copas: ahí el azul se estima del NDVI."""
 import json, os, subprocess as sp, sys, tempfile, urllib.request, warnings
 from concurrent.futures import ThreadPoolExecutor
@@ -34,8 +34,10 @@ if F: ndvi = np.nan_to_num(ndvi); luz = np.nan_to_num(luz); copa, agua, casa = n
 else: copa, agua, casa = cuadros('chm25.u8', lambda v: v >= 3), cuadros('suelo.u8', lambda v: v == 5), cuadros('suelo.u8', lambda v: v >= 16)
 # el agua: qué tan café, de los puntos que son casi pura agua, llevado a los de su orilla
 cafe = np.clip((m['red'] / m['green'] - .70) / .45, 0, 1); pura = (agua > .55) & (ndvi < .35); s = nd.gaussian_filter(pura * 1., 4); cafe = nd.gaussian_filter(cafe * pura, 4) / np.maximum(s, 1e-6); az = np.where(nd.maximum_filter(agua, 3) > .2, np.where(s > 1e-3, cafe, .6), copa)
+# dónde va agua y dónde quedó el lecho seco: el agua turbia da un NDVI de cero o menos; la piedra y la orilla, más. Va en el verde, que el WebP guarda sin perder detalle: el agua, casi en cero
+moja = np.clip((.12 - ndvi) / .12, 0, 1) * (nd.maximum_filter(agua, 5) > .2) * (casa < .1) * (0 if F else 1)
 # en la ciudad el visor no la usa: se empareja, para que pese menos
-c = nd.gaussian_filter(casa, 2.); k = np.clip((c - .22) / .12, 0, 1); im = np.dstack([np.clip(ndvi, 0, 1), np.clip(luz / .22, 0, 1) ** .5, az]); im = im * (1 - k[..., None]) + np.array([.25, .75, .1]) * k[..., None]; im = np.round(im * 255).astype(np.uint8)
+c = nd.gaussian_filter(casa, 2.); k = np.clip((c - .22) / .12, 0, 1); im = np.dstack([np.clip(ndvi, 0, 1), np.clip(luz / .22, 0, 1) ** .5 * (1 - .85 * moja), az]); im = im * (1 - k[..., None]) + np.array([.25, .75, .1]) * k[..., None]; im = np.round(im * 255).astype(np.uint8)
 with tempfile.TemporaryDirectory() as t:
     Path(f'{t}/a.ppm').write_bytes(b'P6\n%d %d\n255\n' % (W, H) + im.tobytes())
     for n, w, cal in ((('ciudad-monte-f', W, 60),) if F else (('ciudad-monte', W, 62), ('ciudad-monte-m', W // 2, 66))): sp.run(['cwebp', '-quiet', '-q', str(cal), '-m', '6', '-sharp_yuv', '-resize', str(w), '0', f'{t}/a.ppm', '-o', WEB / f'{n}.webp'], check=True); print(n, w, (WEB / f'{n}.webp').stat().st_size // 1024, 'KB')
