@@ -286,6 +286,18 @@ Each new place may add 1.2 ms to a frame on the desktop and 1 ms on the phone's 
 - **The Rotonda's statues.** 31 points from OpenStreetMap. No face and no name, by rule: never add either. Clothes, poses and headings are drawn.
 - `gc_estatuas` is one figure of 27,000 triangles up close and 1,900 from afar; split it if the plaza gets slow on a phone.
 
+## Andares (`web/guadalajara-3d-andares.js`, 25 Dec 2026)
+
+- Five landmarks share one frame: `u` crosses the boulevard to the east and `v` follows it north, from the ramp's tip (0) to
+  the hotel (310). Outlines: OpenStreetMap ways 974512131 (ramp), 974437607 (hotel), 974512136 and 974512137 (office tower),
+  465331674 (green-roofed block); the mall's blocks, the canopy, the pools and the brick store come from Esri World Imagery,
+  read by eye. Low roofs line up with OpenStreetMap; tall ones lean about 16 m west and 39 m south in that picture.
+- Heights: hotel 173 m, tower 140.7 m (CTBUH). The ramp's top (80 m), the floors and the mall were compared with those two in
+  the architects' photos on ArchDaily (896714 and 915774), which were only looked at: none is in the repo.
+- Made up: the ramp's west side repeats the east one, the mall's fronts that no photo shows, the shops' light, the people.
+- `SOBRAN` in `guadalajara-3d.js` takes the baked buildings away. The other towers around are still the baked ones.
+- The shape can be checked without a browser: `pinta.mjs` (notes, `herramientas/`) draws any landmark from a photo's viewpoint.
+
 ## Place names (`web/guadalajara-3d-lugares.js`, `web/capas-3d/lugares.json`)
 
 Parks, hospitals, museums, markets, temples, monuments, sports grounds, cemeteries and colonias, from OpenStreetMap: `lugares_baja.sh` downloads (one query at a time, about five minutes, into `~/Movies/agua-gdl/ciudad-3d/osm-lugares`), then `lugares.py` writes the data in a second and prints what a listed name no longer finds (`--ve` prints every name).
