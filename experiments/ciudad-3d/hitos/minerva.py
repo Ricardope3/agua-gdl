@@ -185,6 +185,8 @@ def suelo_minerva(e):
             n = round(2 * pi * r / 7.)
             for i in range(n): a, d = 2 * pi * i / n, 1.1 / r; s.tapa([polar(r - .07, a - d, CA2), polar(r + .07, a - d, CA2), polar(r + .07, a + d, CA2), polar(r - .07, a + d, CA2)][::-1], .0875, 'raya')
 suelo_minerva.quita = (179079017, 1467336987, 547123675, 317256452)
+# Vallarta, López Mateos y Golfo de Cortés: OSM dice concreto (2015-2021), pero son asfalto en las fotos de Commons del 11 de diciembre de 2022, 1 de diciembre de 2024 y 14 de junio de 2025, y en la imagen de satélite de Esri
+suelo_minerva.asfalto = (317256446, 382919221, 454313209, 824268945, 824368083, 894192722, 894192723, 938555440, 1238188116, 1238197632, 1238197633)
 def suelo(s):
     c = [(a, b, desnivel(a, b)) for a, b in rect(-300, -300, 300, 300)]; s.plano(c, 'calle')
 def modela(h):
