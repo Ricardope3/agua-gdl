@@ -42,5 +42,5 @@
     (C.altos ||= []).push((x, y) => { const e = alto(x, y); return e < -9 ? 0 : max(0, z + e - C.altura(x, y)); });
     C.solidos.push((x0, y0, x1, y1, pon) => { for (const [v, d] of [[T0, -1], [T1, 1]]) for (const s of [-1, 1]) { const [a, b] = en(s * 3.3, v + d * 14.4), [c, e] = en(s * 6.6, v + d * 18.4), x = (a + c) / 2, y = (b + e) / 2, l = hypot(c - a, e - b); if (x >= x0 && x < x1 && y >= y0 && y < y1) pon(x, y, l / 2, .3, (c - a) / l, (e - b) / l, 6, 0); } });
     return () => ({}); });
-  return [{ n: "tem_arcediano", hace: puente, x: X, y: Y, a: A, r: 62, alto: D + 8, nombre: "Puente de Arcediano", punta: [0, L / 2], marco: [-7, 7, -18, L + 18.5], bulto: [], muros: MUROS, luz: [] }];
+  return [{ n: "tem_arcediano", hace: puente, x: X, y: Y, a: A, r: 62, alto: D + 8, nombre: "Puente de Arcediano", punta: [0, L / 2], marco: [-7, 7, -18, L + 18.5], bulto: [], muros: MUROS, luz: [[0, T0 - 3, 11, .7], [0, L * .33, 8, .4], [0, L * .67, 8, .4], [0, T1 + 3, 11, .7]] }];
 });

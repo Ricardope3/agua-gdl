@@ -26,6 +26,11 @@ A_MANO = {
         quita=[caja4(-12132.5, 1176, -12111, 1295), caja4(-12138, 1306, -12120, 1322), caja4(-12423, 1190, -12412, 1430), caja4(-12412, 1040, -12180, 1084.3)], cruza=[((-12440, 1425.5), (-12121, 1425.5)), ((-12440, 1309), (-12121, 1309)), ((-12440, 1190), (-12133, 1190))]),
     152164342: dict(faros=[(x, y) for x in (-12082.3, -12047.5, -12012, -11982.7, -11952, -11922.3, -11892.8, -11861.9, -11832.3, -11802.4, -11772.7, -11743.5) for y in (1489, 1456.4)],
         espinas=[(-12140, y, -11640, y, 3) for y in (1489.2, 1472.6, 1456)] + [(-12140, 1436.5, -11640, 1436.5, 1)], cruza=[((x, 1430), (x, 1500)) for x in (-12035.6, -11866, -11750.5)]),
+    # Andares: los cuatro lotes, sus filas y sus palmas se leyeron a ojo en la misma imagen de satélite; OpenStreetMap sólo trae sus pasillos
+    'andares-norte': dict(p=[(-6616.4, 4687.2), (-6598.6, 4690.4), (-6563, 4687.2), (-6555, 4684.4), (-6497, 4671.2), (-6482, 4665), (-6484.4, 4646), (-6490, 4619), (-6526.6, 4612.1), (-6620.2, 4633.2), (-6620, 4652.6)], uso=0, suelo=0, espinas=[(-6616, 4684, -6619.4, 4650, 1), (-6601.6, 4680, -6607.4, 4645.6, 3), (-6581.6, 4666, -6587.2, 4644, 2), (-6563, 4639, -6517.6, 4628.4, 2), (-6597.6, 4679.6, -6564.8, 4675.6, 3), (-6487.6, 4660, -6491.6, 4623, 2)], quita=[[(-6555.6, 4682.4), (-6495.6, 4670.8), (-6505.2, 4629), (-6562, 4641.4)], [(-6577.6, 4666.4), (-6567.6, 4664), (-6571.6, 4639), (-6582.2, 4640.8)], [(-6602.2, 4669), (-6596.8, 4668.2), (-6598.4, 4658.4), (-6603.6, 4659.8)]]),
+    'andares-grava': dict(p=[(-6495.2, 4542), (-6477, 4535.6), (-6485, 4521), (-6459, 4510.4), (-6457.6, 4501), (-6441, 4495.6), (-6448, 4482), (-6462, 4442), (-6467.6, 4422.4), (-6482, 4427.2), (-6505.6, 4439), (-6532.8, 4452.4), (-6520, 4486), (-6502, 4523.6)], uso=0, suelo=2, espinas=[(-6509, 4467.6, -6477, 4453.6, 3), (-6525.6, 4451.6, -6483, 4432, 1), (-6477.6, 4479.6, -6482.8, 4466.4, 3), (-6500, 4510, -6504.8, 4500, 1)], quita=[[(-6457, 4501), (-6441.6, 4495.6), (-6444.4, 4484.4), (-6460, 4490.4)], [(-6477.6, 4447), (-6461.6, 4440), (-6466.8, 4429.4), (-6482.4, 4436.4)]]),
+    'andares-palmas': dict(p=[(-6545.6, 4390), (-6533.2, 4398), (-6516, 4391), (-6499.2, 4385), (-6494, 4383.6), (-6495.6, 4360), (-6493, 4350), (-6493, 4331), (-6487.6, 4314), (-6474, 4292), (-6454, 4258), (-6442.4, 4230), (-6441.6, 4208), (-6477.6, 4196), (-6484.8, 4197.6), (-6502.8, 4225.6), (-6493.2, 4247), (-6520.4, 4290.6), (-6560, 4270), (-6570, 4285), (-6577.6, 4292), (-6570.8, 4303), (-6578.4, 4316), (-6567.2, 4340), (-6562, 4345), (-6554.8, 4364)], uso=0, suelo=0),
+    'andares-naranja': dict(p=[(-6474.4, 4361), (-6462, 4356.4), (-6457.2, 4350), (-6452, 4333.6), (-6455, 4326.8), (-6464, 4320.8), (-6472.8, 4324.8)], uso=0, suelo=0),
     'sur': dict(p=[(-11922.5, 1036.4), (-11907.1, 1033.9), (-11897.1, 1033.9), (-11873.6, 1031.3), (-11873.6, 998.4), (-11874.6, 986.4), (-11918.6, 992.1), (-11935.7, 993.6), (-11932.9, 1000)], uso=0, suelo=1,
         filas=[(-11923.2, 1015.4, -11927.1, 1001.4, -1), (-11907.1, 1013.6, -11907.9, 1005.3, 1), (-11895, 1017.1, -11895, 1000.7, -1), (-11889.8, 1013.9, -11889.8, 1000.4, 1), (-11877.8, 1020, -11878, 998.2, 1), (-11895.7, 1027.9, -11884.9, 1027.9, 1), (-11917, 993.8, -11877.9, 989.5, -1)],
         cordon=[(-11925.6, 1032.1, -11932.7, 1010.7), (-11935.7, 1031.1, -11941.6, 1018.2)]),
@@ -34,8 +39,10 @@ A_MANO = {
 
 # qué, x, y, rumbo°, largo, ancho, alto, color. Medidos sobre el satélite; los altos, en las dos fotos
 PLANTAS = [(-12301.9, 1478.8, 17.7, 'washingtonia', 2.2), (-12304.8, 1473.1, 19.2, 'washingtonia', 2.3), (-12345.5, 1239.7, 9, 'laurel', 6.4), (-12409, 1172.9, 9.5, 'laurel', 7), (-12333, 1096.4, 9, 'laurel', 6.7), (-12406.2, 1242, 5.5, 'laurel', 2.8), (-12406.8, 1253, 9.5, 'laurel', 6), (-12106.1, 1270.4, 6, 'laurel', 3.6), (-12105.3, 1234, 5.5, 'laurel', 3.2)]
+ANDARES = [(-6546.4, 4357.6, 9, 'washingtonia', 2.1), (-6540, 4351.6, 8.2, 'washingtonia', 2.1), (-6549.4, 4328.4, 8.8, 'washingtonia', 2.1), (-6535.6, 4331.6, 7.6, 'washingtonia', 2.1), (-6553, 4325, 9.4, 'washingtonia', 2.1), (-6560, 4319.6, 8, 'washingtonia', 2.1), (-6519, 4301, 7.4, 'washingtonia', 2.1), (-6523, 4293, 9.2, 'washingtonia', 2.1), (-6514, 4306, 8.6, 'washingtonia', 2.1), (-6510, 4364.4, 7.8, 'washingtonia', 2.1), (-6505, 4374, 9, 'washingtonia', 2.1), (-6497.6, 4360.4, 8.4, 'washingtonia', 2.1), (-6492, 4369, 7.2, 'washingtonia', 2.1), (-6482.4, 4256, 8, 'washingtonia', 2.1), (-6474, 4255.6, 7.4, 'washingtonia', 2.1), (-6470, 4244.4, 8.8, 'washingtonia', 2.1), (-6458, 4227, 7.6, 'washingtonia', 2.1), (-6452, 4219, 8.2, 'washingtonia', 2.1), (-6546, 4328, 6, 'laurel', 4), (-6497, 4333, 5.5, 'laurel', 3.6), (-6512, 4331.6, 5, 'laurel', 3.2), (-6458, 4250, 6.2, 'laurel', 4.2), (-6568, 4329, 5.6, 'laurel', 3.6), (-6470, 4452, 6.4, 'laurel', 4.4), (-6449, 4476, 5.6, 'laurel', 3.8), (-6452, 4470, 5, 'laurel', 3.2), (-6466, 4456, 5.8, 'laurel', 4)]
+PLANTAS += ANDARES
 # troncos de la ciudad que quedan dentro de los lotes (x, y, radio): ahí no hay cajón
-TRONCOS = [(-12388.6, 1249.1, .4), (-12330.7, 1101, .5), (-12328.7, 1101.7, .5), (-12331.6, 1099.5, .5), (-11386.6, 754, .4), (-11371.3, 742, .4), (-11418.7, 654.3, .4)]
+TRONCOS = [(-12388.6, 1249.1, .4), (-12330.7, 1101, .5), (-12328.7, 1101.7, .5), (-12331.6, 1099.5, .5), (-11386.6, 754, .4), (-11371.3, 742, .4), (-11418.7, 654.3, .4)] + [(x, y, .6) for x, y, *_ in ANDARES]
 PUESTOS = [('caja', -12132.6, 1315.4, 0, 5.2, 5.2, 7.8, 'rojo'), ('marco', -12134.6, 1274.4, 0, 6, 5, 8.1, 'rojo'), ('caja', -12119.3, 1407, 0, 5, 4, 3.4, 'azul'), ('caja', -12117.3, 1447.4, 0, 4, 3, 2.9, 'azul'), ('caja', -12119, 1435.2, 0, 4, 3, 2.9, 'azul'), ('tarima', -12127.7, 1277.7, 90, 29.2, 6, 3.6, 'blanco'),
     *(('caseta', -12125.9, y, 0, 5.6, 5.6, 2.5, 'negro') for y in (1242.4, 1229.3, 1218, 1206.6)), ('caseta', -12125.9, 1251.3, 0, 3.4, 3.4, 2.4, 'negro'), *(('pico', -12117.3, y, 0, 5.7, 5.7, 2.6, 'blanco') for y in (1260, 1247.5, 1234.9, 1223.7, 1211.9)),
     *(('pico', -12108.3, y, 0, 6.2, 5.6, 2.7, 'blanco') for y in (1282.1, 1276.3)), *(('pico', x, 1205.7, 0, 5.2, 6, 2.7, 'blanco') for x in (-12090.7, -12085.3)), ('lona', -12117.7, 1188.6, 0, 11.6, 17, 3.4, 'amarillo'), ('pico', -12127, 1198, 0, 5.8, 5, 2.6, 'blanco'), ('caja', -12126.7, 1189.4, 90, 11, 5.6, 2.7, 'gris'), ('caja', -12122.2, 1173.3, 90, 14.7, 3.4, 3.3, 'gris'),
@@ -89,17 +96,18 @@ class Malla:
 U, V = np.meshgrid(np.linspace(-ANCHO / 2 + .16, ANCHO / 2 - .16, 5), np.linspace(-FONDO / 2 + .16, FONDO / 2 - .16, 9), indexing='ij'); REJA = np.stack([U.ravel(), V.ravel()], 1)
 def cabe(m, c, t):   # t: a lo largo de la fila
     n = np.array([-t[1], t[0]]); return m.libre(c + REJA[:, :1] * t + REJA[:, 1:] * n).all()
+SEGUIDAS = False   # en una fila girada, el cajón recién puesto tapa la orilla del siguiente; con SEGUIDAS la fila se aparta entera al cerrarla. Sólo en los lotes de Andares, para no mover los del Akron
 def fila(m, a, b, lado, sal, w=ANCHO):
     """Cajones junto al pasillo de a hacia b, del lado que toque; cada tramo seguido es una fila: centro del primero, rumbo de la fila, cuántos, lado."""
     d = b - a; L = np.hypot(*d); t = d / max(L, 1e-9); n = np.array([-t[1], t[0]]) * lado; h = MEDIO + .15 + FONDO / 2; s, ini, k = w / 2 + .2, None, 0
     def cierra():
-        if k > 1: sal.append((ini, t, k, lado, w))
-        elif k == 1: m.poligono(caja(ini, t), True)
+        if k > 1: sal.append((ini, t, k, lado, w)); SEGUIDAS and [m.poligono(caja(ini + t * i * w, t), False) for i in range(k)]
+        elif k == 1 and not SEGUIDAS: m.poligono(caja(ini, t), True)
     while s <= L - w / 2:
         c = a + t * s + n * h
         if cabe(m, c, t):
             if ini is None: ini, k = c, 0
-            k += 1; m.poligono(caja(c, t), False); s += w
+            k += 1; SEGUIDAS or m.poligono(caja(c, t), False); s += w
         else:
             cierra(); ini, k = None, 0; s += .5
     cierra()
@@ -391,7 +399,7 @@ def acomoda(id_, p, pas):
 
 SUELO = dict(concrete=1, paving_stones=1, sett=1, grass_paver=2, dirt=2, gravel=2, unpaved=2, ground=2, fine_gravel=2, earth=2, compacted=2)
 def haz(a):
-    id_, t, p, h, pas, mano = a; f = [] if id_ in PE.LOTES else llena(p, h, pas, True, mano)
+    global SEGUIDAS; id_, t, p, h, pas, mano = a; SEGUIDAS = str(id_).startswith('andares'); f = [] if id_ in PE.LOTES else llena(p, h, pas, True, mano)
     if 'filas' in mano: f = [(np.array(a[:2]), (np.array(a[2:4]) - a[:2]) / np.hypot(a[2] - a[0], a[3] - a[1]), round(np.hypot(a[2] - a[0], a[3] - a[1]) / ANCHO) + 1, a[4], ANCHO) for a in mano['filas']]
     f += [(np.array(a[:2]), (np.array(a[2:4]) - a[:2]) / np.hypot(a[2] - a[0], a[3] - a[1]), round(np.hypot(a[2] - a[0], a[3] - a[1]) / 6) + 1, 2, 6.) for a in mano.get('cordon', [])]
     if id_ in PE.LOTES: return id_, t, p, h, f, np.array([a[-2:] for a in mano['filas'] + mano['cordon']], int), 'pension', mano['suelo'], [] if any(q[0] == 'reflector' for q in mano['puestos']) else postes(p, f), []
