@@ -29,3 +29,12 @@
 557384278 8 4 -3412.7,7846.5 26 # sin nombre; 2026-02-18; no hay agua: tierra
 1254357091 8 5 -251.8,-1346.5 462 # sin nombre, 462 m²; 2026-05-04; no hay agua: plataforma con dos domos
 578220546 8 9 7440.3,-599.8 435 # «Piscina Olimpica»; 2026-05-04; alberca, viene como estanque
+338076395 9 4 -12606.5,3140.7 12799 # Carril4tro; 2026-02-24; el terreno entero de una escuela de natación: cancha de pasto (en jardines.txt), pista, nave techada y suelo; no se ve alberca al aire libre
+156270609 9 5 -7158.1,-3390.8 1344 # Acalli Natación y Buceo; 2026-01-05; el terreno, con una nave encima: alberca techada
+661109236 9 4 -13923.9,-20325.3 1035 # sin nombre; 2026-03-08; terreno con dos pilas cafés, no una alberca
+470726353 9 4 -14070.3,-19338.5 743 # sin nombre; 2026-03-08; una casa con su patio en el campo
+482555693 9 5 10082.3,-5013.2 835 # sin nombre; 2026-01-27; alberca techada
+1343523704 9 5 194.5,3182.9 432 # sin nombre, fosa de clavados; 2026-02-18; alberca techada
+478186123 9 5 -8259.0,10991.9 364 # sin nombre; 2026-02-18; alberca techada
+1380077826 9 5 4668.4,1599.9 359 # sin nombre; 2026-01-27; alberca techada
+747421660 9 5 46.9,-5890.6 355 # Alberca COMUDE Guadalajara, UD48; 2026-05-04; alberca techada
