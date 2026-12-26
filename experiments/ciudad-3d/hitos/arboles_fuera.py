@@ -1,6 +1,6 @@
 """La lista de los árboles que un monumento le deja a la página (Hito.sembrado), en metros del mapa: [x, y, alto, radio, especie], para pegarla en web/guadalajara-3d.js.
   blender -b --factory-startup -P arboles_fuera.py -- cabanas basilica degollado
-Hasta el 25 de diciembre de 2026 esos tres llevaban sus árboles horneados: 831 piezas con la foto borrosa. Salieron de las mallas publicadas sin volver a hornear, buscando cerca de cada árbol las piezas sueltas de su copa y su tronco; en las texturas queda su sombra."""
+Hasta el 25 de diciembre de 2026 esos tres llevaban sus árboles horneados: 831 piezas con la foto borrosa. Salieron de las mallas publicadas sin volver a hornear, buscando cerca de cada árbol las piezas sueltas de su copa y su tronco; en las texturas queda su sombra. En la página, el laurel grande del Cabañas lleva 6.6 m de radio y no 5.34: tapa la mancha que dejó en el pretil."""
 import importlib, json, sys
 from pathlib import Path
 K = Path(__file__).resolve().parent; sys.path.insert(0, str(K)); import kit
