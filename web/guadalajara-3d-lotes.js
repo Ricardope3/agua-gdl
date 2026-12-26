@@ -48,7 +48,7 @@
 
   // ---- los datos ----
   let LO = null, puestos = [], salen = [], uP, uC, uQ = null, hueco = gl.createVertexArray(), prende = true, cambio = true; const fuera = new Set(), va = (f) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); f(); gl.bindVertexArray(null); return v; }, cercaDe = (L, x, y, r) => hypot(max(L.x0 - x, 0, x - L.x1), max(L.y0 - y, 0, y - L.y1)) < r;
-  C.insiste(() => C.abre("/capas-3d/autos.gz?v=2")).then((b) => { const J = JSON.parse(new TextDecoder().decode(b)), P = [], I = [], R = []; let sem = 0; LO = [];
+  C.insiste(() => C.abre("/capas-3d/autos.gz?v=3")).then((b) => { const J = JSON.parse(new TextDecoder().decode(b)), P = [], I = [], R = []; let sem = 0; LO = [];
     for (const suelo of [0, 1, 2]) for (const [x, y, uso, su, aros, filas, faros] of J.lotes) { if (su !== suelo) continue; const L = { x, y, uso, su, x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, i: I.length, filas: [], faros: [], t: null };
       aros.forEach((q, j) => { const b0 = P.length / 2; for (let i = 0; i < q.length; i += 2) { const X = x + q[i] / 10, Y = y + q[i + 1] / 10; P.push(X, Y); if (!j) { L.x0 = min(L.x0, X); L.y0 = min(L.y0, Y); L.x1 = max(L.x1, X); L.y1 = max(L.y1, Y); } } for (let i = 2; i < q.length / 2; i++) I.push(b0, b0 + i - 1, b0 + i); }); L.n = I.length - L.i;
       for (let i = 0; i < filas.length; i += 8) { const [fx, fy, dx, dy, n, lado, a, z] = filas.slice(i, i + 8), l = hypot(dx, dy) || 1, w = l / 10 / max(1, n - 1), c = dx / l, s = dy / l, X = x + fx / 10, Y = y + fy / 10, f = { x: X, y: Y, c, s, n, lado, w, a: a / 100, z: z / 100, sem: sem++ }; L.filas.push(f); R.push(X - c * w / 2, Y - s * w / 2, c, s, n, lado, f.sem, w, f.a, f.z, su, abs(lado) === 2 ? 1 : 0); }

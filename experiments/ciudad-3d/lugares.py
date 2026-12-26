@@ -71,7 +71,7 @@ FIJO = {llano(k): v for k, v in {
     'Prepa | Universidad IEHP': ('Universidad IEHP', 'escuela', 4), 'Parque Central juegos': ('Parque Central', 'parque', 4), 'Area de Juegos Santa Fe - Parque': ('Área de juegos Santa Fe', 'parque', 4),
     'Las Cañadas Golf Club': ('Club de Golf Las Cañadas', 'deporte', 2)}.items()}
 # ya los nombra guadalajara-3d.js, sobre su modelo, o son la misma cosa dicha otra vez
-YA = {llano(k) for k in ['Plazoleta de las Tres Gracias', 'Las Tres Gracias', 'Biblioteca Juan José Arreola', 'Biblioteca Pública del Estado de Jalisco Juan José Arreola', 'Biblioteca Pública del Estado de Jalisco "Juan José Arreola"', 'Auditorio Telmex', 'Condominio Guadalajara', 'Palacio de Justicia', 'Casa Jalisco - Vivienda del gobernador del estado en turno', 'Casa Jalisco', 'plaza de las 9 esquinas', 'plaza de las nueve esquinas', 'las 9 esquinas', 'las nueve esquinas', 'nueve esquinas', '9 esquinas', 
+YA = {llano(k) for k in ['Plazoleta de las Tres Gracias', 'Las Tres Gracias', 'Palacio de Justicia del Estado de Jalisco', 'Vía RecreActiva', 'Fuente de Sergio Bustamante', 'Sky Zoo', 'Monkey Land', 'Herpetario', 'Selva Tropical', 'Hyatt Regency Andares', 'Hotel Hyatt Regency', 'Biblioteca Juan José Arreola', 'Biblioteca Pública del Estado de Jalisco Juan José Arreola', 'Biblioteca Pública del Estado de Jalisco "Juan José Arreola"', 'Auditorio Telmex', 'Condominio Guadalajara', 'Palacio de Justicia', 'Casa Jalisco - Vivienda del gobernador del estado en turno', 'Casa Jalisco', 'plaza de las 9 esquinas', 'plaza de las nueve esquinas', 'las 9 esquinas', 'las nueve esquinas', 'nueve esquinas', '9 esquinas', 
     'arena coliseo', 'arena coliseo wrestling', 
     'Morelos', 'Animales de concreto', 'Monumento a Morelos', 
     'Parroquia Dulce Nombre de Jesús', 'Dulce Nombre de Jesús', 
@@ -150,6 +150,7 @@ def clase(q, ha):
 CONOCIDAS = {llano(k) for k in 'Americana|Arcos Vallarta|Providencia 1a Sección|Chapalita|Analco|Mezquitán|Oblatos|Huentitán El Bajo|Jardines del Bosque|Ciudad Granja|Miravalle|Lomas de Polanco|Las Pintas|Santa Anita|Tesistán|San Juan de Ocotán|Atemajac del Valle|Constitución|Jardines de Tabachines|La Estancia|Las Arboledas|Ciudad del Sol|Puerta de Hierro|Valle Real|Santa Margarita|Santa Cecilia|Del Fresno|Moderna|Ladrón de Guevara|Las Águilas|La Calma|Loma Dorada|Independencia|San Andrés|Tetlán|Seattle|La Tuzanía|Ciudad Bugambilias|Mexicaltzingo|Monraz|El Batán|Nextipac|Coyula|San Martín de Las Flores|Las Juntas|Zapopan Centro|Santa Teresita|El Colli Urbano|Hacienda Santa Fe|Jardines Universidad|Colinas de San Javier|El Retiro|Polanco|Zalatitán|Toluquilla|Jardines Alcalde|Hacienda Santa Fe|Villas de San Juan|El Salto|San Gaspar de Las Flores|Puente Grande|San Sebastián El Grande|Santa Cruz del Valle|San José del Quince|Las Pintitas|San Agustín|Tlajomulco de Zúñiga|Nuevo México|Miramar|Santa Ana Tepetitlán|Colinas de la Normal|La Huerta|Jardines de la Paz|La Perla'.split('|')}
 TAMBIEN = {'Parque Agua Azul': [(-87, -1108)]}   # un sitio más para el nombre, donde llega su botón: aquí, la entrada
 CENTRO = {'Bosque Los Colomos': (-4565, 3773)}   # su orilla abarca lomas sin árboles: el nombre va sobre el bosque, no a la mitad de la orilla
+QUITA_PUNTO = {'Zoológico Guadalajara': (4206, 6830)}   # el punto más cercano a este sobra: cae en el safari, que lleva su propio nombre
 AQUI = [(llano('Parroquia de Santiago Apóstol'), (11291, -5023))]   # como YA, pero solo la que está ahí: hay otra parroquia con el mismo nombre
 LARGOS = []; V = []   # nombre, tipo, rango, peso, puntos
 for f in ('verde', 'turismo', 'historia', 'cultura', 'servicios', 'compras', 'templos', 'sueltos', 'buscados'):
@@ -170,6 +171,7 @@ for f in ('verde', 'turismo', 'historia', 'cultura', 'servicios', 'compras', 'te
             nombre, (tipo, rango) = limpia(n), c
         P = puntos(R) if R and ha > .6 else None
         if nombre in TAMBIEN and P is not None: P = np.vstack([P, TAMBIEN[nombre]])
+        if nombre in QUITA_PUNTO and P is not None: P = np.delete(P, int(np.hypot(*(P - QUITA_PUNTO[nombre]).T).argmin()), 0)
         if nombre in CENTRO and P is not None: P = P[np.hypot(*(P - CENTRO[nombre]).T).argsort()]
         if P is None:
             o = q.get('center') or (b and {'lat': (b['minlat'] + b['maxlat']) / 2, 'lon': (b['minlon'] + b['maxlon']) / 2}) or q; P = np.array([pts(o['lon'], o['lat'])]).reshape(1, 2)
