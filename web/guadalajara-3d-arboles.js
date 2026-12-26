@@ -160,6 +160,50 @@ window.__arboles = (C) => {
   const marco = (color, fondo, rb) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); if (color) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color, 0); if (fondo) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, fondo, 0); if (rb) gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); return f; };
   let toma = 0, estudio = null, retratos = null;
   const mira = (e, x, y, c, w, h, d) => new Float32Array([x[0] / w, y[0] / h, -e[0] / d, 0, x[1] / w, y[1] / h, -e[1] / d, 0, x[2] / w, y[2] / h, -e[2] / d, 0, -(x[0] * c[0] + x[1] * c[1] + x[2] * c[2]) / w, -(y[0] * c[0] + y[1] * c[1] + y[2] * c[2]) / h, (e[0] * c[0] + e[1] * c[1] + e[2] * c[2]) / d, 1]);
+  // la hoja de retratos, ya completa, pasa a bloques de 4 por 4 con todo y su transparencia: la cuarta parte de la memoria. El color viene multiplicado por ella, así que en la orilla de una hoja los dos van sobre la misma línea y basta un eje por bloque
+  const BLOQUE = () => `#define ASTC ${C.bloques === 0x93B0 ? 1 : 0}
+    uniform sampler2D uT; uniform ivec4 uI; out uvec4 sale; const float K = ASTC == 1 ? 7. : 15.;
+    void cabe(vec4 e, out uvec4 q, out vec4 v, out uint p) {
+    #if ASTC
+      // los extremos van en 192 pasos (tres veces 64)
+      p = 0u; for (int i = 0; i < 4; i++) { bool h = e[i] > 127.5; float t = 4. * (h ? 255. - e[i] : e[i]) + 1.5; uint u = uint(clamp(t / 16., 0., 31.)), b = u << 4 | u >> 4, g = uint(clamp((t - float(b)) / 5. + .5, 0., 2.)), T = g * 5u + b >> 2; q[i] = g << 6 | u << 1 | uint(h); v[i] = float(h ? 255u - T : T); }
+    #else
+      float F = 1e9; for (uint k = 0u; k < 2u; k++) { uvec4 x = uvec4(clamp((e - float(k)) / 2. + .5, 0., 127.)); vec4 y = vec4(x * 2u + k), d = y - e; if (dot(d, d) < F) { F = dot(d, d); q = x; v = y; p = k; } }
+    #endif
+    }
+    // cinco tercios en ocho bits
+    uint tercios(uint a, uint b, uint c, uint d, uint e) { uint C = c < 2u ? c << 4 | b << 2 | a : b < 2u ? b << 4 | a << 2 | 3u : 12u | a; return d == 2u && e == 2u ? C >> 2 << 5 | 28u | C & 3u : e == 2u ? d << 7 | 96u | C : e << 7 | d << 5 | C; }
+    void main() {
+      if (uI.w == 1) { sale = uvec4(texelFetch(uT, ivec2(gl_FragCoord.xy) + uI.xy, uI.z) * 255. + .5); return; }
+      ivec2 b = (ivec2(gl_FragCoord.xy) - uI.xy) * 4; vec4 c[16], a = vec4(0.); mat4 N = mat4(0.); for (int i = 0; i < 16; i++) { c[i] = texelFetch(uT, b + ivec2(i & 3, i >> 2), uI.z) * 255.; a += c[i] / 16.; }
+      for (int i = 0; i < 16; i++) { vec4 d = (c[i] - a) / 255.; N += outerProduct(d, d); }
+      vec4 e = vec4(N[0].x, N[1].y, N[2].z, N[3].w); e = N * (e + 1e-6); for (int i = 0; i < 6; i++) { e = N * e; e /= max(max(max(abs(e.x), abs(e.y)), max(abs(e.z), abs(e.w))), 1e-12); } e = dot(e, e) > .5 ? normalize(e) : vec4(.5);
+      float lo = 0., hi = 0., E = 1e12; for (int i = 0; i < 16; i++) { float t = dot(c[i] - a, e); lo = min(lo, t); hi = max(hi, t); } vec4 A = clamp(a + e * lo, 0., 255.), B = clamp(a + e * hi, 0., 255.); uvec4 r, s; uint w[16], pr, ps; bool vuelta = false;
+      // tres intentos: los extremos del eje y, dos veces, los que mejor caen con lo ya repartido
+      for (int j = 0; j < 3; j++) { uvec4 r1, s1; vec4 X, Y; uint p1, p2, x[16]; cabe(A, r1, X, p1); cabe(B, s1, Y, p2); vec4 d = Y - X; float n = dot(d, d), F = 0., aa = 0., ab = 0., bb = 0.; n = n > 0. ? K / n : 0.; vec4 u = vec4(0.), v = vec4(0.);
+        for (int i = 0; i < 16; i++) { float t = floor(clamp(dot(c[i] - X, d) * n + .5, 0., K)), q = t / K; vec4 z = X + d * q - c[i]; x[i] = uint(t); F += dot(z, z); aa += (1. - q) * (1. - q); ab += q * (1. - q); bb += q * q; u += c[i] * (1. - q); v += c[i] * q; }
+        if (F < E) { E = F; r = r1; s = s1; pr = p1; ps = p2; w = x; vuelta = ASTC == 1 ? X.x + X.y + X.z > Y.x + Y.y + Y.z : x[0] > 7u; } float D = aa * bb - ab * ab; if (D < 1e-3) break; A = clamp((u * bb - v * ab) / D, 0., 255.); B = clamp((v * aa - u * ab) / D, 0., 255.); }
+      if (vuelta) { uvec4 t = r; r = s; s = t; uint p = pr; pr = ps; ps = p; for (int i = 0; i < 16; i++) w[i] = uint(K) - w[i]; }
+    #if ASTC
+      uvec4 y = r & 63u, z = s & 63u; r >>= 6; s >>= 6; uint T = tercios(r.x, s.x, r.y, s.y, r.z), U = tercios(s.z, r.w, s.w, 0u, 0u);
+      uint g = y.x | (T & 3u) << 6 | z.x << 8 | (T >> 2 & 3u) << 14 | y.y << 16 | (T >> 4 & 1u) << 22 | z.y << 23 | (T >> 5 & 3u) << 29 | y.z << 31, h = y.z >> 1 | T >> 7 << 5 | z.z << 6 | (U & 3u) << 12 | y.w << 14 | (U >> 2 & 3u) << 20 | z.w << 22 | (U >> 4 & 1u) << 28;
+      sale = uvec4(0x18053u | g << 17, g >> 15 | h << 17, h >> 15, 0u); for (int i = 0; i < 16; i++) { uint v = (w[i] & 1u) << 2 | w[i] & 2u | w[i] >> 2; int o = 125 - 3 * i; if (o > 95) sale.w |= v << (o - 96); else if (o > 94) { sale.w |= v >> 1; sale.z |= v << 31; } else sale.z |= v << (o - 64); }
+    #else
+      sale = uvec4(64u | r.x << 7 | s.x << 14 | r.y << 21 | s.y << 28, s.y >> 4 | r.z << 3 | s.z << 10 | r.w << 17 | s.w << 24 | pr << 31, ps | w[0] << 1, 0u);
+      for (int i = 1; i < 8; i++) sale.z |= w[i] << (4 * i); for (int i = 8; i < 16; i++) sale.w |= w[i] << (4 * i - 32);
+    #endif
+    }`;
+  const aprieta = async (t) => { if (!C.bloques) return; const P = C.compila("void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }", BLOQUE()), a = AN / 4, b = AL / 4, c = gl.createTexture(), v = gl.createBuffer(), F = gl.createFramebuffer(), va = gl.createVertexArray(), N = []; let o = 0; if (!C.bloques) return;
+    const junto = (t, w, h) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, F); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); }, copia = (n) => { gl.useProgram(P.p); gl.bindVertexArray(va); gl.disable(gl.BLEND); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, v); gl.bufferData(gl.PIXEL_PACK_BUFFER, n, gl.STREAM_COPY); }, pasa = (q, x, y, w, h, u, o) => { gl.bindTexture(gl.TEXTURE_2D, q); gl.viewport(x, y, w, h); gl.uniform4i(P.u.uI, ...u); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(x, y, w, h, gl.RGBA_INTEGER, gl.UNSIGNED_INT, o); }, deja = () => { gl.bindVertexArray(null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, C.lienzo.width, C.lienzo.height); };
+    // se recoge cuando ya está hecho, para no hacer esperar a nadie
+    for (let i = 0; i < 4; i++) { N.push([i ? a : 0, i < 2 ? 0 : i < 3 ? b >> 1 : (b >> 1) + (b >> 2), a >> i, b >> i, o]); o += (a >> i) * (b >> i) * 16; }
+    junto(c, a + (a >> 1), b); copia(o); N.forEach(([x, y, w, h, o], i) => pasa(t, x, y, w, h, [x, y, i, 0], o)); deja(); gl.deleteTexture(c); await C.remata();
+    const r = gl.createTexture(), z = gl.createTexture(), n = LC * LC * 16, d = new Uint32Array(n / 2); gl.bindTexture(gl.TEXTURE_2D, r); gl.texStorage2D(gl.TEXTURE_2D, 4, C.bloques, AN, AL); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, v); N.forEach(([, , w, h, o], i) => gl.compressedTexSubImage2D(gl.TEXTURE_2D, i, 0, 0, w * 4, h * 4, C.bloques, w * h * 16, o)); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+    for (const [q, e] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, e);
+    // se compara un retrato con el de antes; si no se parecen, se queda la hoja sin comprimir
+    junto(z, LC, 2 * LC); copia(2 * n); pasa(t, 0, 0, LC, LC, [0, 0, 0, 1], 0); pasa(r, 0, LC, LC, LC, [0, -LC, 0, 1], n); deja(); gl.deleteTexture(z); await C.remata(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, v); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    let e = 0, hay = 0; for (let i = 0; i < n / 4; i++) { e += (d[i] - d[i + n / 4]) ** 2; hay += d[i]; } A.error = Math.sqrt(e / (n / 4)); for (const q of [() => gl.deleteBuffer(v), () => gl.deleteFramebuffer(F), () => gl.deleteVertexArray(va), () => gl.deleteProgram(P.p)]) q();
+    if (!hay || A.error > 12) { gl.deleteTexture(r); console.warn("los retratos de los árboles se quedan sin comprimir"); return; } retratos = r; gl.deleteTexture(t); C.sucia(); };
   const retrata = () => { if (!A.medios || toma >= TOMAS.length) return;
     if (!estudio) { retratos = imagen(AN, AL, gl.RGBA8, 0, 0, gl.LINEAR); const t = imagen(2 * AN, 2 * LC, gl.RGBA8, 0, 0, gl.NEAREST), z = imagen(256, 256, gl.DEPTH_COMPONENT24, 0, 0, gl.NEAREST), rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, 2 * AN, 2 * LC); estudio = { t, z, rb, f: marco(t, null, rb), s: marco(null, z), a: marco(retratos) }; }
     const [i, vez] = TOMAS[toma], E = especies[i], r = radioDe(i), h = 10, W = anchoDe(i) * r, cz = 5 + .15 * r, corte = gl.isEnabled(gl.CULL_FACE), limpio = gl.getParameter(gl.COLOR_CLEAR_VALUE); let X = 3 + 7 * vez, Y = 5; for (let k = 0; k < 4000 && abs(azar(Y + 7, X + 7) - .5) > .02; k++) X = f(X + .137);
@@ -172,7 +216,7 @@ window.__arboles = (C) => {
       for (let k = 0; k < 8; k++) { const al = k * TAU / 8, e = [cos(fi) * cos(al), cos(fi) * sin(al), sin(fi)], c = [X, Y, cz], u = pon(luz, mira(e, [-sin(al), cos(al), 0], [-sin(fi) * cos(al), -sin(fi) * sin(al), cos(fi)], c, W, H, 40), e.map((v, q) => v * 300 + c[q])); gl.uniformMatrix4fv(u.uM0, false, ms); gl.uniformMatrix4fv(u.uM1, false, ms); gl.uniform4f(u.uSk, .06, .06, 1 / 256, 1 / 256); gl.viewport(2 * k * LC, 0, 2 * LC, 2 * LC); gl.drawElements(gl.TRIANGLES, E.todo, gl.UNSIGNED_SHORT, 0); }
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, estudio.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, estudio.a); const y = (2 * toma + j) * LC; gl.blitFramebuffer(0, 0, 2 * AN, 2 * LC, 0, y, AN, y + LC, gl.COLOR_BUFFER_BIT, gl.LINEAR); });
     ata(4, v4); ata(5, v5); gl.disable(gl.BLEND); gl.enableVertexAttribArray(4); gl.enableVertexAttribArray(5); gl.bindVertexArray(null); gl.clearColor(...limpio); if (corte) gl.enable(gl.CULL_FACE);
-    if (++toma === TOMAS.length) { const v = ata(14, retratos); gl.activeTexture(gl.TEXTURE14); gl.bindTexture(gl.TEXTURE_2D, retratos); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0); ata(14, v); for (const q of [estudio.f, estudio.s, estudio.a]) gl.deleteFramebuffer(q); for (const q of [estudio.t, estudio.z]) gl.deleteTexture(q); gl.deleteRenderbuffer(estudio.rb); estudio = null; C.echa(); }
+    if (++toma === TOMAS.length) { const v = ata(14, retratos); gl.activeTexture(gl.TEXTURE14); gl.bindTexture(gl.TEXTURE_2D, retratos); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0); ata(14, v); for (const q of [estudio.f, estudio.s, estudio.a]) gl.deleteFramebuffer(q); for (const q of [estudio.t, estudio.z]) gl.deleteTexture(q); gl.deleteRenderbuffer(estudio.rb); estudio = null; C.echa(); aprieta(retratos).catch((e) => console.warn(e.message)); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, C.lienzo.width, C.lienzo.height); C.sucia(); };
   let tarjeta = null; try { tarjeta = C.compila(`
     float sube(float a, float b, float x) { x = clamp((x - a) / (b - a), 0., 1.); return x * x * (3. - 2. * x); } ${SOMBRA}
