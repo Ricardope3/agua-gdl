@@ -454,3 +454,9 @@ far version), `suelo_NAME(e)` (what OpenStreetMap lacks in the patch NAME) and `
 
 **Limits:** heights come from photos with solved cameras and from published figures, so they can be a few metres off; sculptures, signs and ornaments are simplified;
 the statues' faces aren't portraits. The plazas' kiosks, lamps and benches are only the ones the photos showed.
+
+## El cajón «Explorar»
+
+`web/guadalajara-3d-explorar.js` acomoda los botones que ya están en la página: portada de temas con foto, un tema por zonas, buscador sin acentos (por nombre, tema, zona y los otros nombres de `ALIAS`) y «Cerca de lo que ves», los tres lugares más próximos a donde se mira. No copia botones: `data-vista` sale una sola vez por lugar, y las pruebas los cuentan todos aunque estén escondidos.
+
+Un lugar nuevo es una línea `<button type="button" data-vista="…" aria-pressed="false">Nombre</button>` en su `<section>` (el tema) y su `<h4>` (la zona) de `web/guadalajara-3d.html`. Si queda fuera de los temas, sale en «Otros». La portada de cada tema es `data-foto`. La zona se tomó del municipio de la colonia que contiene el punto (las colonias de SIAPA, 25 dic 2026), no a ojo: el centro de la glorieta Chapalita, por ejemplo, cae en Zapopan. «Centro y sus barrios» son los lugares de Guadalajara a menos de kilómetro y medio de la Catedral.
