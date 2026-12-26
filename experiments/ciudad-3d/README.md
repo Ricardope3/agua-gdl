@@ -367,6 +367,15 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop th
 - **Lamps of your own, at night:** `C.luces.push({ c: [[x, y, reach in metres, strength 0–1], …], f: [[x, y, z, bulb radius, r, g, b], …] }); C.alumbra();` from any layer, at any time. `c` adds to the street lamps' light map (`C.FAROL`), so the ground, people, stalls and trees near it light up; `f` is the bulb you see. To change them, edit your object and call `C.alumbra()` again. `guadalajara-3d-pisos.js` draws them: one more pass only when the list or the map changes. `C.faroles` stays for lamps with the street lamps' own pool.
 - Cost of the corner (24 Dec 2026, middle of three runs of 40 frames, against `main`): +0.4 ms on a desktop at density 2 and +0.7 ms on a phone's screen, at 13 and 25 m.
 
+## Vía RecreActiva (`web/guadalajara-3d-via.js`, `via.mjs`, `web/capas-3d/via.json`, 25 Dec 2026)
+
+- **On** on Sundays from 8:00 to 14:00, Guadalajara time, or from its button or `#via`. It closes the streets of nine OpenStreetMap route relations (Ruta 1 is 16439879) and puts people on them. `window.__via(true|false)` does the same.
+- **The table:** `node experiments/ciudad-3d/via.mjs RUTAS.json` matches the relations (an Overpass answer, kept outside the repo) to the map's own streets: `c` holds [name, dx, dy, half width, free middle] in decimetres; `d`, the halves of streets that split around something (Los Arcos), so both close. Left out: roundabouts, which stay open to cars, and pieces under 90 m.
+- **Closing:** `T.cierra(line, "via")` and `T.reabre("via")` in `-trafico.js`; `F.cierra(D, who)` and `F.abre(who)` in `-flujo.js`. Cars on a closed street vanish at the moment it closes; a street whose every exit is closed closes too. Crossings are walks with `rueda: 1` in `-peatones.js`: cars and people take turns with the lights.
+- **People:** four lanes each way (bikes fast and slow, skates, on foot) in a window of 460 m around the camera (230 m on a phone), at most 420 (150). At the end of a stretch they cross to the other side and come back. Movements 71–76 are its own.
+- **Checked without a browser:** four minutes at three places with real traffic, 0 cars touching anyone and nobody stuck; ordinary traffic near Los Arcos gives the same numbers as before the change.
+- **Not drawn:** the activity stands, the loan-bike desks and the night edition.
+
 ## Traffic (`web/guadalajara-3d-trafico.js` and `-flujo`, `-peatones`, `-senales`, `-cables`, `-carros`)
 
 ```sh
