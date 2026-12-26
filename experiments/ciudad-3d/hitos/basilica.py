@@ -437,7 +437,7 @@ def atrio(h):
         h.caja(-.36, -.36, 0, .36, .36, 1.3, 'arcada_b'); h.caja(-.3, -.3, 1.3, .3, .3, 3.3, 'arcada_b'); h.barrido(rect(-.3, -.3, .3, .3), [(0, 3.2), (.05, 3.26), (.12, 3.4), (.12, 3.5), (0, 3.54)], 'moldura_b'); h.torno([(.42, 3.52), (.24, 3.95)], 'moldura_b', n=4, suave=False, g=45); urna(h, 0, 0, 3.9, 1.5, 'remate_b', 8)
     h.repite(poste, [(x, y, Z) for x, y in po])
     # naranjos del atrio y la plataforma frente a la puerta
-    for i, x in enumerate((-44, -37.5, -31, -24.5, -18, 18, 24.5, 31, 37.5, 44)): h.arbolito(x, -32.2 + .8 * (i % 2), .3 + 3.9 + .5 * (i % 3), ('follaje', 'follaje2', 'follaje')[i % 3], i + 3, .42)
+    for i, x in enumerate((-44, -37.5, -31, -24.5, -18, 18, 24.5, 31, 37.5, 44)): h.sembrado(x, -32.2 + .8 * (i % 2), .3 + 3.9 + .5 * (i % 3), ('follaje', 'follaje2', 'follaje')[i % 3], i + 3, .42)
     P = [(-13.6, .1), (-13.4, -2.6), (-12.2, -4.2), (-10., -4.9), (10., -4.9), (12.2, -4.2), (13.4, -2.6), (13.6, .1)]; h.gradas(P, .42, 1, .13, .3, 'atrio_b')
     h.repite(lambda: h.farola(0, 0, 4.4, 1), [(x, -44.8, Z - .02) for x in (-46, -30, -15, 15, 30, 46)] + [(s * 13.2, y, Z - .02) for s in (-1, 1) for y in (-60, -78, -96)])
 
