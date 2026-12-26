@@ -50,8 +50,10 @@
   // ---- el suelo, los árboles y la gente. El árbol del pájaro está en las fotos de 2015 y de 2023; los de la caja, en la foto aérea ----
   const en = (x, y, a) => (u, v) => [x + u * sin(a) + v * cos(a), y - u * cos(a) + v * sin(a)], AV = en(XP, YP, AP), CA = en(XC, YC, AC);
   (window.__vidaMas ||= []).push(({ C }) => { const vuelta = (f, Q) => Q.map((q) => f(...q));
-    C.libres.push(vuelta(AV, [[-6, -3.4], [11, -3.4], [11, 6], [-6, 6]]), vuelta(CA, [[-5, -5.5], [5, -5.5], [5, FO + .3], [-5, FO + .3]]));
-    C.siembran?.push((q) => q.siembra("pajaro", [[...AV(8.2, -4.4), null, 5.4, "laurel", 2, 1.3], [...CA(7.6, 1.5), null, 9, "laurel", 4.2, .4], [...CA(-8.4, -4), null, 9.5, "laurel", 4.6, 2.2], [...CA(1.5, -11), null, 9, "laurel", 4.4, 3.1]])); });
+    C.libres.push(vuelta(AV, [[-6, -15.5], [11, -15.5], [11, 6], [-6, 6]]), vuelta(CA, [[-5, -5.5], [5, -5.5], [5, FO + .3], [-5, FO + .3]]));
+    C.siembran?.push((q) => q.siembra("pajaro", [[...AV(8.2, -4.4), null, 5.4, "laurel", 2, 1.3], [...CA(7.6, 1.5), null, 9, "laurel", 4.2, .4], [...CA(-8.4, -4), null, 9.5, "laurel", 4.6, 2.2], [...CA(3.4, -12), null, 9, "laurel", 3.7, 3.1]])); });
+  // la plazoleta de losa gris que se ve en la foto; hasta dónde llega es a ojo
+  (window.__pisos ||= []).push({ t: 10, eje: AC, de: [XC, YC], z: .07, p: [[-6.6, -8.2], [6.2, -8.2], [6.2, 6.8], [-6.6, 6.8]].map((q) => CA(...q)) });
   (window.__puestos ||= []).push({ sitios: [[-1.4, -3.2, 1.3, "foto"], [2.6, -4.6, 2.4, "pareja"], [-4.2, -5.6, .3, "solo"]].map(([u, v, g, c], i) => [...CA(u, v), g, c, 700 + i * 3]) });
   return [
     { n: "gc_pajaro", hace: pajaro, x: XP, y: YP, a: AP, r: 34, alto: 12.6, nombre: "El Pájaro de Fuego", punta: [-2.8, 0], marco: [-10.7, 10.6, -2.6, 6.8], bulto: [[-6, 0, 4, 7], [-1.5, 0, 3, 12], [4, 1, 5, 8]], muros: [[-.5, .5, -2.2, 5.9, 4], [4.4, FIN, 0, E, 3.4], [FIN - .1, FIN + 1.2, .1, 1.3, 3.4], [FIN + 1, FIN + 2.2, .7, 1.9, 3.4], [FIN + 2, FIN + 3.1, 1.3, 2.6, 3.4]], luz: [[-3, -5, 9, .9], [4, -5, 8, .8]] },
