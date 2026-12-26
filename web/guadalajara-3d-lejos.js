@@ -8,7 +8,7 @@ window.__lejos = async (C) => {
   const nq = np - nl, T = new ArrayBuffer(12 * nq), t16 = new Uint16Array(T), t8 = new Uint8Array(T); let x = 0, y = 0, k = 0, c = 0, hasta = cl[0];
   for (let i = 0; i < nl; i++) { while (i >= hasta) hasta += cl[++c]; x += zz(ix[i]); y += zz(iy[i]); for (let j = 0; j < cu[i]; j++, k++) { t16[6 * k] = x; t16[6 * k + 1] = y; x += zz(sx[k]); y += zz(sy[k]); t16[6 * k + 2] = x; t16[6 * k + 3] = y; t8[12 * k + 8] = c + 5; } }
 
-  // ---- una imagen con el mismo cuadro que el mapa base: en rojo, las calles; en verde, cuánto cubren las copas ----
+  // ---- dos imágenes con el mismo cuadro que el mapa base: las calles, y cuánto cubren las copas, que viene de 1024 y así se queda ----
   const W = C.chico ? 2048 : 4096, H = Math.round(W * 4013 / 4096), va = gl.createVertexArray(), vb = gl.createBuffer(), F = gl.createFramebuffer(), tex = gl.createTexture();
   const traza = C.compila(`
     layout(location=0) in vec4 seg; layout(location=1) in float cl; uniform vec3 uE; flat out vec4 vS; flat out vec2 vR; out vec2 vQ;
@@ -16,19 +16,18 @@ window.__lejos = async (C) => {
     void main() { int c = int(cl) - 5; vec2 a = seg.xy * uE.z, b = seg.zw * uE.z, d = b - a; float r = AN[c] * uE.z / 12., L = length(d); d = L > 0. ? d / L : vec2(1., 0.); vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
       vQ = (q.x < 0. ? a : b) + (d * q.x + vec2(-d.y, d.x) * q.y) * (r + 1.); vS = vec4(a, b); vR = vec2(r, TO[c] * min(1., 2. * r)); gl_Position = vec4(vQ * uE.xy - 1., 0., 1.); }`,
     `flat in vec4 vS; flat in vec2 vR; in vec2 vQ; out vec4 sale; void main() { vec2 e = vS.zw - vS.xy, p = vQ - vS.xy; float d = length(p - e * clamp(dot(p, e) / max(dot(e, e), 1e-6), 0., 1.)); sale = vec4(clamp(vR.x + .5 - d, 0., 1.) * vR.y, 0., 0., 0.); }`);
-  gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(W)) + 1, gl.RG8, W, H); const ani = gl.getExtension("EXT_texture_filter_anisotropic");
+  gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(W)) + 1, gl.R8, W, H); const ani = gl.getExtension("EXT_texture_filter_anisotropic");
   for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v); if (ani) gl.texParameterf(gl.TEXTURE_2D, ani.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   gl.bindFramebuffer(gl.FRAMEBUFFER, F); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
   gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, T, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.UNSIGNED_SHORT, false, 12, 0); gl.vertexAttribDivisor(0, 1); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.UNSIGNED_BYTE, false, 12, 8); gl.vertexAttribDivisor(1, 1);
   gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
   const AW = 1024, AH = 1003, hoja = new Uint8Array(AW * AH), q0 = o + 9 * nt, Ta = gl.createTexture(); for (let i = 0; i < hoja.length; i++) hoja[i] = (B[q0 + (i >> 1)] >> 4 * (i & 1) & 15) * 42.5;
-  const copas = C.compila(`out vec2 vU; void main() { vU = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(vU * 2. - 1., 0., 1.); }`, `in vec2 vU; uniform sampler2D uT; out vec4 sale; void main() { sale = vec4(0., texture(uT, vU).r, 0., 0.); }`);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, Ta); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, AW, AH, 0, gl.RED, gl.UNSIGNED_BYTE, hoja); for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
-  gl.useProgram(copas.p); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.deleteTexture(Ta); gl.deleteProgram(copas.p); gl.activeTexture(gl.TEXTURE15); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, Ta); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texStorage2D(gl.TEXTURE_2D, 11, gl.R8, AW, AH); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, AW, AH, gl.RED, gl.UNSIGNED_BYTE, hoja); gl.generateMipmap(gl.TEXTURE_2D); if (ani) gl.texParameterf(gl.TEXTURE_2D, ani.TEXTURE_MAX_ANISOTROPY_EXT, 8); for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
+  gl.activeTexture(gl.TEXTURE15); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
   gl.useProgram(traza.p); gl.uniform3f(traza.u.uE, 2 / W, 2 / H, 6 * W / 49000); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nq);
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(F); gl.deleteProgram(traza.p); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0); gl.bindVertexArray(null);
-  C.tapiz = tex;
+  C.tapiz = tex; C.copaje = Ta;
   // qué tanto abundan los techos de teja, los blancos y los grises, junto a lo construido que ya trae la página
   const TW = 408, TH = 400, qt = q0 + AW * AH / 2, tono = new Uint8Array(4 * TW * TH), de = C.construido(), Tt = gl.createTexture(); for (let i = 0; i < TW * TH; i++) { tono[4 * i] = de[i]; for (let z = 0; z < 3; z++) { const k = i + z * TW * TH; tono[4 * i + 1 + z] = (B[qt + (k >> 1)] >> 4 * (k & 1) & 15) * 17; } }
   gl.bindTexture(gl.TEXTURE_2D, Tt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, TW, TH, 0, gl.RGBA, gl.UNSIGNED_BYTE, tono); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR); C.construido(Tt);
