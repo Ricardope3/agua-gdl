@@ -30,3 +30,28 @@
     return h; };
   return [{ n: "exconvento", hace: exconvento, x: X, y: Y, a: PI / 2 + E, r: 30, alto: 21, nombre: "Exconvento de San Agustín", punta: [3, 12], marco: [NO, U1, -23.7, V1], bulto: [[-4, 12, 8, 19], [8, 12, 8, 19], [14, -8, 5, 17], [-13, -5, 3, 12], [-2, -15, 5, 12]], muros: [[NO, U1, 3, V1, 18], [NO, -11.6, -17.2, 3, 12], [8.3, U1, -23.6, 3, 17], [-11.6, 8.3, -17.2, -13.2, 12]], luz: [[3, 21, 6, .8], [-2, -5, 4, .6]] }];
 });
+
+// El edificio de piedra oscura pegado al Santuario de Guadalupe, sobre Fray Antonio Alcalde: no se sabe aquí qué es, así que no lleva letrero.
+// El largo y las alturas se calcularon con una foto de Wikimedia Commons en la que sale entero junto al templo; el lado de atrás y los techos, de la imagen de satélite de Esri.
+(window.__templosMas ||= []).push(({ por, al }) => {
+  const { PI, sin, cos } = Math, { mas3 } = window.__masCantera, E = .0628, P = [.37, .33, .29], CL = [.50, .45, .39], VID = [.13, .14, .16], VB = [.66, .66, .64], AZ = [.80, .79, .76], TEJ = [.62, .35, .28], U = 2.8, S = -24.2, B = -10.7, M = 8.2, N = 25.3, HB = 13.2, H1 = 11, H2 = 10;
+  const piedra = (h, det) => { const { K, plano, caja, torno } = mas3(h, det), zb = -1, cara = (W, t0, t1, z0, z1, q, k, m = 0) => h.cuad(W(t0, z0, q), W(t1, z0, q), W(t1, z1, q), W(t0, z1, q), k, m);
+    const disco = (W, t, z, r, q, k, m = 0) => { const n = det ? 12 : 6; for (let i = 0; i < n; i++) { const a = 2 * PI * i / n, b = 2 * PI * (i + 1) / n; h.tri(W(t, z, q), W(t + r * cos(a), z + r * sin(a), q), W(t + r * cos(b), z + r * sin(b), q), k, m); } };
+    // la faja de ojos de buey, con sus remates tallados en las puntas
+    const faja = (W, c, paso) => { const a = paso * 2 + 1.5; caja(W, c - a, c + a, 10.6, 10.75, -.1, 0, por(P, .8)); caja(W, c - a, c + a, 12, 12.15, -.1, 0, por(P, 1.12)); for (const d of [-1, 1]) if (det) { caja(W, c + d * (a - .1) - .3, c + d * (a - .1) + .3, 10.85, 11.9, -.12, 0, por(P, 1.15)); disco(W, c + d * (a - .1), 11.4, .2, -.13, por(P, .75)); } for (let i = -2; i <= 2; i++) { const t = c + i * paso; disco(W, t, 11.4, .48, -.03, por(P, 1.3)); disco(W, t, 11.4, .34, -.05, VID, al(i * 3 + c) < .3 ? 9 : 0); } };
+    const vano = (W, t, z0, z1, a, s, k = VB) => { cara(W, t - a - .1, t + a + .1, z0 - .1, z1 + .1, -.02, por(P, .7)); cara(W, t - a, t + a, z0, z1, -.04, al(s) < .3 ? [.40, .36, .28] : k, al(s) < .3 ? 9 : 0); if (det) { caja(W, t - .03, t + .03, z0, z1, -.06, -.04, por(P, .6)); caja(W, t - a - .15, t + a + .15, z0 - .25, z0 - .1, -.12, 0, por(P, 1.15)); } };
+    // el bloque alto, que cierra el atrio
+    { const W = plano([-6.8, S], [U, S]); cara(W, 0, W.L, zb, HB, 0, P, 8); faja(W, W.L - 4.4, 1.33); caja(W, 0, W.L + .1, HB - .1, HB + .2, -.25, .2, por(P, .8)); vano(W, W.L - 6.6, 2.6, 3.8, .5, 3); caja(W, W.L - 4.4, W.L - 3.2, 0, 2.5, -.05, 0, por(P, .6)); }
+    const W = plano([U, S], [U, N]), v = (y) => y - S; cara(W, 0, v(B), zb, HB, 0, P, 8); faja(W, v(B) / 2, 2.2); caja(W, -.1, v(B), HB - .1, HB + .2, -.25, .2, por(P, .8)); for (const t of [2.5, 5.5, 8.5, 11.6]) for (const z of [2.7, 5.9]) vano(W, t, z, z + 1.25, .5, t * 7 + z);
+    // el ala de tres pisos: dos hileras de ventanas y, arriba de la cornisa, la del último piso
+    cara(W, v(B), v(M), zb, H1, 0, P, 8); caja(W, v(B), v(M), 8.75, 9, -.22, 0, por(P, 1.1)); caja(W, v(B), v(M), H1 - .25, H1 + .1, -.2, .2, por(P, .85)); for (let i = 0; i < 6; i++) { const t = v(B) + 2.4 + i * 2.5; vano(W, t + .9, 9.45, 10.6, .62, i * 5 + 1); if (i < 5) for (const z of [2.7, 5.9]) vano(W, t, z, z + 1.25, .5, i * 9 + z); }
+    // la portada: puerta de madera, repisa y la imagen en su nicho
+    { const t = v(5.8), p = W(t, 0, -.3); caja(W, t - 1.35, t + 1.35, zb, 4.4, -.12, 0, CL); cara(W, t - .85, t + .85, .1, 3.5, -.14, [.30, .17, .12]); if (det) for (const d of [-.43, 0, .43]) cara(W, t + d - .02, t + d + .02, .1, 3.5, -.15, [.17, .09, .07]); caja(W, t - 1.6, t + 1.6, 4.9, 5.2, -.55, 0, por(CL, 1.05)); caja(W, t - 1.1, t + 1.1, 4.4, 4.9, -.3, 0, por(CL, .9)); torno(p[0], p[1], [[5.2, .42], [5.45, .42], [5.55, .27], [6.1, .33], [6.8, .24], [6.95, .14], [7.15, .17], [7.35, .02]], det ? 8 : 5, por(CL, 1.15)); caja(W, t - .75, t + .75, 7.7, 7.95, -.55, 0, por(CL, .95)); }
+    // el ala baja del norte
+    cara(W, v(M), v(N), zb, H2, 0, P, 8); caja(W, v(M), v(N) + .1, H2 - .25, H2 + .1, -.2, .2, por(P, .85)); for (let i = 0; i < 7; i++) { vano(W, v(M) + 2.2 + i * 2.1, 7.6, 8.9, .4, i * 3 + 2); if (i > 1) vano(W, v(M) + 1.4 + i * 1.9, 2.6, 4, .45, i * 4); }
+    // atrás y los techos
+    for (const [a, b, z, z0 = zb] of [[[U, N], [-3, N], H2], [[-3, N], [-3, M], H2], [[-3, M], [-3, B], H1], [[-3, B], [-6.8, B], HB], [[-6.8, B], [-6.8, S], HB], [[U, M], [-3, M], H1, H2 - .1], [[U, B], [-3, B], HB, H1 - .1]]) { const Q = plano(a, b); cara(Q, 0, Q.L, z0, z + .2, 0, por(P, 1.25)); }
+    const techo = (a, b, c, d, z, k) => h.cuad([a, c, z], [b, c, z], [b, d, z], [a, d, z], k); techo(-6.8, U, S, B, HB, AZ); techo(-3, U, B, M, H1, AZ); techo(-3, U, M, N, H2, TEJ); if (det) { K(-2.4, -.9, -3, -.6, H1, H1 + 1.3, AZ); K(-5.5, -4, -20, -18, HB, HB + .9, AZ); }
+    return h; };
+  return [{ n: "piedra_alcalde", hace: piedra, x: 60, y: 1662, a: PI / 2 + E, r: 27, alto: 14, nombre: "", punta: [0, 0], marco: [-6.8, U, S, N], bulto: [[-2, -17.5, 8, 13], [0, -5, 6, 11], [0, 5, 6, 11], [0, 17, 7, 10]], muros: [[-6.8, U, S, B, 13], [-3, U, B, N, 10]], luz: [[U + 3, 5.8, 5, .8]] }];
+});
