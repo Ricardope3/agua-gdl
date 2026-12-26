@@ -131,8 +131,10 @@ def azoteas(h):
             while m + 1 < len(X) - 1 and all(G[m + 1][j:k + 1]) and X[m + 2] - X[i] < 40: m += 1
             for a in range(i, m + 1):
                 for b in range(j, k + 1): G[a][b] = False
-            h.tapa(rect(X[i], Y[j], X[m + 1], Y[k + 1]), TE + .06 * ((i * 7 + j * 5) % 3) / 3, 'azotea_h')
-    B = lambda a, b, al=.42, an=.36, mat='cal2_h': h.barrido([a, b, (b[0] + .001 * (b[1] == a[1]), b[1])][:2], [(0, TE - .1), (0, TE + al), (-an, TE + al), (-an, TE - .1)], mat, cerrado=False)
+            h.tapa(rect(X[i], Y[j], X[m + 1], Y[k + 1]), TE, 'azotea_h')   # todos a la misma altura: con unos centímetros de diferencia se veía una raya negra entre uno y otro
+    def B(a, b, al=.42, an=.36, mat='cal2_h'):   # las tapas de kit.py miran hacia adentro y se hornean negras: van aparte, hacia afuera
+        f = [(0, TE - .1), (0, TE + al), (-an, TE + al), (-an, TE - .1)]; h.barrido([a, b], f, mat, cerrado=False, tapas=False); l = hypot(b[0] - a[0], b[1] - a[1]); ox, oy = (b[1] - a[1]) / l, (a[0] - b[0]) / l
+        for (x, y), r in ((a, 1), (b, -1)): h.plano([(x + ox * u, y + oy * u, z) for u, z in f][::r], mat)
     aro = lambda x0, x1, y0, y1, al=.42, an=.36: h.barrido(rect(x0, y0, x1, y1), [(0, TE - .1), (0, TE + al), (-an, TE + al), (-an, TE - .1)], 'cal2_h')
     # el corredor del primer patio va un escalón arriba: un muro bajo lo rodea; en el poniente se remete para el frontón
     for a, b in (((12.7, -18.), (43.6, -18.)), ((43.6, 17.2), (12.7, 17.2)), ((12.7, 17.2), (12.7, 8.4)), ((12.7, -9.8), (12.7, -18.)), ((8.4, 8.4), (8.4, -9.8)), ((12.7, 8.4), (8.4, 8.4)), ((8.4, -9.8), (12.7, -9.8)), ((8.4, 46.7), (8.4, 9.)), ((66.6, -40.6), (8.6, -43.4)), ((66.6, 40.), (8.6, 42.2)), ((26.2, 23.6), (26.2, 44.6)), ((25.8, -44.), (25.8, -25.)), ((80.4, -66.), (80.4, -40.4)), ((107.6, -40.), (107.6, -66.)), ((80.2, 40.), (80.2, 66.)), ((108., 66.), (108., 40.)), ((133.4, -69.), (133.4, -27.6)), ((133.2, 27.4), (133.2, 69.)), ((44., -44.6), (44., -66.)), ((66.8, 45.), (66.8, 66.)), ((53.9, -11.2), (47.6, -11.2)), ((53.9, -17.2), (47.6, -17.2)), ((47.6, -6.9), (47.6, -23.8)), ((47.6, -23.8), (54.6, -24.4)), ((46.6, 20.6), (46.6, 6.3))):
@@ -269,7 +271,7 @@ def portada(h):
         h.muro((-6.3, .55), (6.3, .55), 1.2, 6.4, 'arcada_h', [dict(tipo='arco', u=6.3 + x, z=1.36, w=2.48, h=4.74, n=12, prof=.6, marco=(.24, .05, 'marco_h')) for x in (-3.78, 0, 3.78)])
         h.muro((-6.3, 4.), (6.3, 4.), 1.2, 6.4, 'cal_h', [dict(tipo='arco', u=6.3, z=1.36, w=2.4, h=4.5, prof=.6, fondo='negro', marco=(.3, .06, 'marco_h'))] + [dict(tipo='rect', u=6.3 + x, z=2.3, w=1.3, h=2.2, prof=.25, fondo='puerta_h', marco=(.2, .04, 'marco_h')) for x in (-3.9, 3.9)]); h.tapa(rect(-6.3, .55, 6.3, 4.), 1.36, 'piso2_h'); h.tapa(rect(-6.3, .55, 6.3, 4.), 6.38, 'cedro_h', abajo=True)
         E = [(-6.12, .6), (-6.12, -.33), (6.12, -.33), (6.12, .6)]; h.tapa(rect(-6.12, -.33, 6.12, .6), 6.38, 'fuste_h', abajo=True); h.barrido(E, [(0, 6.38), (0, 6.6), (.04, 6.62), (.04, 6.8), (.1, 6.86), (0, 6.9), (0, 7.36)], 'fuste_h', cerrado=False); h.barrido(E, [(0, 7.34), (.06, 7.38), (.06, 7.46), (.24, 7.54), (.34, 7.62), (.34, 7.72), (.02, 7.78), (.02, 8.15), (.08, 8.19), (-.6, 8.22)], 'moldura_h', cerrado=False)
-        h.tapa(rect(-6.1, .2, 6.1, 3.4), 8.2, 'cal2_h'); h.repite(lambda: h.torno([(.06, 0), (.03, .11)], 'fuste_h', n=5), [(x, -.38, 6.68) for x in np.linspace(-5.9, 5.9, 33)]); h.repite(lambda: h.caja(-.08, -.2, 0, .08, 0, .1, 'fuste_h', base='fuste_h'), [(x, -.39, 7.42) for x in np.linspace(-6., 6., 31)])
+        h.tapa(rect(-6.1, .2, 6.1, 3.6), 8.2, 'cal2_h'); [h.plano([(x, a, TE - .1), (x, b, TE - .1), (x, b, 8.2), (x, a, 8.2)], 'cal2_h') for x, a, b in ((-6.1, 3.6, .6), (6.1, .6, 3.6))]; h.repite(lambda: h.torno([(.06, 0), (.03, .11)], 'fuste_h', n=5), [(x, -.38, 6.68) for x in np.linspace(-5.9, 5.9, 33)]); h.repite(lambda: h.caja(-.08, -.2, 0, .08, 0, .1, 'fuste_h', base='fuste_h'), [(x, -.39, 7.42) for x in np.linspace(-6., 6., 31)])
 
 def tambor(h):
     """Tambor de dieciséis columnas, con su balaustrada de remates, cúpula lisa y linterna. En el eje (60, 0)."""
