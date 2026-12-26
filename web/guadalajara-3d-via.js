@@ -25,7 +25,7 @@
   // ---- figuras ----
   const CICLO = ["va", "vb", "vc", "vd", "ve", "vf"], CHICOS = ["vn", "vm"], ANCHOS = { 3.6: "a", 4.4: "b", 5.3: "c" };
   (window.__figurasMas ||= []).push((V) => { const { FIG, FIJO, T1, T2 } = V, P = window.__persona(V), S = {}, U = [1, 1, 1], NEGRO = [.15, .15, .17], GRIS = [.62, .64, .66], BLANCO = [.95, .95, .93], por = (k, t) => k.map((c) => min(1, c * t));
-    const nueva = (n, s, G) => { S[n] = S[n + "L"] = s; for (const fino of [1, 0]) window.__porPartes(FIG, n + (fino ? "" : "L"), function* () { const h = V.hoja(), r = G(h, fino); if (r?.next) yield* r; return h; }); };
+    const nueva = (n, [a, b, c], G) => { S[n] = S[n + "L"] = a ? [a, b + .06, min(c * .4, .22 + .35 * min(a, b))] : [0, 0, 0]; /* la sombra se corre poco: si no, se despega de los pies */ for (const fino of [1, 0]) window.__porPartes(FIG, n + (fino ? "" : "L"), function* () { const h = V.hoja(), r = G(h, fino); if (r?.next) yield* r; return h; }); };
     const parte = (h, i, p, e = 0) => { for (; i < h.v.length; i++) { h.v[i][5] = p; h.v[i][6] = e; } };
     // ---- la bici: ruedas en -.52 y .50, bielas en -.06; k el color del cuadro. canasta, infantil: con salpicaderas y sin barra de arriba ----
     const bici = (h, fino, k, { canasta, mujer, m = FIJO } = {}) => { const n = fino ? 4 : 3, tubo = (r, c, ...L) => P.cose(h, P.rama(L.map((q) => [q, r, r]), n), c, c === k ? m : FIJO, 3), B = [-.06, 0, .31], A = [-.16, 0, .72], C = [.33, 0, .86], D = [.36, 0, .72];
