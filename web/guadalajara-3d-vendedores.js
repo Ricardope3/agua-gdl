@@ -105,7 +105,7 @@
   } });
   P.push({ clase: "tortamoto", ancho: 3.6, fondo: 2.2, alto: 2.7, cy: -.8, arma(d, pon) {
     pon("ve_torta", 0, 0, 0, [.82, .17, .13], null, { lejos: 1 }); pon("moto", 0, -1.62, 0, [.80, .16, .14]); pon("p_tortamoto", -.86, .02, 0, [.17, .17, .19], MEZ, { hace: 31 });
-    pon.quien(d.de(["huarache", "cuadros"]), 1.0, -1.02, PI - .3, 0, 0, { hace: 47 }); pon.quien("mandado", 1.05, .78, PI + .25, 0, 0, { hace: 33 });
+    pon.quien(d.de(["huarache", "cuadros"]), .42, 1.40, -PI / 2 - .3, 0, 0, { hace: 47 }); pon.quien("mandado", 1.02, 1.06, PI + .45, 0, 0, { hace: 33 });
   } });
   P.push({ clase: "fruta", ancho: 2.8, fondo: 2.1, alto: 2.4, cy: .2, arma(d, pon) {
     pon("ve_fruta", 0, 0, 0, [.82, .18, .15], null, { lejos: 1 }); pon("p_frutero", -.80, -.08, 0, [.92, .30, .50], MEZ, { hace: 31 }); pon.quien("nino", .96, .42, PI, 0, 0, { hace: 33 }); pon.quien(d.de(["larga", "fieltro"]), .92, -1.02, PI - .5, 0, 0, { hace: 47 });
