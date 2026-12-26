@@ -1,5 +1,5 @@
 // Los animales de /guadalajara-3d: cuadrúpedos, simios, aves y canguros armados por código, con su paso. Los usa guadalajara-3d-zoologico.js.
-// Cuáles hay lo dicen la página del zoológico, la prensa y las fotos (experiments/ciudad-3d/README.md); las medidas son las de un adulto común de cada especie.
+// Cuáles hay lo dicen la página del zoológico, la prensa y las fotos (experiments/ciudad-3d/README.md); las medidas son aproximadas, hechas a ojo.
 (() => {
   "use strict"; const { PI, sin, cos, sqrt, min, max, abs, hypot, floor, round } = Math, TAU = PI * 2;
   // ---- movimientos ----
