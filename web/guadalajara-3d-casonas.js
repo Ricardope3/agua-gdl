@@ -135,9 +135,8 @@
   const llegan = () => { let si = false; for (let i = 0; i < nuestras.length; i++) { const { g, c } = nuestras[i], v = vistas[i], l = c && c.lin; if (v[0] !== g || v[1] !== l) { v[0] = g; v[1] = l; si = true; } } return si; };
   // lo que ya estaba dibujado en el terreno de una casona se quita cuando ella está lista (si) y vuelve cuando se va
   const despeja = (n, si) => { for (const s of solares) if (s.n === n) for (const L of s.zona) { const g = L.g, q = g && s.hecho.get(g); if (!q) continue; let toca = false;
-      if (!q.fuera !== !si) { q.fuera = si; toca = true; L.muros = null; const V = g.b[g.datos ? 8 : 0]; for (const [i, l, w] of q.cajas) { sube(g.b[2], 2 * i, new Uint16Array([si ? 0 : l])); sube(g.b[3], 2 * i, new Uint16Array([si ? 0 : w])); }
-        // todos los puntos de un contorno en el primero: ya no hay pared ni techo
-        for (const [a, n, xy] of q.planos) { const va = (v, i) => sube(V, 16 * (5 * a + v), xy.subarray(si ? 0 : 2 * i, si ? 2 : 2 * i + 2)); for (let i = 0; i < n; i++) { [(i || n) - 1, i, i, (i || n) - 1].forEach((k, v) => va(4 * i + v, k)); va(4 * n + i, i); } } }
+      if (!q.fuera !== !si) { q.fuera = si; toca = true; L.muros = null; for (const [i, l, w] of q.cajas) { sube(g.b[2], 2 * i, new Uint16Array([si ? 0 : l])); sube(g.b[3], 2 * i, new Uint16Array([si ? 0 : w])); }
+        for (const [a, n, xy] of q.planos) C.aplasta(g, a, n, xy, si); }
       const D = g.plantas, rama = (i, x) => { D[i] = x; sube(g.ab, 4 * i, D.subarray(i, i + 1)); };
       if (D && (q.D !== D || !si && q.ramas.length)) { if (q.D === D) for (const [i, x] of q.ramas) rama(i, x); q.ramas = []; q.D = si ? D : null; if (si) for (let i = 0; i < D.length; i += 4) if (cae(s, L.x + D[i], L.y + D[i + 1], 4)) { q.ramas.push([i, D[i]]); rama(i, -1e5); } toca = true; }
       // las paredes que ya se estaban haciendo con las casas de antes se piden otra vez

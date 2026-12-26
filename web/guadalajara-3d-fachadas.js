@@ -391,8 +391,8 @@
       if (!fam) { fam = new Uint16Array(g.nc); for (let i = 0; i < g.nc; i++) fam[i] = familia(L.x + d.cx[i] / 32, L.y - d.cy[i] / 32, d.h[i] ** 2 / 256, d.l[i] * d.w[i] / 100, revuelve(d.cx[i] << 16 | d.cy[i]), 0);
         lados = new Uint8Array(p ? p.xy.length / 2 : 0); if (p) contornos(p, (e, s, n, x, y, A, r) => lados.fill(familia(L.x + x, L.y - y, p.ph[e] ** 2 / 256, Math.abs(A), r, 0), s, s + n)); }
       if (g.nc) { g.bf ||= ata(g, g.caja, 10, 1, gl.UNSIGNED_SHORT, 1); sube(g.bf, fam); }
-      // por vértice: qué es la pared y en qué cuadro está
-      if (p) { const v = new Uint8Array(lados.length * 10); let k = 0; contornos(p, (e, s, n, x, y) => { if (!p.ph[e]) return; const cu = cuadro(x, y); for (let i = s; i < s + 2 * n; i++) for (let j = i < s + n ? 4 : 1; j--; k += 2) { v[k] = i < s + n ? lados[i] : 0; v[k + 1] = cu; } }); g.bl ||= ata(g, g.contorno, 5, 2, gl.UNSIGNED_BYTE, 0); sube(g.bl, v); }
+      // por pared: qué es y en qué cuadro está
+      if (p) { const v = new Uint8Array(lados.length * 2); contornos(p, (e, s, n, x, y) => { const cu = cuadro(x, y); for (let i = s; i < s + n; i++) { v[2 * i] = lados[i]; v[2 * i + 1] = cu; } }); g.bl ||= ata(g, g.contorno, 5, 2, gl.UNSIGNED_BYTE, 1); sube(g.bl, v); }
       g.vestido = true; };
     // las losas cercanas pasan por el obrero, de la más próxima a la más lejana
     let obrero = null, ocupado = false, cambio = true, fallas = 0; const contrata = () => { try { obrero = new Worker("/guadalajara-3d-fachadas.js"); obrero.onmessage = ({ data: { k, fam, lados, muros, ini, sitio } }) => { const L = losas[k]; if (sitio) { L.sitio = sitio; C.echa(); return; } ocupado = false; if (!muros) return; L.frente = { fam, lados }; L.muros = { u: new Uint8Array(muros.buffer), f: new Float32Array(muros.buffer), ini, vino: new Uint8Array(256) }; if (L.g) viste(L); cambio = true; C.sucia(); }; obrero.onerror = (e) => { console.warn(e.message || "no llegó guadalajara-3d-fachadas.js"); obrero.terminate(); obrero = null; ocupado = false; for (const L of losas) L.orilla = 0; if (++fallas < 4) setTimeout(contrata, 15000 * fallas); }; } catch (e) { console.warn(e.message); } }; contrata();
