@@ -3,7 +3,7 @@
 (window.__templosMas ||= []).push(({ por, al }) => {
   const { PI, sin, cos, min, max, round, abs, hypot } = Math, { mas3 } = window.__masCantera, AGUA = [.10, .25, .20], HONDA = [.05, .12, .12], CON = [.66, .65, .60], TEJA = [.68, .27, .19], LADRI = [.60, .30, .22], NARA = [.82, .45, .28], BLAN = [.90, .90, .88], CREMA = [.84, .80, .69], OCRE = [.70, .57, .24], FE = [.36, .40, .42], PLOMO = [.46, .47, .46], ROJO = [.80, .25, .18], LODO = [.47, .41, .21], SECO = [.57, .53, .40], AZUL = [.30, .42, .58];
   const planta = (n, nombre, x, y, t, alto, punta, marco, luz, dibuja) => { const E = t * PI / 180, piso = (u, v) => { const C = window.__ciudad; return C.altura(x + u * cos(E) - v * sin(E), y + u * sin(E) + v * cos(E)) - C.altura(x, y); };
-    return { n, nombre, x, y, a: PI / 2 + E, r: hypot(max(abs(marco[0]), abs(marco[1])), max(abs(marco[2]), abs(marco[3]))), alto, punta, marco, bulto: [], muros: [], luz, hace: (h, det) => dibuja(kit(h, det, piso), det) }; };
+    return { n, nombre, x, y, a: PI / 2 + E, r: hypot(max(abs(marco[0]), abs(marco[1])), max(abs(marco[2]), abs(marco[3]))), alto, punta, marco, bulto: [], muros: [], luz, hace: (h, det) => { dibuja(kit(h, det, piso), det); return h; } }; };
   const kit = (h, det, piso) => { const { K, torno } = mas3(h, det);
     const abajo = (a, b, c, d) => min(piso(a, c), piso(b, c), piso(a, d), piso(b, d)) - .5, arriba = (a, b, c, d) => max(piso(a, c), piso(b, c), piso(a, d), piso(b, d));
     const baranda = (a, b, c, d, z, k = OCRE) => { if (!det) return; const L = hypot(b - a, d - c), m = max(1, round(L / 2.4)), ax = abs(b - a) > abs(d - c); for (const q of [.55, 1.02]) K(min(a, b) - (ax ? 0 : .03), max(a, b) + (ax ? 0 : .03), min(c, d) - (ax ? .03 : 0), max(c, d) + (ax ? .03 : 0), z + q, z + q + .06, k); for (let i = 0; i <= m; i++) { const u = a + (b - a) * i / m, v = c + (d - c) * i / m; K(u - .03, u + .03, v - .03, v + .03, z, z + 1.05, k); } };
@@ -37,7 +37,7 @@
     return { K, torno, h, piso, tubo, tanque, pasillo, casa, losa, redondo, barda, baranda, abajo, arriba }; };
 
   // ---- 2, Las Huertas ----
-  const P2 = planta("plantahuertas", "Potabilizadora 2, Las Huertas", 4800, -6700.6, -12.6, 9, [-5, 0], [-62, 66, -72, 90], [[-20, 0, 60, .5], [30, 10, 50, .5], [20, 60, 45, .5]], ({ K, h, tanque, pasillo, casa, losa, redondo, barda }, det) => {
+  const P2 = planta("plantahuertas", "", 4800, -6700.6, -12.6, 9, [-5, 0], [-62, 66, -72, 90], [[-20, 0, 60, .5], [30, 10, 50, .5], [20, 60, 45, .5]], ({ K, h, tanque, pasillo, casa, losa, redondo, barda }, det) => {
     // dos módulos iguales: mamparas, dos pares de tanques con canaletas y la fila de tanques angostos
     for (const [a, b, m, n] of [[.8, 36.5, 1.8, 36.9], [-44, -9.6, -48.3, -9.2]]) { const v0 = a, v1 = b;
       tanque(-33.6, -27.5, v0, v1, { canal: det ? 7 : 3 }); tanque(-27.5, -6.8, v0, v1, { nu: 2, reja: 12, bar: 0 });
@@ -72,7 +72,7 @@
     barda([[-100, -108], [78.5, -91], [123.2, -87.3], [135.8, 70.6], [120.7, 97.3], [59.4, 116.1]], 2.5, [.72, .69, .60], [[0, .5, .62]]); });
 
   // ---- 4, Toluquilla ----
-  const P4 = planta("plantatoluquilla", "Potabilizadora 4, Toluquilla", -4982.1, -8543.2, -4.9, 8, [0, 0], [-36, 60, -120, 50], [[0, 0, 40, .5], [30, -25, 45, .5], [10, -80, 45, .4]], ({ K, tubo, piso, tanque, pasillo, casa, losa, redondo, barda }, det) => {
+  const P4 = planta("plantatoluquilla", "", -4982.1, -8543.2, -4.9, 8, [0, 0], [-36, 60, -120, 50], [[0, 0, 40, .5], [30, -25, 45, .5], [10, -80, 45, .4]], ({ K, tubo, piso, tanque, pasillo, casa, losa, redondo, barda }, det) => {
     tanque(-10.8, -5.2, -22, 20.6, { nv: 4, alza: 2.2, agua: HONDA, baja: 1.2 }); tanque(4, 9.3, -21.5, 20.6, { nv: 4, alza: 2.2, agua: HONDA, baja: 1.2 }); tanque(-5.2, 4, -22, 21.6, { alza: 2.6, nu: 4, agua: [.08, .17, .22], baja: .8 }); pasillo(-1.1, -.1, -21, 21, 3.7, FE, 1); pasillo(9.4, 10.6, -18, 22, 2.4, BLAN, 1); for (let v = -17; v < 22; v += 6) K(9.8, 10.2, v - .15, v + .15, -1, 2.2, CON); casa(-3, 3, -25, -22.6, 2.6, BLAN, { ras: 1, sale: .15 });
     casa(16, 31.2, 26, 38, 5, BLAN, { puerta: 1, agua2: 1, muro: [.80, .80, .76] }); casa(34.4, 38.4, 28, 38.2, 3.2, TEJA); casa(4.2, 12, 33.4, 37.4, 3, TEJA, { puerta: 1 });
     casa(15.5, 25.4, 9.8, 19.2, 3.8, NARA, { puerta: 1 }); casa(26, 31.4, 10, 19.4, 3.4, LADRI); casa(32.6, 43.6, 3.3, 19, 4.4, NARA, { puerta: 2 });
