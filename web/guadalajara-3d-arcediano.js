@@ -38,7 +38,7 @@
   const alto = (x, y) => { if (abs(x - X + 16) > 60 || abs(y - Y + 36) > 70) return -99; const [u, v] = de(x, y), l = v < T0 + 1.4 ? T0 - v : v - T1, d = v < L / 2 ? -1 : 1; if (l < -1.4) return abs(u) < 1.55 ? piso(v) + .02 : -99; return l < 22 && abs(u) < (l < 14.8 ? 2.8 : 2.7) ? rampa(d, l) : -99; };
   const MUROS = [-1, 1].flatMap((s) => [[s * 1.5 - .1, s * 1.5 + .1, V0, V1, 14], ...[[T0, -1], [T1, 1]].flatMap(([v, d]) => { const f = (a, b, c, e, h) => [min(a * s, b * s), max(a * s, b * s), min(v + d * c, v + d * e), max(v + d * c, v + d * e), h]; return [f(1.4, 3.3, -1, 1, 14), f(2.15, 3.45, .9, 13.5, 9), f(2.4, 3.5, 13.5, 14.7, 9)]; })]);
   (window.__vidaMas ||= []).push(({ C }) => { const z = C.altura(X, Y) + .05;
-    C.libres.push([[-7, -15], [7, -15], [7, 7], [-7, 7]].map((q) => en(...q)), [[-7, L - 7], [7, L - 7], [7, L + 17], [-7, L + 17]].map((q) => en(...q)), [[-3.4, 5], [3.4, 5], [3.4, L - 5], [-3.4, L - 5]].map((q) => en(...q)));
+    C.libres.push([[-7, -15], [7, -15], [7, 7], [-7, 7]].map((q) => en(...q)), [[-7, L - 7], [7, L - 7], [7, L + 17], [-7, L + 17]].map((q) => en(...q)), Object.assign([[-3.4, 5], [3.4, 5], [3.4, L - 5], [-3.4, L - 5]].map((q) => en(...q)), { campo: true }));
     (C.altos ||= []).push((x, y) => { const e = alto(x, y); return e < -9 ? 0 : max(0, z + e - C.altura(x, y)); });
     C.solidos.push((x0, y0, x1, y1, pon) => { for (const [v, d] of [[T0, -1], [T1, 1]]) for (const s of [-1, 1]) { const [a, b] = en(s * 3.3, v + d * 14.4), [c, e] = en(s * 6.6, v + d * 18.4), x = (a + c) / 2, y = (b + e) / 2, l = hypot(c - a, e - b); if (x >= x0 && x < x1 && y >= y0 && y < y1) pon(x, y, l / 2, .3, (c - a) / l, (e - b) / l, 6, 0); } });
     return () => ({}); });
