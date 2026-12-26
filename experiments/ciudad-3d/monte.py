@@ -40,16 +40,42 @@ v8 = np.ones((3, 3))
 if F: L, n = nd.label(agua > .5); i = np.arange(1, n + 1); ancho = nd.maximum(nd.distance_transform_edt(L > 0), L, i) * 2 * P; quieta = nd.binary_dilation(np.isin(L, i[ancho >= 800]), v8, 3); az = np.where(quieta, 0, az); print('lagos de afuera', int((ancho >= 800).sum()))
 else:
     L, n = nd.label(agua > .2, v8); i = np.arange(1, n + 1); ancho = nd.maximum(nd.distance_transform_edt(L > 0), L, i) * 2 * P; largo = np.array([max(s[0].stop - s[0].start, s[1].stop - s[1].start) for s in nd.find_objects(L)]) * P
-    norte = (Y1 - 2286500) - nd.mean(np.indices((H, W))[0], L, i) * P; rio = (largo >= 5000) & (largo >= 15 * ancho) & (norte > 2500); r = np.memmap(C / 'rios_d.f32', np.float32, 'r', shape=(7600, 5600)); y, x = ((np.arange(n) + .5) * P / 15 for n in (H, W)); arroyo = r[np.ix_((y + (2326000 - Y1) / 15).astype(int), (x + (X0 - 636000) / 15).astype(int))] < 32   # los cauces que el mapa pinta sin estar en suelo.u8
+    norte = (Y1 - 2286500) - nd.mean(np.indices((H, W))[0], L, i) * P; rio = (largo >= 5000) & (largo >= 15 * ancho) & (norte > 2500); r = np.memmap(C / 'rios_d.f32', np.float32, 'r', shape=(7600, 5600)); y, x = ((np.arange(n) + .5) * P / 15 for n in (H, W)); arroyo = r[np.ix_((y + (2326000 - Y1) / 15).astype(int), (x + (X0 - 636000) / 15).astype(int))] < 170   # los cauces que el mapa pinta sin estar en suelo.u8, con unos 60 m a cada lado: la distancia de rios_d no va en metros, sube como 57 por cada 20 m, y una marca de un solo punto se pierde al comprimir
     quieta = (nd.binary_dilation(np.isin(L, i[~rio]), v8, 3) | arroyo) & ~nd.binary_dilation(np.isin(L, i[rio]), v8, 3)
-    az = np.where(quieta, 0, np.where(nd.binary_dilation(np.isin(L, i[rio]), v8, 1), np.maximum(az, .42), az)); print('río', int(rio.sum()), 'pedazos; agua quieta', int((~rio).sum()))
+    az = np.where(quieta, 0, np.where(nd.binary_dilation(np.isin(L, i[rio]), v8, 2), np.maximum(az, .85), az)); en_rio = np.isin(L, i[rio]); print('río', int(rio.sum()), 'pedazos; agua quieta', int((~rio).sum()))
 # dónde va agua y dónde quedó el lecho seco: el agua turbia da un NDVI de cero o menos; la piedra y la orilla, más. Va en el verde, que el WebP guarda sin perder detalle: el agua, casi en cero
-moja = np.clip((.12 - ndvi) / .12, 0, 1) * (nd.maximum_filter(agua, 5) > .2) * (casa < .1) * (0 if F else 1)
+# El agua baja y revuelta, con hierba en la orilla, no baja tanto el NDVI: también cuenta la que ve el índice de agua (verde contra infrarrojo medio), y un hilo seguido por lo más mojado, para que el río no se corte. Sin eso, los 3.5 km abajo de la presa de Colimilla salían secos, y las seis fechas ven agua ahí (26 dic 2026)
+mn = np.nanmedian([(g - s) / (g + s) for g, s in zip(q['green'], q['swir16'])], 0); mn = np.where(agua > .2, np.nan_to_num(mn, nan=-1), -1)
+hilo = np.zeros((H, W), bool)
+if not F:   # el hilo: de punta a punta del río, por donde el índice ve más agua (el camino más barato), para que la corriente no se corte
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import dijkstra
+    n = int(en_rio.sum()); ix = np.full((H, W), -1); ix[en_rio] = np.arange(n); g = np.where(en_rio, 1 + 30 * np.clip(.15 - mn, 0, 1), 0); a, b, c = [], [], []
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        u = np.s_[:H - dy, max(0, -dx):W - max(0, dx)]; v = np.s_[dy:, max(0, dx):W + min(0, dx)]; q_ = en_rio[u] & en_rio[v]; a.append(ix[u][q_]); b.append(ix[v][q_]); c.append(((g[u] + g[v]) / 2 * np.hypot(dx, dy))[q_])
+    red = coo_matrix(tuple([np.concatenate(c), (np.concatenate(a), np.concatenate(b))]), shape=(n, n)).tocsr(); f, co = np.nonzero(en_rio); que = [0]
+    for vez in range(30):   # primero el tramo más largo; luego, cada brazo que quede a más de 1 km (el Verde y el Santiago se juntan aquí)
+        pasos, _, _ = dijkstra(red, directed=False, indices=que, unweighted=True, min_only=True, return_predecessors=True); pasos = np.where(np.isfinite(pasos), pasos, -1); k = int(pasos.argmax())
+        if vez == 0: que = [k]; continue
+        if vez > 1 and pasos[k] * P < 1000: break
+        _, de, _ = dijkstra(red, directed=False, indices=que, min_only=True, return_predecessors=True)
+        while k >= 0:
+            hilo[f[k], co[k]] = True; que.append(k); a = de[k]
+            if a >= 0 and f[a] != f[k] and co[a] != co[k]: hilo[max((f[a], co[k]), (f[k], co[a]), key=lambda z: mn[z])] = True   # en diagonal, también la esquina: si no, al comprimir se corta
+            k = a
+    print('hilo', int(hilo.sum()), 'puntos de', n)
+moja = np.maximum(np.maximum(np.clip((.12 - ndvi) / .12, 0, 1), np.clip((mn - .02) / .06, 0, 1)), hilo) * (nd.maximum_filter(agua, 5) > .2) * ((casa < .1) | hilo) * (0 if F else 1)
 # en la ciudad el visor no la usa: se empareja, para que pese menos
-c = nd.gaussian_filter(casa, 2.); k = np.clip((c - .22) / .12, 0, 1); im = np.dstack([np.clip(ndvi, 0, 1), np.clip(luz / .22, 0, 1) ** .5 * (1 - .85 * moja), az]); im = im * (1 - k[..., None]) + np.array([.25, .75, .1]) * k[..., None]; im = np.round(im * 255).astype(np.uint8)
+c = nd.gaussian_filter(casa, 2.); k = np.clip((c - .22) / .12, 0, 1); im = np.dstack([np.clip(ndvi, 0, 1), np.clip(luz / .22, 0, 1) ** .5 * (1 - .85 * moja), az]); im = im * (1 - k[..., None]) + np.array([.25, .75, .1]) * k[..., None]; 
+if not F:   # los últimos 200 m se van volviendo la imagen de lejos (--fuera, que se hace antes), para que en la junta no se vea una raya
+    with tempfile.TemporaryDirectory() as t: sp.run(['dwebp', '-quiet', '-ppm', WEB / 'ciudad-monte-f.webp', '-o', f'{t}/f.ppm'], check=True); q = open(f'{t}/f.ppm', 'rb').read(); lej = np.frombuffer(q, np.uint8, offset=len(q) - 1050 * 1425 * 3).reshape(1425, 1050, 3) / 255
+    y, x = np.indices((H, W)); o = np.minimum(np.minimum(x, W - 1 - x), np.minimum(y, H - 1 - y)) + .5; q = [(2326000 - Y1 + (y + .5) * P) / 80 - .5, (X0 - 636000 + (x + .5) * P) / 80 - .5]; w = np.clip(1 - o * P / 200, 0, 1) * (nd.maximum_filter(agua, 5) < .01); im = im * (1 - w[..., None]) + np.dstack([nd.map_coordinates(lej[..., c], q, order=1) for c in range(3)]) * w[..., None]
+im = np.round(im * 255).astype(np.uint8)
 with tempfile.TemporaryDirectory() as t:
     Path(f'{t}/a.ppm').write_bytes(b'P6\n%d %d\n255\n' % (W, H) + im.tobytes())
-    for n, w, cal in ((('ciudad-monte-f', W, 60),) if F else (('ciudad-monte', W, 62), ('ciudad-monte-m', W // 2, 66))): sp.run(['cwebp', '-quiet', '-q', str(cal), '-m', '6', '-sharp_yuv', '-resize', str(w), '0', f'{t}/a.ppm', '-o', WEB / f'{n}.webp'], check=True); print(n, w, (WEB / f'{n}.webp').stat().st_size // 1024, 'KB')
+    if not F:   # la del teléfono, a la mitad: en el hilo manda el punto con agua, que promediado se vuelve pedregal; y cada cuadro es del río o es agua quieta, sin medias tintas
+        m = im.reshape(H // 2, 2, W // 2, 2, 3).astype(float); v = m.mean((1, 3)); hay = lambda z: z.reshape(H // 2, 2, W // 2, 2).any((1, 3)); rr = hay(en_rio); v[..., 1] = np.where(hay(hilo), m[..., 1].min((1, 3)), v[..., 1]); v[..., 2] = np.where(nd.binary_dilation(rr, v8), np.maximum(v[..., 2], 235), np.where(hay(quieta), 0, v[..., 2]))
+        Path(f'{t}/m.ppm').write_bytes(b'P6\n%d %d\n255\n' % (W // 2, H // 2) + np.round(v).astype(np.uint8).tobytes())
+    for n, w, cal in ((('ciudad-monte-f', W, 60),) if F else (('ciudad-monte', W, 62), ('ciudad-monte-m', W // 2, 66))): sp.run(['cwebp', '-quiet', '-q', str(cal), '-m', '6', '-sharp_yuv', '-resize', str(w), '0', f"{t}/{'m' if n.endswith('-m') else 'a'}.ppm", '-o', WEB / f'{n}.webp'], check=True); print(n, w, (WEB / f'{n}.webp').stat().st_size // 1024, 'KB')
 if F: sys.exit()
 for n, x, y, r in (('ladera de la barranca', 7400, 9200, 400), ('Los Colomos', -4476, 3845, 300), ('La Primavera', -22000, 1000, 1000), ('río Santiago', 5900, 9000, 60)):
     j, i = int((Y1 - 2286500 - y) / P), int((672000 + x - X0) / P); k = max(1, r // P); z = np.s_[j - k:j + k, i - k:i + k]; print(n, 'NDVI', ndvi[z].mean().round(2), 'copas', copa[z].mean().round(2), 'luz', luz[z].mean().round(3))
