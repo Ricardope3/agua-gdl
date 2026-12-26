@@ -411,7 +411,9 @@
             a = mix(a, mix(vec3(.80, .70, .47), vec3(.68, .64, .38), clamp(.5 + 2. * g, 0., 1.)) * (1. + .16 * f), sube(.02, .24, t) * .9 * no); a = mix(a, vec3(.47, .54, .28) * (1. + .3 * f), sube(.34, .56, t + g * .5) * (.55 + .45 * sube(-.12, .12, g)) * no); a = mix(a, vec3(.50, .41, .30) * (1. + .12 * f), sube(.84, 1.02, t - g * 1.3) * .75 * no); }
           if (ag > .01) { // el agua, con dos franjas claras en la orilla
             vec2 dx2 = dx * 9., dy2 = dy * 9.; float o = textureGrad(uK, uv, dx2 / uD.zw, dy2 / uD.zw).b; if (uF < .5) { vec2 q = (p - uGc[0].xy) * uGc[0].z, r = (p - uGc[1].xy) * uGc[1].z; float f = sube(.5, .47, max(abs(q.x), abs(q.y))), g = sube(.5, .47, max(abs(r.x), abs(r.y))); if (g > 0.) o = mix(o, textureGrad(uG1, r + .5, dx2 * uGc[1].z, dy2 * uGc[1].z).a, g); if (f > 0.) o = mix(o, textureGrad(uG0, q + .5, dx2 * uGc[0].z, dy2 * uGc[0].z).a, f); }
-            vec3 az = mix(mix(vec3(.215, .515, .555), vec3(.33, .62, .64), sube(.05, .09, o)), vec3(.53, .76, .74), sube(.19, .23, o)); if (uHay > .5) az = humedal(p, px, az); a = mix(a, az, ag); }
+            vec3 az = mix(mix(vec3(.215, .515, .555), vec3(.33, .62, .64), sube(.05, .09, o)), vec3(.53, .76, .74), sube(.19, .23, o)); if (uHay > .5) az = humedal(p, px, az);
+            // las albercas, claras: el tapete las trae con más azul que el resto del agua (USOS), y lo que se les mezcle en la orilla lo baja
+            float al = ma * sube(.25, .29, b.b - b.r); if (al > 0.) az = mix(az, mix(mix(vec3(.40, .78, .80), vec3(.53, .86, .87), sube(.05, .09, o)), vec3(.83, .94, .92), sube(.19, .23, o)), al); a = mix(a, az, ag); }
           vec3 s = papel(a, mix(.42, nl, .55), w, mix(l.g, 1., .35));
           s = noche(s);
           if (uN > 0.) { float den = uF > .5 ? 0. : texture(uL, vec2(p.x - uH.x, uH.w - p.y) / vec2(48960., 48000.)).r, s_ = 26. * exp2(ceil(log2(max(px / 7., 1.)))), lejos = den * (.14 + .85 * via + 1.7 * sube(.74, .80, azar(floor(p / s_))) * sube(.42, .12, length(fract(p / s_) - .5))) * mix(.6, 1., sube(3000., 14000., dc)); vec3 kf = KF;
