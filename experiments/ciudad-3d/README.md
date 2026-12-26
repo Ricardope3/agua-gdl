@@ -284,7 +284,7 @@ Each new place may add 1.2 ms to a frame on the desktop and 1 ms on the phone's 
 - **Tototl.** One least-squares fit over four photos of the sculptor's model (looked at, never copied into the repo): four prisms on one axis, most corners within 5 px at 744 px wide. Scale, place and heading come from fitting that shape to its outline and its shadow in Esri's picture, which gives 20.3 m; the registry says 20 m, one press report about 10 m. The page says so.
 - **The magos.** Five pieces in the Sala, eight in the Magos Universales; places from Esri, heights and which is tallest from a drone photo of December 2024. Only one whole seat and four heads have free close-up photos: that seat is copied, the other bodies are drawn and the page says so. The sofa, the table and the couch are read from the drone photo alone.
 - **The Rotonda's statues.** 31 points from OpenStreetMap. No face and no name, by rule: never add either. Clothes, poses and headings are drawn.
-- `gc_estatuas` is one figure of 47,000 triangles up close and 1,900 from afar; split it if the plaza gets slow on a phone.
+- `gc_estatuas` is one figure of 27,000 triangles up close and 1,900 from afar; split it if the plaza gets slow on a phone.
 
 ## Place names (`web/guadalajara-3d-lugares.js`, `web/capas-3d/lugares.json`)
 
