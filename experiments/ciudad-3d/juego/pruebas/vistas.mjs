@@ -1,6 +1,6 @@
 // Los botones de /guadalajara-3d que llevan a un lugar, uno por uno: dice en cuál salió un aviso en la consola o un error de WebGL. Ninguna otra prueba los recorre todos.
 //   node experiments/ciudad-3d/juego/pruebas/vistas.mjs --base http://localhost:7100 --modo escritorio|telefono
-//   --noche      --parte 1/2   sólo la primera mitad      --solo tejuino:6,simi (seis clics, uno)      --carpeta DIR   deja una foto de cada uno
+//   --noche      --parte 1/8   sólo el primer octavo (la prueba entera, a mano: ocho partes en cada tamaño, de día y de noche; una mitad no cabe en los 170 s del navegador)      --solo tejuino:6,simi (seis clics, uno)      --carpeta DIR   deja una foto de cada uno
 // Sale con 1 si algo falla y con 3 si el navegador perdió los gráficos: tampoco pasó. Puede ser la Mac cargada o un modelo demasiado pesado (el de un templo de 3 GB lo causó, 24 dic 2026): se repite esa parte a solas y, si se pierden otra vez en el mismo lugar, se revisa el modelo de ahí.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"; import { createHash } from "node:crypto"; import { join } from "node:path"; import { abreChrome, MODOS, opciones, z } from "./chrome.mjs";
 // recién publicado, Cloudflare puede dar unos minutos la página nueva con algún archivo viejo: se compara lo que recibió el navegador con web/
