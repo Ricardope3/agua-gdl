@@ -305,6 +305,11 @@ function barrio(V) {
   const asfalta = (hasta) => { let nuevo = false; for (const [c, o] of pisos) if (o.L.c !== c) quitaPiso(c); for (const L of losas) { if (!L.c || !L.c.lin || L.dist > 4700) continue; const o = pisos.get(L.c); if (o && o.v === (L.c.lin.v || 0)) continue; if (performance.now() > hasta) return true; empiedra(L); nuevo = true; } if (nuevo) C.repinta(); return false; };
 
   // ---- lo que queda de una losa: sus búferes ----
+  // ---- los lotes ya estudiados, en arreglos: sueltos, cada número ocupa su propio pedazo de memoria. saca(j) vuelve a dar el lote ----
+  const NUMS = [["a", "b", "d", "w", "m", "gc", "gw", "pc", "H", "L", "px"], ["a", "b", "d", "w", "m", "gc", "gw", "pc", "hondo"], ["a", "b", "d", "w", "m", "gc", "gw", "pc", "g", "an", "s0", "s1"]], ENTS = [["f", "i", "q", "r", "s", "k", "casa"], ["f", "i", "q", "r"], ["f", "i", "q", "r", "c", "otra"]], CHICOS = [["z", "u", "fa"], ["z", "u", "que"], ["z", "u", "que", "tipo", "puntas"]];
+  const guarda = (LO) => { const n = LO.length, C = new Uint8Array(n), D = new Uint32Array(3 * n), tam = [0, 0, 0], tr = new Map(), te = new Int8Array(n).fill(-1); LO.forEach((l, j) => { const c = C[j] = l.u === 5 ? 2 : l.f < 0 ? 1 : 0; D[3 * j] = tam[0]; D[3 * j + 1] = tam[1]; D[3 * j + 2] = tam[2]; tam[0] += NUMS[c].length; tam[1] += ENTS[c].length; tam[2] += CHICOS[c].length + 1; });
+    const N = new Float32Array(tam[0]), J = new Int32Array(tam[1]), K = new Int8Array(tam[2]); LO.forEach((l, j) => { const c = C[j]; NUMS[c].forEach((q, i) => { N[D[3 * j] + i] = l[q]; }); ENTS[c].forEach((q, i) => { J[D[3 * j + 1] + i] = l[q]; }); CHICOS[c].forEach((q, i) => { K[D[3 * j + 2] + i] = l[q]; }); K[D[3 * j + 2] + CHICOS[c].length] = (l.hay ? 1 : 0) | (l.asoma ? 2 : 0); if (l.tr) tr.set(j, l.tr); if (c === 2) te[j] = TEMAS.indexOf(l.te); });
+    return { n, saca: (j) => { const c = C[j], l = {}; NUMS[c].forEach((q, i) => { l[q] = N[D[3 * j] + i]; }); ENTS[c].forEach((q, i) => { const v = J[D[3 * j + 1] + i]; l[q] = q === "s" ? v >>> 0 : v; }); CHICOS[c].forEach((q, i) => { l[q] = K[D[3 * j + 2] + i]; }); const h = K[D[3 * j + 2] + CHICOS[c].length]; l.hay = !!(h & 1); if (h & 2) l.asoma = true; if (tr.has(j)) l.tr = tr.get(j); if (c === 2) l.te = TEMAS[te[j]]; return l; } }; };
   function* arma(E, B) { const { L, S, F, LO, CO, cl, era } = E, T = L.c.lin, z0 = L.z; Object.assign(B, { g: L.g, c: L.c, E, z0 });
     // calles que cambian de ancho, y con ellas sus faroles y los árboles que quedarían en el arroyo
     let cambian = 0; const sb = new Uint8Array(L.c.tramos); for (let i = 0, k = 0; i < T.nl; i++) for (let j = 1; j < T.cu[i]; j++, k++) if (cl[i] !== T.cl[i]) { sb[12 * k + 8] = cl[i]; cambian++; }
@@ -321,7 +326,7 @@ function barrio(V) {
     const cel = (x, y) => lim(Math.floor((x + 1000) / 100), 0, 19) + 20 * lim(Math.floor((1000 - y) / 100), 0, 19); B.celda = Array.from({ length: 400 }, () => []); B.focos = Array.from({ length: 400 }, () => []);
     LO.forEach((l, j) => { const q = 6 * l.q, t = (l.a + l.b) / 2 - S[q + 5], v = l.f < 0 ? l.m + 4 : 0, x = l.f < 0 ? S[q] + S[q + 2] * t - S[q + 3] * l.z * v : F.x[l.f], y = l.f < 0 ? S[q + 1] + S[q + 3] * t + S[q + 2] * l.z * v : F.y[l.f]; B.celda[cel(x, y)].push(j); });
     for (let j = 0; j < T.F.length / 2; j++) { const x = T.F[2 * j] / 16, y = T.F[2 * j + 1] / 16; if (Math.abs(x) < 1000 && Math.abs(y) < 1000) B.focos[cel(x, y)].push(j); }
-    E.CO = null; }
+    E.LO = guarda(LO); E.CO = null; }
   // queda: los camellones de la versión que sigue en pie, que llevan la misma clave y no se arrancan
   const suelta = (B, queda) => { for (const k of B.siembra?.keys() || []) if (!queda?.has(k)) C.siembran.push((q) => q.siembra(k)); B.b.forEach((b) => gl.deleteBuffer(b)); B.v.forEach((v) => gl.deleteVertexArray(v)); };
 
@@ -457,7 +462,7 @@ function barrio(V) {
 
   // ---- celdas ----
   const R3 = chico ? [70, 105, 170] : [120, 200, 330], LADO_ = 100, celdas = new Map(); let armando = null;
-  function* celda(B, ci, cj) { const { L, LO } = B.E; ox = L.x + ci * 100 + 50; oy = L.y - cj * 100 - 50; oz = Math.round(altura(ox, oy)); for (const c of CESTOS) for (const q of c) q.n = 0; topes = []; const k = cj * 20 + ci; let n = 0; for (const j of B.celda[k]) { (LO[j].u === 5 ? camellon : LO[j].f < 0 ? baldio : alzado)(B, LO[j]); if (!(++n & 3)) yield; } for (const j of B.focos[k]) { poste(B, j); if (!(++n & 7)) yield; }
+  function* celda(B, ci, cj) { const { L, LO } = B.E; ox = L.x + ci * 100 + 50; oy = L.y - cj * 100 - 50; oz = Math.round(altura(ox, oy)); for (const c of CESTOS) for (const q of c) q.n = 0; topes = []; const k = cj * 20 + ci; let n = 0; for (const j of B.celda[k]) { const l = LO.saca(j); (l.u === 5 ? camellon : l.f < 0 ? baldio : alzado)(B, l); if (!(++n & 3)) yield; } for (const j of B.focos[k]) { poste(B, j); if (!(++n & 7)) yield; }
     const o = { x: ox, y: oy, z: oz, n: [], b: [], v: [], topes }; CESTOS.forEach((c, t) => { const n = [c[0].n, c[0].n + c[1].n, c[0].n + c[1].n + c[2].n], m = n[2]; o.n.push(n); if (!m) { o.b.push(null); o.v.push(null); return; } const u = new Uint8Array(m * 28); c.forEach((q, i) => u.set(q.u.subarray(0, q.n * 28), i ? n[i - 1] * 28 : 0)); const b = bufer(u), v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, mallas[t].b); atr(0, 3, gl.FLOAT, false, 24, 0); atr(6, 3, gl.FLOAT, false, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, b); apuntaP(0); gl.bindVertexArray(null); o.b.push(b); o.v.push(v); }); return o; }
   const tira = (o) => { o.b.forEach((b) => b && gl.deleteBuffer(b)); o.v.forEach((v) => v && gl.deleteVertexArray(v)); };
   const lejosDe = (x, y, ojo) => Math.hypot(Math.max(0, Math.abs(x - ojo[0]) - 50), Math.max(0, Math.abs(y - ojo[1]) - 50));
