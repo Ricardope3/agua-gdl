@@ -90,8 +90,7 @@ zona("jardin", rueda(-9346, 50, 6.8))
 zona("jardin", rueda(-9223, 510, 6.8))
 
 
-def vueltas(tipos, minimo, cuantas):
-    """Las vueltas cerradas más largas que se pueden dar por esos caminos, para quien corre o pedalea."""
+def red(tipos):
     G, pts = {}, {}
     nudo = lambda p: (round(p[0]), round(p[1]))
     for q in M["cosas"]:
@@ -104,28 +103,55 @@ def vueltas(tipos, minimo, cuantas):
                 d = math.dist(a, b)
                 G.setdefault(u, {})[v] = d
                 G.setdefault(v, {})[u] = d
+    return G, pts
+
+
+def corta(G, u, v, sin=None):
+    """El camino más corto de u a v, sin pasar por el tramo «sin»: lo que mide y sus puntos al revés."""
+    D, de, cola = {u: 0}, {}, [(0, u)]
+    while cola:
+        d, a = heapq.heappop(cola)
+        if a == v:
+            break
+        if d > D[a]:
+            continue
+        for b, l in G[a].items():
+            if (a, b) != sin and d + l < D.get(b, 1e9):
+                D[b], de[b] = d + l, a
+                heapq.heappush(cola, (d + l, b))
+    if v not in de:
+        return None
+    c = [v]
+    while c[-1] != u:
+        c.append(de[c[-1]])
+    return D[v], c
+
+
+def pasa_por(tipos, P):
+    """La vuelta cerrada que pasa por esos puntos: la del lago."""
+    G, pts = red(tipos)
+    N, sale, largo = [min(G, key=lambda n: math.dist(n, p)) for p in P], [], 0
+    for a, b in zip(N, N[1:] + N[:1]):
+        d, c = corta(G, a, b)
+        largo += d
+        sale += c[:0:-1]
+    print(f"  vuelta al lago: {largo:.0f} m")
+    return plano([pts[n] for n in sale + sale[:1]])
+
+
+def vueltas(tipos, minimo, cuantas):
+    """Las vueltas cerradas más largas que se pueden dar por esos caminos, para quien corre o pedalea."""
+    G, pts = red(tipos)
     hechas, listas = set(), []
     for u in sorted(G):
         for v in sorted(G[u]):
             if u > v or (u, v) in hechas:
                 continue
-            D, de, cola = {u: 0}, {}, [(0, u)]
-            while cola:
-                d, a = heapq.heappop(cola)
-                if a == v:
-                    break
-                if d > D[a]:
-                    continue
-                for b, l in G[a].items():
-                    if (a, b) != (u, v) and d + l < D.get(b, 1e9):
-                        D[b], de[b] = d + l, a
-                        heapq.heappush(cola, (d + l, b))
-            if v not in de:
+            hay = corta(G, u, v, (u, v))
+            if not hay:
                 continue
-            c = [v]
-            while c[-1] != u:
-                c.append(de[c[-1]])
-            largo = D[v] + G[u][v]
+            c = hay[1]
+            largo = hay[0] + G[u][v]
             for a, b in zip(c, c[1:]):
                 hechas.add((min(a, b), max(a, b)))
             if largo >= minimo:
@@ -157,7 +183,7 @@ for i, (x, y, r, d, v) in enumerate(M["arboles"]):
     k = 3 if r < 1.8 else 1 if v < -6 and a < .30 else 2 if v < -6 and a < .42 else 0
     arboles += [round((x - CX) * 5), round((y - CY) * 5), round(alto * 10), k]
 
-datos = {"de": [CX, CY], "parque": plano(M["parque"]), "caminos": caminos, "zonas": zonas, "arboles": arboles, "rueda": vueltas("cs", 300, 5), "anda": vueltas("ptc", 250, 14), "asadores": [v for x, y, _ in M["asadores"] for v in dm((x, y))], "verdor": M["verdor"]}
+datos = {"de": [CX, CY], "parque": plano(M["parque"]), "caminos": caminos, "zonas": zonas, "arboles": arboles, "rueda": vueltas("cs", 300, 5), "anda": vueltas("ptc", 250, 14) + [pasa_por("ptc", [(-9538.7, 270.7), (-9542, 330), (-9462.3, 437), (-9416.5, 414.4), (-9470, 330), (-9496.2, 284.7)])], "asadores": [v for x, y, _ in M["asadores"] for v in dm((x, y))], "verdor": M["verdor"]}
 sale = gzip.compress(json.dumps(datos, separators=(",", ":")).encode(), 9, mtime=0)
 print(f"{len(caminos)} caminos, {sum(map(len, zonas.values()))} zonas, {len(arboles) // 4} de {len(M['arboles'])} árboles, {len(M['asadores'])} asadores, {len(sale)} bytes")
 if "--check" in sys.argv:
