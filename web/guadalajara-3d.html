@@ -142,13 +142,18 @@ header.top { margin-bottom: 6px }
 .explorar header > div { display: flex } .explorar header > div button { padding: 6px 12px; min-height: 36px; font-weight: 600; border-radius: 4px 0 0 4px } .explorar header > div button + button { border-radius: 0 4px 4px 0; margin-left: -1px }
 .explorar header button[aria-pressed="true"] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff }
 .explorar .apaga, .leyenda .apaga { flex: none; width: 36px; min-height: 36px; padding: 0; border-color: transparent; font-size: 1.35rem; line-height: 1; color: var(--link) }
-.temas { flex: none; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 0 12px 9px; border-bottom: 1px solid var(--line) } .temas::-webkit-scrollbar { display: none }
+.explorar [hidden] { display: none } .explorar.en-simbolos :is(.buscar, .ruta, .temas) { display: none }
+.buscar { flex: none; padding: 0 12px 9px } .buscar input { width: 100%; box-sizing: border-box; min-height: 40px; padding: 6px 12px; font: inherit; font-size: 16px; color: var(--fg); background: #fff; border: 1px solid var(--line); border-radius: 4px } .buscar input:focus-visible { outline: 2px solid var(--brand); outline-offset: 0 }
+.ruta { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px 9px } .ruta b { font-size: 1.02rem } .explorar .ruta button { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 4px 11px 4px 7px; font-weight: 600; color: var(--link) } .ruta .d { width: 16px; height: 16px }
+.temas { flex: none; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 0 12px 9px } .temas::-webkit-scrollbar { display: none }
 .explorar .temas button { flex: none; padding: 4px 9px; min-height: 32px; white-space: nowrap; background: #eef2fb; border-color: transparent } .explorar .temas button:hover { border-color: var(--brand) }
 .temas em, .explorar h3 em { color: var(--muted); font-weight: 400; margin-left: 4px }
 .explorar .cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 14px; position: relative } .explorar .cuerpo:focus { outline: none }
-.explorar h3 { margin: 14px 0 7px; font-size: .95rem; font-weight: 600; line-height: 1.2 }
+.explorar h3 { margin: 14px 0 7px; font-size: .95rem; font-weight: 600; line-height: 1.2 } .explorar h4 { margin: 14px 0 7px; font-size: .84rem; font-weight: 600; line-height: 1.2; color: var(--muted) } .explorar .unico h3 { display: none } .explorar .unico h4:first-of-type { margin-top: 2px } .explorar .nada { margin: 14px 0; max-width: none }
+.explorar .temas button[aria-pressed="true"] { background: var(--brand-deep); color: #fff } .temas button[aria-pressed="true"] em { color: inherit }
 .tarjetas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px }
 .explorar .tarjetas button { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; font-weight: 500; background: #eef2fb }
+.tarjetas.tres { grid-template-columns: repeat(3, 1fr); gap: 7px } .explorar .tres button { font-size: .8rem; line-height: 1.22 } .tres span { padding: 5px 7px 7px } .tres em { display: block; margin-top: 1px; color: var(--muted); font-weight: 400; font-size: .76rem }
 .tarjetas img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: #dbe0d9 }
 .tarjetas span { padding: 6px 9px 7px } .explorar .tarjetas button[aria-pressed="true"] { border-color: var(--brand-deep); background: var(--brand-deep); color: #fff; box-shadow: 0 0 0 1px var(--brand-deep) }
 .explorar button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; box-shadow: none } .explorar .tarjetas button:focus-visible { outline-offset: 1px }
@@ -157,14 +162,17 @@ header.top { margin-bottom: 6px }
 @media (min-width: 761px) and (min-height: 501px) { .explora .titulo { width: 392px; max-width: 392px } .temas { flex-wrap: wrap; overflow: visible } .explorar .temas button { min-height: 28px; padding: 2px 8px; font-size: .8rem } }
 .leyenda-simbolos p { margin: 10px 0 0; max-width: none } .leyenda-simbolos .nota { color: var(--muted); font-size: .8rem }
 .leyenda-simbolos h3 { display: flex; justify-content: space-between; align-items: baseline } .explorar h3 button { border: 0; padding: 4px 0; font-size: .82rem; font-weight: 500; color: var(--link) }
-.explorar .ver-s { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 4px 2px; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; font-weight: 500 } .explorar .ver-s:hover { background: #eef2fb }
-.explorar h3 + .ver-s { border-top: 0 } .ver-s span { flex: 1 } .ver-s em { color: var(--muted); font-weight: 400 } .ver-s small { display: block; color: var(--muted); font-weight: 400 }
+.pares { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px }
+.explorar .ver-s { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 5px 8px; text-align: left; font-weight: 500; font-size: .82rem; line-height: 1.2 } .explorar .ver-s:hover { background: #eef2fb }
+.ver-s span { flex: 1; min-width: 0 } .ver-s em { display: block; color: var(--muted); font-weight: 400; font-size: .76rem }
 .ver-s i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--t); color: #fffaf0; font-style: normal; font-size: .74rem; font-weight: 600 } .ver-s i svg { width: 15px; height: 15px; fill: currentColor }
 .ver-s[aria-pressed="false"] span { color: var(--muted) } .ver-s[aria-pressed="false"] i { opacity: .35 }
 .explorar .ver-s.va::after { width: 7px; height: 7px; border: solid var(--link); border-width: 1.5px 1.5px 0 0; border-radius: 0; background: none; transform: rotate(45deg); margin: 0 6px 0 2px }
 .leyenda h2 { display: flex; align-items: center; gap: 8px; flex: 1 } .leyenda h2 .d { color: var(--brand) } .leyenda header { gap: 2px } .leyenda h3 em { font-style: normal; font-weight: 400; margin-left: 4px }
-@media (max-width: 760px) { .explorar { left: 10px; right: 10px; top: 10px; bottom: calc(var(--bar, 90px) + 6px); width: auto; z-index: 6 } .temas button, .explorar .ver-s { min-height: 40px } }
-@media (max-height: 500px) { .explorar { left: 10px; right: auto; top: 8px; bottom: 8px; width: min(420px, calc(100% - 20px)); z-index: 6 } .capas .d { display: none } .tarjetas { grid-template-columns: repeat(3, 1fr) } }
+@media (min-width: 761px) and (min-height: 501px) { .explorar { bottom: auto; max-height: calc(100% - var(--tit, 110px) - var(--bar, 80px) - 16px) } }
+@media (max-width: 760px) and (min-height: 501px) { .explora .lado > :nth-child(n+3) { visibility: hidden } }
+@media (max-width: 760px) { .explorar { left: 10px; right: 10px; top: auto; bottom: calc(var(--bar, 90px) + 6px); width: auto; height: min(60%, 520px); z-index: 6 } .temas button, .explorar .ver-s { min-height: 40px } }
+@media (max-height: 500px) { .explorar { left: 10px; right: auto; top: 8px; bottom: 8px; height: auto; width: min(420px, calc(100% - 20px)); z-index: 6 } .capas .d { display: none } .tarjetas { grid-template-columns: repeat(3, 1fr) } }
 /* leyendas de transporte y de ríos */
 .leyenda { position: absolute; left: 14px; top: calc(var(--tit, 110px) + 8px); width: 330px; max-height: calc(100% - var(--tit, 110px) - var(--bar, 80px) - 20px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-top: 3px double var(--brand); border-radius: 4px; z-index: 4; font-size: .86rem; line-height: 1.4 }
 .leyenda header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 14px }
@@ -280,134 +288,205 @@ header.top { margin-bottom: 6px }
     <p id="estado" role="status" hidden>Cargando edificios…</p>
     <aside class="explorar" id="explorar" aria-label="Explora el mapa" hidden>
       <header><div role="group" aria-label="Qué ver"><button type="button" id="p-lugares" aria-pressed="true">Lugares <em></em></button><button type="button" id="p-simbolos" aria-pressed="false">Símbolos</button></div><button type="button" class="apaga" id="cierra-explorar" aria-label="Cerrar">×</button></header>
-      <nav class="temas" aria-label="Grupos de lugares"></nav>
-      <!-- un lugar nuevo es un botón sencillo en su grupo; su foto la hace experiments/ciudad-3d/miniaturas.mjs -->
+      <div class="buscar" id="buscar"><input type="search" id="busca-lugar" placeholder="Busca un lugar" aria-label="Busca un lugar del mapa" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
+      <div class="ruta" id="ruta" hidden><button type="button" id="a-temas"><svg class="d" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Temas</button><b></b></div>
+      <nav class="temas" aria-label="Zonas" hidden></nav>
+      <!-- un lugar nuevo es un botón sencillo en su tema (<section>) y su zona (<h4>); fuera de los temas sale en «Otros». Su foto la hace experiments/ciudad-3d/miniaturas.mjs; la portada del tema es data-foto. Lo arma guadalajara-3d-explorar.js -->
       <div class="cuerpo" id="lugares" tabindex="-1">
-        <section><h3>Monumentos</h3><div class="tarjetas">
-          <button type="button" data-vista="catedral" aria-pressed="false">Catedral</button>
-          <button type="button" data-vista="palacio" aria-pressed="false">Palacio de Gobierno</button>
-          <button type="button" data-vista="degollado" aria-pressed="false">Teatro Degollado</button>
-          <button type="button" data-vista="cabanas" aria-pressed="false">Hospicio Cabañas</button>
-          <button type="button" data-vista="regional" aria-pressed="false">Museo Regional</button>
-          <button type="button" data-vista="municipal" aria-pressed="false">Palacio Municipal</button>
-          <button type="button" data-vista="casajalisco" aria-pressed="false">Casa Jalisco</button>
-          <button type="button" data-vista="perros" aria-pressed="false">Casa de los Perros</button>
-          <button type="button" data-vista="mulbar" aria-pressed="false">Edificio Mulbar</button>
-          <button type="button" data-vista="diana" aria-pressed="false">Teatro Diana</button>
-          <button type="button" data-vista="panteonbelen" aria-pressed="false">Panteón de Belén</button>
-          <button type="button" data-vista="arcos" aria-pressed="false">Arcos Vallarta</button>
-          <button type="button" data-vista="minerva" aria-pressed="false">La Minerva</button>
-          <button type="button" data-vista="puente" aria-pressed="false">Puente Matute Remus</button>
-          <button type="button" data-vista="milenio" aria-pressed="false">Arcos del Milenio</button>
-          <button type="button" data-vista="casonas" aria-pressed="false">Casona de Vallarta</button>
-          <button type="button" data-vista="francesa" aria-pressed="false">Casona francesa</button>
-        </div></section>
-        <section><h3>Presas y potabilizadoras</h3><div class="tarjetas">
-          <button type="button" data-vista="ahogado" aria-pressed="false">Presa El Ahogado</button>
-          <button type="button" data-vista="pintas" aria-pressed="false">Presa Las Pintas</button>
-          <button type="button" data-vista="pp1" aria-pressed="false">Planta 1, Miravalle</button>
-          <button type="button" data-vista="pp2" aria-pressed="false">Planta 2, Las Huertas</button>
-          <button type="button" data-vista="pp3" aria-pressed="false">Planta 3, San Gaspar</button>
-          <button type="button" data-vista="pp4" aria-pressed="false">Planta 4, Toluquilla</button>
-        </div></section>
-        <section><h3>Templos</h3><div class="tarjetas">
-          <button type="button" data-vista="expiatorio" aria-pressed="false">Templo Expiatorio</button>
-          <button type="button" data-vista="sanfrancisco" aria-pressed="false">Templo de San Francisco</button>
-          <button type="button" data-vista="aranzazu" aria-pressed="false">Capilla de Aránzazu</button>
-          <button type="button" data-vista="santuario" aria-pressed="false">Santuario de Guadalupe</button>
-          <button type="button" data-vista="sanjose" aria-pressed="false">Templo de San José de Gracia</button>
-          <button type="button" data-vista="carmen" aria-pressed="false">Templo del Carmen</button>
-          <button type="button" data-vista="monica" aria-pressed="false">Templo de Santa Mónica</button>
-          <button type="button" data-vista="agustin" aria-pressed="false">Templo de San Agustín</button>
-          <button type="button" data-vista="gracia" aria-pressed="false">Santa María de Gracia</button>
-          <button type="button" data-vista="merced" aria-pressed="false">Templo de La Merced</button>
-          <button type="button" data-vista="felipe" aria-pressed="false">Templo de San Felipe Neri</button>
-          <button type="button" data-vista="sjdedios" aria-pressed="false">Templo de San Juan de Dios</button>
-          <button type="button" data-vista="analco" aria-pressed="false">San José de Analco</button>
-          <button type="button" data-vista="sansebastian" aria-pressed="false">San Sebastián de Analco</button>
-          <button type="button" data-vista="jesusmaria" aria-pressed="false">Templo de Jesús María</button>
-          <button type="button" data-vista="capuchinas" aria-pressed="false">Templo de las Capuchinas</button>
-          <button type="button" data-vista="basilica" aria-pressed="false">Basílica de Zapopan</button>
-          <button type="button" data-vista="soledad" aria-pressed="false">Santuario de la Soledad</button>
-          <button type="button" data-vista="sanpedro" aria-pressed="false">Parroquia de San Pedro</button>
-          <button type="button" data-vista="martires" aria-pressed="false">Santuario de los Mártires</button>
-          <button type="button" data-vista="sangaspar" aria-pressed="false">Templo de San Gaspar</button><button type="button" data-vista="santiago" aria-pressed="false">Parroquia de Santiago Apóstol</button><button type="button" data-vista="luzmundo" aria-pressed="false">Templo de La Luz del Mundo</button><button type="button" data-vista="sanpedrozapopan" aria-pressed="false">Parroquia de San Pedro, Zapopan</button><button type="button" data-vista="rosario" aria-pressed="false">Nuestra Señora del Rosario</button><button type="button" data-vista="dulcenombre" aria-pressed="false">Dulce Nombre de Jesús</button><button type="button" data-vista="guadalupechapalita" aria-pressed="false">Guadalupe, Chapalita</button>
-        </div></section>
-        <section><h3>Universidades</h3><div class="tarjetas">
-          <button type="button" data-vista="musa" aria-pressed="false">MUSA, antigua Rectoría</button>
-          <button type="button" data-vista="udg" aria-pressed="false">Rectoría de la UdG</button>
-          <button type="button" data-vista="iteso" aria-pressed="false">ITESO</button>
-          <button type="button" data-vista="tec" aria-pressed="false">Tec de Monterrey</button>
-          <button type="button" data-vista="up" aria-pressed="false">Universidad Panamericana</button>
-        </div></section>
-        <section><h3>Plazas y barrios</h3><div class="tarjetas">
-          <button type="button" data-vista="centro" aria-pressed="false">Centro</button>
-          <button type="button" data-vista="plazadearmas" aria-pressed="false">Plaza de Armas</button>
-          <button type="button" data-vista="plaza" aria-pressed="false">Plaza Guadalajara</button>
-          <button type="button" data-vista="liberacion" aria-pressed="false">Plaza de la Liberación</button>
-          <button type="button" data-vista="tapatia" aria-pressed="false">Plaza Tapatía</button>
-          <button type="button" data-vista="biblioteca" aria-pressed="false">Plaza Universidad y Biblioteca Octavio Paz</button>
-          <button type="button" data-vista="parquerojo" aria-pressed="false">Parque Rojo (Parque Revolución)</button>
-          <button type="button" data-vista="corona" aria-pressed="false">Mercado Corona</button>
-          <button type="button" data-vista="esquinas" aria-pressed="false">Plaza de las 9 Esquinas</button>
-          <button type="button" data-vista="aguaazul" aria-pressed="false">Parque Agua Azul</button>
-          <button type="button" data-vista="concha" aria-pressed="false">Concha Acústica</button>
-          <button type="button" data-vista="animales" aria-pressed="false">Animales de concreto, Parque Morelos</button>
-          <button type="button" data-vista="morelos" aria-pressed="false">Monumento a Morelos</button>
-          <button type="button" data-vista="feria" aria-pressed="false">Feria del Cartón, 2 nov 2026</button>
-          <button type="button" data-vista="ninosheroes" aria-pressed="false">Glorieta de los Niños Héroes (de las y los Desaparecidos)</button>
-          <button type="button" data-vista="estampida" aria-pressed="false">La Estampida (Glorieta de los Caballos)</button>
-          <button type="button" data-vista="chapalita" aria-pressed="false">Glorieta Chapalita</button>
-          <button type="button" data-vista="tlaquepaque" aria-pressed="false">Tlaquepaque</button>
-          <button type="button" data-vista="parian" aria-pressed="false">El Parián</button>
-          <button type="button" data-vista="refugio" aria-pressed="false">Centro Cultural El Refugio</button><button type="button" data-vista="ceramica" aria-pressed="false">Museo Regional de la Cerámica</button>
-          <button type="button" data-vista="tonala" aria-pressed="false">Plaza de Tonalá</button>
-          <button type="button" data-vista="zapopan" aria-pressed="false">Centro de Zapopan</button><button type="button" data-vista="muertos" aria-pressed="false">Día de Muertos en Zapopan, 31 oct 2025</button>
-          <button type="button" data-vista="andares" aria-pressed="false">Andares</button>
-        </div></section>
-        <section><h3>Mercados y tianguis</h3><div class="tarjetas">
-          <button type="button" data-vista="mercado" aria-pressed="false">Mercado San Juan de Dios</button>
-          <button type="button" data-vista="mercadonave" aria-pressed="false">El mercado por dentro</button><button type="button" data-vista="arena" aria-pressed="false">Arena Coliseo</button><button type="button" data-vista="arenaring" aria-pressed="false">La lucha libre</button>
-          <button type="button" data-vista="chapultepec" aria-pressed="false">Sábado en Chapultepec</button>
-          <button type="button" data-vista="baratillo" aria-pressed="false">El Baratillo</button>
-          <button type="button" data-vista="teresita" aria-pressed="false">Tianguis de Santa Teresita</button>
-          <button type="button" data-vista="talpita" aria-pressed="false">Tianguis de Talpita</button>
-          <button type="button" data-vista="tianguis" aria-pressed="false">Tianguis de Tonalá</button>
-        </div></section>
-        <section><h3>Fiesta y tradición</h3><div class="tarjetas">
-          <button type="button" data-vista="mariachis" aria-pressed="false">Mariachis</button>
-          <button type="button" data-vista="calandrias" aria-pressed="false">Calandrias</button>
-          <button type="button" data-vista="jarabe" aria-pressed="false">Jarabe tapatío</button>
-          <button type="button" data-vista="danza" aria-pressed="false">Danzantes</button>
-          <button type="button" data-vista="tastoanes" aria-pressed="false">Tastoanes de Tonalá</button>
-          <button type="button" data-vista="lienzo" aria-pressed="false">Escaramuza charra</button>
-          <button type="button" data-vista="posada" aria-pressed="false">Posada con piñata</button>
-        </div></section>
-        <section><h3>Navidad de noche</h3><div class="tarjetas">
-          <button type="button" data-vista="navidad" aria-pressed="false">El árbol y la pista</button>
-          <button type="button" data-vista="navidadnace" aria-pressed="false">El nacimiento</button>
-          <button type="button" data-vista="navidadrueda" aria-pressed="false">La rueda de la fortuna</button>
-          <button type="button" data-vista="navidadrotonda" aria-pressed="false">La Rotonda</button>
-        </div></section>
-        <section><h3>En la calle</h3><div class="tarjetas">
-          <button type="button" data-vista="tejuino" aria-pressed="false">Carritos de tejuino</button>
-          <button type="button" data-vista="tortas" aria-pressed="false">Torta ahogada</button>
-          <button type="button" data-vista="simi" aria-pressed="false">Dr. Simi bailando</button>
-          <button type="button" data-vista="linea3" aria-pressed="false">Viaducto de la Línea 3</button>
-          <button type="button" data-vista="marcha" aria-pressed="false">Marcha del 11 de octubre</button>
-        </div></section>
-        <section><h3>Estadios</h3><div class="tarjetas">
-          <button type="button" data-vista="akron" aria-pressed="false">Estadio Akron</button>
-          <button type="button" data-vista="chivas" aria-pressed="false">Afición de las Chivas</button>
-          <button type="button" data-vista="jalisco" aria-pressed="false">Estadio Jalisco</button>
-        </div></section>
-        <section><h3>Barranca, bosque y campo</h3><div class="tarjetas">
-          <button type="button" data-vista="barranca" aria-pressed="false">Barranca</button>
-          <button type="button" data-vista="arcediano" aria-pressed="false">Puente de Arcediano</button>
-          <button type="button" data-vista="colomos" aria-pressed="false">Los Colomos</button>
-          <button type="button" data-vista="castillo" aria-pressed="false">Castillo de los Colomos</button>
-          <button type="button" data-vista="agaves" aria-pressed="false">Campo de agave</button>
-        </div></section>
+        <section data-foto="tlaquepaque"><h3>Plazas y barrios</h3>
+          <h4>Centro y sus barrios</h4><div class="tarjetas">
+            <button type="button" data-vista="centro" aria-pressed="false">Centro</button>
+            <button type="button" data-vista="plazadearmas" aria-pressed="false">Plaza de Armas</button>
+            <button type="button" data-vista="plaza" aria-pressed="false">Plaza Guadalajara</button>
+            <button type="button" data-vista="liberacion" aria-pressed="false">Plaza de la Liberación</button>
+            <button type="button" data-vista="tapatia" aria-pressed="false">Plaza Tapatía</button>
+            <button type="button" data-vista="biblioteca" aria-pressed="false">Plaza Universidad y Biblioteca Octavio Paz</button>
+            <button type="button" data-vista="parquerojo" aria-pressed="false">Parque Rojo (Parque Revolución)</button>
+            <button type="button" data-vista="esquinas" aria-pressed="false">Plaza de las 9 Esquinas</button>
+          </div>
+          <h4>Zapopan</h4><div class="tarjetas">
+            <button type="button" data-vista="zapopan" aria-pressed="false">Centro de Zapopan</button>
+            <button type="button" data-vista="andares" aria-pressed="false">Andares</button>
+            <button type="button" data-vista="chapalita" aria-pressed="false">Glorieta Chapalita</button>
+          </div>
+          <h4>Tlaquepaque</h4><div class="tarjetas">
+            <button type="button" data-vista="tlaquepaque" aria-pressed="false">Tlaquepaque</button>
+            <button type="button" data-vista="parian" aria-pressed="false">El Parián</button>
+          </div>
+          <h4>Tonalá</h4><div class="tarjetas">
+            <button type="button" data-vista="tonala" aria-pressed="false">Plaza de Tonalá</button>
+          </div>
+        </section>
+        <section data-foto="minerva"><h3>Monumentos</h3>
+          <h4>Centro y sus barrios</h4><div class="tarjetas">
+            <button type="button" data-vista="estatuas" aria-pressed="false">Estatuas de la Rotonda</button>
+            <button type="button" data-vista="magos" aria-pressed="false">La Sala de los Magos</button>
+            <button type="button" data-vista="universales" aria-pressed="false">Los Magos Universales</button>
+            <button type="button" data-vista="animales" aria-pressed="false">Animales de concreto, Parque Morelos</button>
+            <button type="button" data-vista="morelos" aria-pressed="false">Monumento a Morelos</button>
+          </div>
+          <h4>Resto de Guadalajara</h4><div class="tarjetas">
+            <button type="button" data-vista="minerva" aria-pressed="false">La Minerva</button>
+            <button type="button" data-vista="arcos" aria-pressed="false">Arcos Vallarta</button>
+            <button type="button" data-vista="ninosheroes" aria-pressed="false">Glorieta de los Niños Héroes (de las y los Desaparecidos)</button>
+            <button type="button" data-vista="milenio" aria-pressed="false">Arcos del Milenio</button>
+            <button type="button" data-vista="puente" aria-pressed="false">Puente Matute Remus</button>
+            <button type="button" data-vista="estampida" aria-pressed="false">La Estampida (Glorieta de los Caballos)</button>
+            <button type="button" data-vista="pajaro" aria-pressed="false">El Pájaro de Fuego</button>
+            <button type="button" data-vista="tototl" aria-pressed="false">Tototl (Glorieta La Normal)</button>
+          </div>
+        </section>
+        <section data-foto="cabanas"><h3>Edificios y museos</h3>
+          <h4>Centro y sus barrios</h4><div class="tarjetas">
+            <button type="button" data-vista="cabanas" aria-pressed="false">Hospicio Cabañas</button>
+            <button type="button" data-vista="degollado" aria-pressed="false">Teatro Degollado</button>
+            <button type="button" data-vista="palacio" aria-pressed="false">Palacio de Gobierno</button>
+            <button type="button" data-vista="municipal" aria-pressed="false">Palacio Municipal</button>
+            <button type="button" data-vista="palaciojusticia" aria-pressed="false">Palacio de Justicia</button>
+            <button type="button" data-vista="regional" aria-pressed="false">Museo Regional</button>
+            <button type="button" data-vista="diana" aria-pressed="false">Teatro Diana</button>
+            <button type="button" data-vista="musa" aria-pressed="false">MUSA, antigua Rectoría</button>
+            <button type="button" data-vista="perros" aria-pressed="false">Casa de los Perros</button>
+            <button type="button" data-vista="mulbar" aria-pressed="false">Edificio Mulbar</button>
+            <button type="button" data-vista="condominioguadalajara" aria-pressed="false">Condominio Guadalajara</button>
+            <button type="button" data-vista="panteonbelen" aria-pressed="false">Panteón de Belén</button>
+          </div>
+          <h4>Resto de Guadalajara</h4><div class="tarjetas">
+            <button type="button" data-vista="casajalisco" aria-pressed="false">Casa Jalisco</button>
+            <button type="button" data-vista="hotelriu" aria-pressed="false">Hotel Riu</button>
+            <button type="button" data-vista="casonas" aria-pressed="false">Casona de Vallarta</button>
+            <button type="button" data-vista="francesa" aria-pressed="false">Casona francesa</button>
+          </div>
+          <h4>Zapopan</h4><div class="tarjetas">
+            <button type="button" data-vista="auditoriotelmex" aria-pressed="false">Auditorio Telmex</button>
+            <button type="button" data-vista="bibliotecaarreola" aria-pressed="false">Biblioteca Juan José Arreola</button>
+          </div>
+          <h4>Tlaquepaque</h4><div class="tarjetas">
+            <button type="button" data-vista="refugio" aria-pressed="false">Centro Cultural El Refugio</button>
+            <button type="button" data-vista="ceramica" aria-pressed="false">Museo Regional de la Cerámica</button>
+          </div>
+        </section>
+        <section data-foto="expiatorio"><h3>Templos</h3>
+          <h4>Centro y sus barrios</h4><div class="tarjetas">
+            <button type="button" data-vista="catedral" aria-pressed="false">Catedral</button>
+            <button type="button" data-vista="expiatorio" aria-pressed="false">Templo Expiatorio</button>
+            <button type="button" data-vista="sanfrancisco" aria-pressed="false">Templo de San Francisco</button>
+            <button type="button" data-vista="aranzazu" aria-pressed="false">Capilla de Aránzazu</button>
+            <button type="button" data-vista="santuario" aria-pressed="false">Santuario de Guadalupe</button>
+            <button type="button" data-vista="sanjose" aria-pressed="false">Templo de San José de Gracia</button>
+            <button type="button" data-vista="carmen" aria-pressed="false">Templo del Carmen</button>
+            <button type="button" data-vista="monica" aria-pressed="false">Templo de Santa Mónica</button>
+            <button type="button" data-vista="agustin" aria-pressed="false">Templo de San Agustín</button>
+            <button type="button" data-vista="gracia" aria-pressed="false">Santa María de Gracia</button>
+            <button type="button" data-vista="merced" aria-pressed="false">Templo de La Merced</button>
+            <button type="button" data-vista="felipe" aria-pressed="false">Templo de San Felipe Neri</button>
+            <button type="button" data-vista="sjdedios" aria-pressed="false">Templo de San Juan de Dios</button>
+            <button type="button" data-vista="analco" aria-pressed="false">San José de Analco</button>
+            <button type="button" data-vista="sansebastian" aria-pressed="false">San Sebastián de Analco</button>
+            <button type="button" data-vista="jesusmaria" aria-pressed="false">Templo de Jesús María</button>
+            <button type="button" data-vista="capuchinas" aria-pressed="false">Templo de las Capuchinas</button>
+            <button type="button" data-vista="dulcenombre" aria-pressed="false">Dulce Nombre de Jesús</button>
+            <button type="button" data-vista="rosario" aria-pressed="false">Nuestra Señora del Rosario</button>
+          </div>
+          <h4>Resto de Guadalajara</h4><div class="tarjetas">
+            <button type="button" data-vista="luzmundo" aria-pressed="false">Templo de La Luz del Mundo</button>
+            <button type="button" data-vista="guadalupechapalita" aria-pressed="false">Guadalupe, Chapalita</button>
+          </div>
+          <h4>Zapopan</h4><div class="tarjetas">
+            <button type="button" data-vista="basilica" aria-pressed="false">Basílica de Zapopan</button>
+            <button type="button" data-vista="sanpedrozapopan" aria-pressed="false">Parroquia de San Pedro, Zapopan</button>
+          </div>
+          <h4>Tlaquepaque</h4><div class="tarjetas">
+            <button type="button" data-vista="sanpedro" aria-pressed="false">Parroquia de San Pedro</button>
+            <button type="button" data-vista="soledad" aria-pressed="false">Santuario de la Soledad</button>
+            <button type="button" data-vista="martires" aria-pressed="false">Santuario de los Mártires</button>
+          </div>
+          <h4>Tonalá</h4><div class="tarjetas">
+            <button type="button" data-vista="santiago" aria-pressed="false">Parroquia de Santiago Apóstol</button>
+            <button type="button" data-vista="sangaspar" aria-pressed="false">Templo de San Gaspar</button>
+          </div>
+        </section>
+        <section data-foto="mercado"><h3>Mercados y tianguis</h3>
+          <div class="tarjetas">
+            <button type="button" data-vista="mercado" aria-pressed="false">Mercado San Juan de Dios</button>
+            <button type="button" data-vista="mercadonave" aria-pressed="false">El mercado por dentro</button>
+            <button type="button" data-vista="corona" aria-pressed="false">Mercado Corona</button>
+            <button type="button" data-vista="chapultepec" aria-pressed="false">Sábado en Chapultepec</button>
+            <button type="button" data-vista="baratillo" aria-pressed="false">El Baratillo</button>
+            <button type="button" data-vista="teresita" aria-pressed="false">Tianguis de Santa Teresita</button>
+            <button type="button" data-vista="talpita" aria-pressed="false">Tianguis de Talpita</button>
+            <button type="button" data-vista="tianguis" aria-pressed="false">Tianguis de Tonalá</button>
+          </div>
+        </section>
+        <section data-foto="tejuino"><h3>En la calle</h3>
+          <div class="tarjetas">
+            <button type="button" data-vista="tejuino" aria-pressed="false">Carritos de tejuino</button>
+            <button type="button" data-vista="tortas" aria-pressed="false">Torta ahogada</button>
+            <button type="button" data-vista="calandrias" aria-pressed="false">Calandrias</button>
+            <button type="button" data-vista="simi" aria-pressed="false">Dr. Simi bailando</button>
+            <button type="button" data-vista="linea3" aria-pressed="false">Viaducto de la Línea 3</button>
+            <button type="button" data-vista="marcha" aria-pressed="false">Marcha del 11 de octubre</button>
+          </div>
+        </section>
+        <section data-foto="mariachis"><h3>Fiesta y tradición</h3>
+          <div class="tarjetas">
+            <button type="button" data-vista="mariachis" aria-pressed="false">Mariachis</button>
+            <button type="button" data-vista="jarabe" aria-pressed="false">Jarabe tapatío</button>
+            <button type="button" data-vista="danza" aria-pressed="false">Danzantes</button>
+            <button type="button" data-vista="tastoanes" aria-pressed="false">Tastoanes de Tonalá</button>
+            <button type="button" data-vista="lienzo" aria-pressed="false">Escaramuza charra</button>
+            <button type="button" data-vista="muertos" aria-pressed="false">Día de Muertos en Zapopan, 31 oct 2025</button>
+            <button type="button" data-vista="feria" aria-pressed="false">Feria del Cartón, 2 nov 2026</button>
+          </div>
+        </section>
+        <section data-foto="navidad"><h3>Navidad</h3>
+          <div class="tarjetas">
+            <button type="button" data-vista="navidad" aria-pressed="false">El árbol y la pista</button>
+            <button type="button" data-vista="navidadnace" aria-pressed="false">El nacimiento</button>
+            <button type="button" data-vista="navidadrueda" aria-pressed="false">La rueda de la fortuna</button>
+            <button type="button" data-vista="navidadrotonda" aria-pressed="false">La Rotonda</button>
+            <button type="button" data-vista="posada" aria-pressed="false">Posada con piñata</button>
+          </div>
+        </section>
+        <section data-foto="agaves"><h3>Parques y campo</h3>
+          <div class="tarjetas">
+            <button type="button" data-vista="colomos" aria-pressed="false">Los Colomos</button>
+            <button type="button" data-vista="castillo" aria-pressed="false">Castillo de los Colomos</button>
+            <button type="button" data-vista="aguaazul" aria-pressed="false">Parque Agua Azul</button>
+            <button type="button" data-vista="concha" aria-pressed="false">Concha Acústica</button>
+            <button type="button" data-vista="barranca" aria-pressed="false">Barranca</button>
+            <button type="button" data-vista="arcediano" aria-pressed="false">Puente de Arcediano</button>
+            <button type="button" data-vista="agaves" aria-pressed="false">Campo de agave</button>
+          </div>
+        </section>
+        <section data-foto="pintas"><h3>El agua</h3>
+          <div class="tarjetas">
+            <button type="button" data-vista="ahogado" aria-pressed="false">Presa El Ahogado</button>
+            <button type="button" data-vista="pintas" aria-pressed="false">Presa Las Pintas</button>
+            <button type="button" data-vista="pp1" aria-pressed="false">Planta 1, Miravalle</button>
+            <button type="button" data-vista="pp2" aria-pressed="false">Planta 2, Las Huertas</button>
+            <button type="button" data-vista="pp3" aria-pressed="false">Planta 3, San Gaspar</button>
+            <button type="button" data-vista="pp4" aria-pressed="false">Planta 4, Toluquilla</button>
+            <button type="button" data-vista="cajaagua" aria-pressed="false">Caja de agua de 1901</button>
+          </div>
+        </section>
+        <section data-foto="akron"><h3>Estadios y arena</h3>
+          <div class="tarjetas">
+            <button type="button" data-vista="akron" aria-pressed="false">Estadio Akron</button>
+            <button type="button" data-vista="chivas" aria-pressed="false">Afición de las Chivas</button>
+            <button type="button" data-vista="jalisco" aria-pressed="false">Estadio Jalisco</button>
+            <button type="button" data-vista="arena" aria-pressed="false">Arena Coliseo</button>
+            <button type="button" data-vista="arenaring" aria-pressed="false">La lucha libre</button>
+          </div>
+        </section>
+        <section data-foto="udg"><h3>Universidades</h3>
+          <div class="tarjetas">
+            <button type="button" data-vista="udg" aria-pressed="false">Rectoría de la UdG</button>
+            <button type="button" data-vista="iteso" aria-pressed="false">ITESO</button>
+            <button type="button" data-vista="tec" aria-pressed="false">Tec de Monterrey</button>
+            <button type="button" data-vista="up" aria-pressed="false">Universidad Panamericana</button>
+          </div>
+        </section>
       </div>
       <div class="cuerpo leyenda-simbolos" id="simbolos" tabindex="-1" hidden></div>
     </aside>
@@ -500,8 +579,19 @@ header.top { margin-bottom: 6px }
         <li><b>Biblioteca Iberoamericana Octavio Paz y Plaza Universidad:</b> la biblioteca ocupa la nave de la iglesia del antiguo colegio jesuita de Santo Tomás de Aquino y se inauguró el 19 de julio de 1991, según <a href="https://es.wikipedia.org/wiki/Biblioteca_Iberoamericana_Octavio_Paz">Wikipedia</a>. El pórtico, el edificio crema de al lado y la fuente de plato se copiaron de dos fotos de Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_Iberoamericana_-_panoramio.jpg">una de 2008</a> y <a href="https://commons.wikimedia.org/wiki/File:Old_University_of_Guadalajara.jpg">otra que, según los datos de la cámara, es de 2005</a>. Las dos fuentes, las sombrillas y los árboles van donde se ven en la imagen aérea de Esri; la plaza puede haber cambiado desde esas fotos. Las medidas se sacaron a ojo. La boca del metro en la esquina con Juárez va donde la marca OpenStreetMap y la muestra la imagen aérea; no hallamos foto suya, así que el pretil, el barandal y el lado por donde baja son dibujo. Son dibujo también los costados, la cúpula, las bandas blancas del piso fuera de lo que sale en la foto, los faroles, el sitio exacto del reloj y la gente.</li>
         <li><b>Teatro Diana:</b> antes fue un cine, que cerró en 1995; la Universidad de Guadalajara lo adquirió en 2001 y abrió como teatro el 4 de febrero de 2005, según <a href="https://es.wikipedia.org/wiki/Teatro_Diana">Wikipedia</a>. La fachada se copió de <a href="https://commons.wikimedia.org/wiki/File:Teatro_Diana.jpg">una foto de 2005</a> y <a href="https://commons.wikimedia.org/wiki/File:Teatro_diana_0.jpg">otra de 2006</a> en Wikimedia Commons, y la planta, de la imagen aérea de Esri y el contorno de OpenStreetMap. Las dos fotos son de noche, y de ellas sale la luz verde agua de la fachada: los colores de día y las alturas se sacaron a ojo, y el teatro puede haber cambiado desde entonces. Son inventados los cinco carteles, la gente que espera, el puesto de tejuino y el piso de la entrada, y son dibujo los costados, el fondo y el techo.</li>
         <li><b>Edificio Mulbar:</b> lo proyectó Alejandro Zohn en 1973, según <a href="https://architectuul.com/architecture/mulbar-shopping-center">Architectuul</a>, que le cuenta tres niveles de comercio y ocho de estacionamiento. La celosía de concreto, los puntales, la cantera, los toldos y el letrero se copiaron de <a href="https://commons.wikimedia.org/wiki/File:Edificio_Mulbar_-_Guadalajara,_Jalisco_04.jpg">fotos de 2021 en Wikimedia Commons</a>; el techo con paneles solares, de la foto aérea. Los seis niveles de la celosía se contaron en la foto y las alturas se estimaron. Las caras de Maestranza y del norte, los locales, los maniquíes y los coches de adentro son dibujo nuestro.</li>
+        <li><b>Biblioteca Juan José Arreola:</b> los paneles, los vidrios y las vigas de la fachada sur se calcaron de <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_P%C3%BAblica_del_Estado_de_Jalisco_%22Juan_Jos%C3%A9_Arreola%22_2023.jpg">una foto de junio de 2023</a>, de 龙2000 (CC0), y el patio de cristal, de <a href="https://commons.wikimedia.org/wiki/File:Biblioteca_P%C3%BAblica_del_Estado_de_Jalisco_%22Juan_Jos%C3%A9_Arreola%22_1.jpg">otra de marzo de 2024</a>, de ProtoplasmaKid (CC BY-SA 4.0), las dos en Wikimedia Commons. La planta es de OpenStreetMap, y la azotea, de la imagen aérea de Esri. Las alturas salen de la perspectiva de la foto y son estimadas. Son supuestos la parte de abajo a la derecha, que la foto no deja ver, y los otros tres lados. El letrero no se dibujó.</li>
+        <li><b>Auditorio Telmex:</b> el frente se copió de <a href="https://commons.wikimedia.org/wiki/File:Auditorio_telmex.jpg">una foto de diciembre de 2020</a> en Wikimedia Commons, de Jorge Blanco dragon (CC BY-SA 4.0). La planta es de OpenStreetMap y la imagen aérea de Esri; las alturas salen de esa sola foto y son estimadas. Los costados, la espalda y la azotea son sencillos y supuestos. El letrero no se dibujó.</li>
+        <li><b>Andares:</b> la rampa blanca, el hotel, la torre de oficinas, la plaza y la tienda de ladrillo siguen el contorno de OpenStreetMap y la imagen aérea de Esri. Las formas se copiaron viendo las fotos que publicaron sus arquitectos <a href="https://www.archdaily.com/896714/hotel-hyatt-regency-andares-sordo-madaleno-arquitectos">del hotel</a> y <a href="https://www.archdaily.com/915774/andares-corporate-sordo-madaleno-arquitectos">de la torre</a>. El hotel mide 173 metros y la torre 140.7, según <a href="https://www.skyscrapercenter.com/city/zapopan/buildings">el CTBUH</a>; las demás alturas salen de comparar en las fotos y son aproximadas. El lado poniente de la rampa y las fachadas de la plaza que no salen en las fotos son supuestos. No se dibujaron marcas, y la gente es inventada.</li>
+        <li><b>Hotel Riu:</b> abrió en 2011 y mide 204 metros hasta la antena, según <a href="https://en.wikipedia.org/wiki/Hotel_Riu_Plaza_Guadalajara">Wikipedia</a>. Se copió de <a href="https://commons.wikimedia.org/wiki/File:Hotel_Riu_Guadalajara_M%C3%A9xico_2023.jpg">una foto de 2023</a> en Wikimedia Commons, de Isacdaavid (CC BY-SA 4.0), y de la imagen aérea de Esri; las demás alturas salen de la perspectiva de esa foto y son aproximadas. El lado que la foto no enseña repite el otro y es supuesto. Los letreros no se dibujaron.</li>
+        <li><b>Condominio Guadalajara:</b> los dos frentes se copiaron de fotos del 15 de octubre de 2025 en Wikimedia Commons, de Salvador alc (CC BY-SA 4.0): <a href="https://commons.wikimedia.org/wiki/File:Condominio_Guadalajara_-_vista_frontal.jpg">el frente</a> y <a href="https://commons.wikimedia.org/wiki/File:Condominio_Guadalajara_-_vista_lateral_norte-sur.jpg">el lado poniente</a>. La planta es de OpenStreetMap y la imagen aérea de Esri; las alturas salen de la perspectiva de las fotos, así que son aproximadas. Los letreros no se dibujaron.</li>
+        <li><b>Palacio de Justicia:</b> la fachada y el patio se copiaron de fotos de Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Justicia_de_Jalisco_14.jpg">la portada</a> y <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Justicia_de_Jalisco_05.jpg">el patio</a> en 2024, de ProtoplasmaKid (CC BY-SA 4.0); <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Justicia_de_Jalisco_1.jpg">el frente completo</a> en 2025, de Juan Carlos Fonseca Mata (CC BY-SA 4.0), y <a href="https://commons.wikimedia.org/wiki/File:Vista_del_Palacio_de_Justicia_de_Guadalajara.JPG">una vista de 2015</a>, de Luisalvaz (CC BY-SA 4.0). La planta salió de la imagen aérea de Esri y las alturas, de la perspectiva de esas fotos: son estimadas. Los costados del norte y del oriente repiten el del poniente y son supuestos.</li>
         <li><b>Casa de los Perros (Museo del Periodismo y las Artes Gráficas):</b> según <a href="https://es.wikipedia.org/wiki/Museo_del_Periodismo_y_las_Artes_Gr%C3%A1ficas">Wikipedia</a>, la obra de la segunda planta se terminó en 1896 y los dos perros pointer de la cornisa vinieron de la J. L. Mott Iron Works de Nueva York; uno mira al norte y el otro al sur. Dice también que hacia 1950, al ampliar la avenida Alcalde, se demolieron nueve metros del frente y la fachada de 1896: la que se ve aquí es la de hoy. La fachada se copió de <a href="https://commons.wikimedia.org/wiki/File:Casa_de_los_Perros_(13566792355).jpg">una foto de 2014</a> en Wikimedia Commons, y la planta y el patio, de la imagen aérea de Esri. Las medidas se calcularon con el ancho de la planta. Son dibujo los costados, el fondo y lo que se ve tras los vidrios.</li>
         <li><b>La Estampida (Glorieta de los Caballos, López Mateos y Niños Héroes):</b> son los catorce caballos de bronce que Jorge de la Peña hizo en 1982 y que en 1997 pasaron del Jardín López Portillo a esta glorieta, según <a href="https://www.eluniversal.com.mx/cultura/el-mingitorio-que-dejo-la-escultura-la-estampida-en-guadalajara">El Universal</a>. Las poses, el pasto seco, las flores y la esquina verde limón se copiaron de fotos de Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:Estampida.jpg">una de 2012</a> y otras de noviembre de 2021 (<a href="https://commons.wikimedia.org/wiki/File:Guadalajara,_Jalisco,_Mexico_(2021)_-_057.jpg">desde la esquina</a> y <a href="https://commons.wikimedia.org/wiki/File:Guadalajara,_Jalisco,_Mexico_(2021)_-_058.jpg">de cerca</a>); el montículo, la explanada y las dos fuentes redondas salen de la imagen de satélite de Esri; la fuente del sur casi la tapan los árboles y ahí sólo se ve parte de su orilla. En las fotos unos caballos tapan a otros, así que el lugar y la pose de varios son aproximados, y las medidas son a ojo. Los datos del mapa pintaban una calle que cruzaba el parque por encima del túnel de López Mateos y que en la imagen de satélite no está: aquí la cubre un tramo de pasto y banqueta, mientras se corrigen los datos.</li>
+        <li><b>El Pájaro de Fuego (Arcos e Inglaterra):</b> es una escultura de Mathias Goeritz, de concreto armado y 12.5 metros de alto, hecha entre 1956 y 1957, según <a href="https://aacadigital.com/articulos/la-escultura-urbana-el-pajaro-de-fuego-de-mathias-goeritz/">un estudio en AACA Digital</a>. La forma se midió a la vez en tres fotos de enero de 2015 (<a href="https://commons.wikimedia.org/wiki/File:El_p%C3%A1jaro_de_fuego_1.JPG">una de atrás</a> y dos de frente, <a href="https://commons.wikimedia.org/wiki/File:El_p%C3%A1jaro_de_fuego_2.JPG">ésta</a> y <a href="https://commons.wikimedia.org/wiki/File:El_p%C3%A1jaro_de_fuego_3.JPG">ésta</a>), <a href="https://commons.wikimedia.org/wiki/File:Avenida_de_los_Arcos,_Jard%C3%ADnes_del_Bosque,_Guadalajara,_Jalisco.jpg">una de marzo de 2022</a> y una de prensa. En las fotos libres todavía es amarillo; el rojo anaranjado es el que le pusieron en febrero de 2023, según <a href="https://www.milenio.com/cultura/guadalajara-cambian-color-escultura-pajaro-mathias-goeritz">Milenio</a>, copiado de <a href="https://www.sopitas.com/noticias/pintaron-naranja-escultura-pajaro-fuego-guadalajara-goeritz/">la foto de Sopitas</a>. El sitio sale de la imagen de satélite de Esri y puede fallar por un par de metros. Las marcas de las tablas son a ojo.</li>
+        <li><b>Tototl (Glorieta La Normal):</b> es una escultura de acero de Federico Silva, de 20 metros de alto según <a href="https://escultoricamonumental.com/esculturas/federico-silva/">el registro de la Escultórica Monumental</a>; otra nota de prensa le da la mitad. La forma se midió a la vez en cuatro fotos de la maqueta que publica ese registro, y el tamaño, el sitio y el rumbo, en su silueta y su sombra en la imagen de satélite de Esri: también dan unos 20 metros. El color es el de <a href="https://commons.wikimedia.org/wiki/File:Ave-Tototl.jpg">una foto de septiembre de 2024</a>. Pueden fallar por un par de metros.</li>
+        <li><b>La Sala de los Magos y los Magos Universales (frente al Cabañas):</b> son muebles y sillas de bronce de Alejandro Colunga. El lugar y el alto de cada pieza se leyeron, a ojo, en la imagen de satélite de Esri y en <a href="https://commons.wikimedia.org/wiki/File:Hospicio_Caba%C3%B1as,_Guadalajara,_Jalisco_-_07.jpg">una foto de dron de diciembre de 2024</a>. De cerca sólo hay fotos libres de <a href="https://commons.wikimedia.org/wiki/File:La_Sala_de_los_Magos_(17349057512).jpg">una silla completa</a> y de <a href="https://commons.wikimedia.org/wiki/Category:La_sala_de_los_magos">algunas cabezas y pies</a>, de mayo de 2015: esa silla se copió; en las demás, el cuerpo, la cara, los pies y el color son dibujo a partir de ellas.</li>
+        <li><b>Estatuas de la plaza de la Rotonda:</b> son 31, donde las marca OpenStreetMap; la prensa da otras cuentas. El traje, el bloque de cantera y las matas copian fotos de <a href="https://commons.wikimedia.org/wiki/File:Guadalajara,_Jalisco,_Mexico_(2021)_-_065.jpg">2021</a> y <a href="https://commons.wikimedia.org/wiki/File:Rotonda_de_los_Jaliscienses_Ilustres,_GDL,_JAL_01.jpg">otras más recientes</a>. No llevan cara ni nombre: cuál es quién, la postura, la ropa de cada una y hacia dónde mira son dibujo.</li>
+        <li><b>Caja de agua (avenida Arcos y Agustín Yáñez):</b> en la piedra dice «Aguas de Guadalajara» y «1901». <a href="https://www.informador.mx/jalisco/Guadalajara-Inauguran-intervencion-de-la-escultura-Pajaro-de-Fuego-20230327-0099.html">El Informador</a> cuenta que es obra del ingeniero Gabriel Castaños, para traer a la ciudad el agua de los manantiales de Los Colomos, y la fecha a fines del siglo XIX. El frente se copió de <a href="https://commons.wikimedia.org/wiki/File:Caja_de_agua_de_Guadalajara_en_Plazoleta_La_Gaceta.jpg">una foto de marzo de 2022</a> y el sitio, de OpenStreetMap y la imagen de satélite de Esri. Las medidas son aproximadas; los costados, la parte de atrás, la especie de los árboles y la gente son dibujo.</li>
         <li><b>Glorieta de los Niños Héroes (Glorieta de las y los Desaparecidos):</b> el segundo nombre es el que le dieron familias de personas desaparecidas, según <a href="https://www.telediario.mx/comunidad/glorieta-de-las-y-los-desaparecidos-historia-del-cambio-de-nombre">Telediario</a>; <a href="https://amp.milenio.com/politica/comunidad/ninos-heroes-la-historia-detras-de-su-glorieta">Milenio</a> dice que ahora se le conoce así, y el nombre está en la manta que colgaba ahí en <a href="https://commons.wikimedia.org/wiki/File:Glorieta_de_las_y_los_desaparecidos.jpg">mayo de 2018</a>. El modelo junta esa manta con las fichas de las fotos de 2022 y 2023. Las fichas de búsqueda que cubren la barda y las lonas de la baranda van en blanco a propósito, sin caras, nombres ni textos: en la glorieta son de personas reales. Cuántas hay y dónde va cada una es aproximado. La forma y los colores se copiaron de fotos de Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Ni%C3%B1os.jpg">los cadetes de bronce</a>, de marzo de 2010; <a href="https://commons.wikimedia.org/wiki/File:Glorieta_de_las_y_los_desaparecidos_por_la_noche,_Guadalajara.jpg">la barda y la luz azul y magenta de noche</a>, de marzo de 2022, y <a href="https://commons.wikimedia.org/wiki/File:Roundabout_of_the_disappeared.jpg">la espalda de la columna</a>, de julio de 2023. La mujer de arriba es la Patria con una guirnalda, dice Milenio, y a sus pies un águila devora una serpiente. La columna mide aquí unos 43 metros sobre la calle, calculados con la foto de noche; Milenio le da 50. El lugar de la columna sale de la imagen de satélite de Esri; la explanada llega unos 3.5 metros más lejos que la de verdad, hasta la calle del mapa. El basamento dice «Murieron por la Patria», como en la foto; los nombres de los seis cadetes son sólo marcas, y la gente es inventada.</li>
         <li><b>Parque Agua Azul:</b> el contorno del lago, la concha, las gradas, el mariposario, el teatro, el aviario y el orquideario están donde los pone OpenStreetMap, y el piso de la concha y la isla siguen la imagen de satélite de Esri, igual que el techo, la jardinera y los escalones de la entrada. La forma y los colores se copiaron de fotos de Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Parque_Agua_Azul_entrada_(2).jpg">el patio de la entrada, con su techo, sus escalones y sus dos pisos</a>, de octubre de 2021; <a href="https://commons.wikimedia.org/wiki/File:Parque_Agua_Azul_-_Entrada.jpg">el muro de las letras</a>, <a href="https://commons.wikimedia.org/wiki/File:Miguel_Hidalgo_en_la_entrada_al_Parque_Agua_Azul_II.jpg">la cabeza de Hidalgo, con el muro rayado, los de piedra y la rejilla</a>, <a href="https://commons.wikimedia.org/wiki/File:Parque_Agua_Azul_-_Lago_01.jpg">el lago con su isla</a>, <a href="https://commons.wikimedia.org/wiki/File:Parque_Agua_Azul_-_Calzada.jpg">la calzada de árboles</a> y <a href="https://commons.wikimedia.org/wiki/File:Alex_Lora_en_el_Parque_Agua_Azul_(GDL).jpg">la estatua de Alex Lora</a>, de marzo de 2025; <a href="https://commons.wikimedia.org/wiki/File:Teatro_Experimental_de_Jalisco.jpg">el Teatro Experimental</a> y <a href="https://commons.wikimedia.org/wiki/File:Escultura_La_tragedia_y_la_comedia.jpg">su escultura «La tragedia y la comedia»</a>, de mayo de 2026, y <a href="https://commons.wikimedia.org/wiki/File:Statue_of_Jose_Clemente_Orozco_Parque_Agua_Azul_Guadalajara.jpg">el busto de José Clemente Orozco</a>, de octubre de 2023. La concha, el mariposario, el puente y el techo del aviario, de <a href="https://foodandpleasure.com/parque-agua-azul-guadalajara/">las fotos de Food and Pleasure</a>, que no dicen su fecha. El lago lleva el verde de las fotos de 2025: no dice cómo está hoy su agua. No hallamos foto del orquideario ni de los lados del aviario: son dibujo. También lo son lo que va dentro del mariposario y del aviario, el sitio exacto de la cabeza de Hidalgo, hasta dónde llegan los muros de piedra, el sitio del busto y de los chorros, la gente, el globero, los coches, las bancas y casi todos los árboles. Las medidas de alto se sacaron a ojo.</li>
         <li><b>Palacio Municipal de Guadalajara:</b> el contorno es de OpenStreetMap, y la azotea y el hueco del patio siguen la imagen de satélite de Esri. Las fachadas de Hidalgo y Alcalde y el portal se copiaron de fotos de Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Palacio_Municipal_de_Guadalajara_JAL_01.jpg">la esquina</a>, <a href="https://commons.wikimedia.org/wiki/File:Palacio_municipal_de_Guadalajara,_Jal.,_M%C3%A9x._02.JPG">el escudo y los balcones</a> y <a href="https://commons.wikimedia.org/wiki/File:Los_Arcos_del_Palacio_del_Gobierno_Municipal_por_La_Calle_Alcalde.jpg">el portal de Alcalde</a>. Las alturas salen de la perspectiva de las fotos y pueden fallar uno o dos metros; el escudo está simplificado. Son dibujo las dos fachadas de atrás, los arcos del patio, las puertas del portal y el lugar de cada maceta.</li>

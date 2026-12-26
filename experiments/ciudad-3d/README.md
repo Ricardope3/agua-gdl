@@ -281,6 +281,32 @@ Each new place may add 1.2 ms to a frame on the desktop and 1 ms on the phone's 
 - The trees are sown with `C.siembran` (lists `chapalita` and `chapalita baldio`, the empty lot to the south-east, which the satellite shows as bare ground with trees on its edges).
 - The plan's own kiosk and hut are hidden in code until the next bake of `web/ciudad/`.
 
+## El Pájaro de Fuego and the water box on Avenida Arcos (`web/guadalajara-3d-pajaro.js`, 25 Dec 2026)
+
+- The bird's corners come from one least-squares fit over five photos (three of January 2015, one of March 2022, one press photo of 2023); every slab corner lands within 4 px at 1280 px wide. It gives 12.5 m of height, as the AACA Digital study says, but 21 m from wing to wing where the study says 15: the page prints only the height. The buttress's buried ends and the board marks are by eye.
+- Its place and heading come from Esri's picture, read by eye: allow two metres. The orange-red is the 2023 repaint, from the press; the free photos still show it yellow.
+- The water box copies one frontal photo of March 2022. Its sides, back and roof are drawn. The baked block is hidden in `SOBRAN`; its name label was already on the map (`lugares.py`), so the figure gives none.
+- The stone reads 1901; El Informador says «late 19th century». The page gives both, each with its source.
+
+## Street sculptures: Tototl, Colunga's magos and the Rotonda's statues (`web/guadalajara-3d-esculturas.js`, 25 Dec 2026)
+
+- **Tototl.** One least-squares fit over four photos of the sculptor's model (looked at, never copied into the repo): four prisms on one axis, most corners within 5 px at 744 px wide. Scale, place and heading come from fitting that shape to its outline and its shadow in Esri's picture, which gives 20.3 m; the registry says 20 m, one press report about 10 m. The page says so.
+- **The magos.** Five pieces in the Sala, eight in the Magos Universales; places from Esri, heights and which is tallest from a drone photo of December 2024. Only one whole seat and four heads have free close-up photos: that seat is copied, the other bodies are drawn and the page says so. The sofa, the table and the couch are read from the drone photo alone.
+- **The Rotonda's statues.** 31 points from OpenStreetMap. No face and no name, by rule: never add either. Clothes, poses and headings are drawn.
+- `gc_estatuas` is one figure of 27,000 triangles up close and 1,900 from afar; split it if the plaza gets slow on a phone.
+
+## Andares (`web/guadalajara-3d-andares.js`, 25 Dec 2026)
+
+- Five landmarks share one frame: `u` crosses the boulevard to the east and `v` follows it north, from the ramp's tip (0) to
+  the hotel (310). Outlines: OpenStreetMap ways 974512131 (ramp), 974437607 (hotel), 974512136 and 974512137 (office tower),
+  465331674 (green-roofed block); the mall's blocks, the canopy, the pools and the brick store come from Esri World Imagery,
+  read by eye. Low roofs line up with OpenStreetMap; tall ones lean about 16 m west and 39 m south in that picture.
+- Heights: hotel 173 m, tower 140.7 m (CTBUH). The ramp's top (80 m), the floors and the mall were compared with those two in
+  the architects' photos on ArchDaily (896714 and 915774), which were only looked at: none is in the repo.
+- Made up: the ramp's west side repeats the east one, the mall's fronts that no photo shows, the shops' light, the people.
+- `SOBRAN` in `guadalajara-3d.js` takes the baked buildings away. The other towers around are still the baked ones.
+- The shape can be checked without a browser: `pinta.mjs` (notes, `herramientas/`) draws any landmark from a photo's viewpoint.
+
 ## Place names (`web/guadalajara-3d-lugares.js`, `web/capas-3d/lugares.json`)
 
 Parks, hospitals, museums, markets, temples, monuments, sports grounds, cemeteries and colonias, from OpenStreetMap: `lugares_baja.sh` downloads (one query at a time, about five minutes, into `~/Movies/agua-gdl/ciudad-3d/osm-lugares`), then `lugares.py` writes the data in a second and prints what a listed name no longer finds (`--ve` prints every name).
@@ -449,3 +475,9 @@ far version), `suelo_NAME(e)` (what OpenStreetMap lacks in the patch NAME) and `
 
 **Limits:** heights come from photos with solved cameras and from published figures, so they can be a few metres off; sculptures, signs and ornaments are simplified;
 the statues' faces aren't portraits. The plazas' kiosks, lamps and benches are only the ones the photos showed.
+
+## El cajón «Explorar»
+
+`web/guadalajara-3d-explorar.js` acomoda los botones que ya están en la página: portada de temas con foto, un tema por zonas, buscador sin acentos (por nombre, tema, zona y los otros nombres de `ALIAS`) y «Cerca de lo que ves», los tres lugares más próximos a donde se mira. No copia botones: `data-vista` sale una sola vez por lugar, y las pruebas los cuentan todos aunque estén escondidos.
+
+Un lugar nuevo es una línea `<button type="button" data-vista="…" aria-pressed="false">Nombre</button>` en su `<section>` (el tema) y su `<h4>` (la zona) de `web/guadalajara-3d.html`. Si queda fuera de los temas, sale en «Otros». La portada de cada tema es `data-foto`. La zona se tomó del municipio de la colonia que contiene el punto (las colonias de SIAPA, 25 dic 2026), no a ojo: el centro de la glorieta Chapalita, por ejemplo, cae en Zapopan. «Centro y sus barrios» son los lugares de Guadalajara a menos de kilómetro y medio de la Catedral.
