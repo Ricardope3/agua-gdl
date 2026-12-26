@@ -96,3 +96,5 @@
 2 1297.0,-6631.5 1318.0,-6626.5 1318.0,-6619.0 1297.0,-6624.3
 # Plaza de San Esteban (-2938, 14243)
 2 -2943.5,14250.2 -2932.0,14247.8 -2932.0,14246.6 -2944.0,14248.0
+# la cancha de pasto en el terreno de Carril4tro, que OpenStreetMap trae entero como alberca (correcciones.txt); 6 es cancha
+6 -12692.3,3150.3 -12601.0,3154.4 -12599.6,3116.7 -12692.3,3113.3
