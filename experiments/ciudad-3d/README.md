@@ -376,6 +376,15 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop th
 - **Checked without a browser:** four minutes at three places with real traffic, 0 cars touching anyone and nobody stuck; ordinary traffic near Los Arcos gives the same numbers as before the change.
 - **Not drawn:** the activity stands, the loan-bike desks and the night edition.
 
+## Zoológico Guadalajara (`web/guadalajara-3d-zoologico.js`, `web/guadalajara-3d-fauna.js`, 26 Dec 2026)
+
+- **From OpenStreetMap:** paths, ponds, pens, the train track, the chairlift's 17 points and most buildings (`OSM`, `ANDADOR`, `TREN`, `CABLE`; decimetres, relative). **Read by eye from Esri World Imagery:** the entrance canopy, the works site, the masai roofs, the cages, the curved wall on Calzada Independencia. **From photos on Wikimedia Commons:** the frog-and-monkey fountain, the gate and water wall, the chairs and towers, the safari sign, the flamingos' lake.
+- **Animals:** OSM names the pens of lions, tigers, hippos, elephants, cheetah, puma, giraffes, rhinos and lechwe. The zoo or the press names the other species; which pen each one has, how many there are and what they do is supposed. Four white rhinos arrived in October 2026; the older ones are Indian.
+- **Not drawn, for lack of a clear photo or a recent source:** the train's cars, the safari trucks, the polar bear. A visitor's figure has no real face or name.
+- **Pieces:** `TROZOS`, each with a near and a far version and its own box; one is built per frame. Movements 90–93 (walk, stand, graze, lie) are in the fauna file: phase = 1000 × seed + 10 × reach + stride.
+- **Old houses:** the baked city had 200 houses and roofs inside the zoo. `QUITA` in `guadalajara-3d.js` hides them by the square metre their centre falls in, and `SOBRAN` keeps trees out of ponds, pens and roofs; both go when the city is baked again.
+- **Views:** `#zoologico`, `#zoosafari`, `#skyzoo`, `#zooleones`.
+
 ## Traffic (`web/guadalajara-3d-trafico.js` and `-flujo`, `-peatones`, `-senales`, `-cables`, `-carros`)
 
 ```sh
