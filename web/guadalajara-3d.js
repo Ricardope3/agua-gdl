@@ -824,8 +824,9 @@
     for (const [, L, c] of pend) { if (vivos >= 8) break; if (L["mal" + c] > mal) continue; vivos++; L[c] = true;
       (L.baja ? L.baja(c) : c === "pide" ? abre(`/ciudad/e${L.i}-${L.j}.gz${V}`).then((b) => { L.g = lee(L, b); nSuelo++; }) : c === "pideC" ? abre(`/ciudad/c${L.i}-${L.j}.gz${V}`).then((b) => { L.c = leeTrazos(b, L); nSuelo++; }) : pareja(deLosa(L), L.dist < pisado(L)).then((t) => { L.t = t; nSuelo++; }))
         .then(() => { L["falla" + c] = 0; }).catch((e) => { const n = L["falla" + c] = (L["falla" + c] || 0) + 1; L["mal" + c] = performance.now() + espera(n); setTimeout(() => { sucio = true; }, espera(n) + 100); console.warn(e.message); }).finally(() => { vivos--; L[c] = false; sucio = true; }); }
-    const sobra = (cual, tope, fn) => { const h = losas.filter((L) => L[cual]); if (h.length > tope) h.sort((a, b) => b.dist * (b.vista ? 1 : 3) - a.dist * (a.vista ? 1 : 3)).slice(0, h.length - tope).forEach((L) => { fn(L[cual]); L[cual] = null; }); };
-    sobra("g", Q.losas, suelta); sobra("t", Q.suelos, sueltaPareja); sobra("c", Q.trazos, sueltaTrazos);
+    // se quedan las que hacen falta desde aquí y unas cuantas de reserva, por si uno se voltea
+    const sobra = (cual, tope, fn, radio, cerca, reserva) => { const h = losas.filter((L) => L[cual]); tope = Math.min(tope, reserva + h.filter((L) => L.dist < radio && (L.vista || L.dist < cerca)).length); if (h.length > tope) h.sort((a, b) => b.dist * (b.vista ? 1 : 3) - a.dist * (a.vista ? 1 : 3)).slice(0, h.length - tope).forEach((L) => { fn(L[cual]); L[cual] = null; }); };
+    sobra("g", Q.losas, suelta, Q.ver, atras, chico ? 9 : 30); sobra("t", Q.suelos, sueltaPareja, Q.fino, 900, chico ? 5 : 12); sobra("c", Q.trazos, sueltaTrazos, Q.trazo, 900, chico ? 6 : 14);
     const lejanos = hitos.filter((H) => H.g && !H.toca).sort((a, b) => b.dist - a.dist); while (hitos.filter((H) => H.g).length > Q.hitos && lejanos.length) sueltaHito(lejanos.shift());
     const suelos = parches.filter((S) => S.d).sort((a, b) => b.dist - a.dist); let van = suelos.reduce((a, S) => a + S.parte, 0); while (van > Q.hitos) { const S = suelos.shift(); van -= S.parte; sueltaFotos(S); } };
 
