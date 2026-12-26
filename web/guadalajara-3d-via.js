@@ -4,22 +4,22 @@
 (() => {
   "use strict"; const { PI, sin, cos, sqrt, min, max, abs, hypot, floor } = Math, TAU = PI * 2;
   // ---- movimientos ----
-  // 71 pedalea y 76 espera con un pie en el suelo: 21 y 22 las ruedas, 23 las bielas, 24 lo que no se mueve. La fase es el giro de las bielas; la pierna busca su pedal
-  // 72 patina, 73 va en patineta, 74 trota el perro (1 y 2 sus patas de adelante, 7 y 8 las de atrás, 19 la cola), 75 corre
-  (window.__gestos ||= []).push(`if (m == 71 || m == 76) { float a = m == 76 ? 1.2 : k.z; bool iz = b == 1 || b == 13 || b == 7, de = b == 2 || b == 14 || b == 8;
+  // 81 pedalea y 86 espera con un pie en el suelo: 21 y 22 las ruedas, 23 las bielas, 24 lo que no se mueve. La fase es el giro de las bielas; la pierna busca su pedal
+  // 82 patina, 83 va en patineta, 84 trota el perro (1 y 2 sus patas de adelante, 7 y 8 las de atrás, 19 la cola), 85 corre
+  (window.__gestos ||= []).push(`if (m == 81 || m == 86) { float a = m == 86 ? 1.2 : k.z; bool iz = b == 1 || b == 13 || b == 7, de = b == 2 || b == 14 || b == 8;
     if (b == 21) { v.x += .52; v = gira(v, a * 2., .335); v.x -= .52; } else if (b == 22) { v.x -= .50; v = gira(v, a * 2., .335); v.x += .50; } else if (b == 23) { v.x += .06; v = gira(v, a, .31); v.x -= .06; }
-    else if (b != 24) { if (iz && m == 76) { float y = v.y - .094, z = v.z - .88; v.y = .094 + y * .964 - z * .267; v.z = .88 + z * .964 + y * .267; }
+    else if (b != 24) { if (iz && m == 86) { float y = v.y - .094, z = v.z - .88; v.y = .094 + y * .964 - z * .267; v.z = .88 + z * .964 + y * .267; }
       else if (iz || de) { float q = iz ? 1. : -1., tx = .07 + .16 * q * cos(a), tz = -.60 - .16 * q * sin(a), D = min(.872, sqrt(tx * tx + tz * tz)), fi = atan(-tx, -tz), al = acos((.156 + D * D - .2352) / (.79 * D)), be = acos((.2352 + D * D - .156) / (.97 * D)); if (b > 6) v = gira(v, (al + be) * (b > 12 ? .5 : 1.), .485); v = gira(v, fi - al, .88); }
       else { float w = b == 0 ? smoothstep(.80, 1.02, v.z) : 1.; if (b == 18 || b == 20) v = gira(v, -.30, 1.46); v = gira(v, .42 * w, .88); }
       v.x -= .20; v.z += .05; }
-    if (m == 76) { float y = v.y; v.y = y * .9856 + v.z * .1692; v.z = v.z * .9856 - y * .1692; } }
-  if (m == 72) { bool iz = b == 1 || b == 13 || b == 7, de = b == 2 || b == 14 || b == 8, bi = b == 3 || b == 15 || b == 9 || b == 11, bd = b == 4 || b == 16 || b == 10 || b == 12; float w = max(0., iz ? s : -s), q = iz ? 1. : -1.;
+    if (m == 86) { float y = v.y; v.y = y * .9856 + v.z * .1692; v.z = v.z * .9856 - y * .1692; } }
+  if (m == 82) { bool iz = b == 1 || b == 13 || b == 7, de = b == 2 || b == 14 || b == 8, bi = b == 3 || b == 15 || b == 9 || b == 11, bd = b == 4 || b == 16 || b == 10 || b == 12; float w = max(0., iz ? s : -s), q = iz ? 1. : -1.;
     if (iz || de) { if (b > 6) v = gira(v, (.62 - .50 * w) * (b > 12 ? .5 : 1.), .485); v = gira(v, -.36 + .52 * w, .88); v.y += q * max(0., .88 - v.z) * .46 * w; v.z += .05 * w * max(0., .88 - v.z); }
     else { if (bi || bd) { float g = bi ? s : -s; if (b > 8) v = gira(v, -.70 * (b > 12 ? .5 : 1.), e); v = gira(v, .15 + .55 * g, 1.385); } if (b == 18 || b == 20) v = gira(v, -.22, 1.46); v = gira(v, .34 * (b == 0 ? smoothstep(.80, 1.02, v.z) : 1.), .88); }
     v.y -= .11 * s * min(1.2, max(0., v.z)); v.z += .085 - .036; }
-  if (m == 73) { if (b != 24) { float g = .07 * sin(k.z * .5), z = max(0., v.z - .12); v.y += g * z; v.x += .03 * sin(k.z * .31) * z; } }
-  if (m == 74) { if (b == 1 || b == 2 || b == 7 || b == 8) { float o = f + (b == 1 || b == 8 ? 0. : 3.1416), z = max(0., e - v.z) / max(.05, e); v = gira(v, .52 * sin(o), e); v.z += .055 * max(0., cos(o)) * z; } else if (b == 19) v.y += .55 * max(0., -v.x - e) * sin(f * 1.7); else if (b == 18) v.z += .012 * cos(f * 2. + 1.); if (b != 24) v.z += .010 * cos(f * 2.); }
-  if (m == 75) { bool pi = b == 1 || b == 13 || b == 7, pd = b == 2 || b == 14 || b == 8, iz = b == 3 || b == 15 || b == 9 || b == 11, de = b == 4 || b == 16 || b == 10 || b == 12; float o = pi ? f : f + 3.1416;
+  if (m == 83) { if (b != 24) { float g = .07 * sin(k.z * .5), z = max(0., v.z - .12); v.y += g * z; v.x += .03 * sin(k.z * .31) * z; } }
+  if (m == 84) { if (b == 1 || b == 2 || b == 7 || b == 8) { float o = f + (b == 1 || b == 8 ? 0. : 3.1416), z = max(0., e - v.z) / max(.05, e); v = gira(v, .52 * sin(o), e); v.z += .055 * max(0., cos(o)) * z; } else if (b == 19) v.y += .55 * max(0., -v.x - e) * sin(f * 1.7); else if (b == 18) v.z += .012 * cos(f * 2. + 1.); if (b != 24) v.z += .010 * cos(f * 2.); }
+  if (m == 85) { bool pi = b == 1 || b == 13 || b == 7, pd = b == 2 || b == 14 || b == 8, iz = b == 3 || b == 15 || b == 9 || b == 11, de = b == 4 || b == 16 || b == 10 || b == 12; float o = pi ? f : f + 3.1416;
     if (pi || pd) { if (b > 6) v = gira(v, (.28 + 1.35 * pow(max(0., cos(o + .30)), 1.5)) * (b > 12 ? .5 : 1.), e); v = gira(v, -.16 - .62 * sin(o), .88); } else { if (iz || de) { if (b > 8) v = gira(v, -1.45 * (b > 12 ? .5 : 1.), e); v = gira(v, (iz ? s : -s) * .62 + .12, 1.385); } v = gira(v, .10 * (b == 0 ? smoothstep(.80, 1.02, v.z) : 1.), .88); } v.z += .055 * cos(f * 2. + .5) - .02; }`);
 
   // ---- figuras ----
@@ -103,10 +103,10 @@
     const CARRIL = [{ o: [.42, .20], cada: 19, v: [4.1, 5.3], que: "bici" }, { o: [1.10, .47], cada: 21, v: [2.7, 3.7], que: "lento" }, { o: [1.88, .68], cada: 30, v: [2.6, 3.4], que: "patin" }, { o: [2.82, .86], cada: 15, v: [.95, 1.35], que: "pie" }];
     // cada quien es una lista de [figura, adelante, a la derecha, movimiento, radianes por metro, talla, ropa de arriba, ropa de abajo]
     const quien = (que, n) => { const z = (k) => azar(n * 131 + k * 17 + 7), ropa = (L, k) => L[floor(z(k) * L.length) % L.length], R = ropa(ROPA, 1), P = ropa(PANTALON, 2), t = .94 + .10 * z(3);
-      if (que === "bici") return [[CICLO[floor(z(4) * 6) % 6], 0, 0, 71, 1.5, t, R, ropa(LICRA, 5)]];
-      if (que === "lento") { const nino = z(4) < .42, m = nino ? .66 + .10 * z(3) : t; const L = [[nino ? CHICOS[floor(z(5) * 2) % 2] : CICLO[floor(z(5) * 6) % 6], 0, 0, 71, 1.5 / m, m, R, ropa(LICRA, 6)]]; return L; }
-      if (que === "patin") { const u = z(4); if (u < .22) return [["vta", 0, 0, 73, 1.1, t, R, P]]; if (u < .58) return [[["vpa", "vpb", "vpn"][floor(z(5) * 3) % 3], 0, 0, 72, 1.05, z(5) * 3 >= 2 ? .72 : t, R, ropa(LICRA, 6)]]; return [[z(5) < .5 ? "vca" : "vcb", 0, 0, 75, PI / 1.05, t, R, ropa(LICRA, 6)]]; }
-      const u = z(4); if (u < .34) { const f = floor(z(5) * 3) % 3; return [[["vwa", "vwb", "vwc"][floor(z(6) * 3) % 3], 0, 0, 50, 4.42, .95, R, P], [["vperro", "vchico", "vflaco"][f], .97, .51, 74, [7, 13, 9][f], 1, ropa(PELAJE, 7), BL]]; }
+      if (que === "bici") return [[CICLO[floor(z(4) * 6) % 6], 0, 0, 81, 1.5, t, R, ropa(LICRA, 5)]];
+      if (que === "lento") { const nino = z(4) < .42, m = nino ? .66 + .10 * z(3) : t; const L = [[nino ? CHICOS[floor(z(5) * 2) % 2] : CICLO[floor(z(5) * 6) % 6], 0, 0, 81, 1.5 / m, m, R, ropa(LICRA, 6)]]; return L; }
+      if (que === "patin") { const u = z(4); if (u < .22) return [["vta", 0, 0, 83, 1.1, t, R, P]]; if (u < .58) return [[["vpa", "vpb", "vpn"][floor(z(5) * 3) % 3], 0, 0, 82, 1.05, z(5) * 3 >= 2 ? .72 : t, R, ropa(LICRA, 6)]]; return [[z(5) < .5 ? "vca" : "vcb", 0, 0, 85, PI / 1.05, t, R, ropa(LICRA, 6)]]; }
+      const u = z(4); if (u < .34) { const f = floor(z(5) * 3) % 3; return [[["vwa", "vwb", "vwc"][floor(z(6) * 3) % 3], 0, 0, 50, 4.42, .95, R, P], [["vperro", "vchico", "vflaco"][f], .97, .51, 84, [7, 13, 9][f], 1, ropa(PELAJE, 7), BL]]; }
       if (u < .48) return [["vma", 0, 0, 50, 4.42, .93, R, P], ["vcarr", .67, 0, 0, 0, 1, ropa(LAZO, 7), BL]]; if (u < .64) return [["vpp", 0, .1, 50, 4.42, 1, R, P], ["vni", 0, -.45, 50, 6.1, .70, ropa(ROPA, 7), ropa(PANTALON, 8)]];
       if (!PASAN.length) return [["vwb", 0, 0, 50, 4.42, t, R, P]]; const uno = (k, d) => { const f = PASAN[floor(z(k) * PASAN.length) % PASAN.length], g = G[f], l = (L, o, j) => { const c = L ? L[floor(z(j) * L.length) % L.length] : null; return c ? (typeof c === "number" ? c : tinte(c)) : o; }; return [f, 0, d, g.hace || 49, 4.42, (g.talla || [1])[0] + ((g.talla || [1, 1])[1] - (g.talla || [1])[0]) * z(k + 1), l(g.m1, ropa(ROPA, k + 2), k + 3), l(g.m2, ropa(PANTALON, k + 4), k + 5)]; };
       return u < .84 ? [uno(9, -.28), uno(15, .30)] : [uno(9, 0)]; };
@@ -135,7 +135,7 @@
     const dibuja = (ojo, dt) => { for (const w of W) { for (const K of w.C) for (const p of K.l) { en(q, p.s, w.r, p.i); p.i = max(1, q[4] - 1); p.x = undefined; if (hypot(q[0] - ojo[0], q[1] - ojo[1]) > VER) { p.gira = false; continue; } const hueco = va(w.l0.e), u = max(1.2, va(w.l0.m) - .75 - hueco); en(a, max(0, p.s - 1.6), w.r, p.i > 1 ? p.i - 1 : 1); en(b, min(w.r.largo, p.s + 1.6), w.r, p.i);
           let dx = b[0] - a[0], dy = b[1] - a[1]; const l = hypot(dx, dy) || 1; dx /= l; dy /= l; const la0 = K.g * (hueco + K.c.o[0] + (u - 2.75) * K.c.o[1] + min(.13, .04 + .09 * (u - 2.75)) * sin(p.s * .11 + p.n)); p.la = p.la === null || abs(p.la - la0) > 14 ? la0 : p.la + max(-1.5 * dt, min(1.5 * dt, la0 - p.la)); if (p.gira && abs(p.la - la0) < .5) p.gira = false; const la = p.la, X = (a[0] + b[0]) / 2 * .5 + q[0] * .5 + dy * la, Y = (a[1] + b[1]) / 2 * .5 + q[1] * .5 - dx * la, rumbo = Math.atan2(dy * K.g, dx * K.g); { const f = p.r === undefined ? 0 : ((rumbo - p.r) % TAU + TAU + PI) % TAU - PI; p.r = p.r === undefined ? rumbo : p.r + max(-1.5 * dt, min(1.5 * dt, f)); } p.x = X; p.y = Y; const c = cos(p.r), s = sin(p.r), z = C.altura(X, Y) + .07, d = hypot(X - ojo[0], Y - ojo[1], z - ojo[2]); if (d > 14 && !C.seVe(X - 2, Y - 2, X + 2, Y + 2, z, z + 2.2)) continue;
           const quieto = p.alto > .25;
-          for (const [n, ad, de, h, fm, t, t1, t2] of p.Q) { const hace = !quieto ? h : h === 71 ? 76 : h === 74 || h === 73 || !h ? h : h === 72 ? 72 : h === 75 ? 47 : h; pon(n, X + c * ad + s * de, Y + s * ad - c * de, z, t, c, s, h === 72 && quieto ? 0 : quieto && h === 50 ? 0 : quieto && h === 49 ? 0 : fm === 1.5 / t || h === 71 ? (p.d * fm + p.n) % TAU : p.d * fm + p.n, hace, t1, t2, d); } }
+          for (const [n, ad, de, h, fm, t, t1, t2] of p.Q) { const hace = !quieto ? h : h === 81 ? 86 : h === 84 || h === 83 || !h ? h : h === 82 ? 82 : h === 85 ? 47 : h; pon(n, X + c * ad + s * de, Y + s * ad - c * de, z, t, c, s, h === 82 && quieto ? 0 : quieto && h === 50 ? 0 : quieto && h === 49 ? 0 : fm === 1.5 / t || h === 81 ? (p.d * fm + p.n) % TAU : p.d * fm + p.n, hace, t1, t2, d); } }
         // ---- en cada cruce: letreros, conos, quien cuida y la cuerda, tendida mientras pasan los coches ----
         // donde hay camellón van en el arroyo, pegados a su guarnición
         const orilla = (m, e) => e > .3 ? -min(e + .5, m - .7) : 0;
