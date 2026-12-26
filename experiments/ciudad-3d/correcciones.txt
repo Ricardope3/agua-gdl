@@ -38,3 +38,4 @@
 478186123 9 5 -8259.0,10991.9 364 # sin nombre; 2026-02-18; alberca techada
 1380077826 9 5 4668.4,1599.9 359 # sin nombre; 2026-01-27; alberca techada
 747421660 9 5 46.9,-5890.6 355 # Alberca COMUDE Guadalajara, UD48; 2026-05-04; alberca techada
+475208376 9 5 17528.3,-16996.0 334 # sin nombre; 2026-04-09; alberca techada
