@@ -346,6 +346,9 @@ class Hito:
     def jardinera(s, x, y, r=1.1, h=.7, mat='cantera_f', planta='flores', arbol=0):
         s.torno([(r * .8, 0), (r * .86, h * .3), (r, h * .8), (r * 1.06, h * .86), (r * 1.06, h), (r * .88, h)], mat, x, y, n=14, filo=30); s.bulto(x, y, h * .92, r * .92, r * .92, .34, planta, 10, 4)
         if arbol: s.arbolito(x, y, arbol)
+    def sembrado(s, x, y, h, mat='follaje', semilla=1, copa=.34):
+        """Un árbol que no se hornea: queda anotado en s.siembra (en metros del modelo) y lo pone la página, con los suyos (arboles_fuera.py)."""
+        T = s.T; s.__dict__.setdefault('siembra', []).append((T[4] + T[0] * x + T[1] * y, T[5] + T[2] * x + T[3] * y, T[6], h * T[7], copa, mat))
     def arbolito(s, x, y, h, mat='follaje', semilla=1, copa=.34):
         """Árbol de cerca: tronco con ramas y copa de bultos desiguales."""
         az = np.random.default_rng(semilla + int(abs(x) * 13 + abs(y) * 7)); r = h * copa; s.tubo([(x, y, 0), (x + .06, y, h * .25), (x, y + .08, h * .5)], [h * .028, h * .022, h * .015], 'tronco', 6, False)

@@ -3,7 +3,7 @@
 window.__vida = async (C) => {
   "use strict";
   const { gl, cam, altura, quieto, chico } = C, { J, rutas, franjas } = await window.__calles(C);
-  const Q = chico ? { ver: 1300, tira: 1500, traste: 420, coches: 80, gente: 260, radio: 360, cerca: 90, porra: 12000, marcha: 260, verPorra: 700 } : { ver: 2300, tira: 3000, traste: 950, coches: 330, gente: 1500, radio: 760, cerca: 210, porra: 26000, marcha: 850, verPorra: 1400 }; C.nivela(Q, { gente: [.3, .5, .8, 1], traste: [.4, .6, .8, 1] });
+  const Q = chico ? { ver: 1300, tira: 1500, traste: 420, coches: 80, gente: 260, radio: 360, cerca: 90, porra: 3800, marcha: 260, verPorra: 700 } : { ver: 2300, tira: 3000, traste: 950, coches: 330, gente: 1500, radio: 760, cerca: 210, porra: 26000, marcha: 850, verPorra: 1400 }; C.nivela(Q, { gente: [.3, .5, .8, 1], traste: [.4, .6, .8, 1] });
   const lim = (x, a, b) => Math.min(b, Math.max(a, x)), azar = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }, TAU = Math.PI * 2;
   let semilla = 7; const dado = () => azar(semilla++), elige = (l) => l[Math.floor(dado() * l.length)];
 
@@ -44,7 +44,7 @@ window.__vida = async (C) => {
   { const h = hoja(), B = [.74, .37, .22]; h.tubo(0, 0, 0, .44, .27, .37, 10, B); h.tubo(0, 0, .44, .56, .43, .43, 10, [.81, .43, .27]); h.tubo(0, 0, .56, .566, .36, .36, 10, [.38, .27, .20]); FIG.maceta = h; } // de barro; la planta la pone guadalajara-3d-arboles.js
   { const h = hoja(), V = [.17, .22, .28], L = [1, .95, .8], R = [.85, .16, .12]; // coche sencillo, para los que van lejos
     h.prisma([[-2.2, -.88], [2.2, -.88], [2.2, .88], [-2.2, .88]], [[-2.15, -.86], [2.1, -.86], [2.1, .86], [-2.15, .86]], .28, .92, [1, 1, 1], T1); h.prisma([[-1.75, -.8], [1.1, -.8], [1.1, .8], [-1.75, .8]], [[-1.35, -.66], [.45, -.66], [.45, .66], [-1.35, .66]], .92, 1.42, V); h.caja(-.45, 0, 1.42, 1.75, 1.3, .06, [.97, .97, .97], T1); for (const x of [-1.35, 1.35]) h.caja(x, 0, 0, .66, 1.72, .62, [.13, .13, .15]); for (const y of [-.6, .6]) { h.caja(2.17, y, .6, .1, .34, .16, L, LUZ); h.caja(-2.18, y, .62, .1, .34, .16, R, LUZ); } FIG.cochito = h; }
-  // de la afición sólo se ve de la cintura para arriba
+  // de la afición, sentada en las gradas, se ve sobre todo de la cintura para arriba
   for (const [n, m] of [["hincha", RAYAS], ["hincha2", T1]]) { const h = hoja(); h.caja(0, 0, .45, .3, .36, .4, [.17, .22, .42]); h.prisma([[-.12, -.2], [.12, -.2], [.12, .2], [-.12, .2]], [[-.13, -.24], [.13, -.24], [.13, .24], [-.13, .24]], .85, 1.42, [1, 1, 1], m); for (const [s, p] of [[1, 3], [-1, 4]]) h.caja(0, s * .3, .85, .11, .11, .52, PIEL, FIJO, p, 1.36); h.tubo(0, 0, 1.42, 1.72, .13, .12, 5, PIEL); h.tubo(-.03, 0, 1.66, 1.8, .15, .1, 5, PELO); FIG[n + "_2"] = h;
     const c = hoja(), W = [1, 1, 1], J = [.20, .26, .44], manga = m === RAYAS ? [.80, .13, .17] : W, tm = m === RAYAS ? FIJO : T1, aro = (z, a, b) => Array.from({ length: 10 }, (_, i) => { const t = (i + .5) * Math.PI / 5, x = Math.cos(t), y = Math.sin(t); return [Math.sign(x) * Math.abs(x) ** .8 * a, Math.sign(y) * Math.abs(y) ** .8 * b, z]; }), T = [[.80, .125, .165], [.98, .125, .160], [1.20, .135, .195], [1.34, .125, .215], [1.42, .085, .150], [1.46, .06, .07]].map((r) => aro(...r));
     for (let j = 1; j < T.length; j++) for (let i = 0; i < 10; i++) { const k = (i + 1) % 10; c.cuad(T[j - 1][i], T[j - 1][k], T[j][k], T[j][i], j === 5 && m === RAYAS ? [.17, .22, .42] : W, j === 5 && m === RAYAS ? FIJO : m); }
@@ -236,7 +236,8 @@ window.__vida = async (C) => {
   // ---- dibujo ----
   let cual = new Float32Array(3), listos = [], cuando = 0;
   const cerca = () => prende && cam.d < Q.ver;
-  const avanza = (t, dt) => { if (!cerca()) return false; if (Math.hypot(cam.x - mx, cam.y - my) > 45 || !ultimo) reune(); const q = Math.min(.1, (t - ultimo) / 1000); if (!anda) { ultimo = t; return false; } if (chico && t - ultimo < 30) return false; ultimo = t; T += q; mueve(q); return true; };
+  let oscuro = false;
+  const avanza = (t, dt) => { if (!cerca()) return false; if (Math.hypot(cam.x - mx, cam.y - my) > 45 || !ultimo || oscuro !== C.noche > .5) { oscuro = C.noche > .5; reune(); } const q = Math.min(.1, (t - ultimo) / 1000); if (!anda) { ultimo = t; return false; } if (chico && t - ultimo < 30) return false; ultimo = t; T += q; mueve(q); return true; };
   // las obras son parte de la ciudad: se quedan aunque se apague la gente o la cámara se aleje
   const pinta = ({ vp, ojo, noche }) => { cual = ojo; const calle = prende && cam.d <= Q.tira * 1.4; const ahora = performance.now(); let hechos = 0, falta = false;
     if (ahora - cuando > 200) { cuando = ahora; listos = [...cuadros.values()].filter((q) => (q.d = Math.hypot(Math.max(q.x - ojo[0], 0, ojo[0] - q.x - LADO), Math.max(q.y - ojo[1], 0, ojo[1] - q.y - LADO), ojo[2] - altura(ojo[0], ojo[1]))) < Q.tira).sort((a, b) => a.d - b.d); for (const q of cuadros.values()) if (q.hecho && q.d > Q.tira * 1.6) suelta(q); }
