@@ -158,7 +158,7 @@
     // afuera, por tramos: jacarandas en flor y luego verdes, como en las fotos
     for (let g = 4, i = 0; g < 358; i++) { const [x, y] = pol(58.25 + .3 * (d(i + 40) - .5), g), verde = Math.sin(g * G * 5 + .6) + .5 * Math.sin(g * G * 11) > .35; if (lejos(x, y, 1.4) && !junto(x, y, 2.6) && !CAMINOS.some((c) => Math.hypot(x - c.x1 * 1.1, y - c.y1 * 1.1) < 3)) ARB.push([x, y, 9 + 3.4 * d(i + 41), verde ? "laurel" : "jacaranda", 4.6 + 1.1 * d(i + 42)]); g += !verde && d(i + 43) < .22 ? 1.9 : 8.5 + 4.5 * d(i + 44); }
     // el lote de enfrente, al sureste, es un baldío de verdad: en la foto aérea trae árboles en las orillas y matorral adentro
-    const LOTE_ = [[-5516, -470, 10, "laurel", 5.6], [-5503, -480, 9, "laurel", 5], [-5547, -513, 9, "laurel", 4.8], [-5549, -526, 7, "tabachin", 3.8], [-5490, -566, 12, "laurel", 7], [-5498, -574, 11, "laurel", 6.4], [-5494, -588, 9, "laurel", 5], [-5523, -592, 8, "laurel", 4.6], [-5545, -603, 11, "laurel", 6.2], [-5536, -598, 8, "jacaranda", 4.2], [-5556, -572, 6, "laurel", 3.2]];
+    const LOTE_ = [[-5507.5, -473.2, 10, "laurel", 5.6], [-5503, -480, 9, "laurel", 5], [-5547, -513, 9, "laurel", 4.8], [-5549, -526, 7, "tabachin", 3.8], [-5490, -566, 12, "laurel", 7], [-5498, -574, 11, "laurel", 6.4], [-5494, -588, 9, "laurel", 5], [-5523, -592, 8, "laurel", 4.6], [-5545, -603, 11, "laurel", 6.2], [-5536, -598, 8, "jacaranda", 4.2], [-5556, -572, 6, "laurel", 3.2]];
     C.siembran?.push((q) => q.siembra("chapalita", ARB.map(([x, y, h, k, r], i) => [X + x, Y + y, null, h, k, r, d(i + 60) * 1.5])));
     C.siembran?.push((q) => q.siembra("chapalita baldio", LOTE_.map(([x, y, h, k, r], i) => [x, y, null, h, k, r, d(i + 90) * 1.5])));
 
