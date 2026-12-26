@@ -1,6 +1,6 @@
 """Qué cubre el suelo fuera de la ciudad, para que /guadalajara-3d pinte el monte de la barranca, La Primavera y los cerros donde está.
-  python3 experiments/ciudad-3d/monte.py [CARPETA] [--baja] [--fuera]     (CARPETA: ~/Movies/agua-gdl/ciudad-3d/sentinel-oct-nov-2026)
-Sentinel-2 L2A (Copernicus), las cuatro fechas despejadas del 23 de octubre al 14 de noviembre de 2026: el monte recién pasadas las lluvias, igual que las presas de humedales.py. La mediana de las cuatro, a 20 m.
+  python3 experiments/ciudad-3d/monte.py [CARPETA] [--baja] [--fuera]     (CARPETA: ~/Movies/agua-gdl/ciudad-3d/sentinel-ago-2026)
+Sentinel-2 L2A (Copernicus), seis fechas del 25 de julio al 26 de agosto de 2026, en plenas lluvias, que es como se pinta la barranca (Ricardo, 25 de diciembre de 2026); las nubes se quitan y queda la mediana, a 20 m. Hasta ese día era del 23 de octubre al 14 de noviembre, ya más seco.
 Con --baja trae lo que falte de Earth Search (Element 84). Las copas, de Meta y WRI (mapa-5m/ciudad/chm25.u8). Escribe web/ciudad-monte.webp y ciudad-monte-m.webp (teléfono, a 40 m), con el mismo cuadro que base.webp:
 rojo, NDVI de 0 a 1; verde, qué tan claro es el suelo y, casi en cero, dónde se ve agua; azul, qué parte cubren árboles de 3 m o más y, en el agua, qué tan café va.
 Con --fuera hace ciudad-monte-f.webp, el relieve de alrededor (84 por 114 km, a 80 m), sin las copas: ahí el azul se estima del NDVI."""
@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as nd
 B = '/Applications/Postgres.app/Contents/Versions/latest/bin/'; X0, Y0, X1, Y1, P = (636000, 2212000, 720000, 2326000, 80) if (F := '--fuera' in sys.argv) else (645000, 2255000, 694000, 2303000, 20); W, H = (X1 - X0) // P, (Y1 - Y0) // P
-a = [x for x in sys.argv[1:] if x[0] != '-']; D = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/sentinel-oct-nov-2026').expanduser(); C = Path('~/Movies/agua-gdl/ciudad-3d/mapa-5m/ciudad').expanduser(); WEB = Path(__file__).resolve().parents[2] / 'web'
-SUF = '-f' if F else ''; FECHAS, BANDAS = ('2026-10-23', '2026-11-02', '2026-11-07', '2026-11-14'), ('red', 'green', 'blue', 'nir', 'swir16')
+a = [x for x in sys.argv[1:] if x[0] != '-']; D = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/sentinel-ago-2026').expanduser(); C = Path('~/Movies/agua-gdl/ciudad-3d/mapa-5m/ciudad').expanduser(); WEB = Path(__file__).resolve().parents[2] / 'web'
+SUF = '-f' if F else ''; FECHAS, BANDAS = ('2026-07-25', '2026-08-04', '2026-08-14', '2026-08-19', '2026-08-24', '2026-08-26'), ('red', 'green', 'blue', 'nir', 'swir16')
 def baja():
     D.mkdir(parents=True, exist_ok=True); q = dict(collections=['sentinel-2-c1-l2a'], bbox=[-103.70, 19.99, -102.88, 21.04] if F else [-103.62, 20.38, -103.14, 20.83], datetime=f'{FECHAS[0]}T00:00:00Z/{FECHAS[-1]}T23:59:59Z', limit=200)
     f = json.load(urllib.request.urlopen(urllib.request.Request('https://earth-search.aws.element84.com/v1/search', json.dumps(q).encode(), {'Content-Type': 'application/json'}), timeout=60))['features']
@@ -27,7 +27,8 @@ warnings.simplefilter('ignore'); q = {b: [] for b in BANDAS}
 for d in FECHAS:
     m = np.isin(lee(d, 'scl'), (0, 1, 3, 8, 9, 10))   # sin dato, nube o sombra de nube
     for b in BANDAS: v = lee(d, b) * 1e-4 - .1; v[m] = np.nan; q[b].append(v)
-ndvi = np.nanmedian([(n - r) / (n + r) for n, r in zip(q['nir'], q['red'])], 0); m = {b: np.nanmedian(v, 0) for b, v in q.items()}; assert F or not np.isnan(ndvi).any(); print('sin dato', np.isnan(ndvi).mean().round(4))
+ndvi = np.nanmedian([(n - r) / (n + r) for n, r in zip(q['nir'], q['red'])], 0); m = {b: np.nanmedian(v, 0) for b, v in q.items()}; hueco = np.isnan(ndvi); print('sin dato', hueco.mean().round(5)); assert F or hueco.mean() < .004, 'faltan fechas despejadas'
+if not F and hueco.any(): i = tuple(nd.distance_transform_edt(hueco, return_distances=False, return_indices=True)); ndvi = ndvi[i]; m = {k: v[i] for k, v in m.items()}   # con nube en todas las fechas: lo del punto despejado más cercano
 luz = m['red'] * .3 + m['green'] * .59 + m['blue'] * .11
 def cuadros(f, op): v = np.memmap(C / f, np.uint8, 'r', shape=(19200, 19600)); return np.concatenate([op(v[i:i + 1600]).reshape(200, 8, W, 8).mean((1, 3)) for i in range(0, 19200, 1600)])
 if F: ndvi = np.nan_to_num(ndvi); luz = np.nan_to_num(luz); copa, agua, casa = np.clip((ndvi - .58) / .24, 0, 1) * .8, nd.uniform_filter((np.nan_to_num(m['green']) > np.nan_to_num(m['nir'])) * 1., 1), ndvi * 0
