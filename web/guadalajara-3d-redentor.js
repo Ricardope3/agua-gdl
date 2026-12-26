@@ -42,7 +42,7 @@
       for (const v of H) { dovelas(R, v.c, .72, 14.25, .72, .24, det ? 6 : 2, .09, e + v.c * 9); for (const s of [-1, 1]) { caja(R, v.c + s * .45 - .1, v.c + s * .45 + .1, 12.42, 14.1, -.05, 0, por(PIE, 1.06)); caja(R, v.c + s * .46 - .14, v.c + s * .46 + .14, 14.08, 14.28, -.13, 0, por(PIE, 1.12)); } caja(R, v.c - .36, v.c + .36, 12.42, 12.52, -.1, .5, por(PIE, 1.25)); }
       caja(R, -.05, L + .05, 15.75, 15.9, -.07, 0, por(PIE, 1.08)); }
     { const q = .04; h.cuad([0, 0, 12.44], [T, 0, 12.44], [T, D, 12.44], [0, D, 12.44], por(PIE, .7)); h.cuad([q, q, ze - .1], [q, D - q, ze - .1], [T - q, D - q, ze - .1], [T - q, q, ze - .1], SOM); }
-    // un faldón de lámina acanalada: de la orilla A–B a la punta (o al lomo)
+    // un faldón de lámina acanalada: de la orilla A-B a la punta (o al lomo)
     const faldon = (A, B, Cc, Dd, k, paso, i0) => { const mez = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), n = det ? max(3, round(hypot(B[0] - A[0], B[1] - A[1]) / paso)) : 1; for (let i = 0; i < n; i++) { const a = mez(A, B, i / n), b = mez(A, B, (i + 1) / n), c = mez(Dd, Cc, (i + 1) / n), d = mez(Dd, Cc, i / n), u = por(k, (i % 2 ? .97 : 1.02) + .03 * al(i0 + i)); hypot(c[0] - d[0], c[1] - d[1]) < .01 ? h.tri(a, b, c, u) : h.cuad(a, b, c, d, u); } };
     { const s = .62, zq = 16.35, E = [[-s, -s, zq], [T + s, -s, zq], [T + s, D + s, zq], [-s, D + s, zq]], p = [T / 2, D / 2, 19.1]; for (let i = 0; i < 4; i++) { const a = E[i], b = E[(i + 1) % 4]; faldon(a, b, p, p, OXI, .3, i * 30); h.cuad([a[0], a[1], zq - .14], [b[0], b[1], zq - .14], b, a, SOM); } h.cuad(...E.map((e) => [e[0], e[1], zq - .12]).reverse(), por(SOM, .8));
       // la cruz con su veleta
