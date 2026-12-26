@@ -2,8 +2,9 @@
 // Dónde y qué tan tupido lo dice el satélite (ciudad-monte-m.webp, experiments/ciudad-3d/monte.py: Sentinel-2 y las copas de Meta y WRI, 40 m por punto); el lugar exacto de cada mata es dibujo.
 window.__monte = async (C) => {
   const im = await createImageBitmap(await C.siembra()), W = im.width, H = im.height, l = document.createElement("canvas"); l.width = W; l.height = H; const g = l.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); im.close();
-  const D = g.getImageData(0, 0, W, H).data, V = new Uint8Array(W * H), T = new Uint8Array(W * H); for (let i = 0; i < V.length; i++) { V[i] = D[4 * i]; T[i] = D[4 * i + 2]; } l.width = 0;
-  const { hypot, floor, min, max, abs } = Math, LC = 125, PASO = 7.2, N = floor(LC / PASO), CERCA = C.chico ? 130 : 420, MEDIO = C.chico ? 1e9 : 1000, R = C.chico ? 430 : 1900, TOPE = C.chico ? 70 : 800, puestas = new Map(), sube = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const D = g.getImageData(0, 0, W, H).data, V = new Uint8Array(W * H), T = new Uint8Array(W * H), G = new Uint8Array(W * H).fill(255); for (let i = 0; i < V.length; i++) { V[i] = D[4 * i]; T[i] = D[4 * i + 2]; } l.width = 0;
+  for (let i = 0; i < V.length; i++) if (T[i] > 115 && D[4 * i + 1] < 70) for (let b = -3; b < 4; b++) for (let a = -3; a < 4; a++) { const k = i + b * W + a; if (T[k] > 115) G[k] = D[4 * k + 1]; } // agua segura y lo que la rodea: el bosque tupido también es oscuro, pero nunca tanto
+  const { hypot, floor, min, max, abs } = Math, LC = 125, PASO = C.chico ? 7.2 : 8.2, N = floor(LC / PASO), CERCA = C.chico ? 130 : 420, MEDIO = C.chico ? 1e9 : 1000, R = C.chico ? 430 : 1900, TOPE = C.chico ? 70 : 800, puestas = new Map(), sube = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const dado = (x, y) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return () => { n = Math.imul(n ^ n >>> 15, 2246822519) + 1013904223 | 0; return (n >>> 0) / 4294967296; }; };
   const lee = (A, x, y) => { const u = max(0, min(W - 1.001, (x + 27000) / 49000 * W - .5)), v = max(0, min(H - 1.001, (16500 - y) / 48000 * H - .5)), i = floor(u), j = floor(v), a = u - i, b = v - j, k = j * W + i; return ((A[k] * (1 - a) + A[k + 1] * a) * (1 - b) + (A[k + W] * (1 - a) + A[k + W + 1] * a) * b) / 255; };
   const urbe = (x, y) => { const d = C.construido(), i = floor((x + 27000) / 120), j = floor((16500 - y) / 120); return i < 0 || j < 0 || i > 407 || j > 399 ? 0 : d[j * 408 + i] / 255; };
@@ -17,13 +18,15 @@ window.__monte = async (C) => {
   const losa = (x, y) => C.losas.find((L) => x >= L.x && x < L.x + L.ancho && y <= L.y && y > L.y - C.LADO);
   // ni en los predios que dibuja otra capa (C.libres), con dos metros para la copa
   const ajeno = (x, y) => [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => C.ajeno(x + a, y + b, true));
+  // el Santiago: por donde el satélite ve agua no hay matas, ni con la copa encima
+  const enRio = (x, y, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => lee(G, x + a, y + b) < .40);
   const planta = (i, j, lejos) => { const x0 = i * LC, y0 = j * LC, L = losa(x0 + 1, y0 + 1); if (!L) return []; if (L.conC && !L.c) return null;
     const a = dado(i, j), S = []; let no; for (let n = 0; n < N; n++) for (let m = 0; m < N; m++) { const x = x0 + (m + .1 + .8 * a()) * PASO, y = y0 + (n + .1 + .8 * a()) * PASO, s = a(), h0 = a(), f = a(); if (lejos === 1 ? m + n & 1 : lejos && (m | n) & 1) continue;
       const v = lee(V, x, y), t = lee(T, x, y); if (s > sube(.44, .62, v) * .92 + .05 * sube(.26, .40, v) || urbe(x, y) > .24) continue; no ||= ocupa(L, x0, y0); if (no(x - x0, y - y0) || ajeno(x, y)) continue;
       const z = C.altura(x, y); if (hypot(C.altura(x + 9, y) - z, C.altura(x, y + 9) - z) > 11 + 5 * f) continue; // en el paredón, casi nada
-      const alto = f < t * 1.15, h = alto ? 5.2 + 6.4 * h0 * (.5 + t) : 2.3 + 2.4 * h0; S.push([x, y, z - .15, h, 0, (alto ? .46 * h : 1.9 + 1.7 * a()) * (lejos > 1 ? 1.75 : lejos ? 1.3 : 1), 8]);
+      const alto = f < t * 1.15, h = alto ? 5.2 + 6.4 * h0 * (.5 + t) : 2.3 + 2.4 * h0; S.push([x, y, z - .15, h, 0, (alto ? .46 * h : 1.9 + 1.7 * a()) * (lejos > 1 ? 1.75 : lejos ? 1.3 : 1) * (C.chico ? 1 : 1.1), 8]);
       if (!lejos && h0 + f < (C.chico ? .55 : 1.25)) { const X = x + 3.4 * (a() - .5) + 2, Y = y + 3.4 * (a() - .5) + 2; if (X < x0 + LC && Y < y0 + LC && !no(X - x0, Y - y0) && !ajeno(X, Y)) S.push([X, Y, C.altura(X, Y) - .2, 1.3 + 1.5 * s, 12, 1.1 + 1.1 * h0, 8]); } } // y abajo, el matorral bajo
-    return S; };
+    return S.filter((q) => !enRio(q[0], q[1], q[5])); };
   let ojo = null, ux = 1e9, uy = 0, cola = [], nueva = false, predios = C.libres.length;
   const reparte = (A, ox, oy) => { const quiere = new Map(), r = Math.ceil(R / LC), ci = floor(ox / LC), cj = floor(oy / LC); for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) { const x = (i + .5) * LC, y = (j + .5) * LC, d = hypot(x - ox, y - oy); if (d < R && max(lee(V, x, y), lee(V, x - 40, y - 40), lee(V, x + 40, y + 40), lee(V, x - 40, y + 40), lee(V, x + 40, y - 40)) > .34) quiere.set(i + "," + j, [d, i, j, d > MEDIO ? 2 : d > CERCA ? 1 : 0]); }
     for (const [k, p] of puestas) { const q = quiere.get(k); if (!q && hypot((p[0] + .5) * LC - ox, (p[1] + .5) * LC - oy) > R + 150) { A.siembra("monte" + k); puestas.delete(k); } else if (q && (p[2] === q[3] || abs(q[0] - CERCA) < 60 || abs(q[0] - MEDIO) < 90)) quiere.delete(k); }
