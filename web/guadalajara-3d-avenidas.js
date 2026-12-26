@@ -20,7 +20,7 @@ window.__letreros = async (C) => {
   return (si, puestos, { ancho, alto, piso }) => { turno++; lugares?.(0, si, puestos, { ancho, alto, piso });
     const calles = si && cam.d < 15000; if (!calles) lugares?.(1, si, puestos, { ancho, alto, piso });
     if (calles) { const R = Math.min(cam.d * (cam.a < .35 ? 1.1 : 1.7), 11000), minima = cam.d > 7000 ? 9 : cam.d > 2600 ? 8 : 7, paso = 2 ** Math.round(Math.log2(Math.max(90, cam.d * .42))), can = [];
-      if (!C.ocultos.has("calle")) for (const q of rutas) { if (q.clase < minima || q.caja[0] > cam.x + R || q.caja[2] < cam.x - R || q.caja[1] > cam.y + R || q.caja[3] < cam.y - R) continue;
+      if (!C.ocultos.has("calle") && !C.hondo?.()) for (const q of rutas) { if (q.clase < minima || q.caja[0] > cam.x + R || q.caja[2] < cam.x - R || q.caja[1] > cam.y + R || q.caja[3] < cam.y - R) continue;
         let i = 1; for (let s = Math.min(q.largo / 2, paso / 2); s < q.largo; s += paso) { while (q.s[i] < s) i++; const k = (s - q.s[i - 1]) / (q.s[i] - q.s[i - 1] || 1), x = q.p[2 * i - 2] + (q.p[2 * i] - q.p[2 * i - 2]) * k, y = q.p[2 * i - 1] + (q.p[2 * i + 1] - q.p[2 * i - 1]) * k, D = Math.hypot(x - cam.x, y - cam.y); if (D < R) can.push([D * (q.clase > 8 ? .55 : q.clase > 7 ? .8 : 1.1), x, y, q, i, s]); } }
       can.sort((a, b) => a[0] - b[0]); const ya = []; let n = 0;
       for (const [, x, y, q, i, s] of can) { if (n >= MAX) break; const t = J.nombres[q.nombre]; if (ya.some((e) => e[0] === t && Math.hypot(e[1] - x, e[2] - y) < paso * .8)) continue;
@@ -31,7 +31,7 @@ window.__letreros = async (C) => {
         const h = e.w / 2 + 3, nc = Math.ceil(h / 9), cajas = Array.from({ length: nc + 1 }, (_, i) => 2 * i / nc - 1).map((f) => [a[0] + vx * h * f - 9, a[1] + vy * h * f - 9, a[0] + vx * h * f + 9, a[1] + vy * h * f + 9]); if (!libre(cajas, puestos, ancho, alto, piso)) continue;
         puestos.push(...cajas); ya.push([t, x, y, a[0], a[1]]); n++; e.turno = turno; e.el.style.transform = `translate(${(a[0] - e.w / 2).toFixed(1)}px,${a[1].toFixed(1)}px) rotate(${Math.atan2(vy, vx).toFixed(3)}rad)`; }
       lugares?.(1, si, puestos, { ancho, alto, piso });
-      if (cam.d < 800 && !C.ocultos.has("fonda")) { const cerca = []; J.comida.forEach((c, i) => { const D = Math.hypot(c[1] - cam.x, c[2] - cam.y); if (D < cam.d * 1.15 && !C.sinFonda?.(c[1], c[2])) cerca.push([D, i]); }); cerca.sort((a, b) => a[0] - b[0]); let k = 0;
+      if (cam.d < 800 && !C.ocultos.has("fonda") && !C.hondo?.()) { const cerca = []; J.comida.forEach((c, i) => { const D = Math.hypot(c[1] - cam.x, c[2] - cam.y); if (D < cam.d * 1.15 && !C.sinFonda?.(c[1], c[2])) cerca.push([D, i]); }); cerca.sort((a, b) => a[0] - b[0]); let k = 0;
         for (const [, i] of cerca) { if (k >= FONDAS) break; const [t, x, y] = J.comida[i], a = pantalla(x, y, altura(x, y) + 4); if (!a || C.tras?.(x, y, altura(x, y) + 4)) continue; const e = pon("f" + i, t, "fonda"), cajas = [[a[0] - 9, a[1] - 11, a[0] + e.w + 3, a[1] + 11]]; if (!libre(cajas, puestos, ancho, alto, piso)) continue; puestos.push(...cajas); k++; e.turno = turno; e.el.style.transform = `translate(${a[0].toFixed(1)}px,${a[1].toFixed(1)}px)`; } } }
     for (const [k, e] of vivos) { const ve = e.turno === turno; if (ve !== e.ve) { e.el.classList.toggle("ve", ve); e.ve = ve; } if (!ve && turno - (e.turno || (e.turno = turno - 1)) > 90) { e.el.remove(); vivos.delete(k); } } };
 };
