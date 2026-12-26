@@ -144,5 +144,5 @@
       pon(29.62, 77.6, rumbo(-.16, -1), "cano", { hace: "sirve" }); pon(25.9, 75.1, rumbo(-.7, -.7), "senora", { hace: "aguarda" }); pon(10.75, 56.5, rumbo(.96, -.27), "senor", { hace: "sentado", asiento: .46 }); });
     (window.__puestos ||= []).push({ sitios: [[29.6, 63.6, .4, "pareja", 5], [17.3, 61.5, 2.2, "foto", 3], [15.2, 51.2, 1.2, "familia", 7], [28.6, 49.2, 2.6, "solo", 2], [17.6, 67.2, .2, "trio", 9]] }); });
 
-  return [{ n: "tem_esquinas", hace: plaza, x: X0, y: Y0, a: PI / 2, r: 55, alto: 4.2, nombre: "Plaza de las 9 Esquinas", punta: [1.3, -9, .6], marco: [-34, 17, -38, 40], bulto: [[-14, -11, 8, 9.7], [-15, 12, 9, 6.4], [-16, 27, 10, 11], [5.5, 28, 6, 10.3], [-5, -29.5, 7, 10.2], [-26, -20, 6, 5.5]], muros: [], luz: [...LAMPARAS.map(([x, y]) => [x - X0, y - Y0, 9, 1.1]), [5, 17, 6, 1.2], [-10, -2, 5, .5]] }];
+  return [{ n: "tem_esquinas", hace: plaza, x: X0, y: Y0, a: PI / 2, r: 55, alto: 4.2, nombre: "Plaza de las 9 Esquinas", punta: [-3, 9, .3], marco: [-34, 17, -38, 40], bulto: [[-14, -11, 8, 9.7], [-15, 12, 9, 6.4], [-16, 27, 10, 11], [5.5, 28, 6, 10.3], [-5, -29.5, 7, 10.2], [-26, -20, 6, 5.5]], muros: [], luz: [...LAMPARAS.map(([x, y]) => [x - X0, y - Y0, 9, 1.1]), [5, 17, 6, 1.2], [-10, -2, 5, .5]] }];
 });
