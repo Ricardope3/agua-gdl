@@ -213,6 +213,14 @@ Each new place may add 1.2 ms to a frame on the desktop and 1 ms on the phone's 
 - **One exception, the Feria del Cartón:** switched on, it adds up to 1.4 ms inside the aisle on the desktop (0.6 ms on the phone's screen), because there the stalls fill the screen on both sides. It was accepted on
   25 Dec 2026 because it stays off until someone turns it on; off, it adds 0.0 to 0.1 ms.
 
+## Wild land: the canyon, the hills and the woods (`monte.py`, `web/guadalajara-3d-monte.js`)
+
+- `monte.py` takes the median of four clear Sentinel-2 dates (23 October, 2, 7 and 14 November 2026: just after the rains) and Meta/WRI's canopy heights. Red: NDVI. Green: how light the ground is. Blue: tree cover or, on water, how brown it is. `ciudad-monte.webp` (20 m, 1166 KB) is for computers, `ciudad-monte-m.webp` (40 m, 320 KB) for phones and for planting, `ciudad-monte-f.webp` (80 m, 233 KB, from `--fuera`) for the relief around the city, where tree cover is estimated from NDVI. No bake needed.
+- The ground shader (`monte` in `guadalajara-3d.js`) paints it only where the built-up density is low, and blends the river after the city's water. Without the images (`uMt` 0) the map looks as it did before them. A phone asks for them only when more than a fifth of the land within 2.5 km of the camera is wild, or from high up.
+- `guadalajara-3d-monte.js` plants bushes and trees in 125 m cells around the camera, up to 3 ms a frame. Never on roads, paths, houses (2 m clear), the plan's parks, plazas, pitches and water, or cliffs. They have no collisions. The position of each plant is drawing.
+- Drawing, not data: rock bands on steep ground, cobbles, gravel bars, foam, and which streams show a stony bed (the narrow ones). The canyon's terraces are the map's paper style (`capa`).
+- Checked against dated photos from Wikimedia Commons, camera by camera; `fotos.mjs` takes `ojo`, `mira` and `fov`, and `piso` sets the camera's height above the ground.
+
 ## Plants on the dams (`humedales.py`, `web/ciudad-humedales.webp`)
 
 - `humedales.py` reads the Sentinel-2 windows already in `experiments/satelite/el-salto/cache` (gitignored; it downloads nothing) and writes a 187 KB image for two dams and the land around El Ahogado. Red: how much of the six dates each 10 m pixel was not open water. Green: how dry. Blue: how bright. The ground shader reads it only where the map already paints water (`humedal()` in the core; its two boxes, `HUM` and `HUV`, must match what the script prints).
