@@ -3,7 +3,7 @@
 window.__vida = async (C) => {
   "use strict";
   const { gl, cam, altura, quieto, chico } = C, { J, rutas, franjas } = await window.__calles(C);
-  const Q = chico ? { ver: 1300, tira: 1500, traste: 420, coches: 80, gente: 260, radio: 360, cerca: 90, porra: 6000, marcha: 260, verPorra: 700 } : { ver: 2300, tira: 3000, traste: 950, coches: 330, gente: 1500, radio: 760, cerca: 210, porra: 26000, marcha: 850, verPorra: 1400 }; C.nivela(Q, { gente: [.3, .5, .8, 1], traste: [.4, .6, .8, 1] });
+  const Q = chico ? { ver: 1300, tira: 1500, traste: 420, coches: 80, gente: 260, radio: 360, cerca: 90, porra: 3800, marcha: 260, verPorra: 700 } : { ver: 2300, tira: 3000, traste: 950, coches: 330, gente: 1500, radio: 760, cerca: 210, porra: 26000, marcha: 850, verPorra: 1400 }; C.nivela(Q, { gente: [.3, .5, .8, 1], traste: [.4, .6, .8, 1] });
   const lim = (x, a, b) => Math.min(b, Math.max(a, x)), azar = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }, TAU = Math.PI * 2;
   let semilla = 7; const dado = () => azar(semilla++), elige = (l) => l[Math.floor(dado() * l.length)];
 
@@ -236,7 +236,8 @@ window.__vida = async (C) => {
   // ---- dibujo ----
   let cual = new Float32Array(3), listos = [], cuando = 0;
   const cerca = () => prende && cam.d < Q.ver;
-  const avanza = (t, dt) => { if (!cerca()) return false; if (Math.hypot(cam.x - mx, cam.y - my) > 45 || !ultimo) reune(); const q = Math.min(.1, (t - ultimo) / 1000); if (!anda) { ultimo = t; return false; } if (chico && t - ultimo < 30) return false; ultimo = t; T += q; mueve(q); return true; };
+  let oscuro = false;
+  const avanza = (t, dt) => { if (!cerca()) return false; if (Math.hypot(cam.x - mx, cam.y - my) > 45 || !ultimo || oscuro !== C.noche > .5) { oscuro = C.noche > .5; reune(); } const q = Math.min(.1, (t - ultimo) / 1000); if (!anda) { ultimo = t; return false; } if (chico && t - ultimo < 30) return false; ultimo = t; T += q; mueve(q); return true; };
   // las obras son parte de la ciudad: se quedan aunque se apague la gente o la cámara se aleje
   const pinta = ({ vp, ojo, noche }) => { cual = ojo; const calle = prende && cam.d <= Q.tira * 1.4; const ahora = performance.now(); let hechos = 0, falta = false;
     if (ahora - cuando > 200) { cuando = ahora; listos = [...cuadros.values()].filter((q) => (q.d = Math.hypot(Math.max(q.x - ojo[0], 0, ojo[0] - q.x - LADO), Math.max(q.y - ojo[1], 0, ojo[1] - q.y - LADO), ojo[2] - altura(ojo[0], ojo[1]))) < Q.tira).sort((a, b) => a.d - b.d); for (const q of cuadros.values()) if (q.hecho && q.d > Q.tira * 1.6) suelta(q); }
