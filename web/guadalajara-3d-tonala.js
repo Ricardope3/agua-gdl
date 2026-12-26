@@ -123,8 +123,10 @@
   // ---- palomas y globero ----
   const n = chico ? 16 : 34, BANDA = [[-13.6, -20.4, 3.2], [9.2, 1.6, 1.8], [1.4, 13, 1.6]];
   mov.t_paloma ||= monton("t_paloma", C.gl.DYNAMIC_DRAW); mov.t_globos ||= monton("t_globos", C.gl.DYNAMIC_DRAW);
+  // cada una en su lugar, a 42 cm o más de las otras; la banda entera se corre junta
+  const LUGAR = []; for (let i = 0; i < n; i++) { const [bx, by, r] = BANDA[i % 3]; for (let k = 0; k < 40; k++) { const a = azar(i * 7 + k * 131) * 6.28, q = r * Math.sqrt(azar(i * 11 + 1 + k * 57)), x = bx + q * Math.cos(a), y = by + q * Math.sin(a); if (LUGAR.some((p) => Math.hypot(p[2] - x, p[3] - y) < .42) || Math.hypot(x + 13.4, y + 23.8) < 1) continue; LUGAR.push([a, q, x, y, i]); break; } }
   extras.push((ojo) => { if (!cerca2(CX, CY, ojo, chico ? 120 : 220)) return; const T = reloj();
-    for (let i = 0; i < n; i++) { const [bx, by, r] = BANDA[i % 3], a = azar(i * 7) * 6.28 + .12 * Math.sin(T * .21 + i), q = r * Math.sqrt(azar(i * 11 + 1)), g = azar(i * 3) * 360 + 40 * Math.sin(T * .3 + i * 2); pone(mov.t_paloma, bx + q * Math.cos(a), by + q * Math.sin(a), .1, g, .9 + azar(i) * .3, i * 2.3, anda() ? 43 : 0); }
+    for (const [a0, q, , , i] of LUGAR) { const [bx, by] = BANDA[i % 3], a = a0 + .12 * Math.sin(T * .21 + i % 3), g = azar(i * 3) * 360 + 40 * Math.sin(T * .3 + i * 2); const [x, y] = V.espanta(...P(bx + q * Math.cos(a), by + q * Math.sin(a))), v = A + g * Math.PI / 180; mete(mov.t_paloma, x, y, altura(x, y) + .1, .9 + azar(i) * .3, Math.cos(v), Math.sin(v), i * 2.3, anda() ? 43 : 0); }
     pone(mov.persona, -13.4, -23.8, .1, 30, 1.02, 2, anda() ? 9 : 0, CANAS[1], PANTALON[2]); pone(mov.t_globos, -13.4, -23.8, .1, 30, 1, 2, anda() ? 44 : 0); });
 
   // ---- los puestos de artesanía en Hidalgo, junto al mercado: qué hay, dónde, hacia dónde mira y el color de su lona ----
