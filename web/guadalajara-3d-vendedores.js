@@ -115,10 +115,10 @@
     pon("ve_fruta", 0, 0, 0, o([.82, .18, .15], TELA), o(CARTULINA[0], CARTULINA), { lejos: 1 }); vende("p_frutero", -.80, -.08, 0, ROSA); pon.quien(o("nino", ["nino", "nina", "chavito", "mochila"]), .96, .42, PI, 0, 0, { hace: 33 }); pon.quien(d.de(o(["larga", "fieltro"], [LLEGA])), .92, -1.02, PI - .5, 0, 0, { hace: 47 });
   });
   // de noche, el pasillo a un lado del Templo Expiatorio, donde se tomó la foto de los tacos: queda libre el paso de en medio
-  P.push({ sitios: [[-1012.9, 381, PI, "tacos", 3], [-1026.2, 384.2, 0, "postres", 5], [-1026.2, 379, 0, "salchipapas", 8]], abre: 1 });
+  P.push({ sitios: [[-1018.6, 381, PI, "tacos", 3], [-1026.2, 384.2, 0, "postres", 5], [-1026.2, 379, 0, "salchipapas", 8]], abre: 1 });
   // de día, la esquina donde se tomó la foto de la torta en moto; la fruta, enfrente, es costumbre y no lugar conocido
   P.push({ sitios: [[-7847.95, -4785.15, 2.534, "tortamoto", 4], [-7839.3, -4791.6, -.607, "fruta", 6]], cierra: 1 });
   // en plazas, parques y paradas grandes, donde los pide guadalajara-3d-gente.js: de día fruta o torta; de noche salchipapas, tacos o postres, y en las paradas solo los chicos. Dos iguales no quedan a menos de 70 m: si ya no hay otro que poner, no se pone nada. a: hacia dónde queda el cliente; u: suerte, de 0 a 1
-  const YA = [[-1012.9, 381, "tacos"], [-1026.2, 384.2, "postres"], [-1026.2, 379, "salchipapas"], [-7847.95, -4785.15, "tortamoto"], [-7839.3, -4791.6, "fruta"]];
+  const YA = [[-1018.6, 381, "tacos"], [-1026.2, 384.2, "postres"], [-1026.2, 379, "salchipapas"], [-7847.95, -4785.15, "tortamoto"], [-7839.3, -4791.6, "fruta"]];
   (window.__vidaMas ||= []).push(({ C }) => { C.vende = (x, y, a, u, parada) => { const n = Math.floor(u * 9973); for (const [L, hora] of [[["fruta", "tortamoto"], { cierra: 1 }], [parada ? ["salchipapas"] : ["salchipapas", "tacos", "postres"], { abre: 1 }]]) { const k = L.map((_, i) => L[(i + n) % L.length]).find((q) => !YA.some((o) => o[2] === q && Math.hypot(o[0] - x, o[1] - y) < 70)); if (k) { YA.push([x, y, k]); window.__puestos.push({ sitios: [[x, y, a, k + 2, n]], ...hora }); } } }; });
 }
