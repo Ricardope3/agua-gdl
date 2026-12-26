@@ -258,6 +258,12 @@ Each new place may add 1.2 ms to a frame on the desktop and 1 ms on the phone's 
 - The rim's height is a guess, 40 cm above the highest ground on its edge. Water is drawn in all of them.
 - Three also needed `SOBRAN` in `web/guadalajara-3d.js`: a house the photo doesn't show, a tree and a lamp post stood in the water.
 
+## Pools (class 9)
+
+- The ground shader paints every pool the same light turquoise, whatever its water looks like in the photo; ponds, rivers and fountains keep their own colours. It tells them apart by the ground texture's colour, so keep pools the bluest water in `USOS`.
+- Nine pools had a building over more than 80 % of them in the data. On Esri's picture (25 Dec 2026) four are open pools with no roof, so `SOBRAN` in `web/guadalajara-3d.js` takes those buildings out: (-8400, 5827), (5544, -2162), (-2035, -14098) and (-7826, 13386). The other five buildings stay: at (17528, -16996) there is a roof, and at (-27095, -17848), (-4135, 6687), (-8925, -3959) and (-8067, -14674) no open water can be made out.
+- Another 23 pools are covered between 20 and 80 %. Nobody looked at them for this; four had already been corrected as outlines.
+
 ## Glorieta Chapalita (`web/guadalajara-3d-chapalita.js`)
 
 - **From OpenStreetMap:** the round garden, the roadway round it, the kiosk, the fountain, the hut and fifteen benches. **From photos** (KartaView, 2018, CC BY-SA 4.0, sequences 1259063, 1287185, 1287401 and 1288839; one of the painters' stands from 2005 on Wikimedia Commons, CC BY-SA 2.5): the concrete roadway, the yellow kerb, the lawn strip with jacarandas, the paved ring walk, the brick border, the lamps, the bins, the blue panel, the tables under parasols, the strings of coloured bulbs and the painters' stands. **From the satellite** (looked at, never copied): the crowns that close the circle, the kiosk's white roof, the round garden of hedges and the clearing south of it. **Drawn:** the inner walks, the rest of the kiosk and the fountain, the hut's looks, the flowers, the pictures on sale and their clip lamps, and the people; the page says so.
