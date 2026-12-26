@@ -591,7 +591,7 @@
   const LT = Q.tapete / 2, [corte, alCorte] = tablero(LT, gl.RGBA8, false); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, corte, 0); let [repuesto] = tablero(Q.tapete, gl.RGBA8, true), obra = null;
   const telar = gl.createFramebuffer(), M4 = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); gl.bindFramebuffer(gl.FRAMEBUFFER, telar);
   for (const [f, a] of [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH24_STENCIL8, gl.DEPTH_STENCIL_ATTACHMENT]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, M4, f, LT, LT); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, r); }
-  const sombras = [0, 1].map(() => { const [t, f] = tablero(Q.sombra, gl.DEPTH_COMPONENT24, false); filtra(gl.NEAREST, gl.NEAREST);
+  const sombras = [0, 1].map(() => { const [t, f] = tablero(Q.sombra, gl.DEPTH_COMPONENT16, false); filtra(gl.NEAREST, gl.NEAREST);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); return { t, f, m: new Float32Array(16), x: 0, y: 0, h: 0, v: -1, cuando: 0 }; });
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
@@ -892,7 +892,7 @@
   const quiereSombra = (i) => { let h = lim(cam.d * 1.25, 80, 900); if (i) h = lim(h * 4.5, 360, Q.sol); h = 2 ** (Math.ceil(Math.log2(h) * 2) / 2); const [x, y] = centra(h * 2, .30); return [x, y, h]; };
   const asolea = (i, [x, y, h], ahora) => { const S = sombras[i], z = altura(x, y), D = h * 1.5 + 700, k = 2 * h / Q.sombra, c = [x, y, z], pr = (v) => v[0] * c[0] + v[1] * c[1] + v[2] * c[2], a = Math.round(pr(SR) / k) * k, b = Math.round(pr(SU) / k) * k; Object.assign(S, { x, y, h, v: nSombra, cuando: ahora });
     S.m.set([SR[0] / h, SU[0] / h, -SOL[0] / D, 0, SR[1] / h, SU[1] / h, -SOL[1] / D, 0, 0, SU[2] / h, -SOL[2] / D, 0, -a / h, -b / h, pr(SOL) / D, 1]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, S.f); gl.viewport(0, 0, Q.sombra, Q.sombra); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 4); gl.disable(gl.CULL_FACE); let u;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, S.f); gl.viewport(0, 0, Q.sombra, Q.sombra); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 2); gl.disable(gl.CULL_FACE); let u;
     const en = losas.filter((L) => seVe(L.x, L.y - LADO, L.x + LADO, L.y, L.z - 60, L.z + 140, S.m));
     u = usa(P.sueloS, S.m); relieve(u); for (const L of en) { gl.uniform4f(u.uR, L.x, L.y, L.ancho / 64, LADO / 64); gl.drawElements(gl.TRIANGLES, RJ.n[0][1], gl.UNSIGNED_INT, RJ.n[0][0]); } for (const q of ctx.huecos) q.sombraHueco(S.m, ojo);
     casas(P.casaS, P.contornoS, en, ahora, S.m);
