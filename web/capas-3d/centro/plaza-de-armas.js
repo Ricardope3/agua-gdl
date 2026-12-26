@@ -229,9 +229,9 @@
   const carriles = CAMINOS.map((q, i) => ({ k: "plaza-de-armas" + i, r: traza(q.flat()), an: i < 2 ? .9 : .6, por: i < 3 ? 66 : i > 6 ? 30 : 38 })); paseosMas.push(() => carriles);
 
   // ---- lo que la ciudad genérica pone aquí y estorba: las cajas del quiosco y de la entrada, que OpenStreetMap cuenta como casas ----
-  const CAJAS = [[190, 693, 4], [187, 656, 4], [185.5, 656.4, 4]], LOTE = C.losas.find((L) => KX >= L.x && KX < L.x + C.LADO && KY <= L.y && KY > L.y - C.LADO), limpio = { g: null, muros: null, cajas: 0 };
+  const CAJAS = [[190, 693, 4], [187, 656, 4], [185.5, 656.4, 4]], LOTE = C.losas.find((L) => KX >= L.x && KX < L.x + C.LADO && KY <= L.y && KY > L.y - C.LADO), limpio = { g: null, cajas: 0 };
   const limpia = () => { const L = LOTE, g = L && L.g, m = L && L.muros; if (g && g !== limpio.g) { limpio.g = g; limpio.cajas = 0; const d = g.datos; for (let i = 0; d && i < d.cx.length; i++) { const x = L.x + d.cx[i] / 32, y = L.y - d.cy[i] / 32; if (d.l[i] * d.w[i] < 40000 && CAJAS.some(([a, b, r]) => hypot(a - x, b - y) < r)) { d.l[i] = d.w[i] = d.h[i] = 0; for (const b of [2, 3]) { gl.bindBuffer(gl.ARRAY_BUFFER, g.b[b]); gl.bufferSubData(gl.ARRAY_BUFFER, 2 * i, new Uint8Array(2)); } limpio.cajas++; } } C.echa(); C.sucia(); }
-    if (m && m !== limpio.muros) { limpio.muros = m; const n = (m.ini.length - 1) / 256; for (const [x, y] of CAJAS) { const u = x - L.x, v = L.y - y, c = floor(u / 125) + 16 * floor(v / 125); for (let i = m.ini[c * n]; i < m.ini[c * n + n]; i++) if (hypot(m.f[8 * i] - u, m.f[8 * i + 1] - v) < 11 && hypot(m.f[8 * i + 2] - u, m.f[8 * i + 3] - v) < 11) { m.f[8 * i + 2] = m.f[8 * i]; m.f[8 * i + 3] = m.f[8 * i + 1]; } } } };
+    if (m && !m.armas) { m.armas = true; const n = (m.ini.length - 1) / 256; for (const [x, y] of CAJAS) { const u = x - L.x, v = L.y - y, c = floor(u / 125) + 16 * floor(v / 125); for (let i = m.ini[c * n]; i < m.ini[c * n + n]; i++) if (hypot(m.f[8 * i] - u, m.f[8 * i + 1] - v) < 11 && hypot(m.f[8 * i + 2] - u, m.f[8 * i + 3] - v) < 11) { m.f[8 * i + 2] = m.f[8 * i]; m.f[8 * i + 3] = m.f[8 * i + 1]; } } } };
 
   // ---- dibujo ----
   const G = {}, CAJA = [-8, 583, 313, 740]; let obra = null, dist = 1e9, z0 = altura(KX, KY), listo = null;

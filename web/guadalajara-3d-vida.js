@@ -111,7 +111,7 @@ window.__vida = async (C) => {
     h.n = n; h.r = Math.sqrt(r); h.usos = 0; h.v.length = 0; h.v = null; for (const k in h) if (k !== "receta" && typeof h[k] === "function") h[k] = null; const q = sinRepetir(b, n); if (guarda(cual, h)) { EMPACADAS[cual] = h.bytes = q.u; h.idx = q.idx; } return q; };
   const carga = (h, u, l) => { h.b = bufer(u); gl.bindVertexArray(null); h.i = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l, gl.STATIC_DRAW); h.de = l.BYTES_PER_ELEMENT > 2 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; return h; };
   // la que ya viene en bytes, veinte por punto
-  const hecha = (b, n) => { const q = sinRepetir(b, n); return carga({ n }, q.u, q.idx); };
+  const hecha = (b, n) => { const q = sinRepetir(b, n); return carga({ n, usos: 0 }, q.u, q.idx); };
   const figura = (cual) => { let h = FIG[cual], u; if (typeof h === "function") { const receta = h; h = FIG[cual] = h(); h.receta = receta; } if (h.v) u = empaca(cual, h); if (!h.b) carga(h, u?.u || h.bytes, u?.idx || h.idx); return h; };
   const copia = (m) => gl.drawElementsInstanced(gl.TRIANGLES, m.h.n, m.h.de, 0, m.n);
   // una copia nueva de una figura, para quien arma la suya a partir de otra: FIG[cual] deja de ser su receta en cuanto alguien la dibuja
