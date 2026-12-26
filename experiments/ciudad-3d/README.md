@@ -279,6 +279,13 @@ Each new place may add 1.2 ms to a frame on the desktop and 1 ms on the phone's 
 - The water box copies one frontal photo of March 2022. Its sides, back and roof are drawn. The baked block is hidden in `SOBRAN`; its name label was already on the map (`lugares.py`), so the figure gives none.
 - The stone reads 1901; El Informador says «late 19th century». The page gives both, each with its source.
 
+## Street sculptures: Tototl, Colunga's magos and the Rotonda's statues (`web/guadalajara-3d-esculturas.js`, 25 Dec 2026)
+
+- **Tototl.** One least-squares fit over four photos of the sculptor's model (looked at, never copied into the repo): four prisms on one axis, most corners within 5 px at 744 px wide. Scale, place and heading come from fitting that shape to its outline and its shadow in Esri's picture, which gives 20.3 m; the registry says 20 m, one press report about 10 m. The page says so.
+- **The magos.** Five pieces in the Sala, eight in the Magos Universales; places from Esri, heights and which is tallest from a drone photo of December 2024. Only one whole seat and four heads have free close-up photos: that seat is copied, the other bodies are drawn and the page says so. The sofa, the table and the couch are read from the drone photo alone.
+- **The Rotonda's statues.** 31 points from OpenStreetMap. No face and no name, by rule: never add either. Clothes, poses and headings are drawn.
+- `gc_estatuas` is one figure of 47,000 triangles up close and 1,900 from afar; split it if the plaza gets slow on a phone.
+
 ## Place names (`web/guadalajara-3d-lugares.js`, `web/capas-3d/lugares.json`)
 
 Parks, hospitals, museums, markets, temples, monuments, sports grounds, cemeteries and colonias, from OpenStreetMap: `lugares_baja.sh` downloads (one query at a time, about five minutes, into `~/Movies/agua-gdl/ciudad-3d/osm-lugares`), then `lugares.py` writes the data in a second and prints what a listed name no longer finds (`--ve` prints every name).
