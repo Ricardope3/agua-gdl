@@ -140,7 +140,7 @@
       const D = g.plantas, rama = (i, x) => { D[i] = x; sube(g.ab, 4 * i, D.subarray(i, i + 1)); };
       if (D && (q.D !== D || !si && q.ramas.length)) { if (q.D === D) for (const [i, x] of q.ramas) rama(i, x); q.ramas = []; q.D = si ? D : null; if (si) for (let i = 0; i < D.length; i += 4) if (cae(s, L.x + D[i], L.y + D[i + 1], 4)) { q.ramas.push([i, D[i]]); rama(i, -1e5); } toca = true; }
       // las paredes que ya se estaban haciendo con las casas de antes se piden otra vez
-      if (si && L.muros && q.muros !== L.muros) { const f = (q.muros = L.muros).f; for (let i = 0; i < f.length; i += 8) if (cae(s, (f[i] + f[i + 2]) / 2, (f[i + 1] + f[i + 3]) / 2, -.5) && Math.hypot(f[i + 2] - f[i], f[i + 3] - f[i + 1]) > .5) { L.muros = null; break; } }
+      if (si && L.muros && !(L.muros.casonas ||= new Set()).has(q)) { L.muros.casonas.add(q); const f = L.muros.f; for (let i = 0; i < f.length; i += 8) if (cae(s, (f[i] + f[i + 2]) / 2, (f[i + 1] + f[i + 3]) / 2, -.5) && Math.hypot(f[i + 2] - f[i], f[i + 3] - f[i + 1]) > .5) { L.muros = null; break; } }
       if (toca) { C.solidos.olvida?.(...s.m); C.echa(); } } };
   // de noche: los charcos de luz de cada jardín (x, y desde la casa, metros que alcanza y fuerza) prenden la banqueta, las palmas y a quien pasa; el resplandor de cada farol sale de los del modelo
   const LUZ = { neocolonial: [[0, -12.4, 7, .8], [0, -6.5, 6, .6], [-8.7, -5.5, 7, .7], [7.6, -5.2, 5, .45], [14.7, -11.4, 5, .5]], francesa: [[0, -13.4, 8, .8], [0, -7.7, 8, .75], [0, -2.4, 7, .6], [-21.6, -4.4, 6, .7], [21.3, -12.6, 5.5, .55], [-17, -8.3, 5, .55], [16.3, -8.4, 5, .55]],
