@@ -153,7 +153,7 @@ def patios(h):
                 for u in ([L * .22, L * .78] if L < 16 else np.arange(3., L - 1, 4.6)): V.append(dict(tipo='rect', u=u, z=1.9 if k == 0 and (int(u) + i) % 3 else .12, w=1.1, h=1.7 if k == 0 and (int(u) + i) % 3 else 2.9, prof=.25, fondo='puerta_h', marco=(.2, .04, m)))
             pared(h, a, b, .0, TE, blanco, V, 22)
         h.barrido([(x0, y0), (x0, y1), (x1, y1), (x1, y0)], [(0, TE - .3), (0, TE + .5), (-.38, TE + .53), (-.38, TE - .1)], 'cal2_h'); h.tapa(rect(x0, y0, x1, y1), .1, 'piso_h' if tipo else 'piso2_h')
-        [h.arbolito(x, y, a, ('copa_h', 'copa2_h', 'copa_h')[(i + j) % 3], 7 * i + j, .42) for j, (x, y, a) in enumerate(arb)]
+        [h.sembrado(x, y, a, ('copa_h', 'copa2_h', 'copa_h')[(i + j) % 3], 7 * i + j, .42) for j, (x, y, a) in enumerate(arb)]
         if arb: h.repite(lambda: h.bulto(0, 0, .5, .8, .7, .7, 'copa2_h', 7, 4), [(x0 + 1.3 + (x1 - x0 - 2.6) * f, y0 + 1.3 + (y1 - y0 - 2.6) * g, .1) for f, g in ((0, 0), (1, .1), (.1, 1), (.9, .95))])
 
 def corredores(h):
@@ -179,7 +179,7 @@ def corredores(h):
         h.tapa(rect(x0, y0, x1, y1), zp - .06, 'piso_h' if alto == 'arcada_h' else 'piso2_h')
     x0, x1, y0, y1 = PRI; c = (x0 + x1) / 2
     h.barrido(rect(x0 + .02, y0 + .02, x1 - .02, y1 - .02)[::-1], [(0, .69), (.55, .69), (.55, .75), (0, .75)], 'marco_h')
-    for x, y, a, m in ((20.4, 8.2, 11.6, 'copa_h'), (39.6, 7.4, 5., 'copa2_h'), (39.8, -8.8, 4.6, 'copa2_h')): h.arbolito(x, y, a, m, 5, .42); h.torno([(.9, .69), (.9, 1.05), (.7, 1.05)], 'marco_h', x, y, n=10)
+    for x, y, a, m in ((20.4, 8.2, 11.6, 'copa_h'), (39.6, 7.4, 5., 'copa2_h'), (39.8, -8.8, 4.6, 'copa2_h')): h.sembrado(x, y, a, m, 5, .42); h.torno([(.9, .69), (.9, 1.05), (.7, 1.05)], 'marco_h', x, y, n=10)
     x0, x1, y0, y1 = GRA; g = 3.2   # franjas claras en rombos
     for k in range(-14, 15):
         for s in (1, -1):
