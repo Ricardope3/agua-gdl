@@ -113,7 +113,7 @@
     g.tapiz(L.hipo, .08, (x, y) => mez(ARENA, PASTO, .25 + .3 * sin(x * .31) * cos(y * .27))); g.muro(L.hipo, { alto: 1.25, ancho: .5, k: ROCA, ondula: .25 }); for (const n of ["hipoe", "hipoo"]) g.lago(n, { k: [.30, .42, .33], kr: [.74, .70, .62], borde: 1.2, alto: .08, rocas: .15 }); { const [x, y] = centro(L.hipocasa); g.casa(aro(x, y, 5.4, 12), { alto: 2.5, muro: OCRE, sube: 0, vanos: 1 }); g.palapa(x, y, 7, 2.9, 4.6); }
     yield; // la estación: casa de barro, el andén con sus cúpulas y la alberca larga
     estacion(g, L.estb.length ? [[4201, 6168.4], [4219, 6168.8], [4219, 6180.6], [4201, 6179.6]] : 0, 0); g.casa([[4221, 6169], [4246, 6170], [4246, 6179], [4221, 6179.4]], { alto: 3.1, techo: [.55, .53, .50], sube: 0 }); g.lago("espa", { k: ALBERCA, kr: BLANCO, borde: .6, alto: .16 }); anden(g, [4256, 6169.5], atan2(25, 5.5));
-    g.casa(L.cia, { alto: 4, muro: BLANCO, techo: [.93, .93, .90], sube: .5, mete: 2 }); g.lago("lagocia", { k: [.35, .56, .21], kr: ROCA }); };
+    g.casa(L.cia, { alto: 4, muro: BLANCO, techo: [.93, .93, .90], sube: .5, mete: 2 }); g.lago("lagocia", { k: [.27, .41, .23], kr: ROCA }); };
   // por las otras dos estaciones pasa la vía: son techos sobre columnas
   const estacion = (g, p, abierta) => { const q = recto(p), z = g.casa(q, { abierta, alto: abierta ? 3.9 : 3.4, muro: NARANJA, techo: BARRO, sube: 1.3, mete: 3.4 }); return z; };
   // el andén: terraza anaranjada con arcos bajos, dos cúpulas chaparras y la rueda del cable
