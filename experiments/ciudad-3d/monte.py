@@ -1,0 +1,44 @@
+"""Qué cubre el suelo fuera de la ciudad, para que /guadalajara-3d pinte el monte de la barranca, La Primavera y los cerros donde está.
+  python3 experiments/ciudad-3d/monte.py [CARPETA] [--baja] [--fuera]     (CARPETA: ~/Movies/agua-gdl/ciudad-3d/sentinel-oct-nov-2026)
+Sentinel-2 L2A (Copernicus), las cuatro fechas despejadas del 23 de octubre al 14 de noviembre de 2026: el monte recién pasadas las lluvias, igual que las presas de humedales.py. La mediana de las cuatro, a 20 m.
+Con --baja trae lo que falte de Earth Search (Element 84). Las copas, de Meta y WRI (mapa-5m/ciudad/chm25.u8). Escribe web/ciudad-monte.webp y ciudad-monte-m.webp (teléfono, a 40 m), con el mismo cuadro que base.webp:
+rojo, NDVI de 0 a 1; verde, qué tan claro es el suelo; azul, qué parte cubren árboles de 3 m o más y, en el agua, qué tan café va.
+Con --fuera hace ciudad-monte-f.webp, el relieve de alrededor (84 por 114 km, a 80 m), sin las copas: ahí el azul se estima del NDVI."""
+import json, os, subprocess as sp, sys, tempfile, urllib.request, warnings
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import numpy as np
+from scipy import ndimage as nd
+B = '/Applications/Postgres.app/Contents/Versions/latest/bin/'; X0, Y0, X1, Y1, P = (636000, 2212000, 720000, 2326000, 80) if (F := '--fuera' in sys.argv) else (645000, 2255000, 694000, 2303000, 20); W, H = (X1 - X0) // P, (Y1 - Y0) // P
+a = [x for x in sys.argv[1:] if x[0] != '-']; D = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/sentinel-oct-nov-2026').expanduser(); C = Path('~/Movies/agua-gdl/ciudad-3d/mapa-5m/ciudad').expanduser(); WEB = Path(__file__).resolve().parents[2] / 'web'
+SUF = '-f' if F else ''; FECHAS, BANDAS = ('2026-10-23', '2026-11-02', '2026-11-07', '2026-11-14'), ('red', 'green', 'blue', 'nir', 'swir16')
+def baja():
+    D.mkdir(parents=True, exist_ok=True); q = dict(collections=['sentinel-2-c1-l2a'], bbox=[-103.70, 19.99, -102.88, 21.04] if F else [-103.62, 20.38, -103.14, 20.83], datetime=f'{FECHAS[0]}T00:00:00Z/{FECHAS[-1]}T23:59:59Z', limit=200)
+    f = json.load(urllib.request.urlopen(urllib.request.Request('https://earth-search.aws.element84.com/v1/search', json.dumps(q).encode(), {'Content-Type': 'application/json'}), timeout=60))['features']
+    env = dict(os.environ, GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif', GDAL_HTTP_MAX_RETRY='4', GDAL_HTTP_RETRY_DELAY='2')
+    def una(t):
+        d, b = t; o = D / f'{d}-{b}{SUF}.tif'; h = ['/vsicurl/' + e['assets'][b]['href'] for e in f if e['properties']['datetime'][:10] == d]
+        if not o.exists(): sp.run([B + 'gdalwarp', '-q', '-of', 'GTiff', '-t_srs', 'EPSG:32613', '-te', *map(str, (X0, Y0, X1, Y1)), '-tr', str(P), str(P), '-r', 'near' if b == 'scl' else 'average', '-co', 'COMPRESS=DEFLATE', *h, f'{o}.parte'], env=env, check=True); os.rename(f'{o}.parte', o)
+    with ThreadPoolExecutor(8) as x: list(x.map(una, [(d, b) for d in FECHAS for b in (*BANDAS, 'scl')]))
+def lee(d, b):
+    with tempfile.TemporaryDirectory() as t: sp.run([B + 'gdal_translate', '-q', '-of', 'ENVI', '-ot', 'Float32', D / f'{d}-{b}{SUF}.tif', f'{t}/a'], check=True); return np.fromfile(f'{t}/a', np.float32).reshape(H, W)
+if '--baja' in sys.argv: baja()
+warnings.simplefilter('ignore'); q = {b: [] for b in BANDAS}
+for d in FECHAS:
+    m = np.isin(lee(d, 'scl'), (0, 1, 3, 8, 9, 10))   # sin dato, nube o sombra de nube
+    for b in BANDAS: v = lee(d, b) * 1e-4 - .1; v[m] = np.nan; q[b].append(v)
+ndvi = np.nanmedian([(n - r) / (n + r) for n, r in zip(q['nir'], q['red'])], 0); m = {b: np.nanmedian(v, 0) for b, v in q.items()}; assert F or not np.isnan(ndvi).any(); print('sin dato', np.isnan(ndvi).mean().round(4))
+luz = m['red'] * .3 + m['green'] * .59 + m['blue'] * .11
+def cuadros(f, op): v = np.memmap(C / f, np.uint8, 'r', shape=(19200, 19600)); return np.concatenate([op(v[i:i + 1600]).reshape(200, 8, W, 8).mean((1, 3)) for i in range(0, 19200, 1600)])
+if F: ndvi = np.nan_to_num(ndvi); luz = np.nan_to_num(luz); copa, agua, casa = np.clip((ndvi - .58) / .24, 0, 1) * .8, nd.uniform_filter((np.nan_to_num(m['green']) > np.nan_to_num(m['nir'])) * 1., 1), ndvi * 0
+else: copa, agua, casa = cuadros('chm25.u8', lambda v: v >= 3), cuadros('suelo.u8', lambda v: v == 5), cuadros('suelo.u8', lambda v: v >= 16)
+# el agua: qué tan café, de los puntos que son casi pura agua, llevado a los de su orilla
+cafe = np.clip((m['red'] / m['green'] - .70) / .45, 0, 1); pura = (agua > .55) & (ndvi < .35); s = nd.gaussian_filter(pura * 1., 4); cafe = nd.gaussian_filter(cafe * pura, 4) / np.maximum(s, 1e-6); az = np.where(nd.maximum_filter(agua, 3) > .2, np.where(s > 1e-3, cafe, .6), copa)
+# en la ciudad el visor no la usa: se empareja, para que pese menos
+c = nd.gaussian_filter(casa, 2.); k = np.clip((c - .22) / .12, 0, 1); im = np.dstack([np.clip(ndvi, 0, 1), np.clip(luz / .22, 0, 1) ** .5, az]); im = im * (1 - k[..., None]) + np.array([.25, .75, .1]) * k[..., None]; im = np.round(im * 255).astype(np.uint8)
+with tempfile.TemporaryDirectory() as t:
+    Path(f'{t}/a.ppm').write_bytes(b'P6\n%d %d\n255\n' % (W, H) + im.tobytes())
+    for n, w, cal in ((('ciudad-monte-f', W, 60),) if F else (('ciudad-monte', W, 62), ('ciudad-monte-m', W // 2, 66))): sp.run(['cwebp', '-quiet', '-q', str(cal), '-m', '6', '-sharp_yuv', '-resize', str(w), '0', f'{t}/a.ppm', '-o', WEB / f'{n}.webp'], check=True); print(n, w, (WEB / f'{n}.webp').stat().st_size // 1024, 'KB')
+if F: sys.exit()
+for n, x, y, r in (('ladera de la barranca', 7400, 9200, 400), ('Los Colomos', -4476, 3845, 300), ('La Primavera', -22000, 1000, 1000), ('río Santiago', 5900, 9000, 60)):
+    j, i = int((Y1 - 2286500 - y) / P), int((672000 + x - X0) / P); k = max(1, r // P); z = np.s_[j - k:j + k, i - k:i + k]; print(n, 'NDVI', ndvi[z].mean().round(2), 'copas', copa[z].mean().round(2), 'luz', luz[z].mean().round(3))
