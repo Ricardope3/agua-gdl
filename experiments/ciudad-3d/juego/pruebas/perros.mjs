@@ -1,0 +1,25 @@
+// Los perros del Metro Can, sin navegador: 150 segundos de juegos, 30 cuadros por segundo. Ninguno salta de lugar ni se voltea de golpe, corre más que un galgo, atraviesa a alguien ni se sale; y ningún andador cruza la cerca.
+//   node perros.mjs
+import { readFileSync } from "node:fs"; import { gunzipSync } from "node:zlib"; import { fileURLToPath } from "node:url";
+const W = fileURLToPath(new URL("../../../../web/", import.meta.url)), D = JSON.parse(gunzipSync(readFileSync(W + "capas-3d/metropolitano.gz")).toString()), { hypot, atan2, PI, max, min, abs } = Math, TAU = 2 * PI;
+const lim = (v, a, b) => min(b, max(a, v)), traza = (p) => { const s = new Float32Array(p.length / 2); for (let i = 1; i < s.length; i++) s[i] = s[i - 1] + hypot(p[2 * i] - p[2 * i - 2], p[2 * i + 1] - p[2 * i - 1]); return { p, s, largo: s[s.length - 1] }; };
+const en = (o, s, r) => { const S = r.s; let i = 1; while (i < S.length - 1 && S[i] < s) i++; const k = lim((s - S[i - 1]) / (S[i] - S[i - 1] || 1), 0, 1), a = 2 * i - 2, dx = r.p[a + 2] - r.p[a], dy = r.p[a + 3] - r.p[a + 1], l = hypot(dx, dy) || 1; o[0] = r.p[a] + dx * k; o[1] = r.p[a + 1] + dy * k; o[2] = dx / l; o[3] = dy / l; o[4] = i; return o; };
+let T = 0, cuadro = []; const cerca = [], gente = [], extras = [], nada = () => {}, movil = (n) => ({ n });
+globalThis.window = { __vidaMas: [], __figuras: [] }; for (const k of ["__figurasMas", "__fig"]) window[k] = [];
+const C = { altura: () => 0, seVe: () => true, enMetropolitano: [], figuras: [] };
+const mete = (m, x, y, z, e, c, s, f, q) => { if (q === 70) cuadro.push([m.n, x, y, atan2(s, c), e]); };
+(0, eval)(readFileSync(W + "guadalajara-3d-metrocan.js", "utf8"));
+const V = { C, chico: false, mete, sube: nada, mov: {}, movil, extras, tinte: (k) => k, traza, en, cerca2: () => true, reloj: () => T }; for (const f of window.__vidaMas) f(V);
+const ANDA = D.anda.map((l) => traza(l.map((v, i) => v / 10 + D.de[i & 1]))), pon = (fig, x, y, g) => { if (fig === "can_cerca" || fig === "can_puerta") cerca.push([x, y, fig]); }, alguien = (x, y, g, o) => gente.push([x, y, o]);
+for (const f of C.enMetropolitano) f({ pon, alguien, D, ANDA: [], anda1: nada, COLORES: Array(10).fill([1, 1, 1]), PANTS: Array(5).fill([1, 1, 1]), z: () => 0 });
+const mal = new Map(), queja = (k, t) => { const q = mal.get(k) || mal.set(k, { n: 0, t }).get(k); q.n++; }, F = 30, SEG = 150; let antes = null, veloz = 0, juntos = 9, medidos = 0;
+if (cerca.length < 80 || gente.length < 15) queja("nada", `solo ${cerca.length} tramos de cerca y ${gente.length} personas`);
+const V0 = cerca.map(([x, y]) => [x, y]), dentro = (x, y) => { let d = false; for (let i = 0, j = V0.length - 1; i < V0.length; j = i++) { const [a, b] = V0[i], [p, q] = V0[j]; if (b > y !== q > y && x < (p - a) * (y - b) / (q - b) + a) d = !d; } return d; };
+for (let i = 0; i <= SEG * F; i++) { T = i / F; cuadro = []; for (const f of extras) f([-9446, 672, 20], true); if (antes && antes.length !== cuadro.length) queja("cuenta", `cambian de ${antes.length} a ${cuadro.length}`);
+  cuadro.forEach(([r, x, y, g, e], k) => { medidos++; const q = antes?.[k], aqui = `${r} n.º ${k} (${x.toFixed(1)}, ${y.toFixed(1)}) s ${T.toFixed(1)}`; if (q) { const v = hypot(x - q[1], y - q[2]) * F; let d = abs(g - q[3]) % TAU; d = min(d, TAU - d); veloz = max(veloz, v); if (v > 15) queja("salto" + k, `${aqui}: ${v.toFixed(0)} m/s`); if (d > .6) queja("giro" + k, `${aqui}: se voltea ${Math.round(d * 180 / PI)}° en un cuadro`); if (v > 1) for (const [a, b] of gente) if (hypot(x - a, y - b) < .6) queja("gente" + k, `${aqui}: atraviesa a quien está en (${a.toFixed(1)}, ${b.toFixed(1)})`); }
+    if (hypot(x + 9446, y - 672) < 90 && !dentro(x, y) && antes && hypot(x - q[1], y - q[2]) * F > .5) queja("fuera" + k, `${aqui}: se sale de la cerca`); });
+  for (let a = 0; a < cuadro.length; a++) for (let b = a + 1; b < cuadro.length; b++) { const p = cuadro[a], q = cuadro[b]; if (abs(p[1] - q[1]) < .3 && abs(p[2] - q[2]) < .3 && hypot(p[1] - q[1], p[2] - q[2]) < .28 * min(p[4], q[4]) + .02) queja(`encima${a}-${b}`, `${p[0]} n.º ${a} y ${q[0]} n.º ${b} en (${p[1].toFixed(1)}, ${p[2].toFixed(1)}) s ${T.toFixed(1)}: uno encima del otro`); } antes = cuadro; }
+let pasos = 0; for (const r of ANDA) for (let s = 0, o = [], v = null; s < r.largo; s += .5) { en(o, s, r); pasos++; const d = dentro(o[0], o[1]); if (v !== null && d !== v) queja("cerca" + Math.round(o[0] / 4) + "," + Math.round(o[1] / 4), `un andador cruza la cerca en (${o[0].toFixed(1)}, ${o[1].toFixed(1)})`); v = d; }
+for (const [k, q] of mal) if (k.startsWith("encima") && q.n < 5) mal.delete(k); // dos ruedas que se cruzan: un instante se perdona
+for (const { n, t } of mal.values()) console.log(`${t}${n > 1 ? ` (${n} cuadros)` : ""}`);
+console.log(`${mal.size ? "mal" : "bien"}: ${antes.length} perros, ${medidos} posturas en ${SEG} s, el más veloz a ${veloz.toFixed(1)} m/s, ${gente.length} personas, ${cerca.length} tramos de cerca, ${pasos} pasos de andador`); process.exit(mal.size ? 1 : 0);
