@@ -392,6 +392,8 @@ Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop th
 - **Not drawn, for lack of a clear photo or a recent source:** the train's cars, the safari trucks, the polar bear. A visitor's figure has no real face or name.
 - **Pieces:** `TROZOS`, each with a near and a far version and its own box; one is built per frame. Movements 90–93 (walk, stand, graze, lie) are in the fauna file: phase = 1000 × seed + 10 × reach + stride.
 - **Old houses:** `QUITA` in `guadalajara-3d.js` hides 182 baked houses and roofs by the square metre their centre falls in, and `SOBRAN` keeps trees out of ponds, pens and roofs; both go when the city is baked again. Another 32 inside OSM's outline, west and north of what is drawn, stay as they were.
+- **Trees:** the canopy map left the safari's belt, the grove north of it and the edge of the lions' pen bare. `BOSQUE` adds 433 trees in patches traced by eye over Esri's image; where each trunk stands in its patch, and its species, are drawn. They keep clear of the map's own trees, paths, pens and animals.
+- **Safari floor:** grass with patches of dirt, loose stones and tufts, after the photos of 2021; each patch's place is drawn.
 - **Views:** `#zoologico`, `#zoosafari`, `#skyzoo`, `#zooleones`.
 
 ## Traffic (`web/guadalajara-3d-trafico.js` and `-flujo`, `-peatones`, `-senales`, `-cables`, `-carros`)
