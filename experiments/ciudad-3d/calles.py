@@ -1,5 +1,5 @@
 """Calles, parques y agua en trazos, por losa de 2 km, para dibujar el suelo de cerca en web/guadalajara-3d.js.  python3 calles.py CARPETA SALIDA [trazos.bin]
-CARPETA es mapa-pintado/ciudad (calles.parquet, uso.parquet y agua.parquet, de Overture Maps). Lo corre hornea.py; escribe c{i}-{j}.gz.
+CARPETA es mapa-pintado/ciudad (calles.parquet, uso.parquet y agua.parquet, de Overture Maps); correcciones.txt, lo que ahí viene mal. Lo corre hornea.py; escribe c{i}-{j}.gz.
 Archivo: u32 líneas, puntos, anillos, puntos de anillo; luego columnas: clase u8, cuenta u16; x e y en 1/16 m desde el centro de la losa (diferencias, bytes bajos y luego altos);
 y, por punto de línea, la clase más ancha que lo cruza (255: no es esquina)."""
 import gzip, json, struct, sys
@@ -78,6 +78,19 @@ def rectas(ws):
     A, B = [], []
     for w in ws: u = np.array(w) / 1e7; u = utm(u[:, 1], u[:, 0]); k = np.hypot(*np.diff(u, axis=0).T) > .1; A.append(u[:-1][k]); B.append(u[1:][k])
     A, B = np.concatenate(A), np.concatenate(B); L = np.hypot(*(B - A).T); return A, B, L, (B - A) / L[:, None]
+def corrige(pol, uso):
+    """correcciones.txt: lo que OpenStreetMap trae mal, visto desde arriba. Overture no da el número de OSM, así que cada contorno se busca por su clase, su centro y su área; si no sale uno y solo uno, se detiene."""
+    C = utm(*np.array([(r[0].min(0) + r[0].max(0)) / 2 for r in pol])[:, ::-1].T) - (672000, 2286500)
+    for l in (Path(__file__).resolve().parent / 'correcciones.txt').read_text(encoding='utf-8').splitlines():
+        if not l.strip() or l[0] == '#': continue
+        osm, era, es, c, m2, *otro = l.split('#')[0].split(); c = [float(v) for v in c.split(',')]
+        k = [i for i in np.flatnonzero(np.hypot(*(C - c).T) < 3) if uso[i] == int(era) and abs(abs(area(utm(pol[i][0][:, 1], pol[i][0][:, 0]))) - float(m2)) < .05 * float(m2)]
+        if len(k) != 1: sys.exit(f'correcciones.txt: {osm} sale {len(k)} veces en {c}')
+        uso[k[0]] = int(es)
+        if otro:   # su contorno bueno, llevado a grados con los puntos del que trae
+            g = pol[k[0]][0]; u = utm(g[:, 1], g[:, 0]) - (672000, 2286500) - c; q = np.array([v.split(',') for v in otro], float) - c; q = np.vstack([q, q[:1]])
+            pol[k[0]] = [np.c_[q, np.ones(len(q))] @ np.linalg.lstsq(np.c_[u, np.ones(len(u))], g, rcond=None)[0]]
+
 def bajo_tierra():
     """De niveles.json (niveles.py): los tramos en túnel como pares de puntos en grados por 1e7, que casi siempre son los mismos de Overture porque los dos vienen de OpenStreetMap, y las rectas de los túneles y de las calles que corren junto a ellos."""
     N = json.load(open(Path(__file__).resolve().parent / 'niveles.json')); s = set()
@@ -138,6 +151,7 @@ def main(D, S, R=None):
         t, ps = partes(bytes(g)); bajo = 'tunnel' in (tg or '') or 'level=-' in (tg or '')
         if t == 3: pol += ps; uso += [9 if c == 'swimming_pool' else 8] * len(ps)
         elif t == 2 and c in CLASE and not bajo: lin += ps; cla += [CLASE[c]] * len(ps)
+    corrige(pol, uso)
     lin, cla = sin_plazas(lin, cla, pol, uso); n = np.array([len(p) for p in lin]); P = np.concatenate(lin); P = utm(P[:, 1], P[:, 0]); ini = np.r_[0, np.cumsum(n)]
     # las esquinas: puntos donde se juntan tres o más brazos de calle (no cuentan las veredas ni el agua)
     cla = np.array(cla); de = np.repeat(np.arange(len(n)), n); calle = (cla[de] >= 4) & (cla[de] <= 11); brazo = np.full(len(P), 2); brazo[ini[:-1]] = 1; brazo[ini[1:] - 1] = 1; brazo[~calle] = 0

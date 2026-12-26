@@ -1,0 +1,31 @@
+# Lo que OpenStreetMap trae mal, o como parque siendo piso, visto desde arriba en la imagen de satélite de Esri (a ojo). calles.py lo aplica en cada hornada.
+# way de OSM, clase que trae, clase que va (las de USO en calles.py: 2 pasto, 4 tierra, 5 piso, 8 agua, 9 alberca), centro x,y en metros del visor, m² y, si el contorno también cambia, sus puntos # nombre; fecha de la foto; qué se ve
+1353008953 2 5 5521.9,7898.5 1553 5494.3,7893.3 5499.5,7907.8 5504.9,7905.8 5509.1,7917.0 5512.2,7916.2 5515.9,7924.0 5528.6,7918.3 5538.8,7912.0 5549.0,7901.2 5546.3,7897.0 5542.0,7894.0 5535.4,7890.1 5530.7,7888.9 5523.6,7889.0 5511.0,7891.0 5508.0,7895.6 5502.6,7896.2 # Explanada sur Puente de Arcediano; 2026-01-27; terraza de piso con gradas; el contorno de OSM incluye la ladera, y aquí va solo el piso
+547328285 2 5 1358.5,2109.1 2180 # Plaza 10 de Mayo; 2025-11-16; óvalo de piso
+1381201972 2 5 -9505.5,-2553.2 1183 # Plaza Ejidal del Colli; 2026-01-05; piso con jardineras
+481829865 2 5 4783.7,-3333.2 4058 # Plaza Infonavit Revolución; 2026-05-04; piso, quiosco y canchas
+473835777 2 5 1967.9,-9826.9 3111 # Plaza Las Pintitas; 2026-05-04; piso alrededor del quiosco
+473686392 2 5 2984.0,-12698.2 2381 # Plaza Luis Donaldo Colosio; 2026-05-04; piso con jardineras
+466282361 2 5 -18587.1,10600.3 4082 # Plaza Nextipac; 2026-04-09; piso
+154910594 2 5 1294.5,-6662.2 4621 # Plaza Principal Las Juntas; 2026-05-04; piso
+472424118 2 5 5884.2,-18216.4 2720 # Plaza Principal Zapote del Valle; 2026-05-04; piso con quiosco
+473700927 2 5 2485.4,-10318.1 2997 # Plaza San Isidro; 2026-05-04; piso naranja con jardineras
+474925672 2 5 11709.3,-18038.9 2116 # Plaza San José del Castillo; 2026-01-27; piso
+466217401 2 5 -10991.8,4478.7 2616 # Plaza San Juan de Ocotán; 2026-02-24; piso, jardineras en las esquinas
+328005139 2 5 -689.2,5506.1 5209 # Plaza de Atemajac del Valle; 2026-02-18; piso con jardineras y quiosco
+478747917 2 5 -2937.8,14242.7 672 # Plaza de San Esteban; 2026-02-18; piso
+479398858 2 5 -1830.0,5757.5 1659 # Plaza de la Gusa; 2026-02-18; piso con quiosco
+431056063 2 5 -2299.8,986.7 4072 # Plaza de la República; 2026-03-17; camellón de piso
+1247708761 8 5 2274.3,-1457.4 98 # «Punto de Reunión», círculo; 2026-05-04; no hay agua: patio de colores entre dos edificios
+1247708767 8 2 2199.7,-1461.4 98 # «Punto de Reunión», círculo; 2026-05-04; no hay agua: árboles junto al estacionamiento
+1247708766 8 2 2221.7,-1459.8 98 # «Punto de Reunión», círculo; 2026-05-04; no hay agua: camellón con árboles del estacionamiento
+1247708765 8 2 2241.7,-1458.8 98 # «Punto de Reunión», círculo; 2026-05-04; no hay agua: camellón con árboles del estacionamiento
+1247708762 8 2 2304.5,-1487.1 98 # «Punto de Reunión», círculo; 2026-05-04; no hay agua: jardín con árboles
+1247708763 8 5 2207.5,-1499.5 98 # «Punto de Reunión», círculo; 2026-05-04; no hay agua: patio de colores
+1247708760 8 5 2230.1,-1493.3 98 # «Punto de Reunión», círculo; 2026-05-04; no hay agua: patio de colores
+1247708764 8 5 2251.8,-1492.5 98 # «Punto de Reunión», círculo; 2026-05-04; no hay agua: placita redonda en el jardín
+1270410285 8 2 12487.9,-11344.2 82 # sin nombre, círculo; 2026-01-27; no hay agua: jardinera plantada
+1270410284 8 2 12466.1,-11338.5 82 # sin nombre, círculo; 2026-01-27; no hay agua: jardinera plantada
+557384278 8 4 -3412.7,7846.5 26 # sin nombre; 2026-02-18; no hay agua: tierra
+1254357091 8 5 -251.8,-1346.5 462 # sin nombre, 462 m²; 2026-05-04; no hay agua: plataforma con dos domos
+578220546 8 9 7440.3,-599.8 435 # «Piscina Olimpica»; 2026-05-04; alberca, viene como estanque
