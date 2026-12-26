@@ -8,7 +8,7 @@
   // ---- la postura ----
   // x y g: dónde está parado y hacia dónde ve. hx hy: cadera al frente y a su izquierda. ba: cuánto baja. sa: cuánto salta. hg hl hc: giro, ladeo (a su izquierda) e inclinación de la cadera;
   // tg tl tc, del pecho; cg cl cc, de la cabeza. i_, d_: manos izquierda y derecha desde el centro del pecho (x al frente, y a su izquierda, z), palma (- arriba, + abajo o al frente), puño (2: señala), muñeca y codo que sube.
-  // ap pt al: qué tan abiertos los pies, puntas hacia fuera y cuánto levanta el paso. ia ib ic id ie: el pie izquierdo al frente, a la izquierda, arriba, punta arriba y qué tan suelto del paso; da…, el derecho
+  // ap pt al: qué tan abiertos los pies, puntas hacia fuera y cuánto levanta el paso. ia ib ic id ie: el pie izquierdo al frente, a la izquierda, arriba, punta arriba y qué tan suelto del paso; da..., el derecho
   const CAMPOS = "x y g hx hy ba sa hg hl hc tg tl tc cg cl cc ix iy iz ip io iw ik dx dy dz dp do dw dk ap pt al ia ib ic id ie da db dc dd de".split(" "), I = Object.fromEntries(CAMPOS.map((c, i) => [c, i])), NC = CAMPOS.length;
   // m: las dos manos parejas; i, d: una; t: pecho; h: cabeza
   const pon = (v, o) => { for (const k in o) { const q = o[k]; if (k === "m" || k === "i" || k === "d") { if (k !== "d") q.forEach((n, j) => { v[I.ix + j] = n; }); if (k !== "i") q.forEach((n, j) => { v[I.dx + j] = k === "m" && j === 1 ? -n : n; }); } else if (k === "t") v.set(q, I.tg); else if (k === "h") v.set(q, I.cg); else v[I[k]] = q; } return v; };

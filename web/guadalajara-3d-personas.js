@@ -15,7 +15,7 @@ window.__personas = (() => {
   // ---- tintes: los primeros ocho los trae cada quien, y del 16 en adelante también si se necesitan; los de en medio salen de ellos ----
   const PIEL = 0, PELO = 1, CAMISA = 2, FILO = 3, PANTALON = 4, ZAPATO = 5, SUELA = 6, COSA = 7, OJO = 8, IRIS = 9, CEJA = 10, BOCA = 11, RAPADO = 12, ADENTRO = 13, BAJO = 14, MANDIL = 16, GORRO = 17, BOLSA = 18, MOCHILA = 19, CUERO = 20, TRAE = 21, TRAE2 = 22, DIBUJO = 23, TINTES = 24;
 
-  // una curva suave por los renglones [z, a, b, …] de una tabla
+  // una curva suave por los renglones [z, a, b, ...] de una tabla
   const curva = (T) => { const n = T.length, m = T[0].length, D = T.map((_, i) => { const a = T[max(0, i - 1)], b = T[min(n - 1, i + 1)]; return a.map((v, k) => (b[k] - v) / (b[0] - a[0])); });
     return (z) => { let i = 0; while (i < n - 2 && T[i + 1][0] < z) i++; const a = T[i], b = T[i + 1], h = b[0] - a[0], t = lim((z - a[0]) / h, 0, 1), t2 = t * t, t3 = t2 * t, r = []; for (let k = 1; k < m; k++) r.push((2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * h * D[i][k] + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * h * D[i + 1][k]); return r; }; };
   // tronco: [altura, ancho, frente, espalda]
@@ -243,7 +243,7 @@ window.__personas = (() => {
     yield; return empaca();
   }, malla = (E, fino) => { const g = teje(E, fino); let r; do r = g.next(); while (!r.done); return r.value; };
 
-  // ---- cosas que se cargan, medidas con el brazo colgando: los dedos abajo, la palma hacia adentro y el pulgar al frente. l: 1 en la izquierda, −1 en la derecha ----
+  // ---- cosas que se cargan, medidas con el brazo colgando: los dedos abajo, la palma hacia adentro y el pulgar al frente. l: 1 en la izquierda, -1 en la derecha ----
   const COSAS = {
     // la bolsa del mandado, que cuelga del puño
     bolsa: ({ punto, pieza, cose, aro, n, l }) => { const h = l > 0 ? H.manoI : H.manoD, w = [h, h, 0], y = l * .258; pieza(cose([aro(n(10, 6), .385, .012, y, .120, .120, .045, w, .7, 5), aro(n(10, 6), .40, .012, y, .150, .150, .058, w, .9, 4), aro(n(10, 6), .54, .012, y, .158, .158, .056, w, 1, 3.4), aro(n(10, 6), .655, .012, y, .150, .150, .026, w, 1, 3)], BOLSA, 1));
