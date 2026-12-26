@@ -285,7 +285,7 @@ def alrededor(h):
     for x, y, a, s in ((-24.8, 14.5, 4.6, 1), (-24.6, 18.8, 4.9, 2), (-24.8, 27, 4.7, 3), (-24.7, 34, 5., 4), (-24.9, 41, 4.6, 5), (-24.6, 55, 4.9, 6), (-24.8, 63, 4.7, 7), (-24.8, 72, 5., 8), (24.8, 14.8, 4.4, 9), (24.9, 26.5, 4.6, 10), (24.6, 37, 4.8, 11), (24.8, 46, 4.5, 12), (24.7, 55, 4.7, 13), (24.9, 65, 4.6, 14)): _arbol(h, x, y, p(y, 0), a, s)
     with h.en(33.7, 92, p(92, 0)): h.caja(-.9, -.9, -.5, .9, .9, 1.1, 'escalon_d'); h.figura(0, 0, 1.1, 2.6, 'brocal_d', 90, pliegues=9)
 def _arbol(h, x, y, z, a, s):
-    with h.en(x, y, z): h.arbolito(0, 0, a, 'copa_d', s, .36)
+    with h.en(x, y, z): h.sembrado(0, 0, a, 'copa_d', s, .36)
 
 def _suave(t): t = min(1., max(0., t)); return t * t * (3 - 2 * t)
 def tierra(y): return -.0102 * max(0., y) - .85 * _suave((y - 36) / 55)   # la plaza de atrás queda como dos metros más abajo
