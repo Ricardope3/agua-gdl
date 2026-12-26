@@ -1,6 +1,6 @@
 // La Biblioteca Pública del Estado de Jalisco Juan José Arreola, en el Centro Cultural Universitario, para /guadalajara-3d.
 // La planta es de OpenStreetMap; las alturas y cada panel y cada viga de la fachada sur están calcados de una foto del 9 de junio de 2023
-// (龙2000, Wikimedia Commons, CC0): son estimados. El patio de cristal, de una de marzo de 2024 (ProtoplasmaKid, CC BY-SA 4.0).
+// (de una cuenta de Wikimedia Commons que se llama 2000 con el carácter U+9F99 antes, CC0): son estimados. El patio de cristal, de una de marzo de 2024 (ProtoplasmaKid, CC BY-SA 4.0).
 // Lo que tapa la taquilla de la foto (abajo, a la derecha) y las otras tres caras son supuestos. No lleva letrero.
 (window.__templosMas ||= []).push(({ por, al }) => {
   const { PI, sin, cos, min, ceil } = Math, X0 = -3500, Y0 = 7485.9, E = -.1229, lee = (t) => t.split("|").map((s) => s.split(" ").map((q) => q.split(",").map(Number)));

@@ -74,7 +74,7 @@
   // la orilla se parte en cuadros de 6 m para que el piso siga al terreno
   const corta = (P, i, v, s) => { const R = []; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], da = (a[i] - v) * s, db = (b[i] - v) * s; if (da >= 0) R.push(a); if (da >= 0 !== db >= 0) { const t = da / (da - db); R.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return R; };
   const en = (q, a, b) => [q.de[0] + a * q.c - b * q.s, q.de[1] + a * q.s + b * q.c];
-  // partes: [[figura sin entrantes, hueco]…], para un piso que no cabe en una sola
+  // partes: [[figura sin entrantes, hueco]...], para un piso que no cabe en una sola
   const arma = (q) => { const v = [], L = q.partes ? q.partes.map(([p, h]) => [p.map(([x, y]) => [(x - q.de[0]) * q.c + (y - q.de[1]) * q.s, (y - q.de[1]) * q.c - (x - q.de[0]) * q.s]), h]) : [[q.e, q.hueco]]; for (const [P, h = [0, 0, 0]] of L) { const X = P.map((p) => p[0]), Y = P.map((p) => p[1]);
     for (let i = Math.floor(Math.min(...X) / LADO); i * LADO < Math.max(...X); i++) for (let j = Math.floor(Math.min(...Y) / LADO); j * LADO < Math.max(...Y); j++) { let K = corta(corta(corta(corta(P, 0, i * LADO, 1), 0, (i + 1) * LADO, -1), 1, j * LADO, 1), 1, (j + 1) * LADO, -1); if (K.length < 3) continue;
       K = K.map(([a, b]) => { const [x, y] = en(q, a, b); return [x, y, C.altura(x, y) + q.z, a, b, q.t, ...h]; }); for (let k = 2; k < K.length; k++) v.push(...K[0], ...K[k - 1], ...K[k]); } }

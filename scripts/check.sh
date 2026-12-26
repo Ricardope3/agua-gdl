@@ -89,6 +89,7 @@ for p in mapa_colonias promesas publicaciones zonas_json simple_page videos colo
 done
 step "cortes.py --check" python3 experiments/ciudad-3d/cortes.py --check
 step "metropolitano.py --check" python3 experiments/ciudad-3d/metropolitano.py --check
+step "check_letras_3d.py" python3 scripts/check_letras_3d.py
 step "perros.mjs" node experiments/ciudad-3d/juego/pruebas/perros.mjs
 step "lucha.mjs" node experiments/ciudad-3d/juego/pruebas/lucha.mjs
 step "juego mapa.py --check" python3 experiments/ciudad-3d/juego/mapa.py --check

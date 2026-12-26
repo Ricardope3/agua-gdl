@@ -1,7 +1,7 @@
 "use strict";
 // Quién es quién entre la gente de cerca (guadalajara-3d-personas.js): la ropa, el pelo y el cuerpo de cada quien. La mayor parte de la ropa se tomó de fotos libres de gente en la calle; nadie es una persona real
 (() => {
-  // talla es entre cuánto y cuánto mide (1 = 1.74 m); van, lo que cambia de una persona a otra con la misma receta; libre, que le queda cualquier color. Quien haga más ropa u oficios los agrega aquí: C.personas.ELENCO.mi_marchante = { … }
+  // talla es entre cuánto y cuánto mide (1 = 1.74 m); van, lo que cambia de una persona a otra con la misma receta; libre, que le queda cualquier color. Quien haga más ropa u oficios los agrega aquí: C.personas.ELENCO.mi_marchante = { ... }
   const [BLANCA, GRIS, HUMO, NEGRA, MARINO, VINO, OLIVA, ARENA, MOSTAZA, TEJA, CIELO, ROSA, LILA, MENTA, TURQUESA, ROJA, VERDE] = [[.94, .93, .90], [.62, .63, .65], [.76, .76, .77], [.17, .17, .19], [.17, .21, .32], [.46, .17, .21], [.44, .46, .32], [.82, .75, .63], [.83, .63, .29], [.74, .42, .29], [.66, .78, .88], [.90, .68, .70], [.70, .62, .78], [.66, .80, .72], [.30, .62, .64], [.76, .24, .23], [.30, .48, .37]];
   const MEZCLILLA = [.30, .37, .52], CLARA = [.50, .60, .72], OSCURA = [.20, .25, .36], CAQUI = [.66, .57, .42], PLOMO = [.46, .47, .50], PARDO = [.36, .28, .22], CAFE = [.38, .25, .17], NEGRO = [.16, .15, .17], NARANJA = [.93, .47, .16], ELENCO = {
     senor: { panza: .8, grueso: 1.05, piel: 2, bigote: 1, cuello: 1, playera: [.90, .88, .82], pantalon: [.30, .29, .31], zapato: CAFE, suela: [.24, .19, .16], van: { playera: [[.90, .88, .82], VINO, GRIS, OLIVA, TEJA], pantalon: [[.30, .29, .31], CAQUI, PLOMO], tono: [0, 3, 1], piel: [2, 3, 1] } },

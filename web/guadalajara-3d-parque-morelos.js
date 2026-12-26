@@ -3,7 +3,7 @@
 (window.__templosMas ||= []).push(({ por, al, TAU }) => {
   const { PI, sin, cos, hypot, min, max, abs } = Math, GR = PI / 180, X0 = 773, Y0 = 1156;
   const CONC = [.655, .645, .615], GRIS = [.47, .485, .50], PIEDRA = [.43, .42, .40], REMATE = [.70, .69, .655], PASTO = [.42, .56, .24], CANCHA = [.27, .50, .21], CANCHA2 = [.31, .55, .24], BLANCO = [.94, .94, .92], AZUL = [.17, .34, .66], LIMA = [.70, .82, .24], VERDE = [.18, .58, .50], ROJO = [.80, .24, .18], NARANJA = [.93, .46, .13], AMARILLO = [.93, .76, .16], NEGRO = [.16, .17, .19], POSTE = [.56, .59, .59], TRONCO = [.40, .32, .24], CREMA = [.87, .81, .70], LOSA = [.20, .205, .215], BRONCE = [.39, .365, .34];
-  // corta en triángulos una silueta [x, z, …] con sus huecos
+  // corta en triángulos una silueta [x, z, ...] con sus huecos
   const triangula = (o, H) => { const A = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), p0 = A(o) < 0 ? [...o].reverse() : o, hs = H.map((q) => A(q) < 0 ? [...q].reverse() : q); let p = p0;
     for (const q of hs) { const r = [...q].reverse(); let m = 1e9, i0 = 0, j0 = 0; p.forEach((a, i) => r.forEach((b, j) => { const d = hypot(a[0] - b[0], a[1] - b[1]); if (d < m) { m = d; i0 = i; j0 = j; } })); p = [...p.slice(0, i0 + 1), ...r.slice(j0), ...r.slice(0, j0 + 1), ...p.slice(i0)]; }
     const T = [], s = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), q = [...p]; let n = 0, i = 0;
