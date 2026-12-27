@@ -18,7 +18,7 @@
     const lisa = (P, t, w = 1.25, zb = 7.2, zs = 10.3) => { reja(P, t, w, zb, zs, .02); for (const s of [-1, 1]) caja(P, t + s * (w / 2 + .1) - .1, t + s * (w / 2 + .1) + .1, zb, zs + .2, -.06, 0, kf); caja(P, t - w / 2, t + w / 2, zs, zs + .2, -.06, 0, kf); caja(P, t - w / 2 - .25, t + w / 2 + .25, zb - .2, zb, -.22, 0, por(ko, 1.3)); };
     // una fachada: el paño de abajo con sus vanos, el de arriba con los suyos, el zócalo, la cornisa, los remates y los caños
     const vano = (c, w, zb, zs, arco = 0, fondo = VE) => ({ c, w, zb, zs, arco, fondo });
-    const frente = (A, B, P, kk, m, bajos, altos, salta = []) => { muro(A, B, -1.5, 5.6, kk, m, bajos, .45); muro(A, B, 5.6, H, kk, m, altos, .45); const L = P.L, corta = [...bajos.filter((v) => v.zb <= 0).map((v) => [v.c - v.w / 2 - .35, v.c + v.w / 2 + .35]), [L, L]]; let t = 0; for (const [a, b] of corta) { caja(P, t, a, -1.5, .85, -.14, 0, por(ks, .84), SILLAR); caja(P, t, a, .85, 1, -.08, 0, por(ks, .95)); t = b; }
+    const frente = (A, B, P, kk, m, bajos, altos, salta = []) => { muro(A, B, -.7, 5.6, kk, m, bajos, .45); muro(A, B, 5.6, H, kk, m, altos, .45); const L = P.L, corta = [...bajos.filter((v) => v.zb <= 0).map((v) => [v.c - v.w / 2 - .35, v.c + v.w / 2 + .35]), [L, L]]; let t = 0; for (const [a, b] of corta) { caja(P, t, a, -.7, .85, -.14, 0, por(ks, .84), SILLAR); caja(P, t, a, .85, 1, -.08, 0, por(ks, .95)); t = b; }
       caja(P, -.2, L + .2, H - .14, H + .05, -.18, .4, por(ko, 1.35)); caja(P, -.3, L + .3, H + .05, H + .26, -.34, .4, ko); const n = round(L / 3.9); for (let i = 1; i < n; i++) { const u = L * i / n; if (!salta.some((c) => Math.abs(c - u) < 2.6)) pina(...P(u, 0, .05).slice(0, 2), H + .26); cano(P, u + 1.1); } };
     const farol = (P, t, z) => { const [x, y] = P(t, 0, -.62); caja(P, t - .03, t + .03, z + .85, z + .91, -.62, 0, FIERRO); caja(P, t - .03, t + .03, z - .35, z - .29, -.35, 0, FIERRO); torno(x, y, [[z, .1], [z + .1, .15], [z + .62, .25], [z + .66, .3], [z + .95, .07]], 6, FIERRO); torno(x, y, [[z + .12, .165], [z + .6, .25]], 6, [1, .86, .58], 3); };
 
@@ -50,7 +50,7 @@
     frente(Q[2], Q[3], N, YESO, 0, NB.map((t) => vano(t, 1.25, 1.5, 4)), NA.map((t) => vano(t, 1.25, 7.7, 10))); for (const t of NB) baja(N, t); for (const t of NA) jaula(N, t);
     frente(Q[1], Q[2], E, por(k, .97), SILLAR, EA.filter((_, i) => i % 2).map((t) => vano(t, 1.3, 1.6, 4.1)), EA.map((t) => vano(t, 1.25, 7.2, 10.3))); for (const t of EA) lisa(E, t); for (const t of EA.filter((_, i) => i % 2)) baja(E, t, 1.3, 1.6, 4.1);
     // la columna de cada esquina, con su capitel a media altura y su remate
-    for (const [x, y] of Q) torno(x, y, [[-1.5, .85], [.5, .85], [.62, .7], [.95, .7], [1.05, .58], [5.3, .52], [5.42, .66], [5.6, .7], [5.75, .84], [6, .84], [6.05, .5], [6.3, .42], [8.6, .36], [8.72, .5], [8.95, .5], [9.3, .3], [9.9, .06]], det ? 12 : 6, por(ks, .92));
+    for (const [x, y] of Q) torno(x, y, [[-.7, .85], [.5, .85], [.62, .7], [.95, .7], [1.05, .58], [5.3, .52], [5.42, .66], [5.6, .7], [5.75, .84], [6, .84], [6.05, .5], [6.3, .42], [8.6, .36], [8.72, .5], [8.95, .5], [9.3, .3], [9.9, .06]], det ? 12 : 6, por(ks, .92));
 
     // los postes negros de la banqueta, con su anillo amarillo
     if (det) for (const [P, a, b] of [[S, 3, 67], [O, 4, 70]]) for (let t = a; t < b; t += 2.6) { const [x, y] = P(t, 0, -2.1); torno(x, y, [[-.3, .09], [.78, .09], [.8, .11], [.98, .11], [1.02, .02]], 6, [.12, .13, .15]); torno(x, y, [[.72, .1], [.78, .1]], 6, [.86, .70, .22]); }
