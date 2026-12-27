@@ -254,11 +254,13 @@ window.__flujo = (opciones) => {
   function topa(c) { const M = c.quieto > 6 ? .02 : .12;
     const m = c.m, d = c.d + c.nv * PASO; enRuta(c, d - m.v, n1); enRuta(c, d - m.v - m.e, n2); let dx = n1[0] - n2[0], dy = n1[1] - n2[1]; const h = hypot(dx, dy) || 1; dx /= h; dy /= h; const x = n1[0] + dx * (m.v - m.l / 2), y = n1[1] + dy * (m.v - m.l / 2), l = m.l / 2, a = m.a / 2, R = l + 5.8, N = nivel(c);
     let i = 0, j = fila.length; while (i < j) { const k = i + j >> 1; if (fila[k].x < x - R) i = k + 1; else j = k; }
-    for (; i < fila.length && fila[i].x < x + R; i++) { const g = fila[i]; if (g === c || g.fuera || abs(g.y - y) > R || !encima(x, y, dx, dy, l, a, g, M) || nivel(g) !== N) continue; if (!encima(c.x, c.y, c.dx, c.dy, l, a, g, M) || encima(x, y, dx, dy, l, a, g, .01) && !encima(c.x, c.y, c.dx, c.dy, l, a, g, 0)) return g; }
+    for (; i < fila.length && fila[i].x < x + R; i++) { const g = fila[i]; if (g === c || g.fuera || abs(g.y - y) > R || !encima(x, y, dx, dy, l, a, g, c.libra === g ? -.3 : M) || nivel(g) !== N) continue; if (!encima(c.x, c.y, c.dx, c.dy, l, a, g, M) || encima(x, y, dx, dy, l, a, g, .01) && !encima(c.x, c.y, c.dx, c.dy, l, a, g, 0)) return g; }
     // ni entra en lo que estorba, aunque se le haya atravesado de lado
     for (const o of estorbos) { if (abs(o.x - x) > 14 || abs(o.y - y) > 14) continue; { const p = c.r[c.r.length - 1].p; if (p.carril ? otroPiso(o, p.D, lim(sEn(c, p), 0, p.D.e.L)) : otroPiso(o, p.F.D, p.F.D.s1)) continue; } caja.m.l = o.largo || 4.5; caja.m.a = o.ancho || 1.8; caja.x = o.x; caja.y = o.y; caja.dx = o.dx; caja.dy = o.dy; if (encima(x, y, dx, dy, l, a, caja, .12) && (!encima(c.x, c.y, c.dx, c.dy, l, a, caja, .12) || encima(x, y, dx, dy, l, a, caja, .01) && !encima(c.x, c.y, c.dx, c.dy, l, a, caja, 0))) return caja; } return null; }
   function avanza(c) {
-    if (c.nv > 0 && (c.topo = topa(c))) { if (c.quieto > 3) c.topo.traba = T; c.nv = 0; c.a = -4; if (c.quieto > 60 && c.topo !== caja && !(visto && visto(c))) { c.fin = true; atorados++; } } else c.topo = null;
+    // en una vuelta cerrada, dos que vienen de frente pueden trabarse por la esquina y esperarse para siempre: a los 8 s pasa uno, y mientras lo libra se le perdonan 30 cm de roce
+    if (c.libra && (c.libra.fuera || hypot(c.libra.x - c.x, c.libra.y - c.y) > (c.L + c.libra.L) / 2 + 1)) c.libra = null;
+    if (c.nv > 0 && (c.topo = topa(c))) { const g = c.topo; if (c.quieto > 3) g.traba = T; c.nv = 0; c.a = -4; if (c.quieto > 8 && g.topo === c && c.id < g.id && c.dx * g.dx + c.dy * g.dy < -.5) c.libra = g; if (c.quieto > 60 && c.topo !== caja && !(visto && visto(c))) { c.fin = true; atorados++; } } else c.topo = null;
     c.v = c.nv; c.d += c.v * PASO; c.frena = c.a < -.6 || c.v < .15; c.quieto = c.v < .12 ? c.quieto + PASO : 0; let t = c.r[c.r.length - 1];
     if (c.cd && c.d - c.L > c.cs + c.cd) { c.cd = 0; if (c.G0) { quita(c.G0.l, c); c.G0 = null; } }
     if (t.p.carril) { const F = t.p; if (c.d - t.o > F.b) { if (c.ok && c.K) { c.r.push({ p: c.K, o: t.o + F.b, a: 0 }); c.K.l.push(c); if (c.G0) { quita(c.G0.l, c); c.G0 = null; } } else if (c.o === -1 || c.o === -2) c.fin = true; } }
