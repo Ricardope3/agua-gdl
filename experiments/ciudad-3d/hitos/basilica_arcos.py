@@ -1,7 +1,8 @@
 """Los arcos del portal de la Basílica de Zapopan, corregidos en la malla publicada sin volver a hornear: python3 basilica_arcos.py. Pasarlo otra vez no cambia nada.
 1. La moldura de cada arco terminaba en diagonal, 4 cm arriba de la repisa a medio pilar, y por la cuña se veía el muro de atrás, horneado en negro: la punta baja a asentarse en la repisa.
 2. La repisa son tres cajas con el frente en el mismo plano; la de en medio se metía 8 cm en las de los lados y su costado, negro, se asomaba como una raya: ahora termina justo donde empiezan ellas, y el frente de las de los lados, negro donde se encimaban, toma la textura limpia del de en medio.
-basilica.py ya hace las dos cosas, para la próxima vez que se hornee."""
+3. El piso de losa del portal norte quedaba entre 12 y 40 cm debajo del terreno, que ahí sube hacia el norte, y en su lugar se veía pasto: sube tres centímetros arriba de él, con su escalón al frente, como en la foto («Basilica of Our Lady of Zapopan 2», de Wikimedia Commons).
+basilica.py ya hace las tres cosas, para la próxima vez que se hornee."""
 import gzip, hashlib, json, struct
 from pathlib import Path
 import numpy as np
@@ -33,8 +34,16 @@ def arregla(f):
     for v, ps, k in N:
         for i in range(3): Q[i][v] = ps[i]
         for i, q in k.items(): Q[i][v] = round(q)
-    d = lambda c, t: np.diff(c.astype(np.int64), prepend=0).astype(t).tobytes(); print(' ', f.name, len(puntas), 'puntas de arco,', [puntas.count(k) for k in (0, 4, 8)], 'con 0, 4 y 8 vértices;', len(repisas), 'repisas,', [repisas.count(k) for k in (0, 12)], 'con 0 y 12 triángulos; la textura limpia llega a', sorted(set(lims)))
-    f.write_bytes(gzip.compress(struct.pack('<II', nv, ni) + b''.join(d(c, t) for c, t in zip(Q, TIPOS + ('<i4',))), 9, mtime=0))
+    firme = lambda v: .4896 + .0077433 * (v - 12.4); losa = np.where(cerca(x, 12.4, 49.1) & cerca(y, 0, 4.6) & cerca(z, .34))[0]; assert len(losa) in (0, 4), len(losa)
+    if len(losa):
+        for v in losa: Q[2][v] = round((firme(x[v]) - PISO) * 100)
+        G = {i: np.linalg.lstsq(np.c_[x[losa], y[losa], np.ones(4)], Q[i][losa].astype(float), rcond=None)[0] for i in range(3, 7)}; M = [[] for _ in range(8)]   # el escalón toma la textura de la losa que tiene junto
+        for c in C[9:]:
+            for a, e in ((c - 1.62, 0), (c + 1.62, 0), (c + 1.62, 1), (c - 1.62, 1)):
+                q = firme(a) if e else PISO; M[0].append(round(a * np.cos(A) * 100)); M[1].append(round(a * np.sin(A) * 100)); M[2].append(round((q - PISO) * 100)); [M[i].append(round(float(G[i] @ (a, firme(a) - q, 1)))) for i in range(3, 7)]; M[7].append(Q[7][losa[0]])
+        n = np.arange(9)[:, None] * 4 + nv; Q = [np.r_[q, np.array(m, q.dtype)] for q, m in zip(Q, M)] + [np.r_[Q[8], np.hstack([n, n + 1, n + 2, n, n + 2, n + 3]).ravel().astype('<i4')]]; nv += 36; ni += 54
+    d = lambda c, t: np.diff(c.astype(np.int64), prepend=0).astype(t).tobytes(); print(' ', f.name, len(losa), 'esquinas del piso norte;', len(puntas), 'puntas de arco,', [puntas.count(k) for k in (0, 4, 8)], 'con 0, 4 y 8 vértices;', len(repisas), 'repisas,', [repisas.count(k) for k in (0, 12)], 'con 0 y 12 triángulos; la textura limpia llega a', sorted(set(lims)))
+    f.write_bytes(gzip.compress(struct.pack('<II', nv, ni) + b''.join(d(c, t) for c, t in zip(Q, TIPOS + ('<i4',))), 9, mtime=0)); return nv, ni
 
-arregla(W / 'basilica.gz'); j = json.load(open(W / 'hitos.json'))
+j = json.load(open(W / 'hitos.json')); j['hitos']['basilica']['v'], j['hitos']['basilica']['i'] = arregla(W / 'basilica.gz')
 j['version'] = hashlib.sha1(b''.join(f.read_bytes() for f in sorted(W.iterdir()) if f.name != 'hitos.json')).hexdigest()[:8]; json.dump(j, open(W / 'hitos.json', 'w'), separators=(',', ':'))
