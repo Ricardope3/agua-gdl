@@ -179,6 +179,14 @@ if __name__=='__main__':
                     cam.append(b)
         return r
     valle|=tramos(-1); loma|=tramos(1); print('entre dos hundidos',len(valle),'entre dos claros',len(loma),round(time.time()-t0,1)); vuelta(sorted({co[n] for n in valle|loma},key=lambda c:-tam[c]))
+    # la lateral que sale del suelo y vuelve al suelo se queda en el suelo: el programa la arrimaba a la rampa en el pie, donde sus anchos se enciman
+    plana=0; encima={a for _,a,b,_,_,_ in arr}
+    for i in np.unique(de[o[A]>.05]):
+        if tag[i] or i in encima: continue
+        e=np.nonzero(de==i)[0]
+        k=np.r_[A[e],B[e]]; g=np.bincount(np.unique(k,return_inverse=True)[1]); u=np.unique(k)
+        if .05<o[u].max()<1.2 and o[u].min()>-.05 and (g==1).any() and abs(o[u[g==1]]).max()<.05: o[u]=0.; plana+=1
+    print('laterales que no suben',plana)
     print('listo',round(time.time()-t0,1),'sin solución',mal,'arriba',(o>.1).sum(),'abajo',(o<-.1).sum(),o.min(),o.max())
     np.save(S+'o.npy',o); p=np.abs(o[A]-o[B])/dw; q=(np.abs(o[A])+np.abs(o[B])>.05)&(dw>1); print('pendiente',np.percentile(p[q],[50,90,95,99,100]).round(3),'metros con más de 8%, 10%, 14%',[round(dw[q&(p>x)].sum()) for x in (.08,.10,.14)])
     libra=[]
