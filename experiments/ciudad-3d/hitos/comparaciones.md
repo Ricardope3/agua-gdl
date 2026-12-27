@@ -117,7 +117,7 @@ Lo que estaba mal frente a las fotos:
 7. **Follaje** pintado: se leía como letras C y S. Ahora es más fino, con menos contraste, y en las torres son hojas de bulto.
 8. **Piedra** muy pareja y anaranjada. Entre los dos pisos va una franja de mampostería con juntas blancas.
 9. **Vitral** corrido de lugar: salía un pedazo.
-10. **Alas.** Las ventanas llevan postigos y no barrotes; las piedras rojas son bloques completos.
+10. **Alas.** Las ventanas llevan postigos y no barrotes; las piedras rojas son bloques completos. Su lugar no es el de la foto: `basilica.py` las reparte al azar en el ala norte y moverlas pide volver a hornear, porque la piedra de abajo quedó negra. El ala sur no lleva: ninguna foto la muestra.
 11. **Sombra.** La fachada ve al oriente y con el sol del mapa, que es de la tarde, queda en sombra. Se le dio una luz suave de frente, del color del cielo.
 
 ### Ronda 2 (22 dic 2026)
