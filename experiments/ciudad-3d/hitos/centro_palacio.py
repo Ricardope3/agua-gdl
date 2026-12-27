@@ -235,11 +235,11 @@ def vano_atras(s):
     s.reja(-.82, .82, 2.47, 4.85, .14, 'reja_p', 2)
 def portada_atras(s):
     """La puerta de Maestranza: hojas de madera, dos pilastras con capiteles en dos cuerpos y el balcón encima."""
-    puerta(s, 0, .12, 2.3, 3.55, .5); s.caja(-1.15, -.10, -.3, 1.15, .52, .12, C)
+    s.plano([(-1.2, .57, -.44), (1.2, .57, -.44), (1.2, .57, 3.85), (-1.2, .57, 3.85)], 'hueco'); puerta(s, 0, -.44, 2.3, 4.24, .5); s.caja(-1.16, -.30, -1.2, 1.16, .52, -.44, C)
     for e in (-1, 1):
         x = e * 1.62
         with s.nivel(2):
-            s.caja(x - .46, -.36, -.3, x + .46, .02, 1.0, C); s.corte(x - .46, x + .46, .86, [(.36, 0), (.42, .05), (.42, .12), (.33, .16)], C)
+            s.caja(e * 1.16, -.265, -1.2, e * 2.0, .02, 1.0, C); s.caja(x - .46, -.36, -1.2, x + .46, -.26, 1.0, C); s.corte(x - .46, x + .46, .86, [(.36, 0), (.42, .05), (.42, .12), (.33, .16)], C)
             estria(s, x, .84, 1.0, 3.56, .30); estria(s, x, .76, 4.16, 5.16, .26)
             for z, q in ((3.54, 1.), (5.14, .9)): s.corte(x - .42 * q, x + .42 * q, z, [(.30, 0), (.36, .05), (.32, .12), (.42, .22), (.36, .30), (.50, .42), (.54, .50), (.54, .60), (.28, .64)], C)
             s.placa([(x - .40, 5.74), (x + .40, 5.74), (x + .40, 6.02), (x - .40, 6.02)], .34, C)
@@ -254,20 +254,22 @@ def maestranza(s):
     """El muro de atrás. La columna de la esquina con Pedro Moreno, de «Centro histórico de Guadalajara (Jalisco).jpg», de Juan Carlos Fonseca Mata (Wikimedia Commons, CC BY-SA 4.0); lo demás, de KartaView."""
     a, b = (LAD, FON), (-LAD, FON); U = [2 * LAD - q for q in TRAS]; P = LAD - PUERTA; ho = dict(mat='ventana_p', hojas=2, cols=1, marco=.12); hs = []
     for i, u in enumerate(U): hs += [dict(tipo='rebajado', u=u, z=Z1, w=1.6, h=2.95, f=.34, prof=.4, hoja=dict(ho, mat='ventana_r' if i % 4 == 2 else 'ventana_p', filas=4, zoclo=.75, cortina=(1, 0, 2, 1)[i % 4])), dict(tipo='rect', u=u, z=2.45, w=1.7, h=2.42, prof=.4, hoja=dict(ho, filas=3, cortina=3))]
-    hs += [dict(tipo='rebajado', u=P, z=Z1, w=1.75, h=3.05, f=.36, prof=.4, hoja=dict(ho, filas=4, zoclo=.75, cortina=1)), dict(tipo='rect', u=P, z=0, w=2.3, h=3.80, prof=.52, hoja=None, jamba=C)]
+    hs += [dict(tipo='rebajado', u=P, z=Z1, w=1.75, h=3.05, f=.36, prof=.4, hoja=dict(ho, filas=4, zoclo=.75, cortina=1)), dict(tipo='rect', u=P, z=-.44, w=2.3, h=4.24, prof=.52, hoja=None, jamba=C)]
     s.muro_(a, b, -1.2, ZC, M, hs, marco=None)
     with s.cara(a, b):
         s.repite(lambda: vano_atras(s), [(u, 0, 0) for u in U])
-        with s.en(P, 0, 0): portada_atras(s)
+        with s.en(P, 0, 0), s.fino(1.8): portada_atras(s)
         V = sorted(U + [P]); s.repite(lambda: canon(s, 0, ruedas=False), [((p + q) / 2, 0, 0) for p, q in zip(V, V[1:])])
-        x, z = 2 * LAD - OVALO[0], OVALO[1]; A = np.linspace(2 * pi, 0, 21); c = [[(x + (.52 + d) * cos(t), -h, z + (.70 + d) * sin(t)) for t in A] for d, h in ((.0, .02), (.02, .10), (.10, .12), (.14, 0))]; s.nivel_(2, lambda: s.malla(c, C, suave=False))
+        x, z = 2 * LAD - OVALO[0], OVALO[1]; A = np.linspace(2 * pi, 0, 21); e = lambda d, h: [(x + (.50 + d) * cos(t), -h, z + (.68 + d) * sin(t)) for t in A]
+        with s.nivel(2), s.fino(2.4): s.malla([e(0, .03), e(.03, .11), e(.13, .14), e(.20, .10), e(.22, 0)], C, suave=False); s.plano(e(.01, .03)[:0:-1], C)
     # el pilar de la esquina con Morelos y la columna de la esquina con Pedro Moreno
-    per = [(-LAD + 1.2, FON), (-LAD, FON), (-LAD, FON - .7)]; s.barrido(per, [(.13, 1.05), (.13, 2.62), (.20, 2.70), (.20, 2.80), (.32, 2.94), (.32, 3.06), (0, 3.12)], C, False)
-    x, y = LAD - .14, FON - .14; r = .46; s.caja(x - r, y - r, 1.0, x + r, y + r, 2.62, C, tapa=False)
-    s.barrido(rect(x - r, y - r, x + r, y + r), [(0, 2.60), (.07, 2.68), (.07, 2.78), (.17, 2.90), (.17, 3.0), (-.14, 3.06)], C)
-    s.torno([(.36, 3.02), (.38, 3.12), (.30, 3.20), (.33, 3.28), (.27, 3.36), (.25, 6.30), (.30, 6.36), (.30, 6.44), (.26, 6.50)], C, x, y, n=14); q = .34
-    s.barrido(rect(x - q, y - q, x + q, y + q), [(-.1, 6.46), (0, 6.52), (.05, 6.66), (.17, 6.82), (.17, 6.96), (-.1, 7.02)], C)
-    s.torno([(.36, 0), (.38, .10), (.30, .18), (.33, .28), (.27, .36), (.24, 4.62), (.30, 4.68), (.30, 4.78), (.25, 4.84), (.26, 5.08), (.36, 5.24), (.44, 5.44), (.44, 5.60), (.52, 5.72), (.52, 5.93)], C, x, y, 7.0, n=14)
+    with s.fino(1.6): per = [(-LAD + 1.2, FON), (-LAD, FON), (-LAD, FON - .7)]; s.barrido(per, [(.13, 1.05), (.13, 2.62), (.20, 2.70), (.20, 2.80), (.32, 2.94), (.32, 3.06), (0, 3.12)], C, False)
+    with s.fino(1.6):
+        x, y = LAD - .14, FON - .14; r = .46; s.caja(x - r, y - r, 1.0, x + r, y + r, 2.62, C, tapa=False)
+        s.barrido(rect(x - r, y - r, x + r, y + r), [(0, 2.60), (.07, 2.68), (.07, 2.78), (.17, 2.90), (.17, 3.0), (-.14, 3.06)], C)
+        s.torno([(.36, 3.02), (.38, 3.12), (.30, 3.20), (.33, 3.28), (.27, 3.36), (.25, 6.30), (.30, 6.36), (.30, 6.44), (.26, 6.50)], C, x, y, n=14); q = .34
+        s.barrido(rect(x - q, y - q, x + q, y + q), [(-.1, 6.46), (0, 6.52), (.05, 6.66), (.17, 6.82), (.17, 6.96), (-.1, 7.02)], C)
+        s.torno([(.36, 0), (.38, .10), (.30, .18), (.33, .28), (.27, .36), (.24, 4.62), (.30, 4.68), (.30, 4.78), (.25, 4.84), (.26, 5.08), (.36, 5.24), (.44, 5.44), (.44, 5.60), (.52, 5.72), (.52, 5.93)], C, x, y, 7.0, n=14)
 def costados(s):
     """Los costados de Morelos y Pedro Moreno: el mismo orden, más sencillo."""
     n = 10; L = FON - 3.4; U = [L * (i + .5) / n for i in range(n)]
