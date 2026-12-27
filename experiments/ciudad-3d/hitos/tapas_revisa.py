@@ -35,11 +35,12 @@ def revisa(n, s, D, N):
         if not len(v): solas += 1; continue
         a = (lee(N, np.einsum('kq,tqc->tkc', G, U[I[g]])).mean(1) * w).sum() / w.sum(); b = float(np.median(v)); R.append((n + s, *c.round(1).tolist(), round(a), round(b), round(ar[g].sum(), 2), a > 1.35 * max(b, 1) and a - b > 12))
     return R, lejos, solas
-R = []; lejos = solas = 0
-for n in sys.argv[1:] or json.loads(t.LISTA.read_text()):
-    D, N = (t.imagen(t.W / f'{n}-{k}2.webp').astype(float).mean(2) for k in 'dn')
-    for s in ('', '-m'):
-        if (t.W / f'{n}{s}.gz').exists(): r, a, b = revisa(n, s, D, N); R += r; lejos += a; solas += b
-M = sorted((r for r in R if r[-1]), key=lambda r: -r[4] * r[6]); assert R, 'no comparó nada'
-print(len(R), 'tapas comparadas,', lejos, 'de ellas con lo más cercano;', solas, 'sin nada con qué comparar;', len(M), 'más claras de noche que lo que cierran:', dict(Counter(r[0] for r in M)))
-for r in M: print(f'  {r[0]} en {r[1:4]}: noche {r[4]}, vecinas {r[5]}, {r[6]} m²')
+if __name__ == '__main__':
+    R = []; lejos = solas = 0
+    for n in sys.argv[1:] or json.loads(t.LISTA.read_text()):
+        D, N = (t.imagen(t.W / f'{n}-{k}2.webp').astype(float).mean(2) for k in 'dn')
+        for s in ('', '-m'):
+            if (t.W / f'{n}{s}.gz').exists(): r, a, b = revisa(n, s, D, N); R += r; lejos += a; solas += b
+    M = sorted((r for r in R if r[-1]), key=lambda r: -r[4] * r[6]); assert R, 'no comparó nada'
+    print(len(R), 'tapas comparadas,', lejos, 'de ellas con lo más cercano;', solas, 'sin nada con qué comparar;', len(M), 'más claras de noche que lo que cierran:', dict(Counter(r[0] for r in M)))
+    for r in M: print(f'  {r[0]} en {r[1:4]}: noche {r[4]}, vecinas {r[5]}, {r[6]} m²')
