@@ -1,0 +1,16 @@
+// Con «reducir movimiento» y sin que nadie lo toque, el mapa no se vuelve a dibujar: en el teléfono, un cuadro de más por siempre es batería. Y sus nombres ya son los buenos: al redibujar no cambia ninguno.
+//   node experiments/ciudad-3d/juego/pruebas/quieto.mjs --base http://localhost:7100 --modo escritorio|telefono [--solo catedral,puente]
+// Correrla al tocar los nombres (nombra, en guadalajara-3d.js) o cualquier cosa que pida cuadros con sucio = true: el 26 dic 2026 cada nombre traía su reloj, uno pedía cuadro por otro y el mapa quieto se dibujaba 60 veces por segundo en catedral y puente.
+// Falla si se dibuja en reposo, si cambian los nombres, si faltan edificios o si el contador no vio ni el cuadro que se le pide (entonces no estaría contando nada).
+import { abreChrome, MODOS, opciones, z } from "./chrome.mjs";
+const O = opciones({ base: "http://localhost:7100", modo: "escritorio", solo: "sanfrancisco,catedral,plaza,puente,centro,arcos" }, []), V = O.solo.split(","), X = await abreChrome(MODOS[O.modo]), { ev, ws } = X; let mal = 0, vistos = 0; X.tope?.(170);
+const nombres = () => ev(`[...document.querySelectorAll("#rotulos .rot.ve")].map((e)=>e.textContent).sort().join(" · ")`), cuadros = () => ev("__n");
+try { await ws.q("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }); await ws.q("Page.navigate", { url: O.base + "/guadalajara-3d#" + V[0] }); for (let i = 0; i < 600 && !await ev("!!(window.__ciudad&&__ciudad.estado().vida)"); i++) await z(100);
+  // un cuadro son muchas llamadas a WebGL con la misma hora
+  await ev(`(()=>{const P=WebGL2RenderingContext.prototype;window.__n=0;let u=-1;for(const k of ["drawArrays","drawElements","drawArraysInstanced","drawElementsInstanced"]){const f=P[k];P[k]=function(...a){const t=document.timeline.currentTime;if(t!==u){u=t;window.__n++}return f.apply(this,a)}}})()`);
+  for (const v of V) { await ev(`location.hash=${JSON.stringify(v)}`); await z(9000); const r = []; for (let k = 0; k < 3; k++) { const a = await cuadros(); await z(1500); r.push(Math.round((await cuadros() - a) / 1.5)); }
+    const antes = await nombres(), n = await cuadros(); await ev("__ciudad.pinta(),1"); await z(900); const luego = await nombres(), ciego = await cuadros() === n, faltan = await ev("+__ciudad.estado().faltan||0"), llego = await ev(`!!document.querySelector('button[data-vista=${JSON.stringify(v)}]')`), bien = llego && !r.some(Boolean) && antes === luego && !ciego && !faltan; vistos++; if (!bien) mal++;
+    console.log(`${bien ? "✓" : "✗"} ${v}: ${r.join(", ")} cuadros por segundo en reposo${llego ? "" : ", no hay botón con ese nombre"}${antes === luego ? "" : `, al redibujar cambian los nombres: «${antes}» y luego «${luego}»`}${ciego ? ", el contador no vio el cuadro pedido" : ""}${faltan ? `, faltan ${faltan} partes` : ""}`); }
+  if (X.avisos.length) { mal++; console.log("✗ la página avisó:", [...new Set(X.avisos)].slice(0, 2).join(" | ").slice(0, 300)); }
+  console.log(`${mal || !vistos ? "✗" : "✓"} ${vistos} lugares, ${mal} con problemas (${O.modo})`); } catch (e) { mal++; console.log("✗", e.message); } finally { await X.termina(); }
+process.exit(mal || !vistos ? 1 : 0);
