@@ -5,7 +5,7 @@
 (window.__vidaMas ||= []).push((V) => {
   const { C } = V, { gl, altura, Q, chico, quieto } = C, DIR = "/capas-3d/casonas/", VER = "?v=4";
   // cada grupo se baja al acercarse a su centro y se suelta al alejarse (metros); de lejos, a más de tantos metros por pixel, basta el bulto
-  const GRUPOS = [{ lotes: ["neocolonial", "francesa"], dir: DIR, ver: VER, c: [-1755, 497], trae: 1500, suelta: chico ? 1800 : 2600, bulto: .5 }, { lotes: ["palacio"], dir: "/capas-3d/centro/", ver: "?v=1", c: [238, 693], trae: 900, suelta: chico ? 1200 : 1700, bulto: .28 }];
+  const GRUPOS = [{ lotes: ["neocolonial", "francesa"], dir: DIR, ver: VER, c: [-1755, 497], trae: 1500, suelta: chico ? 1800 : 2600, bulto: .5 }, { lotes: ["palacio"], dir: "/capas-3d/centro/", ver: "?v=2", c: [238, 693], trae: 900, suelta: chico ? 1200 : 1700, bulto: .28 }];
   const PASO = [[1.6, 1.6], [1.6, 1.6], [1.6, 1.68], [1.5, 1.5], [.96, 1.36], [1.2, 1.2], [1, .7], [1.2, 1.2], [.8, .8], [.8, .8], [1.2, 1.2], [2.4, 2.4], [1.5, 1.5], [1.6, 1.68], [1.2, 1.2], [3, 3]];
 
   // ---- los dibujos que se repiten: cada capa trae tono, junta e inclinación del relieve; el orden es el de CAPAS en casona_kit.py ----

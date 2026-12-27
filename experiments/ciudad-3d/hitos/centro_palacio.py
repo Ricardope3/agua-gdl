@@ -12,6 +12,7 @@ MED, PAB, SAL, LAD, FON = 38.4, 5.9, 2.5, 36.1, 71.0   # medio frente, ancho del
 Z1, ZV, ZF, ZC, AZ = 6.95, 10.6, 12.95, 13.87, 13.3    # piso de arriba, dintel, friso, cornisa y azotea
 VANOS = ((5.9, 0), (11.05, 0), (16.8, 1), (22.5, 0), (27.85, 0)); CANON = (8.5, 13.6, 20.1, 25.25, 31.3)
 CORNISA = [(0, -.92), (.07, -.92), (.07, -.78), (.14, -.72), (.14, -.64), (.40, -.52), (.44, -.36), (.60, -.26), (.66, -.12), (.66, 0), (-.34, .04), (-.34, -.57)]
+ZOCLO = [(.26, -1.4), (.26, .74), (.33, .80), (.36, .92), (.33, 1.03), (.20, 1.10), (0, 1.14)]
 
 def estria(s, x, w, z0, z1, sale, n=3, m=C, y=0., hondo=.05):
     """Pilastra o friso acanalado."""
@@ -99,7 +100,7 @@ def cornisa(s, a, b, quiebros):
     s.barrido([(a, 0), (b, 0)], CORNISA, 'patina', False, ZC)
     with s.nivel(2): [s.barrido([(x - m, .3), (x - m, -.15), (x + m, -.15), (x + m, .3)], CORNISA[:10], 'patina', False, ZC + .004) for x, m in quiebros]
 def zoclo(s, a, b, quiebros):
-    q = [(.26, -1.4), (.26, .74), (.33, .80), (.36, .92), (.33, 1.03), (.20, 1.10), (0, 1.14)]; s.barrido([(a, 0), (b, 0)], q, Z, False)
+    q = ZOCLO; s.barrido([(a, 0), (b, 0)], q, Z, False)
     with s.nivel(2): [s.barrido([(x - m, .1), (x - m, -.12), (x + m, -.12), (x + m, .1)], q, Z, False, .004) for x, m in quiebros]
 
 def pano(s, e):
@@ -226,9 +227,8 @@ def costados(s):
     for a, b in (((-LAD, FON), (-LAD, 3.4)), ((LAD, 3.4), (LAD, FON))):
         ho = dict(mat='ventana_p', hojas=2, cols=1, marco=.12); s.muro_(a, b, -1.2, ZF, M, [q for i, u in enumerate(U) for q in (dict(tipo='rect', u=u, z=Z1, w=1.65, h=ZV - Z1, prof=.4, hoja=dict(ho, mat='ventana_r' if i % 3 == 1 else 'ventana_p', filas=4, zoclo=.75, cortina=(1, 2, 0)[i % 3])), dict(tipo='rect', u=u, z=2.45, w=1.7, h=2.42, prof=.4, hoja=dict(ho, filas=3, cortina=3)))], marco=None)
         with s.cara(a, b):
-            cornisa(s, 0, L, []); zoclo(s, 0, L, [])
             s.repite(lambda: sencillo(s, 0), [(u, 0, 0) for u in U]); s.repite(lambda: canon(s, 0, ruedas=False), [(u + L / n / 2, 0, 0) for u in U[:-1]]); s.repite(lambda: guerrero(s, 0, 0, 0, .92, True), [(u + L / n / 2, .12, ZC) for u in U[:-1]])
-    s.muro((LAD, FON), (-LAD, FON), -1.2, ZC, M)
+    s.muro((LAD, FON), (-LAD, FON), -1.2, ZC, M); v = [(LAD, 3.4), (LAD, FON), (-LAD, FON), (-LAD, 3.4)]; s.barrido(v, CORNISA, 'patina', False, ZC); s.barrido(v, ZOCLO, Z, False)   # dan la vuelta por Maestranza: ver fondo_palacio.py
 
 def azotea(s):
     """Azoteas, el patio de arcos y el patio techado de vidrio."""
