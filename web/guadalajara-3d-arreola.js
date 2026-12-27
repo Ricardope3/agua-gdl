@@ -55,3 +55,59 @@
     return h; };
   return [{ n: "bibliotecaarreola", hace, x: X0, y: Y0, a: PI / 2 + E, r: 135, alto: 38, nombre: "Biblioteca Juan José Arreola", punta: [60, 24], marco: [-4, 126, -62, 52], bulto: [[13, 24, 26, 34], [32, 26, 14, 33], [60, 24, 30, 34], [100, 24, 30, 34]], muros: [[0, 25.7, 0, 48, 34], [38.9, 121.3, 0, 48, 34], [25.7, 38.9, 14, 39.5, 33]], luz: [[32, 10, 5, 1], [60, -4, 6, 1], [95, -4, 6, 1]] }];
 });
+// En su planta baja está la Librería Carlos Fuentes (Sistema de Información Cultural): el nombre va al pie de la fachada sur, no en su puerta
+(window.__vidaMas ||= []).push(({ C }) => { const x = -3405.9, y = 7472.8; C.nombra("Librería Carlos Fuentes", x, y, C.altura(x, y) + 6).lejos = 420; return () => ({}); });
+
+// El Ágora Jenkins, frente a la biblioteca: la lona blanca de 2024 sobre su arco y las gradas rojas al aire libre. Que la lona mide 1,813 m² y está a 18 metros lo dice la Gaceta UDG;
+// los pies del arco y los mástiles se ubicaron a ojo en la foto aérea, y lo demás se estimó de las fotos de esa nota (enero de 2024). La espalda del montículo no sale en ninguna: es supuesta. No lleva letrero.
+(window.__templosMas ||= []).push(({ por, al }) => {
+  const { PI, sin, cos, abs, hypot } = Math, X0 = -3416.2, Y0 = 7402.5, E = -.1229, G = PI / 180;
+  const suelo = (u, v) => window.__ciudad.altura(X0 + u * cos(E) - v * sin(E), Y0 + u * sin(E) + v * cos(E)) - window.__ciudad.altura(X0, Y0);
+  const LONA = [.95, .945, .925], BLA = [.93, .93, .92], ROJO = [.84, .11, .10], CON = [.45, .44, .43], CLA = [.86, .85, .82], PASTO = [.24, .40, .17], VID = [.50, .68, .66];
+  const CV = 15, R0 = 6.5, FILAS = 16, PF = 1.2, SF = .34, R1 = R0 + FILAS * PF, H = FILAS * SF + .3, AB = 44, AL = 68;
+  const hace = (h, det) => {
+    const mez = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), kk = (k, i) => por(k, .97 + .06 * al(i));
+    // un tubo entre dos puntos, de cuatro caras
+    const tubo = (a, b, r, k = BLA) => { const d = b.map((v, i) => v - a[i]), l = hypot(...d) || 1, w = d.map((v) => v / l), e = abs(w[2]) > .9 ? [1, 0, 0] : [0, 0, 1], cr = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], u0 = cr(w, e), lu = hypot(...u0), u = u0.map((v) => v / lu), v = cr(w, u), P = (p, i) => { const s = i & 2 ? -1 : 1, t = i === 1 || i === 2 ? -1 : 1; return p.map((q, j) => q + r * (s * u[j] + t * v[j])); };
+      for (let i = 0; i < 4; i++) h.cuad(P(a, i), P(a, (i + 1) % 4), P(b, (i + 1) % 4), P(b, i), por(k, [1, .94, .86, .94][i])); };
+    // el arco: se inclina hacia la plaza
+    const arco = (q, f = 1) => { const z = 18 * f * (1 - abs(q) ** 2.3); return [30 * f * q, -6 * z / 18 - (1 - f) * 4, z]; }, pie = (P) => [P[0], P[1], P[2] < .1 ? suelo(P[0], P[1]) - .2 : P[2]];
+    const na = det ? 30 : 12; for (let i = 0; i < na; i++) { const q = -1 + 2 * i / na, s = q + 2 / na, a = pie(arco(q)), b = pie(arco(s)), c = pie(arco(q, .93)), d = pie(arco(s, .93)); tubo(a, b, .24); tubo(c, d, .2); if (det) { tubo(i & 1 ? a : c, i & 1 ? d : b, .1); tubo(a, c, .1); } }
+    for (const s of [-1, 1]) tubo(pie(arco(s)), pie(arco(s, .93)), .3);
+    // la lona: cinco paños entre las costillas; el canto de atrás se mete en curva entre mástil y mástil
+    const QF = [-.86, -.6, -.08, .08, .6, .86], TIP = [arco(-.86), [-26.5, 23, 10.5], [-15.5, 36.4, 10], [15.5, 36.4, 10], [26.5, 23, 10.5], arco(.86)], ALZA = [0, 1.6, 2.6, 2.6, 1.6, 0], METE = [3, 2, 3, 2, 3];
+    const costilla = (i, t) => { const p = mez(arco(QF[i]), TIP[i], t); p[2] += ALZA[i] * 4 * t * (1 - t); return p; };
+    for (let i = 0; i < 5; i++) { const n = det ? 8 : 3, m = det ? 9 : 4, a = TIP[i], b = TIP[i + 1], l = hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l;
+      const atras = (p) => { const q = mez(a, b, p), c = METE[i] * 4 * p * (1 - p); return [q[0] + nx * c, q[1] + ny * c, q[2] + (i === 0 || i === 4 ? 2.4 : .5) * 4 * p * (1 - p)]; };
+      const S = (p, t) => { const f = arco(QF[i] + (QF[i + 1] - QF[i]) * p), k = atras(p), r = costilla(i, t), s = costilla(i + 1, t), A = arco(QF[i]), B = arco(QF[i + 1]); return [0, 1, 2].map((j) => (1 - t) * f[j] + t * k[j] + (1 - p) * r[j] + p * s[j] - (1 - t) * ((1 - p) * A[j] + p * B[j]) - t * ((1 - p) * a[j] + p * b[j]) - (j === 2 ? .5 * 16 * p * (1 - p) * t * (1 - t) : 0)); };
+      for (let x = 0; x < n; x++) for (let y = 0; y < m; y++) { const A = S(x / n, y / m), B = S((x + 1) / n, y / m), C = S((x + 1) / n, (y + 1) / m), D = S(x / n, (y + 1) / m), k = kk(LONA, i * 5 + x), k2 = por(k, 1.16); h.tri(A, B, C, k); h.tri(A, C, D, k); const b2 = (p) => [p[0], p[1], p[2] - .05]; h.tri(b2(C), b2(B), b2(A), k2); h.tri(b2(D), b2(C), b2(A), k2); }
+      if (i) { const w = det ? 9 : 4; for (let j = 0; j < w; j++) { const p = costilla(i, j / w), q = costilla(i, (j + 1) / w), g = (o, z) => [o[0], o[1], o[2] - z]; tubo(g(p, .25), g(q, .25), .13); if (det) { const e = .9; tubo(g(p, .25 + e * sin(PI * j / w)), g(q, .25 + e * sin(PI * (j + 1) / w)), .1); tubo(g(p, .25 + e * sin(PI * j / w)), g(q, .25), .06); } } } }
+    for (const i of [1, 2, 3, 4]) { const T = TIP[i], b = [T[0] * 1.04, T[1] + .8, i > 1 && i < 4 ? suelo(0, CV) + H : suelo(T[0], T[1]) - .3]; tubo(b, T, .26); if (det) tubo([T[0] * 1.16, T[1] + 3.4, suelo(T[0] * 1.16, T[1] + 3.4) - .2], T, .05); }
+    // las gradas: un abanico de escalones con sus butacas; a los lados, el talud de pasto
+    const zs = suelo(0, CV), p = (g, r, z) => [r * sin(g * G), CV + r * cos(g * G), zs + z], n = det ? 22 : 8, faja = (a, b, m, r0, z0, r1, z1, k) => { for (let i = 0; i < m; i++) { const g = a + (b - a) * i / m, q = a + (b - a) * (i + 1) / m; h.cuad(p(g, r0, z0), p(q, r0, z0), p(q, r1, z1), p(g, r1, z1), k); } };
+    faja(-AB, AB, n, R0, -.8, R0, .3, CLA);
+    if (det) for (let i = 0; i < FILAS; i++) { const r = R0 + i * PF, z = .3 + i * SF; faja(-AB, AB, n, r, z, r + PF, z, por(CON, .95)); faja(-AB, AB, n, r + PF, z, r + PF, z + SF, por(CON, .78));
+      // cada butaca es el asiento y el respaldo; un pasillo parte la grada a media altura
+      if (i === 6) continue; const c = Math.round(2 * AB * G * (r + .5) / .7); for (let j = 0; j < c; j++) { const g = -AB + 2 * AB * (j + .1) / c, q = -AB + 2 * AB * (j + .9) / c, k = por(ROJO, .92 + .16 * al(i * 31 + j)); h.cuad(p(g, r + .28, z + .42), p(q, r + .28, z + .42), p(q, r + .72, z + .40), p(g, r + .72, z + .40), k); h.cuad(p(g, r + .28, z + .1), p(q, r + .28, z + .1), p(q, r + .28, z + .42), p(g, r + .28, z + .42), por(k, .7)); h.cuad(p(g, r + .72, z + .40), p(q, r + .72, z + .40), p(q, r + .84, z + .86), p(g, r + .84, z + .86), por(k, 1.05)); h.cuad(p(q, r + .86, z + .1), p(g, r + .86, z + .1), p(g, r + .86, z + .86), p(q, r + .86, z + .86), por(k, .6)); } }
+    else for (let i = 0; i < 4; i++) { const w = FILAS / 4, r = R0 + i * w * PF, z = .3 + i * w * SF; faja(-AB, AB, n, r, z + .3, r + w * PF, z + w * SF + .3, por(ROJO, i & 1 ? .84 : .9)); }
+    for (const s of [-1, 1]) { const o = (a, b) => s > 0 ? [a, b] : [-b, -a], m = det ? 6 : 2; faja(...o(AB, AB + 3), 1, R0, .34, R1, H + .04, CLA); if (det) for (let i = 0; i < FILAS * 2; i += 2) faja(...o(AB + .2, AB + 2.8), 1, R0 + i * PF / 2, .4 + i * SF / 2, R0 + i * PF / 2 + .5, .4 + i * SF / 2, por(CON, 1.1));
+      for (let i = 0; i < 4; i++) { const f = (t) => [R0 + (R1 - R0) * t, .3 + (H - .3) * t], [r, z] = f(i / 4), [r1, z1] = f((i + 1) / 4); faja(...o(AB + 3, AL), m, r, z, r1, z1, kk(PASTO, i * 3 + s)); }
+      faja(...o(AB + 3, AL), m, R0, -.8, R0, .3, CLA);
+      // la punta del talud baja hasta la explanada: el pasto, su murete blanco, el pasillo con su barandal y la espalda
+      const w = det ? 7 : 3, Q = (r, z, t) => p(s * (AL + 27 * t), r, z + (.1 - z) * t), cu = (a, b, c, d, k) => s > 0 ? h.cuad(a, b, c, d, k) : h.cuad(d, c, b, a, k), R = [[R0, .3], [R0 + (R1 - R0) * .5, .3 + (H - .3) * .5], [R1, H], [R1 + 3.4, H]];
+      for (let x = 0; x < w; x++) { const a = x / w, b = (x + 1) / w; for (let i = 0; i < 3; i++) cu(Q(...R[i], a), Q(...R[i], b), Q(...R[i + 1], b), Q(...R[i + 1], a), i === 2 ? CLA : kk(PASTO, x * 3 + i)); const f = (r, z, t) => { const c = Q(r, H, t); return [c[0], c[1], c[2] + z]; }, g = (r, t) => { const c = Q(r, H, t); return [c[0], c[1], zs - 1.4]; };
+        cu(f(R1 + 3.4, 0, a), f(R1 + 3.4, 0, b), g(R1 + 3.4, b), g(R1 + 3.4, a), por(CLA, .9)); for (const r of [R1 + .1, R1 + 3.3]) { if (det) { cu(f(r, .1, a), f(r, .1, b), f(r, 1, b), f(r, 1, a), VID); cu(f(r + .03, 1, a), f(r + .03, 1, b), f(r + .03, .1, b), f(r + .03, .1, a), VID); } tubo(f(r, 1.03, a), f(r, 1.03, b), .05); } }
+      // el murete blanco del frente sigue el pie del pasto: el arco de la grada y la orilla de la punta
+      const M = [...Array(m + 1)].map((_, x) => p(s * (AB + 3 + (AL - AB - 3) * x / m), R0, 0)); for (let x = 1; x <= w; x++) M.push(Q(R0, 0, x / w)); for (const r of [.33, .66, 1]) M.push(Q(R0 + (R1 - R0) * r, 0, 1));
+      for (let x = 1; x < M.length; x++) { const a = M[x - 1], b = M[x], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * .35 * s, ny = (b[0] - a[0]) / l * .35 * s, z = (q, k) => [q[0], q[1], zs + k], a2 = [a[0] + nx, a[1] + ny], b2 = [b[0] + nx, b[1] + ny]; cu(z(a, -.9), z(b, -.9), z(b, .42), z(a, .42), CLA); cu(z(a, .42), z(b, .42), z(b2, .42), z(a2, .42), BLA); cu(z(b2, -.2), z(a2, -.2), z(a2, .42), z(b2, .42), CLA); } }
+    // el pasillo de arriba, su espalda y el barandal de vidrio
+    const mm = det ? 26 : 9; faja(-AL, AL, mm, R1, H, R1 + 3.4, H, CLA); faja(AL, -AL, mm, R1 + 3.4, -1.4, R1 + 3.4, H, por(CLA, .9));
+    for (const [r, d] of [[R1 + .1, 1], [R1 + 3.3, 1]]) { if (det) { faja(-AL, AL, mm, r, H + .1, r, H + 1, VID); faja(AL, -AL, mm, r + .03, H + .1, r + .03, H + 1, VID); } faja(-AL, AL, mm, r - .04, H + 1, r + .06, H + 1.06, BLA); }
+    // los dos cubos de vidrio de la explanada
+    for (const [x, y] of [[-3407.1, 7374], [-3391.4, 7449.7]]) { const u = (x - X0) * cos(E) + (y - Y0) * sin(E), v = -(x - X0) * sin(E) + (y - Y0) * cos(E), z = suelo(u, v), q = [[-2.7, -2.7], [2.7, -2.7], [2.7, 2.7], [-2.7, 2.7]].map(([a, b]) => [u + a, v + b]); for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; h.cuad([...a, z - .4], [...b, z - .4], [...b, z + 3], [...a, z + 3], por(VID, i & 1 ? 1.1 : 1.22)); tubo([...a, z - .3], [...a, z + 3.05], .06); tubo([...a, z + 3], [...b, z + 3], .06); if (det) for (const t of [1 / 3, 2 / 3]) { const c = mez(a, b, t); tubo([...c, z], [...c, z + 3], .03); } } h.cuad(...q.map((c) => [...c, z + 3]), por(VID, 1.3)); }
+    return h; };
+  // por donde no se pasa: el abanico en franjas de 3 metros, las patas del arco, los mástiles de los lados y los cubos
+  const muros = [[-30.6, -28, -1, 1, 3], [28, 30.6, -1, 1, 3], [-28.2, -26.9, 22.7, 24.4, 8], [26.9, 28.2, 22.7, 24.4, 8], [9.8, 15.2, -29.9, -24.5, 3], [16.1, 21.5, 47.2, 52.6, 3]], RF = R1 + 3.4;
+  for (let v = CV; v < CV + RF - .5; v += 3) { const b = Math.min(v + 3, CV + RF), m = (v + b) / 2 - CV, u = Math.sqrt(RF * RF - m * m), w = m < R0 ? Math.sqrt(R0 * R0 - m * m) : 0, z = Math.min(6, 2 + m / 2); if (w) muros.push([-u, -w, v, b, z], [w, u, v, b, z]); else muros.push([-u, u, v, b, z]); }
+  return [{ n: "agorajenkins", hace, x: X0, y: Y0, a: PI / 2 + E, r: 54, alto: 19, nombre: "Ágora Jenkins", punta: [0, -4], marco: [-32, 32, -7, 46], bulto: [[-16, 6, 9, 14], [0, 6, 10, 17], [16, 6, 9, 14], [-14, 26, 9, 11], [0, 28, 9, 11], [14, 26, 9, 11]], muros, luz: [[-14, 2, 8, 1], [0, 0, 9, 1], [14, 2, 8, 1]] }];
+});
