@@ -114,6 +114,13 @@ def en_tunel(u, ya, T, U):
     r = []
     for i, n in enumerate(Z): m = np.r_[0, M[I == i], 0]; r.append([(s / n, e / n) for s, e in np.flatnonzero(np.diff(m)).reshape(-1, 2) if e - s > 2 or e - s == n])
     return r
+def corre_puntos(P):
+    """calles_corridas.txt: puntos de una calle que Overture trae en otro lado que la foto. El mismo punto se mueve en todas las calles que lo comparten; si alguno ya no está, se detiene."""
+    for l in (Path(__file__).resolve().parent / 'calles_corridas.txt').read_text(encoding='utf-8').splitlines():
+        if not l.strip() or l[0] == '#': continue
+        a, b = ([float(v) for v in q.split(',')] for q in l.split('#')[0].split()); k = np.hypot(*(P - (672000, 2286500) - a).T) < .1
+        if not k.any(): sys.exit(f'calles_corridas.txt: no hay ningún punto en {a}')
+        P[k] = np.array(b) + (672000, 2286500)
 def main(D, S, R=None):
     """R: dónde dejar trazos.bin, el eje de cada calle, para que losas.c le quite a las casas lo que se mete en ella."""
     con = duckdb.connect(); X0, Y1, LS = 645000., 2303000., 2000.; tun, TU, UP = bajo_tierra(); enterrados = 0; metros = 0.
@@ -152,7 +159,7 @@ def main(D, S, R=None):
         if t == 3: pol += ps; uso += [9 if c == 'swimming_pool' else 8] * len(ps)
         elif t == 2 and c in CLASE and not bajo: lin += ps; cla += [CLASE[c]] * len(ps)
     corrige(pol, uso)
-    lin, cla = sin_plazas(lin, cla, pol, uso); n = np.array([len(p) for p in lin]); P = np.concatenate(lin); P = utm(P[:, 1], P[:, 0]); ini = np.r_[0, np.cumsum(n)]
+    lin, cla = sin_plazas(lin, cla, pol, uso); n = np.array([len(p) for p in lin]); P = np.concatenate(lin); P = utm(P[:, 1], P[:, 0]); ini = np.r_[0, np.cumsum(n)]; corre_puntos(P)
     # las esquinas: puntos donde se juntan tres o más brazos de calle (no cuentan las veredas ni el agua)
     cla = np.array(cla); de = np.repeat(np.arange(len(n)), n); calle = (cla[de] >= 4) & (cla[de] <= 11); brazo = np.full(len(P), 2); brazo[ini[:-1]] = 1; brazo[ini[1:] - 1] = 1; brazo[~calle] = 0
     cod = np.round(P * 20).astype(np.int64); cod = (cod[:, 0] << 32) ^ cod[:, 1]; _, w = np.unique(cod, return_inverse=True); w = w.ravel(); grado = np.bincount(w, brazo); esq = (grado[w] >= 3) & calle
