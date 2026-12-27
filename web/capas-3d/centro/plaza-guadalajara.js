@@ -214,7 +214,8 @@
     LUZ.f = [...POSTES.flatMap(([e, n]) => [0, 1, 2, 3].map((i) => { const a = i * TAU / 4 + .32; return [e + Math.cos(a) * .82, n + Math.sin(a) * .82, 6.34, .95]; })), ...REFLECTORES.map(([e, n]) => [e, n, 5.18, .8])].map(([e, n, h, t]) => [...xy(e, n), piso(e, n) + h, t, 1, .82, .54]); C.alumbra(); };
 
   // ---- dibujo ----
-  const H = C.hitos.find((h) => h.i === 623796 && h.v === 181961), VIEJA = 601038; // la Catedral se horneó con la plaza de antes: sus últimos triángulos ya no se dibujan
+  const H = C.hitos.find((h) => h.i === 623796 && h.v === 182269), VIEJA = 601038; // la Catedral se horneó con la plaza de antes: sus últimos triángulos ya no se dibujan
+  if (!H && C.hitos.length) console.error("plaza-guadalajara: la Catedral se volvió a hornear; hay que medir otra vez VIEJA");
   const G = {}; let obra = null, de = 0, dist = 1e9, T = 0, antes = 0, z0 = null;
   const tira = (k) => { const g = G[k]; if (!g) return; gl.deleteVertexArray(g.va); gl.deleteBuffer(g.b); G[k] = null; };
   const mide = (ojo) => { dist = Math.hypot(ojo[0] - FX, ojo[1] - FY, ojo[2] - altura(FX, FY)); };

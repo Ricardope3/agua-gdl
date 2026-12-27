@@ -6,7 +6,7 @@
 (window.__figurasMas ||= []).push((V) => { window.__papel = V; });
 (window.__vidaMas = window.__vidaMas || []).push((V) => {
   window.__papel.taxis = ["v_taxi", "v_taxi_m", "v_taxi2", "v_taxi2_m"].map((n) => V.FIG[n]);
-  const PIEZAS = [["plaza-guadalajara", 95.95, 787.32, 900, 1], ["plaza-de-armas", 189.8, 692.9, 900, 3], ["calles", 440, 680, 1150, 1]], { C } = V, puestas = new Set();
+  const PIEZAS = [["plaza-guadalajara", 95.95, 787.32, 900, 2], ["plaza-de-armas", 189.8, 692.9, 900, 3], ["calles", 440, 680, 1150, 1]], { C } = V, puestas = new Set();
   // el suelo lo dibujan sus piezas: las demás capas no ponen ahí árboles, faroles, bancas ni gente (C.libres). La Plaza Guadalajara y el andador hasta la Catedral:
   const g = 3.19 * Math.PI / 180, c = Math.cos(g), s = Math.sin(g);
   (C.libres ||= []).push([[-46.5, -57], [23.6, -57], [23.6, -66], [41, -66], [41, -46], [52, -46], [52, 28], [52.4, 41.4], [21.2, 41.4], [21.2, 48.5], [-46.5, 48.5]].map(([e, n]) => [95.95 + e * c - n * s, 787.32 + e * s + n * c]));
