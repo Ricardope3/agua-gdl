@@ -36,6 +36,6 @@
   for (const n of [18.2, -18.2]) { for (const e of [14, 38, 62, 86, 110]) pon(ALTOS, e, n); for (const e of [3, 26, 50, 74, 98, 120]) pon(FAROLES, e, n + Math.sign(n)); }
   for (const [x, y] of [[-1089, 298], [-1062, 299], [-1036, 300], [-1086, 330], [-1038, 331], [-1088, 362], [-1062, 363], [-1035, 363]]) BRAZOS.push([x, y]);
   const EN = FAROLES.length; for (const q of [[-1069, 345], [-1053.5, 345], [-1069, 327], [-1053, 327], [-1067, 309]]) FAROLES.push(q);
-  for (const [k, n, alto] of [["ex_alto", ALTOS, 10.9], ["ex_brazos", BRAZOS, 8.7], ["ex_farol", FAROLES, 4.2]]) { P.push({ clase: k, ancho: .5, fondo: .5, alto, arma(d, pon) { pon(k, 0, 0, 0, 0, 0, { lejos: 1 }); } }); P.push({ sitios: n.map(([x, y], i) => [x, y, g, k, i]) }); }
+  for (const [k, n, alto] of [["ex_alto", ALTOS, 10.9], ["ex_brazos", BRAZOS, 8.7], ["ex_farol", FAROLES, 4.2]]) { P.push({ clase: k, ancho: .5, fondo: .5, alto, arma(d, pon) { pon(k, 0, 0, 0, null, null, { lejos: 1 }); } }); P.push({ sitios: n.map(([x, y], i) => [x, y, g, k, i]) }); }
   (window.__vidaMas = window.__vidaMas || []).push(({ C }) => { const f = [], h = []; for (const [n, z, r, a, R, k] of [[ALTOS, 9.5, 27, .74, .95, [.96, .97, 1]], [BRAZOS, 8.1, 20, .80, .85, [1, .93, .80]], [FAROLES, 3.74, 8, .5, .42, [1, .80, .50]]]) for (const [i, [x, y]] of n.entries()) { h.push(n === FAROLES && i >= EN ? [x, y, 13, .72] : [x, y, r, a]); f.push([x, y, C.altura(x, y) + z, R, ...k]); } C.luces.push({ c: h, f }); C.alumbra(); return () => ({}); });
 }
