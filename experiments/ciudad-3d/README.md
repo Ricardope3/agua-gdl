@@ -161,6 +161,14 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 - **Where the painted road isn't where OpenStreetMap has it** (Periférico Norte, up to 9 m), cars drive on the paint, so the ramp or trench must too. `"pintado"` after the point in
   `listos.json` does that: `trafico.py` writes how far `eje.py` moved each point near it (`desnivel/corrido.json`) and `forma.py` moves the floors by the same amount. Run `trafico.py` first.
   Moving the cars to OpenStreetMap's line instead sat them right in the trench and left them on the medians outside it.
+- **To add a crossing**, confirm it in a satellite picture and a street photo first (OpenStreetMap says which street goes over; the photo decides), add its point to `listos.json` and run
+  `forma.py`, `trafico.py` and `forma.py` again. `forma.py` writes the walls of ramps and trenches to `desnivel/orillas.json`, and `separa.py` keeps the lanes beside them .85 m clear without
+  leaving the painted street. Where a lane turns across the foot of a ramp, `pies.mjs` takes the spots from `pisos.mjs` into `pies.json` and `forma.py` puts no railing there: run
+  `node pisos.mjs > faults.txt; node pies.mjs faults.txt; python3 forma.py`, then `pisos.mjs` once more, which must end «sin fallas».
+- **Railings follow the photos:** `estilo` in `forma.py` picks white tubes, the concrete parapet or República's steel zigzag. Jorge Álvarez del Castillo is two decks, each with its own
+  railing in the middle. The flower pots on Vallarta's median are the page's `MACETAS`: the photo shows them, their spacing is ours.
+- **Vallarta over Patria isn't published:** the page's painted side lanes, from Overture's older copy, lie 2 to 3.4 m nearer the bridge than OpenStreetMap has them, so cars would drive into its
+  wall. The painted street has to be corrected first.
 - **A U-turn or street that crosses level over a trench** is often tagged as a bridge, and `resuelve.py` would raise it: add its point to `HUNDE` there and only the road below sinks.
 - **In the page**, `C.niveles.piso(x, y, z)` is the floor under a body at height `z`, and `pisa`, `calle` and `estorba` say the nearest floor, the
   height of a street and whether something `n` metres tall fits. The ground isn't painted over an open trench; houses and trees in the way are cut or
