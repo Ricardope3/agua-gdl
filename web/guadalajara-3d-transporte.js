@@ -78,8 +78,8 @@ window.__transporte = async (C) => {
   const TOPE = chico ? 45 : 110, SIETE = chico ? 3 : 4; let tocables = [], pintado = 0;
   // la Línea 3 va por el viaducto donde lo hay; bajo tierra no se dibujan los carros, sólo su letrero y una estela tenue
   const alza = (s, x, y) => (s === 2 && C.tren?.pega(x, y)?.[2]) || altura(x, y), hondo = (s, x, y) => s < 3 && !!C.tren?.bajo(s, x, y);
-  // un camión sube por la rampa de un puente o baja a la zanja si por ahí va su ruta. Se acuerda de la altura a la que venía; si apenas aparece o movieron el reloj, repasa el kilómetro y medio que lleva
-  const pisa = (e, m, x, y) => { const N = C.niveles; if (!N?.piso) return altura(x, y); let s = e.hm, h = e.h; if (!(m - s > -30 && m - s < 1500)) { s = Math.max(0, m - 1500); en(e.p.f, s); h = altura(O[0], O[1]); }
+  // un camión sube por la rampa de un puente o baja a la zanja si por ahí va su ruta. Se acuerda de la altura a la que venía; si apenas aparece o movieron el reloj, regresa hasta donde hay un solo piso y de ahí la sigue
+  const pisa = (e, m, x, y) => { const N = C.niveles; if (!N?.piso) return altura(x, y); let s = e.hm, h = e.h; if (!(m - s > -30 && m - s < 1500)) for (s = m;; s -= 12) { en(e.p.f, s); h = N.piso(O[0], O[1], -1e9); if (h === N.piso(O[0], O[1], 1e9)) break; if (s <= 0 || m - s > 1500) { s = Math.max(0, s); h = altura(O[0], O[1]); break; } }
     for (s += 12; s < m; s += 12) { en(e.p.f, s); h = N.piso(O[0], O[1], h); } e.hm = m; return e.h = N.piso(x, y, h); };
   // la línea de una ruta de camión sube con él: donde el piso va por un puente se parte cada doce metros; en una zanja se queda en el suelo, que ahí la taparía
   const porArriba = (f, s) => { const N = C.niveles; let ax = f.x[0], ay = f.y[0], h = altura(ax, ay), az = h; for (let i = 1; i < f.n; i++) { const x0 = f.x[i - 1], y0 = f.y[i - 1], dx = f.x[i] - x0, dy = f.y[i] - y0, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 12)); let sube = false;
