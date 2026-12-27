@@ -522,11 +522,12 @@
       // monumentos: la textura trae la luz y el color medio; las piedras, ladrillos y azulejos (tramas) se dibujan aquí, nítidos a cualquier distancia
       hito: compila(`
         layout(location=0) in vec3 pos; layout(location=1) in vec2 uv; layout(location=2) in vec2 m; layout(location=3) in float tr;
-        uniform mat4 uVP; uniform highp vec3 uO, uCam; uniform float uEs, uPx; out vec3 vP; out vec3 vL; out vec2 vU, vM; flat out int vT;
-        void main() { vL = pos * uEs; vP = uO + vL; vU = vec2(uv.x, 1. - uv.y); vM = m * .01; vT = int(tr);
+        uniform mat4 uVP; uniform highp vec3 uO, uCam; uniform float uEs, uPx, uCe; out vec3 vP; out vec3 vL; out vec2 vU, vM; flat out int vT;
+        void main() { vL = pos * uEs; vP = uO + vL; vec3 d = uO - uCam + vL; vU = vec2(uv.x, 1. - uv.y); vM = m * .01; vT = int(tr);
           // los cables son cintas que se abren hacia la cámara, de un pixel cuando menos
-          if (vT > 199 && vT < 237) { int q = vT - 200; vec3 v = vP - uCam; vP += normalize(cross(vec3(m * .001, 1.), v)) * max(q < 2 ? .062 : .095, length(v) * uPx) * (q % 2 == 0 ? -1. : 1.); vT = 0; }
-          gl_Position = vT > 240 ? vec4(2., 2., 2., 1.) : uVP * vec4(vP, 1.); }`, `
+          if (vT > 199 && vT < 237) { int q = vT - 200; vec3 v = normalize(cross(vec3(m * .001, 1.), d)) * max(q < 2 ? .062 : .095, length(d) * uPx) * (q % 2 == 0 ? -1. : 1.); vP += v; d += v; vT = 0; }
+          // desde la cámara y no desde el origen del mapa: a miles de metros, la cuenta de una sola vez se equivoca centímetros en la profundidad y se veía la pared detrás de sus piedras
+          gl_Position = vT > 240 ? vec4(2., 2., 2., 1.) : uVP * vec4(d, 0.) - vec4(0., 0., uCe, 0.); }`, `
         ${LUZ} in vec3 vP; in vec3 vL; in vec2 vU, vM; flat in int vT; uniform sampler2D uT, uE; uniform float uH, uAg; uniform vec4 uK[60]; out vec4 sale;
         float az(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
         float az3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -868,7 +869,7 @@
     let U = [R[1] * f[2] - 0, 0 - R[0] * f[2], R[0] * f[1] - R[1] * f[0]]; if (M?.gira) { const c = Math.cos(M.gira), s = Math.sin(M.gira), r = R; R = r.map((v, i) => v * c + U[i] * s); U = U.map((v, i) => v * c - r[i] * s); }
     const t = M ? Math.tan(M.fov / 2) : Math.tan(FOV / 2) * (alto > ancho ? 1.25 : 1), as = ancho / alto; pixel = 2 * t / lienzo.height; const n = M ? M.cerca : lim(Math.min(cam.d, (ojo[2] - altura(ojo[0], ojo[1])) * 1.4) * .08, .6, 400), F = Math.max(190000, cam.d * 2);
     const p = new Float32Array([1 / (t * as), 0, 0, 0, 0, 1 / t, 0, 0, 0, 0, -(F + n) / (F - n), -1, 0, 0, -2 * F * n / (F - n), 0]), e = (v) => -(v[0] * ojo[0] + v[1] * ojo[1] + v[2] * ojo[2]);
-    vp = mul(p, new Float32Array([R[0], U[0], -f[0], 0, R[1], U[1], -f[1], 0, R[2], U[2], -f[2], 0, e(R), e(U), -e(f), 1])); ejes = { f, R, U, t, as }; };
+    vp = mul(p, new Float32Array([R[0], U[0], -f[0], 0, R[1], U[1], -f[1], 0, R[2], U[2], -f[2], 0, e(R), e(U), -e(f), 1])); ejes = { f, R, U, t, as, ce: 2 * F * n / (F - n) }; };
   const rayo = (px, py) => { const { f, R, U, t, as } = ejes, u = (px / ancho * 2 - 1) * t * as, v = (1 - py / alto * 2) * t; const d = [0, 1, 2].map((i) => f[i] + R[i] * u + U[i] * v), m = Math.hypot(...d); return d.map((x) => x / m); };
   // el punto del suelo bajo un pixel, sobre el plano a la altura del punto que se mira
   const enSuelo = (px, py, z = altura(cam.x, cam.y)) => { const d = rayo(px, py); if (d[2] > -.02) return null; const s = (z - ojo[2]) / d[2]; return s > 0 && s < cam.d * 12 ? [ojo[0] + d[0] * s, ojo[1] + d[1] * s] : null; };
@@ -987,7 +988,7 @@
 
   // ---- dibujo ----
   const pon = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); if (n) gl.activeTexture(gl.TEXTURE0); };
-  const usa = (q, m = vp) => { const u = q.u; gl.useProgram(q.p); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, m); if (u.uN) gl.uniform1f(u.uN, noche); if (u.uCam) gl.uniform3fv(u.uCam, ojo); if (u.uOj) gl.uniform3fv(u.uOj, ojo); if (u.uV) gl.uniform1f(u.uV, ctx.arboles ? q === P.arbolS ? ctx.arboles.R : ctx.arboles.V : 0);
+  const usa = (q, m = vp) => { const u = q.u; gl.useProgram(q.p); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, m); if (u.uN) gl.uniform1f(u.uN, noche); if (u.uCam) gl.uniform3fv(u.uCam, ojo); if (u.uCe) gl.uniform1f(u.uCe, ejes.ce); if (u.uOj) gl.uniform3fv(u.uOj, ojo); if (u.uV) gl.uniform1f(u.uV, ctx.arboles ? q === P.arbolS ? ctx.arboles.R : ctx.arboles.V : 0);
     if (u.uM0) { const [a, b] = sombras; gl.uniformMatrix4fv(u.uM0, false, a.m); gl.uniformMatrix4fv(u.uM1, false, b.m); gl.uniform4f(u.uSk, a.h / Q.sombra * 3.2, b.h / Q.sombra * 3.2, 1 / Q.sombra, 1 / Q.sombra); } if (u["uGc[0]"]) gl.uniform3fv(u["uGc[0]"], niveles.flatMap((N) => N.s ? [N.x, N.y, 1 / N.s] : [0, 0, 1e9])); return u; };
   let crece = false; // algo sigue en movimiento o quedó para el siguiente cuadro
   const talla = (L, ahora) => { const k = quieto.matches ? 1 : lim((ahora - L.g.nace) / 900, 0, 1); if (k < 1) crece = true; else if (!L.g.listo) { L.g.listo = true; nSombra++; } return 1 - (1 - k) ** 3; };
