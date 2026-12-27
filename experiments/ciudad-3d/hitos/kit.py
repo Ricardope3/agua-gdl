@@ -150,11 +150,11 @@ class Hito:
             u += l
         if not cerrada:
             for i, r in ((0, 1), (m - 1, -1)): s.plano([pt(i, j) for j in range(L)][::r], s.mats[mat])
-    def barrido(s, camino, perfil, mat, cerrado=True, z=0, tapas=True, filo=True):
-        """Moldura a lo largo de un camino horizontal, con esquinas a inglete. perfil: (saliente, z) de abajo arriba."""
+    def barrido(s, camino, perfil, mat, cerrado=True, z=0, tapas=True, filo=True, antes=None, luego=None):
+        """Moldura a lo largo de un camino horizontal, con esquinas a inglete. perfil: (saliente, z) de abajo arriba. antes, luego: el punto por donde sigue el costado vecino; esa punta se corta a inglete con él y no lleva tapa."""
         im = s._m(mat); m = len(camino); D = []; Q = [Vector((x, y)) for x, y in camino]
         for i in range(m):
-            t = [(Q[(i + 1) % m] - Q[i]) if cerrado or i < m - 1 else None, (Q[i] - Q[i - 1]) if cerrado or i else None]; o = [Vector((q.y, -q.x)).normalized() for q in t if q is not None]; D.append((o[0] + o[1]) / max(.25, 1 + o[0].dot(o[1])) if len(o) == 2 else o[0])
+            t = [(Q[(i + 1) % m] - Q[i]) if cerrado or i < m - 1 else luego and Vector(luego) - Q[i], (Q[i] - Q[i - 1]) if cerrado or i else antes and Q[i] - Vector(antes)]; o = [Vector((q.y, -q.x)).normalized() for q in t if q is not None]; D.append((o[0] + o[1]) / max(.25, 1 + o[0].dot(o[1])) if len(o) == 2 else o[0])
         L = len(perfil); vs = np.r_[0, np.cumsum([hypot(perfil[j + 1][0] - perfil[j][0], perfil[j + 1][1] - perfil[j][1]) for j in range(L - 1)])]; pt = lambda i, j: (Q[i].x + D[i].x * perfil[j][0], Q[i].y + D[i].y * perfil[j][0], z + perfil[j][1])
         for i in range(m if cerrado else m - 1):
             e = (i + 1) % m; t = Q[e] - Q[i]; l = t.length
@@ -168,10 +168,11 @@ class Hito:
                 s.f(q, im)
         if not cerrado and tapas:
             for i, r in ((0, 1), (m - 1, -1)):
+                if (antes, luego)[i > 0]: continue
                 c = [pt(i, j) for j in range(L)]; x, y = Q[i]
                 if abs(perfil[-1][0]) > 1e-6: c.append((x, y, z + perfil[-1][1]))
                 if abs(perfil[0][0]) > 1e-6: c.append((x, y, z + perfil[0][1]))
-                s.plano(c[::-r], mat)
+                s.plano(c[::r], mat)
     def prisma(s, c, z0, z1, mat, tapa=None, base=None, huecos=()):
         s.barrido(c, [(0, z0), (0, z1)], mat)
         for h in huecos: s.barrido(h[::-1], [(0, z0), (0, z1)], mat)
@@ -275,7 +276,7 @@ class Hito:
                 with (s.en(L, 0, 0, espejo=True) if esp else contextlib.nullcontext()):
                     P = [(0, 0), (sale * .45, 0), (sale * .5, grueso * .4), (sale, grueso * .5), (sale, grueso), (-vuelo, grueso * 1.02)]; A = Vector((-sale, 0, -sale * alto / (L / 2))); l = Vector((L / 2, 0, alto)) - A
                     fi = [[tuple(A + up * p[1] + Vector((0, -p[0], 0))), tuple(Vector((L / 2, 0, alto)) + Vector((0, 0, p[1] / cos(q))) + Vector((0, -p[0], 0)))] for p in P]
-                    s.malla(fi, mat, suave=False); s.plano([f[0] for f in fi][::-1] + [tuple(A + Vector((0, vuelo, 0)))], mat)
+                    s.malla(fi, mat, suave=False); s.plano([f[0] for f in fi] + [tuple(A + Vector((0, vuelo, 0)))], mat)
     @contextlib.contextmanager
     def frente(s, a, b, z=0, u=None):
         """Marco de una fachada: x a lo largo de a-b (cero en el centro, o a u metros de a), y hacia adentro, z arriba; lo que sobresale va con y negativa."""

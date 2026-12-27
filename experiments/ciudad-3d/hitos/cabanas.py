@@ -65,15 +65,18 @@ def ventana(u, w=1.76, a=2.3, z=2.3, marco='marco_h', tipo='rect', prof=.34, an=
 def puerta(u, w=1.7, z=1.05, a=3.15): return dict(tipo='rect', u=u, z=z, w=w, h=a, prof=.42, fondo='puerta_h', marco=(.27, .06, 'marco_h'))
 
 COR = [(0, 7.05), (.06, 7.09), (.06, 7.2), (.16, 7.25), (.3, 7.36), (.36, 7.4), (.36, 7.5), (.1, 7.56), (.03, 7.6), (.03, 8.2), (.1, 8.24), (.1, 8.34), (-.62, 8.36), (-.62, TE)]
+ESQ = [(0, -72.3), (165.3, -72.2), (165.2, 72.1), (0, 72.1)]
+def _vecino(p): return next((dict(antes=ESQ[i - 1], luego=ESQ[(i + 1) % 4]) for i, e in enumerate(ESQ) if e == p), {})
+def orilla(h, p, q, perfil, mat): h.barrido([p, q], perfil, mat, cerrado=False, antes=_vecino(p).get('antes'), luego=_vecino(q).get('luego'))   # en las cuatro esquinas se junta con el otro costado
 def fachada(h):
     """El poniente: sillería, once vanos por lado con sus rejas, zócalo, cornisa y pretil."""
     V = [11.74, 17.42, 23.1, 28.8, 34.4, 45.9, 51.6, 57.3, 63.]; PU = [40.1, 68.7]; M = 'sillar_h'
     for s, a, b in ((1, 72.1, 8.05), (-1, -9.45, -72.3)):   # de norte a sur
         pared(h, (0, a), (0, b), -.4, 7.05, M, [ventana(a - (EJE + s * v)) for v in V] + [puerta(a - (EJE + s * v)) for v in PU])
-        for p, q, *_ in corta((0, a), (0, b), 33): h.barrido([p, q], COR, 'moldura_h', cerrado=False)
+        for p, q, *_ in corta((0, a), (0, b), 33): orilla(h, p, q, COR, 'moldura_h')
         P = sorted([a] + [EJE + s * v + k * 1.12 for v in PU for k in (1, -1)] + [b], reverse=True)   # zócalo: se corta en las puertas
         for y0, y1 in zip(P[::2], P[1::2]):
-            for p, q, *_ in corta((0, y0), (0, y1), 30): h.barrido([p, q], [(0, -.4), (.07, -.4), (.07, .68), (.02, .78), (-.01, .78)], 'rustico_h', cerrado=False)
+            for p, q, *_ in corta((0, y0), (0, y1), 30): orilla(h, p, q, [(0, -.4), (.07, -.4), (.07, .68), (.02, .78), (-.01, .78)], 'rustico_h')
     for s in (1, -1):
         with h.en(0, 0, 0, -90):
             h.repite(lambda: jaula(h, 1.82, 2.36), [(-(EJE + s * v), 0, 2.27) for v in V]); h.repite(lambda: gargola(h), [(-(EJE + s * (12.6 + 5.72 * k)), 0, 7.32) for k in range(10)])
@@ -316,17 +319,17 @@ def amarilla(h):
 
 def afuera(h):
     """Los otros tres costados: cantera en la esquina, luego aplanado blanco con puertas y ventanas enmarcadas."""
-    P = [(0, -72.3), (165.3, -72.2), (165.2, 72.1), (0, 72.1)]
+    P = ESQ
     for i, piedra in ((0, (0, 7.4)), (1, None), (2, None)):
         a, b = P[i], P[i + 1]; L = hypot(b[0] - a[0], b[1] - a[1]); V = []
         if i == 0: V = [ventana(3.63, 1.5, 2.1, 1.7), *(ventana(u, 1.25, 2.5, 1.1, an=.26, prof=.25) for u in (25.6, 47.4, 101.7, 118.)), *(dict(tipo='rect', u=u, z=.15, w=1.7, h=3.3, prof=.3, fondo='puerta_h', marco=(.3, .06, 'marco_h')) for u in (66.6, 73., 136.))]
         else: V = [ventana(u, 1.25, 2.5, 1.1, an=.26, prof=.25) if k % 3 else dict(tipo='rect', u=u, z=.15, w=1.7, h=3.3, prof=.3, fondo='puerta_h', marco=(.3, .06, 'marco_h')) for k, u in enumerate(np.arange(9.5, L - 6, 11.8))]
-        C = [0, 7.4, 36., 60., 84., 110., 140., L] if i == 0 else [L * k / 6 for k in range(7)]; t = lambda u: (a[0] + (b[0] - a[0]) * u / L, a[1] + (b[1] - a[1]) * u / L); e = 7.4 if i == 0 else 0
+        C = [0, 7.4, 36., 60., 84., 110., 140., L] if i == 0 else [L * k / 6 for k in range(7)]; t = lambda u: a if u == 0 else b if u == L else (a[0] + (b[0] - a[0]) * u / L, a[1] + (b[1] - a[1]) * u / L); e = 7.4 if i == 0 else 0
         with h.fino(.6):
             if e: h.muro(a, t(e), -.4, 7.05, 'sillar_h', [v for v in V if v['u'] < e])
             pared(h, t(e), b, -.4, 7.05, 'cal_h', [dict(v, u=v['u'] - e) for v in V if v['u'] > e], 26)
             for u0, u1 in zip(C, C[1:]):
-                h.barrido([t(u0), t(u1)], COR, 'moldura_h', cerrado=False); h.barrido([t(u0), t(u1)], [(0, -.4), (.06, -.4), (.06, .62), (.02, .7), (-.01, .7)], 'rustico_h', cerrado=False)
+                orilla(h, t(u0), t(u1), COR, 'moldura_h'); orilla(h, t(u0), t(u1), [(0, -.4), (.06, -.4), (.06, .62), (.02, .7), (-.01, .7)], 'rustico_h')
         with h.en(*a, 0, atan2(b[1] - a[1], b[0] - a[0]) * 180 / pi): h.repite(lambda: gargola(h, 1.1), [(u, 0, 7.32) for u in np.arange(6, L - 2, 5.8)])
     with h.en(3.63, -72.3, 1.7): jaula(h, 1.56, 2.16)
 
