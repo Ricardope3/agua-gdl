@@ -116,6 +116,20 @@ di('con salida', len(T), collections.Counter(t.cl for t in T), 'km', round(sum(l
 P0 = P.copy()
 for t, p in corre_lo_que_estorba(P, T, di): q = P[t.n]; di('  ', t.nom[0][1] if t.nom else '(sin nombre)', t.cl, np.round(q[len(q) // 2]).astype(int).tolist(), 'se corre', round(float(np.hypot(*(q - p).T).max()), 1), 'm')
 
+# el túnel de Avenida Hidalgo: OpenStreetMap lo dobla en puntos sueltos; aquí la vuelta se reparte en unos cincuenta metros, igual que desnivel/forma.py su raya y sus muros
+_c = [nid[n] for k in (43990253, 284770138, 43990256) for n in W[k]['nodes']]; _c = [n for i, n in enumerate(_c) if not i or n != _c[i - 1]]; _s = np.r_[0, np.cumsum(np.hypot(*np.diff(P[_c], axis=0).T))]; _t = np.linspace(0, _s[-1], int(_s[-1] / 2) + 1); _q = np.c_[np.interp(_t, _s, P[_c, 0]), np.interp(_t, _s, P[_c, 1])]
+def _suave(u): r = np.minimum(28, np.minimum(u, _s[-1] - u)) + 1e-6; w = np.maximum(0, 1 - abs(u[:, None] - _t) / r[:, None]); w[w.sum(1) == 0, 0] = 1; return np.einsum('ij,jk', w, _q) / w.sum(1)[:, None]
+_n = _suave(_s); _n[[0, -1]] = P[[_c[0], _c[-1]]]; di('Hidalgo sin quinas, se corre a lo más', np.hypot(*(_n - P[_c]).T).max().round(2), 'm'); P[_c] = P0[_c] = _n; _hechos = 0
+for t in T:
+    o = []
+    for n, m in zip(t.n, t.n[1:]):
+        o.append(n); i = next((i for i in range(len(_c) - 1) if (n, m) == (_c[i], _c[i + 1])), None)
+        if i is None: continue
+        _hechos += 1; u = np.arange(_s[i] + 2, _s[i + 1] - 1, 2.)
+        if len(u): m = _suave(u); o += range(len(P), len(P) + len(u)); P = np.r_[P, m]; P0 = np.r_[P0, m]
+    t.n = [int(n) for n in o] + [t.n[-1]]
+assert _hechos == len(_c) - 1, 'el túnel de Hidalgo ya no es una sola línea'
+
 # lo que se corrió junto a los pasos a desnivel marcados «pintado» en listos.json, por punto de OpenStreetMap: desnivel/forma.py corre igual su rampa o su zanja
 def corrido():
     cerca = cKDTree([v[:2] for v in json.load(open(AQUI / 'desnivel/listos.json')).values() if v[2:] == ['pintado']]).query(P0)[0] < 400; m = np.hypot(*(P - P0).T); quien = {n for t in T if m[t.n].max() > 1 and cerca[t.n].any() for n in t.n}; Q = P.copy()
