@@ -592,7 +592,7 @@ Contra la versión anterior, por turnos: en la Mac, de −0.3 a +1.0 ms; en tama
 
 **ITESO: la entrada, la biblioteca y la Rectoría (edificio R).** Contornos de OpenStreetMap; la entrada, que no está ahí, se midió en la foto satelital de Esri. Fachadas: dos fotos de Commons (la entrada, de 2013; la biblioteca, de 2008) y dos de Cruce (la Rectoría: una de 1981 y otra de una nota de 2025).
 
-**Tec de Monterrey: el Centro de Emprendimiento (la cuña azul) y el Centro de Congresos.** La cuña, de una foto de Commons de 2007; el Centro de Congresos, de la foto de frente que publica el Tec. Que la foto de 2007 y ese contorno son el mismo edificio es lectura nuestra: coinciden el triángulo y la explanada redonda.
+**Tec de Monterrey** (`guadalajara-3d-tec.js`, 27 dic 2026; el Centro de Congresos sigue en `guadalajara-3d-universidades.js`). La cuña azul y gris venía de una foto de 2007. La foto de hoy del Tec, «Hábitat del Futuro de los Negocios», enseña el mismo edificio con muros crema, vidrio verde oscuro y una proa que sube a un pico: coinciden el triángulo, el contorno y la terraza redonda. Se rehízo de esa foto. De otras fotos del Tec salen la prepa (que es el «EMS» de OpenStreetMap es lectura nuestra), los tableros de ladrillo del Edificio Administrativo, el asta, los faroles de globo y las sombrillas; de la satelital, los estacionamientos (1,503 cajones), los andadores, la caseta y los tragaluces. Alturas a ojo; el asta, por su sombra. Es dibujo: la cara norte del Hábitat, las luces de noche, cuántos coches hay.
 
 **Universidad Panamericana: el edificio central y los salones blancos.** En Commons no hay fotos del campus: se miraron las de la universidad. El arco de la entrada va en la cara poniente, sobre la plaza.
 
