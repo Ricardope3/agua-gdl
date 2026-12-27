@@ -198,6 +198,8 @@ function barrio(V) {
       for (const l of CM) { if (l.otra < l.i || l.g < 1.7 || l.que === CRUCE || l.tipo > 0) continue; const q = 6 * l.q, [, cual, paso, h0, h1] = l.te; for (let s = Math.ceil((S[q + 5] + .5) / paso) * paso; s < S[q + 5] + S[q + 4]; s += paso) { if (s < l.s0 + (l.puntas & 1 ? 2 : 0) || s >= l.s1 - (l.puntas & 2 ? 2 : 0)) continue; const c = l.i * 977 + Math.round(s) * 13 + sem, r = (k) => azar(c + k), lado = l.g > 8 ? (Math.round(s / paso) & 1 ? .22 : -.22) * l.g : 0, v = l.m + l.g / 2 + lado + (r(0) - .5) * lim(l.g - 2.4, 0, 1.2), t = s - S[q + 5] + (r(1) - .5) * 1.6, X = S[q] + S[q + 2] * t - S[q + 3] * l.z * v, Y = S[q + 1] + S[q + 3] * t + S[q + 2] * l.z * v; if (Math.abs(X) > 999 || Math.abs(Y) > 999 || oc(X, Y) > 7 || !libre(E, X, Y, .75)) continue;
           if (!sola(X, Y, 1)) continue; (l.tr ||= []).push([X, Y]); SI.push([L.x + 1000 + X, L.y - 1000 + Y, null, h0 + (h1 - h0) * r(2), r(3) < .82 ? cual : cual === "washingtonia" ? "laurel" : "bugambilia"]); } } }
     yield;
+    // fuera los que tocarían el tablero de la Línea 3: del camellón de abajo salían palmas entre los rieles. siembra() corre algunos hasta 1.2 m hacia x, para que les toque su color
+    if (C.tren) { let n = 0; for (let i = 0; i < AR.length; i++) { if (!(i & 255)) yield; const [x, y, h] = AR[i]; if (!C.tren.toca(L.x + x, L.y + y, h)) AR[n++] = AR[i]; } AR.length = n; n = 0; for (let i = 0; i < SI.length; i++) { if (!(i & 255)) yield; const [x, y, , h, clase, r] = SI[i]; if (!C.tren.toca(x, y, h, clase, r) && !C.tren.toca(x + 1.2, y, h, clase, r)) SI[n++] = SI[i]; } SI.length = n; } yield;
     { const n = AR.length, d = new Float32Array(n * 4), cu = new Uint8Array(n), q = new Uint32Array(65); for (let i = 0; i < n; i++) { cu[i] = lim(AR[i][0] / 250 | 0, 0, 7) + 8 * lim(-AR[i][1] / 250 | 0, 0, 7); q[cu[i] + 1]++; } for (let i = 0; i < 64; i++) q[i + 1] += q[i]; const p = q.slice(); for (let i = 0; i < n; i++) { if (!(i & 255)) yield; const [x, y, h] = AR[i]; d.set([x, y, altura(L.x + x, L.y + y), h], 4 * p[cu[i]]++); } AR.length = 0; AR.d = d; AR.q = q; }
     return Object.assign(E, { F, LO: LO.concat(BA, CM), CO, AR, FA, SI, era, fon });
   }
@@ -482,7 +484,7 @@ function barrio(V) {
   const hechas = new Map(); let obra = null; const cuentas = { lotes: 0, coches: 0, dibujos: 0, piezas: 0, celdas: 0 };
   // Los frentes tardan un poco más que la losa y sólo se averiguan a menos de 1,800 m: se les espera tres segundos
   const CC = window.__cochecerca?.({ V, FIN, bufer, vaoC, hechas, R: chico ? 15 : 25 }); // los que están junto a quien mira, con todas sus piezas
-  let espera = false; const L_frente = (L) => !!L.frente || !(C.frentes && C.frentes.f), llego = new WeakMap(), toca = (L) => { const B = hechas.get(L), sabe = L_frente(L); if (B) return B.sin && sabe && L.dist < 1500 || B.ajenos !== ajenos(L); if (sabe || L.dist > 1800) return true; const t = llego.get(L.g) || performance.now(); llego.set(L.g, t); if (performance.now() - t > 3000) return true; espera = true; return false; };
+  let espera = false; const L_frente = (L) => !!L.frente || !(C.frentes && C.frentes.f), llego = new WeakMap(), toca = (L) => { const B = hechas.get(L), sabe = L_frente(L); if (B) return B.sin && sabe && L.dist < 1500 || B.sinTren && !!C.tren && L.dist < 1500 || B.ajenos !== ajenos(L); if (sabe || L.dist > 1800) return true; const t = llego.get(L.g) || performance.now(); llego.set(L.g, t); if (performance.now() - t > 3000) return true; espera = true; return false; };
   // Quieta la cámara, hasta nueve milisegundos por cuadro; en movimiento, dos: nada debe trabar un vuelo ni al que maneja
   let yo = [0, 0, 0];
   const trabaja = (ojo) => { const quieta = Math.hypot(ojo[0] - yo[0], ojo[1] - yo[1], ojo[2] - yo[2]) < .02 && !C.mando, hasta = performance.now() + (quieta ? Q.quieta : Q.ms); yo = [...ojo];
@@ -492,7 +494,7 @@ function barrio(V) {
     while (performance.now() < hasta) {
       let m = null, me = Q.losa; espera = false; for (const L of losas) { if (L.dist >= me || !L.g || !L.g.datos || !L.c || !L.c.lin || !toca(L)) continue; m = L; me = L.dist; }
       if ((!m || m.dist > R3[2]) && puebla(ojo, hasta)) return true; if (!m) return espera;
-      if (!obra || (obra.L !== m && obra.L.dist > m.dist + 300 && m.dist < R3[2])) { if (obra) suelta(obra.B, hechas.get(obra.L)?.siembra); const B = { b: [], v: [], ajenos: ajenos(m) }; B.sin = !L_frente(m); obra = { L: m, g: m.g, c: m.c, B, it: (function* () { yield* arma(yield* estudia(m), B); })() }; }
+      if (!obra || (obra.L !== m && obra.L.dist > m.dist + 300 && m.dist < R3[2])) { if (obra) suelta(obra.B, hechas.get(obra.L)?.siembra); const B = { b: [], v: [], ajenos: ajenos(m) }; B.sin = !L_frente(m); B.sinTren = !C.tren; obra = { L: m, g: m.g, c: m.c, B, it: (function* () { yield* arma(yield* estudia(m), B); })() }; }
       while (performance.now() < hasta) if (obra.it.next().done) { const v = hechas.get(obra.L); if (v) suelta(v, obra.B.siembra); hechas.set(obra.L, obra.B); empiedra(obra.L); obra = OC = null; C.repinta(); C.echa(); break; } }
     return true; };
   // los coches de una losa: de lejos por cuadros; el sombreador quita los que caen fuera de su distancia
