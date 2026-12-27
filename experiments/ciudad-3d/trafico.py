@@ -217,7 +217,7 @@ for vuelta in range(8):
 B, D = arma(None); C = sorted(B); di('cruces', len(C), collections.Counter(min(len(B[c]), 9) for c in C), 'con semáforo', sum(c in semaf for c in C))
 
 # ---- los carriles que llegan o salen pegados a los de otra calle ----
-corridas, _ = separa(T, PT, B, R, MEDIO, di); SC = [np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))] for p in PT]; L = np.array([c[-1] for c in SC]); di('calles que se corren de lado', len(corridas), 'la que más', round(max((float(abs(v).max()) for v in corridas.values()), default=0), 1), 'm')
+corridas, _ = separa(T, PT, B, R, MEDIO, di, json.load(open(AQUI / 'desnivel/orillas.json'))); SC = [np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))] for p in PT]; L = np.array([c[-1] for c in SC]); di('calles que se corren de lado', len(corridas), 'la que más', round(max((float(abs(v).max()) for v in corridas.values()), default=0), 1), 'm')
 if len(a) < 2: corrido()
 
 # ---- vueltas: a qué brazos se puede salir desde cada uno, por las calles de adentro y sin las prohibidas ----

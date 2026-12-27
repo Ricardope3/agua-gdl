@@ -34,6 +34,8 @@ for vs,p,iv in TE['techo']:
 tc=np.zeros(N,bool); tc[A[techo]]=tc[B[techo]]=True; np.save(S+'techo.npy',techo)
 tp=np.zeros(N,bool); tn=np.zeros(N,bool); tl=np.zeros(N,bool)
 m=tag[de]>0; tp[A[m]]=tp[B[m]]=True; m=tag[de]<0; tn[A[m]]=tn[B[m]]=True; m=tag[de]==0; tl[A[m]]=tl[B[m]]=True
+# donde las laterales ya se juntaron con la rampa, el piso va a ras: el pie de oriente del puente de República
+for x_,y_,r_ in ((992.4,849.6,9.),): k=np.hypot(*(xy-(x_,y_)).T)<r_; clavo=clavo|k; print('a ras',int(k.sum()),'muestras')
 libre=mueve&~clavo                      # las que pueden subir o bajar; las demás van a ras
 m=mueve[A]|mueve[B]; E=np.nonzero(m&(libre[A]|libre[B]))[0]
 # cada cruce amarra dos calles: las muestras de cada una bajo o sobre el ancho de la otra
