@@ -135,6 +135,8 @@ for e,js in zip(act,TT.query_ball_point(c0[act],15)):   # lado 0, la derecha; 1,
 for v_,x_,y_,m_,r_,k_ in ((688489143,-3453.,7598.,50,4.4,0),(356682093,-3516.,-1283.,60,7.,0),(834816976,-4022.6,-1437.7,9,3.95,0),(105857082,750.,841.4,45,2.8,1)):
     q=[e for e in act if W[de[e]]['id']==v_ and np.hypot(*(c0[e]-(x_,y_)))<m_]; lado[q,k_]=np.maximum(lado[q,k_],r_); print('piso a la medida del tránsito',v_,len(q),'pedazos')
     if not q: raise SystemExit(f'ya no hay rampa de la vía {v_} en ({x_:.0f}, {y_:.0f})')
+# el de República se abre poco a poco entre las casas: cuatro centímetros por metro, sin quiebres en el barandal
+q=np.array([e for e in act if W[de[e]]['id'] in (89819896,105857082,851415164,30756215) and o[A[e]]+o[B[e]]>2.4]); h_=np.hypot(*np.moveaxis(c0[q][:,None]-c0[q][None],2,0)); lado[q]=(lado[q][None]+.04*np.maximum(0,h_-6)[:,:,None]).min(1); print('República se abre poco a poco',len(q),'pedazos',lado[q].min(0).round(2))
 grado=collections.Counter(); [grado.update((int(A[e]),int(B[e]))) for e in act]
 def sigue(n): return grado[int(n)]==2
 # en cada punto que no es horquilla los dos pedazos comparten ancho, y el ancho cambia poco a poco (15 cm por metro)
@@ -529,14 +531,15 @@ def teje(ix,anillos):   # los triángulos, uno pegado a otro: 0 sigue al de adel
             if c_!=sig[b_]: pila.append((c_,b_))
     return sem,cod,len(ix)-len(hecho)
 NOMBRE=lambda k: collections.Counter(W_[de[e]].get('name','') for e in SIL[k][1]).most_common(1)[0][0]
-def estilo(k):   # el barandal: 1, tres tubos blancos; 0, parapeto de concreto con un tubo
+def estilo(k):   # el barandal: 1, tres tubos blancos; 0, parapeto de concreto con un tubo; 17, celosía de acero en zigzag, como en las fotos del de República
     n=NOMBRE(k)
-    if any(q in n for q in ('Vallarta','Juan Pablo','Matute','Patria')): return 1
+    if any(q in n for q in ('República','Hidalgo')): return 17
+    if any(q in n for q in ('Vallarta','Juan Pablo','Matute','Patria','Álvarez del Castillo')): return 1
     if any(q in n for q in ('Mariano Otero','Perif')): return 0
     return int(k)%2
 u_(len(SAL)); perd=0
 for s in SAL:
-    u_(s['t']+4*(estilo(s['k'])&1)+8*CON[s['k']]+16*(s['k'] in MONUMENTO)+32*(s['h'] is not None)); u_(len(s['r']))
+    u_(s['t']+4*estilo(s['k'])+8*CON[s['k']]+16*(s['k'] in MONUMENTO)+32*(s['h'] is not None)); u_(len(s['r']))
     for ii,fl in s['r']:
         u_(len(ii)); salta()
         for i in ii: pun(*s['P'][i],s['z'][i])
