@@ -59,11 +59,11 @@
   // la cuadrilla, en un claro del campo del norte: inventada, copiada de fotos de la jima en Tequila
   const CLARO = [-8752, 7562.5], enClaro = (x, y) => abs(x - CLARO[0]) < 9.5 && abs(y - CLARO[1]) < 5.6, PINAS = window.__puestos ||= [];
   PINAS.push({ clase: "jima", blando: 1, ancho: 12, fondo: 19, alto: 2.4, arma(d, pon) { const z = .15, o = { z };
-    const corta = (q, x, y, a, camisa, pant) => { pon.quien(q, x, y, a, camisa, pant, { ...o }); const c = cos(a), s = sin(a), X = x + 1.02 * c - .56 * s, Y = y + 1.02 * s + .56 * c; pon("ag_jima", X, Y, d() * 6, 0, 0, o); pon("ag_corte", X, Y, d() * 6, 0, 0, o); };
+    const corta = (q, x, y, a, camisa, pant) => { pon.quien(q, x, y, a, camisa, pant, { ...o }); const c = cos(a), s = sin(a), X = x + 1.02 * c - .56 * s, Y = y + 1.02 * s + .56 * c; pon("ag_jima", X, Y, d() * 6, null, null, o); pon("ag_corte", X, Y, d() * 6, null, null, o); };
     corta("jimador1", -3.4, -1.6, .5, [.95, .95, .92], [.22, .30, .50]); corta("jimador2", 1.6, 2.6, -2.5, [.60, .72, .80], [.30, .38, .52]); pon.quien("jimador3", -.9, -3.1, 2.1, [.86, .72, .44], [.34, .42, .56], o);
-    for (const [x, y] of [[-5.6, 1.2], [-1.2, 1.0], [3.6, -.8]]) pon("ag_corte", x, y, d() * 6, 0, 0, o);
+    for (const [x, y] of [[-5.6, 1.2], [-1.2, 1.0], [3.6, -.8]]) pon("ag_corte", x, y, d() * 6, null, null, o);
     // el montón de piñas y las que siguen regadas
-    const p = (x, y, h, l = 0) => pon("ag_pina", x + d.entre(-.06, .06), y + d.entre(-.06, .06), d() * 6, 0, 0, { z: z + h, e: d.entre(.86, 1.1), lejos: l }); for (const [n, h, r] of [[9, 0, 1.25], [5, 0, .62], [6, .50, .85], [2, .52, .25], [3, 1.0, .36]]) for (let i = 0; i < n; i++) p(4.9 + r * cos(i / n * TAU + n), 1.2 + r * sin(i / n * TAU + n), h, 1);
+    const p = (x, y, h, l = 0) => pon("ag_pina", x + d.entre(-.06, .06), y + d.entre(-.06, .06), d() * 6, null, null, { z: z + h, e: d.entre(.86, 1.1), lejos: l }); for (const [n, h, r] of [[9, 0, 1.25], [5, 0, .62], [6, .50, .85], [2, .52, .25], [3, 1.0, .36]]) for (let i = 0; i < n; i++) p(4.9 + r * cos(i / n * TAU + n), 1.2 + r * sin(i / n * TAU + n), h, 1);
     for (const [x, y] of [[-6.4, -2.6], [-5.1, 3.1], [-2.2, 3.4], [.4, -.4], [2.6, -2.9], [-7.3, .6], [6.9, -2.2]]) p(x, y, 0); } });
   PINAS.push({ sitios: [[...CLARO, 0, "jima", 5]] });
 

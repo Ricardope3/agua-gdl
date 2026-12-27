@@ -56,7 +56,7 @@
 });
 { const P = window.__puestos ||= [], PI = Math.PI;
   P.push({ clase: "posada", ancho: 11.4, fondo: 12, alto: 5.3, arma(d, pon) {
-    pon("pin_papel", 0, 0, 0, 0, 0, { hace: 37, fase: 0, lejos: 1 }); pon("pin_estrella", 0, 0, 0, 0, 0, { hace: 37, fase: 0, lejos: 1 }); pon("pin_piso"); pon("pin_cuerda"); pon("pin_mesa", -4.7, 2.6);
+    pon("pin_papel", 0, 0, 0, null, null, { hace: 37, fase: 0, lejos: 1 }); pon("pin_estrella", 0, 0, 0, null, null, { hace: 37, fase: 0, lejos: 1 }); pon("pin_piso"); pon("pin_cuerda"); pon("pin_mesa", -4.7, 2.6);
     pon("p_pega", .05, -1.04, PI / 2, [.94, .94, .90], [.24, .34, .56], { hace: 38, fase: 0, e: .72 }); pon("p_jala", 5.06, 0, PI, [.93, .55, .20], 0, { e: 1, hace: 39, fase: 0, lejos: 1 });
     // en rueda, viendo hacia la piñata: los niños adelante, los grandes atrás y tres en sus sillas; el lado de la cámara queda abierto
     const mira = (nom, r, g, a) => { const t = g * PI / 180; pon.quien(nom, r * Math.cos(t), r * Math.sin(t), t + PI, a); }, ROPITA = [[.92, .46, .62], [.96, .90, .74], [.24, .46, .72], [.62, .38, .70], [.90, .34, .24], [.98, .80, .30], [.30, .62, .52], [.86, .88, .90], [.36, .68, .84]];
