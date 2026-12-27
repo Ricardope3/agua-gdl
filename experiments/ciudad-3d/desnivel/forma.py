@@ -25,7 +25,7 @@ if sabe.any():   # el Mi Macro, que no lleva coches, se corre lo que las calles 
     xy=xy+mue; print('muestras corridas a lo pintado',int((np.hypot(*mue.T)>.05).sum()),'la que más',round(float(np.hypot(*mue.T).max()),1),'m')
 # ---- el túnel de Avenida Hidalgo: en OpenStreetMap dobla en puntos sueltos, hasta casi siete grados de golpe; aquí la vuelta se reparte en unos cincuenta metros ----
 _i=np.array([w['id'] for w in W])[de]; _e=np.concatenate([np.flatnonzero(_i==v) for v in (43990253,284770138,43990256)]); _k=np.r_[A[_e[0]],B[_e]]; assert (A[_e[1:]]==B[_e[:-1]]).all(),'el túnel de Hidalgo ya no es una sola línea'
-_s=np.r_[0,np.cumsum(dw[_e])]; _r=np.minimum(28,np.minimum(_s,_s[-1]-_s))+1e-6; _p=np.maximum(0,1-abs(_s[:,None]-_s)/_r[:,None]); _n=(_p@xy[_k])/_p.sum(1)[:,None]; print('Hidalgo sin quinas: se corre a lo más',np.hypot(*(_n-xy[_k]).T).max().round(2),'m'); xy[_k]=_n
+_s=np.r_[0,np.cumsum(np.hypot(*np.diff(xy[_k],axis=0).T))]; _t=np.linspace(0,_s[-1],int(_s[-1]/2)+1); _q=np.c_[np.interp(_t,_s,xy[_k,0]),np.interp(_t,_s,xy[_k,1])]; _r=np.minimum(28,np.minimum(_s,_s[-1]-_s))+1e-6; _p=np.maximum(0,1-abs(_s[:,None]-_t)/_r[:,None]); _n=np.einsum('ij,jk',_p,_q)/np.maximum(_p.sum(1),1e-9)[:,None]; _n[[0,-1]]=xy[_k[[0,-1]]]; print('Hidalgo sin quinas: se corre a lo más',np.hypot(*(_n-xy[_k]).T).max().round(2),'m'); xy[_k]=_n
 # ---- el suelo, como lo pinta la página ----
 sys.path.append(str(pathlib.Path(__file__).resolve().parent.parent)); from empaca import lee
 d=json.load(open(R_+'indice.json'))['denso']; REL=lee(R_)
