@@ -550,12 +550,14 @@ def teje(ix,anillos):   # los triángulos, uno pegado a otro: 0 sigue al de adel
             if c_!=sig[b_]: pila.append((c_,b_))
     return sem,cod,len(ix)-len(hecho)
 NOMBRE=lambda k: collections.Counter(W_[de[e]].get('name','') for e in SIL[k][1]).most_common(1)[0][0]
+BARAND=json.loads((pathlib.Path(__file__).parent/'barandales.json').read_text()) if (pathlib.Path(__file__).parent/'barandales.json').exists() else {}
 def estilo(k):   # el barandal: 1, tres tubos blancos; 0, parapeto de concreto con un tubo; 17, celosía de acero en zigzag, como en las fotos del de República
     n=NOMBRE(k)
     if any(q in n for q in ('República','Hidalgo')): return 17
     if any(q in n for q in ('Vallarta','Juan Pablo','Matute','Patria','Álvarez del Castillo')): return 1
     if any(q in n for q in ('Mariano Otero','Perif')): return 0
-    return int(k)%2
+    # sin foto, uno u otro según el número de sus calles en OpenStreetMap. Queda escrito en barandales.json: el de un puente publicado no cambia porque se agreguen más
+    q=sorted(int(W[de[e]]['id']) for e in SIL[k][1]); return BARAND.setdefault(f'{q[0]}-{q[-1]}',q[0]%2)
 u_(len(SAL)); perd=0
 for s in SAL:
     u_(s['t']+4*estilo(s['k'])+8*CON[s['k']]+16*(s['k'] in MONUMENTO)+32*(s['h'] is not None)); u_(len(s['r']))
@@ -573,6 +575,7 @@ for s in SAL:
     w=0
     for q in cod:
         if q[0]==3: s_(q[1]-w,D_c); w=q[1]
+if not TODO_: (pathlib.Path(__file__).parent/'barandales.json').write_text('{\n'+',\n'.join(f' {json.dumps(q)}: {v}' for q,v in sorted(BARAND.items()))+'\n}\n')
 print('triángulos perdidos',perd); u_(len(COL))
 for x,y,zt,a,w,_ in COL: salta(); pun(x,y,zt); u_(round(a/math.pi*180)); u_(round(w*10))
 u_(len(BAR))
