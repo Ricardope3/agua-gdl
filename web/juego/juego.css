@@ -154,6 +154,7 @@ html:has(#escena.jugando) { overflow: hidden }
 /* acostado cabe entero, sin tener que recorrerlo */
 @media (max-height: 520px) { .j-fin { grid-template-columns: 56px 1fr; gap: 7px 11px; padding: 8px 12px 11px 9px } .j-fin h2 { font-size: 1.3rem } .j-fin .j-dicho { margin-top: 3px !important } .j-fin dl div { padding: 2px 0 } .j-fin dl .j-suma { margin-top: 3px; padding-top: 5px; font-size: 1.25rem } }
 @media (pointer: coarse) and (max-height: 520px) { .j-dedos [data-c="KeyE"] { right: 88px; bottom: 78px } .j-dedos [data-c="Escape"] { left: 164px; bottom: 0 } }
+@media (pointer: coarse) and (max-height: 350px) { .j-dedos [data-c="Space"] { right: 164px; bottom: 78px } .a-pie .j-dedos [data-c="Space"] { right: 88px } }   /* ahí la tapaba el mapita con el nombre de la calle */
 /* tabletas: lo mismo que en el teléfono, pero del tamaño que se lee a un brazo de distancia */
 @media (pointer: coarse) and (min-width: 700px) and (min-height: 600px) {
   #juego { --m: 18px; --mapa: 210px } :is(.j-recado, .j-cuenta, .j-avisos, .j-sena, .j-rel, .j-fin, .j-calle, .j-num, .j-dedos button) { zoom: 1.5 } .j-esquina { width: 34px; height: 34px } .j-yo { width: 27px }
