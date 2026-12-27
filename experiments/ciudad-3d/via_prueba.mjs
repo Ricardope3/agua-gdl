@@ -1,7 +1,7 @@
 // Prueba la Vía RecreActiva sin navegador: corre el tráfico y la gente de verdad de /guadalajara-3d sobre las calles del mapa, con el dibujo de mentiras.
 // node experiments/ciudad-3d/via_prueba.mjs            los seis lugares, 15 minutos de calle cada uno
 // node experiments/ciudad-3d/via_prueba.mjs x,y [min]  uno solo
-// Falla si alguien espera más de 100 s para cruzar, si un coche está parado más de 240 s (con calles cerradas hay filas de tres o cuatro luces), si alguien toca un coche, si la gente se encima, si nadie cruza, si con las animaciones apagadas no se cierran las calles, o si al quitarla no se vuelven a abrir.
+// Falla si alguien espera más de 100 s para cruzar, si un coche está parado más de 240 s (con calles cerradas hay filas de tres o cuatro luces), si alguien toca un coche, si la gente se encima, si nadie cruza, si con las animaciones apagadas no se cierran las calles o la gente queda amontonada, o si al quitarla no se vuelven a abrir.
 import { readFileSync } from "node:fs"; import { gunzipSync } from "node:zlib"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url";
 const LUGARES = ["-3826,455", "-2008,4781", "-6169,-1046", "-684,3165", "2306,-1683", "574,588"], yo = fileURLToPath(import.meta.url), W = fileURLToPath(new URL("../../web", import.meta.url));
 if (!process.argv[2]) { const r = await Promise.all(LUGARES.map((p) => new Promise((ok) => { const h = spawn(process.execPath, [yo, p, "15"], { stdio: ["ignore", "pipe", "inherit"] }); let t = ""; h.stdout.on("data", (d) => t += d); h.on("close", (c) => { process.stdout.write(t); ok(c); }); }))); const mal = r.filter(Boolean).length; console.log(mal ? `MAL: ${mal} de ${r.length} lugares` : `BIEN: ${r.length} lugares`); process.exit(mal ? 1 : 0); }
@@ -37,7 +37,8 @@ const step = (anda = true, dt = .1) => { drawn = []; if (anda) { T_ += dt; T.mue
 const corre = async (s, anda = true, cada) => { for (let i = 0; i < s * 10; i++) { step(anda); if (i % 3 === 0 || !anda) await tick(); cada?.(i); } }, cerradas = () => [...T.F.vias].filter((D) => D.cerrada).length, fallas = [], pide = (si, q) => { if (!si) fallas.push(q); };
 // con las animaciones apagadas: ya cargado el lugar, las calles se cierran y no queda ningún coche en ellas
 for (let k = 0; k < 40 && !T.F; k++) await tick(); await corre(60, false); await window.__via(true); await corre(20, false); const quieta = cerradas(), dentro = T.F.coches.filter((c) => { const p = c.r[c.r.length - 1].p; return p.carril && p.D.cerrada; }).length;
-pide(quieta > 0, "sin animación no se cierra ninguna calle"); pide(!dentro, `sin animación quedan ${dentro} coches en calles cerradas`);
+const juntos = window.__via.W().reduce((n, w) => n + w.C.reduce((m, K) => m + K.l.filter((p, i) => i && Math.abs(K.l[i - 1].s - p.s) < .1).length, 0), 0);
+pide(quieta > 0, "sin animación no se cierra ninguna calle"); pide(juntos <= 12, `sin animación quedan ${juntos} personas en el lugar de otra`); pide(!dentro, `sin animación quedan ${dentro} coches en calles cerradas`);
 // y en marcha
 // cuántos cuerpos de distinta compañía se enciman, como quedan dibujados: cada quien son círculos, tres la bici, dos la carriola y el perro, uno la persona, con 10 cm de tolerancia
 const BOLAS = (f) => f[3] === 81 ? [[-.55, .22], [0, .27], [.55, .22]] : f[3] === 84 ? [[-.2, .15], [.2, .15]] : !f[3] ? [[-.2, .25], [.2, .25]] : [[0, .23]];
