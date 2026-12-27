@@ -93,6 +93,7 @@ step "check_letras_3d.py" python3 scripts/check_letras_3d.py
 step "perros.mjs" node experiments/ciudad-3d/juego/pruebas/perros.mjs
 step "lucha.mjs" node experiments/ciudad-3d/juego/pruebas/lucha.mjs
 step "losa-suelta.mjs" node experiments/ciudad-3d/juego/pruebas/losa-suelta.mjs
+step "luces-tren.mjs" node experiments/ciudad-3d/juego/pruebas/luces-tren.mjs
 step "juego mapa.py --check" python3 experiments/ciudad-3d/juego/mapa.py --check
 step "siapabot gen.py --check" python3 experiments/siapabot/gen.py --check
 step "check_web.mjs" node scripts/check_web.mjs
