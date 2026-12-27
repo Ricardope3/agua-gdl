@@ -1,7 +1,7 @@
 """Dos calles que llegan juntas a un cruce, o salen juntas de él (un enlace que se incorpora a su avenida), pueden traer sus carriles de orilla a menos de lo que mide un coche de ancho: dos coches lado a lado se rozan, ninguno da el paso y ahí se hace una fila que no se mueve.
 separa() corre de lado la de menos importancia, sólo el tramo que le estorba a la otra, sin sacarla de su asfalto ni pegarla a una tercera. La usa trafico.py."""
 import numpy as np
-LUGAR, LARGO = 2.3, 60.   # entre centros de carril: un camión de 2.5 y un coche de 1.9, con 10 cm; hasta dónde se mira, desde la raya
+CABE, LUGAR, LARGO = .85, 2.3, 60.   # entre centros de carril: un camión de 2.5 y un coche de 1.9, con 10 cm; hasta dónde se mira, desde la raya
 
 def muestras(p, paso=2.):
     c = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; s = np.linspace(0, c[-1], max(3, int(c[-1] / paso) + 2)); q = np.c_[np.interp(s, c, p[:, 0]), np.interp(s, c, p[:, 1])]; e = np.gradient(q, axis=0); e /= np.maximum(np.hypot(*e.T), 1e-6)[:, None]
@@ -55,7 +55,22 @@ def sueltas(T, PT, B, R):
         if falta[x] > w[0]: w[:2] = float(falta[x]), float(np.sign(lado[x]))
     return [(f, (min(i, j), max(i, j)), i, 0, g, j, F) for (i, j), (f, g, F) in r.items()]
 
-def separa(T, PT, B, R, medio, di=print):
+def muros(T, PT, orillas):
+    """Las calles a nivel cuyo carril de orilla roza el muro de una rampa o de una zanja que va a su lado: {calle: (lo que le falta hacia la izquierda en cada muestra, hacia la derecha)}. orillas: x, y, x, y en decímetros, con lo de afuera a la derecha."""
+    from scipy.spatial import cKDTree
+    if not len(orillas): return {}
+    o = np.array(orillas) / 10.; m = (o[:, :2] + o[:, 2:]) / 2; d = o[:, 2:] - o[:, :2]; l = np.maximum(np.hypot(*d.T), 1e-6); n = np.c_[d[:, 1], -d[:, 0]] / l[:, None]; ar = cKDTree(m); lejos = l.max() / 2 + 9; r = {}
+    for i, t in enumerate(T):
+        if t.niv or not ar.query_ball_point(PT[i], lejos + 30, return_length=True).any(): continue
+        s, q, e = muestras(PT[i]); N = np.c_[-e[:, 1], e[:, 0]]; w = [np.zeros(len(s)), np.zeros(len(s))]; pide = (t.f + t.b - 1) / 2 * (t.par if t.cl > 6 else 2.35) + CABE
+        for x, v in enumerate(ar.query_ball_point(q, lejos)):
+            if not v: continue
+            v = np.array(v); D = q[x] - m[v]; a = (D * n[v]).sum(1); k = (abs(n[v] @ N[x]) > .94) & (a > .3) & (abs((D * d[v]).sum(1) / l[v]) < l[v] / 2 + 1)
+            for j in v[k]: y = pide - float((q[x] - m[j]) @ n[j]); g = int(n[j] @ N[x] < 0); w[g][x] = max(w[g][x], y)
+        if max(w[0].max(), w[1].max()) > .25: r[i] = w
+    return r
+
+def separa(T, PT, B, R, medio, di=print, orillas=()):
     """Cambia PT aquí mismo (el trazo de cada calle, no los puntos de los cruces) y devuelve las calles que se corrieron y cuánto."""
     from scipy.spatial import cKDTree
     peor = lambda l: {f'{x:.1f}': len({q[1] for q in l if q[0] > x}) for x in (.02, .3, .5, 1, 2)}; quedan = pares(T, PT, B, R); di('lugares con carriles demasiado juntos (cruces, y pares de calles que no comparten uno), por cuántos metros:', peor(quedan)); hoy, ancho = {}, lambda t: (t.f + t.b - 1) / 2 * (t.par if t.cl > 6 else 2.35)
@@ -65,6 +80,8 @@ def separa(T, PT, B, R, medio, di=print):
         mueve = {}   # calle: lo que le falta en cada muestra hacia la izquierda y hacia la derecha de su trazo
         for falta, c, i, k, lado, j, F in quedan:
             if (manda(i) < manda(j)) == (vuelta % 3 != 2): w = mueve.setdefault(i, [np.zeros(len(F)), np.zeros(len(F))]); a = int(lado > 0); w[a] = np.maximum(w[a], F)   # la otra queda a la izquierda: se corre a la derecha
+        junto = muros(T, PT, orillas); di('  calles pegadas al muro de una rampa o una zanja', len(junto), 'la que más', round(max((float(max(a.max(), b.max())) for a, b in junto.values()), default=0), 2), 'm')
+        for i, F in junto.items(): w = mueve.setdefault(i, [np.zeros(len(F[0])), np.zeros(len(F[0]))]); w[0] = np.maximum(w[0], F[0]); w[1] = np.maximum(w[1], F[1])
         if not mueve: break
         Q, E = np.concatenate([m[0] for m in G]), np.concatenate([m[1] for m in G]); ar = cKDTree(Q)
         for i, (izq, der) in mueve.items():
@@ -79,5 +96,5 @@ def separa(T, PT, B, R, medio, di=print):
             if v.max() < .03: continue
             hoy[i] = (u, h0 + g * v); PT[i] = q + N * (g * v)[:, None]; m = len(G[i][0]); x = np.linspace(0, s[-1], m); G[i] = np.c_[np.interp(x, s, PT[i][:, 0]), np.interp(x, s, PT[i][:, 1])], G[i][1]
         quedan = pares(T, PT, B, R); di('  vuelta', vuelta, 'se corren', len(mueve), 'y quedan', peor(quedan))
-        if not quedan: break
+        if not quedan and not muros(T, PT, orillas): break
     return {i: h for i, (u, h) in hoy.items()}, quedan

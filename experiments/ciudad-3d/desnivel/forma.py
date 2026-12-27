@@ -103,6 +103,7 @@ for h in flojas: hoja[porh.pop(h)]=-1
 act=np.array([e for e in act if hoja[e]>=0]); T=cKDTree(c0[act]); print('hojas al ras',len(flojas),'quedan',len(porh))
 # al pie de una rampa, por donde los coches dan la vuelta, no hay pretil: el centro y a cuántos metros
 SIN_PRETIL=[((-4036.,-1442.7),3.),((-3853.9,-1050.),5.),((-3853.4,-1110.),5.),((-3861.5,-1111.),3.),((-3853.8,-1044.),2.),((-3861.9,-1044.),2.)]
+SIN_PRETIL+=[((x,y),r) for x,y,r in json.loads((pathlib.Path(__file__).parent/'pies.json').read_text())]   # los que encontró pies.mjs al recorrer los carriles
 # ni barrera en medio cuando los dos sentidos ya casi van al ras y no cabe: las vías y a qué altura empieza
 SIN_BARRERA={125711848:1.3,834816976:1.3}
 # ---- anchos: los de sus carriles, y menos del lado donde otra calle va pegada a distinta altura ----
@@ -130,9 +131,9 @@ for e,js in zip(act,TT.query_ball_point(c0[act],15)):   # lado 0, la derecha; 1,
             r_=(D-.8-(.45 if vivo[j] else 0))*w1/(w1+w2)
         r_=max(1.9,r_)
         if r_<lado[e,k_]-.01: lado[e,k_]=r_; apretadas+=1
-# donde el tránsito no va por el centro de la rampa, el piso lo sigue: vía, dónde y a cuántos metros a la redonda, cuánto piso lleva a la derecha. 688489143, una entrada que se junta y se abre hacia afuera; 356682093, los carriles van metro y medio a la derecha del trazo; 834816976, el pie de Mariano Otero
-for v_,x_,y_,m_,r_ in ((688489143,-3453.,7598.,50,4.4),(356682093,-3516.,-1283.,60,7.),(834816976,-4022.6,-1437.7,9,3.95)):
-    q=[e for e in act if W[de[e]]['id']==v_ and np.hypot(*(c0[e]-(x_,y_)))<m_]; lado[q,0]=np.maximum(lado[q,0],r_); print('piso a la medida del tránsito',v_,len(q),'pedazos')
+# donde el tránsito no va por el centro de la rampa, el piso lo sigue: vía, dónde y a cuántos metros a la redonda, cuánto piso lleva a la derecha. 688489143, una entrada que se junta y se abre hacia afuera; 356682093, los carriles van metro y medio a la derecha del trazo; 834816976, el pie de Mariano Otero; 105857082, el pie de poniente de República, a la izquierda
+for v_,x_,y_,m_,r_,k_ in ((688489143,-3453.,7598.,50,4.4,0),(356682093,-3516.,-1283.,60,7.,0),(834816976,-4022.6,-1437.7,9,3.95,0),(105857082,750.,841.4,45,2.8,1)):
+    q=[e for e in act if W[de[e]]['id']==v_ and np.hypot(*(c0[e]-(x_,y_)))<m_]; lado[q,k_]=np.maximum(lado[q,k_],r_); print('piso a la medida del tránsito',v_,len(q),'pedazos')
     if not q: raise SystemExit(f'ya no hay rampa de la vía {v_} en ({x_:.0f}, {y_:.0f})')
 grado=collections.Counter(); [grado.update((int(A[e]),int(B[e]))) for e in act]
 def sigue(n): return grado[int(n)]==2
@@ -477,6 +478,9 @@ for n,(x,y,*solo) in LISTOS.items():   # con "puente" al final, de ese cruce só
 print('cruces',NC,'listos',len(van),'de',len(LISTOS),{n:sum(1 for k in ks if cruce[k]==c) for c,(n,_) in van.items()}); TODO_='--todo' in sys.argv; ZANJA={s['k'] for s in SAL if s['t']>1}
 va_=lambda k: TODO_ or cruce[k] in van and not (van[cruce[k]][1] and k in ZANJA)
 SAL=[s for s in SAL if va_(s['k'])]; COL=[c for c in COL if va_(c[5])]; BAR=[b for b in BAR if va_(hoja[b[0][4]])]; CIN=[c for c in CIN if va_(c[6])]; print('van',len(SAL),'partes',len(COL),'columnas',len(BAR),'camellones',len(CIN),'cintas')
+# ---- orillas.json: por dónde van los muros de las rampas y las zanjas, en decímetros, con su lado de afuera a la derecha: trafico.py aparta de ellos los carriles de la calle de junto ----
+ORL=[[round(float(v)*10) for v in (*s['P'][i],*s['P'][j])] for s in SAL if s['t'] in (0,2) for ii,fl in s['r'] for i,j,f_ in zip(ii,ii[1:]+ii[:1],fl) if f_ in (1,2,7) and abs(s['o'][i]+s['o'][j])>.7]
+(pathlib.Path(__file__).parent/'orillas.json').write_text('[\n'+',\n'.join(json.dumps(q,separators=(',',':')) for q in ORL)+'\n]\n'); print('orillas',len(ORL))
 # ---- archivo: ocho corrientes, cada una con lo suyo, que así se comprime mejor ----
 COR=[bytearray() for _ in range(8)]; T_,X_,Y_,Z_,F_,C_,D_c,A_=range(8); ant=[0]*6   # cuentas, x, y, z, orillas, triángulos, otros puntos, anchos
 def u_(v,c=T_):
