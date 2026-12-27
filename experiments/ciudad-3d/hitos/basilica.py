@@ -6,6 +6,7 @@ import numpy as np
 from kit import circulo, rect, regular, bisel, arco, vano
 CENTRO, GIRO = (-4566.8, 5628.5), 80.3
 PISO = .3
+def firme(x): return .4896 + .0077433 * (x - 12.4)   # el piso del portal norte: ahí el terreno sube hacia el norte y tapaba el de .34; va tres centímetros arriba de él junto al muro, y al frente queda el escalón de diez que se ve en la foto
 def _r(p): a = radians(GIRO); return (p[0] * cos(a) - p[1] * sin(a), p[0] * sin(a) + p[1] * cos(a), p[2] - PISO)
 def _v(ojo, mira, f, giro=0, sube=0, tam=(960, 540)): return dict(ojo=_r(ojo), mira=_r(mira), f=f, tam=tam, giro=giro, sube=sube / 960)
 VISTAS = {
@@ -350,11 +351,11 @@ def ala(h, s):
     """Una de las alas: nueve arcos abajo, ventanas entre pilastras arriba, pretil con remates de punta."""
     with h.en(0, 0, 0, 0, 1, s < 0):
         x0, x1 = 12.4, 49.1; ar = [vano('arco', 14.4 + 4 * k, .3, 3.24, 4.52, 18) for k in range(9)]; h.losa([(x0, 0), (x1, 0), (x1, 5.62), (x0, 5.62)], 0, .82, 'arcada_b', huecos=[q[:] for q in ar], canto='arcada_b')
-        for k in range(9): c = 14.4 + 4 * k; h.moldura([(c + 1.62 * cos(t), 0, 3.2 + 1.62 * sin(t)) for t in np.linspace(0, pi, 17)], (0, -1, 0), [(0, 0), (0, .04), (.38, .04), (.38, 0)], 'arcada_b')
-        for k in range(9): x = 16.4 + 4 * k; faja(h, [(x - .38, .82), (x - .38, 0), (x + .38, 0), (x + .38, .82)][1:3], [(0, 0), (.08, 0), (.08, .62), (0, .7)], 'arcada_b'); [h.caja(x + d * .38 - .06, -.07, 2.98, x + d * .38 + .06, .86, 3.2, 'arcada_b', base='arcada_b') for d in (-1, 1)]; h.caja(x - .4, -.07, 2.98, x + .4, 0, 3.2, 'arcada_b', base='arcada_b')
+        for k in range(9): c = 14.4 + 4 * k; h.moldura([(c + 1.62, 0, 3.19), *((c + 1.62 * cos(t), 0, 3.2 + 1.62 * sin(t)) for t in np.linspace(0, pi, 17)), (c - 1.62, 0, 3.19)], (0, -1, 0), [(0, 0), (0, .04), (.38, .04), (.38, 0)], 'arcada_b')   # baja derecha y entra un centímetro en la repisa
+        for k in range(9): x = 16.4 + 4 * k; faja(h, [(x - .38, .82), (x - .38, 0), (x + .38, 0), (x + .38, .82)][1:3], [(0, 0), (.08, 0), (.08, .62), (0, .7)], 'arcada_b'); [h.caja(x + d * .38 - .06, -.07, 2.98, x + d * .38 + .06, .86, 3.2, 'arcada_b', base='arcada_b') for d in (-1, 1)]; h.caja(x - .32, -.07, 2.98, x + .32, 0, 3.2, 'arcada_b', base='arcada_b')   # entre las dos de los lados, sin encimarse
         h.barrido([(x0, 0), (x1, 0)], [(0, 5.56), (.1, 5.6), (.14, 5.7), (.14, 5.8), (0, 5.84)], 'moldura_b', cerrado=False)
         # adentro del portal
-        h.plano([(x0, 4.6, 1.75), (x1, 4.6, 1.75), (x1, 4.6, 5.5), (x0, 4.6, 5.5)], 'cal_b'); h.plano([(x0, 4.58, 0), (x1, 4.58, 0), (x1, 4.58, 1.75), (x0, 4.58, 1.75)], 'dado_b'); h.tapa(rect(x0, .8, x1, 4.6), 5.45, 'cal_b', abajo=True); h.tapa(rect(x0, .0, x1, 4.6), .34, 'atrio_b')
+        h.plano([(x0, 4.6, 1.75), (x1, 4.6, 1.75), (x1, 4.6, 5.5), (x0, 4.6, 5.5)], 'cal_b'); h.plano([(x0, 4.58, 0), (x1, 4.58, 0), (x1, 4.58, 1.75), (x0, 4.58, 1.75)], 'dado_b'); h.tapa(rect(x0, .8, x1, 4.6), 5.45, 'cal_b', abajo=True); h.tapa(rect(x0, .0, x1, 4.6), .34, 'atrio_b') if s < 0 else [h.plano(q, 'atrio_b') for q in [[(x0, 0, firme(x0)), (x1, 0, firme(x1)), (x1, 4.6, firme(x1)), (x0, 4.6, firme(x0))]] + [[(a, 0, .3), (b, 0, .3), (b, 0, firme(b)), (a, 0, firme(a))] for a, b in ((c - 1.62, c + 1.62) for c in np.arange(9) * 4 + 14.4)]]
         for k in range(9):
             x = 14.4 + 4 * k
             if k % 2 == 0: h.caja(x - .72, 4.42, .34, x + .72, 4.6, 3.15, 'ala_b'); h.caja(x - .5, 4.38, .34, x + .5, 4.44, 2.9, 'puerta_b')

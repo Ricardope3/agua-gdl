@@ -12,8 +12,8 @@ def malla(b):
     return C[-1].reshape(-1, 3), np.stack(C[:3], 1).astype(int), np.stack(C[3:5], 1).astype(float)
 lee = lambda A, u: A[np.clip(u[..., 1] / 65535 * A.shape[0], 0, A.shape[0] - 1).astype(int), np.clip(u[..., 0] / 65535 * A.shape[1], 0, A.shape[1] - 1).astype(int)]
 def revisa(n, s, D, N):
-    f = t.W / f'{n}{s}.gz'; I0, P0, U0 = malla(subprocess.run(['git', '-C', str(t.AQUI), 'show', f'{ANTES}:web/hitos/{f.name}'], capture_output=True, check=True).stdout); I, P, U = malla(f.read_bytes()); assert len(I) == len(I0) and (P[I] == P0[I0]).all(), f'{f.name} ya no es la malla de {ANTES}'
-    camb = np.where((U[I] != U0[I0]).any((1, 2)))[0]; es = np.zeros(len(I), bool); es[camb] = True; K = {}
+    f = t.W / f'{n}{s}.gz'; I0, P0, U0 = malla(subprocess.run(['git', '-C', str(t.AQUI), 'show', f'{ANTES}:web/hitos/{f.name}'], capture_output=True, check=True).stdout); I, P, U = malla(f.read_bytes()); I = I[:len(I0)]; quieto = (P[I] == P0[I0]).all((1, 2)) if len(I) == len(I0) else np.zeros(1); assert quieto.mean() > .99, f'{f.name} ya no es la malla de {ANTES}'   # lo que cambió basilica_arcos.py no se compara: ni lo que se movió ni el frente de las repisas, ni el escalón que se agregó al final
+    repisa = (n == 'basilica') & ((P[I][:, :, 2] >= 267) & (P[I][:, :, 2] <= 291)).all(1); camb = np.where((U[I] != U0[I0]).any((1, 2)) & quieto & ~repisa)[0]; es = np.zeros(len(I), bool); es[camb] = True; K = {}
     for i, q in enumerate(I): [K.setdefault(tuple(P[v]), []).append((i, k)) for k, v in enumerate(q)]
     T = P[I] * .01; m = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); ar = np.linalg.norm(m, axis=1) / 2; m /= np.maximum(2 * ar, 1e-9)[:, None]; padre = {i: i for i in camb}
     def raiz(i):

@@ -221,6 +221,55 @@ def sencillo(s, x):
         for z0, z1 in ((2.31, 4.90), (Z1, ZV)):
             for e in (-1, 1): friso(s, x + e * 1.08, .42, z0, z1, .11)
             s.placa([(x - 1.34, z1), (x + 1.34, z1), (x + 1.34, z1 + .34), (x - 1.34, z1 + .34)], .14, C); s.corte(x - 1.34, x + 1.34, z1 + .34, [(.14, 0), (.34, .14), (.34, .24), (.10, .28)], C)
+# La calle Maestranza, de norte a sur, en metros desde la esquina de Morelos. Medido con perspectiva en cinco fotos de calle de KartaView (recorrido 1222693, 2 de junio de 2018), entre las dos esquinas del contorno de OpenStreetMap: con medio metro de duda
+TRAS = (7.27, 15.67, 21.49, 26.6, 33.04, 44.41, 48.74, 53.54, 57.29, 61.04, 66.4); PUERTA = 38.3 - LAD; OVALO = (29.95, 5.95)
+def vano_atras(s):
+    """Un vano de Maestranza: abajo, reja y repisón doble; arriba, ventana de arco rebajado con su balcón. De los balcones se ven los del sur, el de junto al óvalo y el de la puerta; los otros cuatro del norte se suponen iguales."""
+    s.caja(-1.6, -.85, Z1 - .20, 1.6, .02, Z1 - .02, C); s.barandal([(-1.52, -.04), (-1.52, -.77), (1.52, -.77), (1.52, -.04)], Z1 - .02, 1.04, 'baranda_p', F, poste=False)
+    with s.nivel(2):
+        s.corte(-1.3, 1.3, Z1 - .72, [(.04, 0), (.14, .06), (.14, .16), (.30, .26), (.50, .42), (.50, .52)], C)
+        s.corte(-1.38, 1.38, 1.94, [(.03, 0), (.24, .11), (.36, .18), (.36, .30), (.06, .34)], C); s.corte(-1.26, 1.26, 1.44, [(.02, 0), (.20, .16), (.20, .27), (.04, .31)], C)
+        for e in (-1, 1): friso(s, e * 1.08, .46, 2.28, 4.90, .13); friso(s, e * 1.04, .44, Z1, 9.95, .13)
+        s.placa([(-1.34, 4.90), (1.34, 4.90), (1.34, 5.24), (-1.34, 5.24)], .15, C); s.corte(-1.34, 1.34, 5.24, [(.15, 0), (.34, .14), (.34, .24), (.10, .28)], C)
+        s.placa([(-1.30, 9.95), (1.30, 9.95), (1.30, 10.30), (-1.30, 10.30)], .15, C); s.corte(-1.34, 1.34, 10.30, [(.15, 0), (.22, .08), (.46, .22), (.46, .36), (.10, .42)], C)
+    s.reja(-.82, .82, 2.47, 4.85, .14, 'reja_p', 2)
+def portada_atras(s):
+    """La puerta de Maestranza: hojas de madera, dos pilastras con capiteles en dos cuerpos y el balcón encima."""
+    s.plano([(-1.2, .57, -.44), (1.2, .57, -.44), (1.2, .57, 3.85), (-1.2, .57, 3.85)], 'hueco'); puerta(s, 0, -.44, 2.3, 4.24, .5); s.caja(-1.16, -.30, -1.2, 1.16, .52, -.44, C)
+    for e in (-1, 1):
+        x = e * 1.62
+        with s.nivel(2):
+            s.caja(e * 1.16, -.265, -1.2, e * 2.0, .02, 1.0, C); s.caja(x - .46, -.36, -1.2, x + .46, -.26, 1.0, C); s.corte(x - .46, x + .46, .86, [(.36, 0), (.42, .05), (.42, .12), (.33, .16)], C)
+            estria(s, x, .84, 1.0, 3.56, .30); estria(s, x, .76, 4.16, 5.16, .26)
+            for z, q in ((3.54, 1.), (5.14, .9)): s.corte(x - .42 * q, x + .42 * q, z, [(.30, 0), (.36, .05), (.32, .12), (.42, .22), (.36, .30), (.50, .42), (.54, .50), (.54, .60), (.28, .64)], C)
+            s.placa([(x - .40, 5.74), (x + .40, 5.74), (x + .40, 6.02), (x - .40, 6.02)], .34, C)
+    with s.nivel(2):
+        s.placa([(-1.2, 3.80), (1.2, 3.80), (1.2, 4.10), (-1.2, 4.10)], .12, C); s.placa([(-1.0, 4.30), (1.0, 4.30), (1.0, 5.02), (-1.0, 5.02)], .08, C); s.corte(-1.2, 1.2, 5.16, [(.10, 0), (.16, .06), (.24, .20), (.24, .30), (.08, .36)], C)
+        s.corte(-2.0, 2.0, 5.98, [(.34, 0), (.40, .06), (.40, .18), (.54, .30), (.66, .50), (.80, .62), (.80, .78)], C)
+    s.caja(-2.55, -1.05, Z1 - .20, 2.55, .02, Z1 - .02, C); s.barandal([(-2.47, -.04), (-2.47, -.97), (2.47, -.97), (2.47, -.04)], Z1 - .02, 1.04, 'baranda_p', F, poste=False)
+    with s.nivel(2):
+        for e in (-1, 1): friso(s, e * 1.14, .5, Z1, 10.05, .15)
+        s.placa([(-1.46, 10.05), (1.46, 10.05), (1.46, 10.42), (-1.46, 10.42)], .17, C); s.corte(-1.5, 1.5, 10.42, [(.17, 0), (.24, .08), (.48, .22), (.48, .36), (.10, .42)], C)
+def maestranza(s):
+    """El muro de atrás. La columna de la esquina con Pedro Moreno, de «Centro histórico de Guadalajara (Jalisco).jpg», de Juan Carlos Fonseca Mata (Wikimedia Commons, CC BY-SA 4.0); lo demás, de KartaView."""
+    a, b = (LAD, FON), (-LAD, FON); U = [2 * LAD - q for q in TRAS]; P = LAD - PUERTA; ho = dict(mat='ventana_p', hojas=2, cols=1, marco=.12); hs = []
+    for i, u in enumerate(U): hs += [dict(tipo='rebajado', u=u, z=Z1, w=1.6, h=2.95, f=.34, prof=.4, hoja=dict(ho, mat='ventana_r' if i % 4 == 2 else 'ventana_p', filas=4, zoclo=.75, cortina=(1, 0, 2, 1)[i % 4])), dict(tipo='rect', u=u, z=2.45, w=1.7, h=2.42, prof=.4, hoja=dict(ho, filas=3, cortina=3))]
+    hs += [dict(tipo='rebajado', u=P, z=Z1, w=1.75, h=3.05, f=.36, prof=.4, hoja=dict(ho, filas=4, zoclo=.75, cortina=1)), dict(tipo='rect', u=P, z=-.44, w=2.3, h=4.24, prof=.52, hoja=None, jamba=C)]
+    s.muro_(a, b, -1.2, ZC, M, hs, marco=None)
+    with s.cara(a, b):
+        s.repite(lambda: vano_atras(s), [(u, 0, 0) for u in U])
+        with s.en(P, 0, 0), s.fino(1.8): portada_atras(s)
+        V = sorted(U + [P]); s.repite(lambda: canon(s, 0, ruedas=False), [((p + q) / 2, 0, 0) for p, q in zip(V, V[1:])])
+        x, z = 2 * LAD - OVALO[0], OVALO[1]; A = np.linspace(2 * pi, 0, 21); e = lambda d, h: [(x + (.50 + d) * cos(t), -h, z + (.68 + d) * sin(t)) for t in A]
+        with s.nivel(2), s.fino(2.4): s.malla([e(0, .03), e(.03, .11), e(.13, .14), e(.20, .10), e(.22, 0)], C, suave=False); s.plano(e(.01, .03)[:0:-1], C)
+    # el pilar de la esquina con Morelos y la columna de la esquina con Pedro Moreno
+    with s.fino(1.6): per = [(-LAD + 1.2, FON), (-LAD, FON), (-LAD, FON - .7)]; s.barrido(per, [(.13, 1.05), (.13, 2.62), (.20, 2.70), (.20, 2.80), (.32, 2.94), (.32, 3.06), (0, 3.12)], C, False)
+    with s.fino(1.6):
+        x, y = LAD - .14, FON - .14; r = .46; s.caja(x - r, y - r, 1.0, x + r, y + r, 2.62, C, tapa=False)
+        s.barrido(rect(x - r, y - r, x + r, y + r), [(0, 2.60), (.07, 2.68), (.07, 2.78), (.17, 2.90), (.17, 3.0), (-.14, 3.06)], C)
+        s.torno([(.36, 3.02), (.38, 3.12), (.30, 3.20), (.33, 3.28), (.27, 3.36), (.25, 6.30), (.30, 6.36), (.30, 6.44), (.26, 6.50)], C, x, y, n=14); q = .34
+        s.barrido(rect(x - q, y - q, x + q, y + q), [(-.1, 6.46), (0, 6.52), (.05, 6.66), (.17, 6.82), (.17, 6.96), (-.1, 7.02)], C)
+        s.torno([(.36, 0), (.38, .10), (.30, .18), (.33, .28), (.27, .36), (.24, 4.62), (.30, 4.68), (.30, 4.78), (.25, 4.84), (.26, 5.08), (.36, 5.24), (.44, 5.44), (.44, 5.60), (.52, 5.72), (.52, 5.93)], C, x, y, 7.0, n=14)
 def costados(s):
     """Los costados de Morelos y Pedro Moreno: el mismo orden, más sencillo."""
     n = 10; L = FON - 3.4; U = [L * (i + .5) / n for i in range(n)]
@@ -228,7 +277,7 @@ def costados(s):
         ho = dict(mat='ventana_p', hojas=2, cols=1, marco=.12); s.muro_(a, b, -1.2, ZF, M, [q for i, u in enumerate(U) for q in (dict(tipo='rect', u=u, z=Z1, w=1.65, h=ZV - Z1, prof=.4, hoja=dict(ho, mat='ventana_r' if i % 3 == 1 else 'ventana_p', filas=4, zoclo=.75, cortina=(1, 2, 0)[i % 3])), dict(tipo='rect', u=u, z=2.45, w=1.7, h=2.42, prof=.4, hoja=dict(ho, filas=3, cortina=3)))], marco=None)
         with s.cara(a, b):
             s.repite(lambda: sencillo(s, 0), [(u, 0, 0) for u in U]); s.repite(lambda: canon(s, 0, ruedas=False), [(u + L / n / 2, 0, 0) for u in U[:-1]]); s.repite(lambda: guerrero(s, 0, 0, 0, .92, True), [(u + L / n / 2, .12, ZC) for u in U[:-1]])
-    s.muro((LAD, FON), (-LAD, FON), -1.2, ZC, M); v = [(LAD, 3.4), (LAD, FON), (-LAD, FON), (-LAD, 3.4)]; s.barrido(v, CORNISA, 'patina', False, ZC); s.barrido(v, ZOCLO, Z, False)   # dan la vuelta por Maestranza: ver fondo_palacio.py
+    maestranza(s); v = [(LAD, 3.4), (LAD, FON), (-LAD, FON), (-LAD, 3.4)]; s.barrido(v, CORNISA, 'patina', False, ZC); s.barrido(v[:2] + [(PUERTA + 2.05, FON)], ZOCLO, Z, False); s.barrido([(PUERTA - 2.05, FON)] + v[2:], ZOCLO, Z, False)   # el zócalo se corta en la puerta; dan la vuelta por Maestranza
 
 def azotea(s):
     """Azoteas, el patio de arcos y el patio techado de vidrio."""
@@ -259,4 +308,12 @@ VISTAS = dict(
     portada=dict(ojo=(-9, -17, 1.7), mira=(.5, 0, 9.6), f=66, tam=(1100, 1300)),
     esquina=dict(ojo=(-16, -9, 1.7), mira=(4, 0, 7.2), f=68, tam=(1280, 960)),
     copete=dict(ojo=(-9.5, -13.5, 1.7), mira=(.3, 0, 15.2), f=49, tam=(1280, 960)),
-    aire=dict(ojo=(-60, -70, 60), mira=(0, 25, 4), f=46, tam=(1300, 1000)))
+    aire=dict(ojo=(-60, -70, 60), mira=(0, 25, 4), f=46, tam=(1300, 1000)),
+    kv67=dict(ojo=(-43.28, 89.98, 1.35), mira=(-41.64, 80.20, 0.10), f=67.84, tam=(1920, 1080), giro=-1.05),
+    kv68=dict(ojo=(-38.17, 79.79, 1.29), mira=(-32.45, 71.70, -0.04), f=67.84, tam=(1920, 1080), giro=-1.32),
+    kv69=dict(ojo=(-28.94, 75.15, 1.40), mira=(-19.20, 73.30, 0.07), f=67.84, tam=(1920, 1080), giro=-0.12),
+    kv71=dict(ojo=(-11.86, 75.27, 1.32), mira=(-1.97, 76.05, 0.06), f=67.84, tam=(1920, 1080), giro=1.14),
+    kv72=dict(ojo=(3.37, 75.16, 1.12), mira=(13.26, 75.97, -0.13), f=67.84, tam=(1920, 1080), giro=0.51),
+    maestranza=dict(ojo=(0, 122, 9), mira=(0, 71, 6.8), f=74, tam=(2000, 620)),
+    puerta_atras=dict(ojo=(-9, 84, 1.7), mira=(1.5, 71, 5.8), f=70, tam=(1100, 1200)),
+    pedro_moreno=dict(ojo=(44, 82, 1.7), mira=(33, 70, 6.2), f=74, tam=(1100, 1300)))
