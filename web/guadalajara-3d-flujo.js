@@ -243,6 +243,8 @@ window.__flujo = (opciones) => {
     if (alto && !junto(c, hueco, l, F.o - G.o, 1.9)) return;
     let k = G.l.findIndex((g) => (sEn(g, G) ?? -1e9) < s); if (k < 0) k = G.l.length; const ad = G.l[k - 1], at = G.l[k], ha = ad ? sEn(ad, G) - ad.L - s : 1e9, hb = at ? s - c.L - sEn(at, G) : 1e9; if (rodea && c.harto > 14) { G.cede = c; G.cedeT = T; G.cedeA = F; }
     if (ha < 1.8 + max(0, c.v - (ad ? ad.v : 0)) * 1.4 + c.v * .35 || hb < 1.8 + max(0, (at ? at.v : 0) - c.v) * 1.8 + (at ? at.v : 0) * .45) return; if (rodea ? ha < l * .7 : !debe && ha < hueco + 12) return; if (G.est && G.est.some((e) => e.b > s - c.L && e.a < s + max(14, c.v * c.v / 4 + c.v * 1.5 + 4))) return;
+    // ni se le mete enfrente a quien ya tiene permiso de cruzar: esperaría a los que lo esperan a él, y nadie pasaría
+    if (at && at.ok && at.r[at.r.length - 1].p === G) return;
     // no hay lugar si alguien de dos carriles más allá viene al mismo
     if (at && at.cd && at.G0 || ad && ad.G0 && ad.G0 !== F && ha < 6) return;
     G.l.splice(k, 0, c); c.G0 = F; c.F = G; const t = c.r[c.r.length - 1]; t.p = G; c.cs = c.d; c.cd = l; c.co = F.o - G.o; c.cD = D; c.lado = Math.sign(i - F.i) < 0 ? 1 : -1; if (!debe) { c.o = -1; c.K = null; } if (c.o >= 0) c.K = G.sal.find((K) => K.o === c.o) || null;
