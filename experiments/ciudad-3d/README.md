@@ -422,7 +422,7 @@ The main building (Hábitat), its terrace, the prepa, the Administrativo's front
 
 - From photos (tec.mx, Commons): walls, glass, the prow, the seven steps, the spheres, the signs' words, lamps, parasols. From Esri's aerials: outlines, walkways, lawn, solar panels, stalls and one tree per crown in the south and south-east car parks.
 - Invented: the footbridges' rails, the tree species and heights, which windows are lit, the Hábitat's north side, the number of cars and the people. By eye: every height (Hábitat 22 m, its peak 28.4 m, the terrace 1 m); only the flagpole's comes from its shadow.
-- OpenStreetMap's canal here (way 555322245) is a grass ditch with no visible water in four aerials (2018–2024). `calles.gz` still paints it blue; `ZANJA` covers it with `__pisos` floors until a bake drops it. The ponds are real.
+- OpenStreetMap's canal here (way 555322245) is a grass ditch with no visible water in four aerials (2018–2024). The ground tiles (`calles.py`), the minimap (`juego/mapa.py`) and the «Ríos» layer (`aguas.py`) still paint it blue; `ZANJA` covers it with `__pisos` floors until a bake drops it. The ponds are real.
 - Glass and signs sit 16–18 cm off the wall: at 5 cm they flickered into it from a low camera.
 - Faces that never get the map's sun take `MURO`, the rest `CREMA` (`umbria`), so one wall reads as one colour.
 
