@@ -54,6 +54,8 @@ window.__senales = (V, F) => {
     for (const d of e.D) if (d && d.J1) { const J = d.J1, B = J.br[d.b1]; if (B.ctl === 0 || B.ctl > 4 || J.br.length < 3) continue; const u = (s) => d.g > 0 ? s : e.L - s, m = d.g * (d.F[0].o + d.F[d.n - 1].o) / 2; if (e.cl > 6 || B.ctl === 3 || B.ctl === 1 && J.br.some((q) => (q.ent || q.sale)?.e.cl > 7)) raya(u(d.s1 + .25), u(d.s1 + .65), m, d.n * e.w / 2 - .1, 0);
       if (e.cl > 6 && J.K) for (const f of d.F) { let x = 0; for (const K of f.sal) x |= K.lado > 0 ? 4 : K.lado < 0 ? 1 : 2; if (x && x !== 7) for (const q of [7, 24]) if (d.s1 - d.s0 > q + 9) { F.enCalle(d, d.s1 - q, f.o, A); const h = F.rumbo(d, d.s1 - q); v.push(A[0], A[1], cos(h), sin(h), 2.6, 1.5, 3, x & 2 || (x & 4 ? 4 : 1)); } } }
     for (const q of pasos(e)) { const [o, m] = suya(e, q); if (m > .4) raya(q[0], q[1], o, m, 2); }
+    // la calle que va por un puente lleva sus rayas arriba (guadalajara-3d-niveles.js): en el suelo de abajo no se pintan
+    if (e.niv > 0 && C.niveles) for (let i = v.length - 8; i >= 0; i -= 8) if (C.niveles.estorba(v[i], v[i + 1], 30)) v.splice(i, 8);
     return e.pinta = new Float32Array(v); };
   // avenida Chapultepec es de adoquín rojo, con franjas de concreto; sus cruces, rojos completos (fotos de 2018 a 2025)
   const roja = (e) => /Chapultepec/.test(e.nom || "") && e.cl > 6;
@@ -136,8 +138,8 @@ window.__senales = (V, F) => {
   C.V.fijo.push(colgado); C.V.proyecta.push(() => (puestos || []).filter((m) => !m.fig.startsWith("apagados"))); C.solidos.push((x0, y0, x1, y1, pon) => { for (const [x, y, r, h] of postes) if (x > x0 && x < x1 && y > y0 && y < y1) pon(x, y, r, r, 1, 0, h, 3); });
 
   // de a poco: calcula lo que falta pintar y, cuando ya no hay más, repinta el suelo una vez
-  let cola = [], visto = -1, nuevo = false;
-  let zv = -1; return { debe: (G) => nuevo || cola.length > 0 || cuenta() !== visto || !!G && zv !== G.hechos.n, avanza(ms, G) { const t = performance.now(), clave = cuenta();
+  let cola = [], visto = -1, nuevo = false, puentes = false;
+  let zv = -1; return { debe: (G) => nuevo || cola.length > 0 || cuenta() !== visto || !puentes && !!C.niveles || !!G && zv !== G.hechos.n, avanza(ms, G) { const t = performance.now(), clave = cuenta(); if (!puentes && C.niveles) { puentes = true; visto = -1; for (const D of F.vias) if (D.e.niv > 0) D.e.pinta = null; }
     if (clave !== visto && !F.tareas.length) { visto = clave; arma(); cola = []; if (F.rondas.length) nuevo = true; for (const D of F.vias) if (!D.e.pinta && lista(D.e) && !cola.includes(D.e)) cola.push(D.e); }
     if (G && zv !== G.hechos.n && !cola.length && !F.tareas.length) { zv = G.hechos.n; for (const J of F.activos) if (J.K && !J.rojo) cruceRojo(J); deGente(G); nuevo = true; }
     while (cola.length && performance.now() - t < ms) { pinta(cola.pop()); nuevo = true; } if (nuevo && !cola.length) { nuevo = false; C.repinta(); } }, luces, cebras, amarillas, datos: () => ({ semaforos: cabezas.length, postes: postes.length, apretados, sinLugar }) };
