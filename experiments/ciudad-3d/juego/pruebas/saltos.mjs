@@ -1,0 +1,20 @@
+// Que ningún coche brinque de piso: recorre las calles con coches de toda la ciudad metro a metro y mira la altura que les da el tráfico, contra la del suelo. Falla donde en un metro cambia 80 centímetros más que el suelo, o donde un carril acaba a más de metro y medio de donde empieza el que sigue sin que el suelo suba igual: una calle empinada del cerro no cuenta.
+//   node saltos.mjs --base http://localhost:7100 [--commit C | --con DIR] [--todo] [--sale F.json]     medio minuto
+import { writeFileSync } from "node:fs"; import { MODOS, abreChrome, cambia, deCommit, lee, opciones, z } from "./chrome.mjs";
+const O = opciones({ base: "http://localhost:7100" }, ["todo"]), X = await abreChrome(MODOS.escritorio), { ev, ws } = X; X.tope(165);
+await cambia(X, O.base, O.commit ? deCommit(O.commit) : lee(O.con));
+// otra red, con el programa de la página, para ir de losa en losa sin mover la cámara
+await ws.q("Page.addScriptToEvaluateOnNewDocument", { source: `(()=>{let f;Object.defineProperty(window,"__flujo",{configurable:true,get:()=>f&&((...a)=>{window.__a||=a;return f(...a)}),set:v=>{f=v;window.__f=v}})})()` });
+await ws.q("Page.navigate", { url: O.base + "/guadalajara-3d" }); const listo = "!!(window.__ciudad&&__ciudad.estado().vida&&__ciudad.ctx.trafico&&__ciudad.ctx.trafico.F&&__ciudad.ctx.niveles)"; for (let i = 0; i < 400 && !await ev(listo); i++) await z(100);
+await ev(`(()=>{window.__F2=__f({...__a[0],tope:0,estorbos:[]});window.__ya=new Set();return 1})()`);
+const I = await (await fetch(O.base + "/capas-3d/trafico/indice.json")).json(), L = [...new Set(I.losas.map(([i, j]) => (i >> 1) + "," + (j >> 1)))], faltas = []; let km = 0, n = 0, alto = 0, pasos = 0;
+for (const q of L) { const [i, j] = q.split(",").map(Number), x = I.x0 + i * 4000 + 2000, y = I.y1 - j * 4000 - 2000;
+  const r = await ev(`(async()=>{const F=__F2,N=__ciudad.ctx.trafico.nivel,R=2000*1.42+250,t0=performance.now();F.centra(${x},${y},R);for(;performance.now()-t0<25000;){F.da(12);F.corre(0);if(!F.tareas.length&&F.hecho&&!F.faltan(${x},${y},R))break;await new Promise(r=>setTimeout(r,0))}
+    const mal=[],A=__ciudad.ctx.altura,E=(D,s)=>F.enCalle(D,s,0,[0,0]),de=(D,s)=>N(D.e,D.g>0?s:D.e.L-s)-A(...E(D,s));let km=0,n=0,alto=0,pasos=0;for(const D of F.vias){const e=D.e;if(D.cerrada)continue;
+      const quien=(e)=>[e.X[0],e.Y[0],e.X[1],e.Y[1],e.L].map(Math.round)+"";if(!__ya.has(quien(e))){__ya.add(quien(e));n++;km+=e.L/1000;const u=(s)=>de(D,D.g>0?s:e.L-s);N(e,0);let a=e.H?u(0):0,peor=0,en=0;if(e.H)for(let s=1;s<=e.L;s++){const h=u(s);if(Math.abs(h-a)>peor){peor=Math.abs(h-a);en=s}a=h}if(e.H)alto++;if(peor>.8){const s=D.g>0?en:e.L-en,[x,y]=F.enCalle(D,s,0,[0,0]);mal.push(["calle "+e.id,e.nom||"sin nombre","clase "+e.cl,"piso "+e.niv,"metro "+en+" de "+e.L.toFixed(0),peor.toFixed(1)+" m en un metro",x.toFixed(0)+","+y.toFixed(0)])}}
+      for(const f of D.F)for(const K of f.sal||[]){const c=quien(D.e)+">"+quien(K.G.D.e)+(D.g>0?"a":"b")+(K.G.D.g>0?"a":"b");if(__ya.has(c))continue;__ya.add(c);pasos++;N(K.G.D.e,0);if(!D.e.H&&!K.G.D.e.H)continue;const a=de(D,D.s1),b=de(K.G.D,K.G.D.s0),d=Math.abs(a-b);if(d>1.5&&d/K.L>.3){const [x,y]=F.enCalle(D,D.s1,0,[0,0]);mal.push(["paso "+e.id+">"+K.G.D.e.id,(e.nom||"sin nombre")+" > "+(K.G.D.e.nom||"sin nombre"),"piso "+e.niv+" > "+K.G.D.e.niv,d.toFixed(1)+" m en "+K.L.toFixed(0),x.toFixed(0)+","+y.toFixed(0)])}}}
+    return{mal,km,n,alto,pasos,falta:F.tareas.length||F.faltan(${x},${y},R)||0}})()`);
+  if (r.falta) faltas.push(["la red no terminó de llegar", x, y]); faltas.push(...r.mal); km += r.km; n += r.n; alto += r.alto; pasos += r.pasos; }
+await X.termina(); if (!alto) faltas.push(["ninguna calle va por un puente o una zanja: no se midió nada"]);
+if (O.sale) writeFileSync(O.sale, JSON.stringify(faltas)); for (const q of faltas.slice(0, O.todo ? 1e9 : 40)) console.log("✗", q.join(" · ")); if (!O.todo && faltas.length > 40) console.log(`  y ${faltas.length - 40} más: --todo`);
+console.log(`${faltas.length ? "✗" : "✓"} saltos: ${n} calles, ${km.toFixed(0)} km, ${alto} por puentes o zanjas, ${pasos} vueltas; ${faltas.length} faltas`); process.exit(faltas.length ? 1 : 0);

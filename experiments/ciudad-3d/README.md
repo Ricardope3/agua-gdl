@@ -173,7 +173,8 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
   patrol down behind the car and throws it at the walls. It also walks the ground streets that pass under a bridge or beside a ramp: nothing overhead may wall them off. Its `SABIDO` lists the drawing faults still open. Missions (`ruta.js`) use the underpasses that are dug (`mundo.cavado()` tells it where they run: 4 of the network's 170 tunnel streets on 25 Dec 2026) and go around the rest. `pruebas/caminos.mjs` checks both, and counts the routes that pass through a house.
 - **Nothing stands where cars drive:** after planting trees, benches, posts or stalls beside a street, run `node experiments/ciudad-3d/juego/pruebas/arroyo.mjs --base …` with the
   preview running (`--solo postes`, half a minute, checks the whole city's lights, stop signs and bollards; `--solo cosas`, two and a half minutes, the places in its `EN` list; `--en "name:x,y"` for others; `--solo cosas --parte 1/4` checks a quarter of those places, so the parts can go at the same time and each fits in its turn at the graphics card).
-  It compares positions with the lanes, so it also finds things nobody can crash into. On commit 5cea0371e it must fail.
+  It compares positions with the lanes, so it also finds things nobody can crash into. On commit 5cea0371e it must fail. It compares heights too: a planter on a plaza five metres above a sunken road isn't in its lane.
+- **No car changes floor at a jump:** after touching `perfil` or `nivel` in guadalajara-3d-trafico.js, `niveles.gz` or the traffic tiles, run `node experiments/ciudad-3d/juego/pruebas/saltos.mjs --base …` (half a minute). It drives every street that has cars and fails where the height jumps more than the ground does.
 
 ### Roads that still lean (measured 25 Dec 2026)
 
