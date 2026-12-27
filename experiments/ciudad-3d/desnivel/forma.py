@@ -23,6 +23,9 @@ if sabe.any():   # el Mi Macro, que no lleva coches, se corre lo que las calles 
         l=f[np.array(l,int)]; l=l[abs(o[l]-o[n])<1.5]
         if len(l): p_=1/np.maximum(np.hypot(*(xy[l]-xy[n]).T),1)**2; mue[n]=(mue[l]*p_[:,None]).sum(0)/p_.sum()
     xy=xy+mue; print('muestras corridas a lo pintado',int((np.hypot(*mue.T)>.05).sum()),'la que más',round(float(np.hypot(*mue.T).max()),1),'m')
+# ---- el túnel de Avenida Hidalgo: en OpenStreetMap dobla en puntos sueltos, hasta casi siete grados de golpe; aquí la vuelta se reparte en unos cincuenta metros ----
+_i=np.array([w['id'] for w in W])[de]; _e=np.concatenate([np.flatnonzero(_i==v) for v in (43990253,284770138,43990256)]); _k=np.r_[A[_e[0]],B[_e]]; assert (A[_e[1:]]==B[_e[:-1]]).all(),'el túnel de Hidalgo ya no es una sola línea'
+_s=np.r_[0,np.cumsum(dw[_e])]; _r=np.minimum(28,np.minimum(_s,_s[-1]-_s))+1e-6; _p=np.maximum(0,1-abs(_s[:,None]-_s)/_r[:,None]); _n=(_p@xy[_k])/_p.sum(1)[:,None]; print('Hidalgo sin quinas: se corre a lo más',np.hypot(*(_n-xy[_k]).T).max().round(2),'m'); xy[_k]=_n
 # ---- el suelo, como lo pinta la página ----
 sys.path.append(str(pathlib.Path(__file__).resolve().parent.parent)); from empaca import lee
 d=json.load(open(R_+'indice.json'))['denso']; REL=lee(R_)
@@ -136,8 +139,8 @@ for v_,x_,y_,m_,r_,k_ in ((688489143,-3453.,7598.,50,4.4,0),(356682093,-3516.,-1
     q=[e for e in act if W[de[e]]['id']==v_ and np.hypot(*(c0[e]-(x_,y_)))<m_]; lado[q,k_]=np.maximum(lado[q,k_],r_); print('piso a la medida del tránsito',v_,len(q),'pedazos')
     if not q: raise SystemExit(f'ya no hay rampa de la vía {v_} en ({x_:.0f}, {y_:.0f})')
 # en estos puentes el ancho cambia a cuatro centímetros por metro, sin quiebres en el barandal ni en las rayas; en el de Jorge Álvarez del Castillo, además, los dos sentidos dejan setenta centímetros en medio, para sus barandales
-for n_,x_,y_ in (('República',860.,846.),('Juan Pablo II',3943.,2452.),('Álvarez del Castillo',-1692.,3795.),('Vallarta',-5263.,447.)):
-    q=np.array([e for e in act if (n_ in W[de[e]]['t'].get('name','') or n_=='República' and W[de[e]]['id'] in (89819896,105857082,851415164)) and np.hypot(*(c0[e]-(x_,y_)))<420 and o[A[e]]+o[B[e]]>2.4])
+for n_,x_,y_ in (('República',860.,846.),('Juan Pablo II',3943.,2452.),('Álvarez del Castillo',-1692.,3795.),('Vallarta',-5263.,447.),('Hidalgo',190.,820.)):
+    q=np.array([e for e in act if (n_ in W[de[e]]['t'].get('name','') or n_=='República' and W[de[e]]['id'] in (89819896,105857082,851415164)) and np.hypot(*(c0[e]-(x_,y_)))<(470 if n_=='Hidalgo' else 420) and (o[A[e]]+o[B[e]]<0 if n_=='Hidalgo' else o[A[e]]+o[B[e]]>2.4)])
     if n_[0]=='Á':
         for e in q:
             for f_,D,h_ in parj.get(e,[]):
