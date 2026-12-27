@@ -1,7 +1,7 @@
 // El tráfico de /guadalajara-3d: trae la red de calles, corre la simulación (guadalajara-3d-flujo.js) alrededor de la cámara y dibuja coches, semáforos y altos. Lo usa guadalajara-3d-vida.js.
 // Las calles, su sentido, sus carriles y las vueltas salen de OpenStreetMap (experiments/ciudad-3d/trafico.py). Quién circula y los tiempos de los semáforos son inventados, y la página lo dice.
 // las piezas para armar figuras las presta guadalajara-3d-vida.js; aquí se guardan y se dice qué sombra echa cada una
-(window.__figurasMas ||= []).push((H) => { window.__piezas = H; return { semaforo: [.3, .3, .4], semaforo_largo: [.3, .3, .4], alto: [.25, .25, .3], portico: [.3, .3, .4] }; });
+(window.__figurasMas ||= []).push((H) => { window.__piezas = H; return { semaforo: [.3, .3, .4], semaforo_largo: [.3, .3, .4], semaforo_izq: [.3, .3, .4], semaforo_largo_izq: [.3, .3, .4], alto: [.25, .25, .3], portico: [.3, .3, .4] }; });
 window.__trafico = (V) => {
   "use strict";
   const { C, J, Q, chico, FIG, monton, mete, sube, lim, dado, elige, tinte, COCHES, PINTURA, TAXI } = V, { gl, cam, altura } = C, { min, max, abs, hypot, floor, sin, cos, PI } = Math;
