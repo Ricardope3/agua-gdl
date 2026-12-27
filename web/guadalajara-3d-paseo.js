@@ -43,7 +43,7 @@
   (window.__figurasMas ||= []).push(({ FIG, hoja, LUZ }) => { const P = [.80, .735, .625], Q = [.74, .675, .57];
     const ruedo = (z, r) => () => { const h = hoja(), n = 14, a = (i) => [r * Math.cos(i * Math.PI * 2 / n), r * Math.sin(i * Math.PI * 2 / n), z]; for (let i = 0; i < n; i++) h.cuad([0, 0, z], a(i), a(i + 1), [0, 0, z], i & 1 ? [.45, .35, .27] : [.42, .325, .25]); return h; }; FIG.paseo_ruedo = ruedo(.045, .95); FIG.paseo_hoyo = ruedo(.085, .6);
     FIG.paseo_cubo = () => { const h = hoja(); h.caja(0, 0, -.08, .56, .52, .54, P, 0); return h; };
-    FIG.paseo_dado = () => { const h = hoja(); h.caja(0, 0, -.05, .8, .8, .55, [.93, .905, .85], 0); return h; }; // los del Santuario, que desde el aire se ven casi blancos
+    FIG.paseo_dado = () => { const h = hoja(); h.caja(0, 0, -.05, .84, .84, .46, [.66, .625, .565], 0); h.caja(0, 0, .41, .84, .84, .05, [.95, .925, .87], 0); return h; }; // los del Santuario, que desde el aire se ven casi blancos
     FIG.paseo_banca = () => { const h = hoja(); h.caja(-.62, 0, -.08, 1.2, .56, .54, P, 0); h.caja(.62, 0, -.08, 1.2, .56, .54, Q, 0); return h; };
     // el bloque alto con su zoclo, como los de Guillermo Prieto
     FIG.paseo_mogote = () => { const h = hoja(); h.caja(0, 0, -.08, 1.9, 1, .46, Q, 0); h.caja(0, .06, .38, 1.72, .8, .92, P, 0); for (let i = 0; i < 6; i++) h.caja(0, -.36, .5 + i * .12, 1.3, .03, .06, [.36, .34, .32], 0); return h; };
