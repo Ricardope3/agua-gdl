@@ -135,8 +135,14 @@ for e,js in zip(act,TT.query_ball_point(c0[act],15)):   # lado 0, la derecha; 1,
 for v_,x_,y_,m_,r_,k_ in ((688489143,-3453.,7598.,50,4.4,0),(356682093,-3516.,-1283.,60,7.,0),(834816976,-4022.6,-1437.7,9,3.95,0),(105857082,750.,841.4,45,2.8,1)):
     q=[e for e in act if W[de[e]]['id']==v_ and np.hypot(*(c0[e]-(x_,y_)))<m_]; lado[q,k_]=np.maximum(lado[q,k_],r_); print('piso a la medida del tránsito',v_,len(q),'pedazos')
     if not q: raise SystemExit(f'ya no hay rampa de la vía {v_} en ({x_:.0f}, {y_:.0f})')
-# el de República se abre poco a poco entre las casas: cuatro centímetros por metro, sin quiebres en el barandal
-q=np.array([e for e in act if W[de[e]]['id'] in (89819896,105857082,851415164,30756215) and o[A[e]]+o[B[e]]>2.4]); h_=np.hypot(*np.moveaxis(c0[q][:,None]-c0[q][None],2,0)); lado[q]=(lado[q][None]+.04*np.maximum(0,h_-6)[:,:,None]).min(1); print('República se abre poco a poco',len(q),'pedazos',lado[q].min(0).round(2))
+# en estos puentes el ancho cambia a cuatro centímetros por metro, sin quiebres en el barandal ni en las rayas; en el de Jorge Álvarez del Castillo, además, los dos sentidos dejan setenta centímetros en medio, para sus barandales
+for n_,x_,y_ in (('República',860.,846.),('Juan Pablo II',3943.,2452.),('Álvarez del Castillo',-1692.,3795.),('Vallarta',-5263.,447.)):
+    q=np.array([e for e in act if (n_ in W[de[e]]['t'].get('name','') or n_=='República' and W[de[e]]['id'] in (89819896,105857082,851415164)) and np.hypot(*(c0[e]-(x_,y_)))<420 and o[A[e]]+o[B[e]]>2.4])
+    if n_[0]=='Á':
+        for e in q:
+            for f_,D,h_ in parj.get(e,[]):
+                if dirn[e]@dirn[f_]<-.9: k_=0 if D>0 else 1; lado[e,k_]=min(lado[e,k_],abs(D)/2-.35)
+    h_=np.hypot(*np.moveaxis(c0[q][:,None]-c0[q][None],2,0)); h_[(dirn[q]@dirn[q].T)<.9]=1e9; a_=lado[q]; lado[q]=(a_[None]+.04*np.maximum(0,h_-6)[:,:,None]).min(1); print('se abre poco a poco',n_,len(q),'pedazos, lo que más',(a_-lado[q]).max().round(2))
 grado=collections.Counter(); [grado.update((int(A[e]),int(B[e]))) for e in act]
 def sigue(n): return grado[int(n)]==2
 # en cada punto que no es horquilla los dos pedazos comparten ancho, y el ancho cambia poco a poco (15 cm por metro)
@@ -281,9 +287,11 @@ for k,(s,es) in SIL.items():
     for x,y in np.unique((c0[es]//40).astype(int),axis=0):
         for a in (-1,0,1):
             for b in (-1,0,1): cel[x+a,y+b].add(k)
+# el puente de Jorge Álvarez del Castillo son dos, uno por sentido, y cada uno lleva su barandal también en medio: en la foto se ve el de tubos y desde el satélite, dos líneas
+DOBLE={k for k,(s,es) in SIL.items() if any('Álvarez del Castillo' in W[de[e]]['t'].get('name','') for e in es)}
 def vecina(k,p,zp):   # otra hoja al mismo nivel del otro lado de la orilla
     for h in cel.get((int(p[0]//40),int(p[1]//40)),()):
-        if h!=k and PREP[h].tiene(*p):
+        if h!=k and not (h in DOBLE and k in DOBLE) and PREP[h].tiene(*p):
             z_,o_=piso_de(h)(p[None])[0]
             if abs(pega(z_,o_,p[None])[0]-zp)<.9: return True
     return False
