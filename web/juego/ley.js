@@ -9,7 +9,7 @@
 
   // ---- los coches de la ciudad que están a la mano: contra ellos se choca (mundo.contra) ----
   const COCHES = { car_sedan: [2.3, .95], car_hatchback: [2.1, .92], car_stationwagon: [2.4, .97], car_taxi: [2.3, .95], cochito: [2.2, .9], camion: [5.2, 1.25] };
-  const mira = () => { let n = 0; const pon = (x, y, z, dx, dy, l, w, id, v = 0) => { if (J.autos.some((A) => abs(A.xp - x) + abs(A.yp - y) < .4)) return; const q = J.cuerpos[n++] ||= {}; q.x = x; q.y = y; q.z = z; q.co = dx; q.s = dy; q.l = l; q.w = w; q.id = id; q.v = v; };
+  const mira = () => { let n = 0; const pon = (x, y, z, dx, dy, l, w, id, v = 0) => { if (J.idos?.has(id) || J.autos.some((A) => abs(A.xp - x) + abs(A.yp - y) < .4)) return; const q = J.cuerpos[n++] ||= {}; q.x = x; q.y = y; q.z = z; q.co = dx; q.s = dy; q.l = l; q.w = w; q.id = id; q.v = v; };
     if (C.trafico.carros) C.trafico.carros(yo.x, yo.y, 40, (c) => pon(c.x, c.y, c.z, c.dx, c.dy, c.largo / 2, c.ancho / 2, c.id, c.v)); else for (const k in COCHES) { const m = V.mov[k]; if (m) for (let i = 0; i < m.n; i++) { const o = i * 10, x = m.f[o], y = m.f[o + 1]; if (abs(x - yo.x) < 40 && abs(y - yo.y) < 40 && m.f[o + 3] > .5) pon(x, y, m.f[o + 2], m.f[o + 4], m.f[o + 5], ...COCHES[k]); } } J.cuerpos.length = n; };
 
   // a quien va caminando se le ve quitarse del paso: se recorre a la orilla más cercana y corre
@@ -88,7 +88,7 @@
   // ---- lo que le estorba al tráfico, y cuándo pita ----
   // C.trafico.estorbos se llena en cada cuadro: el coche que se maneja, los que se dejaron y la gente que está en el arroyo
   const cajas = [], estorba = () => { const E = C.trafico.estorbos; if (!E) return; let n = 0; const mete = (x, y, r, v, largo, ancho, z) => { const q = cajas[n] ||= {}; q.x = x; q.y = y; q.z = z; q.dx = sin(r); q.dy = cos(r); q.v = v; q.largo = largo; q.ancho = ancho; E[n++] = q; };
-    if (!yo.auto) mete(yo.x, yo.y, yo.r, 0, .6, .6, yo.z); for (const A of J.autos) mete(A.x, A.y, A.r, A === yo.auto ? yo.vx * sin(A.r) + yo.vy * cos(A.r) : A.v || 0, 2 * A.t.l, 2 * A.t.w, A.z); if (S) for (const a of S.vivos) if (a.h < 1) mete(a.x, a.y, a.r, 0, .6, .6, a.z); E.length = n; };
+    if (!yo.auto) mete(yo.x, yo.y, yo.r, 0, .6, .6, yo.z); else if (J.salida && J.t < J.salida.hasta) mete(J.salida.x, J.salida.y, J.salida.r, 0, 20, 3.4, J.salida.z); for (const A of J.autos) mete(A.x, A.y, A.r, A === yo.auto ? yo.vx * sin(A.r) + yo.vy * cos(A.r) : A.v || 0, 2 * A.t.l, 2 * A.t.w, A.z); if (S) for (const a of S.vivos) if (a.h < 1) mete(a.x, a.y, a.r, 0, .6, .6, a.z); E.length = n; };
   const PITA = [["¡Pii!", "¡Piii!", "¡Pi, pii!"], ["¡Pi, pi, piiii!", "¡Piiiiii!", "¡Pii, piii!"]], sabe = new Map(); let turno = 0, verde = 0;
   const pitan = (dt) => { if (!C.trafico.carros || (turno += dt) < .1) return; const h = turno; turno = 0; const luz = C.trafico.luz?.(yo.x, yo.y, sin(yo.r), cos(yo.r)); verde = luz === 2 ? verde + h : 0; const v = hypot(yo.vx, yo.vy); let hay = 0; for (const q of sabe.values()) if (q.globo) hay++;
     C.trafico.carros(yo.x, yo.y, 60, (c) => { let q = sabe.get(c.id); if (!q) sabe.set(c.id, q = { v: c.v, genio: random(), espera: 0, harto: 0, va: 0, x: 0, y: 0, z: 0, alto: 2 }); q.t = J.t; q.x = c.x; q.y = c.y; q.z = c.z; q.alto = c.alto + .55; const baja = (q.v - c.v) / h; q.v = c.v; q.espera -= h; const x = yo.x - c.x, y = yo.y - c.y, d = x * c.dx + y * c.dy, l = abs(x * c.dy - y * c.dx), delante = d > 0 && d < 20 && l < 2.4 && !otroPiso(c.x, c.y, c.z);
