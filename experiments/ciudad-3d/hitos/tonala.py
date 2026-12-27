@@ -198,7 +198,7 @@ def kiosco(h):
             y = s * (w + .12); p0, p1 = (-4.15, y, ZK + .95), (-4.2 - hu * (n - .6), y, .98); h.caja(-4.2 - hu * n, min(y - .14, y + .14), -1, -4.1, max(y - .14, y + .14), .3, Q); h.tubo([p0, p1], .032, 'verde_tp', 6); h.tubo([(p0[0], y, p0[2] - .82), (p1[0], y, p1[2] - .82)], .018, 'verde_tp', 4); h.caja(p1[0] - .035, y - .035, 0, p1[0] + .035, y + .035, 1.02, 'verde_tp')
             def barrote(): h.caja(-.009, -.009, -.84, .009, .009, 0, 'verde_tp')
             m = 24; h.repite(barrote, [tuple(p0[i] + (p1[i] - p0[i]) * (k + .5) / m for i in range(3)) for k in range(m)]); h.repite(lambda: h.torno([(.03, 0), (.04, .02), (.03, .04)], 'nudo_tp', n=4), [tuple(p0[i] + (p1[i] - p0[i]) * (k + .5) / m - (.38 if i == 2 else 0) for i in range(3)) for k in range(0, m, 2)])
-            q = [(x, z) for x, z in ((-4.1, ZK), (-4.2 - hu * n, .1), (-4.2 - hu * n, -.5), (-4.1, -.5))]; h.plano([(x, s * w, z) for x, z in q][::s], Q)
+            q = [(x, z) for x, z in ((-4.1, ZK), (-4.2 - hu * n, .1), (-4.2 - hu * n, -.5), (-4.1, -.5))]; h.plano([(x, s * w, z) for x, z in q][::-s], Q)
 
 # ---------- escultura ----------
 def escultura(h):
