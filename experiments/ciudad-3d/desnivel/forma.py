@@ -433,6 +433,17 @@ for e in sorted(pt,key=lambda e:(de[e],e)):
     if abs(zo[1])<SIN_BARRERA.get(W[de[e]]['id'],.25): continue
     if BAR and de[BAR[-1][-1][4]]==de[e] and e-BAR[-1][-1][4]<=2 and (BAR[-1][-1][3]>.9)==(w>.9) and np.hypot(BAR[-1][-1][0]-p[0],BAR[-1][-1][1]-p[1])<14: BAR[-1].append(q)
     else: BAR.append([q])
+# donde la calle cambia de tramo en OpenStreetMap la barrera sigue: dos pedazos que se continúan son uno solo
+def sigue(a,b):
+    d=np.subtract(b[0][:2],a[-1][:2]); l=np.hypot(*d)
+    if l>9 or hoja[a[-1][4]]!=hoja[b[0][4]] or (a[-1][3]>.9)!=(b[0][3]>.9): return False
+    return all(np.subtract(c[-1][:2],c[0][:2])@d>.97*l*np.hypot(*np.subtract(c[-1][:2],c[0][:2])) for c in (a[-4:],b[:4]) if len(c)>1)
+q_=len(BAR); i=0
+while i<len(BAR):
+    for j in range(len(BAR)):
+        if j!=i and (n_:=next((x+y for x,y in ((BAR[i],BAR[j]),(BAR[i],BAR[j][::-1]),(BAR[i][::-1],BAR[j])) if sigue(x,y)),None)): BAR[i]=n_; BAR.pop(j); i-=j<i; break
+    else: i+=1
+print('barreras unidas donde cambia el tramo',q_-len(BAR))
 BAR=[b for b in BAR if len(b)>1]; print('camellones',len(BAR),round(sum(np.hypot(b[i+1][0]-b[i][0],b[i+1][1]-b[i][1]) for b in BAR for i in range(len(b)-1))),'m',round(time.time()-t0,1))
 # ---- carriles: cada calle como una cinta, con qué orillas y qué rayas lleva en cada punto ----
 CIN=[]; Ta=cKDTree(c0[act])
