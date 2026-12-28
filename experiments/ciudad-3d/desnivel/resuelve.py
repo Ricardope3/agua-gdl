@@ -23,10 +23,13 @@ from puente import tierra,zp,U as U0,GIRO,CENTRO
 def tablero(p): q=p-np.array(CENTRO); a=math.radians(GIRO); x,y=q[:,0]*math.cos(a)+q[:,1]*math.sin(a)+U0,-q[:,0]*math.sin(a)+q[:,1]*math.cos(a); return np.where((abs(y)<14)&(x>-430)&(x<516),[max(0,zp(v)-tierra(v)) for v in x],0.)
 en_puente=np.array([w['id'] in PUENTE for w in W])[de]; nn=np.unique(np.r_[A[en_puente],B[en_puente]]); FIJO=dict(zip(nn.tolist(),tablero(xy[nn]).tolist())); print('tablero del Matute Remus',len(FIJO),'muestras, hasta',round(max(FIJO.values()),2))
 # las rampas del túnel de La Minerva suben más despacio que el 7 % de las demás. Lo medido, en la foto aérea y en el terreno del INEGI, es su largo; la pendiente sale de él y de la hondura calculada. Calle, pendiente y de qué y a qué y: más allá la misma calle ya baja a otro paso
-SUAVE={826216405:(.033,140,1e9),131822656:(.033,140,1e9),284557002:(.033,-1e9,1290),284557003:(.033,-1e9,1290),131823474:(.053,-1e9,1e9)}
+SUAVE={826216405:[(.033,140,1e9)],131822656:[(.033,140,1e9)],284557002:[(.033,-1e9,1290)],284557003:[(.033,-1e9,1290)],131823474:[(.053,-1e9,1e9)]}
+# Vallarta sobre Patria: dónde toca el suelo cada rampa y dónde acaba de subir o bajar sale del ancho de la sombra de sus muros en la foto aérea
+SUAVE|={k:[(.046,-1e9,800),(.018,800,1e9)] for k in (643528922,103336998)}|{k:[(.05,-1e9,1000),(.018,1000,1190)] for k in (103336992,103336999)}|{k:[(.043,-1e9,905),(.052,905,1e9)] for k in (216571854,216571855)}
 pen=np.full(len(A),PEN); ym=(xy[A][:,1]+xy[B][:,1])/2
 for i,w in enumerate(W):
-    if w['id'] in SUAVE: q,y0,y1=SUAVE[w['id']]; e=np.nonzero((de==i)&(ym>y0)&(ym<y1))[0]; pen[e]=q; mueve[A[e]]=mueve[B[e]]=True
+    for q,y0,y1 in SUAVE.get(w['id'],()): e=np.nonzero((de==i)&(ym>y0)&(ym<y1))[0]; pen[e]=q; mueve[A[e]]=mueve[B[e]]=True
+PIE=np.zeros(N,bool); e=np.isin(de,[i for i,w in enumerate(W) if w['id'] in (216571854,216571855)]); PIE[A[e]]=PIE[B[e]]=True   # su etiqueta de puente abarca también las rampas: en la punta va a ras
 G=sp.csr_matrix((np.r_[dw,dw],(np.r_[A,B],np.r_[B,A])),(N,N))
 TE=json.load(open(S+'techos.json')); viaid={w['id']:i for i,w in enumerate(W)}
 def sobre(p,q):   # metros a lo largo de la línea p del punto más cercano a cada q
@@ -41,6 +44,10 @@ tp=np.zeros(N,bool); tn=np.zeros(N,bool); tl=np.zeros(N,bool)
 m=tag[de]>0; tp[A[m]]=tp[B[m]]=True; m=tag[de]<0; tn[A[m]]=tn[B[m]]=True; m=tag[de]==0; tl[A[m]]=tl[B[m]]=True
 # donde las laterales ya se juntaron con la rampa, el piso va a ras: el pie de oriente del puente de República
 for x_,y_,r_ in ((992.4,849.6,9.),): k=np.hypot(*(xy-(x_,y_)).T)<r_; clavo=clavo|k; print('a ras',int(k.sum()),'muestras')
+# calles que en la foto aérea van a ras junto a una zanja: el programa las hundía con ella, porque sus anchos se tocan. Patria sur y su vuelta a Vallarta
+ARAS=np.zeros(N,bool)
+for i,w in enumerate(W):
+    if w['id'] in (483606755,154533851): k=np.unique(np.r_[A[de==i],B[de==i]]); clavo[k]=True; ARAS[k]=True
 libre=mueve&~clavo                      # las que pueden subir o bajar; las demás van a ras
 m=mueve[A]|mueve[B]; E=np.nonzero(m&(libre[A]|libre[B]))[0]
 # cada cruce amarra dos calles: las muestras de cada una bajo o sobre el ancho de la otra
@@ -95,7 +102,7 @@ JU=np.array([justo(w['t'],mw[i]) for i,w in enumerate(W)]); Lb=np.nonzero(libre)
 for i,js in zip(Lb,Tk.query_ball_point(xy[Lb],14.5)):
     mejor={}
     for j in To[js]:
-        if (libre[j] and (j<=i or co[i]!=co[j])) or via[i]==via[j] or C[via[i]]!=C[via[j]] or frozenset((via[i],via[j])) in cruzan: continue
+        if ARAS[j] or (libre[j] and (j<=i or co[i]!=co[j])) or via[i]==via[j] or C[via[i]]!=C[via[j]] or frozenset((via[i],via[j])) in cruzan: continue
         if abs(rum[i]@rum[j])<.9: continue
         q=xy[j]-xy[i]; l=abs(q@rum[i]); d=abs(q[0]*rum[i][1]-q[1]*rum[i][0])
         if l>4: continue
@@ -148,7 +155,7 @@ def resuelve(c):
         if m in FIJO: f=nueva(900.); renglon(O(m,1.)+[(f,-1.)],FIJO[m]); renglon([(j,-v) for j,v in O(m,1.)]+[(f,-1.)],-FIJO[m])
     for m in ns:                                                  # a lo largo de la etiqueta no toca el piso
         if ct[m] not in conalgo: continue
-        if tp[m] and math.isfinite(fp[m]): s=nueva(2.5); renglon([(j,-v) for j,v in O(m,1.)]+[(s,-1.)],-min(4.6,1.4+.07*fp[m]))
+        if tp[m] and math.isfinite(fp[m]): s=nueva(2.5); renglon([(j,-v) for j,v in O(m,1.)]+[(s,-1.)],-(min(6.3,.042*fp[m]) if PIE[m] else min(4.6,1.4+.07*fp[m])))
         if m in valle: s=nueva(9.); renglon(O(m,1.)+[(s,-1.)],-5.4)
         elif m in loma: s=nueva(9.); renglon([(j,-v) for j,v in O(m,1.)]+[(s,-1.)],-5.)
         if tc[m]: s=nueva(8. if fnmax[ct[m]]>30 else .5); renglon(O(m,1.)+[(s,-1.)],-5.8)
