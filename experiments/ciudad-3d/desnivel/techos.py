@@ -6,5 +6,7 @@ T={0:[(0,865),(922,948)],1:[(65,150),(240,398),(432,596)],2:[(62,278),(368,408),
  37:[(0,15),(42,75),(97,118)],38:[(2,108)],39:[(5,101)],41:[(2,36),(42,57),(64,97)],42:[(10,91)],43:[(2,12),(31,87)],46:[(3,80)],54:[(5,21),(31,43),(50,68)],62:[(8,62)]}
 PUNTAL={0:[(865,922)],1:[(150,240),(398,432)],28:[(0,35)]}   # tramos abiertos con puntales de concreto
 E=json.load(open(S+'tT1.json'))
-json.dump({'techo':[[E[k]['vias'],E[k]['p'],v] for k,v in T.items()],'puntal':[[E[k]['vias'],E[k]['p'],v] for k,v in PUNTAL.items()]},open(S+'techos.json','w'))
+# el otro sentido de La Minerva, que tiras.py no trae: la misma abertura, sobre su propia línea
+OTRAS=[([435034522,284557009],[[-4105.1,315.1],[-4014.5,461.6],[-3944.4,579.3],[-3871.9,699.3],[-3616.1,1123.0]],[(0,25),(82,945)],[(25,82)])]
+json.dump({'techo':[[E[k]['vias'],E[k]['p'],v] for k,v in T.items()]+[[w,p,v] for w,p,v,_ in OTRAS],'puntal':[[E[k]['vias'],E[k]['p'],v] for k,v in PUNTAL.items()]+[[w,p,u] for w,p,_,u in OTRAS]},open(S+'techos.json','w'))
 print(len(T),'túneles con tramos',sum(map(len,T.values())))
