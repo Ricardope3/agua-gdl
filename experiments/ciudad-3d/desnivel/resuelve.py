@@ -22,7 +22,7 @@ sys.modules['mathutils'].Vector=sys.modules['mathutils.geometry'].tessellate_pol
 from puente import tierra,zp,U as U0,GIRO,CENTRO
 def tablero(p): q=p-np.array(CENTRO); a=math.radians(GIRO); x,y=q[:,0]*math.cos(a)+q[:,1]*math.sin(a)+U0,-q[:,0]*math.sin(a)+q[:,1]*math.cos(a); return np.where((abs(y)<14)&(x>-430)&(x<516),[max(0,zp(v)-tierra(v)) for v in x],0.)
 en_puente=np.array([w['id'] in PUENTE for w in W])[de]; nn=np.unique(np.r_[A[en_puente],B[en_puente]]); FIJO=dict(zip(nn.tolist(),tablero(xy[nn]).tolist())); print('tablero del Matute Remus',len(FIJO),'muestras, hasta',round(max(FIJO.values()),2))
-# las rampas del túnel de La Minerva suben más despacio que el 7 % de las demás: medidas en la foto aérea y en el terreno del INEGI. Calle, pendiente y de qué y a qué y: más allá la misma calle ya baja a otro paso
+# las rampas del túnel de La Minerva suben más despacio que el 7 % de las demás. Lo medido, en la foto aérea y en el terreno del INEGI, es su largo; la pendiente sale de él y de la hondura calculada. Calle, pendiente y de qué y a qué y: más allá la misma calle ya baja a otro paso
 SUAVE={826216405:(.033,140,1e9),131822656:(.033,140,1e9),284557002:(.033,-1e9,1290),284557003:(.033,-1e9,1290),131823474:(.053,-1e9,1e9)}
 pen=np.full(len(A),PEN); ym=(xy[A][:,1]+xy[B][:,1])/2
 for i,w in enumerate(W):
