@@ -67,10 +67,10 @@ self.__red = (indice, trae) => {
     const p = new Float32Array(P), n = p.length / 2, S = new Float32Array(n); for (let i = 1; i < n; i++) S[i] = S[i - 1] + hypot(p[2 * i] - p[2 * i - 2], p[2 * i + 1] - p[2 * i - 1]);
     // cada vuelta, en el punto del trazo más cercano a su cruce
     let i = 0; const V = vueltas.map(({ q, giro, nombre, salida }) => { const N = T[q - 1].N; let m = 1e9, j = i; for (let k = i; k < n; k++) { const d = hypot(p[2 * k] - N.x, p[2 * k + 1] - N.y); if (d < m) { m = d; j = k; } if (d > m + 250 && m < 60) break; } i = j; return { i: j, x: p[2 * j], y: p[2 * j + 1], s: S[j], giro, nombre, ...salida && { salida } }; });
-    // de qué punto a qué punto va sobre un puente
-    const puentes = [], junto = (x, y, de) => { let m = 1e9, j = de; for (let k = de; k < n; k++) { const d = hypot(p[2 * k] - x, p[2 * k + 1] - y); if (d < m) { m = d; j = k; } if (d > m + 250 && m < 60) break; } return j; }; i = 0;
-    for (let k = 0; k < T.length; k++) { if (T[k].e.niv < 1) continue; const a = []; punto(T[k].e, T[k].s ? T[k].e.L - T[k].u0 : T[k].u0, 0, a); while (k + 1 < T.length && T[k + 1].e.niv > 0) k++; punto(T[k].e, T[k].s ? T[k].e.L - T[k].u1 : T[k].u1, 0, a); const i0 = junto(a[0], a[1], i); i = junto(a[2], a[3], i0); puentes.push([i0, i]); }
-    return { p, s: S, largo: S[n - 1], tiempo: fin.g, vueltas: V, puentes, calle: T.at(-1).e.nom, vistos: fin.vistos }; };
+    // de qué punto a qué punto va sobre un puente, y de cuál a cuál por un paso cavado. Se busca cerca de los metros que lleva la ruta: si pasa dos veces por el mismo lugar, no se confunden
+    const puentes = [], hondos = [], junto = (x, y, s) => { const e = s * S[n - 1] / (s0 || 1), v = 40 + S[n - 1] * .03; let m = 1e9, j = 0; for (let k = 0; k < n; k++) { if (S[k] < e - v) { j = k; continue; } if (S[k] > e + v) break; const d = hypot(p[2 * k] - x, p[2 * k + 1] - y); if (d < m) { m = d; j = k; } } return j; };
+    for (const [lado, van] of [[1, puentes], [-1, hondos]]) for (let k = 0; k < T.length; k++) { if (T[k].e.niv * lado < 1) continue; const a = [], de = dista[k]; punto(T[k].e, T[k].s ? T[k].e.L - T[k].u0 : T[k].u0, 0, a); while (k + 1 < T.length && T[k + 1].e.niv * lado > 0) k++; punto(T[k].e, T[k].s ? T[k].e.L - T[k].u1 : T[k].u1, 0, a); const i0 = junto(a[0], a[1], de); van.push([i0, max(i0, junto(a[2], a[3], dista[k] + T[k].u1 - T[k].u0))]); }
+    return { p, s: S, largo: S[n - 1], tiempo: fin.g, vueltas: V, puentes, hondos, calle: T.at(-1).e.nom, vistos: fin.vistos }; };
 
   const listas = async (t) => { for (const s of await t) losas.get(s.k).listas = s; };
   const ruta = async (ax, ay, r, bx, by, bajo) => { const l = hypot(bx - ax, by - ay); for (const m of [500 + l * .12, 2200 + l * .35]) { await listas(franja(ax, ay, bx, by, m)); const f = busca(ax, ay, r, bx, by, bajo); if (f) return trazo(f); } return null; };
