@@ -14,10 +14,11 @@ import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
-AQUI = Path(__file__).resolve().parent; REPO = AQUI.parents[1]; sys.path[:0] = [str(AQUI), str(REPO / 'experiments/animacion/terreno-pintado')]
+AQUI = Path(__file__).resolve().parent; REPO = AQUI.parents[1]; sys.path[:0] = [str(AQUI), str(REPO / 'experiments/animacion/terreno-pintado'), str(AQUI / 'desnivel')]
 from calles import utm
-from eje import corre_lo_que_estorba
+from eje import corre_lo_que_estorba, pintadas
 from separa import separa
+import anchos
 a = sys.argv[1:]; ORI = Path(a[0] if a else '~/Movies/agua-gdl/ciudad-3d/osm-trafico').expanduser(); SAL = Path(a[1]) if len(a) > 1 else REPO / 'web/capas-3d/trafico'
 IDX = json.load(open(REPO / 'web/ciudad/indice.json')); O = np.array(IDX['origen']); T0 = time.time()
 di = lambda *x: print(f'{time.time() - T0:5.0f} s', *x, flush=True)
@@ -144,18 +145,19 @@ def corrido():
 def densa(p, paso):
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; t = np.linspace(0, s[-1], max(2, int(s[-1] / paso) + 1)); q = np.c_[np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])]; k = np.searchsorted(s, t, 'right').clip(1, len(s) - 1); d = p[k] - p[k - 1]; return q, d / np.hypot(*d.T)[:, None], t
 gr = [i for i, t in enumerate(T) if t.cl > 6]; M = [densa(P[T[i].n], 12) for i in gr]; Mp, Md = np.concatenate([m[0] for m in M]), np.concatenate([m[1] for m in M]); Mi = np.repeat(gr, [len(m[0]) for m in M]); arbol = cKDTree(Mp); H = np.array([MEDIO[t.cl] for t in T])
-corto = np.full(len(Mp), 99.); vec = arbol.query_ball_point(Mp, 11.2)
+corto = np.full((2, len(Mp)), 99.); vec = arbol.query_ball_point(Mp, 11.2)
 for i, l in enumerate(vec):
     l = [j for j in l if Mi[j] != Mi[i]]
-    if l: l = np.array(l); v = Mp[l] - Mp[i]; k = abs(v @ Md[i]) < 7; l, v = l[k], v[k]; o = abs(v @ np.array([-Md[i][1], Md[i][0]])); k = (abs(Md[l] @ Md[i]) > .94) & (o >= 1.3); corto[i] = o[k].min() if k.any() else 99   # a menos de 1.3 m no es la calle de junto: es la misma, que sigue, o la que pasa por arriba
-Pc = {}; k = 0
-for i, m in zip(gr, M): c = corto[k:k + len(m[0])]; k += len(m[0]); q = (m[2] > 14) & (m[2] < m[2][-1] - 14); c = c[q] if q.sum() > 2 else c; Pc[i] = float(np.quantile(c, .15))
-for i, t in enumerate(T):
-    v = collections.Counter()
-    for l, f, b in t.par: v[f, b] += l * (1 if f else .01)
+    if l: l = np.array(l); v = Mp[l] - Mp[i]; k = abs(v @ Md[i]) < 7; l, v = l[k], v[k]; o = abs(v @ np.array([-Md[i][1], Md[i][0]])); k = abs(Md[l] @ Md[i]) > .94; corto[1, i] = o[k].min() if k.any() else 99; k &= o >= 1.3; corto[0, i] = o[k].min() if k.any() else 99   # a menos de 1.3 m no es la calle de junto: es la misma, que sigue, o la que pasa por arriba
+Pc = {}; k = 0; dicho = [(t.par, t.tf, t.tb) for t in T]
+for i, m in zip(gr, M): c = corto[:, k:k + len(m[0])]; k += len(m[0]); q = (m[2] > 14) & (m[2] < m[2][-1] - 14); c = c[:, q] if q.sum() > 2 else c; Pc[i] = np.quantile(c, .15, axis=1)
+def reparte(i, d):
+    """Los carriles de la calle i si la de junto pasa a d metros."""
+    t = T[i]; v = collections.Counter(); par, t.tf, t.tb = dicho[i]
+    for l, f, b in par: v[f, b] += l * (1 if f else .01)
     (f, b), h = v.most_common(1)[0][0], MEDIO[t.cl]
-    if t.cl < 7: t.f, t.b, t.par = 1, 0 if t.uno else 1, 1.95 if t.cl == 5 else 2.05; continue
-    d = Pc[i]; h = min(h, max(2.6, d / 2 - .1)) if d < 2 * h + .3 else h
+    if t.cl < 7: t.f, t.b, t.par = 1, 0 if t.uno else 1, 1.95 if t.cl == 5 else 2.05; return
+    h = min(h, max(2.6, d / 2 - .1)) if d < 2 * h + .3 else h
     if t.uno:
         f = min(f or (1 if t.lig else {7: 2, 8: 2}.get(t.cl, 3)), int(2 * h / 2.55)); t.f, t.b = max(1, f), 0
     else:
@@ -163,6 +165,7 @@ for i, t in enumerate(T):
         while f + b > k: f, b = (f - 1, b) if f >= b and f > 1 else (f, b - 1)
         t.f, t.b = f, b
     t.par = min(3.5, 2 * h / (t.f + t.b)); t.tf = t.tf if t.tf and len(t.tf) == t.f else None; t.tb = t.tb if t.tb and len(t.tb) == t.b else None
+for i in range(len(T)): reparte(i, Pc[i][0] if i in Pc else 99)
 di('carriles', collections.Counter((t.cl, t.f, t.b) for t in T if t.cl > 6).most_common(14))
 
 # ---- cruces: las esquinas que quedan tan juntas que entre ellas no cabe un coche son un solo cruce ----
@@ -231,7 +234,57 @@ for vuelta in range(8):
 B, D = arma(None); C = sorted(B); di('cruces', len(C), collections.Counter(min(len(B[c]), 9) for c in C), 'con semáforo', sum(c in semaf for c in C))
 
 # ---- los carriles que llegan o salen pegados a los de otra calle ----
-corridas, _ = separa(T, PT, B, R, MEDIO, di, json.load(open(AQUI / 'desnivel/orillas.json'))); SC = [np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))] for p in PT]; L = np.array([c[-1] for c in SC]); di('calles que se corren de lado', len(corridas), 'la que más', round(max((float(abs(v).max()) for v in corridas.values()), default=0), 1), 'm')
+
+# si con esa cuenta la orilla de un carril se sale de lo pintado (la calle ya venía corrida, o da vuelta muy cerrada) o el carril roza un camellón, la calle se queda con la cuenta que daba hasta la que le pasa a menos de 1.3 m
+g, d, l = pintadas(); n = (l // 1).astype(int) + 1; x = np.repeat(np.arange(len(g)), n); k = (np.arange(len(x)) - np.repeat(np.cumsum(n) - n, n) + .5) / n[x]; pinta = cKDTree(g[x, :2] + d[x] * k[:, None]), np.array([MEDIO[int(c)] for c in g[:, 4]])[x]
+def franjas():
+    """Los camellones levantados (calles.gz, tipos 0 a 3), un punto por metro: x, y, rumbo y medio ancho."""
+    b = gzip.decompress((REPO / 'web/capas-3d/calles.gz').read_bytes()); o = 0; sale = []
+    def r():
+        nonlocal o; n = m = 0
+        while True:
+            c = b[o]; o += 1; n |= (c & 127) << m; m += 7
+            if c < 128: return n
+    def camino(mas):
+        l, x, y = [], 0, 0
+        for _ in range(r()): u, v = r(), r(); x += u // 2 if u % 2 == 0 else -(u + 1) // 2; y += v // 2 if v % 2 == 0 else -(v + 1) // 2; l.append((x / 10, y / 10, r() / 10 if mas else 0))
+        return np.array(l).reshape(-1, 3)
+    for _ in range(r()):
+        r(); f = r(); [r() for _ in range(4)]; camino(f & 2); [r() for _ in range(r())]
+    for _ in range(r()):
+        k, l = r(), camino(1)
+        if k < 4 and len(l) > 1 and np.ptp(l[:, :2], axis=0).max() > 0: q, d, t = densa(l[np.r_[True, np.hypot(*np.diff(l[:, :2], axis=0).T) > 0]][:, :2], 1); u = np.r_[0, np.cumsum(np.hypot(*np.diff(l[:, :2], axis=0).T))]; sale.append(np.c_[q, d, np.interp(t, u, l[:, 2])])
+    assert o == len(b), 'calles.gz no acaba donde debe'; return np.concatenate(sale)
+camellon = franjas(); cerca_ = cKDTree(camellon[:, :2])
+def roza(i):
+    """Cuánto le falta al centro de algún carril de la calle i para pasar a 1.3 m de un camellón levantado, lo mismo que pide camellones.mjs."""
+    t = T[i]
+    if t.niv: return 0.
+    q, d, s = densa(PT[i], 2); k = (s >= R.get((i, 0), 0)) & (s <= s[-1] - R.get((i, 1), 0)); q, d = (q[k], d[k]) if k.any() else (q, d); n = t.f + t.b; q = np.concatenate([q + np.c_[-d[:, 1], d[:, 0]] * (j - (n - 1) / 2) * t.par for j in range(n)])
+    l, k = cerca_.query(q, distance_upper_bound=16); q, k = q[k < len(camellon)], k[k < len(camellon)]
+    if not len(k): return 0.
+    m = camellon[k]; v = q - m[:, :2]; a = abs((v * m[:, 2:4]).sum(1)); return float(np.where(a < .7, 1.3 + m[:, 4] - abs(v[:, 0] * m[:, 3] - v[:, 1] * m[:, 2]), 0).max().clip(0))
+def rebasa(i):
+    """Cuánto se sale de lo pintado la orilla de los carriles de la calle i, de raya a raya; en un puente o un túnel, del ancho que le da desnivel/anchos.py."""
+    if T[i].niv: t = T[i]; v = collections.Counter(); [v.update({f + b: l}) for l, f, b in dicho[i][0]]; return (t.f + t.b) / 2 * t.par - anchos.medio({'lanes': str(v.most_common(1)[0][0]), 'highway': '_link' * t.lig, 'oneway': 'yes' if t.uno else 'no'}, MEDIO[t.cl])
+    q, d, s = densa(PT[i], 2); k = (s >= R.get((i, 0), 0)) & (s <= s[-1] - R.get((i, 1), 0)); q, d = (q[k], d[k]) if k.any() else (q, d); t = T[i]; N = np.c_[-d[:, 1], d[:, 0]] * (t.f + t.b) / 2 * t.par; ar, h = pinta
+    l, k = ar.query(np.r_[q + N, q - N], 24, distance_upper_bound=20); return float((l - np.r_[h, 0][k]).min(1).max())
+PT0, quedo = list(PT), {}
+for vez in range(5):   # la que se queda con menos carriles ya no empuja a la de junto: se vuelven a separar todas
+    PT[:] = PT0; corridas, _ = separa(T, PT, B, R, MEDIO, di if not vez else lambda *x: 0, json.load(open(AQUI / 'desnivel/orillas.json'))); gana, mal = sum(q[2] > q[3] for q in quedo.values()), {}
+    for i in Pc:
+        t = T[i]; w = (t.f + t.b) * t.par
+        if i in dentro or i in quedo or Pc[i][1] >= Pc[i][0]: continue
+        a_ = t.f + t.b, rebasa(i), roza(i); reparte(i, Pc[i][1]); b_ = t.f + t.b, rebasa(i), roza(i)
+        if (t.f + t.b) * t.par > w - .05: reparte(i, Pc[i][0]); continue
+        gana += a_[0] > b_[0]
+        if a_[1] > max(.1, b_[1] + .05) or a_[2] > b_[2] + .1: mal[i] = (round(a_[1], 2), round(a_[2], 2), a_[0], b_[0], t.niv, masde(t.nom), *PT[i][len(PT[i]) // 2].round().astype(int).tolist(), round(float(L[i])))
+        else: reparte(i, Pc[i][0])
+    quedo.update(mal); di('calles a las que les tocan más carriles porque la de junto era la misma', gana, 'y de ellas se quedan como estaban, porque no caben en lo pintado o se suben a un camellón', sum(q[2] > q[3] for q in quedo.values()), '; con las que nada más se ensanchaban', len(quedo), 'de', round(sum(L[i] for i in quedo)), 'm')
+    if not mal: break
+assert 0 < sum(q[2] > q[3] for q in quedo.values()) < gana / 3, 'se quedaron como estaban muy pocas calles, o demasiadas'
+for q in sorted(quedo.values())[::-1]: di('  ', *q)
+SC = [np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))] for p in PT]; L = np.array([c[-1] for c in SC]); di('calles que se corren de lado', len(corridas), 'la que más', round(max((float(abs(v).max()) for v in corridas.values()), default=0), 1), 'm')
 if len(a) < 2: corrido()
 
 # ---- vueltas: a qué brazos se puede salir desde cada uno, por las calles de adentro y sin las prohibidas ----
