@@ -27,6 +27,8 @@ window.__niveles = async (C) => {
   const deHidalgo = (p) => p.t > 1 && p.z && p.c[0] > -400 && p.c[3] < 800 && p.c[1] > 780 && p.c[4] < 860, PILAR = -100, RIBERA = 500, BAHIA = { x: 3, rellano: 2.2, largo: 9.6, ancho: 1.35 };
   // López Mateos por abajo de La Minerva: u son metros desde la boca sur a lo largo del túnel y v metros hacia el oriente; pasando de ORILLA es el ramal a Avenida Hidalgo, que se mide por su x. El muro entre los dos sentidos va de MURA a MURB, a ojo por el tiempo entre fotos
   const enMinerva = (c, k) => c[0] > -4215 && c[k] < -3530 && c[1] > 160 && c[k + 1] < 1256, deMinerva = (p) => p.t > 1 && enMinerva(p.c, 3), MU = (x, y) => (x + 4105) * .5179 + (y - 315) * .8554, MV = (x, y) => (x + 4105) * .8554 - (y - 315) * .5179, ORILLA = 9, MURA = 82.6, MURB = 270;
+  // en la boca norte el techo acababa tres metros antes sobre un sentido que sobre el otro; en las fotos es una sola viga derecha
+  for (const { P, c } of partes) if (enMinerva(c, 3)) for (let i = 0; i < P.length; i += 3) { const u = MU(P[i], P[i + 1]), v = MV(P[i], P[i + 1]); if (Math.abs(u - 944.43) < .1 && Math.abs(v) < ORILLA) { P[i] += 1.538; P[i + 1] += 2.541; P[i + 2] += .1; } }
   const mete = (p, i, u) => { const n = p.F.length, j = p.sig[i], q = (k) => k > i ? k + 1 : k, P = new Float64Array(3 * n + 3), F = new Uint8Array(n + 1), sig = new Uint16Array(n + 1), pre = new Uint16Array(n + 1); for (let k = 0; k < n; k++) { const m = q(k); for (let e = 0; e < 3; e++) P[3 * m + e] = p.P[3 * k + e]; F[m] = p.F[k]; sig[m] = q(p.sig[k]); pre[m] = q(p.pre[k]); }
     for (let e = 0; e < 3; e++) P[3 * i + 3 + e] = p.P[3 * i + e] * (1 - u) + p.P[3 * j + e] * u; F[i + 1] = F[i]; sig[i] = i + 1; pre[i + 1] = i; sig[i + 1] = q(j); pre[q(j)] = i + 1; Object.assign(p, { P, F, sig, pre, T: p.T.map(q) }); return i + 1; };
   // un punto justo donde acaban los pilotes y donde empiezan las costillas: ahí el bulto vale cero y no queda rendija con el muro liso
@@ -378,6 +380,7 @@ window.__niveles = async (C) => {
   const tapas = (m, l) => { C.usa(PM, m); for (const q of l) { gl.bindVertexArray(q.ta); gl.drawArrays(gl.TRIANGLES, 0, q.tn); } };
   const barandal = (si) => gl[si ? "enable" : "disable"](gl.SAMPLE_ALPHA_TO_COVERAGE);
 
+  (C.sinGente ||= []).push((x, y) => estorba(x, y, 2) ? 2 : 0); // nadie camina en el aire, sobre una zanja abierta
   aparta(); const yo = { partes, lista, columnas, camellones, cintas, pisos, piso, abajo, pisa, calle, estorba, limpia, despeja, recorte: recorta().catch((e) => console.warn("camellones: " + e.message)),
     datos: () => ({ partes: partes.length, piezas: lista.length, armadas: lista.filter((q) => q.va).length, vertices: lista.reduce((s, q) => s + (q.v || 0), 0) }),
     // sombras: primero el suelo; se quita el de los huecos y luego se dibuja lo demás
