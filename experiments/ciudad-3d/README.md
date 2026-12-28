@@ -169,7 +169,8 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
 - **Railings follow the photos:** `estilo` in `forma.py` picks white tubes, the concrete parapet or República's steel zigzag. Jorge Álvarez del Castillo is two decks, each with its own
   railing in the middle. The flower pots on Vallarta's median are the page's `MACETAS`: the photo shows them, their spacing is ours.
 - **Vallarta over Patria** has three levels. Two streets the solver used to drag down with the trench stay level (`ARAS` in `resuelve.py`), and the ramps' lengths come from the shadow of their walls in Esri's picture (`SUAVE`, `PIE`).
-  `calles_corridas.txt` moves nine points of the painted side lane, which Overture's older copy had up to 3.4 m too near the bridge: keep it when tile c9-7 is baked again.
+  `calles_corridas.txt` moves nine points of the painted side lane, which Overture's older copy had up to 3.4 m too near the bridge: keep it when tile c9-7 is baked again. The bus stop on that lane moved with it (`corre_parada.py`).
+  The white planters' shape comes from the photos; their number, size and grass are by eye, narrowed to the median the lanes leave.
 - **A U-turn or street that crosses level over a trench** is often tagged as a bridge, and `resuelve.py` would raise it: add its point to `HUNDE` there and only the road below sinks.
 - **In the page**, `C.niveles.piso(x, y, z)` is the floor under a body at height `z`, and `pisa`, `calle` and `estorba` say the nearest floor, the
   height of a street and whether something `n` metres tall fits. The ground isn't painted over an open trench; houses and trees in the way are cut or
