@@ -162,7 +162,7 @@ columns, railings and lanes, in `web/capas-3d/niveles.gz`. The steps in `desnive
   `listos.json` does that: `trafico.py` writes how far `eje.py` moved each point near it (`desnivel/corrido.json`) and `forma.py` moves the floors by the same amount. Run `trafico.py` first.
   Moving the cars to OpenStreetMap's line instead sat them right in the trench and left them on the medians outside it.
 - **To add a crossing**, confirm it in a satellite picture and a street photo first (OpenStreetMap says which street goes over; the photo decides), add its point to `listos.json` and run
-  `forma.py`, `trafico.py` and `forma.py` again. A bridge with no photo of its railing gets one of two styles from its street's number; `barandales.json` keeps the choice, so a published one never changes.
+  `forma.py`, `trafico.py` and `forma.py` again. After any change to `techos.py` start with it, then `resuelve.py`: `resuelve.py` reads the `techos.json` it leaves outside the repo, and an old one moves the heights without failing any test. A bridge with no photo of its railing gets one of two styles from its street's number; `barandales.json` keeps the choice, so a published one never changes.
   `forma.py` writes the walls of ramps and trenches to `desnivel/orillas.json`, and `separa.py` moves the lanes beside them to .85 m
   when they are more than .25 m short of it, as far as the painted street allows. Where a lane turns across the foot of a ramp, `pies.mjs` takes the spots from `pisos.mjs` into `pies.json` and `forma.py` puts no railing there: run
   `node pisos.mjs > faults.txt; node pies.mjs faults.txt; python3 forma.py`, then `pisos.mjs` once more, which must end «sin fallas».
@@ -342,6 +342,8 @@ node experiments/ciudad-3d/camellones.mjs --escribe --incorpora --angosta .3   #
 
 `eje.py` moves OpenStreetMap's avenues onto the roads the page draws, which come from Overture's older copy; `vida.py` and `trafico.py` share it. `vida.py` fits each OpenStreetMap way before joining them into routes and only to a road going the same way, and puts a shared point where the two roads cross; `--lista` writes what moved and what found no road. `separa.py`, which only `trafico.py` uses, then sets apart two streets that run side by side, whether they meet at a junction (a ramp joining its avenue) or are only about to, when their edge lanes run closer than 2.3 m: cars stopped abreast there touched, and neither ever moved. It compares only streets on the same level; for the 60 m before a ramp turns into a tunnel or a bridge (one OpenStreetMap way ending where the other starts) both count as being on both levels, because the opposite carriageway may already be tagged as the tunnel. It shifts the lesser street sideways within its asphalt and keeps 2.3 m to a third one; each run prints how many places were too close and how many still are. After it, run `juego/mapa.py` and `camellones.mjs --escribe --angosta .3`.
 
+**How many lanes a street gets:** `trafico.py` narrows a piece when a neighbour runs close, without counting the street it continues as a neighbour (that mistake had cost about a thousand short pieces a lane). An added lane stays only if it fits: `dibujada()` rebuilds the line as the page draws it, simplified and with rounded corners, and the piece goes back to its old count when its lanes would leave the painted street or climb a median more than before. The run prints how many went back; none, or thousands, means something broke. `NO_SE_VE` lists the three places where no aerial photo shows the extra lane.
+
 Bake the city after `vida.py` changes `calles.gz`: `vias.py` reads it to drop the buildings that cover 40 m or more of an avenue
 (26, nearly all light-rail stations that OpenStreetMap draws as buildings).
 
@@ -450,7 +452,7 @@ node experiments/ciudad-3d/camellones.mjs --solo 4230,-8130,260 --angosta .3 --e
 python3 experiments/ciudad-3d/juego/mapa.py   # after it too: the game's street search is read from the traffic tiles; check.sh fails if it's stale
 python3 experiments/ciudad-3d/paradas.py ~/Movies/agua-gdl/ciudad-3d/osm-trafico/nodos.json web/capas-3d/trafico/paradas.bin
 node experiments/ciudad-3d/trafico_prueba.mjs -4022,452,350 10   # ten minutes of traffic without a browser: overlaps, red lights run, stuck cars; the same --semilla gives the same run
-node experiments/ciudad-3d/postes.mjs   # the whole city, about a minute, without a browser: bollards, signs and signals that the page's rule sets on asphalt, in a lane or on a turning path (25 Dec 2026: 85 in a lane; --ve lists them, --solo x,y,radius checks one place)
+node experiments/ciudad-3d/postes.mjs   # the whole city, about a minute, without a browser: bollards, signs and signals that the page's rule sets on asphalt, in a lane or on a turning path (28 Dec 2026: none in a lane or a turn; --ve lists them, --solo x,y,radius checks one place)
 ```
 
 - **Real, from OpenStreetMap:** streets, directions, lanes (guessed from the street's class where the count is missing), turn bans, bus stops and 889 of the 1,091 signalled crossings. The rest are ours, where two
