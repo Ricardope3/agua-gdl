@@ -237,6 +237,20 @@ B, D = arma(None); C = sorted(B); di('cruces', len(C), collections.Counter(min(l
 
 # si con esa cuenta la orilla de un carril se sale de lo pintado (la calle ya venía corrida, o da vuelta muy cerrada) o el carril roza un camellón, la calle se queda con la cuenta que daba hasta la que le pasa a menos de 1.3 m
 g, d, l = pintadas(); n = (l // 1).astype(int) + 1; x = np.repeat(np.arange(len(g)), n); k = (np.arange(len(x)) - np.repeat(np.cumsum(n) - n, n) + .5) / n[x]; pinta = cKDTree(g[x, :2] + d[x] * k[:, None]), np.array([MEDIO[int(c)] for c in g[:, 4]])[x]
+def simple(p, tol):
+    if len(p) < 3: return p
+    u = p[-1] - p[0]; l = np.hypot(*u); q = p - p[0]; e = np.abs(q[:, 0] * u[1] - q[:, 1] * u[0]) / l if l > .1 else np.hypot(*q.T); i = int(e.argmax())
+    return np.r_[simple(p[:i + 1], tol)[:-1], simple(p[i:], tol)] if e[i] > tol else np.r_[p[:1], p[-1:]]
+def dibujada(i):
+    """La calle i como la dibuja la página: con los puntos que se guardan y las esquinas que redondea traza(), de guadalajara-3d-flujo.js; un punto por metro, de raya a raya, y su normal."""
+    p = np.round(simple(PT[i], .22) * 8) / 8; Q = [p[0]]
+    for a, b, c in zip(p, p[1:], p[2:]):
+        u, v = np.hypot(*(b - a)), np.hypot(*(c - b))
+        if u < .05 or v < .05: continue
+        g = abs((math.atan2(*(c - b)[::-1]) - math.atan2(*(b - a)[::-1]) + math.pi) % (2 * math.pi) - math.pi)
+        if g < .12: Q.append(b); continue
+        r = min(u * .48, v * .48, 3 + g * 4); x, y = b + (a - b) * r / u, b + (c - b) * r / v; m = 6 if g > .5 else 3; Q += [x * (1 - t) ** 2 + 2 * b * (1 - t) * t + y * t * t for t in np.arange(m + 1) / m]
+    Q = np.array(Q + [p[-1]]); q, d, s = densa(Q[np.r_[True, np.hypot(*np.diff(Q, axis=0).T) > 1e-6]], 1); k = (s >= R.get((i, 0), 0)) & (s <= s[-1] - R.get((i, 1), 0)); q, d = (q[k], d[k]) if k.any() else (q, d); return q, np.c_[-d[:, 1], d[:, 0]]
 def franjas():
     """Los camellones levantados (calles.gz, tipos 0 a 3), un punto por metro: x, y, rumbo y medio ancho."""
     b = gzip.decompress((REPO / 'web/capas-3d/calles.gz').read_bytes()); o = 0; sale = []
@@ -260,16 +274,16 @@ def roza(i):
     """Cuánto le falta al centro de algún carril de la calle i para pasar a 1.3 m de un camellón levantado, lo mismo que pide camellones.mjs."""
     t = T[i]
     if t.niv: return 0.
-    q, d, s = densa(PT[i], 2); k = (s >= R.get((i, 0), 0)) & (s <= s[-1] - R.get((i, 1), 0)); q, d = (q[k], d[k]) if k.any() else (q, d); n = t.f + t.b; q = np.concatenate([q + np.c_[-d[:, 1], d[:, 0]] * (j - (n - 1) / 2) * t.par for j in range(n)])
+    q, N = dibujada(i); n = t.f + t.b; q = np.concatenate([q + N * (j - (n - 1) / 2) * t.par for j in range(n)])
     l, k = cerca_.query(q, distance_upper_bound=16); q, k = q[k < len(camellon)], k[k < len(camellon)]
     if not len(k): return 0.
     m = camellon[k]; v = q - m[:, :2]; a = abs((v * m[:, 2:4]).sum(1)); return float(np.where(a < .7, 1.3 + m[:, 4] - abs(v[:, 0] * m[:, 3] - v[:, 1] * m[:, 2]), 0).max().clip(0))
 def rebasa(i):
     """Cuánto se sale de lo pintado la orilla de los carriles de la calle i, de raya a raya; en un puente o un túnel, del ancho que le da desnivel/anchos.py."""
     if T[i].niv: t = T[i]; v = collections.Counter(); [v.update({f + b: l}) for l, f, b in dicho[i][0]]; return (t.f + t.b) / 2 * t.par - anchos.medio({'lanes': str(v.most_common(1)[0][0]), 'highway': '_link' * t.lig, 'oneway': 'yes' if t.uno else 'no'}, MEDIO[t.cl])
-    q, d, s = densa(PT[i], 2); k = (s >= R.get((i, 0), 0)) & (s <= s[-1] - R.get((i, 1), 0)); q, d = (q[k], d[k]) if k.any() else (q, d); t = T[i]; N = np.c_[-d[:, 1], d[:, 0]] * (t.f + t.b) / 2 * t.par; ar, h = pinta
+    q, N = dibujada(i); t = T[i]; N = N * (t.f + t.b) / 2 * t.par; ar, h = pinta
     l, k = ar.query(np.r_[q + N, q - N], 24, distance_upper_bound=20); return float((l - np.r_[h, 0][k]).min(1).max())
-PT0, quedo = list(PT), {}
+PT0, quedo = list(PT), {}; NO_SE_VE = [('Avenida Doctor Roberto Michel', 0, (310, -617)), ('Calzada Lázaro Cárdenas', -1, (-6917, 648)), ('Avenida de las Américas', -2, (-2574, 2867))]   # donde ninguna foto aérea deja ver el carril de más (nombre, nivel, lugar): se queda como estaba
 for vez in range(5):   # la que se queda con menos carriles ya no empuja a la de junto: se vuelven a separar todas
     PT[:] = PT0; corridas, _ = separa(T, PT, B, R, MEDIO, di if not vez else lambda *x: 0, json.load(open(AQUI / 'desnivel/orillas.json'))); gana, mal = sum(q[2] > q[3] for q in quedo.values()), {}
     for i in Pc:
@@ -278,7 +292,7 @@ for vez in range(5):   # la que se queda con menos carriles ya no empuja a la de
         a_ = t.f + t.b, rebasa(i), roza(i); reparte(i, Pc[i][1]); b_ = t.f + t.b, rebasa(i), roza(i)
         if (t.f + t.b) * t.par > w - .05: reparte(i, Pc[i][0]); continue
         gana += a_[0] > b_[0]
-        if a_[1] > max(.1, b_[1] + .05) or a_[2] > b_[2] + .1: mal[i] = (round(a_[1], 2), round(a_[2], 2), a_[0], b_[0], t.niv, masde(t.nom), *PT[i][len(PT[i]) // 2].round().astype(int).tolist(), round(float(L[i])))
+        if a_[1] > max(.1, b_[1] + .05) or a_[2] > b_[2] + .1 or any(n == masde(t.nom) and v == t.niv and np.hypot(*(dibujada(i)[0] - q).T).min() < 9 for n, v, q in NO_SE_VE): mal[i] = (round(a_[1], 2), round(a_[2], 2), a_[0], b_[0], t.niv, masde(t.nom), *PT[i][len(PT[i]) // 2].round().astype(int).tolist(), round(float(L[i])))
         else: reparte(i, Pc[i][0])
     quedo.update(mal); di('calles a las que les tocan más carriles porque la de junto era la misma', gana, 'y de ellas se quedan como estaban, porque no caben en lo pintado o se suben a un camellón', sum(q[2] > q[3] for q in quedo.values()), '; con las que nada más se ensanchaban', len(quedo), 'de', round(sum(L[i] for i in quedo)), 'm')
     if not mal: break
@@ -397,10 +411,6 @@ def control(c):
 Y = {c: control(c) for c in C}; di('control', collections.Counter(v for t, k, f in Y.values() for v in k.values()), 'semáforos', sum(t & 1 for t, _, _ in Y.values()), 'nuestros', sum(t & 4 > 0 for t, _, _ in Y.values()), 'fases', collections.Counter(max(f.values(), default=0) + 1 for t, _, f in Y.values() if t & 1))
 
 # ---- salida, por losas de 2 km ----
-def simple(p, tol):
-    if len(p) < 3: return p
-    u = p[-1] - p[0]; l = np.hypot(*u); q = p - p[0]; e = np.abs(q[:, 0] * u[1] - q[:, 1] * u[0]) / l if l > .1 else np.hypot(*q.T); i = int(e.argmax())
-    return np.r_[simple(p[:i + 1], tol)[:-1], simple(p[i:], tol)] if e[i] > tol else np.r_[p[:1], p[-1:]]
 cen = {}
 for c in C:
     q = [P[T[i].n[-k]] for i, k in B[c]] + [P[n] for i in D[c] for n in T[i].n]; cen[c] = np.mean(q, 0)
