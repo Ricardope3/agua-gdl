@@ -22,6 +22,11 @@ sys.modules['mathutils'].Vector=sys.modules['mathutils.geometry'].tessellate_pol
 from puente import tierra,zp,U as U0,GIRO,CENTRO
 def tablero(p): q=p-np.array(CENTRO); a=math.radians(GIRO); x,y=q[:,0]*math.cos(a)+q[:,1]*math.sin(a)+U0,-q[:,0]*math.sin(a)+q[:,1]*math.cos(a); return np.where((abs(y)<14)&(x>-430)&(x<516),[max(0,zp(v)-tierra(v)) for v in x],0.)
 en_puente=np.array([w['id'] in PUENTE for w in W])[de]; nn=np.unique(np.r_[A[en_puente],B[en_puente]]); FIJO=dict(zip(nn.tolist(),tablero(xy[nn]).tolist())); print('tablero del Matute Remus',len(FIJO),'muestras, hasta',round(max(FIJO.values()),2))
+# las rampas del túnel de La Minerva suben más despacio que el 7 % de las demás: medidas en la foto aérea y en el terreno del INEGI. Calle, pendiente y de qué y a qué y: más allá la misma calle ya baja a otro paso
+SUAVE={826216405:(.033,140,1e9),131822656:(.033,140,1e9),284557002:(.033,-1e9,1290),284557003:(.033,-1e9,1290),131823474:(.053,-1e9,1e9)}
+pen=np.full(len(A),PEN); ym=(xy[A][:,1]+xy[B][:,1])/2
+for i,w in enumerate(W):
+    if w['id'] in SUAVE: q,y0,y1=SUAVE[w['id']]; e=np.nonzero((de==i)&(ym>y0)&(ym<y1))[0]; pen[e]=q; mueve[A[e]]=mueve[B[e]]=True
 G=sp.csr_matrix((np.r_[dw,dw],(np.r_[A,B],np.r_[B,A])),(N,N))
 TE=json.load(open(S+'techos.json')); viaid={w['id']:i for i,w in enumerate(W)}
 def sobre(p,q):   # metros a lo largo de la línea p del punto más cercano a cada q
@@ -120,7 +125,7 @@ def resuelve(c):
         for j,v in t: fil.append(r);col.append(j);val.append(v)
         cota.append(b); r+=1
     for e in es:
-        a,b=A[e],B[e]; d=dw[e]; s=nueva(30.); topes[s]=.025*d; s2=nueva(900.); t=O(a,1.)+O(b,-1.); renglon(t+[(s,-1.),(s2,-1.)],PEN*d); renglon([(j,-v) for j,v in t]+[(s,-1.),(s2,-1.)],PEN*d)
+        a,b=A[e],B[e]; d=dw[e]; s=nueva(30.); topes[s]=.025*d; s2=nueva(900.); t=O(a,1.)+O(b,-1.); renglon(t+[(s,-1.),(s2,-1.)],pen[e]*d); renglon([(j,-v) for j,v in t]+[(s,-1.),(s2,-1.)],pen[e]*d)
     # curvatura: en cada muestra, con la vecina que sigue derecho
     for k in ns:
         v=ady[k]
