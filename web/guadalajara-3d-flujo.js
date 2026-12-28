@@ -226,7 +226,9 @@ window.__flujo = (opciones) => {
       const del = F.l[F.l.indexOf(c) - 1]; if (F.limpia && del && del.v < 2) { const r = sEn(del, F) - del.L; for (const [a, b] of F.limpia) if (s < a && r > a && r < b + c.L + 1) cerca(a - s, 0, .3); }
       // si un camión va a barrer este carril al dar la vuelta, no se le arrima
       if (F.barre && !c.ok && falta > 9) for (const K of F.barre) for (const P of K.J.ok) if (P.K === K && P.c.L > 6 && P.c.r.some((q) => q.p === K.F)) cerca(falta - 9, 0, .3);
-      const primero = !del || del.ok || del.r[del.r.length - 1].p !== F;
+      // sólo pide paso el primero que de veras sigue en el carril: el que ya se pasa al de junto está en la lista hasta que libra la cola, pero no cuenta; el que acaba de llegar pregunta en el paso que sigue
+      let k = c.F === F ? F.l.indexOf(c) - 1 : -2; while (k >= 0 && F.l[k].r[F.l[k].r.length - 1].p !== F) k--;
+      const primero = k === -1 || k >= 0 && !!F.l[k].ok;
       // a quien lleva rato detrás de algo parado, el carril de junto le da el paso: de uno en uno
       if (F.cede && T - F.cedeT < .5 && F.cede !== c && !c.tapa) { const g = F.cede, h = sEn(g, F.cedeA) - g.L - 2.4 - s; if (g.F === F.cedeA && h > c.v * c.v / 5 + .5 && h < 45) cerca(h, 0, .3); }
       if (c.K && !c.ok && !c.baja) { const f = falta; if (f < 2.2 && c.v < 1.2 && !c.paro) { c.paro = true; c.lleg = T; } if (primero && !(c.cd && c.d + f < c.cs + c.cd) && f < c.v * c.v / 4 + c.v * .7 + 5 && puede(c, f)) {} if (f < 4 && c.v < .5) { c.esp += PASO; if (c.quieto > 50 && c.no === 4 && primero && F.sal.length > 1 && (c.otra || 0) < T) { c.otra = T + 12; const K = sortea(F.sal.filter((k) => k !== c.K), c); if (K) { c.K = K; c.o = K.o; if (c.K.J.prim === c) c.K.J.prim = null; } } if (c.esp > 22 && primero) { const J = c.K.J, q = J.prim, ve = (g) => { const b = J.br[g.K.j]; return b.ctl !== 3 || estado(J, b.fase) === 2; }; if (ve(c) && !q || q !== c && ve(c) && (!q.K || q.K.J !== J || !ve(q) || c.quieto > q.quieto + 25)) { J.prim = c; J.primT = T; } } } }
