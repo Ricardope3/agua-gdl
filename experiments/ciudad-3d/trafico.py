@@ -147,7 +147,7 @@ gr = [i for i, t in enumerate(T) if t.cl > 6]; M = [densa(P[T[i].n], 12) for i i
 corto = np.full(len(Mp), 99.); vec = arbol.query_ball_point(Mp, 11.2)
 for i, l in enumerate(vec):
     l = [j for j in l if Mi[j] != Mi[i]]
-    if l: l = np.array(l); v = Mp[l] - Mp[i]; k = abs(v @ Md[i]) < 7; l, v = l[k], v[k]; k = abs(Md[l] @ Md[i]) > .94; corto[i] = abs(v[k] @ np.array([-Md[i][1], Md[i][0]])).min() if k.any() else 99
+    if l: l = np.array(l); v = Mp[l] - Mp[i]; k = abs(v @ Md[i]) < 7; l, v = l[k], v[k]; o = abs(v @ np.array([-Md[i][1], Md[i][0]])); k = (abs(Md[l] @ Md[i]) > .94) & (o >= 1.3); corto[i] = o[k].min() if k.any() else 99   # a menos de 1.3 m no es la calle de junto: es la misma, que sigue, o la que pasa por arriba
 Pc = {}; k = 0
 for i, m in zip(gr, M): c = corto[k:k + len(m[0])]; k += len(m[0]); q = (m[2] > 14) & (m[2] < m[2][-1] - 14); c = c[q] if q.sum() > 2 else c; Pc[i] = float(np.quantile(c, .15))
 for i, t in enumerate(T):
