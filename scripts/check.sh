@@ -96,6 +96,7 @@ step "losa-suelta.mjs" node experiments/ciudad-3d/juego/pruebas/losa-suelta.mjs
 step "luces-tren.mjs" node experiments/ciudad-3d/juego/pruebas/luces-tren.mjs
 step "juego mapa.py --check" python3 experiments/ciudad-3d/juego/mapa.py --check
 step "siapabot gen.py --check" python3 experiments/siapabot/gen.py --check
+step "empresas.py --check" python3 experiments/contamina-nestle/empresas.py --check
 step "check_web.mjs" node scripts/check_web.mjs
 step "lint_copy.py" python3 scripts/lint_copy.py
 step "check_known_errors.py" python3 scripts/check_known_errors.py
