@@ -372,6 +372,16 @@ KNOWN_ERRORS = [
          wrong=r"mayor parte del registro[^.;]{0,40}\b20 (?:y|al) (?:el )?22 de octubre", ok=r"\bya no\b",
          msg="by 22 Oct 2026 the register had 812 of its 2,561 entries (32 %); 922 more came on 4-10 Nov (git history of web/publicaciones.json)",
          found="31 Dec 2026 (/reportes, «Cómo funciona»)"),
+    dict(id="cndh-12-2010-nueve-anos",
+         bad='La CNDH dirigió su Recomendación 12/2010 a la Conagua por un niño de 9 años que cayó al Santiago.', good='La CNDH dirigió su Recomendación 12/2010 a la Conagua por un niño, «menor de 9 años de edad», que cayó al Santiago.',
+         wrong=r"\bnino de (?:9|nueve) anos\b|\bnino que tenia (?:9|nueve) anos\b", near=r"cndh|santiago|arsenico|12/2010|el salto",
+         msg="the CNDH writes «menor de 9 años de edad» (Recomendación 12/2010, p. 1), which can mean under nine",
+         found="31 Dec 2026 (/contamina)"),
+    dict(id="mekorot-acuerdos-en-plural",
+         bad='Mekorot, la empresa nacional de agua de Israel, firmó acuerdos con la Conagua en 2013.', good='Mekorot, la empresa nacional de agua de Israel, firmó en 2013 un convenio con la Conagua para proteger y remediar acuíferos.',
+         wrong=r"\b(?:acuerdos|convenios) con (?:la )?(?:conagua|mekorot)\b", near=r"mekorot", ok=r"\bdeciamos\b",
+         msg="Mekorot signed one agreement with Conagua on 27 Nov 2013, on aquifers; the other one of that day, on cooperation, was signed by Israel's ambassador (Conagua's release)",
+         found="31 Dec 2026 (/contamina, /antisionismo)"),
 ]
 
 
