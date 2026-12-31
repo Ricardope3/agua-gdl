@@ -115,6 +115,10 @@ One row for every sentence changed or added on `web/noticias.html`, `web/index.h
 | 101 | pipelines/inicio.py, line 657 (was 629) | En marzo de 2026, según Milenio, la CEDHJ ubicó en 18 % el avance de su cumplimiento. | En marzo de 2026, según Milenio, la CEDHJ ubicó en 18 % el avance de toda la recomendación, dirigida a seis dependencias. | https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg<br>https://zapotlanejo.gob.mx/transparencia/archivos/Reco%2010-2022%20VP.pdf, p. 1 | «Desde 2022, el organismo emitió la recomendación 10/2022» «de los puntos recomendatorios solamente tenemos un avance del dieciocho por ciento»<br>«Autoridades a quien se dirige:» «Secretaría de Gestión Integral del Agua del Estado de Jalisco» «Secretaría de Infraestructura y Obra Pública» «Secretaría de Salud Jalisco» «Comisión de Protección contra Riesgos Sanitarios del Estado de Jalisco» «Comisión Estatal del Agua» «Sistema Intermunicipal de los Servicios de Agua Potable y Alcantarillado» | private copy of the article (11 March 2026); Milenio answers 403 from this machine<br>live page, downloaded 12:36 UTC |  |
 | 102 | pipelines/inicio.py, line 657 (was 629) | (new sentence) | De los puntos que aceptó el SIAPA, en octubre marcaba cuatro «Cumplido» y dos en vías de cumplimiento (folio 140293226000184). | CEDHJ, answer to folio 140293226000184, p. 11 of the PDF | «Sistema Intermunicipal de los Servicios de Agua Potable y Alcantarillado (SIAPA)» «Aceptación parcial de la Recomendación.» «Puntos aceptados» «Punto séptimo inciso a): Cumplido.» «Punto octavo: Cumplido.» «Punto noveno: Cumplido» «Punto décimo: Cumplido.» «En vías de cumplimiento» «Punto segundo» «Punto décimo primero» | page image of the CEDHJ's answer of 29 October 2026 | The scene now links the answer's public address, the one /promesas already gives; it refuses this machine (403), so it was read on the project's copy. |
 | 103 | pipelines/inicio.py, line 694 (was 666) | «…hacia finales de agosto y principios de septiembre». | «…hacia finales de agosto y principios de septiembre (de 2026), y vamos a ver una mejora muy, muy importante, hacia febrero, marzo y abril del próximo año». | https://www.cronica.com.mx/jalisco/2026/07/13/mejor-calidad-del-agua-a-finales-de-agosto-y-principios-de-septiembre-pablo-lemus/ | «Vamos a empezar a ver mejor calidad del agua hacia finales de agosto y principios de septiembre (de 2026), y vamos a ver una mejora muy, muy importante, hacia febrero, marzo y abril del próximo año» (block 4 of the page's text) | live page, downloaded 12:36 UTC | The quote was cut before its second half. |
+| 104 | web/noticias.html, line 298 (was 298) | 11,922 millones de pesos que estimaba la iniciativa del gobernador para construir el acueducto, antes del anuncio federal del 28 de octubre | 11,922 millones de pesos, sin IVA: lo que la iniciativa del gobernador estimaba para la obra del acueducto, y el tope que pedía autorizar, antes del anuncio federal del 28 de octubre | https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf, pp. 8–9<br>https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf, p. 17, «Artículo Primero»<br>https://www.cronica.com.mx/jalisco/guadalajara/2026/10/13/diputados-de-morena-y-aliados-se-oponen-a-la-privatizacion-del-acueducto-de-chapala/ | «se estima que la inversión en obra para la ejecución del “Proyecto de Inversión para la Construcción, Mantenimiento, Rehabilitación y Operación del Acueducto Sustituto Chapala–Guadalajara para el Abastecimiento de Agua Potable al Área Metropolitana de Guadalajara” constituye una inversión pública productiva que asciende a $11,921,788,721.09 (once mil novecientos veintiún millones setecientos ochenta y ocho mil setecientos veintiún pesos 09/100 M.N.), sin incluir el Impuesto al Valor Agregado, a precios de agosto de 2026»<br>«una inversión pública productiva total de hasta $11,921,788,721.09 (once mil novecientos veintiún millones setecientos ochenta y ocho mil setecientos veintiún pesos 09/100), sin incluir el Impuesto al Valor Agregado, a precios de agosto de 2026.»<br>«La obra del acueducto costaría 11 mil 922 millones de pesos, según la iniciativa que envió al Congreso el gobernador Pablo Lemus» (block 5 of the page's text) | the Congress's own PDF, downloaded 18:12 UTC (29 scanned pages); read on the page image, not on its OCR<br>the Congress's own PDF, downloaded 18:12 UTC (29 scanned pages); read on the page image, not on its OCR<br>live page, downloaded 18:13 UTC | The bill says both things: it estimates the works at that sum and asks to authorise up to it. The sum is the works («inversión en obra»), not the operation, the maintenance or the private financing. The link to the bill is new. |
+| 105 | web/noticias.html, line 944 (was 913) | Crónica habla de una inversión de 18 mil millones de pesos; la iniciativa, según UDG TV, de 11 mil 922 millones. | La iniciativa estima la obra en 11 mil 922 millones de pesos y pide autorizar hasta esa cantidad; para todos los pagos (la obra, su financiamiento privado, la operación, el mantenimiento y la rehabilitación) pone un tope de 39 mil 688 millones en 20 años o 48 mil 296 millones en 25. | https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf, pp. 8–9<br>https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf, p. 17, «Artículo Primero»<br>https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf, p. 11 | «se estima que la inversión en obra para la ejecución del “Proyecto de Inversión para la Construcción, Mantenimiento, Rehabilitación y Operación del Acueducto Sustituto Chapala–Guadalajara para el Abastecimiento de Agua Potable al Área Metropolitana de Guadalajara” constituye una inversión pública productiva que asciende a $11,921,788,721.09 (once mil novecientos veintiún millones setecientos ochenta y ocho mil setecientos veintiún pesos 09/100 M.N.), sin incluir el Impuesto al Valor Agregado, a precios de agosto de 2026»<br>«una inversión pública productiva total de hasta $11,921,788,721.09 (once mil novecientos veintiún millones setecientos ochenta y ocho mil setecientos veintiún pesos 09/100), sin incluir el Impuesto al Valor Agregado, a precios de agosto de 2026.»<br>«El techo financiero máximo acumulado de las obligaciones de pago derivadas del Contrato será de $39,688,763,210.16 (treinta y nueve mil seiscientos ochenta y ocho millones setecientos sesenta y tres mil doscientos diez pesos 16/100 M.N.) para la Opción A, con vigencia de 20 años, y de $48,296,486,324.10 (cuarenta y ocho mil doscientos noventa y seis millones cuatrocientos ochenta y seis mil trescientos veinticuatro pesos 10/100 M.N.) para la Opción B, con vigencia de 25 años.» «La Tarifa T1 comprenderá la recuperación de la inversión efectivamente aplicada a la construcción y equipamiento de la infraestructura, así como los costos financieros del financiamiento privado» «La Tarifa T2 comprenderá exclusivamente los costos de mantenimiento, rehabilitación y operación de la infraestructura y, cuando se justifique y así se establezca expresamente en el Contrato, los costos de reposición o reinversión de sus componentes durante la etapa de operación.» | the Congress's own PDF, downloaded 18:12 UTC (29 scanned pages); read on the page image, not on its OCR<br>the Congress's own PDF, downloaded 18:12 UTC (29 scanned pages); read on the page image, not on its OCR<br>the Congress's own PDF, downloaded 18:12 UTC (29 scanned pages); read on the page image, not on its OCR | The two ceilings are cut to whole millions, not rounded (39,688.76 and 48,296.49), as /promesas already gives them. T2 can also pay for replacing parts, if the contract says so. |
+| 106 | web/noticias.html, line 944 (was 913) | (new sentence) | Las tres cifras son sin IVA y a precios de agosto de 2026. | https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf, pp. 8–9<br>https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf, p. 17, «Artículo Primero»<br>https://infolej.congresojal.gob.mx/documentos/estados/R_62390.pdf, p. 11 | «se estima que la inversión en obra para la ejecución del “Proyecto de Inversión para la Construcción, Mantenimiento, Rehabilitación y Operación del Acueducto Sustituto Chapala–Guadalajara para el Abastecimiento de Agua Potable al Área Metropolitana de Guadalajara” constituye una inversión pública productiva que asciende a $11,921,788,721.09 (once mil novecientos veintiún millones setecientos ochenta y ocho mil setecientos veintiún pesos 09/100 M.N.), sin incluir el Impuesto al Valor Agregado, a precios de agosto de 2026»<br>«una inversión pública productiva total de hasta $11,921,788,721.09 (once mil novecientos veintiún millones setecientos ochenta y ocho mil setecientos veintiún pesos 09/100), sin incluir el Impuesto al Valor Agregado, a precios de agosto de 2026.»<br>«Dichos montos no incluyen el Impuesto al Valor Agregado, están expresados a precios de agosto de 2026 y comprenderán la totalidad de las contraprestaciones exigibles por concepto de las Tarifas T1 y T2.» | the Congress's own PDF, downloaded 18:12 UTC (29 scanned pages); read on the page image, not on its OCR<br>the Congress's own PDF, downloaded 18:12 UTC (29 scanned pages); read on the page image, not on its OCR<br>the Congress's own PDF, downloaded 18:12 UTC (29 scanned pages); read on the page image, not on its OCR |  |
+| 107 | web/noticias.html, line 944 (was 913) | (same old sentence) | Crónica habla de una inversión de 18 mil millones. | https://www.cronica.com.mx/jalisco/guadalajara/2026/10/08/lleva-lemus-al-congreso-proyecto-para-construir-acueducto-sustituto-chapala-guadalajara/ | «La propuesta contempla una inversión de 18 mil millones de pesos de recursos exclusivamente estatales» (block 5 of the page's text) | live page, downloaded 18:13 UTC | Kept, as Crónica's figure. UDG TV's note refuses this machine; what the card credited to it now comes from the bill, and its link stays. |
 
 ## Counts
 
@@ -248,20 +252,21 @@ E
 
 ### «listas oficiales»
 
-The colonias with the most reports and the last day of each list, on the site's public files.
+The colonias with the most reports and the last day of each list, on the site's public files, with capitals and accents folded: Zapopan's list writes the same colonia in more than one way.
 
 ```sh
 python3 - <<'E'
-import csv, collections
+import csv, collections, unicodedata
+k = lambda c: "".join(x for x in unicodedata.normalize("NFKD", c) if not unicodedata.combining(x)).strip().lower()
 for f in ("guadalajara", "zapopan", "siapa"):
     r = list(csv.DictReader(open(f"web/datos/{f}-reportes.csv", encoding="utf-8-sig"))); d = [x["fecha"][:10] for x in r]
-    print(f, len(r), "reports,", min(d), "to", max(d), "|", collections.Counter(x.get("colonia") or x.get("municipio") for x in r).most_common(5), "| most in a day", collections.Counter(d).most_common(1))
+    print(f, len(r), "reports,", min(d), "to", max(d), "|", collections.Counter(k(x.get("colonia") or x.get("municipio") or "") for x in r).most_common(5), "| most in a day", collections.Counter(d).most_common(1))
 E
 ```
 
 ```text
-guadalajara 10265 reports, 2026-10-15 to 2026-11-19 | [('MONUMENTAL', 390), ('ORO', 347), ('ATLAS', 327), ('JARDINES DE LA CRUZ', 320), ('EL ROSARIO', 320)] | most in a day [('2026-11-11', 785)]
-zapopan 9828 reports, 2026/10/15 to 2026/11/04 | [('No disponible', 1934), ('LOMAS DE LA PRIMAVERA', 520), ('CIUDAD GRANJA', 470), ('GUADALUPE INN', 350), ('SANTA ANA TEPETITLAN', 294)] | most in a day [('2026/10/23', 1009)]
+guadalajara 10265 reports, 2026-10-15 to 2026-11-19 | [('monumental', 390), ('oro', 347), ('atlas', 327), ('jardines de la cruz', 320), ('el rosario', 320)] | most in a day [('2026-11-11', 785)]
+zapopan 9828 reports, 2026/10/15 to 2026/11/04 | [('no disponible', 1934), ('lomas de la primavera', 533), ('ciudad granja', 472), ('santa ana tepetitlan', 374), ('guadalupe inn', 350)] | most in a day [('2026/10/23', 1009)]
 siapa 21740 reports, 2026-10-23 to 2026-11-19 | [('guadalajara', 9465), ('zapopan', 7208), ('tlaquepaque', 2779), ('tonala', 2272), ('', 16)] | most in a day [('2026-11-11', 1581)]
 ```
 
@@ -302,7 +307,7 @@ SIAPA's weekly table of its raw water sources, column «PLANTA DE BOMBEO (201)»
 
 ## The corrections register
 
-`web/correcciones.html` gained four entries dated 31 December 2026. They only repeat what the rows above prove:
+`web/correcciones.html` gained five entries dated 31 December 2026. They only repeat what the rows above prove:
 
 | Entry | Rows |
 |---|---|
@@ -310,6 +315,7 @@ SIAPA's weekly table of its raw water sources, column «PLANTA DE BOMBEO (201)»
 | 2. /noticias: credits (54%, 42 points, 103 discharges, the gathering of 21 October, the two officers, the minors, IMDEC's note, the 627 card) | 50, 51 · 55, 56 · 54 · 13 to 16, 60, 61 · 57 to 59 · 63 · 7 |
 | 3. Home page: the October facts, the 728, the 8.5%, the three weeks, the twelve posts, the aqueduct, the page's description | 69 to 72 · 76 to 88 · 89 to 92 · 65, 66 |
 | 4. Home page's film: ammonia, the 18%, the sentence of 13 July, weeks and months | 95, 96 · 101, 102 · 103 · 100 |
+| 5. /noticias: the bill's 11,922 million, without VAT and as a ceiling too | 104 to 107 |
 
 ## Lines the critique marked that stay as they were
 
@@ -348,15 +354,19 @@ These addresses refuse this machine (HTTP 403). They need a normal browser.
 - Mural, 16 October 2026: https://www.mural.com.mx/dobletean-puesto-2-policias-estatales/ar3295911 (read on the project's saved copy of the page)
 - Meganoticias, 15 October 2026: https://www.meganoticias.mx/guadalajara/noticia/monitoreo-detecta-plomo-y-mercurio-en-muestras-de-agua-de-la-ciudad/776300 (not checked: the sentence that rested on it now quotes IMDEC)
 - UDG TV: https://udgtv.com/noticias/diputados-de-mc-y-del-pvem-deciden-boicotear-congreso-local/334744 (not checked: the card about the Congress's quorum links it; that line wasn't changed)
+- UDG TV: https://udgtv.com/noticias/jalisco-pide-aval-para-acueducto-de-casi-12-mil-mdp/334017 (not checked: the card of 8 October links it; its figure now comes from the bill)
 - X's own text of the twelve posts: read whole on private captures taken in November (count «cortes en las publicaciones»); X itself wasn't opened
 
 Not found: the full text of the CNDH's Recomendación 211VG/2026 (only its press release 140/2026), the State's own bulletins of 14 and 23 December (read through El Informador and Publimetro), and any answer by Guadalajara or Zapopan to the CNDH.
 
 ## The same claims on pages other sessions own (not edited here)
 
-- Ammonia of 2020 to 2022 without what SIAPA measured at Las Pintas: `web/tlajomulco.html` lines 113, 122, 130, 133, 668 and 691; `web/nocuadra.html` lines 192, 196 and 252; `web/nocuadra-lab.js` line 212; `pipelines/documentos.py` line 212 (alt text). The count that holds is 117 of 160 samples above 0.5 mg/l, not 117 of 156: four samples are printed below the detection limit and are samples too (count «amoníaco»).
-- `web/exige.html` line 360: «Un tubo nuevo no limpia el lago» has the same limit as the sentence changed on the home page.
-- `web/promesas.html` line 691: the 18% of Recomendación 10/2022 without saying that it covers six bodies.
+Read on `main` at `1edd4a7`. The session that owns `/promesas` and `/exige` has its corrections on its own branch (`05ed688` and `014a8a2`), which isn't on `main` yet.
+
+- **The aqueduct's 11,922 million without «sin IVA» or «hasta»:** `web/promesas.html` line 226 and `web/exige.html` line 358, both credited to UDG TV. That branch fixes both.
+- **«Un tubo nuevo no limpia el lago»:** `web/exige.html` line 360 has the same limit as the sentence changed on the home page. That branch fixes it.
+- **The 18% of Recomendación 10/2022 without saying that it covers six bodies:** `web/promesas.html` line 691. That branch still says it the same way, on its line 702.
+- **Ammonia without what SIAPA measured at Las Pintas:** `/tlajomulco` has given SIAPA's January readings of the canal beside the chart since `0e3e91c` (line 148). `/nocuadra` only shows the chart, as the water entering plant 1. The count that holds for 2020 to 2022 is 117 of 160 samples above 0.5 mg/l, not 117 of 156: four samples are printed below the detection limit and are samples too (count «amoníaco»).
 
 ## Left as they were, and why
 
@@ -368,26 +378,35 @@ Not found: the full text of the CNDH's Recomendación 211VG/2026 (only its press
 
 - Two reviewers read the change before the commit, one for the pages and one for the evidence. Every finding was checked at its source. All of the first one's were applied; of the second one's 16, 15 were applied and one was answered with the source's own sentence.
 - The table was reread cold after publishing: 103 of 103 rows. Six were corrected (10, 47, 48, 72, 91 and 102): each lacked a source's words or a note. No sentence on the pages turned out wrong.
+- The session that checks the work then read this table and the live pages against the sources and found no failing row. It asked for one line more, the bill's 11,922 million on /noticias, because the bill asks for a ceiling. The bill does both: it estimates the works at that sum (pp. 8–9) and asks to authorise up to it (p. 17). The page now says both (rows 104 to 107). No reviewer read this last change; its quotes were compared twice with the page images.
+- **A mistake in the first version of this file:** the count «listas oficiales» grouped Zapopan's colonias by exact spelling and printed 520, 470 and 294 reports, while the home page says 533, 472 and 374. The page was right: the list writes the same colonia in more than one way. The count is now done with capitals and accents folded.
 
 ## Publication
 
-- Commit on `main`: `517d286` (`517d2860a7a6122252fb035b80cece6c523d34ef`), pushed on 31 December at 17:45 UTC. No pull request: `main` took the push.
-- `scripts/check.sh` on that commit, last line: `PASS: all 35 checks in 70s (default)`. The integration tests that need a Postgres didn't run.
-- GitHub Actions on that commit: `test` and `docker`, success. Cloudflare's build of `main`: success, finished at 17:51:16 UTC.
-- At 17:51:15 UTC the four live files were byte for byte the commit's (SHA-1):
+First commit:
+
+- `517d286` (`517d2860a7a6122252fb035b80cece6c523d34ef`) on `main`, pushed on 31 December at 17:45 UTC. No pull request: `main` took the push.
+- `scripts/check.sh` on that commit, last line: `PASS: all 35 checks in 70s (default)`. The integration tests that need a Postgres didn't run there.
+- GitHub Actions: `test` and `docker`, success. Cloudflare's build of `main`: success, finished at 17:51:16 UTC. At 17:51:15 UTC the four live files were byte for byte the commit's.
+
+Second commit, the bill's figures:
+
+- `1edd4a7` (`1edd4a7396a0ddad46241226182a312431715e6a`) on `main`, pushed at 18:31 UTC, on top of the commits other sessions had published by then.
+- `scripts/check.sh` on that commit, last line: `PASS: all 36 checks in 79s (default)`. The integration tests that need a Postgres didn't run there.
+- GitHub Actions: `test` and `docker`, success. Cloudflare's build of `main`: success, finished at 18:33:08 UTC.
+- At 18:34:21 UTC the four live files were byte for byte the commit's (SHA-1):
 
 ```text
-/noticias      75454dbb0200a094960bc3593297d9edeba8b426
-/              5a494302aa35748a9faa7a6874266b368b900be5
-/correcciones  8403ec8f992bc1bf20e1921371164c7eaad7c533
+/noticias      d3f7aac6938e754a2ba71e4421cc24d132209153
+/              0f847ab5ce0aaff748170b1ef03a48408ffd89d2
+/correcciones  94a1d34f839443f70d69f68d1400c12d221aa8e7
 /inicio.json   7113c64137ebb2990890739a8aa7739555f6fbd4
 ```
 
-- Another session published after that (`862964d`). It changed the number of companies on the home page and put its own entries above these in the register. On that commit `scripts/check.sh` ends in `PASS: all 36 checks in 84s (default)`.
-- At 18:05:39 UTC a script looked for the 103 new sentences in the live pages: 97 are there word for word. The other six rows are written here in another order or with a placeholder («Día N»), and were read by hand on the live pages: rows 1, 64, 65, 66, 94 and 95.
-- The live pages were opened at 390 and 1300 px: no script errors, and nothing wider than the screen.
+- At 18:34:20 UTC a script looked for the 107 new sentences in the live pages: 101 are there word for word. The other six rows are written here in another order or with a placeholder («Día N»), and were read by hand on the live pages: rows 1, 64, 65, 66, 94 and 95.
+- The live pages were opened at 390 and 1300 px after each commit (at 18:35 UTC, the tile, the card of 8 October and the new entry of the register): no script errors, and nothing wider than the screen.
 
-Lines read back from the live pages at 18:06:15 UTC:
+Lines read back from the live pages at 18:34:21 UTC:
 
 | Page | Line | Text |
 |---|---|---|
@@ -400,13 +419,17 @@ Lines read back from the live pages at 18:06:15 UTC:
 | /noticias | 439 | En el escrito con que justifica la reserva, la Comisaría de Seguridad Ciudadana dice que una de las dos personas «no pertenece a esta Dependencia, en virtud de no encontrarse en registros» y que el otro nombre «corresponde a personal operativo que pertenece o perteneció a la institución de seguridad pública municipal» (folio 140284626008624). |
 | /noticias | 563 | Abasto Segunda bomba en Las Pintas: los dos equipos aportan mil 360 litros por segundo, según el gobernador El gobernador Pablo Lemus informó que los dos equipos «aportan mil 360 litros por segundo, de los aproximadamente dos mil 500 que se dejaron de conducir cuando se suspendió el sistema anterior», según Publimetro, que lo pone en 54%; los tandeos siguen vigentes. |
 | /noticias | 450 | Última actualización: 31 de diciembre de 2026 · La crisis en fotos |
+| /noticias | 298 | 11,922 millones de pesos, sin IVA: lo que la iniciativa del gobernador estimaba para la obra del acueducto, y el tope que pedía autorizar, antes del anuncio federal del 28 de octubre Iniciativa, páginas 8, 9 y 17 · Crónica |
+| /noticias | 944 | La iniciativa estima la obra en 11 mil 922 millones de pesos y pide autorizar hasta esa cantidad; para todos los pagos (la obra, su financiamiento privado, la operación, el mantenimiento y la rehabilitación) pone un tope de 39 mil 688 millones en 20 años o 48 mil 296 millones en 25. |
+| /noticias | 944 | Las tres cifras son sin IVA y a precios de agosto de 2026. |
 | / | 252 | El Gobierno de Jalisco prometió un día; en noviembre, vecinos llevaban semanas sin agua |
 | / | 270 | No son 728 colonias distintas, aclaró: algunas suman más de una jornada |
 | / | 367 | «Esta condición rebasa la capacidad operativa de la planta potabilizadora, ya que no fue diseñada para tratar agua con estas características de calidad.» (El SIAPA a Tlajomulco, oficio DG-135/2026, 6 de marzo de 2026) En Las Pintas, el canal y la presa que además del acueducto llevaban agua de Chapala a esa planta, era otra cosa: en las tablas del SIAPA de 2020 a 2022 contamos 117 de 160 muestras con más de 0.5; por promedio … |
 | / | 405 | De los puntos que aceptó el SIAPA, en octubre marcaba cuatro «Cumplido» y dos en vías de cumplimiento (folio 140293226000184). |
 | / | 410 | Pablo Lemus: «Vamos a empezar a ver mejor calidad del agua hacia finales de agosto y principios de septiembre (de 2026), y vamos a ver una mejora muy, muy importante, hacia febrero, marzo y abril del próximo año». |
 | / | 382 | Si escribió semanas o meses, los pasamos a días: una semana, 7; un mes, 30. |
-| /correcciones | 8 | En /noticias faltaba lo que siguió a la marcha del 11 de octubre: las sanciones contra 232 policías, la recomendación de la Comisión Nacional de los Derechos Humanos (CNDH) por tortura y la respuesta del Gobierno de Jalisco. |
+| /correcciones | 15 | En /noticias faltaba lo que siguió a la marcha del 11 de octubre: las sanciones contra 232 policías, la recomendación de la Comisión Nacional de los Derechos Humanos (CNDH) por tortura y la respuesta del Gobierno de Jalisco. |
+| /correcciones | 4 | En /noticias, los 11 mil 922 millones de pesos del acueducto aparecían sin decir que no incluyen el IVA ni que también son el tope que la iniciativa del gobernador pedía autorizar. |
 
 ## Count
 
@@ -416,9 +439,11 @@ The critique has 64 rows that name these two pages. Seven only cite /noticias as
 |---|---|---|
 | 30 | 24 | 3 |
 
+One line more, which the critique didn't list and the session that checks the work asked for: fixed (rows 104 to 107).
+
 The table has more rows than that because one finding can touch several sentences, and because new day blocks were written.
 
 FINISHED
 
-- Commit on `main`: `517d286`.
+- Commits on `main`: `517d286` and `1edd4a7`.
 - Couldn't be checked from this machine: the addresses under «Not checked, or checked only on a copy».
