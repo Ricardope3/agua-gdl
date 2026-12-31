@@ -2,7 +2,8 @@
 
 Usage: python3 experiments/contamina-nestle/empresas.py [--check]
 Writes the blocks between the «empresas.py: …» markers in web/contamina.html, web/folleto.html and experiments/folleto/folleto.html, and prints the
-sums the copy around them quotes. --check writes nothing: it fails if a block is stale or a page has lost one of those figures.
+sums the copy around them quotes. --check writes nothing: it fails if a block is stale, if a page has lost one of the sentences in FRASES (each holds
+figures computed here) or if one gives another number of «empresas y puntos de descarga». It reads no other prose.
 
 EMPRESAS groups the register's 56 establishments (NRA) into 40 companies, by the names in the register: our grouping.
 A year is «en revisión» and stays out of the sum when it is more than ten times the same company's next-highest year (metals plus cyanide). Nestlé's are the
@@ -75,8 +76,10 @@ PAPEL = 4  # bars on paper before Nestlé's
 sin = lambda s: "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
 n2, n0 = (lambda v: f"{v:,.2f}"), (lambda v: f"{v:,.0f}")
 de = {nra: e for e, ns in EMPRESAS.items() for nra in ns.split()}
-filas = [(int(r["año"]), r["nra"], r["grupo"], float(r["kg"]), r["municipio"]) for r in csv.DictReader((AQUI / "retc-santiago-2004-2024.csv").open(encoding="utf-8"))]
+CSV = list(csv.DictReader((AQUI / "retc-santiago-2004-2024.csv").open(encoding="utf-8")))
+filas = [(int(r["año"]), r["nra"], r["grupo"], float(r["kg"]), r["municipio"]) for r in CSV]
 assert len(filas) == 401 and {f[1] for f in filas} == set(de) and len(de) == 56 and len(EMPRESAS) == 40 and len(set(REUDAC)) == 28
+assert {f[4] for f in filas} == {"El Salto", "Zapotlanejo", "Poncitlán", "Ocotlán"}  # /contamina: none in Juanacatlán
 
 por_año = defaultdict(lambda: defaultdict(float))
 muni = {}
@@ -149,19 +152,37 @@ BLOQUES = {
     ("experiments/folleto/folleto.html", "barras", 6): [barra(e) for e in con_nestle],
 }
 tot, tot_rev = sum(todo.values()), sum(rev.values())
-grandes = (NES, "Zoltek de México", "Casa Cuervo (José Cuervo)")
+ZOL, CUE = "Zoltek de México", "Casa Cuervo (José Cuervo)"
+PAL = "cero una dos tres cuatro cinco seis siete ocho nueve diez".split()
+pct = f"{100 * tot_rev / tot:.0f}%"
 leida = "; ".join(f"{e}, {muni[e]}: {n0(suma[e])} kg" for e in primeras) + f"; Nestlé, {muni[NES]}, lugar {lugar} de {len(EMPRESAS)}: {n0(suma[NES])} kg"  # the chart's aria-label
-# What the copy says in prose, by page: each must be there as written.
+# The 2013 reports /contamina quotes, substance by substance (rows 2224–2233 and 16221–16227 of SEMARNAT's «retc 2013.xlsx»).
+sust = {nra: {k: float(v) for r in CSV if (r["año"], r["nra"], r["grupo"]) == ("2013", nra, "metales") for k, v in (x.split("=") for x in r["sustancias_kg"].split("; "))}
+        for nra in ("CCU301412411", "ZME5S1407011")}
+cu, zo = sust.values()
+assert (cu["Cadmio (compuestos)"], cu["Cadmio"], cu["Arsénico"]) == (0.6619, 661.9, 364.04) and abs(cu["Arsénico (compuestos)"] - 0.364045) < 1e-4
+assert zo["Níquel (compuestos)"] == zo["Cromo (compuestos)"] == zo["Plomo (compuestos)"] == 4666
+de_nestle = [n2(sum(kg for a, n, g, kg, _ in filas if (a, n, g) == k)) for k in sorted(NESTLE)]
+# What the copy says with these figures, by page: each sentence must be there as written.
 FRASES = {
-    "web/contamina.html": [f"{len(nombres)} empresas y puntos de descarga", f"{len(EMPRESAS)} empresas", f"{len(ambos)} aparecen en los dos",
-                           f"Ver las {len(nombres)} empresas y puntos de descarga", f"{n2(tot_rev)} de los {n2(tot)} kg", f"{100 * tot_rev / tot:.0f}%",
-                           ", ".join(menos[:-1]) + " y " + menos[-1]],
-    "web/index.html": [f'<span class="box-num">{len(nombres)}</span>', f"<strong>{len(nombres)}</strong><span>empresas y puntos de descarga",
-                       f"Las {len(nombres)} empresas y puntos de descarga"],
-    "web/folleto.html": [n2(rev[e]) for e in grandes] + [f"{100 * tot_rev / tot:.0f}%", f"De {len(EMPRESAS)} empresas"],
-    "experiments/folleto/folleto.html": [n0(rev[e]) for e in grandes] + [leida],
-    "web/contamina-nestle.html": [n2(suma[NES]), n2(queda[NES]["metales"]), n2(queda[NES]["cianuro"])],
+    "web/contamina.html": [
+        f"{len(ambos)} aparecen en los dos:", f"El documento numera 29; aquí son {len(REUDAC)} porque Nestlé aparece dos veces", f"{len(EMPRESAS)} empresas reportaron haber arrojado al agua",
+        f">los {len(filas)} renglones, en CSV<", f"Otras {PAL[len(menos)]} reportaron menos de un kilo en total: {', '.join(menos[:-1])} y {menos[-1]}.",
+        f"{PAL[len(fuera)].capitalize()} empresas tienen un año en el que reportaron más de {PAL[VECES]} veces lo de cualquier otro de sus años.", f"las {PAL[len(NESTLE)]} cifras de Nestlé de 2021 a 2023",
+        f"<strong>{n2(tot_rev)} de los {n2(tot)} kg</strong> reportados, el {pct}.",
+        "En el reporte de Casa Cuervo de 2013, el cadmio viene en dos renglones, uno con 0.6619 kg (sus compuestos) y otro con 661.9: mil veces más.", "0.364045 y 364.04.",
+        f"el níquel, el cromo y el plomo llevan la misma cifra, 4,666 kg cada uno; en 2012, los seis metales y el cianuro sumaban {n2(por_año[ZOL][2012])} kg."],
+    "web/index.html": [],  # only its counts, below: another file's copy
+    "web/folleto.html": [
+        f"De {len(EMPRESAS)} empresas, aquí van las {PAL[PAPEL]} con más kilos y Nestlé.",
+        f"En revisión, aparte: Nestlé, {n2(rev[NES])} kg (2021 a 2023); Zoltek, {n2(rev[ZOL])} kg ({fuera[ZOL]}), y Casa Cuervo, {n2(rev[CUE])} kg ({fuera[CUE]}).",
+        f"Con las de otras {PAL[len(AÑOS_REV) - 3]} empresas, son el {pct} de los kilos reportados."],
+    "experiments/folleto/folleto.html": [leida, f"En revisión, aparte: Nestlé, {n0(rev[NES])} kg (2021 a 2023); Zoltek, {n0(rev[ZOL])} ({fuera[ZOL]}); Casa Cuervo, {n0(rev[CUE])} ({fuera[CUE]})."],
+    "web/contamina-nestle.html": [
+        f"da {n2(suma[NES])} kg para Nestlé: los {n2(queda[NES]['metales'])} kg de metales y los {n2(queda[NES]['cianuro'])} kg de cianuro",
+        f"{de_nestle[0]} kg de cianuro en 2021", f"{de_nestle[2]} kg de metales en 2022", f"y {de_nestle[1]} kg (", f"y {de_nestle[3]} kg de metales en 2023"],
 }
+CUENTA = re.compile(r"(\d+)(?:<[^>]+>|\s)*empresas y puntos de descarga")
 
 
 def main():
@@ -183,8 +204,11 @@ def main():
                 print("wrote", ruta, nombre)
     for ruta, frases in FRASES.items():
         s = (RAIZ / ruta).read_text(encoding="utf-8")
-        vistas += len(frases)
-        malas += [f"{ruta}: «{f}» is missing" for f in frases if f not in s]
+        cuentas = CUENTA.findall(s)
+        vistas += len(frases) + len(cuentas)
+        malas += [f"{ruta}: «{f}» is missing" for f in frases if f not in s] + [f"{ruta}: gives {n} empresas y puntos de descarga, not {len(nombres)}" for n in cuentas if n != str(len(nombres))]
+        if ruta in ("web/contamina.html", "web/index.html") and not cuentas:
+            malas.append(f"{ruta}: no number of «empresas y puntos de descarga» found")
     if not check:
         print(f"{len(EMPRESAS)} companies in the RETC + {len(REUDAC)} names in the REUDAC − {len(ambos)} in both = {len(nombres)}")
         print("in both:", ", ".join(ambos))
@@ -195,7 +219,7 @@ def main():
             print(f"  {e}: {AÑOS_REV[e]}, {n2(rev[e])} kg, {rev[e] / o:,.1f} times its next-highest year; left {n2(suma[e])}")
         for i, e in enumerate(orden, 1):
             print(f"{i:>3} {e}: {n2(suma[e])} kg ({n2(queda[e]['metales'])} metals, {n2(queda[e]['cianuro'])} cyanide), {len(por_año[e])} years, {rango(por_año[e])}; as reported {n2(todo[e])}")
-    print("\n".join(malas) or f"ok: {vistas} rows and phrases match")
+    print("\n".join(malas) or f"ok: {vistas} rows, sentences and counts match")
     return bool(malas)
 
 
