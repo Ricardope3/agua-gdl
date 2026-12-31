@@ -544,9 +544,11 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
   const ecoOf = (p) => p.eco ? p.eco.reacciones + p.eco.comentarios + (p.eco.compartidos || 0) : 0;
   // «Por máximo un día» is about the rotation's cuts: next to it only absences that began with the rotation count.
   const ROTATION = "2026-10-15";
-  // beganOn: the day an absence began, as the source gives it or counted back from its days.
+  // beganOn: the day an absence began, as the source gives it or counted back from its days. None when
+  // the source says «más de» so many days: that gives only the latest day it can have begun.
   const beganOn = (p) => {
     if (p.desde) return p.desde;
+    if (/\bm[aá]s del? [^.,;]{0,24}(?:d[ií]a|semana|mes)/i.test(p.cita || "")) return "";
     const t = dayOf(p.fecha);
     t.setUTCDate(t.getUTCDate() - p.dias);
     return t.toISOString().slice(0, 10);
@@ -1402,10 +1404,10 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
         next.length ? el("ul", {}, ...next.map((d) => el("li", {}, dateES(d)))) : noCuts(z) ? el("p", { class: "next" }, "Es lo que dice el calendario del SIAPA; no confirma que haya agua todos los días.") : i ? el("p", { class: "next" }, "No hay más días en el calendario que publicó el SIAPA.") : null);
       const kids = [el("h2", {}, el("small", {}, nice(zoneName.get(z) || "")), `Zona ${z}`), box,
         el("p", { class: "lead" }, `El mapa del SIAPA pone ${plural(c.main, "colonia", "colonias")} en esta zona${c.border ? `, y otras ${fmt(c.border)} tocan su límite` : ""}. Busca la tuya para confirmar: el límite entre zonas pasa por dentro de algunas colonias.`)];
-      const cols = [...ev].filter(([k]) => (zonesByKey.get(k) || []).includes(z)).sort((a, b) => (b[1].diasRot ?? 0) - (a[1].diasRot ?? 0) || b[1].fuentes - a[1].fuentes);
+      const cols = [...ev].filter(([k, e]) => (zonesByKey.get(k) || []).includes(z) && e.posts.some((p) => !p.calidad)).sort((a, b) => (b[1].diasRot ?? 0) - (a[1].diasRot ?? 0) || b[1].fuentes - a[1].fuentes);
       if (cols.length) {
         const longest = cols.filter(([, e]) => e.diasRot != null).slice(0, 3);
-        kids.push(el("p", { class: "mini" }, `El Gobierno de Jalisco prometió racionamientos «por máximo un día». Del ${pubDate(pubsSpan[0], true)} al ${pubDate(pubsSpan[1], true)}, medios y vecinos publicaron que no había agua en ${plural(cols.length, "colonia", "colonias")} de esta zona.`),
+        kids.push(el("p", { class: "mini" }, `El Gobierno de Jalisco prometió racionamientos «por máximo un día». Del ${pubDate(pubsSpan[0], true)} al ${pubDate(pubsSpan[1], true)}, medios y vecinos publicaron que faltaba agua en ${plural(cols.length, "colonia", "colonias")} de esta zona.`),
           longest.length ? el("p", { class: "mini" }, `De las faltas de agua que empezaron desde el ${pubDate(ROTATION, true)}, cuando arrancó la rotación, la más larga que reportaron fue de `, el("strong", {}, daysWord(longest[0][1].diasRot)), ": es la más larga, no la usual. Por colonia:") : null,
           longest.length ? el("ol", { class: "ztop", style: `--zc:${zoneColor(z)};margin-top:6px` }, ...longest.map(([k, e]) => {
             const f = features.get(k)[0], p = f.properties, s = sevOf(e.diasRot);
