@@ -80,7 +80,11 @@ def date(s, where, field, future_ok=False):
 
 
 def source(src, where, field):
-    if not str(src.get("url", "")).startswith("https://"):
+    """A source needs a link, except a transparency answer whose file prints the applicant's data: that one gives its folio."""
+    if "folio" in src and "url" not in src:
+        if not re.fullmatch(r"\d{15}", str(src["folio"])):
+            fail(where, f"{field}.folio", src["folio"], "15 digits", "copy the folio from the PNT")
+    elif not str(src.get("url", "")).startswith("https://"):
         fail(where, f"{field}.url", src.get("url"), "starts with https://", "use the https link")
     if not DRAFTS and not str(src.get("archive") or "").startswith("https://web.archive.org/") and src.get("captura") != "privada":
         fail(where, f"{field}.archive", src.get("url"), "an archive.org snapshot, or \"captura\": \"privada\" with a copy in the notes repo", "save it on web.archive.org and set archive")
@@ -210,6 +214,8 @@ def long_date(s):
 
 
 def link(src, text=None):
+    if not src.get("url"):
+        return f'{e(text or src["medio"])} (folio {e(src["folio"])})'
     out = f'<a href="{e(src["url"])}" rel="noopener" target="_blank">{e(text or src["medio"])}</a>'
     if src.get("archive"):
         out += f' (<a href="{e(src["archive"])}" rel="noopener" target="_blank">archivo</a>)'
