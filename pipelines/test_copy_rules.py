@@ -49,6 +49,15 @@ class KnownErrors(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn(rule, [e for e, _ in known_errors(text)])
 
+    def test_the_bill_s_figure_for_the_aqueduct(self):
+        """Both old forms on /noticias, without IVA or the ceiling (31 Dec 2026); an estimate alone passes."""
+        rule, obra = next(e for e in KNOWN_ERRORS if e["id"] == "acueducto-11922-sin-iva"), "11 mil " + "922"
+        self.assertIn(rule, [e for e, _ in known_errors(f"la iniciativa, según UDG TV, de {obra} millones.")])
+        for text in (f"La iniciativa estima la obra en {obra} millones de pesos, sin IVA, y pide autorizar hasta esa cantidad.",
+                     f"El Congreso recibió la iniciativa, con un monto estimado de {obra} millones de pesos."):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+
     def test_rotation_end_passes_contract_dates_only(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "rotation-end")
         date = "31 de marzo de " + "2027"

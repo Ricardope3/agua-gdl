@@ -553,9 +553,9 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     t.setUTCDate(t.getUTCDate() - p.dias);
     return t.toISOString().slice(0, 10);
   };
-  // srcOf: how many sources a colonia has or, when only comments name it, how many comments.
   // sinDias: the headline when no publication gives days; some only complain of how the water arrives, or only tell that it came back.
   const sinDias = (e) => e.posts.every((p) => p.calidad) ? "Quejas por la calidad del agua" : e.posts.every((p) => p.regreso) ? "Una publicación dice que el agua regresó" : "Sin agua, sin días contados";
+  // srcOf: how many sources a colonia has or, when only comments name it, how many comments.
   const srcOf = (e) => e.fuentes ? plural(e.fuentes, "fuente", "fuentes") : plural(e.comentarios, "comentario", "comentarios");
   function evidence(doc) {
     const out = new Map();
