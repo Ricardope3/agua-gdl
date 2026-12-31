@@ -1211,7 +1211,9 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     const s = sevOf(e.dias);
     const badge = el("span", { class: s ? "sevb" : "sevb nodays", style: sevVars(s) }, s ? daysWord(e.dias) : "sin días");
     const head = el("p", { class: "ev-head" }, badge, el("strong", {}, s ? `Hasta ${daysWord(e.dias)} sin agua` : sinDias(e)));
-    const src = [e.fuentes ? `según ${plural(e.fuentes, "fuente", "fuentes distintas")}` : null, e.comentarios ? plural(e.comentarios, "comentario", "comentarios") : null, e.medios ? (e.medios === 1 ? "lo reporta un medio" : `lo reportan ${e.medios} medios`) : null, `la más reciente del ${pubDate(e.ultima, true)}`].filter(Boolean).join(" · ");
+    // How many of those sources are news outlets, without saying that they give the days shown.
+    const deMedios = !e.medios ? "" : e.medios > 1 ? `, ${e.medios} de medios` : e.fuentes > 1 ? ", 1 de un medio" : ", de un medio";
+    const src = [e.fuentes ? `según ${plural(e.fuentes, "fuente", "fuentes distintas")}${deMedios}` : null, e.comentarios ? plural(e.comentarios, "comentario", "comentarios") : null, `la más reciente del ${pubDate(e.ultima, true)}`].filter(Boolean).join(" · ");
     const shown = e.posts.slice(0, 2);
     const box = el("div", {}, head, el("p", { class: "ev-src" }, cap(src)), mosaic(e.posts), el("ol", { class: "posts" }, ...shown.map(post)));
     if (e.posts.length > shown.length) {

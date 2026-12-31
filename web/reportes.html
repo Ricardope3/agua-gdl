@@ -1434,19 +1434,19 @@ if (window.top !== window.self) {
     }
     for (const [k, posts] of byCol) {
       posts.sort((a, b) => impactOf(b) - impactOf(a) || (b.fuente === "medio") - (a.fuente === "medio") || b.fecha.localeCompare(a.fecha) || ecoOf(b) - ecoOf(a));
-      const days = posts.map((p) => p.dias).filter((d) => d != null);
-      const daysPosts = posts.filter((p) => p.dias != null);
-      // Voices are the sources of the posts that give days (a comment counts its parent post);
-      // when nobody gives days, every post counts.
-      const pool = daysPosts.length ? daysPosts : posts;
-      const voices = new Set(pool.map((p) => p.tipo === "comentario" ? "h:" + p.en.url : sourceOf(p, byUrl))).size;
+      const dias = posts.reduce((m, p) => p.dias != null && (m == null || p.dias > m) ? p.dias : m, null);
+      // The label sits beside the headline, so it counts only who says what the headline says: the posts
+      // that give that number of days or, without days, the ones about missing water.
+      const falta = posts.filter((p) => !p.calidad);
+      const pool = dias != null ? posts.filter((p) => p.dias === dias) : falta.length ? falta : posts;
+      const voices = new Set(pool.map((p) => sourceOf(p, byUrl))).size;
       out.set(k, {
         posts,
-        dias: days.length ? Math.max(...days) : null,
+        dias,
         fuentes: new Set(posts.filter((p) => p.tipo !== "comentario").map((p) => sourceOf(p, byUrl))).size,
         medios: new Set(posts.filter((p) => p.fuente === "medio").map((p) => sourceOf(p, byUrl))).size,
         comentarios: posts.filter((p) => p.tipo === "comentario").length,
-        // 1: a news outlet gives the days; 2: three or more neighbours' voices; 3: one or two voices.
+        // Who says it: 1, a news outlet; 2, three or more neighbours' voices; 3, one or two voices.
         tier: pool.some((p) => p.fuente === "medio") ? 1 : voices >= 3 ? 2 : 3,
         ultima: posts.reduce((m, p) => p.fecha > m ? p.fecha : m, ""),
         // The newest post that doesn't report a return: a return counts only when it is newer than this.
@@ -1546,6 +1546,8 @@ if (window.top !== window.self) {
     const aMedias = (e) => e.regreso.parcial ? ", poca o por ratos" : "";
     // srcOf: how many sources a colonia has or, when only comments name it, how many comments.
     const srcOf = (e) => e.fuentes ? plural(e.fuentes, "fuente", "fuentes") : plural(e.comentarios, "comentario", "comentarios");
+    // deMedios: how many of those sources are news outlets, without saying that they give the days shown.
+    const deMedios = (e) => !e.medios ? "" : e.medios > 1 ? `, ${e.medios} de medios` : e.fuentes > 1 ? ", 1 de un medio" : ", de un medio";
     // sinDias: the headline when no publication gives days; some colonias only have complaints of how the water arrives.
     const sinDias = (e) => e.posts.every((p) => p.calidad) ? "Quejas por la calidad del agua" : "Sin agua, sin días contados";
     const evLine = (e) => back(e) ? `El agua regresó el ${dateES(e.regreso.regreso)}${aMedias(e)}, según una publicación · ${srcOf(e)}` : stateOf(e) === "vieja" ? `Sin publicaciones nuevas desde el ${dateES(e.ultima)} · ${srcOf(e)}` : e.dias != null ? `Hasta ${daysWord(e.dias)} sin agua · ${srcOf(e)}` : `${sinDias(e)} · ${srcOf(e)}`;
@@ -2220,7 +2222,7 @@ if (window.top !== window.self) {
       const giver = back ? e.regreso : e.posts.find((p) => p.dias != null && p.dias === e.dias);
       const ordered = giver ? [giver, ...e.posts.filter((p) => p !== giver)] : e.posts;
       const gives = (p) => p.tipo === "comentario" ? `un comentario de ${p.red === "x" ? "X" : /tiktok\.com\//.test(p.url) ? "TikTok" : "Facebook"}` : p.fuente === "medio" ? (p.red === "web" ? `una nota de ${p.quien}` : p.quien) : `una publicación de vecinos en ${p.red === "x" ? "X" : /tiktok\.com\//.test(p.url) ? "TikTok" : "Facebook"}`;
-      const src = [e.fuentes ? plural(e.fuentes, "fuente", "fuentes distintas") : null, e.comentarios ? plural(e.comentarios, "comentario", "comentarios") : null, e.medios ? (back ? plural(e.medios, "medio", "medios") : e.medios === 1 ? "lo reporta un medio" : `lo reportan ${e.medios} medios`) : null, back && s ? `antes: hasta ${daysWord(e.dias)} sin agua` : null, old ? `sin publicaciones nuevas desde el ${dateES(e.ultima, true)}` : `la más reciente del ${dateES(e.ultima, true)}`].filter(Boolean).join(" · ");
+      const src = [e.fuentes ? plural(e.fuentes, "fuente", "fuentes distintas") + deMedios(e) : null, e.comentarios ? plural(e.comentarios, "comentario", "comentarios") : null, back && s ? `antes: hasta ${daysWord(e.dias)} sin agua` : null, old ? `sin publicaciones nuevas desde el ${dateES(e.ultima, true)}` : `la más reciente del ${dateES(e.ultima, true)}`].filter(Boolean).join(" · ");
       const list = el("ol", { class: "posts" }, ...ordered.map(post));
       const box = el("div", { class: "ev" }, head,
         giver ? el("p", { class: "ev-src" }, "Lo dice ", el("a", { href: giver.url, target: "_blank", rel: "noopener nofollow" }, `${gives(giver)}, ${dateES(giver.fecha, true)}`), ".") : null,
