@@ -58,6 +58,22 @@ class KnownErrors(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn(rule, [e for e, _ in known_errors(text)])
 
+    def test_the_promises_exige_and_pipas_fixes(self):
+        """Forms of the lines corrected on 31 Dec 2026, next to right sentences with the same words."""
+        rio, agua, caro, zonas, bot = (next(e for e in KNOWN_ERRORS if e["id"] == i) for i in (
+            "rio-las-pintas", "acueducto-misma-agua", "acueducto-mas-caro-que-el-rio", "cambio-de-calendario-se-informa", "siapabot-solo-dudas"))
+        pintas, misma, afectadas, dudas = "Las " + "Pintas", "la misma " + "agua", "zonas " + "afectadas", "para " + "dudas"
+        for rule, text in ((rio, f"Saneen el río {pintas}."), (rio, f"los ríos Santiago y {pintas}"),
+                           (agua, f"Un tubo nuevo traería {misma}."), (caro, "El acueducto sale más caro que " + "la estrategia del río."),
+                           (zonas, f"Si cambia el calendario, se avisa a las {afectadas}."), (bot, f"SIAPABOT, por WhatsApp, {dudas}")):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text)])
+        for rule, text in ((rio, f"el río Santiago y el canal {pintas}"), (rio, f"La presa de {pintas} y el río Santiago"),
+                           (agua, f"«Pasando un par de semanas se tienen que limpiar las líneas con esta misma " + "agua»."),
+                           (zonas, f"El municipio lleva 840 mil litros diarios a {afectadas}."), (bot, "Pide tu pipa por WhatsApp con SIAPABOT.")):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+
     def test_rotation_end_passes_contract_dates_only(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "rotation-end")
         date = "31 de marzo de " + "2027"
