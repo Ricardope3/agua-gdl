@@ -1157,7 +1157,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 
 ## Count
 
-22 points: **20 fixed, 1 handed over, 1 not checked**; 13 sentences and 28 names **stand**. No pull request: the push to `main` was accepted.
+22 points: **21 fixed, 1 not checked**; 13 sentences and 28 names **stand**. No pull request: the push to `main` was accepted.
 
 | Point of the task | Status | Where, or why |
 |---|---|---|
@@ -1170,7 +1170,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 | The number of companies on the home page | fixed | H1 |
 | The leaflet's title, order and note, on the page | fixed | F1, F2, F3, F4, F5 |
 | The leaflet's title, order and note, on paper | fixed | P1, P2, P3, P4; the HTML |
-| The leaflet's printable files | handed over | `experiments/folleto/render.sh` needs macOS (its fonts and `sips`), which this machine doesn't have. The session that checks this work said on 31 December that it runs it on the owner's Mac. Not seen done from here: until the new files are on `main`, the images in that folder show the old chart |
+| The leaflet's printable files | fixed | `experiments/folleto/render.sh` needs macOS, so the session that checks this work ran it on the owner's Mac: commit 9852af2 on `main`. I looked at both images of that commit: the chart has the title, the order, the five figures and the note of the corrected HTML, the cover has its date, and nothing is cut off. `folleto.pdf` is not in git: not seen |
 | «Río abajo, en El Salto, Juanacatlán y Poncitlán» | fixed | C3, C17 |
 | The sampling «en 2019», and the official document nobody had opened | fixed | C4; opened: it gives no year for the sampling |
 | «El gobierno entregó la lista al gobierno federal» | fixed | C11 |
@@ -1255,4 +1255,4 @@ Read again at 18:16:32 UTC, after session 4's deploy: the same counts on the fiv
 - Why the figures under review are so high: not known. That they may be typing or unit slips is our inference, and the pages say so; SEMARNAT was asked for two of those reports, Zoltek's and Casa Cuervo's of 2013 (folio 340026700724526).
 - Sentences of /contamina that did not change and that I did not reread, because the task did not name them: ll. 167, 259, 261, 264, 265, 285 and 302. Of /folleto and the paper leaflet, only the metals chart was reread.
 
-FINISHED · on `main`: 2262647, e6e8228, b5e2a80, cd80ff0, 50a0c57, fe7f964, 73d77a4, 862964d · handed over: the leaflet's printable files, to the session with the owner's Mac (not seen done from here) · not checked: the IACHR's own resolution (403), Milenio's live page and *Toxics* on the publisher's page (403; both read elsewhere), and the unchanged sentences listed above
+FINISHED · on `main`: 2262647, e6e8228, b5e2a80, cd80ff0, 50a0c57, fe7f964, 73d77a4, 862964d; and 9852af2, the leaflet's printable files, by the session with the owner's Mac · not checked: the IACHR's own resolution (403), Milenio's live page and *Toxics* on the publisher's page (403; both read elsewhere), and the unchanged sentences listed above
