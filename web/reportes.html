@@ -1000,7 +1000,7 @@ if (window.top !== window.self) {
             <summary>Por municipio · % de colonias</summary>
             <ol id="munis-lista"></ol>
             <small class="munis-nota">Un municipio sin publicaciones no aparece; eso no quiere decir que tenga agua.</small>
-            <p>El porcentaje toma las colonias que cubre el tandeo del SIAPA —las que tienen zona asignada— y cuenta las que tienen publicaciones de medios o vecinos que dicen que no tenían agua, <span id="munis-al">hasta hoy</span>. Las colonias fuera del tandeo no se cuentan aquí.</p>
+            <p>El porcentaje toma las colonias que cubre el tandeo del SIAPA —las que tienen zona asignada— y cuenta las que tienen publicaciones de medios o vecinos que dicen que no tenían agua o que les llegaba en mal estado, <span id="munis-al">hasta hoy</span>. Las colonias fuera del tandeo no se cuentan aquí.</p>
           </details>
           <div id="top-box" hidden><p class="lv-h" id="top-h">Las que tienen más publicaciones</p><ol class="lv-top" id="top-reportes"></ol></div>
           <p class="note" id="estado" aria-live="polite">Cargando el mapa de colonias…</p>
@@ -2467,7 +2467,10 @@ if (window.top !== window.self) {
       renderMunicipios();
       renderSlices();
       const n = pubs.publicaciones.length, medios = pubs.publicaciones.filter((x) => x.fuente === "medio").length;
-      $("pruebas-nota").textContent = `El Gobierno de Jalisco prometió racionamientos «por máximo un día». Son ${plural(n, "publicación", "publicaciones")} del ${dateES(pubs.desde, true)} al ${dateES(pubs.actualizado, true)}: ${fmt(medios)} de medios, en sus notas y sus redes, y ${fmt(n - medios)} de vecinos con eco en redes. Toca una colonia para ver sus publicaciones. La promesa del «por máximo un día» aplica desde el inicio de la rotación, el 15 de octubre.`;
+      // «Por máximo un día» is the rotation's promise: say how many of the publications that give days are about absences that began before it.
+      const conDias = pubs.publicaciones.filter((x) => x.dias != null);
+      const antes = conDias.filter((x) => (x.desde || new Date(Date.parse(`${x.fecha}T12:00:00Z`) - x.dias * 864e5).toISOString().slice(0, 10)) < "2026-10-15").length;
+      $("pruebas-nota").textContent = `El Gobierno de Jalisco prometió racionamientos «por máximo un día». Son ${plural(n, "publicación", "publicaciones")} del ${dateES(pubs.desde, true)} al ${dateES(pubs.actualizado, true)}: ${fmt(medios)} de medios, en sus notas y sus redes, y ${fmt(n - medios)} de vecinos con eco en redes. Toca una colonia para ver sus publicaciones. La promesa del «por máximo un día» aplica desde el inicio de la rotación, el 15 de octubre: de las ${fmt(conDias.length)} publicaciones que dan días, al menos ${fmt(antes)} cuentan faltas de agua que empezaron antes.`;
       const ultimaBusqueda = pubs.busquedas && pubs.busquedas.length ? pubs.busquedas[pubs.busquedas.length - 1] : null;
       if (ultimaBusqueda) $("ultima-busqueda").textContent = dateES(ultimaBusqueda, true);
       // The bar splits the colonias by the most days their posts give, and doubles as the map's key.
@@ -2578,10 +2581,10 @@ if (window.top !== window.self) {
     // The list as a spreadsheet: every colonia shown (all of them, not only the first rows), with its municipio.
     function download() {
       const cell = (v) => /[",;\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-      const head = ["Colonia", "Municipio", "Código postal", "Días sin agua (lo más largo que se publicó)", "Fuentes distintas", "Medios", "Última publicación", "Enlace"];
+      const head = ["Colonia", "Municipio", "Código postal", "Días sin agua (lo más largo que se publicó)", "Fuentes distintas", "Medios", "Última publicación", "Enlace", "Comentarios"];
       const rows = listRows().map(({ e, f }) => {
         const p = f.properties;
-        return [nice(p.n), p.m, p.cp, e.dias ?? "", e.fuentes, e.medios, e.ultima, `https://aguagdl.com/reportes?${new URLSearchParams({ q: p.n, m: p.m, cp: p.cp })}`];
+        return [nice(p.n), p.m, p.cp, e.dias ?? "", e.fuentes, e.medios, e.ultima, `https://aguagdl.com/reportes?${new URLSearchParams({ q: p.n, m: p.m, cp: p.cp })}`, e.comentarios];
       });
       const csv = "﻿" + [head, ...rows].map((r) => r.map((v) => cell(String(v))).join(",")).join("\r\n");
       const a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: weekOnly ? "colonias-una-semana-o-mas-sin-agua.csv" : "colonias-sin-agua.csv" });
@@ -2708,11 +2711,11 @@ if (window.top !== window.self) {
         atEnd() ? "lo más reciente" : `día ${at + 1} de ${DAYS.length}`);
       const n = el("span", { class: "n" }, fmt(d.total));
       // Every colonia ever reported up to that day, those that reached a week, and those still complaining.
-      const week = !d.week ? [] : d.total === 1 ? [", llegó a una semana o más"] : d.week === 1 ? [", una llegó a una semana o más"]
-        : [", ", el("span", { class: "w" }, fmt(d.week)), " llegaron a una semana o más"];
+      const week = !d.week ? [] : d.total === 1 ? [", llegó a una semana o más sin agua"] : d.week === 1 ? [", una llegó a una semana o más sin agua"]
+        : [", ", el("span", { class: "w" }, fmt(d.week)), " llegaron a una semana o más sin agua"];
       const active = [...evNow.values()].filter((e) => stateOf(e) === "activa").length;
       $("tl-cuenta").replaceChildren(`Al ${dateES(iso, true)}: `, n,
-        ` ${d.total === 1 ? "colonia con publicaciones que dicen" : "colonias con publicaciones que dicen"} que no tenían agua`, ...week, `; ${fmt(active)} con quejas de los últimos ${ACTIVE} días. `,
+        ` ${d.total === 1 ? "colonia con publicaciones que dicen" : "colonias con publicaciones que dicen"} que no tenían agua o que les llegaba en mal estado`, ...week, `; ${fmt(active)} con quejas de los últimos ${ACTIVE} días. `,
         at && d.total > prev ? el("span", { class: "tl-new" }, `+${fmt(d.total - prev)} ese día`) : "");
       $("tl-clave").replaceChildren(...STEPS.map(([s, w], k) => el("li", {}, el("span", { class: s ? "sw" : "sw nodays", style: `--c:var(--s${s})` }), w, " ", el("b", {}, fmt(d.sev[k])))));
       chart.setAttribute("aria-valuemax", String(DAYS.length - 1));
