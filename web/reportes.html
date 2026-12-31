@@ -1436,10 +1436,11 @@ if (window.top !== window.self) {
       posts.sort((a, b) => impactOf(b) - impactOf(a) || (b.fuente === "medio") - (a.fuente === "medio") || b.fecha.localeCompare(a.fecha) || ecoOf(b) - ecoOf(a));
       const dias = posts.reduce((m, p) => p.dias != null && (m == null || p.dias > m) ? p.dias : m, null);
       // The label sits beside the headline, so it counts only who says what the headline says: the posts
-      // that give that number of days or, without days, the ones about missing water.
+      // that give that number of days or, without days, the ones about missing water. The comments on
+      // one post count as one voice: we don't keep who wrote them.
       const falta = posts.filter((p) => !p.calidad);
       const pool = dias != null ? posts.filter((p) => p.dias === dias) : falta.length ? falta : posts;
-      const voices = new Set(pool.map((p) => sourceOf(p, byUrl))).size;
+      const voices = new Set(pool.map((p) => p.tipo === "comentario" ? "h:" + p.en.url : sourceOf(p, byUrl))).size;
       out.set(k, {
         posts,
         dias,
