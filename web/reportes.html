@@ -865,9 +865,11 @@ if (window.top !== window.self) {
   const quien = (q) => q.tipo === "comentario" ? (q.red === "x" ? "Respuesta en X" : /tiktok\.com\//.test(q.url) ? "Comentario en TikTok" : "Comentario en Facebook") : q.fuente === "medio" || q.quien ? q.quien : "Vecina o vecino";
   const impactOf = (p) => !!(p.bloqueo && (p.vista || p.captura || (p.en && p.en.vista)));
   const zonaDe = (p) => { const M = window.aguaMapa, ls = M.zonesOf(p.l || ""); return ls.length ? ls : M.zones(p).main; };
+  // aMedias: the publication that reports the return says the supply was low or on and off.
+  const aMedias = (e) => e.regreso.parcial ? ", poca o por ratos" : "";
   // What the publications say about now; silence never means the water came back.
   const ahora = (e) => !e ? ["calma", "Nadie ha publicado que falte el agua aquí. Eso no significa que haya agua."]
-    : e.regreso && e.regreso.fecha > e.queja ? ["calma", `Una publicación del ${fecha(e.regreso.fecha)} dice que el agua regresó el ${fecha(e.regreso.regreso)}.`]
+    : e.regreso && e.regreso.fecha > e.queja ? ["calma", `Una publicación del ${fecha(e.regreso.fecha)} dice que el agua regresó el ${fecha(e.regreso.regreso)}${aMedias(e)}.`]
     : edad(e.ultima) <= 3 ? ["activa", `Hay quejas de los últimos 3 días: la más reciente del ${fecha(e.ultima)}.`]
     : edad(e.ultima) <= 7 ? ["reciente", `La última queja es del ${fecha(e.ultima)}, hace ${edad(e.ultima)} días.`]
     : ["vieja", e.posts.every((p) => p.calidad) ? `Sin quejas nuevas desde el ${fecha(e.ultima)}. Las que hay son por la calidad del agua.` : `Sin quejas nuevas desde el ${fecha(e.ultima)}. No sabemos si el agua regresó: si no tienes, repórtalo.`];
@@ -1540,11 +1542,13 @@ if (window.top !== window.self) {
     };
     // The water is back when a newer publication says so (strictly after the latest complaint).
     const back = (e) => e.regreso && e.regreso.fecha > e.queja;
+    // aMedias: the publication that reports the return says the supply was low or on and off.
+    const aMedias = (e) => e.regreso.parcial ? ", poca o por ratos" : "";
     // srcOf: how many sources a colonia has or, when only comments name it, how many comments.
     const srcOf = (e) => e.fuentes ? plural(e.fuentes, "fuente", "fuentes") : plural(e.comentarios, "comentario", "comentarios");
     // sinDias: the headline when no publication gives days; some colonias only have complaints of how the water arrives.
     const sinDias = (e) => e.posts.every((p) => p.calidad) ? "Quejas por la calidad del agua" : "Sin agua, sin días contados";
-    const evLine = (e) => back(e) ? `El agua regresó el ${dateES(e.regreso.regreso)}, según una publicación · ${srcOf(e)}` : stateOf(e) === "vieja" ? `Sin publicaciones nuevas desde el ${dateES(e.ultima)} · ${srcOf(e)}` : e.dias != null ? `Hasta ${daysWord(e.dias)} sin agua · ${srcOf(e)}` : `${sinDias(e)} · ${srcOf(e)}`;
+    const evLine = (e) => back(e) ? `El agua regresó el ${dateES(e.regreso.regreso)}${aMedias(e)}, según una publicación · ${srcOf(e)}` : stateOf(e) === "vieja" ? `Sin publicaciones nuevas desde el ${dateES(e.ultima)} · ${srcOf(e)}` : e.dias != null ? `Hasta ${daysWord(e.dias)} sin agua · ${srcOf(e)}` : `${sinDias(e)} · ${srcOf(e)}`;
     let closedAt = 0;
     // One canvas for the colonias and the dots over them: a second canvas on top would take their clicks.
     const colRenderer = L.canvas({ padding: 0.5 });
@@ -2210,12 +2214,13 @@ if (window.top !== window.self) {
         : el("span", { class: s ? "sevb" : "sevb nodays", style: sevVars(s) }, s ? daysWord(e.dias) : "sin días");
       // Once a week has passed without new publications, the days are told in the past.
       const old = stateOf(e) === "vieja";
-      const head = el("p", { class: "ev-head" }, badge, el("strong", {}, back ? `El agua regresó el ${dateES(e.regreso.regreso, true)}, según una publicación` : s ? `${old ? "Llegó a" : "Hasta"} ${daysWord(e.dias)} sin agua` : sinDias(e)), el("span", { class: "ev-tier" }, TIERS[e.tier - 1]));
+      // The tier says who gives the days, so a return goes without it: «Lo dice…» names who reports it.
+      const head = el("p", { class: "ev-head" }, badge, el("strong", {}, back ? `El agua regresó el ${dateES(e.regreso.regreso, true)}${aMedias(e)}, según una publicación` : s ? `${old ? "Llegó a" : "Hasta"} ${daysWord(e.dias)} sin agua` : sinDias(e)), back ? null : el("span", { class: "ev-tier" }, TIERS[e.tier - 1]));
       // The post that gives the counted days goes first, and the card names it up front.
       const giver = back ? e.regreso : e.posts.find((p) => p.dias != null && p.dias === e.dias);
       const ordered = giver ? [giver, ...e.posts.filter((p) => p !== giver)] : e.posts;
       const gives = (p) => p.tipo === "comentario" ? `un comentario de ${p.red === "x" ? "X" : /tiktok\.com\//.test(p.url) ? "TikTok" : "Facebook"}` : p.fuente === "medio" ? (p.red === "web" ? `una nota de ${p.quien}` : p.quien) : `una publicación de vecinos en ${p.red === "x" ? "X" : /tiktok\.com\//.test(p.url) ? "TikTok" : "Facebook"}`;
-      const src = [e.fuentes ? plural(e.fuentes, "fuente", "fuentes distintas") : null, e.comentarios ? plural(e.comentarios, "comentario", "comentarios") : null, e.medios ? (e.medios === 1 ? "lo reporta un medio" : `lo reportan ${e.medios} medios`) : null, back && s ? `antes: hasta ${daysWord(e.dias)} sin agua` : null, old ? `sin publicaciones nuevas desde el ${dateES(e.ultima, true)}` : `la más reciente del ${dateES(e.ultima, true)}`].filter(Boolean).join(" · ");
+      const src = [e.fuentes ? plural(e.fuentes, "fuente", "fuentes distintas") : null, e.comentarios ? plural(e.comentarios, "comentario", "comentarios") : null, e.medios ? (back ? plural(e.medios, "medio", "medios") : e.medios === 1 ? "lo reporta un medio" : `lo reportan ${e.medios} medios`) : null, back && s ? `antes: hasta ${daysWord(e.dias)} sin agua` : null, old ? `sin publicaciones nuevas desde el ${dateES(e.ultima, true)}` : `la más reciente del ${dateES(e.ultima, true)}`].filter(Boolean).join(" · ");
       const list = el("ol", { class: "posts" }, ...ordered.map(post));
       const box = el("div", { class: "ev" }, head,
         giver ? el("p", { class: "ev-src" }, "Lo dice ", el("a", { href: giver.url, target: "_blank", rel: "noopener nofollow" }, `${gives(giver)}, ${dateES(giver.fecha, true)}`), ".") : null,
@@ -2856,7 +2861,7 @@ if (window.top !== window.self) {
       list.replaceChildren(...options.map((f, i) => {
         const p = f.properties;
         const c = byKey.get(keyOf(p)), stale = staleByKey.get(keyOf(p)), e = ev.get(keyOf(p));
-        const said = e ? ` · publicaciones: ${back(e) ? `el agua regresó el ${dateES(e.regreso.regreso)}` : e.dias != null ? `hasta ${daysWord(e.dias)} sin agua` : sinDias(e).toLowerCase()}` : "";
+        const said = e ? ` · publicaciones: ${back(e) ? `el agua regresó el ${dateES(e.regreso.regreso)}${aMedias(e)}` : e.dias != null ? `hasta ${daysWord(e.dias)} sin agua` : sinDias(e).toLowerCase()}` : "";
         const current = c ? ` · ${statusLabel(c).toLowerCase()} en 24 h` : stale ? " · sin reportes nuevos en 24 h" : summary && !e ? " · sin reportes en 72 h (no sabemos)" : "";
         const li = el("li", { role: "option", id: `op-${i}`, "aria-selected": "false" }, el("strong", {}, p.n),
           el("span", { class: "sub" }, `${muniES(p.m)}${p.cp ? ` · C.P. ${p.cp}` : ""}${said}${current}`));
