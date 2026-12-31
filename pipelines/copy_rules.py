@@ -335,7 +335,7 @@ KNOWN_ERRORS = [
     dict(id="adn-grupo-de-control",
          bad='El estudio de la UdeG halló daño genético en los grupos expuestos frente al grupo de control.', good='El estudio de la UdeG halló daño genético frente a células de sangre no expuestas.',
          wrong=r"frente (?:al|a un) grupo de control", near=r"\badn\b|genetic|genotox|udeg", ok=r"registro de correcciones",
-         msg="the negative control was unexposed blood cells, not a group of people (Toxics 2025, doi 10.3390/toxics13100887, section 2.5)",
+         msg="the paper names no control group: its negative control is «unexposed blood cells» (Toxics 2025, doi 10.3390/toxics13100887, section 2.5)",
          found="31 Dec 2026 (/contamina)"),
 ]
 
