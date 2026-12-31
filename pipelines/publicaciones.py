@@ -254,9 +254,10 @@ def validate(doc):
         if "bloqueo" in p and p["bloqueo"] is not True:
             fail(where, "bloqueo", p["bloqueo"], "true or absent", "set true or remove the field")
         # The other side, always as the source's own claim, never our conclusion:
-        # regreso: the day the source says the water came back; parcial: the source describes
-        # low or intermittent supply rather than a cut; causa: a non-SIAPA cause or system the
-        # source names; calidad: water quality (smell, color, sediment), not absence.
+        # regreso: the day the source says the water came back, left out when it also says it
+        # went away again; parcial: the source describes low or intermittent supply rather than
+        # a cut; causa: a non-SIAPA cause or system the source names; calidad: water quality
+        # (smell, color, sediment), not absence.
         if "regreso" in p:
             r = date(p.get("regreso"), where, "regreso")
             if not r or (since and r < since) or (d and r > d):
@@ -574,7 +575,7 @@ SCHEMA = [
     ("desde", "date", "no", "<= fecha", "day the source says the cut began"),
     ("bloqueo", "true", "no", "true or absent", "a street blockade"),
     ("de", "str", "no", "https url; medio only", "the post a news story retells; counted as one source"),
-    ("regreso", "date", "no", "desde..fecha", "day the source says the water came back (its claim)"),
+    ("regreso", "date", "no", "desde..fecha", "day the source says the water came back (its claim); absent if it says it left again"),
     ("parcial", "true", "no", "true or absent", "low or intermittent supply, per the source"),
     ("calidad", "true", "no", "true or absent", "quality-only complaint (smell, color, sediment)"),
     ("causa", "str", "no", "1-80 chars", "the non-SIAPA cause the source names"),
