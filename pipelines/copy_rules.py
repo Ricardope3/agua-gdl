@@ -282,6 +282,16 @@ KNOWN_ERRORS = [
          wrong=r"\b(?:63|37) ?% (?:del area|de su (?:area|superficie))|\b63 y 37 ?%", near=r"chapalita",
          msg="those shares left out the 79 % of Chapalita outside every zone SIAPA draws: of the whole colonia, 13 % is in zone 6 and 8 % in zone 5 (f in colonias_siapa.topo.json; same error on 13 more split colonias)",
          found="24 Dec 2026 (/colonia, /avisos)"),
+    dict(id="dia-n-de-168",
+         bad='`Día ${day} de 168 de la rotación`', good='`Día ${day} desde el 15 de octubre`',
+         wrong=r"\bdia\b.{1,24}\bde (?:los )?168\b|\bde (?:los )?168 dias\b",
+         msg="168 days run to 31 March 2027, our assumption: SIAPA says «hasta marzo de 2027». Count from 15 October and give no total",
+         found="4 Nov 2026; still on /noticias 31 Dec 2026"),
+    dict(id="54-del-gobierno",
+         bad='el gobierno dice haber recuperado el 54% del caudal perdido por el cierre de Las Pintas', good='los dos equipos «aportan mil 360 litros por segundo», según el gobernador; Publimetro lo pone en 54%',
+         wrong=r"\b(?:gobierno|gobernador|lemus|siapa)\b[^.;]{0,60}\b54 ?(?:%|por ciento)|\b54 ?(?:%|por ciento)[^.;]{0,80}\b(?:gobierno|gobernador|lemus|siapa)\b", near=r"\brecuper", ok=r"publimetro",
+         msg="the governor gave 1,360 l/s; the 54 % is Publimetro's",
+         found="29 Nov 2026; still on /noticias 31 Dec 2026"),
 ]
 
 
