@@ -4,9 +4,9 @@ Session 3 of the corrections of 31 December 2026. Every sentence added or change
 
 - Pages: `web/contamina.html`, `web/folleto.html`, `experiments/folleto/folleto.html`, two notes of `web/contamina-nestle.html`, one number of `web/index.html`, one sentence of `web/antisionismo.html`, six entries of `web/correcciones.html`.
 - This file is on `claude/amazing-cray-v189mz`, the only branch besides `main` that this session may push to. It is not on `main` or on the site.
-- A script wrote this file from the pages and the sources saved in this session. It takes each sentence and its line from the page, and it compared 147 of the 157 quotes with the saved document, at the page cited: it stops if a quote isn't there word for word (it ignores only spaces, line breaks and end-of-line hyphens) or if a changed sentence has no row. The other 10 are from SIAPA's letter DG-135/2026, a scan without text: read on the page images.
+- A script wrote this file from the pages and the sources saved in this session. It takes each sentence and its line from the page, and it compared 152 of the 162 quotes with the saved document, at the page cited: it stops if a quote isn't there word for word (it ignores only spaces, line breaks and end-of-line hyphens) or if a changed sentence has no row. The other 10 are from SIAPA's letter DG-135/2026, a scan without text: read on the page images.
 - Every other PDF cited has digital text. Lists of table rows are written with « | » between cells.
-- Line numbers are those of `main` at 702e4e5. In `web/correcciones.html`, other sessions' entries stand between mine.
+- Line numbers are those of `main` at 8a7ed78. In `web/correcciones.html`, other sessions' entries stand between mine.
 - To repeat the figures: `python3 experiments/contamina-nestle/empresas.py --check` (the pages against the CSV) and `pruebas/origen.py` (the CSV against SEMARNAT's own workbooks; its first lines say how).
 
 ## Where the kilos come from
@@ -425,9 +425,12 @@ ok: 96 rows, sentences and counts match
 - **Page and line:** `web/contamina.html`, l. 254 (before: l. 218 of 517d286)
 - **Before:**
   - 6 de cada 10 litros venían de Chapala antes del cierre: 44% por el acueducto y 19% por el «sistema antiguo», el que el SIAPA dejó de usar, según estimaciones del especialista Juan Pablo Macías con datos del SIAPA (El Informador).
+  - Un estudio académico da cifras parecidas: «Entre 2017 y 2022, el SIAPA suministraba un promedio de 10.1 m³/s: 6.3 de Chapala, 2.8 de pozos y manantiales y 1.1 de la presa Calderón», y extraía en promedio 5.0 m³/s por el acueducto y 1.8 m³/s del sistema del río Santiago (McCulligh, Revista de El Colegio de San Luis, 2024).
 - **Now:**
   - 6 de cada 10 litros venían de Chapala antes del cierre: 44% por el acueducto y 19% por el «sistema antiguo», el que se suspendió en octubre, según estimaciones del especialista Juan Pablo Macías con datos del SIAPA (El Informador).
   - En noviembre volvió a usarse en parte: el día 17 entró en funcionamiento el segundo equipo de bombeo de Las Pintas y, según el gobernador, los dos aportaban mil 360 de los cerca de 2 mil 500 litros por segundo que se dejaron de conducir (Publimetro, Crónica Jalisco).
+  - El 14 de diciembre, el gobernador dijo que ya se habían recuperado 2 mil 100 de los 2 mil 500 (Excélsior).
+  - Un estudio académico da cifras parecidas a las de antes del cierre: «Entre 2017 y 2022, el SIAPA suministraba un promedio de 10.1 m³/s: 6.3 de Chapala, 2.8 de pozos y manantiales y 1.1 de la presa Calderón», y extraía en promedio 5.0 m³/s por el acueducto y 1.8 m³/s del sistema del río Santiago (McCulligh, Revista de El Colegio de San Luis, 2024).
 - **Source:** [El Informador, 7 Oct 2026](https://www.informador.mx/jalisco/chapala-aporta-6-de-cada-10-litros-asi-se-distribuye-el-agua-en-guadalajara-ante-la-rotacion-por-el-cierre-del-sistema-antiguo-20261007-0073.html). Opened 31 Dec 2026, 12:36:09 UTC: live page, saved and read.
   - Exact words: «el Sistema Antiguo aporta 2.36 metros cúbicos por segundo (m³/s) para la ciudad, lo que representa el 19% del caudal total»
 - **Source:** [Publimetro, 17 Nov 2026](https://www.publimetro.com.mx/jalisco/2026/11/17/jalisco-recupera-54-del-caudal-perdido-al-activar-segundo-bombeo-en-las-pintas/). Opened 31 Dec 2026, 12:31:03 UTC: live page, saved and read.
@@ -435,13 +438,18 @@ ok: 96 rows, sentences and counts match
   - Exact words: «El gobernador Pablo Lemus Navarro informó que los dos equipos aportan mil 360 litros por segundo, de los aproximadamente dos mil 500 que se dejaron de conducir cuando se suspendió el sistema anterior.»
 - **Source:** [Crónica Jalisco, 18 Nov 2026](https://www.cronica.com.mx/jalisco/bienestar/2026/11/18/lemus-preve-reducir-tandeos-de-agua-en-diciembre-con-recuperacion-de-bombeo/). Opened 31 Dec 2026, 12:36:09 UTC: live page, saved and read.
   - Exact words: «el primer sistema de bombeo fue encendido hace ocho días y permitió recuperar 680 L/s, mientras que el segundo comenzó a operar este martes 17 de noviembre, con otros 680 L/s.»
+- **Source:** [Excélsior, «14 de diciembre de 2026 - 14:50 Hrs»](https://www.excelsior.com.mx/nacional/jalisco-inicia-eliminacion-tandeos-agua-area-metropolitana-guadalajara). Opened 31 Dec 2026, 19:03:21 UTC: live page, saved and read.
+  - Exact words: «el mandatario detalló que se han recuperado 2 mil 100 de los 2 mil 500 litros por segundo que dejaron de recibirse tras el cierre de la presa de Las Pintas el pasado 6 de octubre»
+- **Source:** [McCulligh, Revista de El Colegio de San Luis, 2024, doi 10.21696/rcsl142520241568 (PDF)](https://revista.colsan.edu.mx/index.php/COLSAN/article/download/1568/1608), PDF p. 15. Opened 31 Dec 2026, 14:11:59 UTC: live PDF on the journal's site, saved; text read at the page cited.
+  - Exact words: «Entre 2017 y 2022, el SIAPA suministraba un promedio de 10.1 m3/s: 6.3 de Chapala, 2.8 de pozos y manantiales y 1.1 de la presa Calderón»
+  - Exact words: «Entre 2017 y 2022, el SIAPA extraía un promedio de 5.0 m3/s por el acueducto y 1.8 m3/s del sistema del río Santiago»
 - **Figures:** Sum:
 
   ```text
   680 + 680 = 1,360
   ```
 
-- **Note:** «Aportaban»: it is the governor's figure of 17 November, not today's. The last sentence of this item, from McCulligh (2024), did not change: see «Checked and left as they were».
+- **Note:** Both figures, of 17 November and of 14 December, are the governor's, each with its date. The second is water «recovered»: the story doesn't say that all of it comes through Las Pintas, and neither does the page ([Crónica Jalisco, 15 Dec](https://www.cronica.com.mx/jalisco/guadalajara/2026/12/15/reduce-siapa-los-dias-de-rotacion-del-agua-siete-zonas-tendran-menos-suspensiones/), opened 19:02:58 UTC, also credits wells and the plants of Toluquilla and San Gaspar). McCulligh's sentence only gained «a las de antes del cierre», so that nobody compares it with December's figure; the study's two parts, 5.0 and 1.8, add up to 6.8 and not to its 6.3 for Chapala.
 
 ### C17. Where the old system takes its water
 
@@ -467,6 +475,7 @@ ok: 96 rows, sentences and counts match
   - A mediados de octubre, el director del SIAPA hablaba de al menos 72 puntos en el recorrido del canal (SDP Noticias).
   - El 27 de octubre, El Informador publicó que ya eran 150 en el sistema antiguo, 50 de ellas inhabilitadas, según el director de la Comisión Estatal del Agua (CEA) (El Informador); un día después, según el comunicado de la Presidencia, el director general de la Conagua informó de «150 descargas irregulares, de las cuales ya se clausuraron 80» (Presidencia).
   - A principios de diciembre, la CEA reportaba haber atendido alrededor del 80% de las 158 detectadas (El Informador).
+  - El día 14, un subsecretario de la Secretaría de Infraestructura y Obra Pública (SIOP) aseguró que «Ya no hay descargas sanitarias en Las Pintas», gracias a obras provisionales, mientras se construyen los colectores (El Informador).
 - **Source:** [SDP Noticias, 14 Oct 2026](https://www.sdpnoticias.com/estados/jalisco/jalisco-apunta-a-descargas-domiciliarias-e-industriales-por-la-contaminacion-del-agua/). Opened 31 Dec 2026, 12:31:04 UTC: live page, saved and read.
   - Exact words: «De acuerdo con Ismael Jáuregui, director del Sistema Intermunicipal de los Servicios de Agua Potable y Alcantarillado (SIAPA), se han detectado al menos 72 puntos de descargas irregulares en el recorrido que sigue el canal de Las Pintas»
 - **Source:** [El Informador, 27 Oct 2026](https://www.informador.mx/jalisco/agua-crecen-descargas-residuales-en-las-pintas-20261027-0020.html). Opened 31 Dec 2026, 12:31:03 UTC: live page, saved and read.
@@ -478,6 +487,11 @@ ok: 96 rows, sentences and counts match
   - Exact words: «Aseguró que con estas obras se atiende la problemática de calidad del agua»
 - **Source:** [El Informador, 3 Dec 2026](https://www.informador.mx/jalisco/mejora-de-calidad-del-agua-es-gracias-a-decisiones-tomadas-tandeos-se-reduciran-a-partir-del-15-de-diciembre-lemus-20261203-0126.html). Opened 31 Dec 2026, 12:36:24 UTC: live page, saved and read.
   - Exact words: «La CEA reportó que había atendido alrededor del 80% de las 158 detectadas.»
+- **Source:** [El Informador, «14 de diciembre de 2026 - 13:32 hs»](https://www.informador.mx/jalisco/siop-frena-descargas-irregulares-en-el-canal-de-las-pintas-siguen-trabajos-de-colectores-20261214-0109.html). Opened 31 Dec 2026, 19:01:44 UTC: live page, saved and read.
+  - Exact words: «José María Goya Carmona, subsecretario de Infraestructura Social de la SIOP, confirmó que frenaron las descargas irregulares de aguas residuales que llegaban al canal de Las Pintas»
+  - Exact words: «Ya no hay descargas sanitarias en Las Pintas»
+  - Exact words: «Eso se logró controlar a través de estas obras provisionales, y a la par»
+  - Exact words: «seguimos avanzando con la construcción de los colectores»
 - **Note:** The officials named in the quotes are public servants, quoted in their posts. The Presidencia page has no quotation marks there: the words are the communiqué's account of what Conagua's director general reported, and the page says «según el comunicado».
 
 ### C19. Which companies: the concrete firm, the complaints
@@ -936,7 +950,7 @@ ok: 96 rows, sentences and counts match
 
 ### K1. Entry on the boy's age, Mekorot and Ciel
 
-- **Page and line:** `web/correcciones.html`, l. 4 (new)
+- **Page and line:** `web/correcciones.html`, l. 8 (new)
 - **Before:** nothing
 - **Now:**
   - En /contamina decíamos que el niño por el que la CNDH dirigió la Recomendación 12/2010 tenía 9 años; la CNDH escribió «menor de 9 años de edad».
@@ -947,7 +961,7 @@ ok: 96 rows, sentences and counts match
 
 ### K2. Entry on the table
 
-- **Page and line:** `web/correcciones.html`, l. 11 (new)
+- **Page and line:** `web/correcciones.html`, l. 15 (new)
 - **Before:** nothing
 - **Now:**
   - En /contamina rehicimos la tabla de empresas con el RETC verificado de la Semarnat, de 2004 a 2024.
@@ -971,7 +985,7 @@ ok: 96 rows, sentences and counts match
 
 ### K3. Entry on the leaflet
 
-- **Page and line:** `web/correcciones.html`, l. 12 (new)
+- **Page and line:** `web/correcciones.html`, l. 16 (new)
 - **Before:** nothing
 - **Now:**
   - En /folleto y en el folleto para imprimir cambió la gráfica de metales y cianuro.
@@ -991,11 +1005,12 @@ ok: 96 rows, sentences and counts match
 
 ### K4. Entry on Las Pintas
 
-- **Page and line:** `web/correcciones.html`, l. 13 (new)
+- **Page and line:** `web/correcciones.html`, l. 17 (new)
 - **Before:** nothing
 - **Now:**
   - En /contamina corregimos lo de Las Pintas.
   - El sistema antiguo volvió a usarse en parte en noviembre.
+  - Faltaba lo que el Gobierno de Jalisco dijo el 14 de diciembre: que ya se habían recuperado 2 mil 100 de los 2 mil 500 litros por segundo perdidos con el cierre y que ya no había descargas sanitarias en Las Pintas, gracias a obras provisionales.
   - Las 150 descargas irregulares las informó el director de la Comisión Estatal del Agua, y un día después el de la Conagua, no «las autoridades» en general; /noticias decía lo mismo y también cambió.
   - Quitamos «Ninguna empresa ha sido señalada oficialmente por Las Pintas»: el 9 de septiembre, El Informador publicó que Tlaquepaque clausuró una concretera por derramar desechos hacia el Arroyo Seco.
   - Y Poncitlán no está río abajo de El Salto: ahí está la presa de donde sale el agua del sistema antiguo.
@@ -1003,7 +1018,7 @@ ok: 96 rows, sentences and counts match
 
 ### K5. Entry on the REUDAC, CIATEJ and the recommendations
 
-- **Page and line:** `web/correcciones.html`, l. 14 (new)
+- **Page and line:** `web/correcciones.html`, l. 18 (new)
 - **Before:** nothing
 - **Now:**
   - En /contamina quitamos que el Gobierno de Jalisco muestreó las descargas del REUDAC en 2019 y que ya había entregado la lista al Gobierno federal: el documento no da la fecha del muestreo, y El Informador solo publicó que los hallazgos se reportarían esa semana.
@@ -1013,7 +1028,7 @@ ok: 96 rows, sentences and counts match
 
 ### K6. Entry on health
 
-- **Page and line:** `web/correcciones.html`, l. 15 (new)
+- **Page and line:** `web/correcciones.html`, l. 19 (new)
 - **Before:** nothing
 - **Now:**
   - En la parte de salud de /contamina, decíamos que el estudio de la UdeG comparó a los habitantes con un «grupo de control»; el artículo habla de células de sangre no expuestas.
@@ -1114,7 +1129,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 
 ## Checked and left as they were
 
-28 sentences of /contamina, and the 28 names marked «Sí» under REUDAC. They hold, so they did not change. With the rows above, that is every sentence of the page that states a fact: what has no entry is headings, demands, the thanks of l. 297 and the page's stance.
+27 sentences of /contamina, and the 28 names marked «Sí» under REUDAC. They hold, so they did not change. With the rows above, that is every sentence of the page that states a fact: what has no entry is headings, demands, the thanks of l. 297 and the page's stance.
 
 - **`web/contamina.html`, l. 156:** El agua de Guadalajara viene sobre todo del Lago de Chapala y de la parte alta del Río Santiago.
   - Source: [El Informador, 7 Oct 2026](https://www.informador.mx/jalisco/chapala-aporta-6-de-cada-10-litros-asi-se-distribuye-el-agua-en-guadalajara-ante-la-rotacion-por-el-cierre-del-sistema-antiguo-20261007-0073.html). Opened 31 Dec 2026, 12:36:09 UTC.
@@ -1128,12 +1143,6 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
   - Source: [CNDH, Recomendación 134/2022, 30 June 2022 (PDF, 204 pages)](https://www.cndh.org.mx/sites/default/files/documentos/2022-07/REC_2022_134.pdf#page=16), PDF p. 16. Opened 31 Dec 2026, 12:31:06 UTC.
     - Exact words: «ya que cuenta con sólo tres inspectores en materia de industria para esa Delegación»
   - Note: True for 2022, and the sentence says 2022. Profepa's answer of 18 December 2026 to our request 340024400185026 gives two inspectors in Jalisco as of 20 November 2026, one of them posted at the airport (read in our transcription of the scan, not on its page image). Not added: outside this task.
-
-- **`web/contamina.html`, l. 254:** Un estudio académico da cifras parecidas: «Entre 2017 y 2022, el SIAPA suministraba un promedio de 10.1 m³/s: 6.3 de Chapala, 2.8 de pozos y manantiales y 1.1 de la presa Calderón», y extraía en promedio 5.0 m³/s por el acueducto y 1.8 m³/s del sistema del río Santiago (McCulligh, Revista de El Colegio de San Luis, 2024).
-  - Source: [McCulligh, Revista de El Colegio de San Luis, 2024, doi 10.21696/rcsl142520241568 (PDF)](https://revista.colsan.edu.mx/index.php/COLSAN/article/download/1568/1608), PDF p. 15. Opened 31 Dec 2026, 14:11:59 UTC.
-    - Exact words: «Entre 2017 y 2022, el SIAPA suministraba un promedio de 10.1 m3/s: 6.3 de Chapala, 2.8 de pozos y manantiales y 1.1 de la presa Calderón»
-    - Exact words: «Entre 2017 y 2022, el SIAPA extraía un promedio de 5.0 m3/s por el acueducto y 1.8 m3/s del sistema del río Santiago»
-  - Note: The study's two parts, 5.0 and 1.8, add up to 6.8 and not to its 6.3 for Chapala. That is in the study; the page doesn't remark on it.
 
 - **`web/contamina.html`, l. 256:** El SIAPA reconoció que desde diciembre de 2025 empeoró la calidad del agua que entra al canal Las Pintas (Expansión).
   - Source: [Expansión Política, 7 Oct 2026](https://politica.expansion.mx/estados/2026/10/07/guadalajara-tendra-menos-agua-por-seis-meses-crisis). Opened 31 Dec 2026, 12:36:08 UTC.
@@ -1289,7 +1298,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 
 ## Count
 
-25 points: **24 fixed, 1 not checked**; 28 sentences and 28 names **stand**.
+26 points: **25 fixed, 1 not checked**; 27 sentences and 28 names **stand**.
 
 | Point of the task | Status | Where, or why |
 |---|---|---|
@@ -1318,6 +1327,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 | Found while rereading: the boy's age, «9 años», on /contamina | fixed | C26 |
 | Found while rereading: «acuerdos» with Mekorot, on /contamina and /antisionismo | fixed | C30, A1 |
 | Found while rereading: Ciel's note cited a front page that no longer says it, on /folleto | fixed | F6 |
+| Found while rereading: what the government said about Las Pintas on 14 December was missing, on /contamina | fixed | C16, C18 |
 
 ## Where these figures differ from the ones the task gave
 
@@ -1331,6 +1341,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 
 - `web/contamina-nestle.html`, two sentences: they explained /contamina's old 82.60 kg and /folleto's old raw total, and neither exists now.
 - Three claims found wrong or out of date while rereading: the boy's age and Mekorot's agreements on /contamina (the second also on /antisionismo), and the note on Ciel on /folleto. Each has its row.
+- What the government said about Las Pintas on 14 December, which /contamina lacked: in the rows on the old system and on the irregular discharges.
 - `experiments/contamina-nestle/empresas.py` writes the tables of both pages and the paper chart from the CSV, and `scripts/check.sh` runs its `--check`. It replaces `experiments/folleto/top_metales.py`.
 - `pipelines/copy_rules.py`: eleven rules, so that the old claims can't come back.
 
@@ -1345,56 +1356,59 @@ Read whole. Only the metals chart and the note on Ciel changed.
 
 ## The same claims on pages of other sessions
 
-- `web/exige.html`, l. 347, not edited here: «El sistema que se cerró en octubre recibe descargas…». Part of it has pumped again since November (sources: the rows on the old system).
+- `web/exige.html`, l. 347: «El sistema que se cerró en octubre recibe descargas…», though part of it has pumped again since November. Another session corrected it (d2343e2).
 - `web/noticias.html`, l. 712, a heading that gave the 150 discharges to «las autoridades»: another session corrected it (ad93efc).
 
 ## Checks
 
-- `scripts/check.sh` on `main` at 702e4e5 plus this folder, 31 December, 18:58:26 UTC, last line: `PASS: all 36 checks in 72s (default)`. It also passed before each push: on 862964d (17:54:59 UTC) and on bee4987 (18:38:46 UTC). The Go integration tests need a database and skip in that run.
-- On GitHub, `test`, `docker` and `Workers Builds: agua-gdl`, all `success` on 862964d, bee4987, ad93efc and 702e4e5.
+- `scripts/check.sh`, last line before the last push (8a7ed78, 31 December, 19:05 UTC): `PASS: all 36 checks in 92s (default)`. It also passed before the other two: on 862964d (17:54:59 UTC) and on bee4987 (18:38:46 UTC). The Go integration tests need a database and skip in that run.
+- On GitHub, `test`, `docker` and `Workers Builds: agua-gdl`, all `success` on 862964d, bee4987, ad93efc, 702e4e5 and 8a7ed78.
 - 37 mistakes planted one by one in the pages and the script: the check caught all 37.
 - Every changed block looked at on screenshots at 390 and 1300 px, those of the second push at 19:01 UTC, once it was live.
-- Two reviewers who had not written the pages, one round each. What they found was corrected before the first push. They did not see bee4987, the second one.
+- Two reviewers who had not written the pages, one round each. What they found was corrected before the first push. They did not see the other two pushes, bee4987 and 8a7ed78.
 
 ## Published
 
-On `main` since 17:56:39 UTC; bee4987 since 18:39:06 UTC. No pull request. GitHub accepted both pushes with this notice: «Bypassed rule violations for refs/heads/main: - Changes must be made through a pull request.» Live, read back from the site:
+On `main` since 17:56:39 UTC; bee4987 since 18:39:06 and 8a7ed78 since 19:06:23. No pull request. GitHub accepted the three pushes with this notice: «Bypassed rule violations for refs/heads/main: - Changes must be made through a pull request.» Live, read back from the site:
 
 ```text
-18:58:34 UTC 200 https://aguagdl.com/contamina: 123 of 123 new sentences there, 0 of 74 old ones left, bytes equal
-18:58:34 UTC 200 https://aguagdl.com/folleto: 18 of 18 new sentences there, 0 of 13 old ones left, bytes equal
-18:58:34 UTC 200 https://aguagdl.com/contamina-nestle: 4 of 4 new sentences there, 0 of 2 old ones left, bytes equal
-18:58:35 UTC 200 https://aguagdl.com/: 3 of 3 new sentences there, 0 of 3 old ones left, bytes equal
-18:58:35 UTC 200 https://aguagdl.com/antisionismo: 1 of 1 new sentences there, 0 of 1 old ones left, bytes equal
-18:58:35 UTC 200 https://aguagdl.com/correcciones: 48 of 48 new sentences there, 0 of 0 old ones left, bytes equal
+19:08:54 UTC 200 https://aguagdl.com/contamina: 126 of 126 new sentences there, 0 of 75 old ones left, bytes equal
+19:08:54 UTC 200 https://aguagdl.com/folleto: 18 of 18 new sentences there, 0 of 13 old ones left, bytes equal
+19:08:55 UTC 200 https://aguagdl.com/contamina-nestle: 4 of 4 new sentences there, 0 of 2 old ones left, bytes equal
+19:08:55 UTC 200 https://aguagdl.com/: 3 of 3 new sentences there, 0 of 3 old ones left, bytes equal
+19:08:55 UTC 200 https://aguagdl.com/antisionismo: 1 of 1 new sentences there, 0 of 1 old ones left, bytes equal
+19:08:56 UTC 200 https://aguagdl.com/correcciones: 64 of 64 new sentences there, 0 of 1 old ones left, bytes equal
 ok
 
-18:58:35 UTC https://aguagdl.com/contamina l. 162: Entre los dos suman 56 empresas y puntos de descarga; 12 aparecen en los dos:
-18:58:35 UTC https://aguagdl.com/contamina l. 232: No sumamos esos años en la tabla, igual que las cuatro cifras de Nestlé de 2021 a 2023 que ya estaban en revisión: son 45,607.77 de los 57,822.94 kg reportados, el 79%.
-18:58:35 UTC https://aguagdl.com/contamina l. 233: Pueden ser errores de captura o de unidades, como un gramo escrito como kilo.
-18:58:35 UTC https://aguagdl.com/contamina l. 204: Nestlé (plantas de Ocotlán) | Sí | 10 (2004–2024); 2021 a 2023, en revisión | 283.20
-18:58:35 UTC https://aguagdl.com/contamina l. 222: Zoltek de México | Sí | 4 (2010–2013); 2013, en revisión | 53.75
-18:58:35 UTC https://aguagdl.com/contamina l. 254: En noviembre volvió a usarse en parte: el día 17 entró en funcionamiento el segundo equipo de bombeo de Las Pintas y, según el gobernador, los dos aportaban mil 360 de los cerca de 2 mil 500 litros por segundo que se dejaron de conducir (Publimetro, Crónica Jalisco).
-18:58:35 UTC https://aguagdl.com/contamina l. 282: 2010: la Comisión Nacional de los Derechos Humanos (CNDH) dirigió su Recomendación 12/2010 a la Conagua por un niño, «menor de 9 años de edad», que cayó al Santiago el 25 de enero de 2008 y murió el 13 de febrero de ese año.
-18:58:35 UTC https://aguagdl.com/contamina l. 282: La Conagua no aceptó la recomendación (CNDH, Carta de Novedades 226).
-18:58:35 UTC https://aguagdl.com/contamina l. 302: Mekorot, la empresa nacional de agua de Israel, firmó en 2013 un convenio con la Conagua para proteger y remediar acuíferos (Conagua) y está en la base de datos de la ONU de empresas con actividades en los asentamientos israelíes en territorio palestino ocupado (ONU).
-18:58:35 UTC https://aguagdl.com/folleto l. 240: Metales y cianuro que las empresas reportaron al agua
-18:58:35 UTC https://aguagdl.com/folleto l. 254: En revisión, aparte: Nestlé, 18,555.38 kg (2021 a 2023); Zoltek, 16,483.11 kg (2013), y Casa Cuervo, 9,531.46 kg (2013).
-18:58:35 UTC https://aguagdl.com/folleto l. 278: La pusimos porque su portada hablaba de «tapas Powerade, Ciel y Flashlyte» el 28 de noviembre de 2026, y porque Expansión dice que, a través de Coca-Cola FEMSA, se comercializa «agua embotellada Ciel».
-18:58:36 UTC https://aguagdl.com/antisionismo l. 175: En 2013, la Conagua firmó un convenio con Mekorot y un acuerdo de cooperación con la embajadora de Israel en México (Conagua).
-18:58:36 UTC https://aguagdl.com/ l. 442: Las 56 empresas y puntos de descarga que nombran los registros oficiales del Río Santiago y el daño a la salud, con sus fuentes.
-18:58:36 UTC https://aguagdl.com/contamina-nestle l. 252: La tabla de ¿Quién contamina el agua? da 283.20 kg para Nestlé: los 219.96 kg de metales y los 63.24 kg de cianuro que las plantas de Ocotlán reportaron de 2004 a 2024, sin las cifras en revisión.
-18:58:36 UTC https://aguagdl.com/correcciones l. 4: En /contamina decíamos que el niño por el que la CNDH dirigió la Recomendación 12/2010 tenía 9 años; la CNDH escribió «menor de 9 años de edad».
-18:58:36 UTC https://aguagdl.com/correcciones l. 11: En /contamina rehicimos la tabla de empresas con el RETC verificado de la Semarnat, de 2004 a 2024.
+19:08:56 UTC https://aguagdl.com/contamina l. 162: Entre los dos suman 56 empresas y puntos de descarga; 12 aparecen en los dos:
+19:08:56 UTC https://aguagdl.com/contamina l. 232: No sumamos esos años en la tabla, igual que las cuatro cifras de Nestlé de 2021 a 2023 que ya estaban en revisión: son 45,607.77 de los 57,822.94 kg reportados, el 79%.
+19:08:56 UTC https://aguagdl.com/contamina l. 233: Pueden ser errores de captura o de unidades, como un gramo escrito como kilo.
+19:08:56 UTC https://aguagdl.com/contamina l. 204: Nestlé (plantas de Ocotlán) | Sí | 10 (2004–2024); 2021 a 2023, en revisión | 283.20
+19:08:56 UTC https://aguagdl.com/contamina l. 222: Zoltek de México | Sí | 4 (2010–2013); 2013, en revisión | 53.75
+19:08:56 UTC https://aguagdl.com/contamina l. 254: En noviembre volvió a usarse en parte: el día 17 entró en funcionamiento el segundo equipo de bombeo de Las Pintas y, según el gobernador, los dos aportaban mil 360 de los cerca de 2 mil 500 litros por segundo que se dejaron de conducir (Publimetro, Crónica Jalisco).
+19:08:56 UTC https://aguagdl.com/contamina l. 254: El 14 de diciembre, el gobernador dijo que ya se habían recuperado 2 mil 100 de los 2 mil 500 (Excélsior).
+19:08:56 UTC https://aguagdl.com/contamina l. 257: El día 14, un subsecretario de la Secretaría de Infraestructura y Obra Pública (SIOP) aseguró que «Ya no hay descargas sanitarias en Las Pintas», gracias a obras provisionales, mientras se construyen los colectores (El Informador).
+19:08:56 UTC https://aguagdl.com/contamina l. 282: 2010: la Comisión Nacional de los Derechos Humanos (CNDH) dirigió su Recomendación 12/2010 a la Conagua por un niño, «menor de 9 años de edad», que cayó al Santiago el 25 de enero de 2008 y murió el 13 de febrero de ese año.
+19:08:56 UTC https://aguagdl.com/contamina l. 282: La Conagua no aceptó la recomendación (CNDH, Carta de Novedades 226).
+19:08:56 UTC https://aguagdl.com/contamina l. 302: Mekorot, la empresa nacional de agua de Israel, firmó en 2013 un convenio con la Conagua para proteger y remediar acuíferos (Conagua) y está en la base de datos de la ONU de empresas con actividades en los asentamientos israelíes en territorio palestino ocupado (ONU).
+19:08:56 UTC https://aguagdl.com/folleto l. 240: Metales y cianuro que las empresas reportaron al agua
+19:08:56 UTC https://aguagdl.com/folleto l. 254: En revisión, aparte: Nestlé, 18,555.38 kg (2021 a 2023); Zoltek, 16,483.11 kg (2013), y Casa Cuervo, 9,531.46 kg (2013).
+19:08:56 UTC https://aguagdl.com/folleto l. 278: La pusimos porque su portada hablaba de «tapas Powerade, Ciel y Flashlyte» el 28 de noviembre de 2026, y porque Expansión dice que, a través de Coca-Cola FEMSA, se comercializa «agua embotellada Ciel».
+19:08:56 UTC https://aguagdl.com/antisionismo l. 175: En 2013, la Conagua firmó un convenio con Mekorot y un acuerdo de cooperación con la embajadora de Israel en México (Conagua).
+19:08:57 UTC https://aguagdl.com/ l. 442: Las 56 empresas y puntos de descarga que nombran los registros oficiales del Río Santiago y el daño a la salud, con sus fuentes.
+19:08:57 UTC https://aguagdl.com/contamina-nestle l. 252: La tabla de ¿Quién contamina el agua? da 283.20 kg para Nestlé: los 219.96 kg de metales y los 63.24 kg de cianuro que las plantas de Ocotlán reportaron de 2004 a 2024, sin las cifras en revisión.
+19:08:57 UTC https://aguagdl.com/correcciones l. 8: En /contamina decíamos que el niño por el que la CNDH dirigió la Recomendación 12/2010 tenía 9 años; la CNDH escribió «menor de 9 años de edad».
+19:08:57 UTC https://aguagdl.com/correcciones l. 15: En /contamina rehicimos la tabla de empresas con el RETC verificado de la Semarnat, de 2004 a 2024.
 ```
 
-/correcciones is counted whole: its 48 new sentences include other sessions' entries.
+/correcciones is counted whole: its 64 new sentences include other sessions' entries.
 
 ## Cold reread
 
 - First, before publishing (14:05 UTC): the 45 rows written by then, each source at the place cited. Three things corrected: the concrete firm's closure was dated by the story and not by the closure; the deputy's quote was cut short; some command lines showed more than the row needed. The rows that changed afterwards were reread before publishing.
 - Second (18:07 UTC): every source downloaded again and the 132 quotes looked for at the page cited: 127 found word for word. The other five are Milenio's, whose page answers 403 to this machine: they were compared with the archived copy only. Nothing to correct.
 - Third (18:58 UTC): the nine sources of the entries added since, downloaded again: their 18 quotes found word for word.
+- Fourth (19:08 UTC): the six sources of the two sentences on Las Pintas, downloaded again: their 13 quotes found word for word.
 
 ## Not checked, or not opened from here
 
@@ -1415,4 +1429,4 @@ ok
   - `https://thefoodtech.com/soluciones-y-tecnologia-alimentaria/descubre-el-cafe-mexicano-de-cafiver/` (403)
   - nestle.com.mx: `/brands`, `/brands/nutricion-infantil` and `/brands/nestle-professional` (403)
 
-FINISHED · on `main`: 2262647, e6e8228, b5e2a80, cd80ff0, 50a0c57, fe7f964, 73d77a4, 862964d, bee4987 · by other sessions: 9852af2, the leaflet's printable files, rendered on the owner's Mac; 7d6705b, the end of the kidney sentence; ad93efc, the same claim on /noticias · not checked: the IACHR's own resolution (403), four quotes, one front page and three titles of /folleto, and the links listed above
+FINISHED · on `main`: 2262647, e6e8228, b5e2a80, cd80ff0, 50a0c57, fe7f964, 73d77a4, 862964d, bee4987, 8a7ed78 · by other sessions: 9852af2, the leaflet's printable files, rendered on the owner's Mac; 7d6705b, the end of the kidney sentence; ad93efc and d2343e2, the same claims on /noticias and /exige · not checked: the IACHR's own resolution (403), four quotes, one front page and three titles of /folleto, and the links listed above
