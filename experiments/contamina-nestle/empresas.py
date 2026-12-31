@@ -156,10 +156,10 @@ ZOL, CUE = "Zoltek de México", "Casa Cuervo (José Cuervo)"
 PAL = "cero una dos tres cuatro cinco seis siete ocho nueve diez".split()
 pct = f"{100 * tot_rev / tot:.0f}%"
 leida = "; ".join(f"{e}, {muni[e]}: {n0(suma[e])} kg" for e in primeras) + f"; Nestlé, {muni[NES]}, lugar {lugar} de {len(EMPRESAS)}: {n0(suma[NES])} kg"  # the chart's aria-label
-# The 2013 reports /contamina quotes, substance by substance (rows 2224–2233 and 16221–16227 of SEMARNAT's «retc 2013.xlsx»).
-sust = {nra: {k: float(v) for r in CSV if (r["año"], r["nra"], r["grupo"]) == ("2013", nra, "metales") for k, v in (x.split("=") for x in r["sustancias_kg"].split("; "))}
-        for nra in ("CCU301412411", "ZME5S1407011")}
-cu, zo = sust.values()
+# The reports /contamina quotes, substance by substance (rows 2224–2233 and 16221–16227 of SEMARNAT's «retc 2013.xlsx», 14544–14550 of «retc 2012.xlsx»).
+sust = {(año, nra): {k: float(v) for r in CSV if (r["año"], r["nra"], r["grupo"]) == (año, nra, "metales") for k, v in (x.split("=") for x in r["sustancias_kg"].split("; "))}
+        for año, nra in (("2013", "CCU301412411"), ("2013", "ZME5S1407011"), ("2012", "ZME5S1407011"))}
+cu, zo, zo12 = sust.values()
 assert (cu["Cadmio (compuestos)"], cu["Cadmio"], cu["Arsénico"]) == (0.6619, 661.9, 364.04) and abs(cu["Arsénico (compuestos)"] - 0.364045) < 1e-4
 assert zo["Níquel (compuestos)"] == zo["Cromo (compuestos)"] == zo["Plomo (compuestos)"] == 4666
 de_nestle = [n2(sum(kg for a, n, g, kg, _ in filas if (a, n, g) == k)) for k in sorted(NESTLE)]
@@ -170,14 +170,14 @@ FRASES = {
         f">los {len(filas)} renglones, en CSV<", f"Otras {PAL[len(menos)]} reportaron menos de un kilo en total: {', '.join(menos[:-1])} y {menos[-1]}.",
         f"{PAL[len(fuera)].capitalize()} empresas tienen un año en el que reportaron más de {PAL[VECES]} veces lo de cualquier otro de sus años.", f"las {PAL[len(NESTLE)]} cifras de Nestlé de 2021 a 2023",
         f"<strong>{n2(tot_rev)} de los {n2(tot)} kg</strong> reportados, el {pct}.",
-        "En el reporte de Casa Cuervo de 2013, el cadmio viene en dos renglones, uno con 0.6619 kg (sus compuestos) y otro con 661.9: mil veces más.", "0.364045 y 364.04.",
-        f"el níquel, el cromo y el plomo llevan la misma cifra, 4,666 kg cada uno; en 2012, los seis metales y el cianuro sumaban {n2(por_año[ZOL][2012])} kg."],
+        "En el reporte de Casa Cuervo de 2013, el cadmio viene en dos renglones, uno con 0.6619 kg (sus compuestos) y otro con 661.9: mil veces más.", f"0.364045 y 364.04. Los dos renglones altos suman {n2(cu['Cadmio'] + cu['Arsénico'])} de sus {n2(rev[CUE])} kg en revisión; los demás no traen esa pista.",
+        f"el níquel, el cromo y el plomo llevan 4,666 kg cada uno; en 2012 llevaban {n2(zo12['Níquel (compuestos)'])}, {n2(zo12['Cromo (compuestos)'])} y {n2(zo12['Plomo (compuestos)'])} kg.", "Plásticos Rex y Mexichem Soluciones Integrales dieron la misma dirección"],
     "web/index.html": [],  # only its counts, below: another file's copy
     "web/folleto.html": [
         f"De {len(EMPRESAS)} empresas, aquí van las {PAL[PAPEL]} con más kilos y Nestlé.",
         f"En revisión, aparte: Nestlé, {n2(rev[NES])} kg (2021 a 2023); Zoltek, {n2(rev[ZOL])} kg ({fuera[ZOL]}), y Casa Cuervo, {n2(rev[CUE])} kg ({fuera[CUE]}).",
         f"Con las de otras {PAL[len(AÑOS_REV) - 3]} empresas, son el {pct} de los kilos reportados."],
-    "experiments/folleto/folleto.html": [leida, f"En revisión, aparte: Nestlé, {n0(rev[NES])} kg (2021 a 2023); Zoltek, {n0(rev[ZOL])} ({fuera[ZOL]}); Casa Cuervo, {n0(rev[CUE])} ({fuera[CUE]})."],
+    "experiments/folleto/folleto.html": [leida, f"En revisión, aparte, las tres mayores: Nestlé, {n0(rev[NES])} kg (2021 a 2023); Zoltek, {n0(rev[ZOL])} ({fuera[ZOL]}); Casa Cuervo, {n0(rev[CUE])} ({fuera[CUE]})."],
     "web/contamina-nestle.html": [
         f"da {n2(suma[NES])} kg para Nestlé: los {n2(queda[NES]['metales'])} kg de metales y los {n2(queda[NES]['cianuro'])} kg de cianuro",
         f"{de_nestle[0]} kg de cianuro en 2021", f"{de_nestle[2]} kg de metales en 2022", f"y {de_nestle[1]} kg (", f"y {de_nestle[3]} kg de metales en 2023"],
