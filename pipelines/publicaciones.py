@@ -15,7 +15,8 @@
                                                   and write. Check the pictures: a cookie banner or an ad can
                                                   cover the headline (set "captura": null to leave it out).
                                                   A page with no text, or that BLOQUEO knows for a block or
-                                                  error page, isn't saved.
+                                                  error page, isn't saved. A neighbour's post is never
+                                                  screenshot: the page shows whose account it is.
     python3 pipelines/publicaciones.py --videos   set "video": true on the X posts whose public embed serves a
                                                   video, so a future run can download the evidence; then
                                                   validate and write. Facebook needs a browser session, so its
@@ -253,9 +254,10 @@ def validate(doc):
         if "bloqueo" in p and p["bloqueo"] is not True:
             fail(where, "bloqueo", p["bloqueo"], "true or absent", "set true or remove the field")
         # The other side, always as the source's own claim, never our conclusion:
-        # regreso: the day the source says the water came back; parcial: the source describes
-        # low or intermittent supply rather than a cut; causa: a non-SIAPA cause or system the
-        # source names; calidad: water quality (smell, color, sediment), not absence.
+        # regreso: the day the source says the water came back, left out when it also says it
+        # went away again; parcial: the source describes low or intermittent supply rather than
+        # a cut; causa: a non-SIAPA cause or system the source names; calidad: water quality
+        # (smell, color, sediment), not absence.
         if "regreso" in p:
             r = date(p.get("regreso"), where, "regreso")
             if not r or (since and r < since) or (d and r > d):
@@ -522,7 +524,7 @@ def fetch_captures(doc):
     done = {}
     got = 0
     for p in doc.get("publicaciones") or []:
-        if p.get("red") != "web" or "captura" in p:
+        if p.get("red") != "web" or p.get("fuente") == "vecinos" or "captura" in p:
             continue
         url = p["url"]
         if url not in done:
@@ -573,7 +575,7 @@ SCHEMA = [
     ("desde", "date", "no", "<= fecha", "day the source says the cut began"),
     ("bloqueo", "true", "no", "true or absent", "a street blockade"),
     ("de", "str", "no", "https url; medio only", "the post a news story retells; counted as one source"),
-    ("regreso", "date", "no", "desde..fecha", "day the source says the water came back (its claim)"),
+    ("regreso", "date", "no", "desde..fecha", "day the source says the water came back (its claim); absent if it says it left again"),
     ("parcial", "true", "no", "true or absent", "low or intermittent supply, per the source"),
     ("calidad", "true", "no", "true or absent", "quality-only complaint (smell, color, sediment)"),
     ("causa", "str", "no", "1-80 chars", "the non-SIAPA cause the source names"),
@@ -582,7 +584,7 @@ SCHEMA = [
     ("en", "obj", "if tipo", "{quien, url, eco}", "the post a comment is in (on X, the post a reply answers)"),
     ("video", "true", "no", "true or absent", "the link carries a video; absent means unknown"),
     ("vista", "str|null", "no", "fuentes/<12 hex>.jpg or null", "preview image saved by --imagenes; null = logo/stock"),
-    ("captura", "str|null", "no", "fuentes/<12 hex>-t.jpg or null", "headline screenshot saved by --capturas"),
+    ("captura", "str|null", "no", "fuentes/<12 hex>-t.jpg or null", "headline screenshot saved by --capturas; /reportes ignores a neighbour's"),
     ("titular", "str", "no", "1-300 chars; web only", "the article's og:title"),
 ]
 

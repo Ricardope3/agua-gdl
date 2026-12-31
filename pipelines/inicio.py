@@ -228,15 +228,40 @@ def main():
     if len(pubs) < 0.9 * n_col:
         sys.exit(f"inicio.py: only {len(pubs)} of {n_col} colonias with publications found on the map")
 
-    # the landing's own quotes («Lo que se publica»), copied as written with their links
+    # the landing's own posts (the section with id="dicen"): each one is in publicaciones.json with the same day and words
     idx = INDEX.read_text(encoding="utf-8")
-    posts = re.findall(r"<li><q>(.*?)</q><span class=\"who\">(.*?) · (.*?) · <a href=\"(.*?)\"", idx)
+    trozo = re.search(r'id="dicen".*?</section>', idx, re.S)
+    if not trozo:
+        sys.exit('inicio.py: the landing has no section with id="dicen"')
+    trozo = trozo[0]
+    posts = re.findall(r"<li><q>(.*?)</q><span class=\"who\">(.*?) · (.*?) · <a href=\"(.*?)\"", trozo)
+    n_li = len(re.findall(r"<li\b", trozo))
+    if not posts or len(posts) != n_li:
+        sys.exit(f"inicio.py: read {len(posts)} posts in the {n_li} items of the landing's section «dicen»")
+    por_url = {}
+    for q in P:
+        por_url.setdefault(q["url"], []).append(q)
+    dias_x = {}
+    for palabras, _, fecha, url in posts:
+        d, _, mes = fecha.partition(" de ")
+        partes = [html.unescape(x).strip() for x in palabras.split("[…]") if x.strip()]
+        # whole words, in the post's order, and enough of them to tell one post from another
+        frase = re.compile(r"(?<!\w)" + ".*?".join(map(re.escape, partes)) + r"(?!\w)", re.S)
+        q = next((q for q in por_url.get(url, []) if len(" ".join(partes).split()) >= 5
+                  and dia_txt(q["fecha"]) == f"{d} {mes[:3]}" and frase.search(q["cita"])), None)
+        if not q:
+            sys.exit(f"inicio.py: the landing's post {url} ({fecha}) is not in publicaciones.json with that day and those words")
+        dias_x[q["fecha"]] = fecha
+    rango = f"del {dias_x[min(dias_x)]} al {dias_x[max(dias_x)]}"
+    if rango not in trozo:
+        sys.exit(f"inicio.py: the landing's posts run {rango}, and its note does not say so")
+    revisados.append("the landing's posts")
     citas_x = []
     for url in ("https://x.com/Izkallii/status/2112258094591787242", "https://x.com/AlmilliR/status/2112172566726975632",
-                "https://x.com/barone_721/status/2112556848289042537"):
+                "https://x.com/Gabino_420/status/2119159314862719454"):
         m = [p for p in posts if p[3] == url]
         if len(m) != 1:
-            sys.exit(f"inicio.py: the landing's quote {url} is gone; pick another from «Lo que se publica»")
+            sys.exit(f"inicio.py: the landing's post {url} is gone; pick another from its section «dicen»")
         citas_x.append(m[0])
     revisados.append("three quotes from the landing")
     granja = [q for q in P if q["url"] == "https://www.youtube.com/watch?v=gkaYmZ5Dppw"]
@@ -428,12 +453,14 @@ def main():
         nota("Es agua cruda, antes de potabilizarse: no dice cómo salió de la planta. Es nuestra lectura de la gráfica del oficio DG-135/2026 del SIAPA, con un margen de ±0.05."),
     ], [["/tlajomulco", "/tlajomulco"], ["los 74 meses (CSV)", "/datos/siapa-dg-135-2026-amoniacal.csv"], ["oficio DG-135/2026 (PDF)", "/datos/siapa-dg-135-2026.pdf"]], fondo=8))
     E.append(escena("amoniaco-meses", "calidad", "lime", "El amoniaco, de 2020 a 2026", [
-        fila("De 2020 a 2022", "nunca más de 0.27"),
+        fila("De 2020 a 2022", "nunca más de 0.27", sub="promedio mensual del agua que llegaba a la Planta 1"),
         fila("Desde julio de 2023", "arriba del límite", sub="en al menos 22 de 32 meses, aun con nuestro margen de lectura", c="abierta"),
         fila("Enero de 2026", "3.62", c="ultima"),
         cita("Esta condición rebasa la capacidad operativa de la planta potabilizadora, ya que no fue diseñada para tratar agua con estas características de calidad.",
              "El SIAPA a Tlajomulco, oficio DG-135/2026, 6 de marzo de 2026"),
-    ], [["/tlajomulco", "/tlajomulco"], ["oficio DG-135/2026 (PDF)", "/datos/siapa-dg-135-2026.pdf"]], fondo=10))
+        nota("En Las Pintas, el canal y la presa que además del acueducto llevaban agua de Chapala a esa planta, era otra cosa: en las tablas del SIAPA de 2020 a 2022 contamos 117 de 160 muestras con más de 0.5; por promedio mensual, al menos 28 de 36 meses. No hemos encontrado un documento que explique la diferencia."),
+    ], [["/tlajomulco", "/tlajomulco"], ["oficio DG-135/2026 (PDF)", "/datos/siapa-dg-135-2026.pdf"],
+        ["SIAPA, tablas de 2020", "https://www.siapa.gob.mx/transparencia/fuentes-de-abastecimiento-2020"], ["2021", "https://www.siapa.gob.mx/transparencia/fuentes-de-abastecimiento-2021"], ["2022", "https://www.siapa.gob.mx/transparencia/fuentes-de-abastecimiento-2022"]], fondo=10))
     tp = puntos["t9"]
     # three annex photographs open out of their points, one at a time (Ricardo, 8 Dec 2026: «just one picture so it's not a side by side»),
     # as /tlajomulco's figures give them
@@ -451,7 +478,7 @@ def main():
         kick("Tlajomulco, marzo de 2026"),
         txt("El SIAPA marcó en un plano <b>diez puntos de descarga</b>; su anexo trae fotos y coordenadas de siete."),
         cita("de los diez puntos señalados por el SIAPA, cinco actualmente no existen desde hace muchos años", "El director de Infraestructura Hidráulica de Tlajomulco, en el boletín del municipio, 10 de marzo", en=4.6),
-        nota("El boletín no dice cuáles son. Los documentos que dirían quién tiene razón no se han entregado."),
+        nota("El boletín no dice cuáles. En diciembre, Tlajomulco nos respondió que en marzo vio aguas residuales en uno de los diez, El Guayabo, y lo relacionó con mantenimiento."),
     ], [["/tlajomulco", "/tlajomulco"], ["boletín de Tlajomulco, 10 mar 2026", BOL_TL], ["SIAPA, oficio DG-135/2026 (PDF)", DG135]], tipo="mapa", dur=15,
         mapa={"cam": [ciudad, [1.2, -103.37, 20.665, 30], [4.2, tp["lon"] + 0.012, tp["lat"] - 0.025, 13], [15, tp["lon"] + 0.01, tp["lat"] - 0.03, 12]],
               "capas": {"relieve": [0, None], "rios": [0.8, None], "puntos": [[3.4 + 0.35 * i, None, k] for i, k in enumerate(puntos)]},
@@ -474,13 +501,14 @@ def main():
     ], [["UnoTV, 6 oct 2026", UNO]], fondo=4))
     E.append(escena("627-colonias", "cortes", "coral", "627 colonias en la rotación", [
         num(627, en=0.6, fuera="La Crónica and the rotation portal"),
-        txt("colonias entran a la rotación de cortes"),
+        txt("colonias entraron a la rotación de cortes"),
         nota("Según el portal de la rotación del gobierno, son el 40 % de los hogares."),
     ], [["La Crónica, 12 oct 2026", CRO12], ["portal de la rotación", ROT]], fondo=6))
     E.append(escena("promesa", "cortes", "coral", "Lo que prometió el Gobierno de Jalisco", [
         kick("Lo que prometió el Gobierno de Jalisco"),
-        cita("Cada zona tendrá de 3 a 4 racionamientos por semana por máximo un día", "Página de la rotación, revisada el 7 de diciembre. En octubre decía «de 2 a 3»."),
+        cita("Cada zona tendrá de 3 a 4 racionamientos por semana por máximo un día", "Página de la rotación, revisada el 31 de diciembre. En octubre decía «de 2 a 3»."),
         cita("No serán cortes totales. Los racionamientos consistirán en una disminución de la presión", "La misma página"),
+        nota("Desde el 15 de diciembre, su calendario marca uno o dos días de corte por zona, y ninguno en la 7. Eso no confirma que haya agua."),
     ], [["página de la rotación", ROT], ["copia de octubre", "https://web.archive.org/web/20261017060936/https://rotaciondeserviciosiapa.jalisco.gob.mx/"]], fondo=2))
     E.append(escena("94-colonias", "cortes", "coral", "94 colonias sin agua o con caudal mínimo", [
         kick("Cuatro días después, el 19 de octubre"),
@@ -510,7 +538,7 @@ def main():
         num(n_14, de="publications of two weeks or more", en=0.6),
         txt("publicaciones hablan de dos semanas o más sin agua"),
         txt(f"Y <b>{n_c7}</b> colonias tienen al menos una que habla de una semana o más.", en=2.6),
-        nota("Los días son los que escribió cada persona o medio."),
+        nota("Los días son los que escribió cada persona o medio. Si escribió semanas o meses, los pasamos a días: una semana, 7; un mes, 30."),
     ], [["/reportes", "/reportes"]], fondo=3))
     E.append(escena("vecinos", "vecinos", "lavender", "En sus palabras", [
         *[cita(q, f"{w} · {f} · <a href=\"{u}\" rel=\"noopener\">en X</a>") for q, w, f, u in citas_x],
@@ -626,9 +654,9 @@ def main():
         anio("2022"),
         txt("En su Recomendación 10/2022, la Comisión Estatal de Derechos Humanos concluyó que se violaron los derechos al agua y a la salud."),
         txt("¿Qué hizo MC con esta información?", c="grande", en=3.6),
-        nota("En marzo de 2026, según Milenio, la CEDHJ ubicó en 18 % el avance de su cumplimiento."),
+        nota("En marzo de 2026, según Milenio, la CEDHJ ubicó en 18 % el avance de toda la recomendación, dirigida a seis dependencias. De los puntos que aceptó el SIAPA, en octubre marcaba cuatro «Cumplido» y dos en vías de cumplimiento (folio 140293226000184)."),
         chips(anios, "2022"),
-    ], [["Recomendación 10/2022 (PDF)", "https://zapotlanejo.gob.mx/transparencia/archivos/Reco%2010-2022%20VP.pdf"], ["Milenio", "https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg"]], tipo="anio", fondo=14))
+    ], [["Recomendación 10/2022 (PDF)", "https://zapotlanejo.gob.mx/transparencia/archivos/Reco%2010-2022%20VP.pdf"], ["Milenio", "https://www.milenio.com/comunidad/cedhj-suma-26-quejas-servicio-agua-amg"], ["respuesta de la CEDHJ", "https://servicios.plataformadetransparencia.org.mx/inai3/rest/organoGarante/administracionControlDescarga/descargarAdjuntosPorSolicitud/0BD5450FF9F7C497FCBE1B85D4F9A692"]], tipo="anio", fondo=14))
     # Ricardo, 8 Dec 2026: «at the same time you're getting charged more, they are spending less». The two facts side
     # by side, as the ledger keeps them: no source says the rise was to pay for those works, and nothing here says
     # the water got worse because of the spending
@@ -663,7 +691,7 @@ def main():
     ], [], fondo=6, dur=6.5))
     E.append(escena("85-dias", "mc", "lime", "85 días", [
         kick("POV: es 13 de julio de 2026 y tu gobernador te dice que el agua va a mejorar a finales de agosto"),
-        paso("13 jul", "Pablo Lemus: «Vamos a empezar a ver mejor calidad del agua hacia finales de agosto y principios de septiembre»."),
+        paso("13 jul", "Pablo Lemus: «Vamos a empezar a ver mejor calidad del agua hacia finales de agosto y principios de septiembre (de 2026), y vamos a ver una mejora muy, muy importante, hacia febrero, marzo y abril del próximo año»."),
         paso("5 oct", "Vecinos bloquean avenidas y paran la Línea 1 del Tren Ligero."),
         paso("6 oct", "El mismo gobernador: «La ciudad está viviendo una crisis de agua potable como nunca antes». Y anuncia cortes por zonas: seis meses, «en una primera etapa»."),
         gancho("De «mejor calidad del agua» a «una crisis de agua potable como nunca antes»: 85 días."),
@@ -833,7 +861,7 @@ def main():
             sys.exit(f"inicio.py --check: out of date: {', '.join(malos)}; run python3 pipelines/inicio.py")
         if not revisados or not E:
             sys.exit("inicio.py --check: checked nothing")
-        print(f"inicio.py --check: {len(E)} scenes, {len(revisados)} figures and quotes asserted ({nums - len(de_fuera)} big figures tied to one, {len(de_fuera)} from outside sources), {internos} links to the site resolved ({fuera_n} outside links not fetched), {len(pubs)} colonias with publications on the map")
+        print(f"inicio.py --check: {len(E)} scenes, {len(revisados)} figures and quotes asserted ({nums - len(de_fuera)} big figures tied to one, {len(de_fuera)} from outside sources), {internos} links to the site resolved ({fuera_n} outside links not fetched), {len(pubs)} colonias with publications on the map, {len(posts)} posts of the landing found in publicaciones.json")
         return
     OUT.write_text(salida, encoding="utf-8")
     INDEX.write_text(nuevo_idx, encoding="utf-8")

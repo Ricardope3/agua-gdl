@@ -35,6 +35,56 @@ class KnownErrors(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn(rule, [e for e, _ in known_errors(text)])
 
+    def test_day_counter_and_the_54_percent(self):
+        """The first patterns missed these forms and flagged two right sentences (a reader, 31 Dec 2026)."""
+        dia, caudal = (next(e for e in KNOWN_ERRORS if e["id"] == i) for i in ("dia-n-de-168", "54-del-gobierno"))
+        total, parte = "16" + "8", "54" + "%"
+        for rule, text in ((dia, f"Día ${{day}} de los {total}"), (dia, f"78 de {total} días"), (dia, f"'Día ' + n + ' de {total}'"),
+                           (caudal, f"El {parte} del caudal se recuperó, según el gobierno."),
+                           (caudal, f"Jalisco recupera {parte} del caudal perdido, dice el gobernador.")):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text)])
+        for rule, text in ((dia, f"Guadalajara: {total} colonias"), (caudal, f"El SIAPA dice que {parte} de las muestras de Las Pintas pasan."),
+                           (caudal, f"El SIAPA reporta {parte} menos litros.")):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+
+    def test_the_bill_s_figure_for_the_aqueduct(self):
+        """Both old forms on /noticias, without IVA or the ceiling (31 Dec 2026); an estimate alone passes."""
+        rule, obra = next(e for e in KNOWN_ERRORS if e["id"] == "acueducto-11922-sin-iva"), "11 mil " + "922"
+        self.assertIn(rule, [e for e, _ in known_errors(f"la iniciativa, según UDG TV, de {obra} millones.")])
+        for text in (f"La iniciativa estima la obra en {obra} millones de pesos, sin IVA, y pide autorizar hasta esa cantidad.",
+                     f"El Congreso recibió la iniciativa, con un monto estimado de {obra} millones de pesos."):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+
+    def test_the_promises_exige_and_pipas_fixes(self):
+        """Forms of the lines corrected on 31 Dec 2026, next to right sentences with the same words."""
+        rio, agua, caro, zonas, bot, muestras = (next(e for e in KNOWN_ERRORS if e["id"] == i) for i in (
+            "rio-las-pintas", "acueducto-misma-agua", "acueducto-mas-caro-que-el-rio", "cambio-de-calendario-se-informa",
+            "whatsapp-del-siapa", "muestras-siapa-706"))
+        pintas, misma, afectadas, dudas = "Las " + "Pintas", "la misma " + "agua", "zonas " + "afectadas", "para " + "dudas"
+        wa = "SIAPA" + "BOT"
+        for rule, text in ((rio, f"Saneen el río {pintas}."), (rio, f"los ríos Santiago y {pintas}"), (rio, f"los ríos {pintas} y Santiago"),
+                           (agua, f"Un tubo nuevo traería {misma}."), (agua, f"L{misma[1:]} llegaría por el acueducto."),
+                           (caro, "El acueducto sale más caro que " + "la estrategia del río."),
+                           (caro, "El acueducto cuesta más que " + "toda la estrategia."),
+                           (zonas, f"Si cambia el calendario, se avisa a las {afectadas}."),
+                           (bot, f"{wa}, por WhatsApp, {dudas}"), (bot, f"{wa} ({dudas[5:]})"),
+                           (muestras, "De 706 " + "muestras, 345 salieron fuera del límite.")):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text)])
+        for rule, text in ((rio, f"el río Santiago y el canal {pintas}"), (rio, f"La presa de {pintas} y el río Santiago"),
+                           (agua, f"«Pasando un par de semanas se tienen que limpiar las líneas con esta misma " + "agua»."),
+                           (agua, f"El acueducto no trae {misma} que {pintas}."), (agua, f"No es {misma} la del acueducto."),
+                           (agua, f"La tubería rota dejó a la colonia con {misma} sucia."),
+                           (zonas, f"El municipio lleva 840 mil litros diarios a {afectadas}."),
+                           (zonas, f"Si cambia el calendario, no se avisa a las {afectadas}."),
+                           (bot, f"Pide tu pipa por WhatsApp con {wa}."), (bot, f"{wa} ya no es solo {dudas}."),
+                           (bot, f"{wa}, {dudas}, reportes y pipas."), (muestras, "345 de 710 muestras")):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+
     def test_rotation_end_passes_contract_dates_only(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "rotation-end")
         date = "31 de marzo de " + "2027"

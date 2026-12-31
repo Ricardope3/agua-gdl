@@ -32,7 +32,7 @@
   --shadow: 0 1px 2px rgb(3 105 161 / .08);
   --font: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --warn: #8a5a00; --warn-bg: #fff3d6;
-  --dry: #d1352c; --low: #d79a00; --ok: #2b9150; --none: #c9d8e2;
+  --dry: #d1352c; --low: #d79a00; --ok: #2b9150; --ok-ink: #ffffff; --none: #c9d8e2;
   /* Days without water, one red ramp light→dark (1–2, 3–6, 7–13, 14+), and the ink each step takes. */
   --s1: #f59d8b; --s2: #ea6d56; --s3: #cc361e; --s4: #90200e; --s0: #ea6d56;
   --s1-ink: #0c1e2c; --s2-ink: #0c1e2c; --s3-ink: #ffffff; --s4-ink: #ffffff;
@@ -42,7 +42,7 @@
     --bg: #06141d; --surface: #0a1c28; --subtle: #0c3149; --fg: #f0f9ff; --muted: #9bb8ca; --line: #18384d;
     --link: #7dd3fc; --primary: #0ea5e9; --on-primary: #ffffff; --ring: #38bdf866; --brand: #0ea5e9; --brand-deep: #0284c7;
     --warn: #ffd27a; --warn-bg: #3a2c10;
-    --dry: #f06a61; --low: #f2b84b; --ok: #5cc98a; --none: #2a4558;
+    --dry: #f06a61; --low: #f2b84b; --ok: #5cc98a; --ok-ink: #06141d; --none: #2a4558;
     --s1: #993b2b; --s2: #cb4832; --s3: #ea6d56; --s4: #fca391; --s0: #cb4832;
     --s1-ink: #ffffff; --s2-ink: #ffffff; --s3-ink: #06141d; --s4-ink: #06141d;
     color-scheme: dark;
@@ -168,6 +168,7 @@ li > .i, p > .i, summary > .i, h2 > .i, h3 > .i { color: var(--ic) }
 .sev.far span { font-size: 10.5px; box-shadow: 0 0 0 1.5px var(--surface), 0 1px 2px rgb(3 14 22 / .45) }
 .sev.nodays span { background: color-mix(in srgb, var(--s0) 20%, var(--surface)); border: 1.5px dashed var(--s0); color: var(--fg) }
 .ev-head { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; line-height: 1.3 }
+.ev-head .sevb { flex: none }
 .ev-src { margin: 6px 0 0; font-size: .88rem; color: var(--muted) }
 .posts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px }
 .post { padding: 8px 10px; border-radius: 10px; background: var(--bg); border-left: 4px solid var(--line) }
@@ -542,6 +543,24 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     return `w:${new URL(p.url).hostname}`;
   }
   const ecoOf = (p) => p.eco ? p.eco.reacciones + p.eco.comentarios + (p.eco.compartidos || 0) : 0;
+  // «Por máximo un día» is about the rotation's cuts: next to it only absences that began with the rotation count.
+  const ROTATION = "2026-10-15";
+  // beganOn: the day an absence began, as the source gives it or counted back from its days. None when
+  // the source says «más de» so many days: that gives only the latest day it can have begun.
+  const beganOn = (p) => {
+    if (p.desde) return p.desde;
+    if (/\bm[aá]s del? [^.,;]{0,24}(?:d[ií]a|semana|mes)/i.test(p.cita || "")) return "";
+    const t = dayOf(p.fecha);
+    t.setUTCDate(t.getUTCDate() - p.dias);
+    return t.toISOString().slice(0, 10);
+  };
+  // back: the water is back when a newer publication says so (strictly after the latest complaint), as on /reportes.
+  const back = (e) => e.regreso && e.regreso.fecha > e.queja;
+  // headOf: what a colonia's card says first. Without days, some colonias only have complaints of how the water arrives.
+  const headOf = (e, long) => back(e) ? `El agua regresó el ${pubDate(e.regreso.regreso, long)}${e.regreso.parcial ? ", poca o por ratos" : ""}, según una publicación`
+    : e.dias != null ? `Hasta ${daysWord(e.dias)} sin agua` : e.posts.every((p) => p.calidad) ? "Quejas por la calidad del agua" : "Sin agua, sin días contados";
+  // srcOf: how many sources a colonia has or, when only comments name it, how many comments.
+  const srcOf = (e) => e.fuentes ? plural(e.fuentes, "fuente", "fuentes") : plural(e.comentarios, "comentario", "comentarios");
   function evidence(doc) {
     const out = new Map();
     const byCol = new Map(), byUrl = new Map();
@@ -552,23 +571,29 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     for (const [k, posts] of byCol) {
       posts.sort((a, b) => (b.fuente === "medio") - (a.fuente === "medio") || b.fecha.localeCompare(a.fecha) || ecoOf(b) - ecoOf(a));
       const days = posts.map((p) => p.dias).filter((d) => d != null);
+      const since = posts.filter((p) => p.dias != null && beganOn(p) >= ROTATION).map((p) => p.dias);
       out.set(k, {
         posts,
         dias: days.length ? Math.max(...days) : null,
+        diasRot: since.length ? Math.max(...since) : null,
         fuentes: new Set(posts.filter((p) => p.tipo !== "comentario").map((p) => sourceOf(p, byUrl))).size,
         medios: new Set(posts.filter((p) => p.fuente === "medio").map((p) => sourceOf(p, byUrl))).size,
         comentarios: posts.filter((p) => p.tipo === "comentario").length,
         ultima: posts.reduce((m, p) => p.fecha > m ? p.fecha : m, ""),
+        // The newest post that doesn't report a return: a return counts only when it is newer than this.
+        queja: posts.reduce((m, p) => !p.regreso && p.fecha > m ? p.fecha : m, ""),
+        // The newest post that says the water came back, as its own claim.
+        regreso: posts.filter((p) => p.regreso).reduce((m, p) => !m || p.regreso > m.regreso ? p : m, null),
       });
     }
     return out;
   }
-  let pubsReq = null;
+  let pubsReq = null, pubsSpan = null;
   function needPubs() {
     if (!pubsReq) {
       pubsState = "loading";
       pubsReq = fetch("/publicaciones.json").then((r) => r.ok ? r.json() : null)
-        .then((doc) => { ev = evidence(doc); pubsState = "ok"; })
+        .then((doc) => { ev = evidence(doc); pubsSpan = [doc.desde, doc.actualizado]; pubsState = "ok"; })
         .catch(() => { ev = new Map(); pubsState = "failed"; })
         .then(() => changed());
     }
@@ -861,7 +886,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
       }
       if (z.border.length) box.append(el("span", { class: "sub" }, cap(M.borderWord(z.border))));
       const e = ev.get(k);
-      if (e) box.append(el("span", { class: "sub" }, e.dias != null ? `Hasta ${daysWord(e.dias)} sin agua, según ${plural(e.fuentes, "fuente", "fuentes")}` : `Sin agua, sin días contados · ${plural(e.fuentes, "fuente", "fuentes")}`));
+      if (e) box.append(el("span", { class: "sub" }, `${headOf(e)} · ${srcOf(e)}`));
       return box;
     };
     layer = L.geoJSON({ type: "FeatureCollection", features: colonias }, {
@@ -926,6 +951,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
           el("span", {}, `${plural(total, "publicación y reporte", "publicaciones y reportes")}`),
           el("span", { class: "sub" }, "Lo que tiene la colonia publicado más los reportes de las últimas 24 horas en ¿Hay agua?"),
           el("span", { class: "sub" }, e.dias != null ? `Su color: hasta ${daysWord(e.dias)} sin agua` : "Su color: sin días contados"),
+          back(e) ? el("span", { class: "sub" }, headOf(e)) : null,
         );
         return box;
       }, { sticky: true, className: "map-label" });
@@ -1192,14 +1218,19 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
   }
   function evidenceBlock(e) {
     const s = sevOf(e.dias);
-    const badge = el("span", { class: s ? "sevb" : "sevb nodays", style: sevVars(s) }, s ? daysWord(e.dias) : "sin días");
-    const head = el("p", { class: "ev-head" }, badge, el("strong", {}, s ? `Hasta ${daysWord(e.dias)} sin agua` : "Sin agua, sin días contados"));
-    const src = [`según ${plural(e.fuentes, "fuente", "fuentes distintas")}`, e.comentarios ? plural(e.comentarios, "comentario", "comentarios") : null, e.medios ? (e.medios === 1 ? "lo reporta un medio" : `lo reportan ${e.medios} medios`) : null, `la más reciente del ${pubDate(e.ultima, true)}`].filter(Boolean).join(" · ");
-    const shown = e.posts.slice(0, 2);
-    const box = el("div", {}, head, el("p", { class: "ev-src" }, cap(src)), mosaic(e.posts), el("ol", { class: "posts" }, ...shown.map(post)));
-    if (e.posts.length > shown.length) {
-      const more = el("button", { type: "button", class: "linkbtn" }, `Ver ${plural(e.posts.length - shown.length, "publicación más", "publicaciones más")}`);
-      more.addEventListener("click", () => { box.querySelector(".posts").append(...e.posts.slice(shown.length).map(post)); more.remove(); });
+    const badge = back(e) ? el("span", { class: "sevb", style: "--c:var(--ok);--k:var(--ok-ink)" }, "regresó")
+      : el("span", { class: s ? "sevb" : "sevb nodays", style: sevVars(s) }, s ? daysWord(e.dias) : "sin días");
+    const head = el("p", { class: "ev-head" }, badge, el("strong", {}, headOf(e, true)));
+    // How many of those sources are news outlets, without saying that they give the days shown.
+    const deMedios = !e.medios ? "" : e.medios > 1 ? `, ${e.medios} de medios` : e.fuentes > 1 ? ", 1 de un medio" : ", de un medio";
+    const src = [e.fuentes ? plural(e.fuentes, "fuente", "fuentes distintas") + deMedios : null, e.comentarios ? plural(e.comentarios, "comentario", "comentarios") : null, back(e) && s ? `antes: hasta ${daysWord(e.dias)} sin agua` : null, `la más reciente del ${pubDate(e.ultima, true)}`].filter(Boolean).join(" · ");
+    // The post that says what the headline says goes first.
+    const giver = back(e) ? e.regreso : e.posts.find((p) => p.dias != null && p.dias === e.dias);
+    const posts = giver ? [giver, ...e.posts.filter((p) => p !== giver)] : e.posts, shown = posts.slice(0, 2);
+    const box = el("div", {}, head, el("p", { class: "ev-src" }, src), mosaic(e.posts), el("ol", { class: "posts" }, ...shown.map(post)));
+    if (posts.length > shown.length) {
+      const more = el("button", { type: "button", class: "linkbtn" }, `Ver ${plural(posts.length - shown.length, "publicación más", "publicaciones más")}`);
+      more.addEventListener("click", () => { box.querySelector(".posts").append(...posts.slice(shown.length).map(post)); more.remove(); });
       box.append(more);
     }
     return box;
@@ -1220,15 +1251,16 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
     return grid;
   }
   function post(p) {
-    const net = p.red === "x" ? "X" : p.red === "facebook" ? "Facebook" : "Nota";
+    const net = p.red === "x" ? "X" : p.red === "facebook" ? "Facebook" : /tiktok\.com\//.test(p.url) ? "TikTok" : "Nota";
     const who = p.tipo === "comentario" ? `Comentario de una vecina o vecino en una publicación de ${p.en.quien}` : p.fuente === "medio" || p.quien ? p.quien : "Vecina o vecino";
     return el("li", { class: `post ${p.fuente}` },
       el("q", {}, p.cita),
       el("p", { class: "who" },
         p.fuente === "medio" ? el("span", { class: "tag" }, "Medio") : null,
         p.bloqueo ? el("span", { class: "tag alt" }, "Bloqueo") : null,
+        p.regreso ? el("span", { class: "tag alt" }, "Regresó") : null,
         `${who} · ${net} · ${pubDate(p.fecha)} · `,
-        el("a", { href: p.url, rel: "noopener nofollow", target: "_blank" }, p.tipo === "comentario" ? "Ver el comentario" : p.red === "web" ? "Leer la nota" : "Ver la publicación")));
+        el("a", { href: p.url, rel: "noopener nofollow", target: "_blank" }, p.tipo === "comentario" ? "Ver el comentario" : p.red === "web" && !p.video ? "Leer la nota" : "Ver la publicación")));
   }
 
   /* == SECTION: results and point lookup == */
@@ -1389,17 +1421,18 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
         next.length ? el("ul", {}, ...next.map((d) => el("li", {}, dateES(d)))) : noCuts(z) ? el("p", { class: "next" }, "Es lo que dice el calendario del SIAPA; no confirma que haya agua todos los días.") : i ? el("p", { class: "next" }, "No hay más días en el calendario que publicó el SIAPA.") : null);
       const kids = [el("h2", {}, el("small", {}, nice(zoneName.get(z) || "")), `Zona ${z}`), box,
         el("p", { class: "lead" }, `El mapa del SIAPA pone ${plural(c.main, "colonia", "colonias")} en esta zona${c.border ? `, y otras ${fmt(c.border)} tocan su límite` : ""}. Busca la tuya para confirmar: el límite entre zonas pasa por dentro de algunas colonias.`)];
-      const cols = [...ev].filter(([k]) => (zonesByKey.get(k) || []).includes(z)).sort((a, b) => (b[1].dias ?? 0) - (a[1].dias ?? 0) || b[1].fuentes - a[1].fuentes);
+      const cols = [...ev].filter(([k, e]) => (zonesByKey.get(k) || []).includes(z) && e.posts.some((p) => !p.calidad)).sort((a, b) => (b[1].diasRot ?? 0) - (a[1].diasRot ?? 0) || b[1].fuentes - a[1].fuentes);
       if (cols.length) {
-        const max = cols.find(([, e]) => e.dias != null);
-        kids.push(el("p", { class: "mini" }, `El Gobierno de Jalisco prometió racionamientos «por máximo un día». Medios y vecinos publicaron que no hay agua en ${plural(cols.length, "colonia", "colonias")} de esta zona${max ? `, hasta ${daysWord(max[1].dias)}` : ""}:`),
-          el("ol", { class: "ztop", style: `--zc:${zoneColor(z)};margin-top:6px` }, ...cols.slice(0, 3).map(([k, e]) => {
-            const f = features.get(k)[0], p = f.properties, s = sevOf(e.dias);
-            const b = el("button", { type: "button" }, el("span", { class: s ? "sevb" : "sevb nodays", style: sevVars(s) }, s ? daysWord(e.dias) : "sin días"),
-              el("span", {}, el("strong", {}, nice(p.n)), el("small", {}, `${municipio(p.m)} · ${plural(e.fuentes, "fuente", "fuentes")}`)));
+        const longest = cols.filter(([, e]) => e.diasRot != null).slice(0, 3);
+        kids.push(el("p", { class: "mini" }, `El Gobierno de Jalisco prometió racionamientos «por máximo un día». Del ${pubDate(pubsSpan[0], true)} al ${pubDate(pubsSpan[1], true)}, medios y vecinos publicaron que faltaba agua en ${plural(cols.length, "colonia", "colonias")} de esta zona.`),
+          longest.length ? el("p", { class: "mini" }, `De las faltas de agua que empezaron desde el ${pubDate(ROTATION, true)}, cuando arrancó la rotación, la más larga que reportaron fue de `, el("strong", {}, daysWord(longest[0][1].diasRot)), ": es la más larga, no la usual. Contamos hacia atrás los días que da cada publicación y dejamos fuera las que dicen «más de». Por colonia:") : null,
+          longest.length ? el("ol", { class: "ztop", style: `--zc:${zoneColor(z)};margin-top:6px` }, ...longest.map(([k, e]) => {
+            const f = features.get(k)[0], p = f.properties, s = sevOf(e.diasRot);
+            const b = el("button", { type: "button" }, el("span", { class: "sevb", style: sevVars(s) }, daysWord(e.diasRot)),
+              el("span", {}, el("strong", {}, nice(p.n)), el("small", {}, `${municipio(p.m)} · ${srcOf(e)}`)));
             b.addEventListener("click", () => select(f));
             return el("li", {}, b);
-          })),
+          })) : null,
           el("p", { class: "mini" }, el("a", { href: `/reportes?zona=${z}` }, "Ver todas en ¿Hay agua?")));
       }
       kids.push(el("div", { class: "subscribe" }, telegramLink(z), calendarLink(z)), subscribeNote(), calendarLinks(z, false));

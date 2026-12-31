@@ -11,8 +11,8 @@ Arguments: what to build or change, and which page or prototype (Ricardo names t
 
 **What the page says**
 - **Tlajomulco first, always**, then Zapopan, then the municipios still waiting (`.municipios li.pendiente`).
-- Each municipio leads with its sharpest contradiction, spelled out: both sides quoted as written, each with oficio and PDF page, then one «Por qué choca» line saying why both can't stand (the `.choque` rows of /nocuadra-p1). Blunt but never «mintieron», «miente» or «engañó» (veto, 25 Nov 2026): the documents show the contradiction, not intent.
-- Tlajomulco: DG-135/2026 (ten points, seven photographed, ammonia at Planta 1) against DAPIH/0331-01/2026 («no existen descargas»), the 10 March boletín and DTRC/1740/2026 (no answer to the SIAPA).
+- Each municipio leads with its sharpest contradiction, spelled out: both sides quoted as written, each with oficio and PDF page, then one «Por qué choca» line saying why they clash and in what case both could still be true (the `.choque` rows of /nocuadra-p1). Blunt but never «mintieron», «miente» or «engañó» (veto, 25 Nov 2026): the documents show the contradiction, not intent.
+- Tlajomulco: DG-135/2026 (ten points, seven photographed, ammonia at Planta 1) against DAPIH/0331-01/2026 («no existen descargas»), the 10 March boletín, DTRC/1740/2026 (no answer to the SIAPA) and DTRC/1893/2026 (11 Dec 2026: visits on 5, 6, 9 and 10 March, «no levantó minuta o acta», sewage seen at El Guayabo).
 - Zapopan: 45 pipas vs 34 (0150), 100 cisternas vs 49 (0876), hospitals «Sin atenciones registradas» (0148), «materializar» (7939), and **the 9,828 «Falta de agua» reports** from Cercanía Ciudadana (0878, folio 140292426004981; every one has the SIAPA as dependencia) with their map. It's Zapopan's list, not the SIAPA's: say so.
 - Readings of a chart are «nuestra lectura» (pipas, ammonia). «Un reporte no es una casa». A colonia without reports is outlined, never shown as having water.
 

@@ -42,13 +42,15 @@ class Bloqueo(unittest.TestCase):
             pathlib.Path(shot).write_bytes(b"png")
             return types.SimpleNamespace(stdout=paginas[cmd[-1]].encode())
 
-        doc = {"publicaciones": [{"red": "web", "url": u} for u in paginas]}
+        # A neighbour's post is never screenshot: the page shows whose account it is.
+        doc = {"publicaciones": [{"red": "web", "fuente": "medio", "url": u} for u in paginas]
+               + [{"red": "web", "fuente": "vecinos", "url": "https://a.example/nota"}]}
         with tempfile.TemporaryDirectory() as web, mock.patch.multiple(publicaciones, WEB=pathlib.Path(web), CHROME=sys.executable, headline=lambda u: None), \
                 mock.patch.object(publicaciones.shutil, "which", return_value="sips"), mock.patch.object(publicaciones.subprocess, "run", run), \
                 mock.patch.object(publicaciones.sys, "stderr"):
             self.assertEqual(publicaciones.fetch_captures(doc), 1)
             self.assertEqual(len(list((pathlib.Path(web) / "fuentes").iterdir())), 1)
-        self.assertEqual(["captura" in p for p in doc["publicaciones"]], [True, False, False])
+        self.assertEqual(["captura" in p for p in doc["publicaciones"]], [True, False, False, False])
 
 
 if __name__ == "__main__":
