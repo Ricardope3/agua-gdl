@@ -129,9 +129,9 @@ primeras = orden[:PAPEL]
 
 
 def fila_folleto(e):
-    nombre = e if e in primeras else f"{e}, en el lugar {lugar} de {len(EMPRESAS)}"
-    return (f"<tr><td>{nombre}</td><td>{muni[e]}</td><td>{rango(por_año[e])}</td><td>{n2(queda[e]['metales'])}</td><td>{n2(queda[e]['cianuro'])}</td>"
-            f"<td><strong>{n2(suma[e])}</strong></td></tr>")
+    nombre = e if e in primeras else f"Nestlé, en el lugar {lugar} de {len(EMPRESAS)}"
+    return (f'<tr><td>{nombre} <span class="mini">{muni[e]}, {len(por_año[e])} años ({rango(por_año[e])})</span></td><td>{n2(queda[e]["metales"])}</td>'
+            f'<td>{n2(queda[e]["cianuro"])}</td><td><strong>{n2(suma[e])}</strong></td></tr>')
 
 
 def barra(e):
