@@ -155,6 +155,122 @@ those of `ad93efc3`, which holds `bee49879` and this check's two corrections.
 **On screen.** /contamina, /folleto, /contamina-nestle and /correcciones opened at 390 and 1300 px (a local preview of `main`):
 no JavaScript error, no sideways overflow, no file of the site missing.
 
+## 4. No cuadra, /reportes and /avisos, commits `0e3e91cf` to `7832d865`, `ea0a5c02`, `668ccd2c`, `702e4e55` and `4669f28e`
+
+Line numbers are those of `main` at `4f27d4f7`. Documents that come up in many rows, all read on the page image unless the row says otherwise:
+
+- **DG-135/2026**, SIAPA to Tlajomulco, 6 March 2026, 16 pp.: repo, `web/datos/siapa-dg-135-2026.pdf`.
+- **DAPIH/0331-01/2026**, Tlajomulco to the CEDHJ, end of March 2026, 3 pp.: repo, `web/datos/tlajomulco-dapih-0331-01-2026.pdf`.
+- **DTRC/1740/2026**, Tlajomulco, 20 Nov 2026, folio 140290426001765: repo, `web/datos/tlajomulco-respuesta-140290426001765.pdf`.
+- **DTRC/1893/2026**, Tlajomulco, 11 Dec 2026, folio 140290426001915, 7 pp. Not published.
+- **UT/2750/2026**, SIAPA, 7 Dec 2026, folio 140279226001330, 2 pp. **UT/2628/2026**, SIAPA, 26 Nov 2026, folio 140279226001270. Not published whole.
+- **Tlajomulco's bulletin** of 10 March 2026, live: https://tlajomulco.gob.mx/comunicacion-institucional/tlajomulco-descarta-descargas-irregulares-en-canal-de-las-pintas
+- **CEDHJ, Recomendación 10/2026**: https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf
+
+### /tlajomulco
+
+| Line | Claim on the page | Source | Its exact words | Verdict | What I did |
+|---|---|---|---|---|---|
+| 110, 116 | In December it answered that in early March it did see sewage at one of the ten points, El Guayabo, and tied it to maintenance at the Equinoccio pumping station | DTRC/1893/2026, pp. 3 and 4 | «se realizaron recorridos de verificación los días 05 y 06 marzo de 2026, respecto de los puntos posteriormente referidos en el oficio DG-135/2026»; «se observó la presencia de aguas residuales en el sitio donde el canal El Guayabo descarga hacia el canal Las Pintas, situación relacionada con trabajos de mantenimiento en el cárcamo Equinoccio» | HOLDS | image |
+| 118 | Updated on 31 December with the answers held on the 30th; six answers to our own requests | the page's source list | the six answers are listed at the end of the page | HOLDS | counted |
+| 133, 137 | Until 2022 the average of the water entering the plant didn't pass 0.27 mg/L; before 2026 no January of that series reached 0.65 | DG-135, p. 5, chart «Nitrógeno amoniacal (mg/L) – Valor promedio mensual Influente PP1» | the chart; the page says that the figures are its own reading of it | HOLDS | the sentences now say which water they speak of |
+| 134, 565 | After December 2025 the water got worse than in the rainy season | DG-135, p. 4 | «desde el mes de diciembre de 2025 se ha observado un deterioro significativo y mucho mayor al registrado durante el propio temporal de lluvias» | HOLDS | image |
+| 148 | In the canal, the January sample with most ammonia: 11.85 mg/L in 2026 | SIAPA, surface sources, first quarter of 2026 (its own .xlsx, archive) | column «PLANTA DE BOMBEO 201», 26 January: 11.8536 (7.566 on the 5th, 11.6413 on the 19th) | HOLDS | read in SIAPA's file |
+| 148 | The same for 2018 (3.65), 2023 (4.03) and 2025 (3.51), and 0.43 to 2.84 in the other Januaries | SIAPA's quarterly tables at www.siapa.gob.mx | 3.6529 (22 Jan 2018), 0.9946 (2019), 1.8869 (2020), 0.4264 (2021), 0.9513 (2022), 4.026 (23 Jan 2023), 2.8413 (1 Jan 2024), 3.5078 (13 Jan 2025) in this project's transcription | NOT CHECKED against the originals | SIAPA's site answers 403 to this machine; the figures match the transcription of 449 rows, which I recounted |
+| 148, 149, 625 | The column «201» is the water «proveniente de la presa y del canal Las Pintas»; that this holds for earlier years is the page's own reading | SIAPA, UT/2301/2026, folio 140279226001093, 29 Oct 2026, p. 2, no. 5 | «resultados de laboratorio del agua proveniente de la presa y del canal Las Pintas a partir del 1 de julio de 2026», «bajo la denominación “201”» | HOLDS | image |
+| 332 | December's quote on El Guayabo | DTRC/1893/2026, pp. 3 and 4 | as in the first row | HOLDS | image |
+| 335 | Its March letter doesn't mention it; the office raised no minute; SIAPA saw abundant discharges, some permanent and some intermittent; a visit with no discharge doesn't prove there are none on other days | DTRC/1893/2026, p. 4; DAPIH/0331-01/2026, p. 3; DG-135, pp. 2 and 4 | «esta Dirección no levantó minuta o acta de las actividades realizadas»; «en estos sitios se han observado descargas abundantes, en algunas de manera permanente y otras de forma intermitente, que de cualquier manera afectan considerablemente»; «que fueron identificadas y que actualmente están encauzadas al Canal Las Pintas» | HOLDS | images; DG-135 gives no date for what it saw, as the page says |
+| 352, 353 | Five points no longer existed and four were outside, said the bulletin; SIAPA photographed seven of the ten; in December the five were canals that were dry | the bulletin; DG-135, pp. 8 to 15; DTRC/1893/2026, p. 3 | «de los diez puntos señalados por el SIAPA, cinco actualmente no existen desde hace muchos años»; «cinco ya no existen y cuatro se ubican fuera del municipio»; «cinco de los puntos correspondían a canales e infraestructura pluvial que se encontraba seca, cuatro se ubicaban fuera de los límites territoriales del municipio» | HOLDS | live and images; the seven: Capulín 1, El Guayabo, La Carreta, El Edén, La Teja, Adolf Horn and 1º de Mayo; the eighth photographed site, p. 14, isn't one of the ten |
+| 386 | Tours on 5, 6, 9 and 10 March, and more, without dates, after it received SIAPA's letter on the 11th | DTRC/1893/2026, pp. 3, 4 and 6 | «ese mismo día se realizó otro recorrido en coordinación con diversas autoridades, así como uno adicional el 10 de marzo de 2026»; «la realización de recorridos en campo no implica, por sí misma, la obligación de elaborar una minuta o acta de cada actividad»; «dar continuidad a los recorridos de verificación en campo» | HOLDS | images |
+| 387 | It doesn't say which are the three it told the CEDHJ about; November's answer points to after the 11th («Es nuestra lectura») | DTRC/1740/2026, p. 4 | «fueron coordinados por el SIAPA en seguimiento al oficio DG-135/2026»; the letter «fue notificado a esta Dirección el 11 de marzo de 2026» | HOLDS | image; the inference is said to be the page's own |
+| 388, 389 | Nine points have no closure record; the works at the pumping station weren't a closure | DTRC/1893/2026, p. 5 | «respecto a nueve de ellos, no se generaron actas de cancelación, clausura o retiro, ni expedientes de obra relacionados con la eliminación de descargas»; «los cuales permitieron restablecer su operación normal»; «dichas acciones correspondieron a trabajos de mantenimiento y rehabilitación operativa del cárcamo, y no a una acción de cancelación, clausura o retiro del punto de descarga»; «trabajos de mantenimiento habitual en la infraestructura hidráulica municipal» | HOLDS | image |
+| 391 | Part of the difference may be rain («Es nuestra lectura: ningún oficio lo explica así») | DG-135, p. 5 | «se componen de una combinación de agua pluvial y agua residuales» | HOLDS | image |
+| 439 | SIAPA's ten points are inflows with the smell and colour of sewage; the discharges that the three tours did find go to the Arroyo Seco | DG-135, annex; DAPIH/0331-01/2026, p. 3 | «ingresos de caudales hacia el Canal Las Pintas con olor y color característico del agua residual»; «se visitaron varios puntos del Arroyo Seco, en los cuales se detectó la existencia de descargas de aguas residuales hacia el cauce del arroyo, esto en las zonas colindantes con el municipio de San Pedro Tlaquepaque, en las cuales el municipio de Tlajomulco de Zúñiga no tiene infraestructura» | HOLDS | images |
+| 456, 501, 596, 605 | On 7 December SIAPA offered the analyses only for consultation in person, by appointment | UT/2750/2026, p. 2, points 3 and 4 | «derivado del volumen de información que se genera en cuanto a todas las bitácoras, registros de muestreo y demás documentos», «se pone a disposición la información disponible para consulta directa, donde podrá capturar toda información a través de imágenes y/o videos, todo esto previa cita» | HOLDS | image; before, the page said that nobody had handed them over |
+| 499, 500, 595 | The averages are reserved because of a file at the federal prosecutor's office | UT/2750/2026, p. 2, points 1 and 2 | «mismo que se encuentra vinculado con hechos materia de una carpeta de investigación, radicada en la Fiscalia General de la Republica, cuyas determinaciones no han causado estado» | HOLDS | image; the request (p. 1) asks for monthly averages from January 2020 and for each analysis from 1 Dec 2025 to 30 June 2026 |
+| 567, 569, 571, 579 | The timeline: 5 and 6 March, 9 and 10 March, end of March, 7, 11 and 22 December | DTRC/1893/2026; the bulletin; DAPIH/0331-01/2026; UT/2750/2026; the appeal's receipt | «a cabo el mismo día 09 de marzo de 2026, al término de la reunión» | HOLDS | images; receipts of the PNT |
+| 587, 591, 594 | The documents that would say who is right haven't been handed over, and some may not exist; appeals of 23 and 26 November and 11 December | DTRC/1740/2026, p. 4; DTRC/1893/2026, p. 4; UT/2628/2026, p. 3; the PNT's list of appeals | «las listas y minutas que, en su caso, se hubieren levantado con motivo de dichos recorridos, obran en los archivos»; SIAPA reserved «la documentación especifica solicitada» without saying what it holds | HOLDS | images; dates compared with the list |
+| 597 | The appeal on folio 140279226001178 was filed on 24 November | the PNT's list of appeals | 24/11/2026 | HOLDS | list and receipt |
+| 608 | «No decimos de dónde sale cada descarga»: what each one wrote | DAPIH/0127-01/2026, 27 Jan 2026, p. 1; the rows above | «se determinó que esta descarga proviene del municipio de San Pedro Tlaquepaque» | HOLDS | image |
+| 616, 624 | The two new sources, with their pages | the documents | pp. 3 to 6; p. 2 | HOLDS | images |
+
+### /nocuadra
+
+| Line | Claim on the page | Source | Its exact words | Verdict | What I did |
+|---|---|---|---|---|---|
+| 191 | Updated on 31 December 2026 | the commit | `702e4e55` and the others are of that day | HOLDS | git |
+| 197, 198, 199 | Ten points for SIAPA; one with sewage for Tlajomulco in December, none in March | DTRC/1893/2026, pp. 3 and 4; DAPIH/0331-01/2026, p. 3 | as on /tlajomulco | HOLDS | images |
+| 207, 215 | Heading «Lo que no cuadra»; both sentences can be true if the intermittent ones weren't running and the permanent ones had been closed («Es nuestra lectura») | DG-135, p. 4; DAPIH/0331-01/2026, p. 3 | «en algunas de manera permanente y otras de forma intermitente»; «constatando que no existen descargas de aguas residuales» | HOLDS | images; it no longer says that both can't stand |
+| 216 | Were they closed? Tlajomulco doesn't say it closed any | DG-135, p. 2; DTRC/1893/2026, pp. 3 to 5 | «actualmente están encauzadas al Canal Las Pintas»; «no levantó minuta o acta»; «no a una acción de cancelación, clausura o retiro del punto de descarga» | HOLDS | images |
+| 217 | The rain can explain a part, but SIAPA wrote that since December the water was much worse than in the rains | DG-135, pp. 4 and 5; DTRC/1893/2026, p. 3 | «se componen de una combinación de agua pluvial y agua residuales»; «un deterioro significativo y mucho mayor al registrado durante el propio temporal de lluvias» | HOLDS | this check asked for the other side of the point; the session added it |
+| 225, 233 | Neither the bulletin nor December's answer names the four outside; whether the five are the same isn't said | the bulletin; DTRC/1893/2026, p. 3 | «canales e infraestructura pluvial que se encontraba seca» | HOLDS | read whole |
+| 236, 239, 240, 242 | Three versions: 10 March, end of March, 11 December; the last two can both be true («como apunta su respuesta de noviembre») | the bulletin; DAPIH/0331-01/2026, p. 3; DTRC/1893/2026, pp. 3 and 4; DTRC/1740/2026, p. 4 | «se realizaron tres recorridos en campo en conjunto con el SIAPA para visitar estos 10 puntos» | HOLDS | live and images |
+| 245 | It didn't answer SIAPA in writing | DTRC/1740/2026, p. 4 | «el municipio no emitió respuesta al referido oficio, sino que se procedió a realizar los tres recorridos informados a la Comisión Estatal de Derechos Humanos Jalisco (CEDHJ), los cuales fueron coordinados por el SIAPA en seguimiento al oficio DG-135/2026» | HOLDS | image; the page marks its cut with […] |
+| 267 | The same «La diferencia» as /tlajomulco 335 | the same | the same | HOLDS | compared word for word |
+| 284 | The table handed over in December reaches the 3rd and its maximum is still 34 trucks | Protección Civil y Bomberos de Zapopan, oficio 011300/2026/0163, 3 Dec 2026, pp. 5 and 6 | 50 rows, 15 October to 3 December; 34 on 27 October | HOLDS | image; the 50 rows added up again: 38,456,000 litres, as its TOTAL |
+| 285, 304 | The operations plan also says 49 tanks and speaks of a first proposal of 50; that 51 aren't listed doesn't prove they don't exist | the same letter, pp. 2 and 4 (undated plan) | «Cisternas comunitarias: 49»; «La propuesta inicial considera 50 cisternas reforzadas, con capacidad individual de 10,000 litros.» | HOLDS | image |
+
+### /zapopan
+
+| Line | Claim on the page | Source | Its exact words | Verdict | What I did |
+|---|---|---|---|---|---|
+| 160, 556 | State as of 24 November, with what arrived until 18 December; anything later isn't there yet | the archive of answers | the last answer read is the one of 18 December | HOLDS | the page says so; I had nothing later to compare it with |
+| 172 | Its table reaches 3 December and the maximum is still 34 | UT-132/2026, oficio 011304/2026/0484, 7 Dec 2026, pp. 8 to 10 | 34 on 27 October; 26 on 25 October | HOLDS | image |
+| 195 | The plan also notes 11 municipal trucks | oficio 011300/2026/0163, p. 2 | «Pipas municipales: 11 unidades» | HOLDS | image; 25 + 2 + 3 + 6 = 36 in oficio 011300/2026/0150 |
+| 220 to 224 | 840 thousand litres or more on 3 of the first 20 days and on 20 of the next 30, with an average of 910,533; 23 of 50 | the same table, pp. 5 and 6 | the 50 daily figures | HOLDS | recounted by code: 3, 20, 910,533 and 23 |
+| 226 | When the bulletin came out only one day had reached that amount; afterwards, two of every three | the same table; Zapopan's bulletin of 27 October | 25 October: 840,000; the ten days before it are below | HOLDS | recounted: 20 of 30 |
+| 257 to 261 | The plan: 49 tanks and a first proposal of 50; it says what was planned, not what was installed | oficio 011300/2026/0163, pp. 2 and 4 | «La implementación de esta infraestructura estará sujeta a la disponibilidad de recursos y a las necesidades identificadas en territorio.» | HOLDS | image |
+| 581 | The answer, dated 4 December, reached us on the 18th; trucks were assigned without letters or records | UT-118/2026, the letter of 4 Dec and its notice of 18 Dec; oficio 0163, p. 6 | «sin que para ello se hayan generado oficios, correos electrónicos o registros documentales específicos» | HOLDS | image |
+| 590 | 49 is what the list and the plan have | the two documents | as above | HOLDS | images |
+| 605, 606 | The two answers, with dates and pages; neither is published | the documents | 7 December and 3 December | HOLDS | images |
+
+### /reportes
+
+Counts from `web/publicaciones.json` at `4f27d4f7` (2,561 entries), with my own scripts.
+
+| Line | Claim on the page | Source | What it gives | Verdict | What I did |
+|---|---|---|---|---|---|
+| 868, 1544, 2217, 2864 | «el agua regresó el 4 nov» on Real Vallarta's card | the entry of 6 November | «Real Vallarta cayó agua despues de 12 dias, el miércoles desde las 8am a jueves 10pm , presion baja , apenas se lleno el aljibe, solo fueron 2 dias de.agua con muy poca presión» | OVERSTATED, now HOLDS | told the session at 18:45:58; fixed in `702e4e55`: «poca o por ratos» wherever the entry says so (3 of the 8 colonias); live at 18:52:56 |
+| 868, 1451, 1544, 2212 to 2223 | A return shows only when it is newer than the last complaint: 8 colonias | the entries with `regreso` | 28 entries; Francisco Villa, Real Vallarta, La Estancia, Moderna, Postes Cuates, Loma Bonita, Artesanos, Felipe Ángeles | HOLDS | recounted; on screen |
+| 875, 1544, 2217, 2864 | Four colonias have only complaints about the water's quality | the entries with `calidad` | 39 entries; Los Olivos, Lomas de Tabachines, Valle Real, Santa Elena de la Cruz | HOLDS | recounted; on screen |
+| 1005, 2727 | It counts colonias «que no tenían agua o que les llegaba en mal estado» | the same | 420 colonias, 252 at a week or more, 5 in the last three days | HOLDS | recounted |
+| 1042, 1111, 1114 | The sources are Facebook, X and TikTok, with a link and, if any, the image | the entries | 99 addresses of tiktok.com: 92 neighbours', 7 outlets' | HOLDS | recounted |
+| 1043 | Each colonia lights up on the day of its first publication | the entries | in 8 of 420 the first one isn't about a lack of water, so the old wording was wrong | HOLDS | recounted; live at 19:17:56 |
+| 1112 | Two of every three entries came in on ten days: 20 to 22 October and 4 to 10 November | git history of the file | 1,734 of 2,561, 67.7% (812 and 922) | HOLDS | counted over the whole history |
+| 1116, 1392 | No names; a neighbour's screenshot is no longer shown | the entries with `captura` | 90 of neighbours, in 63 colonias; 89 also have a `vista` | HOLDS | 50 pages opened, 193 images: none is a neighbour's screenshot; the files stay in the repo |
+| 2474 | Until 28 November, where the register ends, 5 colonias had complaints from the last 3 days | the entries | 5 | HOLDS | recounted |
+| 2479 to 2482 | 1,310 entries give days and 759 speak of absences that began before 15 October | the entries, counting back from each date | 1,310; 759 before, 551 since | HOLDS | recounted |
+| 2593, 2596, 2610, 2723 | The CSV and the list say how many comments a colonia has | the page's code | 210 of 420 colonias are known only through comments | HOLDS | recounted; the download has the column |
+
+### /avisos
+
+| Line | Claim on the page | Source | What it gives | Verdict | What I did |
+|---|---|---|---|---|---|
+| 544, 569, 583, 588, 1409, 1418 | Each zone's card: the longest absence since 15 October, the first and last dates of the register, how it counts | `web/publicaciones.json` and the zones as `web/mapa.js` gives them | zone 1: 8 colonias; 2: 22; 3: 89; 4: 55; 5: 52; 6: 97; 7: 4. Longest: 30 days in zones 1 to 6 and 7 days in zone 7 | HOLDS | recounted by code; the seven cards read on screen say the same |
+| 1409 | «por máximo un día» as the Government's promise | SIAPA's rotation page, live | «Cada zona tendrá de 3 a 4 racionamientos por semana por máximo un día» | HOLDS | live |
+| 544, 881, 1213, 1417 | «Quejas por la calidad del agua», «Una publicación dice que el agua regresó», «N comentarios» | the entries | the same four colonias; Felipe Ángeles; 210 colonias with comments only | HOLDS | on screen |
+
+### /correcciones, data, prototypes and rules
+
+| Where | Claim | Source | Verdict | What I did |
+|---|---|---|---|---|
+| `web/publicaciones.json`, entry 1027 | Real Vallarta's return: 24 October, not the 25th | the comment of 27 October: «si tuvimos agua desde el sábado 10am hasta ayer 11am»; 24 October 2026 was a Saturday | HOLDS | the only entry of 2,561 that changed |
+| `web/correcciones.html` 7 to 14 | The entries on /tlajomulco, /nocuadra, /zapopan, /reportes and /avisos | the rows above; «3.65 mg/L en 2018, 4.03 en 2023, 3.51 en 2025» as in row 148 | HOLDS | each figure compared with its row |
+| `web/nocuadra-p1.html` to `p11.html` and `experiments/nocuadra/` | The same claims in the prototypes | the rows above | HOLDS | every changed block read; live pages byte-identical at 19:31:56 |
+| `pipelines/copy_rules.py` | Six KNOWN_ERRORS: `tlajomulco-recorridos-sin-fecha`, `descargas-ciertas-a-la-vez`, `documentos-existen-autoridades`, `canal-amoniaco-027`, `zapopan-840-3-de-20`, `registro-20-22-octubre` | the wrong and right examples of each | HOLDS | `test_copy_rules.py` passes; each pattern read |
+| `pipelines/publicaciones.py`, its test, `docs/GLOSARIO.md`, `.claude/rules/web.md`, `.claude/rules/evidence.md` 53 | A neighbour's post is never screenshot; 90 old ones are ignored by /reportes | the code and the entries | HOLDS | read; tests pass |
+| `.claude/skills/nocuadra/SKILL.md` | Each contradiction says in what case both sides could be true; the December answer is listed | DTRC/1893/2026 | HOLDS | read |
+| `.claude/rules/vetos.md` 24 | The owner's decision on the scripts' party lines, without the detail | the older text of the same line | HOLDS | the decision is unchanged |
+
+**On screen.** /tlajomulco, /nocuadra, /zapopan, /reportes, /avisos and /nocuadra-p1 opened at 390 and 1300 px (a local preview of `main`):
+no JavaScript error, no sideways overflow, no file of the site missing.
+
+**Live.** At 19:31:56 the live /tlajomulco, /nocuadra, /nocuadra-p1 to p11, /zapopan, /reportes, /avisos, /correcciones and /publicaciones.json
+were byte-identical to `main` at `4f27d4f7`.
+
+**Not checked here.** The neighbours' posts on Facebook, X and TikTok themselves: I read them in the site's register. SIAPA's tables of 2018 to 2025 at
+their own addresses (403).
+
 ## Corrections made by this check
 
 | Commit | Page | Before | After | Source | Checks and live reading |
@@ -167,4 +283,4 @@ unnoticed.
 
 ## State of this check
 
-In progress. Next: No cuadra with /reportes and /avisos, then /promesas, /exige and /pipas.
+In progress. Next: /promesas, /exige and /pipas (read, rows being written), the three sentences of `8a7ed789` on /contamina, and the sweep of copies.
