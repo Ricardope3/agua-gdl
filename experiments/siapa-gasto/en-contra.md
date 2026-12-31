@@ -1,8 +1,9 @@
 # What the documents hold against SIAPA and the state government
 
-Asked on 4 Dec 2026: «focus on anything that makes the government look bad», then «we need to blame somebody».
-This file ranks the findings in this folder's sources that reflect badly on how SIAPA was run, and names who held
-the posts the law makes answerable for them («Quién respondía»). Read `README.md` first: it holds the spending
+This file, written on 4 Dec 2026 from public documents (SIAPA's plans, the state auditor's reports and a
+recommendation of the state human-rights commission), ranks the findings in this folder's sources that reflect
+badly on how SIAPA was run, and names who held the posts the law makes answerable for them («Quién respondía»).
+Read `README.md` first: it holds the spending
 tables, the full ASEJ notes, the law and the slide errors. This file adds SIAPA's own self-diagnosis from its two
 *Plan Institucional* editions, ASEJ's audit of 2024 (section B) and the state human-rights commission's
 Recommendation 10/2022 (section D), and puts everything in one ranked list, with card copy.
