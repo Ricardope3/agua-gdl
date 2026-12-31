@@ -15,7 +15,8 @@
                                                   and write. Check the pictures: a cookie banner or an ad can
                                                   cover the headline (set "captura": null to leave it out).
                                                   A page with no text, or that BLOQUEO knows for a block or
-                                                  error page, isn't saved.
+                                                  error page, isn't saved. A neighbour's post is never
+                                                  screenshot: the page shows whose account it is.
     python3 pipelines/publicaciones.py --videos   set "video": true on the X posts whose public embed serves a
                                                   video, so a future run can download the evidence; then
                                                   validate and write. Facebook needs a browser session, so its
@@ -522,7 +523,7 @@ def fetch_captures(doc):
     done = {}
     got = 0
     for p in doc.get("publicaciones") or []:
-        if p.get("red") != "web" or "captura" in p:
+        if p.get("red") != "web" or p.get("fuente") == "vecinos" or "captura" in p:
             continue
         url = p["url"]
         if url not in done:
@@ -582,7 +583,7 @@ SCHEMA = [
     ("en", "obj", "if tipo", "{quien, url, eco}", "the post a comment is in (on X, the post a reply answers)"),
     ("video", "true", "no", "true or absent", "the link carries a video; absent means unknown"),
     ("vista", "str|null", "no", "fuentes/<12 hex>.jpg or null", "preview image saved by --imagenes; null = logo/stock"),
-    ("captura", "str|null", "no", "fuentes/<12 hex>-t.jpg or null", "headline screenshot saved by --capturas"),
+    ("captura", "str|null", "no", "fuentes/<12 hex>-t.jpg or null", "headline screenshot saved by --capturas; /reportes ignores a neighbour's"),
     ("titular", "str", "no", "1-300 chars; web only", "the article's og:title"),
 ]
 
