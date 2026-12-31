@@ -35,6 +35,20 @@ class KnownErrors(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn(rule, [e for e, _ in known_errors(text)])
 
+    def test_day_counter_and_the_54_percent(self):
+        """The first patterns missed these forms and flagged two right sentences (a reader, 31 Dec 2026)."""
+        dia, caudal = (next(e for e in KNOWN_ERRORS if e["id"] == i) for i in ("dia-n-de-168", "54-del-gobierno"))
+        total, parte = "16" + "8", "54" + "%"
+        for rule, text in ((dia, f"Día ${{day}} de los {total}"), (dia, f"78 de {total} días"), (dia, f"'Día ' + n + ' de {total}'"),
+                           (caudal, f"El {parte} del caudal se recuperó, según el gobierno."),
+                           (caudal, f"Jalisco recupera {parte} del caudal perdido, dice el gobernador.")):
+            with self.subTest(text=text):
+                self.assertIn(rule, [e for e, _ in known_errors(text)])
+        for rule, text in ((dia, f"Guadalajara: {total} colonias"), (caudal, f"El SIAPA dice que {parte} de las muestras de Las Pintas pasan."),
+                           (caudal, f"El SIAPA reporta {parte} menos litros.")):
+            with self.subTest(text=text):
+                self.assertNotIn(rule, [e for e, _ in known_errors(text)])
+
     def test_rotation_end_passes_contract_dates_only(self):
         rule = next(e for e in KNOWN_ERRORS if e["id"] == "rotation-end")
         date = "31 de marzo de " + "2027"
