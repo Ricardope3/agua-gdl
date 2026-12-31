@@ -2,8 +2,8 @@
 
 1. Download http://sinat.semarnat.gob.mx/retc/retc/RETC_Verificado_2004-2024.zip (29,618,132 bytes, Last-Modified 19 Jan 2026,
    sha256 e61bac509d9e452e863bbbe9cefd6d62c4fd625aeac293a9a59062463be9d663) and unzip it in a folder of its own.
-2. python3 -I pruebas/origen.py FOLDER experiments/contamina-nestle/retc-santiago-2004-2024.csv [--rows YEAR NRA]
---rows also prints that registration's rows for that year as they stand in the workbook: row number, substance, value, unit.
+2. python3 -I pruebas/origen.py FOLDER experiments/contamina-nestle/retc-santiago-2004-2024.csv [--rows YEAR NRA [YEAR NRA …]]
+--rows also prints those registrations' rows for those years as they stand in the workbook: name, address and coordinates, then row number, substance, value, unit.
 """
 import csv, pathlib, re, sys, unicodedata, zipfile
 import xml.etree.ElementTree as ET
@@ -69,6 +69,8 @@ def lee(arg):  # one year: [(row number, registration, municipality, group, kg, 
             mk, ek = (next((k for k in h if t(k)), None) for t in (lambda k: "municipio" in k, lambda k: k in ("estado", "entidad federativa")))
             if nra:
                 gen[nra] = (d.get(h[mk]) if mk else "", d.get(h[ek]) if ek else "")
+                if (año, nra) in pide:
+                    lineas.append(f"{libro.name}, sheet «{hoja}», row {n}: " + " | ".join(v.strip() for v in d.values() if (v or "").strip()))
     for hoja, n, r in emis:
         nra = (r.get("nra") or "").strip()
         if sin(r.get("estado") or r.get("entidad federativa") or gen.get(nra, ("", ""))[1]) != "jalisco":
@@ -82,13 +84,14 @@ def lee(arg):  # one year: [(row number, registration, municipality, group, kg, 
         u = (r.get("unidad") or "").strip().lower()
         assert u.startswith(("ton", "kg")), (año, n, u)
         sale.append(((str(año), nra, muni, grupo), float(v) * (1000 if u.startswith("ton") else 1), u))
-        if pide == (año, nra):
+        if (año, nra) in pide:
             lineas.append(f"{libro.name}, sheet «{hoja}», row {n}: {sust} = {float(v):.12g} {u}")
     return sale, lineas
 
 
 def main():
-    pide = (int(sys.argv[4]), sys.argv[5]) if "--rows" in sys.argv else None
+    p = sys.argv[4:] if "--rows" in sys.argv else []
+    pide = {(int(a), n) for a, n in zip(p[::2], p[1::2])}
     tot, munis, unidades = defaultdict(float), defaultdict(int), defaultdict(int)
     with ProcessPoolExecutor() as pool:
         for sale, lineas in pool.map(lee, [(sys.argv[1], año, pide) for año in range(2004, 2025)]):
