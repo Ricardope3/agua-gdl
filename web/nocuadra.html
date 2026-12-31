@@ -116,6 +116,12 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 .plana .contador .n { font: 400 2.2rem/1.1 var(--serif) }
 .cifras.dos { flex-wrap: wrap; row-gap: 4px }
 .cifras.dos .flecha { font: italic .32em/1 var(--serif); align-self: center }
+.cifras.dos small { max-width: 24ch }
+@media (max-width: 620px) {
+  .cifras.dos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px }
+  .cifras.dos .flecha { grid-column: 1 / -1; justify-self: start }
+  .cifras.dos small { max-width: none }
+}
 /* The lead's contradictions: one row per question, both sides quoted, and why they can't both stand. */
 .choque { margin: 20px 0 0; padding: 14px 0 0; border-top: 3px double var(--brand) }
 .choque h3 { margin: 0 0 6px; font: italic 400 clamp(1.5rem, 3vw, 2rem)/1.1 var(--serif) }
@@ -124,6 +130,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 .choque h4 { margin: 0 0 8px; font: 600 1rem/1.3 var(--font) }
 .choque h4::before { content: counter(c) "  "; font: italic 400 1.6rem/1 var(--serif); color: var(--brand); margin-right: 6px }
 .lados { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px }
+.lados .ancho { grid-column: 1 / -1 }
 .plana .lados blockquote { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px double var(--brand); background: var(--surface); font: italic 400 1.08rem/1.35 var(--serif) }
 .lados blockquote b { display: block; margin-bottom: 4px; font: 600 .85rem/1.2 var(--font); font-style: normal; color: var(--muted) }
 .lados cite { display: block; margin-top: 6px; font: .85rem/1.3 var(--font); font-style: normal; color: var(--muted) }
@@ -181,15 +188,15 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
   <main>
     <div class="cabezal">
       <h1 class="nombre">No cuadra</h1>
-      <p class="linea"><span>Lo que anunciaron o afirmaron, junto a los documentos oficiales</span><span>Tlajomulco · Zapopan</span><span>Documentos obtenidos por transparencia</span></p>
+      <p class="linea"><span>Lo que anunciaron o afirmaron, junto a los documentos oficiales</span><span>Tlajomulco · Zapopan</span><span>Documentos obtenidos por transparencia</span><span>Actualizada el 31 de diciembre de 2026</span></p>
     </div>
 
     <div class="plana">
       <article aria-labelledby="tlajomulco">
         <p class="antetitulo">Tlajomulco · el canal de Las Pintas</p>
-        <h2 id="tlajomulco">El SIAPA escribió que se han observado descargas «abundantes», algunas «de manera permanente». Tlajomulco: «no existen descargas»</h2>
-        <div class="cifras dos" aria-hidden="true"><span>10</span><small>puntos de descarga, según el SIAPA</small><span class="flecha">contra</span><span>0</span><small>descargas al canal, según Tlajomulco</small></div>
-        <p class="balazo">El 6 de marzo, el <strong>Sistema Intermunicipal de los Servicios de Agua Potable y Alcantarillado (SIAPA)</strong> le escribió a Tlajomulco que el agua que llega a su Planta 1 traía nitrógeno amoniacal de «más de 3.50 mg/l» —<strong>más de siete veces el límite que cita</strong>— y le señaló diez puntos de descarga al canal de Las Pintas. Tlajomulco no le respondió el oficio. En el oficio con el que atendió un requerimiento de la CEDHJ, escribió que al canal «no existen descargas».</p>
+        <h2 id="tlajomulco">El SIAPA señaló diez puntos de descarga. Tlajomulco informó que «no existen descargas»; en diciembre dijo que en marzo vio aguas residuales en uno</h2>
+        <div class="cifras dos" aria-hidden="true"><span>10</span><small>puntos de descarga, según el SIAPA</small><span class="flecha">contra</span><span>1</span><small>con aguas residuales, según Tlajomulco en diciembre; en marzo informó que ninguno</small></div>
+        <p class="balazo">El 6 de marzo, el <strong>Sistema Intermunicipal de los Servicios de Agua Potable y Alcantarillado (SIAPA)</strong> le escribió a Tlajomulco que el agua que llega a su Planta 1 traía nitrógeno amoniacal de «más de 3.50 mg/l» —<strong>más de siete veces el límite que cita</strong>— y le señaló diez puntos de descarga al canal de Las Pintas. Tlajomulco no le respondió el oficio. En el oficio con el que atendió un requerimiento de la CEDHJ, escribió que al canal «no existen descargas». En diciembre nos respondió que, en sus recorridos del 5 y el 6 de marzo, vio aguas residuales en uno de los diez puntos, El Guayabo, y lo relacionó con trabajos de mantenimiento en un cárcamo.</p>
 
         <figure class="foto-plana grafica">
           <div class="serie" id="serie-amon"><noscript><p class="note">La gráfica necesita JavaScript. Los 74 meses están en el <a href="/datos/siapa-dg-135-2026-amoniacal.csv">CSV</a>.</p></noscript></div>
@@ -197,7 +204,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
         </figure>
 
         <section class="choque" aria-labelledby="choque">
-          <h3 id="choque">Cómo se contradicen</h3>
+          <h3 id="choque">Lo que no cuadra</h3>
           <ol>
             <li>
               <h4>¿Hay descargas?</h4>
@@ -205,7 +212,9 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
                 <blockquote><b>El SIAPA</b>«se han observado descargas abundantes, en algunas de manera permanente y otras de forma intermitente»<cite>Oficio DG-135/2026, anexo, <a href="/datos/siapa-dg-135-2026.pdf#page=4">p. 4 del PDF</a></cite></blockquote>
                 <blockquote><b>Tlajomulco</b>«constatando que no existen descargas de aguas residuales al canal»<cite>Oficio DAPIH/0331-01/2026, <a href="/datos/tlajomulco-dapih-0331-01-2026.pdf#page=3">p. 3</a></cite></blockquote>
               </div>
-              <p class="choca"><b>Por qué choca:</b> si alguna descarga era permanente, las dos frases no pueden ser ciertas a la vez. O el recorrido no la registró, o el SIAPA describió algo que no estaba, o se cerró entre una visita y otra. Las actas que lo dirían no se han entregado.</p>
+              <p class="choca"><b>Por qué choca:</b> el SIAPA describe descargas en esos sitios y Tlajomulco informó que no las hay. Las dos frases pueden ser ciertas si las intermitentes no corrían el día de la visita y las permanentes ya se habían cerrado. Es nuestra lectura: el SIAPA no dice qué días las vio.</p>
+              <p class="choca"><b>¿Se cerraron?</b> El 6 de marzo, el SIAPA escribió que las descargas que identificó «actualmente están encauzadas al Canal Las Pintas» (<a href="/datos/siapa-dg-135-2026.pdf#page=2">p. 2</a>). Tlajomulco no dice que haya clausurado ninguna: responde que cinco puntos estaban secos, que cuatro están fuera del municipio y que en El Guayabo lo que hubo fue mantenimiento de un cárcamo. De los recorridos, su Dirección de Cuerpos Hidráulicos y Agua Potable «no levantó minuta o acta» (oficio DTRC/1893/2026, pp. 3 a 5).</p>
+              <p class="choca"><b>¿Y la lluvia?</b> Puede explicar una parte, también en nuestra lectura. Según el SIAPA, los ingresos que fotografió «se componen de una combinación de agua pluvial y agua residuales» (<a href="/datos/siapa-dg-135-2026.pdf#page=5">p. 5</a>), y según Tlajomulco cinco de los puntos son «canales e infraestructura pluvial que se encontraba seca» (oficio DTRC/1893/2026, p. 3). Pero el SIAPA también escribió que desde diciembre de 2025 se ha observado «un deterioro significativo y mucho mayor al registrado durante el propio temporal de lluvias» (<a href="/datos/siapa-dg-135-2026.pdf#page=4">p. 4</a>).</p>
             </li>
             <li>
               <h4>¿De quién son?</h4>
@@ -213,7 +222,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
                 <blockquote><b>El SIAPA</b>descargas «que se encuentran dentro del municipio de Tlajomulco de Zúñiga»<cite>Oficio DG-135/2026, <a href="/datos/siapa-dg-135-2026.pdf#page=1">p. 1</a></cite></blockquote>
                 <blockquote><b>Tlajomulco</b>de los diez puntos, cuatro «se ubican fuera del municipio»<cite><a href="https://tlajomulco.gob.mx/comunicacion-institucional/tlajomulco-descarta-descargas-irregulares-en-canal-de-las-pintas" rel="noopener">Boletín del 10 de marzo</a></cite></blockquote>
               </div>
-              <p class="choca"><b>Por qué choca:</b> el SIAPA pone las descargas dentro de Tlajomulco; Tlajomulco saca cuatro de los diez puntos de su territorio. El boletín no dice cuáles.</p>
+              <p class="choca"><b>Por qué choca:</b> el SIAPA pone las descargas dentro de Tlajomulco; Tlajomulco saca cuatro de los diez puntos de su territorio. Ni el boletín ni su respuesta de diciembre dicen cuáles.</p>
             </li>
             <li>
               <h4>¿Existen los puntos?</h4>
@@ -221,18 +230,19 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
                 <blockquote><b>El SIAPA</b>fotografías y coordenadas de siete de los diez puntos<cite>Oficio DG-135/2026, anexo, <a href="/datos/siapa-dg-135-2026.pdf#page=8">pp. 8 a 13 y 15</a></cite></blockquote>
                 <blockquote><b>Tlajomulco</b>«de los diez puntos señalados por el SIAPA, cinco actualmente no existen desde hace muchos años»<cite><a href="https://tlajomulco.gob.mx/comunicacion-institucional/tlajomulco-descarta-descargas-irregulares-en-canal-de-las-pintas" rel="noopener">Boletín del 10 de marzo</a></cite></blockquote>
               </div>
-              <p class="choca"><b>Por qué choca:</b> son diez puntos. Si cinco no existen y el SIAPA fotografió siete, al menos dos de las fotografías serían de puntos que, según el boletín, no existen. El boletín no dice cuáles son los cinco.</p>
+              <p class="choca"><b>Por qué choca:</b> son diez puntos. Si cinco no existen y el SIAPA fotografió siete, al menos dos de las fotografías serían de puntos que, según el boletín, no existen. El boletín no dice cuáles son los cinco. En diciembre, Tlajomulco respondió que cinco de los puntos son «canales e infraestructura pluvial que se encontraba seca», sin decir si son los mismos (oficio DTRC/1893/2026, p. 3).</p>
             </li>
             <li>
-              <h4>Dos versiones de Tlajomulco</h4>
+              <h4>Tres versiones de Tlajomulco</h4>
               <div class="lados">
                 <blockquote><b>10 de marzo</b>tras «la visita física», cinco puntos «ya no existen y cuatro se ubican fuera del municipio»<cite><a href="https://tlajomulco.gob.mx/comunicacion-institucional/tlajomulco-descarta-descargas-irregulares-en-canal-de-las-pintas" rel="noopener">Boletín del 10 de marzo</a></cite></blockquote>
                 <blockquote><b>Finales de marzo</b>«se realizaron tres recorridos en campo en conjunto con el SIAPA para visitar estos 10 puntos»<cite>Oficio DAPIH/0331-01/2026, <a href="/datos/tlajomulco-dapih-0331-01-2026.pdf#page=3">p. 3</a></cite></blockquote>
+                <blockquote class="ancho"><b>11 de diciembre</b>«se observó la presencia de aguas residuales en el sitio donde el canal El Guayabo descarga hacia el canal Las Pintas, situación relacionada con trabajos de mantenimiento en el cárcamo Equinoccio»<cite>Oficio DTRC/1893/2026, respuesta a nuestra solicitud 140290426001915, pp. 3 y 4</cite></blockquote>
               </div>
-              <p class="choca"><b>Por qué no cuadra:</b> la primera deja fuera nueve de los diez puntos: según el boletín, cinco ya no existen y cuatro están fuera del municipio. La segunda dice que se visitaron los diez y que no hay descargas al canal. Ninguna dice qué se vio en cada punto.</p>
+              <p class="choca"><b>Por qué no cuadra:</b> la primera deja fuera nueve de los diez puntos: según el boletín, cinco ya no existen y cuatro están fuera del municipio. La segunda dice que se visitaron los diez y que no hay descargas al canal. La tercera cuenta recorridos el 5, el 6, el 9 y el 10 de marzo, y en los dos primeros, aguas residuales en El Guayabo, que la segunda no menciona. Las dos últimas pueden ser ciertas si los tres recorridos que le informó a la CEDHJ fueron posteriores, como apunta su respuesta de noviembre, y El Guayabo ya no descargaba.</p>
             </li>
           </ol>
-          <p class="cierre">Y al SIAPA, que le mandó el oficio, <strong>Tlajomulco no le respondió por escrito</strong>: «el municipio no emitió respuesta al referido oficio, sino que se procedió a realizar los tres recorridos […], los cuales fueron coordinados por el SIAPA» (oficio DTRC/1740/2026, <a href="/datos/tlajomulco-respuesta-140290426001765.pdf#page=4">p. 4</a>).</p>
+          <p class="cierre">Y al SIAPA, que le mandó el oficio, <strong>Tlajomulco no le respondió por escrito</strong>: «el municipio no emitió respuesta al referido oficio, sino que se procedió a realizar los tres recorridos […], los cuales fueron coordinados por el SIAPA en seguimiento al oficio DG-135/2026» (oficio DTRC/1740/2026, <a href="/datos/tlajomulco-respuesta-140290426001765.pdf#page=4">p. 4</a>).</p>
         </section>
 
         <figure class="documento">
@@ -254,7 +264,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
         <li><span class="n">655</span><span class="t">colonias y fraccionamientos de Tonalá, Tlaquepaque, Guadalajara y Zapopan abastecía esa planta, según el SIAPA a la CEDHJ</span></li>
       </ul>
         <p class="note">El promedio de enero es nuestra lectura del Gráfico 1 del oficio DG-135/2026 del SIAPA (<a href="/datos/siapa-dg-135-2026.pdf#page=5">p. 5 del PDF</a>, <a href="/datos/siapa-dg-135-2026-amoniacal.csv">CSV</a>); el límite lo cita el mismo oficio (<a href="/datos/siapa-dg-135-2026.pdf#page=4">p. 4</a>); las 655 colonias, la Recomendación 10/2026 de la CEDHJ, que resume lo que le informó el SIAPA (<a href="https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=50" rel="noopener">p. 50</a>).</p>
-        <div class="recuadro"><strong>La diferencia</strong><p>Tlajomulco no dice cuándo fueron los recorridos ni entregó actas. El propio SIAPA escribió que en esos sitios «se han observado descargas abundantes, en algunas de manera permanente y otras de forma intermitente»: un recorrido sin descargas no prueba que no las haya otros días.</p></div>
+        <div class="recuadro"><strong>La diferencia</strong><p>En los recorridos del 5 y el 6 de marzo, Tlajomulco vio aguas residuales en uno de los diez puntos, según respondió en diciembre; su oficio de finales de marzo no lo dice. De los recorridos, su Dirección de Cuerpos Hidráulicos y Agua Potable «no levantó minuta o acta». El SIAPA escribió que en esos sitios «se han observado descargas abundantes, en algunas de manera permanente y otras de forma intermitente», y que «actualmente están encauzadas al Canal Las Pintas», sin dar la fecha de cada observación: un recorrido sin descargas no prueba que no las haya otros días.</p></div>
         <p class="ir"><a class="button" href="/tlajomulco">Todo Tlajomulco →</a></p>
       </article>
 
@@ -271,8 +281,8 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
 
         <h3 class="sub-choque">Cómo no cuadra</h3>
         <ul class="choque-z">
-          <li><b>«contará con 45 pipas»</b>El día con más de la gráfica de su Protección Civil, del 15 de octubre al 3 de noviembre, <strong>tuvo 34</strong>; el mismo oficio dice que al 3 de noviembre había «36 pipas en servicio» (oficio 011300/2026/0150).</li>
-          <li><b>«100 cisternas comunitarias»</b>El «listado de cisternas instaladas» <strong>termina en la número 49</strong>, LOS CAJETES (oficio 11000000/CER.CIU/2026/0876). Que 51 no estén no prueba que no existan.</li>
+          <li><b>«contará con 45 pipas»</b>El día con más de la gráfica de su Protección Civil, del 15 de octubre al 3 de noviembre, <strong>tuvo 34</strong>; el mismo oficio dice que al 3 de noviembre había «36 pipas en servicio» (oficio 011300/2026/0150). La tabla que entregó en diciembre llega al 3 de ese mes y su máximo sigue en 34 (oficio 011300/2026/0163).</li>
+          <li><b>«100 cisternas comunitarias»</b>El «listado de cisternas instaladas» <strong>termina en la número 49</strong>, LOS CAJETES (oficio 11000000/CER.CIU/2026/0876). El plan de operaciones de su Protección Civil, sin fecha, también dice 49, y habla de una «propuesta inicial» de 50 (oficio 011300/2026/0163). Que 51 no estén en la lista no prueba que no existan.</li>
           <li><b>«prioridad a escuelas y centros de salud municipales»</b>En la tabla de inmuebles atendidos, la fila de hospitales dice <strong>«Sin atenciones registradas»</strong> (oficio 011300/2026/0148).</li>
           <li><b>«contará con»</b>Después, Zapopan respondió que <strong>eran una meta por «materializar»</strong> (oficio 02050000/2026/7939).</li>
         </ul>
@@ -291,7 +301,7 @@ footer { border-top: 0; background: var(--tile) top/12px 12px repeat-x; padding-
           <p class="note" id="aviso-reportes" aria-live="polite">El color es cuántos reportes nombran a cada colonia del mapa del SIAPA. Una colonia sin color no aparece con ese nombre en la lista: eso no quiere decir que haya tenido agua. Un reporte no es una casa.</p>
         </section>
 
-        <div class="recuadro"><strong>La diferencia</strong><p>La gráfica de pipas por jornada nunca llega a 45. 51 de las 100 cisternas anunciadas no están en la lista entregada; eso no prueba que no existan. La tabla no registra ninguna atención a hospitales ni a centros de salud. Zapopan respondió después que las 45 pipas y las 100 cisternas eran una meta por «materializar»; el boletín dijo «contará con».</p></div>
+        <div class="recuadro"><strong>La diferencia</strong><p>La gráfica de pipas por jornada nunca llega a 45. 51 de las 100 cisternas anunciadas no están en la lista entregada; eso no prueba que no existan. Frente al plan de operaciones de su Protección Civil, que habla de 49 y de una propuesta inicial de 50, la lista está casi completa. La tabla no registra ninguna atención a hospitales ni a centros de salud. Zapopan respondió después que las 45 pipas y las 100 cisternas eran una meta por «materializar»; el boletín dijo «contará con».</p></div>
         <p class="ir"><a class="button" href="/zapopan">Todo Zapopan →</a></p>
       </article>
     </div>
