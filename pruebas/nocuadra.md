@@ -2,7 +2,7 @@
 
 Páginas: /tlajomulco, /nocuadra, /zapopan, /reportes y /avisos; sus copias en los prototipos; el registro de /correcciones; las reglas que buscan los errores, y dos notas del repositorio. 144 filas, una por cambio.
 
-- **Línea**: la de la página corregida, en el commit `14c0e898` de `main`, el último de este trabajo. Entre paréntesis, la de la misma frase antes de estas correcciones, en `862964d3`; las cinco páginas eran entonces iguales a las de `9b45c425c`, el commit que cita el encargo.
+- **Línea**: la de la página corregida, en el commit `14c0e8986` de `main`, el último de este trabajo. Entre paréntesis, la de la misma frase antes de estas correcciones, en `862964d3`; las cinco páginas eran entonces iguales a las de `9b45c425c`, el commit que cita el encargo.
 - **Palabras exactas**: van entre «» y salen de la imagen de la página cuando el documento es un escaneo.
 - **Documentos públicos**: los que llevan ruta `web/datos/…` están en https://aguagdl.com/datos/. Las respuestas DTRC/1893/2026, UT/2301/2026, UT/2750/2026, UT-118/2026 y UT-132/2026 se citan por su oficio y su folio: no las publicamos, porque algunas llevan datos personales.
 - Las diez cuentas citadas están al final, con su programa y lo que imprimió. Después van la relectura, lo que no se comprobó, lo que quedó y por qué, y los commits.
@@ -571,7 +571,7 @@ colonias 420 | con un regreso más nuevo que la última queja: 7 | la ficha de /
 colonias con días en /avisos: 288 | en su orden de siempre, una de las dos publicaciones a la vista da ese número en 179
 colonias con días y alguna fuente en /avisos: 162 | todas las publicaciones de esas fuentes dan ese número: 18 | ninguna lo da, solo comentarios: 104
 publicaciones de TikTok: 99 | videos en la web que no son un comentario: 46
-## 14c0e898, ahora
+## 14c0e8986, ahora
 colonias 420 | con un regreso más nuevo que la última queja: 7 | la ficha de /avisos dice otra cosa que la de /reportes en 0
 colonias con días en /avisos: 288 | en su orden de siempre, una de las dos publicaciones a la vista da ese número en 179
 colonias con días y alguna fuente en /avisos: 162 | todas las publicaciones de esas fuentes dan ese número: 18 | ninguna lo da, solo comentarios: 104
@@ -594,7 +594,7 @@ Hecha el 31 de diciembre de 2026, después de publicar.
   5. La etiqueta junto a los días atribuía a un medio números que dieron vecinos, y a varios vecinos números que dan una o dos publicaciones; el renglón de fuentes decía «lo reporta un medio» en los mismos casos. El error venía de antes de este trabajo: filas R12, R17 y A11, commit `aabe1c1d`.
   6. La entrada de /correcciones sobre esa etiqueta decía 39 y 65 colonias, las de la última hora, y no 41 y 68, las que la página tuvo hasta las 18:29 UTC de hoy (cuenta 9): fila C6, commit `65f5cf81`.
   7. El mismo `aabe1c1d` contaba cada comentario como una voz. Por eso, de las 19:50 a las 20:03 UTC, dos colonias, Margarita Maza de Juárez y Loma Dorada Delegación C, decían «Varias fuentes de vecinos» por tres comentarios que pueden ser de una sola persona. Volvió la regla que tenía la página, una voz por publicación comentada: fila R12, commit `f76595ee`.
-  8. De las 18:29 a las 20:22 UTC, /reportes decía en siete colonias qué día regresó el agua y /avisos no: seis fichas abrían con «Hasta N días sin agua», sin mencionar el regreso, y la de Felipe Ángeles decía «Una publicación dice que el agua regresó», sin el día. Lo encontró la sesión que revisa este trabajo. En los mismos renglones salieron otros dos errores, de antes de este trabajo: el de fuentes empezaba con «según» y en 104 de 162 colonias ninguna de esas fuentes da el número, y lo que viene de TikTok decía «Nota». Filas A4, A6, A9, A10, A11, A12, A13 y A14, commit `14c0e898`.
+  8. De las 18:29 a las 20:22 UTC, /reportes decía en siete colonias qué día regresó el agua y /avisos no: seis fichas abrían con «Hasta N días sin agua», sin mencionar el regreso, y la de Felipe Ángeles decía «Una publicación dice que el agua regresó», sin el día. Lo encontró la sesión que revisa este trabajo. En los mismos renglones salieron otros dos errores, de antes de este trabajo: el de fuentes empezaba con «según» y en 104 de 162 colonias ninguna de esas fuentes da el número, y lo que viene de TikTok decía «Nota». Filas A4, A6, A9, A10, A11, A12, A13 y A14, commit `14c0e8986`.
   9. En esta tabla, no en las páginas:
      - las fechas de los recursos iban con palabras que no están así en la lista de la PNT, y ahora se cita cada celda;
      - la respuesta de Zapopan lleva su número de página en el oficio y en el PDF;
@@ -611,7 +611,7 @@ Hecha el 31 de diciembre de 2026, después de publicar.
 - **La nota de Meganoticias del 10 de noviembre y la de Zócalo del 20 de octubre, en su sitio.** Las dos respondieron 403; se leyó su texto archivado. Ningún cambio depende de la primera; la segunda solo respalda el ejemplo de Real Vallarta.
 - **Lo que Zapopan haya enviado después del 18 de diciembre.** Esos archivos no están en los repositorios, así que no se usaron, y la página lo dice (fila Z1).
 - **44 pruebas de la API que piden una base de datos.** No corrieron. Este trabajo no cambió nada en `api/`.
-- **Los últimos arreglos de /reportes, /avisos y /correcciones** (`702e4e55`, `4669f28e`, `d4741959`, `aabe1c1d`, `65f5cf81`, `f76595ee` y `14c0e898`) no pasaron por los revisores de esta sesión, que llegó a su tope de dos rondas. Se comprobaron con las cuentas 6, 9 y 10, con `scripts/check.sh` y leyendo las fichas en el sitio en vivo.
+- **Los últimos arreglos de /reportes, /avisos y /correcciones** (`702e4e55`, `4669f28e`, `d4741959`, `aabe1c1d`, `65f5cf81`, `f76595ee` y `14c0e8986`) no pasaron por los revisores de esta sesión, que llegó a su tope de dos rondas. Se comprobaron con las cuentas 6, 9 y 10, con `scripts/check.sh` y leyendo las fichas en el sitio en vivo.
 
 ## Lo que quedó y por qué
 
@@ -669,12 +669,12 @@ En `main`, por envío directo, y leídos en vivo el 31 de diciembre de 2026:
 | `aabe1c1d` | Credit the days on the colonia cards only to who gives them | 19:50:59 |
 | `65f5cf81` | Count the wrong labels as the page showed them before today | 19:59:34 |
 | `f76595ee` | Count the comments on one post as one voice again | 20:03:48 |
-| `14c0e898` | Show the water's return on the /avisos cards as /reportes does | 20:22:50 |
+| `14c0e8986` | Show the water's return on the /avisos cards as /reportes does | 20:22:50 |
 
 En la rama `claude/jolly-euler-6tnit5`: `cb073e12`, la nota de `experiments/siapa-gasto/en-contra.md`.
 
-A las 20:24 UTC las seis páginas en vivo (/tlajomulco, /nocuadra, /zapopan, /reportes, /avisos y /correcciones) y el registro `publicaciones.json` eran iguales a `main` (`14c0e898`), byte por byte.
+A las 20:24 UTC las seis páginas en vivo (/tlajomulco, /nocuadra, /zapopan, /reportes, /avisos y /correcciones) y el registro `publicaciones.json` eran iguales a `main` (`14c0e8986`), byte por byte.
 
-`main`: 0e3e91cf, ccec6395, 4adb74d9, 451f7000, 864fd433, 714b9c11, 02637cfa, 7832d865, ea0a5c02, 668ccd2c, 702e4e55, 4669f28e, d4741959, aabe1c1d, 65f5cf81, f76595ee y 14c0e898. Sin comprobar: los originales de las tablas del canal de 2018, 2023 y 2025, las publicaciones de vecinos en su red y lo demás de «Sin comprobar».
+`main`: 0e3e91cf, ccec6395, 4adb74d9, 451f7000, 864fd433, 714b9c11, 02637cfa, 7832d865, ea0a5c02, 668ccd2c, 702e4e55, 4669f28e, d4741959, aabe1c1d, 65f5cf81, f76595ee y 14c0e8986. Sin comprobar: los originales de las tablas del canal de 2018, 2023 y 2025, las publicaciones de vecinos en su red y lo demás de «Sin comprobar».
 
 FINISHED
