@@ -5,6 +5,7 @@ Session 3 of the corrections of 31 December 2026. Every sentence added or change
 - Pages: `web/contamina.html`, `web/folleto.html`, `experiments/folleto/folleto.html`, two notes of `web/contamina-nestle.html`, one number of `web/index.html`, five entries of `web/correcciones.html`.
 - This file is on `claude/amazing-cray-v189mz`, the only branch besides `main` that this session may push to. It is not on `main` or on the site.
 - A script wrote this file from the pages and the sources saved in this session. It takes each sentence and its line from the page, and it compared each of the 132 quotes with the saved document, at the page cited: it stops if a quote isn't there word for word (it ignores only spaces, line breaks and end-of-line hyphens) or if a changed sentence has no row.
+- Line numbers are those of commit 862964d. By 18:14 UTC session 4 had put six entries above mine in `web/correcciones.html`: there, ll. 3–7 are now ll. 9–13.
 - All the PDFs cited are digital text, none is a scan. Lists of table rows are written with « | » between cells.
 - To repeat the figures: `python3 experiments/contamina-nestle/empresas.py --check` (the pages against the CSV) and `pruebas/origen.py` (the CSV against SEMARNAT's own workbooks; its first lines say how).
 
@@ -1208,6 +1209,7 @@ Seen on 31 December, not edited here:
 
 - `scripts/check.sh` on 862964d, 31 December, 17:54:59 UTC, last line: `PASS: all 36 checks in 57s (default)`. The Go integration tests need a database and skip in that run.
 - On GitHub, the same commit: `test`, `docker` and `Workers Builds: agua-gdl`, all `success`.
+- The same check on 7832d86, `main` after session 4's push, 18:16 UTC: `PASS: all 36 checks in 66s (default)`. That push changed none of these pages except `web/correcciones.html`, where it only added entries above mine.
 - 37 mistakes planted one by one in the pages and the script: the check caught all 37.
 - Every changed block looked at on screenshots at 390 and 1300 px.
 - Two reviewers who had not written the pages, one round each. What they found was corrected before publishing.
@@ -1237,6 +1239,8 @@ ok
 18:08:09 UTC https://aguagdl.com/contamina-nestle l. 252: La tabla de ¿Quién contamina el agua? da 283.20 kg para Nestlé: los 219.96 kg de metales y los 63.24 kg de cianuro que las plantas de Ocotlán reportaron de 2004 a 2024, sin las cifras en revisión.
 18:08:09 UTC https://aguagdl.com/correcciones l. 3: En /contamina rehicimos la tabla de empresas con el RETC verificado de la Semarnat, de 2004 a 2024.
 ```
+
+Read again at 18:16:32 UTC, after session 4's deploy: the same counts on the five pages. The bytes of /correcciones differ now, by its new entries.
 
 ## Cold reread
 
