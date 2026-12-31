@@ -867,10 +867,10 @@ if (window.top !== window.self) {
   const zonaDe = (p) => { const M = window.aguaMapa, ls = M.zonesOf(p.l || ""); return ls.length ? ls : M.zones(p).main; };
   // What the publications say about now; silence never means the water came back.
   const ahora = (e) => !e ? ["calma", "Nadie ha publicado que falte el agua aquí. Eso no significa que haya agua."]
-    : e.regreso && e.regreso.fecha > e.ultima ? ["calma", `Una publicación del ${fecha(e.regreso.fecha)} dice que el agua regresó el ${fecha(e.regreso.regreso)}.`]
+    : e.regreso && e.regreso.fecha > e.queja ? ["calma", `Una publicación del ${fecha(e.regreso.fecha)} dice que el agua regresó el ${fecha(e.regreso.regreso)}.`]
     : edad(e.ultima) <= 3 ? ["activa", `Hay quejas de los últimos 3 días: la más reciente del ${fecha(e.ultima)}.`]
     : edad(e.ultima) <= 7 ? ["reciente", `La última queja es del ${fecha(e.ultima)}, hace ${edad(e.ultima)} días.`]
-    : ["vieja", `Sin quejas nuevas desde el ${fecha(e.ultima)}. No sabemos si el agua regresó: si no tienes, repórtalo.`];
+    : ["vieja", e.posts.every((p) => p.calidad) ? `Sin quejas nuevas desde el ${fecha(e.ultima)}. Las que hay son por la calidad del agua.` : `Sin quejas nuevas desde el ${fecha(e.ultima)}. No sabemos si el agua regresó: si no tienes, repórtalo.`];
   const sevb = (d) => { const s = d >= 14 ? 4 : d >= 7 ? 3 : d >= 3 ? 2 : 1; const b = mk("span", "sevb", `${d} ${d === 1 ? "día" : "días"}`); b.style.cssText = `--c:var(--s${s});--k:var(--s${s}-ink)`; return b; };
 
   // Desktop: what to do now on the left, the publications on the right, the colonia between them.
@@ -1447,6 +1447,8 @@ if (window.top !== window.self) {
         // 1: a news outlet gives the days; 2: three or more neighbours' voices; 3: one or two voices.
         tier: pool.some((p) => p.fuente === "medio") ? 1 : voices >= 3 ? 2 : 3,
         ultima: posts.reduce((m, p) => p.fecha > m ? p.fecha : m, ""),
+        // The newest post that doesn't report a return: a return counts only when it is newer than this.
+        queja: posts.reduce((m, p) => !p.regreso && p.fecha > m ? p.fecha : m, ""),
         eco: posts.reduce((t, p) => t + ecoOf(p), 0),
         // The newest post that says the water came back, as its own claim.
         regreso: posts.filter((p) => p.regreso).reduce((m, p) => !m || p.regreso > m.regreso ? p : m, null),
@@ -1537,10 +1539,12 @@ if (window.top !== window.self) {
       return { color: COLORS.muted, weight: 0.4, opacity: 0.5, dashArray: null, fillColor: COLORS.none, fillOpacity: 0.06 };
     };
     // The water is back when a newer publication says so (strictly after the latest complaint).
-    const back = (e) => e.regreso && e.regreso.fecha > e.ultima;
+    const back = (e) => e.regreso && e.regreso.fecha > e.queja;
     // srcOf: how many sources a colonia has or, when only comments name it, how many comments.
     const srcOf = (e) => e.fuentes ? plural(e.fuentes, "fuente", "fuentes") : plural(e.comentarios, "comentario", "comentarios");
-    const evLine = (e) => back(e) ? `El agua regresó el ${dateES(e.regreso.regreso)}, según una publicación · ${srcOf(e)}` : stateOf(e) === "vieja" ? `Sin publicaciones nuevas desde el ${dateES(e.ultima)} · ${srcOf(e)}` : e.dias != null ? `Hasta ${daysWord(e.dias)} sin agua · ${srcOf(e)}` : `Sin agua, sin días contados · ${srcOf(e)}`;
+    // sinDias: the headline when no publication gives days; some colonias only have complaints of how the water arrives.
+    const sinDias = (e) => e.posts.every((p) => p.calidad) ? "Quejas por la calidad del agua" : "Sin agua, sin días contados";
+    const evLine = (e) => back(e) ? `El agua regresó el ${dateES(e.regreso.regreso)}, según una publicación · ${srcOf(e)}` : stateOf(e) === "vieja" ? `Sin publicaciones nuevas desde el ${dateES(e.ultima)} · ${srcOf(e)}` : e.dias != null ? `Hasta ${daysWord(e.dias)} sin agua · ${srcOf(e)}` : `${sinDias(e)} · ${srcOf(e)}`;
     let closedAt = 0;
     // One canvas for the colonias and the dots over them: a second canvas on top would take their clicks.
     const colRenderer = L.canvas({ padding: 0.5 });
@@ -2201,12 +2205,12 @@ if (window.top !== window.self) {
       const s = sevOf(e.dias);
       // The water is back when a newer publication says so (strictly after the latest
       // complaint: same-day reports stay unresolved); older days stay below as history.
-      const back = e.regreso && e.regreso.fecha > e.ultima;
+      const back = e.regreso && e.regreso.fecha > e.queja;
       const badge = back ? el("span", { class: "sevb", style: "--c:var(--ok);--k:var(--ok-ink)" }, "regresó")
         : el("span", { class: s ? "sevb" : "sevb nodays", style: sevVars(s) }, s ? daysWord(e.dias) : "sin días");
       // Once a week has passed without new publications, the days are told in the past.
       const old = stateOf(e) === "vieja";
-      const head = el("p", { class: "ev-head" }, badge, el("strong", {}, back ? `El agua regresó el ${dateES(e.regreso.regreso, true)}, según una publicación` : s ? `${old ? "Llegó a" : "Hasta"} ${daysWord(e.dias)} sin agua` : "Sin agua, sin días contados"), el("span", { class: "ev-tier" }, TIERS[e.tier - 1]));
+      const head = el("p", { class: "ev-head" }, badge, el("strong", {}, back ? `El agua regresó el ${dateES(e.regreso.regreso, true)}, según una publicación` : s ? `${old ? "Llegó a" : "Hasta"} ${daysWord(e.dias)} sin agua` : sinDias(e)), el("span", { class: "ev-tier" }, TIERS[e.tier - 1]));
       // The post that gives the counted days goes first, and the card names it up front.
       const giver = back ? e.regreso : e.posts.find((p) => p.dias != null && p.dias === e.dias);
       const ordered = giver ? [giver, ...e.posts.filter((p) => p !== giver)] : e.posts;
@@ -2470,7 +2474,7 @@ if (window.top !== window.self) {
       // «Por máximo un día» is the rotation's promise: say how many of the publications that give days are about absences that began before it.
       const conDias = pubs.publicaciones.filter((x) => x.dias != null);
       const antes = conDias.filter((x) => (x.desde || new Date(Date.parse(`${x.fecha}T12:00:00Z`) - x.dias * 864e5).toISOString().slice(0, 10)) < "2026-10-15").length;
-      $("pruebas-nota").textContent = `El Gobierno de Jalisco prometió racionamientos «por máximo un día». Son ${plural(n, "publicación", "publicaciones")} del ${dateES(pubs.desde, true)} al ${dateES(pubs.actualizado, true)}: ${fmt(medios)} de medios, en sus notas y sus redes, y ${fmt(n - medios)} de vecinos con eco en redes. Toca una colonia para ver sus publicaciones. La promesa del «por máximo un día» aplica desde el inicio de la rotación, el 15 de octubre: de las ${fmt(conDias.length)} publicaciones que dan días, al menos ${fmt(antes)} cuentan faltas de agua que empezaron antes.`;
+      $("pruebas-nota").textContent = `El Gobierno de Jalisco prometió racionamientos «por máximo un día». Son ${plural(n, "publicación", "publicaciones")} del ${dateES(pubs.desde, true)} al ${dateES(pubs.actualizado, true)}: ${fmt(medios)} de medios, en sus notas y sus redes, y ${fmt(n - medios)} de vecinos con eco en redes. Toca una colonia para ver sus publicaciones. La promesa del «por máximo un día» aplica desde el inicio de la rotación, el 15 de octubre: de las ${fmt(conDias.length)} publicaciones que dan días, ${fmt(antes)} hablan de faltas de agua que empezaron antes. Es nuestra cuenta, hacia atrás desde la fecha de cada una.`;
       const ultimaBusqueda = pubs.busquedas && pubs.busquedas.length ? pubs.busquedas[pubs.busquedas.length - 1] : null;
       if (ultimaBusqueda) $("ultima-busqueda").textContent = dateES(ultimaBusqueda, true);
       // The bar splits the colonias by the most days their posts give, and doubles as the map's key.
@@ -2852,7 +2856,7 @@ if (window.top !== window.self) {
       list.replaceChildren(...options.map((f, i) => {
         const p = f.properties;
         const c = byKey.get(keyOf(p)), stale = staleByKey.get(keyOf(p)), e = ev.get(keyOf(p));
-        const said = e ? ` · publicaciones: ${e.dias != null ? `hasta ${daysWord(e.dias)} sin agua` : "sin agua"}` : "";
+        const said = e ? ` · publicaciones: ${back(e) ? `el agua regresó el ${dateES(e.regreso.regreso)}` : e.dias != null ? `hasta ${daysWord(e.dias)} sin agua` : sinDias(e).toLowerCase()}` : "";
         const current = c ? ` · ${statusLabel(c).toLowerCase()} en 24 h` : stale ? " · sin reportes nuevos en 24 h" : summary && !e ? " · sin reportes en 72 h (no sabemos)" : "";
         const li = el("li", { role: "option", id: `op-${i}`, "aria-selected": "false" }, el("strong", {}, p.n),
           el("span", { class: "sub" }, `${muniES(p.m)}${p.cp ? ` · C.P. ${p.cp}` : ""}${said}${current}`));
