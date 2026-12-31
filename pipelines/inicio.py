@@ -478,7 +478,7 @@ def main():
         kick("Tlajomulco, marzo de 2026"),
         txt("El SIAPA marcó en un plano <b>diez puntos de descarga</b>; su anexo trae fotos y coordenadas de siete."),
         cita("de los diez puntos señalados por el SIAPA, cinco actualmente no existen desde hace muchos años", "El director de Infraestructura Hidráulica de Tlajomulco, en el boletín del municipio, 10 de marzo", en=4.6),
-        nota("El boletín no dice cuáles. En diciembre, Tlajomulco nos respondió que en marzo vio aguas residuales en uno de los diez, El Guayabo, y lo relacionó con mantenimiento."),
+        nota("El boletín no dice cuáles. En diciembre, Tlajomulco nos respondió que en marzo encontró cinco puntos secos, cuatro fuera del municipio y uno, El Guayabo, con aguas residuales, que relacionó con mantenimiento."),
     ], [["/tlajomulco", "/tlajomulco"], ["boletín de Tlajomulco, 10 mar 2026", BOL_TL], ["SIAPA, oficio DG-135/2026 (PDF)", DG135]], tipo="mapa", dur=15,
         mapa={"cam": [ciudad, [1.2, -103.37, 20.665, 30], [4.2, tp["lon"] + 0.012, tp["lat"] - 0.025, 13], [15, tp["lon"] + 0.01, tp["lat"] - 0.03, 12]],
               "capas": {"relieve": [0, None], "rios": [0.8, None], "puntos": [[3.4 + 0.35 * i, None, k] for i, k in enumerate(puntos)]},
