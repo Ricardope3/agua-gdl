@@ -60,17 +60,28 @@ class KnownErrors(unittest.TestCase):
 
     def test_the_promises_exige_and_pipas_fixes(self):
         """Forms of the lines corrected on 31 Dec 2026, next to right sentences with the same words."""
-        rio, agua, caro, zonas, bot = (next(e for e in KNOWN_ERRORS if e["id"] == i) for i in (
-            "rio-las-pintas", "acueducto-misma-agua", "acueducto-mas-caro-que-el-rio", "cambio-de-calendario-se-informa", "siapabot-solo-dudas"))
+        rio, agua, caro, zonas, bot, muestras = (next(e for e in KNOWN_ERRORS if e["id"] == i) for i in (
+            "rio-las-pintas", "acueducto-misma-agua", "acueducto-mas-caro-que-el-rio", "cambio-de-calendario-se-informa",
+            "whatsapp-del-siapa", "muestras-siapa-706"))
         pintas, misma, afectadas, dudas = "Las " + "Pintas", "la misma " + "agua", "zonas " + "afectadas", "para " + "dudas"
-        for rule, text in ((rio, f"Saneen el río {pintas}."), (rio, f"los ríos Santiago y {pintas}"),
-                           (agua, f"Un tubo nuevo traería {misma}."), (caro, "El acueducto sale más caro que " + "la estrategia del río."),
-                           (zonas, f"Si cambia el calendario, se avisa a las {afectadas}."), (bot, f"SIAPABOT, por WhatsApp, {dudas}")):
+        wa = "SIAPA" + "BOT"
+        for rule, text in ((rio, f"Saneen el río {pintas}."), (rio, f"los ríos Santiago y {pintas}"), (rio, f"los ríos {pintas} y Santiago"),
+                           (agua, f"Un tubo nuevo traería {misma}."), (agua, f"L{misma[1:]} llegaría por el acueducto."),
+                           (caro, "El acueducto sale más caro que " + "la estrategia del río."),
+                           (caro, "El acueducto cuesta más que " + "toda la estrategia."),
+                           (zonas, f"Si cambia el calendario, se avisa a las {afectadas}."),
+                           (bot, f"{wa}, por WhatsApp, {dudas}"), (bot, f"{wa} ({dudas[5:]})"),
+                           (muestras, "De 706 " + "muestras, 345 salieron fuera del límite.")):
             with self.subTest(text=text):
                 self.assertIn(rule, [e for e, _ in known_errors(text)])
         for rule, text in ((rio, f"el río Santiago y el canal {pintas}"), (rio, f"La presa de {pintas} y el río Santiago"),
                            (agua, f"«Pasando un par de semanas se tienen que limpiar las líneas con esta misma " + "agua»."),
-                           (zonas, f"El municipio lleva 840 mil litros diarios a {afectadas}."), (bot, "Pide tu pipa por WhatsApp con SIAPABOT.")):
+                           (agua, f"El acueducto no trae {misma} que {pintas}."), (agua, f"No es {misma} la del acueducto."),
+                           (agua, f"La tubería rota dejó a la colonia con {misma} sucia."),
+                           (zonas, f"El municipio lleva 840 mil litros diarios a {afectadas}."),
+                           (zonas, f"Si cambia el calendario, no se avisa a las {afectadas}."),
+                           (bot, f"Pide tu pipa por WhatsApp con {wa}."), (bot, f"{wa} ya no es solo {dudas}."),
+                           (bot, f"{wa}, {dudas}, reportes y pipas."), (muestras, "345 de 710 muestras")):
             with self.subTest(text=text):
                 self.assertNotIn(rule, [e for e, _ in known_errors(text)])
 
