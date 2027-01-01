@@ -159,7 +159,7 @@ const msgPickZoneAtPoint = "Tu ubicación queda en el límite entre zonas 🤔 E
 func msgPipa(base string) string {
 	return `🚚 Para pedir una *pipa*, llama al SIAPATEL: *33 3668 2482* o *073*. El SIAPA la ofrece gratis (llena tinacos o aljibes a nivel de calle) y dice atender las 24 horas. Ten a la mano tu domicilio y tu número de cuenta del SIAPA.
 
-Zapopan, Tlaquepaque y Tonalá también tienen líneas propias: ` + base + `/pipas
+Guadalajara, Zapopan, Tlaquepaque y Tonalá también tienen líneas propias: ` + base + `/pipas
 
 Agua GDL no es del SIAPA y no puede mandar pipas.`
 }

@@ -7,6 +7,9 @@
 // given. Re-running with the same -zone and -from reaches only the subscribers who
 // haven't received it, so it's safe to run again after the daily or monthly cap stops it.
 //
+// No message goes out for a change of days since 3 Nov 2026: the next reminder carries the
+// new ones. Run it only when the maintainer decides to write to a zone.
+//
 //	cd api
 //	DATABASE_URL='…' go run ./cmd/notify -zone 4 -from 2026-11-02
 //	DATABASE_URL='…' TG_TOKEN='…' go run ./cmd/notify -zone 4 -from 2026-11-02 -send
