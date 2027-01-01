@@ -1,0 +1,21 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>¿De dónde viene el agua de Guadalajara?</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:2160px;height:2700px;position:relative;overflow:hidden;background:#fcfaf4 url(fondo.png) 0 0/2160px 2700px;color:#232a42;font-family:"Avenir Next",Avenir,sans-serif}
+h1{position:absolute;left:120px;top:118px;font-size:122px;line-height:1.08;font-weight:500;letter-spacing:-.022em}
+.sub{position:absolute;left:126px;top:412px;width:900px;font-size:38px;line-height:1.4;color:#4d546b}
+.t{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:33px;font-weight:500;line-height:1.18;white-space:nowrap}
+.k{position:absolute;left:660px;width:480px;transform:translateY(-50%);display:flex;justify-content:space-between;font-size:36px;font-weight:500;white-space:nowrap}
+.k b{font-weight:600;font-variant-numeric:tabular-nums}
+.nota{position:absolute;left:126px;top:2482px;width:1090px;font-size:24px;line-height:1.42;color:#5d6378}
+.nota b{color:#232a42;font-weight:600}
+</style>
+<h1>¿De dónde viene<br>el agua de Guadalajara?</h1>
+<p class="sub">Cada fuente tiene su color, y entre más agua trae, más ancha es su franja. Así se repartía antes del cierre del sistema antiguo, en octubre de 2026.</p>
+<div id="m"></div>
+<p class="nota">Porcentajes: estimaciones de Juan Pablo Macías con datos del SIAPA (El Informador, 7 oct 2026). En noviembre el sistema antiguo volvió a operar en parte (La Crónica, 17 nov 2026). Manchas: el terreno que escurre a cada zona; en los pozos no es el acuífero. Arroyos calculados del relieve. Trazos aproximados; el inicio de los manantiales es ilustrativo. Relieve: Terrain Tiles (SRTM, INEGI). Lago y presa: © OpenStreetMap. <b>aguagdl.com</b></p>
+<script>
+const T=[[640,890,'Pozos de<br>Tesistán','#4d3400'],[1050,1232,'Pozos de<br>Toluquilla','#4d3400'],[1012,1100,'Guadalajara','#232a42;font-weight:700;font-size:38px'],[1712,1185,'Presa<br>Calderón','#063d31'],[1790,1470,'Río Santiago','#6b150e'],[1282,1478,'Canal<br>Las Pintas','#8c2218'],[1440,1850,'Lago de Chapala','#fff;font-size:46px']]
+const K=[[2160,'44 %','Chapala, acueducto'],[2228,'19 %','Sistema antiguo'],[2284,'17 %','Presa Calderón'],[2340,'19 %','Pozos'],[2392,'1 %','Manantiales']]
+m.innerHTML=T.map(([x,y,t,c])=>`<div class="t" style="left:${x}px;top:${y}px;color:${c}">${t}</div>`).join('')+K.map(([y,p,t])=>`<div class="k" style="top:${y}px">${t}<b>${p}</b></div>`).join('')
+</script></html>

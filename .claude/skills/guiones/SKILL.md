@@ -1,13 +1,29 @@
 ---
 name: guiones
-description: Write the script (guion) of a short vertical video for Agua GDL's series «Día N de hablar sobre el agua en Guadalajara», which Ricardo records on his phone, and build the episode from his takes with the tools in video/. Use when Ricardo asks for a guion, a TikTok or Reel script, «el siguiente día», a video idea from the research, or to put his takes together with graphs and document cutouts.
+description: Work on Agua GDL's short vertical video series «Día N de hablar sobre el agua en Guadalajara», which Ricardo records on his phone — make a Día's list of checked facts, read which ones he chose, take down the script he says aloud and check it against the list, and build the episode from his takes with the tools in video/. Use when Ricardo asks for a guion, a TikTok or Reel script, «el siguiente día», the facts of a Día, a video idea from the research, or to put his takes together with graphs and document cutouts.
 ---
 
-Arguments: the story or the Día number, or «ideas» to rank the next ones, or «armar» with the folder of his takes.
+Arguments: the story or the Día number, «elegidos» to read what he chose, his dictated words, or «ideas» to rank the next ones, or «armar» with the folder of his takes.
 
 The series: Ricardo talks to camera for 60–90 s; graphs, numbers and cutouts from the documents come on screen,
 sometimes with his own figure cut out over them (never a split screen). He posts three a week, and «Día N» counts
 posting days. The facts are ours to check; the finished video is his to review (below).
+
+## We list facts, he says the script (23 Dec 2026)
+
+Ricardo asked for no more written scripts: «just a bunch of bullet points of things that I could potentially say», each with its year, a ✓ and a
+✕. He picks, says the video aloud, and we take down his words. In the newest `~/agua-gdl/research/serie-dia-*/`:
+
+1. **A new Día is a list**, never a guion: `hechos/COMO-HACER-UNA-LISTA.md`, and the bar it has to clear, `hechos/COMO-SE-JUZGA.md`: a fact
+   that is true and boring stays out.
+   `python3 hechos/juzga.py --estado` says how every list stands.
+2. **He chose, or he dictated:** `hechos/README.md`, «After he chooses»: read his marks (`hechos/elegidos.py`), save his raw words first, make
+   `guion-dia-NN-<slug>.md` out of them without rewording, check each sentence against the list, and tie the pictures to the new takes.
+   If a check stops his words (`jerga.py`, `tiempos.py`, `hilo.py`), show him the line: he decides, and nobody rewords it to make the check pass.
+3. **Then steps 9 to 11 below**, and «The style».
+
+Steps 1 to 8 below are how we wrote whole scripts. Use them only if he asks for one written (a carousel, another video), and as advice when
+he asks what would make his own version stronger: offer it in the chat, never put it in his script.
 
 ## What makes a Día
 
@@ -26,10 +42,10 @@ other. Each fact under it is sourced; the link is said as ours («yo creo…»);
 `.claude/rules/evidence.md` («Patterns, not proof», «Everyday words») governs this, and `.claude/rules/vetos.md`
 lists what he has already rejected.
 
-## Steps
+## Steps (to write a whole script, only if he asks)
 
 1. **Find what exists.** `python3 ~/agua-gdl/research/tools/buscar.py WORDS`, the dossier in
-   `~/agua-gdl/research/temas/` (videos: `videos-difusion.md`), and the series round's README, whose ranked bank lists
+   `~/agua-gdl/research/temas/` (videos: `videos-difusion.md`), and the series round's `lo-que-sigue.md` (in order) and `ideas-banco.md` (each idea marked fact, Día, open or dropped), which list
    the next Días with their sources. Rank by data already held before anything that needs a new request.
    Then read the voice of every Día already written: a new hook can sit on a chain already told, and openings and
    closing questions repeat.
@@ -124,19 +140,19 @@ lists what he has already rejected.
    take's number), each graphic timed to the words that call it, in the series' style (`"fondo": "foto"`, below) and the
    document crops free of names. A take about a river, canal, dam, plant or green area goes over the painted map (below). `armar.py episodio.json --vistas graficos/dia-NN/vistas` leaves a still per take
    without needing his takes, and the reading page puts each still beside its take. Fix every «aviso:» it prints.
-8. **Order and calendar.** The round README keeps the table of Días (file, hook, length, what to check before
-   recording), the calendar and the ranked bank. Posting dates come only from the first day Ricardo gives, the
+8. **Order and calendar.** The round README keeps the order of the Días and says which file to open for
+   each job; `antes-de-grabar.md` there says, by date, what to check before recording (`antes.py` prints what is due). Posting dates come only from the first day Ricardo gives, the
    README's «First day» line; code works out the rest, three a week. While it says «none yet», no Día has a date:
    don't call one due, don't ask him for takes against a day, and don't write a guion that only works on one. Once
    there is a day, set each pending answer's due date (`python3 ~/agua-gdl-notes/scripts/plazos.py`) against its
-   Día's posting date, and say in the table whether the Día waits for it or goes out without it. Name the round in
+   Día's posting date, and say in `antes-de-grabar.md` whether the Día waits for it or goes out without it. Name the round in
    its tema file:
    `python3 ~/agua-gdl/research/tools/mapa.py check` must pass (it also fails when a guion cites, between backticks, a
    file of ours that isn't on disk).
    A guion is only as good as the last round of research: when one closes, read every guion not yet posted against
    it, and again the day before each one goes out (the official's post still up, the answer that was due, a newer
-   figure). A figure an official gave twice that month in two versions is said with both. What changed goes in the
-   guion's Estado, Ojo and Fuentes, and in the README's table. Then rebuild his reading page (`pagina.py` in the round
+   figure). A figure an official gave twice that month in two versions is said with both. For the series, what
+   changed goes in the Día's list and its notes; in a guion he has already dictated, in its Ojo and Fuentes, and tell him. Then rebuild his reading page (`pagina.py` in the round
    folder) and publish it again at its address in `~/agua-gdl-notes/artifacts.md`: that page is what he reads.
 9. **Build the episode** when he sends his takes: they go in `~/Movies/agua-gdl/serie-dia/dia-NN/tomas/`, and
    the Día's `episodio.json` stays in the round folder and points to them. Run `armar.py --plan`, then the build, as
@@ -154,7 +170,7 @@ Every Día uses `"fondo": "foto"`. He rejected the water look, with its water-fi
 it or propose it again for this series.
 - **Lots of footage and images** (Ricardo, 22 Dec 2026: «we want to show a lot of footage and images in our videos, mark
   that as a rule»). Every Día shows real videos and photos of what he is saying: the leak, the dry tap, the water truck,
-  the march. For each guion, look for them when you write it, save them outside the repo and list them in the round
+  the march. For each Día, look for them when you make its list, save them outside the repo and list them in the round
   folder's `material.json`: file, link, date, place, what is seen, who posted it and the takes it fits (`material.py`
   checks it). Look in what we hold first (`web/videos.json`, `web/publicaciones.json`, `~/agua-gdl/research/fotos/`),
   then Facebook, X, YouTube and the news. He picks. Permission doesn't hold a video up and isn't raised again: his call,
@@ -167,7 +183,7 @@ it or propose it again for this series.
   can cover him for a while as he goes on talking.
 - **Ricardo chooses what is on screen in each take, in Taller** (22 Dec 2026: «i want to be able to see the photos you
   have collected that for each topic we are talking about and i want to be able to select the ones that are going to
-  appear on screen while im talking»). Every script opens there, drawn or not, with a card per take: what he says in it,
+  appear on screen while im talking»). Every script that he has dictated opens there, drawn or not, with a card per take: what he says in it,
   how the frame will look and the pieces of `material.json` that name that take. He taps the ones he wants, sets when
   each comes in, frames it and writes its label, and he can add his own. They are saved by story, in
   `~/Movies/agua-gdl/serie-dia/fotos/<slug>/`, so a Día that changes number keeps them, and `armar.py` reads them there:
@@ -187,7 +203,7 @@ it or propose it again for this series.
   one. If you can't tell, ask him where and when.
 - The `foto` in `episodio.json` is a stand-in from `~/agua-gdl/research/fotos/` for the stills: no faces or plates, calm
   where the words go, and never one person's home for another person's case. The build stops until he chooses, or keeps
-  the stand-in on purpose («Dejar la de muestra»). The round README lists where each came from.
+  the stand-in on purpose («Dejar la de muestra»). The round's `evidencia/historia-guiones.md` lists where each came from.
 - **Rivers, streams, canals, dams, water and wastewater plants, trees:** the background is the painted 3D map of the
   whole city, not a photo or a flat map. Ricardo: «when making videos about rivers and plants and things like that
   remember to use this map», and «when using the map we don't want the filter or the grain, remember that». In
@@ -202,4 +218,4 @@ it or propose it again for this series.
 ## After a Día goes out
 
 Comments that name colonias or experiences are leads for the next Días and for /reportes, never proof. A correction he
-accepts goes into the guion's Ojo and, if it is a new kind of mistake, into this page or a check.
+accepts goes into the Día's list, the guion's Ojo and, if it is a new kind of mistake, into this page or a check.

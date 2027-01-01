@@ -4,19 +4,40 @@
     {
       "name": "web",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/dev-server.mjs", "--host", "127.0.0.1"],
+      "runtimeArgs": [
+        "scripts/dev-server.mjs",
+        "--host",
+        "127.0.0.1"
+      ],
       "port": 7100
     },
     {
       "name": "experiments",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "7200", "--bind", "127.0.0.1"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "7200",
+        "--bind",
+        "127.0.0.1"
+      ],
       "port": 7200
+    },
+    {
+      "name": "inicio-worktree",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/ricardoespinoza/agua-gdl/.claude/worktrees/recorrido && exec node scripts/dev-server.mjs --host 127.0.0.1 --port 7131"
+      ],
+      "port": 7131
     },
     {
       "name": "taller",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["experiments/animacion/taller/servidor.mjs"],
+      "runtimeArgs": [
+        "experiments/animacion/taller/servidor.mjs"
+      ],
       "port": 7140
     }
   ]
