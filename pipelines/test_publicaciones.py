@@ -1,3 +1,4 @@
+import json
 import pathlib
 import sys
 import tempfile
@@ -51,6 +52,17 @@ class Bloqueo(unittest.TestCase):
             self.assertEqual(publicaciones.fetch_captures(doc), 1)
             self.assertEqual(len(list((pathlib.Path(web) / "fuentes").iterdir())), 1)
         self.assertEqual(["captura" in p for p in doc["publicaciones"]], [True, False, False, False])
+
+    def test_a_neighbours_screenshot_is_refused(self):
+        doc = json.loads(publicaciones.DATA.read_text())
+        de = {f: next(p for p in doc["publicaciones"] if p["fuente"] == f and (f == "vecinos" or p.get("captura"))) for f in ("medio", "vecinos")}
+        with mock.patch.object(publicaciones, "errors", []) as errors:
+            publicaciones.validate(doc)
+            self.assertEqual(errors, [])
+            de["vecinos"]["captura"] = de["medio"]["captura"]
+            publicaciones.validate(doc)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("neighbour", str(errors[0]))
 
 
 if __name__ == "__main__":
