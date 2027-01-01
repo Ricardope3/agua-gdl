@@ -4,9 +4,9 @@ Session 3 of the corrections of 31 December 2026. Every sentence added or change
 
 - Pages: `web/contamina.html`, `web/folleto.html`, `experiments/folleto/folleto.html`, two notes of `web/contamina-nestle.html`, one number of `web/index.html`, one sentence of `web/antisionismo.html`, six entries of `web/correcciones.html`.
 - This file is on `claude/amazing-cray-v189mz`, the only branch besides `main` that this session may push to. It is not on `main` or on the site.
-- A script wrote this file from the pages and the sources saved in this session. It takes each sentence and its line from the page, and it compared 152 of the 162 quotes with the saved document, at the page cited: it stops if a quote isn't there word for word (it ignores only spaces, line breaks and end-of-line hyphens) or if a changed sentence has no row. The other 10 are from SIAPA's letter DG-135/2026, a scan without text: read on the page images.
+- A script wrote this file from the pages and the sources saved in this session. It takes each sentence and its line from the page, and it compared 156 of the 168 quotes with the saved document, at the page cited: it stops if a quote isn't there word for word (it ignores only spaces, line breaks and end-of-line hyphens) or if a changed sentence has no row. The other 12 are from SIAPA's letter DG-135/2026, a scan without text: read on the page images.
 - Every other PDF cited has digital text. Lists of table rows are written with « | » between cells.
-- Line numbers are those of `main` at 8a7ed78. In `web/correcciones.html`, other sessions' entries stand between mine.
+- Line numbers are those of `main` at 02e504d. In `web/correcciones.html`, other sessions' entries stand between mine.
 - To repeat the figures: `python3 experiments/contamina-nestle/empresas.py --check` (the pages against the CSV) and `pruebas/origen.py` (the CSV against SEMARNAT's own workbooks; its first lines say how).
 
 ## Where the kilos come from
@@ -579,18 +579,19 @@ ok: 96 rows, sentences and counts match
 - **Now:**
   - Entre enero y septiembre de 2023, el Gobierno de Jalisco detectó a 461 niños de El Salto, Juanacatlán y Poncitlán con señales de inflamación renal, alrededor del 4% de 12 mil 087 pruebas, según datos de la Coordinación de Desarrollo Social obtenidos por transparencia.
   - La propia Coordinación aclara que ese resultado «no hace diagnóstico de enfermedad renal»: los envían con un nefrólogo, y a dos pacientes de Poncitlán les diagnosticaron enfermedad renal crónica en etapas tempranas (El Informador).
-  - La nota no menciona el río.
+  - La nota no menciona el río; sí dice que el consumo de comida chatarra «es un factor que favorece a este problema».
 - **Source:** [El Informador, «14 de noviembre de 2023 - 03:26 hs»](https://www.informador.mx/jalisco/Salud-Detectan-que-461-ninos-tienen-inflamacion-renal-20231114-0026.html). Opened 31 Dec 2026, 12:58:54 UTC: live page, saved and read.
   - Exact words: «el cual arrojó que 461 niños de El Salto, Juanacatlán y Poncitlán resultaron con albuminuria por encima de los 300 mg/dl que significa una detección inicial positiva o inflamación renal.»
   - Exact words: «Es importante señalar que dicho resultado no hace diagnóstico de enfermedad renal, por lo cual, son referidos con un médico nefrólogo para evaluación clínica laboratorial, de la cual se han diagnosticado con enfermedad renal crónica en etapas tempranas a dos pacientes, mismos que residen en las localidades de San Pedro Itzicán y Agua Caliente en el municipio de Poncitlán»
   - Exact words: «Entre el 1 de enero y el 30 de septiembre de 2023, la Coordinación realizó 12 mil 087 detecciones de albuminuria a menores, lo que significa que alrededor de 4% salió con niveles elevados en la proteína.»
+  - Exact words: «El consumo de alimentos chatarra por parte de los menores es un factor que favorece a este problema.»
 - **Figures:** Sum:
 
   ```text
   461 ÷ 12,087 = 3.8 %
   ```
 
-- **Note:** «Las causas se siguen estudiando» came out: the story does not say it. Whole article read twice: it never mentions the river, and the page now says so. The end of the second sentence, the nephrologist and the two diagnoses, is another session's (7d6705b); I compared it with the story.
+- **Note:** «Las causas se siguen estudiando» came out: the story does not say it. Whole article read twice: it never mentions the river, and the page now says so. The end of the second sentence, the nephrologist and the two diagnoses, is another session's (7d6705b), and so is the clause on junk food (dddb99d), which the story gives in the caption of its photo; I compared both with the story.
 
 ### C24. The section's heading
 
@@ -678,6 +679,35 @@ ok: 96 rows, sentences and counts match
 - **Source:** [UN Human Rights Council, A/HRC/60/19, 26 September 2025 (PDF, 15 pages, in Spanish)](https://documents.un.org/doc/undoc/gen/g25/149/56/pdf/g2514956.pdf#page=12), PDF p. 12. Opened 31 Dec 2026, 18:31:20 UTC: live PDF, saved; text read at the page cited.
   - Exact words: «Mekorot Water Company Ltd.»
 - **Note:** Found while rereading. The other agreement of that day was signed by Israel's ambassador (row on /antisionismo). The sentence's second half did not change: Mekorot is no. 54 of the UN's list of 2020, the one the page links, and still no. 100 in the one of 2025.
+
+### C31. 2010: the arsenic in the river
+
+- **Page and line:** `web/contamina.html`, l. 282 (new)
+- **Before:** nothing
+- **Now:**
+  - La recomendación dice que, cuando el niño cayó, el arsénico del río rebasaba la norma del agua para uso y consumo humano (NOM-127, p. 18), y cita un informe de junio de 2008 del Instituto Mexicano de Tecnología del Agua (IMTA) en el que todos los valores de arsénico cumplían con la norma de descargas (NOM-001) y con la Ley Federal de Derechos (p. 10).
+- **Source:** [CNDH, Recomendación 12/2010, 2 March 2010 (PDF)](https://www.cndh.org.mx/sites/default/files/doc/Recomendaciones/2010/REC_2010_012.pdf#page=18), PDF p. 18. Opened 31 Dec 2026, 12:31:05 UTC: live PDF, saved; text read at the page cited.
+  - Exact words: «la contaminación por arsénico que presentaba al momento en que V1 cayó en sus aguas, rebasaba los parámetros establecidos por la Norma Oficial Mexicana NOM-127-SSA1-1994, Salud Ambiental. Agua para Uso y Consumo Humano.»
+- **Source:** [CNDH, Recomendación 12/2010, 2 March 2010 (PDF)](https://www.cndh.org.mx/sites/default/files/doc/Recomendaciones/2010/REC_2010_012.pdf#page=10), PDF p. 10. Opened 31 Dec 2026, 12:31:05 UTC: live PDF, saved; text read at the page cited.
+  - Exact words: «el informe de resultados del monitoreo del río Santiago y arroyo El Ahogado, elaborado en junio de 2008 por el Instituto Mexicano de Tecnología del Agua (IMTA), igualmente concluyó»
+  - Exact words: «En lo correspondiente a arsénico todos los valores encontrados cumplen con la NOM-001-Semarnat-1996 como con la Ley Federal de Derechos.»
+- **Note:** Added once the owner agreed. The whole document was searched for arsenic (pp. 1, 2, 5, 10 and 15 to 18): it gives no measurement of the river for the day the boy fell in, and it dates the IMTA's report, not its samples. So the page gives both statements as the document's and draws nothing from them.
+
+### C32. Tlajomulco on the ten points (another session's)
+
+- **Page and line:** `web/contamina.html`, l. 256 (before: l. 220 of 517d286)
+- **Before:**
+  - En la misma recomendación, Tlajomulco responde que recorrió con el SIAPA los puntos señalados y que «se constató que no existen estas descargas» (CEDHJ, Recomendación 10/2026).
+- **Now:**
+  - En la misma recomendación, Tlajomulco responde que recorrió con el SIAPA los puntos señalados, que «se constató que no existen estas descargas» y que sí las hay hacia el Arroyo Seco, en la colindancia con Tlaquepaque, donde no tiene infraestructura (CEDHJ, Recomendación 10/2026).
+  - En diciembre nos respondió que, el 5 y el 6 de marzo, cinco de los diez puntos eran canales e infraestructura pluvial seca, cuatro estaban fuera del municipio y en el que queda, El Guayabo, vio aguas residuales, que relacionó con trabajos de mantenimiento en un cárcamo (/tlajomulco).
+- **Source:** [CEDHJ, Recomendación 10/2026 (PDF, 191 pages)](https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=52), PDF p. 52. Opened 31 Dec 2026, 12:31:04 UTC: live PDF, saved; text read at the page cited.
+  - Exact words: «se realizaron 3 recorridos en campo junto con el SIAPA para visitar estos 10 puntos y se constató que no existen estas descargas; también se visitaron varios puntos del arroyo El Seco, en los que se detectó la existencia de descargas de aguas residuales hacia el cauce de este arroyo, en zonas colindantes con el municipio de San Pedro Tlaquepaque, donde el municipio de Tlajomulco de Zúñiga no tiene infraestructura.»
+- **Source:** [Ayuntamiento de Tlajomulco, oficio DTRC/1893/2026, answer of 11 December 2026 to our request 140290426001915 (7 pages; the site quotes it and does not publish the file)](https://aguagdl.com/tlajomulco), PDF p. 3. Opened 1 Jan 2027, 00:46 UTC: a scan without text: pp. 3 and 4 read on the page images.
+  - Exact words: «cinco de los puntos correspondían a canales e infraestructura pluvial que se encontraba seca, cuatro se ubicaban fuera de los límites territoriales del municipio»
+- **Source:** [Ayuntamiento de Tlajomulco, oficio DTRC/1893/2026, answer of 11 December 2026 to our request 140290426001915 (7 pages; the site quotes it and does not publish the file)](https://aguagdl.com/tlajomulco), PDF p. 4. Opened 1 Jan 2027, 00:46 UTC: a scan without text: pp. 3 and 4 read on the page images.
+  - Exact words: «la presencia de aguas residuales en el sitio donde el canal El Guayabo descarga hacia el canal Las Pintas, situación relacionada con trabajos de mantenimiento en el cárcamo Equinoccio.»
+- **Note:** Another session wrote both sentences (dddb99d) after this file was finished. I compared them with the two documents: they hold.
 
 ## /folleto · `web/folleto.html`
 
@@ -950,10 +980,11 @@ ok: 96 rows, sentences and counts match
 
 ### K1. Entry on the boy's age, Mekorot and Ciel
 
-- **Page and line:** `web/correcciones.html`, l. 8 (new)
+- **Page and line:** `web/correcciones.html`, l. 9 (new)
 - **Before:** nothing
 - **Now:**
   - En /contamina decíamos que el niño por el que la CNDH dirigió la Recomendación 12/2010 tenía 9 años; la CNDH escribió «menor de 9 años de edad».
+  - También faltaba lo que esa recomendación dice del arsénico del río: que rebasaba la norma del agua para uso y consumo humano cuando el niño cayó, y que, según un informe de junio de 2008, cumplía con la norma de descargas.
   - Ahí y en /antisionismo decíamos que Mekorot firmó «acuerdos» con la Conagua.
   - El 27 de noviembre de 2013 la Conagua anunció dos: Mekorot firmó uno, sobre acuíferos; el otro, de cooperación en tecnologías del agua, lo firmó la embajadora de Israel en México.
   - Y en /folleto, la nota sobre Ciel citaba la portada de Coca-Cola México como si siguiera igual: ahora lleva la fecha en que la leímos, porque ya no trae esas palabras.
@@ -961,7 +992,7 @@ ok: 96 rows, sentences and counts match
 
 ### K2. Entry on the table
 
-- **Page and line:** `web/correcciones.html`, l. 15 (new)
+- **Page and line:** `web/correcciones.html`, l. 17 (new)
 - **Before:** nothing
 - **Now:**
   - En /contamina rehicimos la tabla de empresas con el RETC verificado de la Semarnat, de 2004 a 2024.
@@ -985,7 +1016,7 @@ ok: 96 rows, sentences and counts match
 
 ### K3. Entry on the leaflet
 
-- **Page and line:** `web/correcciones.html`, l. 16 (new)
+- **Page and line:** `web/correcciones.html`, l. 18 (new)
 - **Before:** nothing
 - **Now:**
   - En /folleto y en el folleto para imprimir cambió la gráfica de metales y cianuro.
@@ -1005,7 +1036,7 @@ ok: 96 rows, sentences and counts match
 
 ### K4. Entry on Las Pintas
 
-- **Page and line:** `web/correcciones.html`, l. 17 (new)
+- **Page and line:** `web/correcciones.html`, l. 19 (new)
 - **Before:** nothing
 - **Now:**
   - En /contamina corregimos lo de Las Pintas.
@@ -1018,7 +1049,7 @@ ok: 96 rows, sentences and counts match
 
 ### K5. Entry on the REUDAC, CIATEJ and the recommendations
 
-- **Page and line:** `web/correcciones.html`, l. 18 (new)
+- **Page and line:** `web/correcciones.html`, l. 20 (new)
 - **Before:** nothing
 - **Now:**
   - En /contamina quitamos que el Gobierno de Jalisco muestreó las descargas del REUDAC en 2019 y que ya había entregado la lista al Gobierno federal: el documento no da la fecha del muestreo, y El Informador solo publicó que los hallazgos se reportarían esa semana.
@@ -1028,12 +1059,12 @@ ok: 96 rows, sentences and counts match
 
 ### K6. Entry on health
 
-- **Page and line:** `web/correcciones.html`, l. 19 (new)
+- **Page and line:** `web/correcciones.html`, l. 21 (new)
 - **Before:** nothing
 - **Now:**
   - En la parte de salud de /contamina, decíamos que el estudio de la UdeG comparó a los habitantes con un «grupo de control»; el artículo habla de células de sangre no expuestas.
   - Los resultados de la Universidad Autónoma de San Luis Potosí los presentó el colectivo Un Salto de Vida.
-  - Quitamos «Las causas se siguen estudiando», que la nota sobre los riñones de los niños no dice, y agregamos lo que sí dice: a dos pacientes les diagnosticaron enfermedad renal crónica en etapas tempranas.
+  - Quitamos «Las causas se siguen estudiando», que la nota sobre los riñones de los niños no dice, y agregamos lo que sí dice: a dos pacientes les diagnosticaron enfermedad renal crónica en etapas tempranas, y el consumo de comida chatarra «es un factor que favorece a este problema».
 - **Note:** Sources: the three health rows of /contamina. The last clause, on the two patients, is another session's (7d6705b).
 
 ## The companies' table, old and new
@@ -1129,7 +1160,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 
 ## Checked and left as they were
 
-27 sentences of /contamina, and the 28 names marked «Sí» under REUDAC. They hold, so they did not change. With the rows above, that is every sentence of the page that states a fact: what has no entry is headings, demands, the thanks of l. 297 and the page's stance.
+26 sentences of /contamina, and the 28 names marked «Sí» under REUDAC. They hold, so they did not change. With the rows above, that is every sentence of the page that states a fact: what has no entry is headings, demands, the thanks of l. 297 and the page's stance.
 
 - **`web/contamina.html`, l. 156:** El agua de Guadalajara viene sobre todo del Lago de Chapala y de la parte alta del Río Santiago.
   - Source: [El Informador, 7 Oct 2026](https://www.informador.mx/jalisco/chapala-aporta-6-de-cada-10-litros-asi-se-distribuye-el-agua-en-guadalajara-ante-la-rotacion-por-el-cierre-del-sistema-antiguo-20261007-0073.html). Opened 31 Dec 2026, 12:36:09 UTC.
@@ -1153,11 +1184,6 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
     - Exact words: «a través del cual informó que el origen fáctico se deriva de descargas irregulares de aguas sanitarias y residuales provenientes del municipio de Tlajomulco de Zúñiga hacia el canal Las Pinta»
   - Source: [CEDHJ, Recomendación 10/2026 (PDF, 191 pages)](https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=1), PDF p. 1. Opened 31 Dec 2026, 12:31:04 UTC.
     - Exact words: «Asunto: Violación de los derechos humanos a la legalidad, a la seguridad jurídica, al agua potable y saneamiento, a un medio ambiente sano, a la protección de la salud y a los derechos de acceso en materia ambiental»
-
-- **`web/contamina.html`, l. 256:** En la misma recomendación, Tlajomulco responde que recorrió con el SIAPA los puntos señalados y que «se constató que no existen estas descargas» (CEDHJ, Recomendación 10/2026).
-  - Source: [CEDHJ, Recomendación 10/2026 (PDF, 191 pages)](https://cedhj.org.mx/assets_web/doc/recomendaciones/emitidas/2026/20260430150739/recomendacion_1777583259457.pdf#page=52), PDF p. 52. Opened 31 Dec 2026, 12:31:04 UTC.
-    - Exact words: «se realizaron 3 recorridos en campo junto con el SIAPA para visitar estos 10 puntos y se constató que no existen estas descargas»
-  - Note: The same sentence of the source goes on to say that discharges were found into the arroyo El Seco.
 
 - **`web/contamina.html`, l. 256:** El gobernador atribuyó la mala calidad del agua a las descargas irregulares a lo largo del canal y anunció que dejaría de usar Las Pintas y el sistema antiguo (Expansión).
   - Source: [Expansión Política, 7 Oct 2026](https://politica.expansion.mx/estados/2026/10/07/guadalajara-tendra-menos-agua-por-seis-meses-crisis). Opened 31 Dec 2026, 12:36:08 UTC.
@@ -1184,7 +1210,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 - **`web/contamina.html`, l. 282:** Según la CNDH, el niño presentó «una intoxicación aguda por arsénico derivada del grave estado de contaminación del río Santiago».
   - Source: [CNDH, Recomendación 12/2010, 2 March 2010 (PDF)](https://www.cndh.org.mx/sites/default/files/doc/Recomendaciones/2010/REC_2010_012.pdf#page=17), PDF p. 17. Opened 31 Dec 2026, 12:31:05 UTC.
     - Exact words: «V1 presentó una intoxicación aguda por arsénico derivada del grave estado de contaminación del río Santiago»
-  - Note: The same document says two more things about arsenic that the page doesn't mention. P. 10, of samples taken in June 2008: «En lo correspondiente a arsénico todos los valores encontrados cumplen con la NOM-001-Semarnat-1996 como con la Ley Federal de Derechos», the limits for discharges. P. 18: the arsenic in the river when the boy fell in «rebasaba los parámetros establecidos por la Norma Oficial Mexicana NOM-127-SSA1-1994», the limits for drinking water. For the owner to decide.
+  - Note: What the same document says about the arsenic in the river is now in the next sentence of the page: see its row.
 
 - **`web/contamina.html`, l. 282:** La CNDH concluyó que los servidores públicos de la Conagua «encargados legalmente del control y vigilancia de la contaminación del río Santiago, incumplieron con los preceptos relativos a la protección a la salud y a la conservación del medio ambiente» (CNDH).
   - Source: [CNDH, Recomendación 12/2010, 2 March 2010 (PDF)](https://www.cndh.org.mx/sites/default/files/doc/Recomendaciones/2010/REC_2010_012.pdf#page=18), PDF p. 18. Opened 31 Dec 2026, 12:31:05 UTC.
@@ -1298,7 +1324,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 
 ## Count
 
-26 points: **25 fixed, 1 not checked**; 27 sentences and 28 names **stand**.
+27 points: **26 fixed, 1 not checked**; 26 sentences and 28 names **stand**.
 
 | Point of the task | Status | Where, or why |
 |---|---|---|
@@ -1328,6 +1354,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 | Found while rereading: «acuerdos» with Mekorot, on /contamina and /antisionismo | fixed | C30, A1 |
 | Found while rereading: Ciel's note cited a front page that no longer says it, on /folleto | fixed | F6 |
 | Found while rereading: what the government said about Las Pintas on 14 December was missing, on /contamina | fixed | C16, C18 |
+| Found while rereading: what Recommendation 12/2010 says about the arsenic in the river was missing on /contamina | fixed | C31; added once the owner agreed |
 
 ## Where these figures differ from the ones the task gave
 
@@ -1342,6 +1369,7 @@ It said it gave «las 21 con más kilos» with «el periodo que cada empresa rep
 - `web/contamina-nestle.html`, two sentences: they explained /contamina's old 82.60 kg and /folleto's old raw total, and neither exists now.
 - Three claims found wrong or out of date while rereading: the boy's age and Mekorot's agreements on /contamina (the second also on /antisionismo), and the note on Ciel on /folleto. Each has its row.
 - What the government said about Las Pintas on 14 December, which /contamina lacked: in the rows on the old system and on the irregular discharges.
+- What the CNDH's Recommendation 12/2010 says about the arsenic in the river, pp. 10 and 18. /contamina quoted that document on the boy's poisoning and mentioned neither statement. I asked the owner, who agreed; it has its row.
 - `experiments/contamina-nestle/empresas.py` writes the tables of both pages and the paper chart from the CSV, and `scripts/check.sh` runs its `--check`. It replaces `experiments/folleto/top_metales.py`.
 - `pipelines/copy_rules.py`: eleven rules, so that the old claims can't come back.
 
@@ -1361,47 +1389,49 @@ Read whole. Only the metals chart and the note on Ciel changed.
 
 ## Checks
 
-- `scripts/check.sh`, last line before the last push (8a7ed78, 31 December, 19:05 UTC): `PASS: all 36 checks in 92s (default)`. It also passed before the other two: on 862964d (17:54:59 UTC) and on bee4987 (18:38:46 UTC). The Go integration tests need a database and skip in that run.
-- On GitHub, `test`, `docker` and `Workers Builds: agua-gdl`, all `success` on 862964d, bee4987, ad93efc, 702e4e5 and 8a7ed78.
+- `scripts/check.sh`, last line before the last push (02e504d, 1 January, 00:43:02 UTC): `PASS: all 36 checks in 60s (default)`. It also passed before the other three: on 862964d (31 December, 17:54:59 UTC), bee4987 (18:38:46) and 8a7ed78 (19:05:58). The Go integration tests need a database and skip in that run.
+- On GitHub, `test`, `docker` and `Workers Builds: agua-gdl`, all `success` on 862964d, bee4987, ad93efc, 702e4e5, 8a7ed78 and 02e504d.
 - 37 mistakes planted one by one in the pages and the script: the check caught all 37.
 - Every changed block looked at on screenshots at 390 and 1300 px, those of the second push at 19:01 UTC, once it was live.
-- Two reviewers who had not written the pages, one round each. What they found was corrected before the first push. They did not see the other two pushes, bee4987 and 8a7ed78.
+- Two reviewers who had not written the pages, one round each. What they found was corrected before the first push. They did not see the other three pushes, bee4987, 8a7ed78 and 02e504d.
 
 ## Published
 
-On `main` since 17:56:39 UTC; bee4987 since 18:39:06 and 8a7ed78 since 19:06:23. No pull request. GitHub accepted the three pushes with this notice: «Bypassed rule violations for refs/heads/main: - Changes must be made through a pull request.» Live, read back from the site:
+On `main` since 17:56:39 UTC of 31 December; bee4987 since 18:39:06, 8a7ed78 since 19:06:23 and 02e504d since 00:43:08 of 1 January (18:43 of 31 December in Guadalajara). No pull request. GitHub accepted the four pushes with this notice: «Bypassed rule violations for refs/heads/main: - Changes must be made through a pull request.» Live, read back from the site:
 
 ```text
-19:08:54 UTC 200 https://aguagdl.com/contamina: 126 of 126 new sentences there, 0 of 75 old ones left, bytes equal
-19:08:54 UTC 200 https://aguagdl.com/folleto: 18 of 18 new sentences there, 0 of 13 old ones left, bytes equal
-19:08:55 UTC 200 https://aguagdl.com/contamina-nestle: 4 of 4 new sentences there, 0 of 2 old ones left, bytes equal
-19:08:55 UTC 200 https://aguagdl.com/: 3 of 3 new sentences there, 0 of 3 old ones left, bytes equal
-19:08:55 UTC 200 https://aguagdl.com/antisionismo: 1 of 1 new sentences there, 0 of 1 old ones left, bytes equal
-19:08:56 UTC 200 https://aguagdl.com/correcciones: 64 of 64 new sentences there, 0 of 1 old ones left, bytes equal
+00:47:53 UTC 200 https://aguagdl.com/contamina: 129 of 129 new sentences there, 0 of 76 old ones left, bytes equal
+00:47:54 UTC 200 https://aguagdl.com/folleto: 18 of 18 new sentences there, 0 of 13 old ones left, bytes equal
+00:47:54 UTC 200 https://aguagdl.com/contamina-nestle: 4 of 4 new sentences there, 0 of 2 old ones left, bytes equal
+00:47:54 UTC 200 https://aguagdl.com/: 5 of 5 new sentences there, 0 of 5 old ones left, bytes equal
+00:47:54 UTC 200 https://aguagdl.com/antisionismo: 1 of 1 new sentences there, 0 of 1 old ones left, bytes equal
+00:47:54 UTC 200 https://aguagdl.com/correcciones: 80 of 80 new sentences there, 0 of 1 old ones left, bytes equal
 ok
 
-19:08:56 UTC https://aguagdl.com/contamina l. 162: Entre los dos suman 56 empresas y puntos de descarga; 12 aparecen en los dos:
-19:08:56 UTC https://aguagdl.com/contamina l. 232: No sumamos esos años en la tabla, igual que las cuatro cifras de Nestlé de 2021 a 2023 que ya estaban en revisión: son 45,607.77 de los 57,822.94 kg reportados, el 79%.
-19:08:56 UTC https://aguagdl.com/contamina l. 233: Pueden ser errores de captura o de unidades, como un gramo escrito como kilo.
-19:08:56 UTC https://aguagdl.com/contamina l. 204: Nestlé (plantas de Ocotlán) | Sí | 10 (2004–2024); 2021 a 2023, en revisión | 283.20
-19:08:56 UTC https://aguagdl.com/contamina l. 222: Zoltek de México | Sí | 4 (2010–2013); 2013, en revisión | 53.75
-19:08:56 UTC https://aguagdl.com/contamina l. 254: En noviembre volvió a usarse en parte: el día 17 entró en funcionamiento el segundo equipo de bombeo de Las Pintas y, según el gobernador, los dos aportaban mil 360 de los cerca de 2 mil 500 litros por segundo que se dejaron de conducir (Publimetro, Crónica Jalisco).
-19:08:56 UTC https://aguagdl.com/contamina l. 254: El 14 de diciembre, el gobernador dijo que ya se habían recuperado 2 mil 100 de los 2 mil 500 (Excélsior).
-19:08:56 UTC https://aguagdl.com/contamina l. 257: El día 14, un subsecretario de la Secretaría de Infraestructura y Obra Pública (SIOP) aseguró que «Ya no hay descargas sanitarias en Las Pintas», gracias a obras provisionales, mientras se construyen los colectores (El Informador).
-19:08:56 UTC https://aguagdl.com/contamina l. 282: 2010: la Comisión Nacional de los Derechos Humanos (CNDH) dirigió su Recomendación 12/2010 a la Conagua por un niño, «menor de 9 años de edad», que cayó al Santiago el 25 de enero de 2008 y murió el 13 de febrero de ese año.
-19:08:56 UTC https://aguagdl.com/contamina l. 282: La Conagua no aceptó la recomendación (CNDH, Carta de Novedades 226).
-19:08:56 UTC https://aguagdl.com/contamina l. 302: Mekorot, la empresa nacional de agua de Israel, firmó en 2013 un convenio con la Conagua para proteger y remediar acuíferos (Conagua) y está en la base de datos de la ONU de empresas con actividades en los asentamientos israelíes en territorio palestino ocupado (ONU).
-19:08:56 UTC https://aguagdl.com/folleto l. 240: Metales y cianuro que las empresas reportaron al agua
-19:08:56 UTC https://aguagdl.com/folleto l. 254: En revisión, aparte: Nestlé, 18,555.38 kg (2021 a 2023); Zoltek, 16,483.11 kg (2013), y Casa Cuervo, 9,531.46 kg (2013).
-19:08:56 UTC https://aguagdl.com/folleto l. 278: La pusimos porque su portada hablaba de «tapas Powerade, Ciel y Flashlyte» el 28 de noviembre de 2026, y porque Expansión dice que, a través de Coca-Cola FEMSA, se comercializa «agua embotellada Ciel».
-19:08:56 UTC https://aguagdl.com/antisionismo l. 175: En 2013, la Conagua firmó un convenio con Mekorot y un acuerdo de cooperación con la embajadora de Israel en México (Conagua).
-19:08:57 UTC https://aguagdl.com/ l. 442: Las 56 empresas y puntos de descarga que nombran los registros oficiales del Río Santiago y el daño a la salud, con sus fuentes.
-19:08:57 UTC https://aguagdl.com/contamina-nestle l. 252: La tabla de ¿Quién contamina el agua? da 283.20 kg para Nestlé: los 219.96 kg de metales y los 63.24 kg de cianuro que las plantas de Ocotlán reportaron de 2004 a 2024, sin las cifras en revisión.
-19:08:57 UTC https://aguagdl.com/correcciones l. 8: En /contamina decíamos que el niño por el que la CNDH dirigió la Recomendación 12/2010 tenía 9 años; la CNDH escribió «menor de 9 años de edad».
-19:08:57 UTC https://aguagdl.com/correcciones l. 15: En /contamina rehicimos la tabla de empresas con el RETC verificado de la Semarnat, de 2004 a 2024.
+00:48:12 UTC https://aguagdl.com/contamina l. 162: Entre los dos suman 56 empresas y puntos de descarga; 12 aparecen en los dos:
+00:48:12 UTC https://aguagdl.com/contamina l. 232: No sumamos esos años en la tabla, igual que las cuatro cifras de Nestlé de 2021 a 2023 que ya estaban en revisión: son 45,607.77 de los 57,822.94 kg reportados, el 79%.
+00:48:12 UTC https://aguagdl.com/contamina l. 233: Pueden ser errores de captura o de unidades, como un gramo escrito como kilo.
+00:48:12 UTC https://aguagdl.com/contamina l. 204: Nestlé (plantas de Ocotlán) | Sí | 10 (2004–2024); 2021 a 2023, en revisión | 283.20
+00:48:12 UTC https://aguagdl.com/contamina l. 222: Zoltek de México | Sí | 4 (2010–2013); 2013, en revisión | 53.75
+00:48:12 UTC https://aguagdl.com/contamina l. 254: En noviembre volvió a usarse en parte: el día 17 entró en funcionamiento el segundo equipo de bombeo de Las Pintas y, según el gobernador, los dos aportaban mil 360 de los cerca de 2 mil 500 litros por segundo que se dejaron de conducir (Publimetro, Crónica Jalisco).
+00:48:12 UTC https://aguagdl.com/contamina l. 254: El 14 de diciembre, el gobernador dijo que ya se habían recuperado 2 mil 100 de los 2 mil 500 (Excélsior).
+00:48:12 UTC https://aguagdl.com/contamina l. 257: El día 14, un subsecretario de la Secretaría de Infraestructura y Obra Pública (SIOP) aseguró que «Ya no hay descargas sanitarias en Las Pintas», gracias a obras provisionales, mientras se construyen los colectores (El Informador).
+00:48:12 UTC https://aguagdl.com/contamina l. 282: 2010: la Comisión Nacional de los Derechos Humanos (CNDH) dirigió su Recomendación 12/2010 a la Conagua por un niño, «menor de 9 años de edad», que cayó al Santiago el 25 de enero de 2008 y murió el 13 de febrero de ese año.
+00:48:12 UTC https://aguagdl.com/contamina l. 282: La recomendación dice que, cuando el niño cayó, el arsénico del río rebasaba la norma del agua para uso y consumo humano (NOM-127, p. 18), y cita un informe de junio de 2008 del Instituto Mexicano de Tecnología del Agua (IMTA) en el que todos los valores de arsénico cumplían con la norma de descargas (NOM-001) y con la Ley Federal de Derechos (p. 10).
+00:48:12 UTC https://aguagdl.com/contamina l. 282: La Conagua no aceptó la recomendación (CNDH, Carta de Novedades 226).
+00:48:12 UTC https://aguagdl.com/contamina l. 302: Mekorot, la empresa nacional de agua de Israel, firmó en 2013 un convenio con la Conagua para proteger y remediar acuíferos (Conagua) y está en la base de datos de la ONU de empresas con actividades en los asentamientos israelíes en territorio palestino ocupado (ONU).
+00:48:12 UTC https://aguagdl.com/folleto l. 240: Metales y cianuro que las empresas reportaron al agua
+00:48:12 UTC https://aguagdl.com/folleto l. 254: En revisión, aparte: Nestlé, 18,555.38 kg (2021 a 2023); Zoltek, 16,483.11 kg (2013), y Casa Cuervo, 9,531.46 kg (2013).
+00:48:12 UTC https://aguagdl.com/folleto l. 278: La pusimos porque su portada hablaba de «tapas Powerade, Ciel y Flashlyte» el 28 de noviembre de 2026, y porque Expansión dice que, a través de Coca-Cola FEMSA, se comercializa «agua embotellada Ciel».
+00:48:12 UTC https://aguagdl.com/antisionismo l. 175: En 2013, la Conagua firmó un convenio con Mekorot y un acuerdo de cooperación con la embajadora de Israel en México (Conagua).
+00:48:12 UTC https://aguagdl.com/ l. 442: Las 56 empresas y puntos de descarga que nombran los registros oficiales del Río Santiago y el daño a la salud, con sus fuentes.
+00:48:12 UTC https://aguagdl.com/contamina-nestle l. 252: La tabla de ¿Quién contamina el agua? da 283.20 kg para Nestlé: los 219.96 kg de metales y los 63.24 kg de cianuro que las plantas de Ocotlán reportaron de 2004 a 2024, sin las cifras en revisión.
+00:48:12 UTC https://aguagdl.com/correcciones l. 9: En /contamina decíamos que el niño por el que la CNDH dirigió la Recomendación 12/2010 tenía 9 años; la CNDH escribió «menor de 9 años de edad».
+00:48:12 UTC https://aguagdl.com/correcciones l. 9: También faltaba lo que esa recomendación dice del arsénico del río: que rebasaba la norma del agua para uso y consumo humano cuando el niño cayó, y que, según un informe de junio de 2008, cumplía con la norma de descargas.
+00:48:12 UTC https://aguagdl.com/correcciones l. 17: En /contamina rehicimos la tabla de empresas con el RETC verificado de la Semarnat, de 2004 a 2024.
 ```
 
-/correcciones is counted whole: its 64 new sentences include other sessions' entries.
+/correcciones and the home page are counted whole: 80 and 5 new sentences, other sessions' included. Mine on the home page are the three with the number 56.
 
 ## Cold reread
 
@@ -1409,6 +1439,7 @@ ok
 - Second (18:07 UTC): every source downloaded again and the 132 quotes looked for at the page cited: 127 found word for word. The other five are Milenio's, whose page answers 403 to this machine: they were compared with the archived copy only. Nothing to correct.
 - Third (18:58 UTC): the nine sources of the entries added since, downloaded again: their 18 quotes found word for word.
 - Fourth (19:08 UTC): the six sources of the two sentences on Las Pintas, downloaded again: their 13 quotes found word for word.
+- Fifth (1 January, 00:47 UTC): the CNDH's recommendation, the CEDHJ's 10/2026 and the story on the 461 children, downloaded again: their 18 quotes found word for word, those on the arsenic among them.
 
 ## Not checked, or not opened from here
 
@@ -1429,4 +1460,4 @@ ok
   - `https://thefoodtech.com/soluciones-y-tecnologia-alimentaria/descubre-el-cafe-mexicano-de-cafiver/` (403)
   - nestle.com.mx: `/brands`, `/brands/nutricion-infantil` and `/brands/nestle-professional` (403)
 
-FINISHED · on `main`: 2262647, e6e8228, b5e2a80, cd80ff0, 50a0c57, fe7f964, 73d77a4, 862964d, bee4987, 8a7ed78 · by other sessions: 9852af2, the leaflet's printable files, rendered on the owner's Mac; 7d6705b, the end of the kidney sentence; ad93efc and d2343e2, the same claims on /noticias and /exige · not checked: the IACHR's own resolution (403), four quotes, one front page and three titles of /folleto, and the links listed above
+FINISHED · on `main`: 2262647, e6e8228, b5e2a80, cd80ff0, 50a0c57, fe7f964, 73d77a4, 862964d, bee4987, 8a7ed78, 02e504d · by other sessions: 9852af2, the leaflet's printable files, rendered on the owner's Mac; 7d6705b, the end of the kidney sentence; dddb99d, Tlajomulco's answers and the end of the sentence on the river, on /contamina; ad93efc and d2343e2, the same claims on /noticias and /exige · not checked: the IACHR's own resolution (403), four quotes, one front page and three titles of /folleto, and the links listed above
