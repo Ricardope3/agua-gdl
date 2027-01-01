@@ -2,7 +2,7 @@
 
 Páginas: /tlajomulco, /nocuadra, /zapopan, /reportes y /avisos; sus copias en los prototipos; el registro de /correcciones; las reglas que buscan los errores, y dos notas del repositorio. 144 filas, una por cambio.
 
-- **Línea**: la de la página corregida, en el commit `14c0e8986` de `main`, el último de este trabajo. Entre paréntesis, la de la misma frase antes de estas correcciones, en `862964d3`; las cinco páginas eran entonces iguales a las de `9b45c425c`, el commit que cita el encargo.
+- **Línea**: la de la página corregida, en el commit `14c0e8986` de `main`, el último que cambió estas páginas. Entre paréntesis, la de la misma frase antes de estas correcciones, en `862964d3`; las cinco páginas eran entonces iguales a las de `9b45c425c`, el commit que cita el encargo.
 - **Palabras exactas**: van entre «» y salen de la imagen de la página cuando el documento es un escaneo.
 - **Documentos públicos**: los que llevan ruta `web/datos/…` están en https://aguagdl.com/datos/. Las respuestas DTRC/1893/2026, UT/2301/2026, UT/2750/2026, UT-118/2026 y UT-132/2026 se citan por su oficio y su folio: no las publicamos, porque algunas llevan datos personales.
 - Las diez cuentas citadas están al final, con su programa y lo que imprimió. Después van la relectura, lo que no se comprobó, lo que quedó y por qué, y los commits.
@@ -624,7 +624,15 @@ Dejado a otra sesión, porque la página es suya:
 Dejado al dueño del sitio:
 
 - **El aviso de privacidad** nombra Facebook y X, no TikTok. Es un texto legal con su propia fecha de actualización.
-- **Los archivos de las capturas de vecinos.** La página ya no las muestra; el encargo pide no borrarlos.
+
+## Después de terminar: las 90 capturas, borradas
+
+El encargo pedía no borrar las capturas de vecinos, para que decidiera el dueño del sitio. El 31 de diciembre de 2026, hora de Guadalajara, pidió borrarlas: commit `a328fdd9` de `main`, en vivo a las 00:42:55 UTC del 1 de enero de 2027.
+
+- **Qué se borró:** los 90 archivos y el campo `captura` de las mismas 90 publicaciones. El registro sigue con 2,561 publicaciones, cada una con su cita y su enlace. De esas 90, 89 conservan su imagen limpia; la otra, la entrada 2422, no tenía una antes. La cuenta 2, repetida con el registro de `a328fdd9`, da «con captura 165 | de medios 165 | de vecinos 0».
+- **Cómo se comprobó:** las 90 direcciones de aguagdl.com respondían 200 antes y 404 después. Comparado por código, el registro solo perdió ese campo, y solo en esas 90. En un navegador, /reportes en vivo, abierta en 18 colonias que cubren los 20 videos, no pidió ninguna de las borradas, no le faltó ninguna imagen y no dio errores.
+- **Para que no vuelvan:** `publicaciones.py --check` ya no acepta una `captura` en una publicación de vecinos.
+- **En esta tabla:** las filas S3, S8, S10 y S12 muestran las notas como estaban en `14c0e8986`; este commit las cambió otra vez. Las cuentas también son de antes del borrado.
 
 ## En qué difiere del encargo
 
@@ -645,7 +653,7 @@ Dejado al dueño del sitio:
 
 - **Corregidos:** los 15 puntos del encargo (7 de /tlajomulco y /nocuadra, 2 de /zapopan, 4 de /reportes y /avisos, 2 notas) y los 9 de fuera de la lista.
 - **Se quedan como estaban:** ninguno de los 15.
-- **Dejados:** 3, los de «Lo que quedó y por qué».
+- **Dejados:** 2, los de «Lo que quedó y por qué».
 
 ## Commits
 
@@ -675,6 +683,6 @@ En la rama `claude/jolly-euler-6tnit5`: `cb073e12`, la nota de `experiments/siap
 
 A las 20:24 UTC las seis páginas en vivo (/tlajomulco, /nocuadra, /zapopan, /reportes, /avisos y /correcciones) y el registro `publicaciones.json` eran iguales a `main` (`14c0e8986`), byte por byte.
 
-`main`: 0e3e91cf, ccec6395, 4adb74d9, 451f7000, 864fd433, 714b9c11, 02637cfa, 7832d865, ea0a5c02, 668ccd2c, 702e4e55, 4669f28e, d4741959, aabe1c1d, 65f5cf81, f76595ee y 14c0e8986. Sin comprobar: los originales de las tablas del canal de 2018, 2023 y 2025, las publicaciones de vecinos en su red y lo demás de «Sin comprobar».
+`main`: 0e3e91cf, ccec6395, 4adb74d9, 451f7000, 864fd433, 714b9c11, 02637cfa, 7832d865, ea0a5c02, 668ccd2c, 702e4e55, 4669f28e, d4741959, aabe1c1d, 65f5cf81, f76595ee, 14c0e8986 y a328fdd9. Sin comprobar: los originales de las tablas del canal de 2018, 2023 y 2025, las publicaciones de vecinos en su red y lo demás de «Sin comprobar».
 
 FINISHED
