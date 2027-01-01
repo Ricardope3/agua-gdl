@@ -96,7 +96,7 @@ Line numbers are those of `web/index.html`. The film's data (`web/inicio.json`) 
 | https://aguagdl.com/, /noticias and /correcciones, 18:45:59 | the rows of `1edd4a73` and this check's row on l. 712 are live | HOLDS | byte-identical to `ad93efc3` |
 | the news session's final table (`a3983e71`) | which lines of the critique it left as they were | HOLDS | read whole. It leaves for the owner the names on the «Casa Jalisco» card, «doble plaza» in two headings and the «81 % menos» lines, which its brief calls fair as written |
 
-## 3. /contamina, the leaflet and /contamina-nestle, commits `2262647f` to `862964d3`, `9852af27`, `bee49879` and `8a7ed789`
+## 3. /contamina, the leaflet and /contamina-nestle, commits `2262647f` to `862964d3`, `9852af27`, `bee49879`, `8a7ed789` and `02e504d4`
 
 Line numbers are those of `web/contamina.html` at `862964d3` unless the row names another page. «RETC» is SEMARNAT's file
 http://sinat.semarnat.gob.mx/retc/retc/RETC_Verificado_2004-2024.zip, downloaded today (21 workbooks). I added up its rows again
@@ -137,7 +137,8 @@ with my own script (`python3 -I retc_mio.py`: column AGUA; arsenic, cadmium, chr
 | 281 | Of the 100 points of Recomendación 1/2009 the State's executive accepted 43 and refused 57; progress in 37 by April 2022 | CNDH 134/2022, p. 27, table | Ejecutivo: 100, 43, 57, 37 | HOLDS | live |
 | 282 | Conagua didn't accept Recomendación 12/2010 | CNDH, Carta de Novedades 226, https://www.cndh.org.mx/sites/default/files/documentos/2019-03/carta226.pdf, p. 4 | «En dos ocasiones anteriores la Comisión Nacional del Agua tampoco aceptó las recomendaciones 54/2011… y la 12/2010, relativa a la descarga de residuos químicos al Río Santiago» | HOLDS | live |
 | 283 | The Inter-American Commission's measures of 5 February 2020 | CNDH 134/2022, p. 24 | paragraph 63 | HOLDS | live; the Commission's own document NOT CHECKED: oas.org answers 403 here |
-| 282 (`bee49879`) | The boy of Recomendación 12/2010 was «menor de 9 años de edad» (the page said 9 years) | CNDH, Recomendación 12/2010, p. 1 (the link on the page) | «en agravio de V1, menor de 9 años de edad» | HOLDS | live. The conclusion that the same paragraph quotes is on p. 17, as written, and the page credits it to the CNDH. Two things of the same document aren't on the page: p. 10 cites the IMTA's report of June 2008, «En lo correspondiente a arsénico todos los valores encontrados cumplen con la NOM-001-Semarnat-1996 como con la Ley Federal de Derechos», and p. 18 says that the river's arsenic «rebasaba los parámetros» of NOM-127, the drinking-water norm. Left for the owner |
+| 282 (`bee49879`) | The boy of Recomendación 12/2010 was «menor de 9 años de edad» (the page said 9 years) | CNDH, Recomendación 12/2010, p. 1 (the link on the page) | «en agravio de V1, menor de 9 años de edad» | HOLDS | live. The conclusion that the same paragraph quotes is on p. 17, as written, and the page credits it to the CNDH. Two things of the same document weren't on the page: p. 10 cites the IMTA's report of June 2008, «En lo correspondiente a arsénico todos los valores encontrados cumplen con la NOM-001-Semarnat-1996 como con la Ley Federal de Derechos», and p. 18 says that the river's arsenic «rebasaba los parámetros» of NOM-127, the drinking-water norm. `02e504d4` adds both |
+| 282 (`02e504d4`), and the entry in /correcciones | When the boy fell, the river's arsenic passed the norm for water for human use and consumption; an IMTA report of June 2008 found every arsenic value within the discharge norm and the Ley Federal de Derechos | CNDH, Recomendación 12/2010, pp. 18 and 10 (the two links on the page) | p. 18: «la contaminación por arsénico que presentaba al momento en que V1 cayó en sus aguas, rebasaba los parámetros establecidos por la Norma Oficial Mexicana NOM-127-SSA1-1994»; p. 10: «elaborado en junio de 2008 por el Instituto Mexicano de Tecnología del Agua (IMTA)», «En lo correspondiente a arsénico todos los valores encontrados cumplen con la NOM-001-Semarnat-1996 como con la Ley Federal de Derechos» | HOLDS | both pages read as images; live. The same report puts zinc and cyanides over the limit at Puente Grande (Juanacatlán); the page's sentence speaks of arsenic only |
 | 302 and `web/antisionismo.html` 175 (`bee49879`) | In 2013 Mekorot signed one agreement with Conagua, on aquifers; the other one of that day was signed by Israel's ambassador | Conagua, 27 Nov 2013, https://www.gob.mx/conagua/prensa/firman-mexico-e-israel-acuerdo-para-la-remediacion-de-acuiferos | «el Director Ejecutivo de Mekorot, empresa del agua del Estado de Israel, firmaron un Convenio para la protección y remediación de acuíferos»; «David Korenfeld y la Embajadora de Israel en México… firmaron un acuerdo sobre Cooperación en materia de Tecnologías del Agua y Administración de Recursos Hídricos» | HOLDS | live, 18:40; no other page says it another way |
 | 284 | A Conacyt publication named El Salto among four «Regiones de Emergencia Sanitaria y Ambiental» | Conacyt, November 2022, https://repositorio-toxicologia.conahcyt.mx/jspui/bitstream/1000/64/2/Resena%20Macroexpediente%202022-3.pdf, p. 6 | «Regiones de Emergencia Sanitaria y Ambiental (RESA) localizadas en: 1) El Salto, Jalisco» | HOLDS | live |
 | `web/folleto.html` 240–250 | New title, order and kilos: Celanese 3,495.61; Empaques Modernos 1,380.48; Hilasal 1,351.98; Casa Cuervo 901.72; Nestlé 283.20, 11th of 40; years with a report 14, 18, 11, 13 and 10 | RETC | the same sums and years | HOLDS | recounted, with each split between metals and cyanide |
@@ -293,7 +294,7 @@ their own addresses (403).
 
 ## 5. /promesas, /exige and /pipas
 
-Commits `badaedc2`, `d2343e2f`, `5a0a93f2`, `321f960a`, `2286cdb3`, `3a33b781`, `56681736`, `683747e2`, `0fd34732`, `4f27d4f7` and `6c46d951`. Line numbers are those of `main` at `dddb99db`.
+Commits `badaedc2`, `d2343e2f`, `5a0a93f2`, `321f960a`, `2286cdb3`, `3a33b781`, `56681736`, `683747e2`, `0fd34732`, `4f27d4f7`, `6c46d951` and `350eb899`. Line numbers are those of `main` at `dddb99db`, but for `350eb899`, which has its own.
 The live pages were byte-identical to `4f27d4f7` at 19:31:56 UTC, to `01e562a8` at 19:56:53 and to `dddb99db` at 21:12:03 (/promesas both times).
 The `verificador` agent read B2 and B5 a second time: the rows marked «second reading» come from what it found, and I opened each source again.
 
@@ -448,6 +449,14 @@ The `verificador` agent read B2 and B5 a second time: the rows marked «second r
 | 161 | By 10 December, more than 32 million litres in 300 colonias; on the 28th, 291 thousand litres in four | the same, 10 and 29 December | «más de 32 millones de litros de agua»; «distribuyó 291 mil litros de agua mediante pipas gratuitas en cuatro colonias de la ciudad, durante la jornada de este lunes» | HOLDS | 28 December 2026 was a Monday |
 | 199 | Numbers reviewed on 31 December; the SIAPA's page didn't open | Guadalajara, 19 Oct; Zapopan; Tlaquepaque; Tonalá | «los ciudadanos pueden comunicarse al SIAPATEL» | HOLDS; the SIAPA's page NOT CHECKED | the four live; the SIAPA's page answers 403 here too |
 
+### /promesas: the answers that lost their link (`350eb899`)
+
+| Line | Claim on the page | Source | Its exact words, or the figure | Verdict | What I did |
+|---|---|---|---|---|---|
+| 465, 475, 493, 528, 530, 553, 562, 616 | In 13 places the folio takes the place of the link to the answer | the page's own list of requests (ll. 713 to 736), which gives the folio of each answer | 13 of 13 folios are those of the answer that was linked there | HOLDS | compared by code with the page at `dddb99db` |
+| 208, 747 | Twelve answers lose their link because their files carry personal data of whoever made the request | the 21 answers that the page linked, in the project's copies | 21 links before, 9 now; the 12 name the requester, the 9 don't | HOLDS | texts read by code and the scans by eye; nothing of what they carry is copied here. No other page linked them |
+| 747 | «Lo que dicen las tarjetas y las calificaciones no cambia.» | `web/promesas.json` and the page, before and after | the only words that change are «Respuesta», the folios and the two new sentences; no rating | HOLDS | live at 00:45:47 |
+
 ### Their entries, copies and rules
 
 | Where | Claim | Verdict | What I did |
@@ -460,9 +469,9 @@ The `verificador` agent read B2 and B5 a second time: the rows marked «second r
 
 | Where | What I looked for | How | Verdict | Result |
 |---|---|---|---|---|
-| `web/`, `api/`, `pipelines/`, `scripts/`, `.claude/`, `docs/`, `experiments/` | the old wording and figures of every correction | the 37 new KNOWN_ERRORS patterns and the old phrases, over the files of `main` | HOLDS | no old wording left on a live page; `scripts/check_known_errors.py`: 5,376 files, 0 hits. A second reading found one copy that I had missed, the 18% on the card B9 (row 674 of section 5) |
-| `pipelines/copy_rules.py` | each correction has its rule | read one by one; `test_copy_rules.py` runs the wrong and right example of each | HOLDS | 47 rules in the base, 84 now; none removed. The script also reads the project's private notes when they are on the same computer: there, 169 lines still match an old wording (97 with the rules of the base), so `scripts/check.sh` stops until they are corrected. For the owner. `web/inicio.json` is one long line, where a rule that looks for a word nearby can't work: there the rules read its generator, `pipelines/inicio.py` |
-| `web/correcciones.html` | each correction has its entry | the entries of 31 December against the changed lines | HOLDS | read whole; the sentence that wasn't true of /avisos has been true since `14c0e8986` (section 4); the entries of `dddb99db` are mine |
+| `web/`, `api/`, `pipelines/`, `scripts/`, `.claude/`, `docs/`, `experiments/` | the old wording and figures of every correction | the 38 new KNOWN_ERRORS patterns and the old phrases, over the files of `main` | HOLDS | no old wording left on a live page; `scripts/check_known_errors.py`: 5,377 files at `2642e0e7`, 0 hits. A second reading found one copy that I had missed, the 18% on the card B9 (row 674 of section 5) |
+| `pipelines/copy_rules.py` | each correction has its rule | read one by one; `test_copy_rules.py` runs the wrong and right example of each | HOLDS | 47 rules in the base, 85 now; none removed. The script also reads the project's private notes when they are on the same computer: there, 169 lines still match an old wording (97 with the rules of the base), so `scripts/check.sh` stops until they are corrected. For the owner. `web/inicio.json` is one long line, where a rule that looks for a word nearby can't work: there the rules read its generator, `pipelines/inicio.py` |
+| `web/correcciones.html` | each correction has its entry | the entries of 31 December against the changed lines | HOLDS | read whole; the sentence that wasn't true of /avisos has been true since `14c0e8986` (section 4); the entries of `dddb99db` are mine, and so is the part on the privacy notice (`2642e0e7`) |
 | `web/promesas.html`, `web/inicio.json`, the transcript in `web/index.html`, the companies' blocks of /contamina and the leaflet | they come from their generator | `promesas.py --check`, `inicio.py --check` and `empresas.py --check`, three of the 36 steps of `scripts/check.sh` | HOLDS | no difference |
 | `experiments/siapa-gasto/en-contra.md` (`cb073e12`, on its work branch, not on `main`) | the file's opening says what it is: written on 4 December 2026 from public documents | the file's history: first commit on 4 Dec 2026 | HOLDS | an internal note; not on the site |
 | the 87 links that the pages didn't have before | whether each one opens | plain `curl` at 20:13 | HOLDS for 56; the other 31 NOT CHECKED at their own address | 56 open. Nine are posts on X, which sends an empty page without JavaScript; 20 refuse this machine (10 of siapa.gob.mx, 9 of the transparency platform, 1 of Meganoticias); two are the WhatsApp numbers for trucks, not opened. None answers 404 |
@@ -472,7 +481,7 @@ The `verificador` agent read B2 and B5 a second time: the rows marked «second r
 | the other 10 of the 22 | | | NOT CHECKED | nine posts on social networks, read only as the register keeps them; The Food Tech, quoted on /contamina-nestle l. 205, answers 403 here |
 | home ll. 344 and leaflet l. 262 | the river's 7,333 million (2019 to 2024) beside the 14,500 million of the aqueducts and the plant | the sources of section 3 | HOLDS | each with its years and no comparison stated; /exige adds that it is about 9,150 million of October 2026. Suggested to the owner |
 | /avisos l. 519 | «si el SIAPA cambia el calendario, lo avisaremos aquí» | the page itself | HOLDS | l. 364 tells the changes of 3 November and 15 December |
-| /privacidad l. 169 | «Si el SIAPA cambia el calendario, también te avisamos del cambio.» | the project's rule of 3 November (no separate message) and /correcciones l. 3, corrected today | WRONG, left for the owner | not changed: section 8 of the notice (l. 239) promises to announce in the chat, before applying it, any change that affects how the data are used, and this check may send no message. Proposed: «Si el SIAPA cambia el calendario, los avisos siguientes salen con los días nuevos.» The /promesas session reached the same conclusion |
+| /privacidad l. 169 | «Si el SIAPA cambia el calendario, también te avisamos del cambio.» | the project's rule of 3 November (no separate message) and /correcciones l. 3, corrected today | WRONG, now HOLDS | first left for the owner, because section 8 of the notice (l. 239) promises to announce in the chat, before applying it, any change that affects how the data are used. The owner approved the new text and `2642e0e7` puts it on the page, with the date of 31 December: «Si el SIAPA cambia el calendario, los avisos siguientes salen con los días nuevos.» The notice's summary (l. 132) never listed that message. Nothing was sent to the chat |
 
 ## Corrections made by this check
 
@@ -490,32 +499,37 @@ The `verificador` agent read B2 and B5 a second time: the rows marked «second r
 | `dddb99db` | /promesas 552, 563 | the lists and their dates | also the retroactive discount of the August agreement, and «no sabemos si se presentó después», of the third report | rows 551 and 552 of section 5 | the same |
 | `dddb99db` | /promesas 589, 593, 701 and 674 | «agua con olor y color»; the 18% without its scope | «agua con olor o color»; «de la Recomendación 10/2022, dirigida a seis dependencias» | rows 589 and 674 of section 5 | the same |
 | `dddb99db` | /promesas 747 to 750, and /correcciones 3, 4 and 21 | — | four lines of the change log and three entries that say what changed, with the two deadlines of 5 December | row 747 of section 5 | the same |
+| `2642e0e7` | /privacidad 169 and 128, and the entry on the calendar in /correcciones | «Si el SIAPA cambia el calendario, también te avisamos del cambio.»; «Última actualización: 19 de noviembre de 2026» | «Si el SIAPA cambia el calendario, los avisos siguientes salen con los días nuevos.»; «31 de diciembre de 2026» | the owner's decision of 3 November (`.claude/rules/vetos.md`) and their yes to this text; the reminders read `api/data/rotation.json`, and the message about a change only goes out if the maintainer runs `cmd/notify` | `scripts/check.sh`: 36 of 36; opened at 390 and 1300 px; live at 00:41:49 of 1 January (UTC), both files byte-identical |
 
 Each one has its KNOWN_ERRORS entry (`rinones-dos-diagnosticos`, `pintas-150-autoridades`, `julio-empezar-a-ver`,
 `documentos-quien-tiene-razon`), so the old wording can't come back unnoticed. `01e562a8` also adds three for corrections of the
 other sessions that had none: `cedhj-18-de-seis`, `728-colonias-distintas` and `acueducto-no-limpia-el-agua`.
 `dddb99db` adds four (`tlajomulco-diciembre-entero`, `461-comida-chatarra`, `propuesta-resumen-udgtv` and `siapa-olor-o-color`) and
-narrows seven of today's, which also fired on lines that already say it right.
+narrows seven of today's, which also fired on lines that already say it right. `2642e0e7` adds
+`cambio-de-calendario-te-avisamos`.
 
 **A second reading of my own corrections.** The `verificador` agent read the ten sentences that I had changed: none was wrong and five
 were complete; four left something out, and in one an older half said slightly more than its source. `dddb99db` fixes those five.
 
 ## State of this check
 
-The four sessions' tables say FINISHED, and each of their changed sentences has a row here. `main` is at `dddb99db`. At 21:20:40 the
-30 site files changed since the base were byte-identical on aguagdl.com, and GitHub's three checks on that commit passed.
+The four sessions' tables say FINISHED, and each of their changed sentences has a row here. `main` is at `02e504d4`. At 00:45:47 of 1
+January (still 31 December in Guadalajara) the 31 site files changed since the base were byte-identical on aguagdl.com, and GitHub's
+three checks on that commit passed. On `2642e0e7` and `a328fdd9` the next push cancelled the tests, as `ci.yml` orders; the run on
+`02e504d4` covers both, and the whole `scripts/check.sh` passes on it: 36 of 36.
 
-**What was read.** The 45 commits from `9b45c425c` to `dddb99db`: 2 of the news and home session, 11 of /contamina's, 17 of No
-cuadra's, 11 of /promesas' and 4 of this check. All have the project's author, and none has an attribution line. No pull request came
+**What was read.** The 49 commits from `9b45c425c` to `02e504d4`: 2 of the news and home session, 12 of /contamina's, 18 of No
+cuadra's, 12 of /promesas' and 5 of this check. The last four came after this check's first report: `350eb899`, `2642e0e7`, `a328fdd9`,
+which changes no sentence of a page, and `02e504d4`. All have the project's author, and none has an attribution line. No pull request came
 from the four sessions.
 
-**Result.** 288 rows with a verdict: 253 hold; 14 hold with a part not checked; 13 failed and hold now, after a correction of their
-session or of this check; 2 failed and are left for the owner; 6 are not checked.
+**Result.** 292 rows with a verdict: 257 hold; 14 hold with a part not checked; 14 failed and hold now, after a correction of their
+session or of this check; 1 failed and is left for the owner; 6 are not checked.
 
-**The 13 that failed and hold now**
+**The 14 that failed and hold now**
 
 - Corrected by this check: /noticias 712; /contamina 256 and 274; the home page's scene on the ten points (l. 368); and on
-  /promesas, two rows of l. 464, l. 589, l. 674 and l. 701.
+  /promesas, two rows of l. 464, l. 589, l. 674 and l. 701. And /privacidad 169, once the owner had approved the text.
 - Corrected by their session after this check's message: /exige 347 and 356 and /promesas 759 (`4f27d4f7`); the return of
   4 November on Real Vallarta's card on /reportes (`702e4e55` and `d4741959`); and the sentence of /correcciones that wasn't yet true of
   /avisos (`14c0e8986`).
@@ -541,14 +555,13 @@ tercero», which is where the conditions are.
 
 **Left for the owner**
 
-- /privacidad 169 still promises a message when the calendar changes. The proposed text is in section 6.
 - /noticias 858: the card's heading states Mural's report on the two officers as a fact.
 - The home page's «81 % menos» (lines 407 and 416) counts two lines of spending and leaves out a third of the same chapter. The critique calls it fair.
 - /promesas, B4 and B5: their deadlines moved on 5 December. The page says that a date it takes doesn't change later (l. 217). I logged the
   move and kept the dates. With the old one, 15 December, B5's rating would be the same.
 - /promesas, B5: the step «Antes del 15 de diciembre se decide si el descuento sigue mientras dure la rotación» is «Declarado», and its proof
   is the published decree; the page keeps «declarado» for what only the authority says.
-- /contamina 282, optional: the CNDH's own recommendation cites a report of the IMTA in which every arsenic value met the discharge norm,
-  and says that the river's arsenic passed the drinking-water norm (row 282 of section 3). The page gives only its conclusion.
+- `README.md` 114, which isn't a page of the site, still tells the maintainer to write to the subscribers after a change of days. Since 3
+  November no such message goes out.
 
 FINISHED
