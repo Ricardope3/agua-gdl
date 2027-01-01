@@ -361,7 +361,7 @@ Not found: the full text of the CNDH's Recomendación 211VG/2026 (only its press
 
 ## The same claims on pages other sessions own (not edited here)
 
-Read on `main` at `1edd4a7`. The session that owns `/promesas` and `/exige` has its corrections on its own branch (`05ed688` and `014a8a2`), which isn't on `main` yet.
+Read on `main` at `1edd4a7`. The session that owns `/promesas` and `/exige` has its corrections on its own branch (`05ed688` and `014a8a2`), which wasn't on `main` yet. They have been published since: see «Closing check».
 
 - **The aqueduct's 11,922 million without «sin IVA» or «hasta»:** `web/promesas.html` line 226 and `web/exige.html` line 358, both credited to UDG TV. That branch fixes both.
 - **«Un tubo nuevo no limpia el lago»:** `web/exige.html` line 360 has the same limit as the sentence changed on the home page. That branch fixes it.
@@ -430,6 +430,22 @@ Lines read back from the live pages at 18:34:21 UTC:
 | / | 382 | Si escribió semanas o meses, los pasamos a días: una semana, 7; un mes, 30. |
 | /correcciones | 15 | En /noticias faltaba lo que siguió a la marcha del 11 de octubre: las sanciones contra 232 policías, la recomendación de la Comisión Nacional de los Derechos Humanos (CNDH) por tortura y la respuesta del Gobierno de Jalisco. |
 | /correcciones | 4 | En /noticias, los 11 mil 922 millones de pesos del acueducto aparecían sin decir que no incluyen el IVA ni que también son el tope que la iniciativa del gobernador pedía autorizar. |
+
+## Closing check
+
+Read on 1 January 2027 at 00:56 UTC (31 December, 18:56 in Guadalajara), on `main` at `02e504d`. GitHub Actions and Cloudflare's build ended in success on that commit.
+
+- The four live files (/noticias, /, /correcciones and /inicio.json) were byte for byte `main`'s. The 107 sentences are still there: 101 word for word, and the other six read by hand.
+- **Fixed since, by the session that owns those pages:** the bill's figure on `web/promesas.html` line 226 («hasta 11 mil 922 millones de pesos, sin IVA y a precios de agosto de 2026»), which `web/exige.html` no longer gives; «Un tubo nuevo no limpia ni el lago ni el canal», `web/exige.html` line 360; and the 18%, `web/promesas.html` line 702 («la recomendación de 2022, dirigida a seis dependencias»).
+
+Found and not fixed:
+
+- `README.md` lines 94 and 96 still describe the map frame that the home page lost on 8 December. It is a note for developers, not a page of the site.
+- `web/noticias.html` line 439 cites Guadalajara's answer by its folio, 140284626008624, without a link, because the document names the officers.
+- The owner's decisions listed above: «81 % menos», the names on the «Casa Jalisco» card and «doble plaza».
+- The addresses under «Not checked, or checked only on a copy» still need a normal browser.
+
+Nothing of this work is left unpushed. The downloaded copies of the sources and the scripts that built this table aren't in this repository (the scripts hold private paths) and go with this session's machine.
 
 ## Count
 
