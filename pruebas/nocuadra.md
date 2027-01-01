@@ -623,7 +623,7 @@ Dejado a otra sesión, porque la página es suya:
 
 Dejado al dueño del sitio:
 
-- **El aviso de privacidad** nombra Facebook y X, no TikTok. Es un texto legal con su propia fecha de actualización.
+- **El aviso de privacidad** dice en tres lugares que las publicaciones que cita el mapa vienen de Facebook y X, y no menciona TikTok ahí; solo lo nombra por los videos de /noticias. Es un texto legal con su propia fecha de actualización.
 
 ## Después de terminar: las 90 capturas, borradas
 
