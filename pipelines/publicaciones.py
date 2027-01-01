@@ -272,6 +272,8 @@ def validate(doc):
             fail(where, "vista", p["vista"], "null or fuentes/<12 hex>.jpg existing in web/", "run --imagenes or set null")
         if p.get("captura") is not None and not (isinstance(p["captura"], str) and CAPTURA.match(p["captura"]) and (WEB / p["captura"]).is_file()):
             fail(where, "captura", p["captura"], "null or fuentes/<12 hex>-t.jpg existing in web/", "run --capturas or set null")
+        if p.get("captura") is not None and p.get("fuente") != "medio":
+            fail(where, "captura", p["captura"], "absent on a neighbour's entry: the page shows whose account it is", "remove the field and delete the file")
         if "titular" in p and not (red == "web" and isinstance(p["titular"], str) and 0 < len(p["titular"]) <= 300):
             fail(where, "titular", p["titular"], "a web article's headline, 1 to 300 characters", "fix it or remove it (not on red facebook/x)")
         eco = p.get("eco")
@@ -584,7 +586,7 @@ SCHEMA = [
     ("en", "obj", "if tipo", "{quien, url, eco}", "the post a comment is in (on X, the post a reply answers)"),
     ("video", "true", "no", "true or absent", "the link carries a video; absent means unknown"),
     ("vista", "str|null", "no", "fuentes/<12 hex>.jpg or null", "preview image saved by --imagenes; null = logo/stock"),
-    ("captura", "str|null", "no", "fuentes/<12 hex>-t.jpg or null", "headline screenshot saved by --capturas; /reportes ignores a neighbour's"),
+    ("captura", "str|null", "no", "fuentes/<12 hex>-t.jpg or null; medio only", "headline screenshot saved by --capturas"),
     ("titular", "str", "no", "1-300 chars; web only", "the article's og:title"),
 ]
 
