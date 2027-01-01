@@ -16,7 +16,7 @@ What words mean here. Rules for each field are in `.claude/rules/evidence.md`; t
 - `de`: the post a story retells; the story counts as that post's source.
 - `en`: the post a neighbour's comment sits in (`tipo: comentario`); the comment counts only if `en` meets the rule.
 - `vista`: our 480 px JPEG of the post's preview in `web/fuentes/`; `null` for a logo or stock picture.
-- `captura`: our screenshot of the top of a news article (`web/fuentes/<hash>-t.jpg`). The 90 neighbours' entries (TikTok) that carry one show the account's name: /reportes ignores theirs. In `promesas.json`, `"captura": "privada"` instead means a private copy in the notes repo.
+- `captura`: our screenshot of the top of a news article (`web/fuentes/<hash>-t.jpg`). Outlets' entries only: a neighbour's page shows the account's name. In `promesas.json`, `"captura": "privada"` instead means a private copy in the notes repo.
 
 ## Official terms: quote them, don't paraphrase
 
