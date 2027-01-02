@@ -21,7 +21,8 @@ Regenerated. Human-only steps that can't be scripted:
   3. Only if the maintainer asks for a message (by default the next reminder
      carries the new days, .claude/rules/vetos.md), dry run first, then -send:
      cd api && DATABASE_URL='…' go run ./cmd/notify -zone N -from YYYY-MM-DD
-  4. Grep web/, .claude/ and research/ for the old day strings and update
-     the copy, calendars and handouts that repeat them.
+  4. Grep web/ and .claude/, and search research/ with its tools/buscar.py
+     --crudo --archivos, for the old day strings; update the copy, calendars
+     and handouts that repeat them.
   5. Deploy the API (fly deploy) and check /version; the site deploys on push.
 EOF
