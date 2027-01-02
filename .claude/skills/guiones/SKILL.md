@@ -22,6 +22,8 @@ Ricardo asked for no more written scripts: «just a bunch of bullet points of th
    If a check stops his words (`jerga.py`, `tiempos.py`, `hilo.py`), show him the line: he decides, and nobody rewords it to make the check pass.
 3. **Then steps 9 to 11 below**, and «The style».
 
+A story that joins facts of several Días, or one that thinks like a column he sent, is `/historias`.
+
 Steps 1 to 8 below are how we wrote whole scripts. Use them only if he asks for one written (a carousel, another video), and as advice when
 he asks what would make his own version stronger: offer it in the chat, never put it in his script.
 
@@ -130,7 +132,7 @@ lists what he has already rejected.
    counts link words and can't tell a true «porque» from a false one. A clean jerga run only says no listed word is in the voice, not that the guion is
    easy: read the counts against step 5. Re-read your own Ojo and Fuentes against what you read: every pin opens to
    the quote.
-   Then let someone hear it who knows nothing. One read-only agent gets the voice alone (no Ojo, no screen, no
+   Then let someone hear it who knows nothing: the `oyente` agent gets the voice alone in a file (no Ojo, no screen, no
    context), as a neighbour scrolling at night, and says for each guion: what it is about in one sentence, where they
    got lost, the first line that made them react, what they understood that the voice didn't say, whether they'd send it and to whom. A list of facts passes every
    check above and fails here. Two rounds at most; then the evidence review of what changed.

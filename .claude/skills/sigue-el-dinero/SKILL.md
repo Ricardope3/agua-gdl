@@ -16,9 +16,10 @@ This repo is public, so only the steps live here. Cases, company tables and find
 5. **Look at the firm over several years and in every kind of competition,** invitations and other bodies included, before you write «only», «never» or «always». When a list misses one number, check whether it misses others too.
 6. **Look for links between firms:** the same address, the same representative, contracts on the same day, two of them in one tender. Prove each link for the tender's date, not for today.
 7. **Set the payments against the contract** and its item prices. A sum that matches is an inference: say how many combinations were tried.
-8. **Read the law** in its file, with its regulation: the article, the fracción and its exceptions. Most direct awards and one-bidder tenders are legal, and the finding says so.
-9. **Write the innocent explanation beside each flag,** and the paper that would settle it. A figure that contradicts ours is written down, not dropped.
-10. **Pin every figure and quote** in the round's `pines.tsv` before you open the next thread, and check them with `python3 ~/agua-gdl/research/tools/pines.py FOLDER`.
+8. **Ask who ends up paying.** A discount, a write-off or a subsidy moves the bill to another window: say which one, with the paper that says so, and how much it is per home. Announced, authorised and paid are three different things and each needs its own paper; a contract's amount is not what was paid. For what the state gave a body, look first in that body's own board minutes and audited accounts.
+9. **Read the law** in its file, with its regulation: the article, the fracción and its exceptions. Most direct awards and one-bidder tenders are legal, and the finding says so.
+10. **Write the innocent explanation beside each flag,** and the paper that would settle it. A figure that contradicts ours is written down, not dropped.
+11. **Pin every figure and quote** in the round's `pines.tsv` before you open the next thread, and check them with `python3 ~/agua-gdl/research/tools/pines.py FOLDER`.
 
 ## What a finding may say
 
